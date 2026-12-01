@@ -148,6 +148,16 @@ extends Resource
 @export var shop_price_tolerance := 1.1
 @export var shop_price_tolerance_per_decor := 0.004
 
+@export_group("Influenciadora gastronómica (evento)")
+## Probabilidad diaria de que llegue (desde esta reputación).
+@export var influencer_chance := 0.15
+@export var influencer_min_reputation := 3.0
+## Buena reseña: sube la reputación y llega más gente el resto del día.
+@export var influencer_rep_good := 0.3
+@export var influencer_flow_bonus := 1.3
+## Mala reseña (la hace esperar, pescado no fresco o muy caro).
+@export var influencer_rep_bad := -0.3
+
 @export_group("Higiene e inspección del local")
 ## Probabilidad de que escamar o eviscerar en el local deje una mancha en el piso.
 @export var shop_mess_chance := 0.12

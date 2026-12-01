@@ -29,7 +29,7 @@ func _test_data() -> void:
 		for type_id in z.customer_weights:
 			all_known = all_known and GameState.get_customer_type(type_id) != null
 		check(all_known, "%s: todos sus tipos de cliente existen" % z.id)
-	check(GameState.customer_types.size() == 5, "hay 5 tipos de cliente")
+	check(GameState.customer_types.size() >= 5, "hay al menos 5 tipos de cliente")
 	var b := GameState.balance
 	check(b.weekday_flow.size() == 7 and b.weather_weights.size() == 3 and b.weather_flow.size() == 3
 		and b.weather_decay.size() == 3 and b.weather_ice_melt.size() == 3, "tablas de calendario y clima completas")

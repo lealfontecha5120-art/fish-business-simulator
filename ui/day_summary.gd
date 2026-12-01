@@ -115,6 +115,9 @@ func show_summary(s: Dictionary) -> void:
 		lines.append(tr("SUMMARY_WAGES") % _money(s.get("wages", 0.0) + s.get("staff_hiring", 0.0)))
 	if s.get("assistant_served", 0) > 0:
 		lines.append(tr("SUMMARY_ASSISTANT") % s["assistant_served"])
+	var review := int(s.get("influencer_review", 0))
+	if review != 0:
+		lines.append(tr(["SUMMARY_INFLUENCER_BAD", "", "SUMMARY_INFLUENCER_OK", "SUMMARY_INFLUENCER_GOOD"][review + 1]))
 	if s.get("shop_inspection", -1) >= 0:
 		var passed: bool = s["shop_inspection"] >= GameState.balance.shop_inspection_pass_score
 		lines.append(tr("SUMMARY_SHOP_INSPECTION_PASS" if passed else "SUMMARY_SHOP_INSPECTION_FAIL") % s["shop_inspection"])

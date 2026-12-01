@@ -196,6 +196,7 @@ func serve(c: Customer, fish: FishItem) -> bool:
 		GameState.get_reference_price(species.id), fish.weight_kg, fish.freshness, wait_fraction, b)
 	if not sale.accepted:
 		GameState.change_reputation(sale.reputation)
+		_influencer_review(c, -1)
 		if sale.reason == "bad_fish":
 			GameState.stats["bad_fish"] += 1
 			_leave_queue(c, "CUSTOMER_BAD_FISH")
@@ -241,6 +242,7 @@ func _after_delivery(c: Customer, satisfaction: float, reputation: float) -> voi
 		return
 	GameState.stats["served"] += 1
 	GameState.change_reputation(reputation)
+	_influencer_review(c, 1 if satisfaction >= 0.85 else 0)
 	_leave_queue(c, "CUSTOMER_HAPPY" if satisfaction >= 0.85 else "CUSTOMER_OK")
 
 
@@ -287,10 +289,30 @@ func resolve_haggle_with_napa(c: Customer) -> bool:
 
 
 func on_customer_gave_up(c: Customer) -> void:
+	_influencer_review(c, -1)
 	c.give_back_pending_fish()
 	GameState.stats["lost"] += 1
 	GameState.change_reputation(GameState.balance.rep_lost_customer)
 	_leave_queue(c, "CUSTOMER_GAVE_UP")
+
+
+## La influenciadora publica su reseña: buena (1), normal (0) o mala (-1).
+func _influencer_review(c: Customer, result: int) -> void:
+	if c.ctype == null or c.ctype.id != "influencer" or int(GameState.stats.get("influencer_review", 0)) != 0:
+		return
+	var b := GameState.balance
+	GameState.stats["influencer_review"] = 2 if result > 0 else (1 if result == 0 else -1)
+	if result > 0:
+		GameState.change_reputation(b.influencer_rep_good)
+		GameState.day_flow_bonus = b.influencer_flow_bonus
+		GameState.report(tr("INFLUENCER_GOOD"))
+		Audio.play("fanfare", -4.0, 0.0)
+	elif result == 0:
+		GameState.change_reputation(b.influencer_rep_good * 0.3)
+		GameState.report(tr("INFLUENCER_OK"))
+	else:
+		GameState.change_reputation(b.influencer_rep_bad)
+		GameState.report(tr("INFLUENCER_BAD"))
 
 
 func _leave_queue(c: Customer, say_key: String) -> void:

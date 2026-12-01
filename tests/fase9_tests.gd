@@ -21,6 +21,7 @@ func run() -> void:
 	await _test_audit_fixes_shop()
 	await _test_seasons()
 	_test_new_species()
+	await _test_influencer()
 	GameState.day_running = false
 	get_tree().paused = false
 
@@ -836,3 +837,74 @@ func _test_new_species() -> void:
 	var florida := GameState.get_zone("floridablanca")
 	check(float(florida.species_demand.get("pargo", 1.0)) > float(barrio.species_demand.get("pargo", 1.0)) * 3.0,
 		"el pargo rojo se pide mucho más en Floridablanca que en el barrio")
+
+
+func _influencer_site() -> WorkSite:
+	GameState.new_game()
+	GameState.reputation = 3.5
+	GameState.money = 200.0
+	var site: WorkSite = load("res://world/zones/barrio.tscn").instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	await get_tree().process_frame
+	site.spawner.auto_spawn = false
+	return site
+
+
+func _test_influencer() -> void:
+	print("-- Fase 9: evento de la influenciadora")
+	for zone in GameState.zones:
+		check(not zone.customer_weights.has("influencer"), "la influenciadora no aparece al azar en %s (solo como evento)" % zone.id)
+	GameState.new_game()
+	GameState.reputation = 3.5
+	var found := false
+	for i in 200:
+		for ev: Dictionary in GameState._roll_street_events():
+			found = found or ev.type == "influencer"
+	check(found, "con reputación 3 o más, a veces llega la influenciadora")
+	GameState.reputation = 1.0
+	var low := false
+	for i in 200:
+		for ev: Dictionary in GameState._roll_street_events():
+			low = low or ev.type == "influencer"
+	check(not low, "con poca reputación no llega")
+
+	# Buena reseña: más reputación y más gente el resto del día
+	var site: WorkSite = await _influencer_site()
+	var flow := GameState.calendar_flow_multiplier()
+	var influencer := site.events.fire("influencer") as Customer
+	check(influencer != null and influencer.ctype.id == "influencer" and influencer.ctype.min_quality == Economy.Quality.FRESH,
+		"llega la influenciadora (solo acepta pescado fresco)")
+	site.spawner.add_to_queue(influencer, FishOrder.new("mojarra", FishOrder.Prep.WHOLE))
+	influencer.max_price_per_kg = 100.0
+	var rep := GameState.reputation
+	var fresh := FishItem.create(GameState.get_species("mojarra"), 0.5, 99.0)
+	site.add_child(fresh)
+	fresh.add_step(FishOrder.Step.PACK)
+	site.spawner.serve(influencer, fresh)
+	check(int(GameState.stats["influencer_review"]) == 2 and GameState.reputation >= rep + GameState.balance.influencer_rep_good - 0.01,
+		"bien atendida, publica una reseña excelente y sube la reputación")
+	check(GameState.calendar_flow_multiplier() > flow * 1.2, "después de la buena reseña llega más gente ese día")
+	GameState.advance_minutes(24 * 60)
+	check(site.menus["summary"]._body.text.contains(tr("SUMMARY_INFLUENCER_GOOD")), "el resumen cuenta la reseña")
+	site.menus["summary"].close()
+	site.queue_free()
+	await get_tree().process_frame
+	get_tree().paused = false
+	GameState.start_day()
+	check(is_equal_approx(GameState.day_flow_bonus, 1.0), "al día siguiente la gente vuelve a lo normal")
+	GameState.day_running = false
+
+	# Mala reseña: si se cansa de esperar
+	site = await _influencer_site()
+	var bad := site.events.fire("influencer") as Customer
+	site.spawner.add_to_queue(bad, FishOrder.new("mojarra", FishOrder.Prep.WHOLE))
+	rep = GameState.reputation
+	site.spawner.on_customer_gave_up(bad)
+	check(int(GameState.stats["influencer_review"]) == -1 and GameState.reputation < rep + GameState.balance.influencer_rep_bad + GameState.balance.rep_lost_customer + 0.01,
+		"si la hace esperar, publica una mala reseña y baja la reputación")
+	site.queue_free()
+	await get_tree().process_frame
+	get_tree().paused = false
+	GameState.new_game()

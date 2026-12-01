@@ -109,6 +109,13 @@ Para que no todos los días sean iguales, hay temporadas que se repiten cada 6 s
 ## Especies nuevas (séptima entrega)
 - **Pargo rojo** y **corvina**: pescados de Colombia más caros. En el barrio casi no se piden, así que el comienzo no cambia. Se piden mucho en Girón y en **Floridablanca**, que ahora rinde más (unos $56 por día para un jugador normal, antes $44).
 
+## Evento nuevo: la influenciadora gastronómica (octava entrega)
+- Desde reputación 3, algunos días (15 %) llega a la calle una **influenciadora gastronómica**: blusa rosada y sombrero blanco. Un aviso avisa que viene.
+- Solo acepta pescado **fresco**.
+- **Bien atendida**: publica una reseña excelente; la reputación sube (+0,3) y **llega un 30 % más de gente el resto del día**.
+- **Si se cansa de esperar o le dan pescado que no le sirve**: mala reseña (−0,3).
+- El resumen del día cuenta cómo le fue. Los números están en el grupo "Influenciadora gastronómica" de `data/balance.tres`.
+
 ## Qué NO se pudo hacer desde aquí
 - **Descargar packs CC0** (Kenney y otros): el sistema de permisos de este entorno bloqueó la descarga, porque había que simular un navegador. Ustedes los pueden bajar en un minuto desde su navegador y agregarlos siguiendo [MODELOS_3D.md](../MODELOS_3D.md). Si los suben a GitHub, yo los conecto.
 - **Crear el `.exe`**: las plantillas de exportación de Godot no se pueden descargar desde aquí. Desde su editor es una sola vez: **Editor → Administrar plantillas de exportación → Descargar** (ver [EXPORTAR.md](../EXPORTAR.md)).

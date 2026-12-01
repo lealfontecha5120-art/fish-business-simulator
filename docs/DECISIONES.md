@@ -78,4 +78,5 @@ Cada decisión tiene número, fecha, estado y motivo. Si se cambia una decisión
 | D-073 | 2026-12-01 | El pescado de las neveras de la pescadería pierde cada noche lo mismo que la carretilla con hielo | Aprobada (ajustable) | Antes no se dañaba nunca, aunque pasaran semanas |
 | D-074 | 2026-12-01 | No se puede vender una nevera o vitrina si su pescado no cabe en las demás | Aprobada | Antes el pescado quedaba en el piso o se perdía |
 | D-075 | 2026-12-01 | **Temporadas y fiestas** como datos (`data/seasons/`): Semana Santa, Feria de Bucaramanga y la temporada del bacalao en Noruega, cada 42 días | Aprobada (ajustable) | Dan variedad y momentos para planear (ahorrar, comprar pescado), con sabor colombiano |
+| D-076 | 2026-12-01 | Evento de la influenciadora gastronómica (desde reputación 3): buena reseña = +reputación y +30 % de gente ese día; mala = −reputación | Aprobada (ajustable) | Un momento de tensión que premia atender rápido con pescado fresco |
 | D-015 | 2026-12-01 | Assets gratuitos: solo **CC0** o licencias que permitan uso comercial. Todo se registra en `CREDITOS.md` | Aprobada | Para evitar problemas legales en Steam |

@@ -107,6 +107,8 @@ var demo_override := false
 ## Logros desbloqueados: son de la computadora (no de la partida) y no se borran al empezar otra.
 var achievements_unlocked: Array[String] = []
 var achievements_path := "user://logros.json"
+## Más gente por el resto del día (por ejemplo, después de una buena reseña). Vuelve a 1 cada día.
+var day_flow_bonus := 1.0
 ## Avisos de la noche (préstamo de un vecino, venta del pescado al viajar): se muestran al
 ## empezar el día siguiente, porque durante la noche se cambia de escena.
 var overnight_notes: Array[String] = []
@@ -199,6 +201,7 @@ func new_game() -> void:
 func start_day() -> void:
 	time_minutes = balance.day_start_hour * 60.0
 	stats = _empty_stats()
+	day_flow_bonus = 1.0
 	_apply_wholesale_prices()
 	if is_at_property():
 		street_events = []
@@ -282,7 +285,7 @@ func _empty_stats() -> Dictionary:
 		"wages": 0.0, "staff_hiring": 0.0, "assistant_served": 0,
 		"deliveries": 0, "deliveries_lost": 0, "delivery_revenue": 0.0,
 		"shop_inspection": -1, "inspections_passed": 0, "messes_cleaned": 0,
-		"fish_sold": 0, "mission_rewards": 0.0,
+		"fish_sold": 0, "mission_rewards": 0.0, "influencer_review": 0,
 	}
 
 
@@ -1213,6 +1216,8 @@ func _roll_street_events() -> Array:
 	var end := balance.day_end_hour * 60
 	if randf() < balance.inspection_chance:
 		result.append({"type": "inspection", "minute": randi_range(start + 60, end - 60), "fired": false})
+	if reputation + 0.0001 >= balance.influencer_min_reputation and randf() < balance.influencer_chance:
+		result.append({"type": "influencer", "minute": randi_range(start + 60, end - 150), "fired": false})
 	if randf() < balance.thief_chance:
 		result.append({"type": "thief", "minute": randi_range(start + 45, end - 45), "fired": false})
 	var season := active_season()
@@ -1262,7 +1267,7 @@ func calendar_flow_multiplier() -> float:
 	var season := active_season()
 	if season:
 		mult *= season.demand_multiplier
-	return mult
+	return mult * day_flow_bonus
 
 
 ## Personas por segundo real que pasan por la calle ahora mismo.

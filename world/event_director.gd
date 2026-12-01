@@ -29,6 +29,10 @@ func fire(event_type: String) -> Node3D:
 		"tourist_bus":
 			GameState.report(tr("EVENT_TOURIST_BUS"))
 			spawner.spawn_tourist_bus(GameState.balance.tourist_bus_size)
+		"influencer":
+			GameState.report(tr("EVENT_INFLUENCER"))
+			Audio.play("phone", -4.0, 0.0)
+			return spawner.spawn_passerby(true, "influencer")
 	return null
 
 

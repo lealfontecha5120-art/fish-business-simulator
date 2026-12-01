@@ -754,3 +754,11 @@ MISSION_SEMANA_SANTA,Semana Santa,Holy Week
 MISSION_SEMANA_SANTA_DESC,Venda 40 pescados durante la Semana Santa.,Sell 40 fish during Holy Week.
 FISH_PARGO,Pargo rojo,Red snapper
 FISH_CORVINA,Corvina,Corvina
+CTYPE_INFLUENCER,Influenciadora gastronómica,Food influencer
+EVENT_INFLUENCER,¡Viene una influenciadora gastronómica a probar su pescado! Atiéndala rápido y con pescado bien fresco,A food influencer is coming to try your fish! Serve her quickly with very fresh fish
+INFLUENCER_GOOD,¡La influenciadora publicó una reseña excelente! Sube su reputación y llegará más gente hoy,The influencer posted a great review! Your reputation goes up and more people will come today
+INFLUENCER_OK,La influenciadora publicó una reseña normal,The influencer posted an average review
+INFLUENCER_BAD,La influenciadora publicó una mala reseña: baja su reputación,The influencer posted a bad review: your reputation drops
+SUMMARY_INFLUENCER_GOOD,Reseña de la influenciadora: excelente (más gente el resto del día),Influencer review: excellent (more people for the rest of the day)
+SUMMARY_INFLUENCER_OK,Reseña de la influenciadora: normal,Influencer review: average
+SUMMARY_INFLUENCER_BAD,Reseña de la influenciadora: mala,Influencer review: bad
