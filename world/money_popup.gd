@@ -1,0 +1,33 @@
+class_name MoneyPopup
+extends Label3D
+## Texto que sube y se desvanece donde pasó algo de dinero ("+$4.96" al vender).
+
+const RISE := 0.9
+const SECONDS := 1.3
+
+var _age := 0.0
+
+
+static func spawn(parent: Node, at: Vector3, text: String, color := Color(0.45, 1.0, 0.5)) -> MoneyPopup:
+	if parent == null or not parent.is_inside_tree():
+		return null
+	var popup := MoneyPopup.new()
+	popup.text = text
+	popup.modulate = color
+	popup.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	popup.no_depth_test = true
+	popup.font_size = 64
+	popup.outline_size = 14
+	popup.pixel_size = 0.004
+	popup.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	parent.add_child(popup)
+	popup.global_position = at
+	return popup
+
+
+func _process(delta: float) -> void:
+	_age += delta
+	position.y += RISE * delta / SECONDS
+	modulate.a = clampf(1.0 - (_age / SECONDS) ** 2, 0.0, 1.0)
+	if _age >= SECONDS:
+		queue_free()

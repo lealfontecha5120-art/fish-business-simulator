@@ -3,7 +3,6 @@ extends CanvasLayer
 ## contador de FPS, avisos temporales y ayuda de controles.
 
 const FPS_REFRESH_SECONDS := 0.25
-const HELP_KEYS: Array[String] = ["HELP_MOVE", "HELP_CAMERA", "HELP_INTERACT", "HELP_SYSTEM"]
 
 var _crosshair: Label
 var _prompt: Label
@@ -136,10 +135,7 @@ func is_help_visible() -> bool:
 
 func _refresh() -> void:
 	_fps.visible = bool(Settings.get_value("show_fps"))
-	var lines: PackedStringArray = []
-	for key in HELP_KEYS:
-		lines.append(tr(key))
-	_help.text = "\n".join(lines)
+	_help.text = get_help_text()
 	_update_fps_text()
 
 
@@ -152,7 +148,20 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Texto de "qué hacer ahora" (lo calcula la calle).
 func set_objective(text: String) -> void:
-	_objective.text = text
+	_objective.text = Settings.adapt_hold_text(text)
+
+
+## Ayuda en pantalla con las teclas que el jugador tiene ahora (cambian en Opciones).
+func get_help_text() -> String:
+	var b := func(action: String) -> String: return Settings.get_binding_text(action)
+	var move: Array[String] = [b.call("move_forward"), b.call("move_left"), b.call("move_back"), b.call("move_right")]
+	var move_text := "".join(move) if move.all(func(k: String) -> bool: return k.length() == 1) else "/".join(move)
+	return "\n".join([
+		tr("HELP_MOVE") % [move_text, b.call("sprint"), b.call("jump")],
+		tr("HELP_CAMERA") % b.call("toggle_camera"),
+		tr("HELP_INTERACT") % [Settings.get_bindings_text("interact"), b.call("throw"), b.call("offer_extra")],
+		tr("HELP_SYSTEM") % [b.call("tablet"), b.call("build_mode"), b.call("toggle_help")],
+	])
 
 
 func get_status_text() -> String:

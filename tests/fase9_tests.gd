@@ -14,6 +14,7 @@ func run() -> void:
 	await _test_steam_demo_export()
 	await _test_art()
 	await _test_credits()
+	await _test_polish_and_performance()
 	GameState.day_running = false
 	get_tree().paused = false
 
@@ -125,7 +126,7 @@ func _test_accessibility() -> void:
 	Settings.save_path = test_path
 	Settings.save_now()
 	Settings.reset_bindings()
-	check(Settings.get_binding_text("jump") == "Space", "teclas de fábrica restauradas")
+	check(Settings.get_binding_text("jump") == tr("KEYNAME_SPACE"), "teclas de fábrica restauradas")
 	Settings.load_settings()
 	check(Settings.get_binding_text("jump") == "J" and Settings.get_binding_text("throw") == tr("KEY_MOUSE_MIDDLE"),
 		"las teclas cambiadas se guardan y se cargan")
@@ -286,13 +287,16 @@ func _test_art() -> void:
 	var fish := FishItem.create(GameState.get_species("mojarra"), 0.5, 95.0)
 	site.add_child(fish)
 	await get_tree().process_frame
-	var whole_parts := fish._visual_root.get_child_count()
-	check(whole_parts >= 8, "el pescado entero tiene cuerpo, cola, aleta y ojos (%d piezas)" % whole_parts)
+	var whole_mesh := fish._visual_root.get_node("FishMesh") as MeshInstance3D
+	var whole_vertices: int = whole_mesh.mesh.surface_get_array_len(0)
+	check(fish._visual_root.get_child_count() == 1 and whole_vertices > 400,
+		"el pescado entero (cuerpo, cola, aletas y ojos) es una sola malla (%d vértices)" % whole_vertices)
 	fish.add_step(FishOrder.Step.SCALE)
 	fish.add_step(FishOrder.Step.GUT)
 	fish.add_step(FishOrder.Step.STEAKS)
 	await get_tree().process_frame
-	check(fish._visual_root.get_child_count() == 6, "en postas se ven 3 rodajas con piel y carne")
+	check(fish._visual_root.get_child_count() == 1 and (fish._visual_root.get_child(0) as MeshInstance3D).mesh.surface_get_array_len(0) > 300,
+		"en postas se ven 3 rodajas con piel y carne (una sola malla)")
 	fish.queue_free()
 
 	# Modelos de packs CC0: se pueden poner desde el Inspector
@@ -336,3 +340,59 @@ func _test_credits() -> void:
 	check(text.contains("FreeType") or text.contains("Copyright"), "los créditos incluyen los componentes de terceros")
 	menu.queue_free()
 	await get_tree().process_frame
+
+
+# --- Pulido y rendimiento ------------------------------------------------------------
+
+func _test_polish_and_performance() -> void:
+	print("-- Fase 9: pulido y rendimiento")
+	GameState.new_game()
+	var site: WorkSite = load("res://world/zones/plaza.tscn").instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	await get_tree().process_frame
+	check(ScreenFade.get_alpha() > 0.8, "al empezar el día la pantalla viene de negro")
+	await get_tree().create_timer(1.0).timeout
+	check(ScreenFade.get_alpha() < 0.5, "y se aclara sola en menos de un segundo")
+
+	# Bloques fijos unidos en pocas mallas; colisiones intactas
+	var merged := site.get_node_or_null("MergedGeometry")
+	check(merged != null and merged.get_child_count() > 0 and merged.get_child_count() < 40,
+		"los bloques fijos de la zona se dibujan en pocas mallas (%d)" % (merged.get_child_count() if merged else 0))
+	var wall := site.get_node("Buildings").get_child(0) as GreyboxBlock
+	check(wall.get_mesh_instance() == null and wall.get_child_count() >= 1, "cada bloque unido conserva su colisión")
+	var cart_blocks := site.cart.find_children("*", "StaticBody3D", true, false).filter(func(n: Node) -> bool: return n is GreyboxBlock)
+	check(cart_blocks.all(func(b: GreyboxBlock) -> bool: return b.get_mesh_instance() != null), "la carretilla no se une (sus partes cambian con las mejoras)")
+	var person := site.find_children("*VendorPerson", "", true, false)[0] as Node3D
+	check(person.find_children("*", "MeshInstance3D", true, false).size() == 5, "cada persona se dibuja con 5 piezas (cuerpo, brazos y piernas)")
+
+	# Dinero flotante al vender
+	var c := site.spawner.spawn_passerby(true, "habitual")
+	site.spawner.add_to_queue(c, FishOrder.new("mojarra", FishOrder.Prep.WHOLE))
+	c.max_price_per_kg = 100.0
+	var sold := FishItem.create(GameState.get_species("mojarra"), 0.5, 95.0)
+	site.add_child(sold)
+	sold.add_step(FishOrder.Step.PACK)
+	site.spawner.serve(c, sold)
+	var popups := site.find_children("*", "Label3D", true, false).filter(func(n: Node) -> bool: return n is MoneyPopup)
+	check(popups.size() == 1 and (popups[0] as MoneyPopup).text.begins_with("+$"), "al vender aparece el dinero flotando (+$)")
+	await get_tree().create_timer(MoneyPopup.SECONDS + 0.3).timeout
+	await get_tree().process_frame
+	check(site.find_children("*", "Label3D", true, false).filter(func(n: Node) -> bool: return n is MoneyPopup).is_empty(), "el dinero flotante desaparece solo")
+
+	# Ayuda en pantalla con las teclas actuales; textos de un clic
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_J
+	Settings.rebind("jump", key)
+	check(site.hud.get_help_text().contains("J: ") and not site.hud.get_help_text().contains("%s"), "la ayuda en pantalla muestra la tecla nueva")
+	Settings.reset_bindings()
+	check(site.hud.get_help_text().contains(tr("KEYNAME_SPACE")), "la ayuda vuelve a las teclas de fábrica")
+	Settings.set_value("hold_to_work", false)
+	check(Settings.adapt_hold_text(tr("RENO_ACTION_DIRT")).begins_with("Haga clic") or Settings.adapt_hold_text(tr("RENO_ACTION_DIRT")).begins_with("Click"),
+		"con un clic, los textos dicen \"Haga clic\" en vez de \"Mantenga clic\"")
+	Settings.set_value("hold_to_work", true)
+	check(Settings.adapt_hold_text(tr("RENO_ACTION_DIRT")) == tr("RENO_ACTION_DIRT"), "con la opción normal los textos no cambian")
+	site.queue_free()
+	await get_tree().process_frame
+	GameState.new_game()

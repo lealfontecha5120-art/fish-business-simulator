@@ -89,7 +89,7 @@ func _update_prompt() -> void:
 			elif receive_text != "":
 				text = receive_text + "\n" + text
 	elif focused and focused.has_method("get_interaction_text"):
-		text = focused.get_interaction_text()
+		text = Settings.adapt_hold_text(focused.get_interaction_text())
 	if text != _last_prompt:
 		_last_prompt = text
 		prompt_changed.emit(text)

@@ -279,21 +279,53 @@ static func dict_to_event(data: Dictionary) -> InputEvent:
 	return null
 
 
+## Todas las teclas y botones del ratón de una acción, por ejemplo "E / Clic izquierdo".
+func get_bindings_text(action: String) -> String:
+	var parts: PackedStringArray = []
+	for ev in InputMap.action_get_events(action):
+		if ev is InputEventKey or ev is InputEventMouseButton:
+			parts.append(_event_text(ev))
+	return " / ".join(parts) if not parts.is_empty() else "—"
+
+
+## Con "mantener clic" apagado, los textos dicen "Haga clic" en vez de "Mantenga clic".
+const HOLD_TEXT_REPLACEMENTS := [
+	["Mantenga clic", "Haga clic"], ["mantenga clic", "haga clic"],
+	["Hold left click", "Left click"], ["Hold click", "Click"], ["hold click", "click"],
+]
+
+
+func adapt_hold_text(text: String) -> String:
+	if get_value("hold_to_work"):
+		return text
+	for pair in HOLD_TEXT_REPLACEMENTS:
+		text = text.replace(pair[0], pair[1])
+	return text
+
+
+func _event_text(ev: InputEvent) -> String:
+	if ev is InputEventKey:
+		var k := ev as InputEventKey
+		var key_name := OS.get_keycode_string(k.physical_keycode if k.physical_keycode != KEY_NONE else k.keycode)
+		# Algunas teclas tienen nombre en español (por ejemplo "Space" → "Espacio").
+		var translation_key := "KEYNAME_" + key_name.to_upper().replace(" ", "_")
+		var translated := tr(translation_key)
+		return translated if translated != translation_key else key_name
+	match (ev as InputEventMouseButton).button_index:
+		MOUSE_BUTTON_LEFT:
+			return tr("KEY_MOUSE_LEFT")
+		MOUSE_BUTTON_RIGHT:
+			return tr("KEY_MOUSE_RIGHT")
+		MOUSE_BUTTON_MIDDLE:
+			return tr("KEY_MOUSE_MIDDLE")
+	return tr("KEY_MOUSE_OTHER") % int((ev as InputEventMouseButton).button_index)
+
+
 ## Texto de la tecla principal (teclado o ratón) de una acción, por ejemplo "E" o "Clic izquierdo".
 func get_binding_text(action: String) -> String:
 	for ev in InputMap.action_get_events(action):
-		if ev is InputEventKey:
-			var k := ev as InputEventKey
-			return OS.get_keycode_string(k.physical_keycode if k.physical_keycode != KEY_NONE else k.keycode)
-		if ev is InputEventMouseButton:
-			match (ev as InputEventMouseButton).button_index:
-				MOUSE_BUTTON_LEFT:
-					return tr("KEY_MOUSE_LEFT")
-				MOUSE_BUTTON_RIGHT:
-					return tr("KEY_MOUSE_RIGHT")
-				MOUSE_BUTTON_MIDDLE:
-					return tr("KEY_MOUSE_MIDDLE")
-			return tr("KEY_MOUSE_OTHER") % int((ev as InputEventMouseButton).button_index)
+		if ev is InputEventKey or ev is InputEventMouseButton:
+			return _event_text(ev)
 	return "—"
 
 

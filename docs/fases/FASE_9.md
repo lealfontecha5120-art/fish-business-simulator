@@ -37,6 +37,20 @@
   - Guía en [EXPORTAR.md](../EXPORTAR.md).
 - **Créditos** en el menú principal: el equipo, el sonido original y la **licencia de Godot y sus componentes**, que la ley pide incluir en el juego publicado.
 
+## Agregado después de la primera entrega
+- **Rendimiento para el PC mínimo**:
+  - Los bloques fijos de cada zona (edificios, pisos, puestos) se unen al cargar en pocas mallas grandes, por trozos de 24 m.
+  - Cada persona se dibuja con 5 piezas en vez de unas 16, y cada pescado con una sola pieza.
+  - En la plaza llena (30 personas), las **llamadas de dibujo bajaron de unas 1.070 a 356 (−67 %)**. Es la cifra que más pesa en un procesador como el i5-3550.
+  - Herramienta para medirlo: `tests/benchmark.tscn`.
+  - Los scripts tardan menos de 2 ms por cuadro (medido sin pantalla).
+- **Dinero flotante** ("+$4.96") al vender y al entregar domicilios.
+- **Fundido** al empezar cada día.
+- **La ayuda en pantalla (F1) muestra las teclas que cada jugador eligió**. Con "trabajar con un clic", los textos dicen "Haga clic" en vez de "Mantenga clic".
+- Los nombres de las teclas salen en español ("Espacio", "Supr", "Flecha arriba").
+- **Textos para la página de Steam** en español e inglés: descripciones, características, etiquetas, requisitos, capturas sugeridas y guion del tráiler. Están en [TIENDA_STEAM.md](../TIENDA_STEAM.md).
+- **Revisión del inglés**: no quedan textos sin traducir; se mejoraron dos frases.
+
 ## Qué NO se pudo hacer desde aquí
 - **Descargar packs CC0** (Kenney y otros): el sistema de permisos de este entorno bloqueó la descarga, porque había que simular un navegador. Ustedes los pueden bajar en un minuto desde su navegador y agregarlos siguiendo [MODELOS_3D.md](../MODELOS_3D.md). Si los suben a GitHub, yo los conecto.
 - **Crear el `.exe`**: las plantillas de exportación de Godot no se pueden descargar desde aquí. Desde su editor es una sola vez: **Editor → Administrar plantillas de exportación → Descargar** (ver [EXPORTAR.md](../EXPORTAR.md)).
@@ -46,7 +60,7 @@
 ## Qué verificó Claude
 | Verificado | Cómo |
 |---|---|
-| ✅ 1.389 pruebas automáticas (110 nuevas): <ul><li>Sonido: archivos, volumen y silencio, música y ambiente según el lugar, sonidos de comprar, agarrar, escamar, vender, multas, botones y fin del día.</li><li>Accesibilidad: tamaño del texto, cambiar teclas (guardar, cargar, choques, ratón, teclas de fábrica, panel) y trabajar con un clic.</li><li>Steam: los logros se envían y el juego funciona sin Steam.</li><li>Demo: zonas y casa bloqueadas, fin en el día 7.</li><li>Exportación, ícono y OpenGL.</li><li>Arte: personas que caminan, pescadero, vendedores, pescado, modelos 3D opcionales.</li><li>Créditos con la licencia de Godot.</li></ul> | `tests/test_runner.tscn` |
+| ✅ 1.412 pruebas automáticas (133 nuevas): <ul><li>Sonido: archivos, volumen y silencio, música y ambiente según el lugar, sonidos de comprar, agarrar, escamar, vender, multas, botones y fin del día.</li><li>Accesibilidad: tamaño del texto, cambiar teclas (guardar, cargar, choques, ratón, teclas de fábrica, panel) y trabajar con un clic.</li><li>Steam: los logros se envían y el juego funciona sin Steam.</li><li>Demo: zonas y casa bloqueadas, fin en el día 7.</li><li>Exportación, ícono y OpenGL.</li><li>Arte: personas que caminan, pescadero, vendedores, pescado, modelos 3D opcionales.</li><li>Créditos con la licencia de Godot.</li></ul> | `tests/test_runner.tscn` |
 | ✅ Capturas del menú, opciones, cambiar teclas, créditos, la pescadería con el ayudante, Noruega y la plaza con el arte nuevo | Capturas por software |
 | ❌ **No verificado**: cómo **suenan** (no puedo escuchar), los FPS reales en sus PC y el `.exe` en Windows | Eso lo dicen ustedes |
 
@@ -74,6 +88,8 @@ ARTE
 
 ACCESIBILIDAD
 9.  [ ] Cambio el tamaño del texto y los menús se agrandan
+    [ ] Si cambio una tecla, la ayuda de abajo (F1) muestra la tecla nueva
+    [ ] Al vender sale el dinero flotando ("+$") y cada día empieza con un fundido
 10. [ ] Apago "Mantener clic para trabajar" y con un clic escamo sin mantener
 11. [ ] Cambio una tecla (por ejemplo, saltar) y funciona; "Teclas de fábrica" la devuelve
 

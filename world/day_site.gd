@@ -139,6 +139,7 @@ func _begin_day() -> void:
 		lines.append(tr("QUICK_TEST_NOTE"))
 	hud.show_toast("\n".join(lines), 5.0)
 	Audio.set_location_mood()
+	ScreenFade.fade_in()
 
 
 func _on_day_ended(summary: Dictionary) -> void:

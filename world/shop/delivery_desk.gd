@@ -171,6 +171,7 @@ func _complete(o: Dictionary) -> void:
 	GameState.change_reputation(b.rep_delivery_done)
 	GameState.report(tr("DELIVERY_SENT") % GameState.format_money(total))
 	Audio.play("register", -4.0, 0.03)
+	MoneyPopup.spawn(get_parent(), global_position + Vector3(0, 1.6, 0), "+" + GameState.format_money(total))
 	orders.erase(o)
 	completed += 1
 	_courier_away = b.delivery_trip_minutes

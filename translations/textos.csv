@@ -40,10 +40,10 @@ HUD_CAMERA_FIRST,Cámara: primera persona,Camera: first person
 HUD_CAMERA_THIRD,Cámara: tercera persona,Camera: third person
 HUD_STRESS_ON,Prueba de rendimiento: %d peatones,Performance test: %d pedestrians
 HUD_STRESS_OFF,Prueba de rendimiento desactivada,Performance test off
-HELP_MOVE,WASD: moverse    Shift: correr    Espacio: saltar,WASD: move    Shift: run    Space: jump
-HELP_CAMERA,V: cambiar cámara (primera / tercera persona),V: switch camera (first / third person)
-HELP_INTERACT,E o clic: interactuar    Clic derecho: lanzar / no    R: ñapa,E or click: interact    Right click: throw / no    R: ñapa
-HELP_SYSTEM,Esc: pausa    Tab: mapa    B: construir (en su local)    F3: FPS    F1: ayuda,Esc: pause    Tab: map    B: build (in your shop)    F3: FPS    F1: help
+HELP_MOVE,%s: moverse    %s: correr    %s: saltar,%s: move    %s: run    %s: jump
+HELP_CAMERA,%s: cambiar cámara (primera / tercera persona),%s: switch camera (first / third person)
+HELP_INTERACT,%s: interactuar    %s: lanzar / no    %s: ñapa,%s: interact    %s: throw / no    %s: ñapa
+HELP_SYSTEM,Esc: pausa    %s: mapa    %s: construir (en su local)    F3: FPS    %s: ayuda,Esc: pause    %s: map    %s: build (in your shop)    F3: FPS    %s: help
 FISH_MOJARRA,Mojarra roja,Red tilapia
 FISH_BOCACHICO,Bocachico,Bocachico
 FISH_CACHAMA,Cachama,Cachama
@@ -134,7 +134,7 @@ SUMMARY_PROFIT,Ganancia del día: %s,Today's profit: %s
 SUMMARY_MONEY,Dinero total: %s,Total money: %s
 SUMMARY_SERVED,Clientes atendidos: %d (%.1f kg vendidos),Customers served: %d (%.1f kg sold)
 SUMMARY_LOST,Clientes que se cansaron de esperar: %d,Customers who got tired of waiting: %d
-SUMMARY_EXPENSIVE,Les pareció caro: %d,Thought it was too expensive: %d
+SUMMARY_EXPENSIVE,Les pareció caro: %d,Found it too expensive: %d
 SUMMARY_BAD_FISH,Pescado dañado rechazado: %d,Spoiled fish rejected: %d
 SUMMARY_REPUTATION,Reputación: %.1f → %.1f de 5,Reputation: %.1f → %.1f of 5
 SUMMARY_NEXT_DAY,Dormir y empezar el día siguiente,Sleep and start the next day
@@ -533,7 +533,7 @@ TUTORIAL_PREPARED,Preparar un pescado en la tabla,Prepare a fish on the board
 TUTORIAL_SOLD,Venderle a un cliente,Sell to a customer
 TUTORIAL_DAY_DONE,Terminar el día,Finish the day
 QUICK_TEST_NOTE,"Prueba rápida (F6): tiene dinero y reputación de prueba, y esta partida NO se guarda","Quick test (F6): you have test money and reputation, and this game is NOT saved"
-QUICK_TEST_NO_SAVE,"Prueba rápida (F6): esta partida no se guarda (su partida real queda intacta)","Quick test (F6): this game is not saved (your real game stays untouched)"
+QUICK_TEST_NO_SAVE,Prueba rápida (F6): esta partida no se guarda (su partida real queda intacta),Quick test (F6): this game is not saved (your real game stays untouched)
 ZONE_GIRON,Girón (centro histórico),Girón (old town)
 ZONE_GIRON_DESC,"Calles coloniales y turistas, sobre todo el fin de semana. Les encanta el bocachico.","Colonial streets and tourists, especially on weekends. They love bocachico."
 ZONE_FLORIDA,Floridablanca (sector comercial),Floridablanca (shopping district)
@@ -592,7 +592,7 @@ DELIVERY_LINE,%s · %d min,%s · %d min
 DELIVERY_RESTAURANT_TAG,[Restaurante],[Restaurant]
 DELIVERY_COURIER_AWAY,El domiciliario está repartiendo,The rider is out delivering
 GOAL_SHOP_DELIVERY,Domicilio pendiente: %s. Prepárelo y déjelo en la canasta,Pending delivery: %s. Prepare it and leave it in the basket
-SUMMARY_DELIVERIES,Domicilios entregados: %d (%s) · cancelados: %d,Deliveries: %d (%s) · cancelled: %d
+SUMMARY_DELIVERIES,Domicilios entregados: %d (%s) · cancelados: %d,Deliveries completed: %d (%s) · cancelled: %d
 SHOP_MESS_CLEAN,Mantenga clic: limpiar escamas y sangre (%d %%),Hold click: clean scales and blood (%d %%)
 SHOP_INSPECTOR_ARRIVES,¡Llegó el inspector sanitario a revisar la pescadería!,The health inspector is here to check your fish shop!
 SHOP_INSPECTOR_NAME,Inspector sanitario,Health inspector
@@ -724,3 +724,13 @@ CREDITS_ART,Modelos 3D: hechos con figuras dentro del proyecto. Los packs gratui
 CREDITS_THANKS,Gracias a quienes prueban el juego y a las pescaderías de Santander.,Thanks to everyone who playtests the game and to the fish shops of Santander.
 CREDITS_GODOT_TITLE,Licencia de Godot Engine,Godot Engine license
 CREDITS_THIRD_PARTY_TITLE,Componentes de terceros de Godot Engine,Godot Engine third-party components
+KEYNAME_SPACE,Espacio,Space
+KEYNAME_ESCAPE,Esc,Esc
+KEYNAME_ENTER,Enter,Enter
+KEYNAME_DELETE,Supr,Delete
+KEYNAME_UP,Flecha arriba,Up arrow
+KEYNAME_DOWN,Flecha abajo,Down arrow
+KEYNAME_LEFT,Flecha izquierda,Left arrow
+KEYNAME_RIGHT,Flecha derecha,Right arrow
+KEYNAME_BACKSPACE,Retroceso,Backspace
+KEYNAME_CTRL,Ctrl,Ctrl

@@ -17,6 +17,7 @@ extends DaySite
 func _ready() -> void:
 	super._ready()
 	_replace_background_vendors()
+	StaticMerger.merge_greybox(self)
 
 
 ## Los vendedores de fondo de la escena (cápsulas "...Vendor") se cambian por personas.

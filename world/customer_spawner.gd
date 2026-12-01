@@ -215,6 +215,7 @@ func _sell_fish(c: Customer, fish: FishItem, pay: float, tip: float) -> void:
 	GameState.stats["fish_sold"] = int(GameState.stats.get("fish_sold", 0)) + 1
 	GameState.mark_tutorial("sold")
 	Audio.play("register", -4.0, 0.03)
+	MoneyPopup.spawn(get_parent(), c.global_position + Vector3(0, 2.6, 0), "+" + GameState.format_money(pay + tip))
 	GameState.report(tr("SALE_DONE") % GameState.format_money(pay + tip)
 		+ ("  " + tr("SALE_TIP") if tip > 0.0 else ""))
 	c.delivered += 1

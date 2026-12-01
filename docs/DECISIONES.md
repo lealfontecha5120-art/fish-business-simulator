@@ -68,4 +68,6 @@ Cada decisión tiene número, fecha, estado y motivo. Si se cambia una decisión
 | D-063 | 2026-12-01 | **Demo** con la característica de exportación `demo`: 7 días, barrio, plaza y local de La Esperanza | Aprobada (ajustable) | Para el Steam Next Fest; muestra el ciclo completo sin regalar el juego |
 | D-064 | 2026-12-01 | Si no hay Vulkan ni DirectX 12, el juego cambia solo a OpenGL 3.3 | Aprobada | Cubre tarjetas como la R9 270X del requisito mínimo |
 | D-065 | 2026-12-01 | Pantalla de **Créditos** con la licencia de Godot y sus componentes | Aprobada | La licencia MIT lo exige en el juego publicado |
+| D-066 | 2026-12-01 | Rendimiento: los bloques fijos de cada zona se unen al cargar en mallas por trozos de 24 m (con el color en los vértices); personas de 5 piezas y pescados de 1 | Aprobada | En la plaza llena bajan las llamadas de dibujo de ~1.070 a 356; el procesador del requisito mínimo es lo que más limita |
+| D-067 | 2026-12-01 | La ayuda en pantalla se arma con las teclas actuales del jugador | Aprobada | Si cambia teclas, la ayuda no queda desactualizada |
 | D-015 | 2026-12-01 | Assets gratuitos: solo **CC0** o licencias que permitan uso comercial. Todo se registra en `CREDITOS.md` | Aprobada | Para evitar problemas legales en Steam |

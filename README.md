@@ -51,6 +51,8 @@ godot --headless --path . --import
 godot --headless --path . res://tests/test_runner.tscn
 # Simular días completos con un jugador robot (balance): <días> <segundos por pedido>
 godot --headless --fixed-fps 60 --path . res://tests/bot_day.tscn -- 3 5 barrio
+# Rendimiento (con pantalla): llamadas de dibujo y tiempo de scripts en una escena llena
+godot --path . res://tests/benchmark.tscn -- plaza 30
 # Solo una suite de pruebas (más rápido)
 godot --headless --path . res://tests/test_runner.tscn -- fase8
 # Simulador rápido de economía (escribe docs/balance/SIMULACION.md)
@@ -70,5 +72,6 @@ godot --headless --path . res://tools/economy_report.tscn -- 150
 | [docs/MODELOS_3D.md](docs/MODELOS_3D.md) | Cómo agregar modelos 3D gratuitos (CC0) al juego |
 | [docs/EXPORTAR.md](docs/EXPORTAR.md) | Cómo crear el .exe de Windows (juego completo y demo) |
 | [docs/STEAM.md](docs/STEAM.md) | Qué está listo para Steam y qué pasos faltan |
+| [docs/TIENDA_STEAM.md](docs/TIENDA_STEAM.md) | Textos de la página de Steam (español e inglés), capturas y guion del tráiler |
 | [docs/PROMPT_MAESTRO.md](docs/PROMPT_MAESTRO.md) | Prompt para continuar el proyecto con una IA |
 | [CREDITOS.md](CREDITOS.md) | Créditos y licencias |
