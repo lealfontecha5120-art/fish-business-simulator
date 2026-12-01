@@ -213,6 +213,9 @@ func _update_status() -> void:
 		GameState.format_money(GameState.money), tr("HUD_DAY"), GameState.day, GameState.get_weekday_name(),
 		GameState.format_time(), GameState.get_location_name(), GameState.get_weather_name(),
 		tr("HUD_REPUTATION"), GameState.reputation]
+	var season := GameState.active_season()
+	if season:
+		_status.text = _status.text.replace(GameState.get_weather_name(), GameState.get_weather_name() + " · " + tr(season.name_key))
 	_status.text += "\n" + tr("HUD_ENERGY_MOOD") % [int(GameState.energy), int(GameState.mood)]
 	if GameState.is_tired():
 		_status.text += "  " + tr("HUD_TIRED")

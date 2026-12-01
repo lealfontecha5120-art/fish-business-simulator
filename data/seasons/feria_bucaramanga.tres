@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SeasonData" format=3]
+
+[ext_resource type="Script" path="res://data/season_data.gd" id="1_season"]
+
+[resource]
+script = ExtResource("1_season")
+id = "feria_bucaramanga"
+name_key = "SEASON_FERIA"
+description_key = "SEASON_FERIA_DESC"
+region = "colombia"
+cycle_days = 42
+start_day = 15
+duration_days = 3
+demand_multiplier = 1.25
+tourist_bus_multiplier = 2.5
+price_tolerance_multiplier = 1.05
+wholesale_multiplier = 1.0
+species_demand = {
+
+}
+species_wholesale = {
+
+}

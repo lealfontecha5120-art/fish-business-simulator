@@ -93,7 +93,7 @@ func on_customer_decide(c: Customer) -> void:
 	var tolerance := randf_range(b.price_tolerance_min, b.price_tolerance_max)
 	if c.ctype:
 		tolerance *= c.ctype.price_tolerance_multiplier
-	tolerance *= GameState.tool_effect("price_tolerance") * price_tolerance_bonus()
+	tolerance *= GameState.tool_effect("price_tolerance") * price_tolerance_bonus() * GameState.season_price_tolerance()
 	c.max_price_per_kg = GameState.get_reference_price(order.species_id) * tolerance
 	if GameState.get_sell_price(order.species_id) > c.max_price_per_kg:
 		c.say("CUSTOMER_TOO_EXPENSIVE")
@@ -146,7 +146,7 @@ func make_order(ctype: CustomerType = null, quantity := 1) -> FishOrder:
 	var zone_demand: Dictionary = GameState.get_zone().species_demand
 	var all_species := GameState.get_zone_species()
 	var weights := all_species.map(func(s: FishSpecies) -> float:
-		var w := s.demand_weight * float(zone_demand.get(s.id, 1.0))
+		var w := s.demand_weight * float(zone_demand.get(s.id, 1.0)) * GameState.season_species_demand(s.id)
 		if ctype:
 			w *= float(ctype.species_preference.get(s.id, 1.0))
 		return w)

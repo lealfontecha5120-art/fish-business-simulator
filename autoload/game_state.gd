@@ -29,6 +29,7 @@ const FURNITURE_DIR := "res://data/furniture/"
 const EMPLOYEES_DIR := "res://data/employees/"
 const MISSIONS_DIR := "res://data/missions/"
 const ACHIEVEMENTS_DIR := "res://data/achievements/"
+const SEASONS_DIR := "res://data/seasons/"
 ## Estadísticas del día que se suman a las acumuladas de la partida al terminar cada día.
 const LIFETIME_DAY_KEYS: Array[String] = ["fish_sold", "served", "kg_sold", "napas", "haggles", "deliveries",
 	"inspections_passed", "messes_cleaned", "assistant_served"]
@@ -49,6 +50,7 @@ var furniture: Array[FurnitureData] = []
 var employee_types: Array[EmployeeData] = []
 var missions: Array[GoalData] = []
 var achievements: Array[GoalData] = []
+var seasons: Array[SeasonData] = []
 
 ## true desde que se empieza una partida (menú principal → Jugar).
 var game_active := false
@@ -133,6 +135,7 @@ func _load_data() -> void:
 	missions.assign(_load_dir(MISSIONS_DIR))
 	missions.sort_custom(func(a: GoalData, b: GoalData) -> bool: return a.order < b.order)
 	achievements.assign(_load_dir(ACHIEVEMENTS_DIR))
+	seasons.assign(_load_dir(SEASONS_DIR))
 	achievements.sort_custom(func(a: GoalData, b: GoalData) -> bool: return a.order < b.order)
 	tools.assign(_load_dir(TOOLS_DIR))
 	tools.sort_custom(func(a: ToolData, b: ToolData) -> bool:
@@ -521,8 +524,11 @@ func set_sell_price(id: String, price: float) -> void:
 
 func _apply_wholesale_prices() -> void:
 	var v := balance.wholesale_daily_variation
+	var season := active_season()
 	for s in species:
 		var price := s.wholesale_price_per_kg * randf_range(1.0 - v, 1.0 + v)
+		if season and season.region == get_zone().region:
+			price *= season.wholesale_multiplier * float(season.species_wholesale.get(s.id, 1.0))
 		match get_news_for(s.id):
 			"deal":
 				price *= 1.0 - balance.deal_discount
@@ -872,6 +878,30 @@ func is_demo_over() -> bool:
 	return is_demo() and day >= balance.demo_days
 
 
+# --- Temporadas y fiestas -----------------------------------------------------
+
+## La temporada activa en la región de la zona de ese día (o null). Sin día: hoy.
+func active_season(for_day := -1) -> SeasonData:
+	var d := day if for_day < 0 else for_day
+	var region := get_zone().region
+	for s in seasons:
+		if s.region == region and s.is_active_on(d):
+			return s
+	return null
+
+
+## Cuánto más están dispuestos a pagar los clientes por la temporada de hoy.
+func season_price_tolerance() -> float:
+	var s := active_season()
+	return s.price_tolerance_multiplier if s else 1.0
+
+
+## Multiplicador de demanda de una especie por la temporada de hoy.
+func season_species_demand(species_id: String) -> float:
+	var s := active_season()
+	return float(s.species_demand.get(species_id, 1.0)) if s else 1.0
+
+
 # --- Misiones y logros -------------------------------------------------------
 
 func _merge_day_into_lifetime() -> void:
@@ -882,6 +912,10 @@ func _merge_day_into_lifetime() -> void:
 		lifetime["shop_days"] = int(lifetime.get("shop_days", 0)) + 1
 	if get_zone().region == "norway":
 		lifetime["kg_norway"] = float(lifetime.get("kg_norway", 0.0)) + float(stats.get("kg_sold", 0.0))
+	var season := active_season()
+	if season:
+		var key := "season_fish_" + season.id
+		lifetime[key] = int(lifetime.get(key, 0)) + int(stats.get("fish_sold", 0))
 
 
 ## Valor acumulado de una estadística, contando lo que va del día de hoy.
@@ -894,6 +928,8 @@ func lifetime_value(key: String) -> float:
 			value += 1.0
 		elif key == "kg_norway" and get_zone().region == "norway":
 			value += float(stats.get("kg_sold", 0.0))
+		elif key.begins_with("season_fish_") and active_season() and key == "season_fish_" + active_season().id:
+			value += float(stats.get("fish_sold", 0))
 	return value
 
 
@@ -1179,7 +1215,8 @@ func _roll_street_events() -> Array:
 		result.append({"type": "inspection", "minute": randi_range(start + 60, end - 60), "fired": false})
 	if randf() < balance.thief_chance:
 		result.append({"type": "thief", "minute": randi_range(start + 45, end - 45), "fired": false})
-	if randf() < get_zone().tourist_bus_chance:
+	var season := active_season()
+	if randf() < get_zone().tourist_bus_chance * (season.tourist_bus_multiplier if season else 1.0):
 		result.append({"type": "tourist_bus", "minute": randi_range(start + 90, end - 120), "fired": false})
 	return result
 
@@ -1222,6 +1259,9 @@ func calendar_flow_multiplier() -> float:
 	var mult: float = balance.weekday_flow[get_weekday()] * balance.weather_flow[weather]
 	if is_weekend():
 		mult *= get_zone().weekend_multiplier
+	var season := active_season()
+	if season:
+		mult *= season.demand_multiplier
 	return mult
 
 

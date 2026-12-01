@@ -265,7 +265,16 @@ Tabla completa en [PARTIDA_COMPLETA.md](PARTIDA_COMPLETA.md) (`tools/campaign_re
 - **La casa llega más tarde** que las ~10 h previstas en la Fase 7. Pero el simulador es pesimista con la pescadería: el robot jugando de verdad ganó $87–304 por día con empleados.
 - **No se cambió el precio de la casa** ($2.000) hasta tener la opinión del equipo. Si se siente lenta, bajarla a $1.500 o subir un poco la ganancia del local.
 
-## 15. Cómo volver a medir
+## 15. Temporadas y fiestas
+| Temporada | Región | Cuándo | Duración | Gente | Pagan | Mayorista | Especies |
+|---|---|---|---|---|---|---|---|
+| Semana Santa | Colombia | día 36, y cada 42 días | 7 días | ×1.6 | ×1.1 | ×1.15 | bocachico ×1.6, bagre ×1.3 |
+| Feria de Bucaramanga | Colombia | día 15, y cada 42 días | 3 días | ×1.25 | ×1.05 | igual | buses de turistas ×2.5 |
+| Temporada del bacalao | Noruega | día 8, y cada 42 días | 7 días | ×1.15 | igual | bacalao ×0.7 | bacalao ×1.8 |
+
+El simulador de la partida completa no tiene en cuenta las temporadas: con ellas la partida va un poco más rápido.
+
+## 16. Cómo volver a medir
 ```bash
 # Simulador rápido (segundos): escribe docs/balance/SIMULACION.md
 godot --headless --path . res://tools/economy_report.tscn -- 150

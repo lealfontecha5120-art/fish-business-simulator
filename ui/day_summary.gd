@@ -174,6 +174,18 @@ func _refresh_plan() -> void:
 	plan.append(tr(["SUMMARY_WEATHER_TIP_SUNNY", "SUMMARY_WEATHER_TIP_CLOUDY", "SUMMARY_WEATHER_TIP_RAIN"][GameState.forecast]))
 	if GameState.get_weekday(tomorrow) == 4:
 		plan.append(tr("SUMMARY_FRIDAY_TIP"))
+	var season_tomorrow := GameState.active_season(tomorrow)
+	if season_tomorrow and GameState.active_season() != season_tomorrow:
+		plan.append(tr("SEASON_STARTS_TOMORROW") % [tr(season_tomorrow.name_key), tr(season_tomorrow.description_key)])
+	elif season_tomorrow:
+		plan.append(tr("SEASON_CONTINUES") % tr(season_tomorrow.name_key))
+	else:
+		# Aviso con tiempo: la próxima temporada en esta región (para comprar y preparar).
+		for ahead in range(2, 6):
+			var upcoming := GameState.active_season(GameState.day + ahead)
+			if upcoming:
+				plan.append(tr("SEASON_SOON") % [tr(upcoming.name_key), ahead])
+				break
 	var news := GameState.get_news_texts(GameState.next_market_news)
 	if news.is_empty():
 		plan.append(tr("SUMMARY_NO_NEWS"))

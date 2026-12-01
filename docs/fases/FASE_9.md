@@ -93,6 +93,19 @@ En el local y la pescadería:
 
 **Material para Steam**: en la carpeta `marketing/` hay borradores de las cápsulas y del fondo y logo de la biblioteca, y 4 capturas sin interfaz a 1920×1080. Ver `marketing/README.md`.
 
+## Temporadas y fiestas (sexta entrega)
+Para que no todos los días sean iguales, hay temporadas que se repiten cada 6 semanas de juego:
+- **Semana Santa** (7 días, desde el día 36): la época en que más pescado se vende en Colombia.
+  - Llega **60 % más gente**; piden más bocachico y bagre y pagan un poco más (+10 %).
+  - El mayorista sube los precios un 15 %.
+  - Nueva misión: vender 40 pescados en Semana Santa ($150).
+- **Feria de Bucaramanga** (3 días, desde el día 15): un 25 % más de gente y muchos más buses de turistas.
+- **Temporada del bacalao en Noruega** (*skrei*, 7 días): el bacalao cuesta un 30 % menos y lo piden mucho más.
+- **Avisos**:
+  - El resumen del día avisa **unos días antes**, para comprar y ahorrar.
+  - Al empezar el día sale un aviso y la temporada aparece arriba, junto al clima.
+- Todo está en `data/seasons/` y se puede ajustar desde el Inspector.
+
 ## Qué NO se pudo hacer desde aquí
 - **Descargar packs CC0** (Kenney y otros): el sistema de permisos de este entorno bloqueó la descarga, porque había que simular un navegador. Ustedes los pueden bajar en un minuto desde su navegador y agregarlos siguiendo [MODELOS_3D.md](../MODELOS_3D.md). Si los suben a GitHub, yo los conecto.
 - **Crear el `.exe`**: las plantillas de exportación de Godot no se pueden descargar desde aquí. Desde su editor es una sola vez: **Editor → Administrar plantillas de exportación → Descargar** (ver [EXPORTAR.md](../EXPORTAR.md)).

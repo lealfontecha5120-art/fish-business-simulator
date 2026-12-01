@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SeasonData" format=3]
+
+[ext_resource type="Script" path="res://data/season_data.gd" id="1_season"]
+
+[resource]
+script = ExtResource("1_season")
+id = "skrei"
+name_key = "SEASON_SKREI"
+description_key = "SEASON_SKREI_DESC"
+region = "norway"
+cycle_days = 42
+start_day = 8
+duration_days = 7
+demand_multiplier = 1.15
+tourist_bus_multiplier = 1.0
+price_tolerance_multiplier = 1.0
+wholesale_multiplier = 1.0
+species_demand = {
+"bacalao": 1.8
+}
+species_wholesale = {
+"bacalao": 0.7
+}

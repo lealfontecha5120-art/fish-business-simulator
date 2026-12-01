@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SeasonData" format=3]
+
+[ext_resource type="Script" path="res://data/season_data.gd" id="1_season"]
+
+[resource]
+script = ExtResource("1_season")
+id = "semana_santa"
+name_key = "SEASON_SEMANA_SANTA"
+description_key = "SEASON_SEMANA_SANTA_DESC"
+region = "colombia"
+cycle_days = 42
+start_day = 36
+duration_days = 7
+demand_multiplier = 1.6
+tourist_bus_multiplier = 1.0
+price_tolerance_multiplier = 1.1
+wholesale_multiplier = 1.15
+species_demand = {
+"bocachico": 1.6,
+"bagre": 1.3
+}
+species_wholesale = {
+
+}

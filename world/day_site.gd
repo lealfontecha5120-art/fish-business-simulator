@@ -139,6 +139,9 @@ func _begin_day() -> void:
 		lines.append(tr("QUICK_TEST_NOTE"))
 	lines.append_array(GameState.overnight_notes)
 	GameState.overnight_notes.clear()
+	var season := GameState.active_season()
+	if season:
+		lines.append(tr("SEASON_TODAY") % [tr(season.name_key), tr(season.description_key)])
 	hud.show_toast("\n".join(lines), 5.0)
 	Audio.set_location_mood()
 	ScreenFade.fade_in()

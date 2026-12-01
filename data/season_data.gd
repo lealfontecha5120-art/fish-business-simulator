@@ -1,0 +1,32 @@
+class_name SeasonData
+extends Resource
+## Una temporada o fiesta del calendario (Semana Santa, Feria de Bucaramanga, temporada del
+## bacalao en Noruega...). Se repite cada `cycle_days` días. Un .tres por temporada en data/seasons/.
+
+@export var id := ""
+@export var name_key := ""
+@export var description_key := ""
+## Región donde se celebra ("colombia" o "norway").
+@export var region := "colombia"
+## Se repite cada tantos días, empieza el día `start_day` (el primero es el día 1) y dura `duration_days`.
+@export var cycle_days := 42
+@export var start_day := 36
+@export var duration_days := 7
+## Multiplica la gente que pasa y entra a comprar.
+@export var demand_multiplier := 1.0
+## Multiplica la probabilidad del bus de turistas.
+@export var tourist_bus_multiplier := 1.0
+## Multiplica cuánto están dispuestos a pagar los clientes.
+@export var price_tolerance_multiplier := 1.0
+## Multiplica los precios del mayorista (todas las especies).
+@export var wholesale_multiplier := 1.0
+## Multiplicadores por especie: cuánto la piden (id → multiplicador) y su precio en el mayorista.
+@export var species_demand := {}
+@export var species_wholesale := {}
+
+
+## ¿Está activa ese día?
+func is_active_on(day: int) -> bool:
+	if day < start_day or cycle_days <= 0:
+		return false
+	return (day - start_day) % cycle_days < duration_days

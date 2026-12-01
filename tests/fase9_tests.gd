@@ -19,6 +19,7 @@ func run() -> void:
 	await _test_photo_and_gamepad()
 	await _test_audit_fixes()
 	await _test_audit_fixes_shop()
+	await _test_seasons()
 	GameState.day_running = false
 	get_tree().paused = false
 
@@ -751,4 +752,75 @@ func _test_audit_fixes_shop() -> void:
 	check(got < GameState.get_local("casa_esperanza").price, "vender la casa recién comprada no da ganancia (90 % del precio)")
 	check(GameState.sale_value("local_esperanza") == GameState.get_local("local_esperanza").renovated_value,
 		"un local renovado se sigue vendiendo a su valor de renovado")
+	GameState.new_game()
+
+
+# --- Temporadas y fiestas ---------------------------------------------------------------
+
+func _test_seasons() -> void:
+	print("-- Fase 9: temporadas y fiestas")
+	GameState.new_game()
+	check(GameState.seasons.size() >= 3, "hay temporadas (Semana Santa, Feria de Bucaramanga, bacalao)")
+	var santa: SeasonData = null
+	for season in GameState.seasons:
+		if season.id == "semana_santa":
+			santa = season
+	check(santa and santa.is_active_on(36) and santa.is_active_on(42) and not santa.is_active_on(43) and santa.is_active_on(78),
+		"la Semana Santa dura 7 días y se repite cada 6 semanas")
+	check(not santa.is_active_on(1) and GameState.active_season(1) == null, "el primer día no hay temporada")
+
+	# Más gente, otra demanda y otros precios durante la Semana Santa
+	GameState.zone_id = "barrio"
+	GameState.weather = GameState.Weather.CLOUDY
+	GameState.day = 10
+	var normal_flow := GameState.calendar_flow_multiplier()
+	GameState.day = 36 + (10 - 36 % 7 + 7) % 7  # mismo día de la semana que el 10, dentro de la Semana Santa
+	if not santa.is_active_on(GameState.day):
+		GameState.day = 38
+	check(GameState.active_season() == santa, "el día %d es Semana Santa" % GameState.day)
+	var weekday_ratio: float = GameState.balance.weekday_flow[GameState.get_weekday()] / GameState.balance.weekday_flow[GameState.get_weekday(10)]
+	check(GameState.calendar_flow_multiplier() > normal_flow * weekday_ratio * 1.5, "en Semana Santa llega mucha más gente")
+	check(GameState.season_price_tolerance() > 1.0 and GameState.season_species_demand("bocachico") > 1.0, "en Semana Santa pagan algo más y piden más bocachico")
+	GameState.zone_id = "noruega"
+	check(GameState.active_season() == null or GameState.active_season().region == "norway", "la Semana Santa no se celebra en Noruega")
+
+	# Temporada del bacalao: más barato en el mayorista
+	GameState.day = 8
+	GameState.zone_id = "noruega"
+	check(GameState.active_season() and GameState.active_season().id == "skrei", "en Noruega hay temporada del bacalao")
+	var cheap := 0.0
+	var normal := 0.0
+	for i in 20:
+		GameState._apply_wholesale_prices()
+		cheap += GameState.get_wholesale_price("bacalao")
+	GameState.day = 20
+	for i in 20:
+		GameState._apply_wholesale_prices()
+		normal += GameState.get_wholesale_price("bacalao")
+	check(cheap < normal * 0.85, "en temporada del bacalao el mayorista lo vende más barato")
+
+	# Avisos: el resumen avisa unos días antes y el estado muestra la temporada
+	GameState.new_game()
+	GameState.day = 33
+	var site: WorkSite = load("res://world/zones/barrio.tscn").instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	await get_tree().process_frame
+	GameState.advance_minutes(24 * 60)
+	check(site.menus["summary"]._tomorrow.text.contains(tr("SEASON_SEMANA_SANTA")), "el resumen avisa que se acerca la Semana Santa")
+	site.menus["summary"].close()
+	GameState.day = 36
+	GameState.day_running = true
+	site.hud._update_status()
+	check(site.hud.get_status_text().contains(tr("SEASON_SEMANA_SANTA")), "durante la Semana Santa el estado de arriba lo muestra")
+
+	# Misión: vender en Semana Santa
+	GameState.stats["fish_sold"] = 40
+	GameState.check_goals()
+	check(GameState.missions_done.has("semana_santa"), "vender 40 pescados en Semana Santa cumple su misión")
+	GameState.day_running = false
+	site.queue_free()
+	await get_tree().process_frame
+	get_tree().paused = false
 	GameState.new_game()
