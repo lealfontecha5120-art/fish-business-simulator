@@ -256,12 +256,12 @@ Tabla completa en [PARTIDA_COMPLETA.md](PARTIDA_COMPLETA.md) (`tools/campaign_re
 | Meta | Horas de juego (mediana) |
 |---|---|
 | Permiso de la plaza | 2,2 h |
-| Compra el local | 6,2 h |
-| Abre la pescadería | 9,2 h |
-| Compra la casa | 16,9 h |
-| Llega a Noruega | 24,2 h |
+| Compra el local | 6,0 h |
+| Abre la pescadería | 8,6 h |
+| Compra la casa | 15,9 h |
+| Llega a Noruega | 22,9 h |
 
-- La partida completa (~24 h) está dentro de la meta de la hoja de ruta (25–30 h).
+- Con las temporadas (Semana Santa y Feria), la partida completa queda en unas 23 h, un poco por debajo de la meta de la hoja de ruta (25–30 h). Sin temporadas eran 24 h.
 - **La casa llega más tarde** que las ~10 h previstas en la Fase 7. Pero el simulador es pesimista con la pescadería: el robot jugando de verdad ganó $87–304 por día con empleados.
 - **No se cambió el precio de la casa** ($2.000) hasta tener la opinión del equipo. Si se siente lenta, bajarla a $1.500 o subir un poco la ganancia del local.
 
@@ -272,7 +272,7 @@ Tabla completa en [PARTIDA_COMPLETA.md](PARTIDA_COMPLETA.md) (`tools/campaign_re
 | Feria de Bucaramanga | Colombia | día 15, y cada 42 días | 3 días | ×1.25 | ×1.05 | igual | buses de turistas ×2.5 |
 | Temporada del bacalao | Noruega | día 8, y cada 42 días | 7 días | ×1.15 | igual | bacalao ×0.7 | bacalao ×1.8 |
 
-El simulador de la partida completa no tiene en cuenta las temporadas: con ellas la partida va un poco más rápido.
+El simulador de la partida completa las tiene en cuenta (más gente y precios algo más altos esos días): adelantan la partida cerca de 1 h.
 
 ## 16. Cómo volver a medir
 ```bash

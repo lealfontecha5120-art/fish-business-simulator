@@ -6,14 +6,14 @@ No editar a mano: se vuelve a generar después de cada cambio de balance.
 
 | Meta | Día (mediana) | Rango de días | Horas de juego (mediana) | Partidas que llegan |
 |---|---|---|---|---|
-| Permiso de la plaza | 12 | 11–14 | 2.2 h | 20 de 20 |
-| Compra el local abandonado | 34 | 31–36 | 6.2 h | 20 de 20 |
-| Local renovado | 36 | 33–38 | 6.6 h | 20 de 20 |
-| Abre la pescadería | 50 | 47–52 | 9.2 h | 20 de 20 |
-| Contrata al ayudante | 53 | 51–61 | 9.7 h | 20 de 20 |
-| Contrata al domiciliario | 64 | 60–68 | 11.7 h | 20 de 20 |
-| Compra la casa | 92 | 88–96 | 16.9 h | 20 de 20 |
-| Permiso de Girón | 97 | 93–100 | 17.8 h | 20 de 20 |
-| Permiso de Floridablanca | 103 | 100–107 | 18.9 h | 20 de 20 |
-| Llega a Noruega | 132 | 128–135 | 24.2 h | 20 de 20 |
+| Permiso de la plaza | 12 | 10–14 | 2.2 h | 20 de 20 |
+| Compra el local abandonado | 33 | 30–38 | 6.0 h | 20 de 20 |
+| Local renovado | 35 | 32–40 | 6.4 h | 20 de 20 |
+| Abre la pescadería | 47 | 45–53 | 8.6 h | 20 de 20 |
+| Contrata al ayudante | 50 | 48–59 | 9.2 h | 20 de 20 |
+| Contrata al domiciliario | 61 | 56–65 | 11.2 h | 20 de 20 |
+| Compra la casa | 87 | 83–92 | 15.9 h | 20 de 20 |
+| Permiso de Girón | 91 | 88–97 | 16.7 h | 20 de 20 |
+| Permiso de Floridablanca | 97 | 94–102 | 17.8 h | 20 de 20 |
+| Llega a Noruega | 125 | 122–129 | 22.9 h | 20 de 20 |
 

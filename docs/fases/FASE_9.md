@@ -56,8 +56,8 @@
 - **Copia de respaldo de la partida**: cada vez que se guarda, la partida anterior queda como `partida.json.bak`. Si el archivo principal se daña (por ejemplo, si se apaga el computador mientras guarda), el juego carga la copia sola.
 - **Prueba larga**: el robot jugó 7 días seguidos en la pescadería con empleados, en Noruega y en el barrio, **sin ningún error**.
 - **Duración de la partida completa**: nueva herramienta `tools/campaign_report.tscn` que simula partidas enteras y escribe [PARTIDA_COMPLETA.md](../balance/PARTIDA_COMPLETA.md) con el día y las horas en que se llega a cada meta.
-  - Un jugador normal tarda unas 2 h en llegar a la plaza, 6 h en comprar el local, 9 h en abrir la pescadería, 17 h en comprar la casa y **24 h en llegar a Noruega**.
-  - Con 24 h, la partida completa queda dentro de la meta (25–30 h). La casa llega algo tarde; ver la hoja de balance.
+  - Un jugador normal tarda unas 2 h en llegar a la plaza, 6 h en comprar el local, 9 h en abrir la pescadería, 16 h en comprar la casa y **23 h en llegar a Noruega** (con las temporadas).
+  - La partida completa queda un poco por debajo de la meta (25–30 h). La casa llega algo tarde; ver la hoja de balance.
 
 ## Modo foto y mando (cuarta entrega)
 - **Modo foto**: **F10** oculta toda la interfaz (también los globos de texto de las personas) y **F12** guarda una captura en PNG, en la carpeta `capturas` del juego (el aviso muestra dónde). Sirve para las capturas y el tráiler de Steam.

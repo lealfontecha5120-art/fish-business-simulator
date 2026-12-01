@@ -12,6 +12,7 @@ extends Node
 ##   ventajas del local (más interés por la decoración, precio tolerado más alto) y sus costos
 ##   (servicios y sueldos). El ayudante equivale a atender el doble de rápido; los domicilios
 ##   suman lo medido con el robot.
+## - Temporadas (Semana Santa, Feria): más gente y precios algo más altos esos días.
 ## - Compras en orden: mejoras básicas (nivel 2), plaza, local, muebles, el resto de mejoras,
 ##   empleados, casa, Girón, Floridablanca y Noruega (cada una cuando alcanza el dinero y la
 ##   reputación, dejando una reserva).
@@ -74,13 +75,13 @@ func simulate_campaign() -> Dictionary:
 				state.money += _renovation_rewards(local)
 				reached["renovated"] = day
 		elif shop_ready:
-			var shop_zone := _shop_zone(assistant, courier)
+			var shop_zone := _with_season(_shop_zone(assistant, courier), day)
 			var shop_sim := EconomySim.new(PLAYER_SECONDS * (0.5 if assistant else 1.0))
 			shop_sim.simulate_day(shop_zone, weather, weekday, state)
 			if courier:
 				state.money += DELIVERY_PROFIT
 		else:
-			var zone := GameState.get_zone(_best_street_zone(zones))
+			var zone := _with_season(GameState.get_zone(_best_street_zone(zones)), day)
 			sim.simulate_day(zone, weather, weekday, state)
 		_buy_things(day, state, reached, zones, local)
 		if reached.has("local") and not reached.has("renovated") and renovation_days_left == 0 and not reached.has("renovation_started"):
@@ -158,6 +159,18 @@ func _best_street_zone(zones: Array) -> String:
 		if zones.has(id):
 			return id
 	return "barrio"
+
+
+## La zona con los efectos de la temporada de ese día (más gente y precios algo más altos).
+func _with_season(zone: ZoneData, day: int) -> ZoneData:
+	for season in GameState.seasons:
+		if season.region == zone.region and season.is_active_on(day):
+			var z := zone.duplicate() as ZoneData
+			z.passersby_per_hour *= season.demand_multiplier
+			z.price_level *= season.price_tolerance_multiplier
+			z.tourist_bus_chance = minf(z.tourist_bus_chance * season.tourist_bus_multiplier, 1.0)
+			return z
+	return zone
 
 
 ## Un día de pescadería como una "zona" con las ventajas y costos del local.

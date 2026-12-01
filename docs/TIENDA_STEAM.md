@@ -5,7 +5,7 @@ Son borradores en español e inglés. Revísenlos y cámbienlos a su gusto. Los 
 ## Datos básicos
 - **Nombre**: Fish Business Simulator
 - **Géneros**: Simulación, Casual, Indie
-- **Etiquetas sugeridas** (Steam permite hasta 20): Simulation, Management, Business, Building, Economy, Shop Keeper, First-Person, Third Person, Cooking, Casual, Singleplayer, Relaxing, Colorful, Stylized, Realistic, Indie, Sandbox, Life Sim, Physics, Crafting
+- **Etiquetas sugeridas** (Steam permite hasta 20): Simulation, Management, Business, Building, Economy, Shop Keeper, First-Person, Third Person, Cooking, Casual, Singleplayer, Relaxing, Colorful, Stylized, Indie, Sandbox, Life Sim, Physics, Controller, Cozy
 - **Idiomas**: español e inglés (interfaz y subtítulos). Sin voces.
 - **Precio**: lo deciden ustedes. Como referencia, los simuladores de tienda independientes suelen costar entre US$9.99 y US$19.99.
 
@@ -44,7 +44,9 @@ Son borradores en español e inglés. Revísenlos y cámbienlos a su gusto. Los 
 - Cinco zonas: barrio, plaza de mercado, Girón, Floridablanca y el puerto de Noruega.
 - Empleados, domicilios, pedidos de restaurantes e inspecciones sanitarias.
 - Clima, días de la semana, noticias del mercado y eventos en la calle.
+- Temporadas y fiestas: la Semana Santa, la Feria de Bucaramanga y la temporada del bacalao en Noruega.
 - Misiones, logros y guardado automático.
+- Juego completo con mando (también en Steam Deck) y modo foto.
 - Opciones de accesibilidad: tamaño del texto, cambiar teclas y trabajar con un clic.
 
 **English**
@@ -72,7 +74,9 @@ Son borradores en español e inglés. Revísenlos y cámbienlos a su gusto. Los 
 - Five zones: the neighborhood, the market hall, Girón, Floridablanca and a Norwegian harbor.
 - Staff, home deliveries, restaurant orders and health inspections.
 - Weather, weekdays, market news and street events.
+- Seasons and festivals: Holy Week, the Bucaramanga Fair and cod season in Norway.
 - Missions, achievements and autosave.
+- Full gamepad support (Steam Deck friendly) and photo mode.
 - Accessibility options: text size, key remapping and one-click work.
 
 ## Requisitos del sistema
