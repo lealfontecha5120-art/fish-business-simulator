@@ -240,6 +240,15 @@ func _clear_ghost() -> void:
 func sell(p: PlacedFurniture) -> float:
 	if p == null or not placed.has(p):
 		return 0.0
+	# Una nevera o vitrina con pescado: solo se vende si el pescado cabe en las demás.
+	if ShopStock.slots_of(p.data) > 0:
+		var room := 0
+		for other in placed:
+			if other != p:
+				room += ShopStock.slots_of(other.data)
+		if stored_fish_count() > room:
+			_say(tr("BUILD_EMPTY_STORAGE_FIRST"))
+			return 0.0
 	var refund := snappedf(p.data.price * SELL_BACK, 0.01)
 	GameState.earn(refund, "furniture_sold")
 	placed.erase(p)
@@ -414,6 +423,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+## Pescado guardado en las neveras y vitrinas de este local (abierto o guardado del último día).
+func stored_fish_count() -> int:
+	if site.shop_stock:
+		return site.shop_stock.get_fish().size()
+	return (GameState.get_property(local.id).get("stock", {}).get("fish", []) as Array).size()
 
 
 ## Como en Los Sims: el techo se oculta mientras se construye.

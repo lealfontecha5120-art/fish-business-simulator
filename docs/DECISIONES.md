@@ -74,4 +74,7 @@ Cada decisión tiene número, fecha, estado y motivo. Si se cambia una decisión
 | D-069 | 2026-12-01 | "Continuar" abre el lugar del día guardado (zona, local, pescadería o casa) | Aprobada | Antes siempre abría la calle y se perdía el plan elegido al dormir |
 | D-070 | 2026-12-01 | Modo foto: F10 oculta la interfaz y F12 guarda capturas en `capturas/` | Aprobada | Para las capturas y el tráiler de la tienda |
 | D-071 | 2026-12-01 | Modo construir con mando: el mueble va al centro de la pantalla; la cruceta elige mueble y categoría; A, B, X, Y, LB/RB y Start. Los pisos solo con ratón | Aprobada | Para jugar en Steam Deck o con mando sin ratón; los pisos se cobran al elegirlos y la cruceta los compraría sin querer |
+| D-072 | 2026-12-01 | Un local comprado listo (y la casa) se vende al 90 % de su precio; los renovados, a su valor de renovado | Aprobada (ajustable) | Evita ganar dinero comprando y vendiendo sin hacer nada |
+| D-073 | 2026-12-01 | El pescado de las neveras de la pescadería pierde cada noche lo mismo que la carretilla con hielo | Aprobada (ajustable) | Antes no se dañaba nunca, aunque pasaran semanas |
+| D-074 | 2026-12-01 | No se puede vender una nevera o vitrina si su pescado no cabe en las demás | Aprobada | Antes el pescado quedaba en el piso o se perdía |
 | D-015 | 2026-12-01 | Assets gratuitos: solo **CC0** o licencias que permitan uso comercial. Todo se registra en `CREDITOS.md` | Aprobada | Para evitar problemas legales en Steam |

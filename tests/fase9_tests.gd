@@ -18,6 +18,7 @@ func run() -> void:
 	_test_save_backup()
 	await _test_photo_and_gamepad()
 	await _test_audit_fixes()
+	await _test_audit_fixes_shop()
 	GameState.day_running = false
 	get_tree().paused = false
 
@@ -627,4 +628,127 @@ func _test_audit_fixes() -> void:
 	site2.queue_free()
 	await get_tree().process_frame
 	get_tree().paused = false
+	GameState.new_game()
+
+
+func _open_esperanza_shop(with_staff: bool) -> RenovationSite:
+	var p := GameState.get_property("local_esperanza")
+	p["owned"] = true
+	p["completed"] = true
+	p["furniture"] = [{"id": "fridge", "x": 4.0, "z": -2.0, "rot": 0}, {"id": "display_small", "x": 2.0, "z": -0.5, "rot": 0},
+		{"id": "steel_table", "x": 1.0, "z": -3.0, "rot": 0}, {"id": "register", "x": -1.5, "z": 1.0, "rot": 0}]
+	if with_staff:
+		GameState.reputation = 4.5
+		GameState.money = 2000.0
+		GameState.hire_employee("ayudante")
+		GameState.hire_employee("repartidor")
+	GameState.advance_day(GameState.SHOP_CHOICE_PREFIX + "local_esperanza")
+	var site: RenovationSite = load(GameState.get_local("local_esperanza").scene_path).instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	for i in 10:
+		await get_tree().physics_frame
+	site.shop.auto_spawn = false
+	if site.delivery_desk:
+		site.delivery_desk.auto_orders = false
+	return site
+
+
+func _test_audit_fixes_shop() -> void:
+	print("-- Fase 9: errores corregidos en la revisión (local y pescadería)")
+	GameState.new_game()
+	for m in GameState.missions:
+		GameState.missions_done.append(m.id)
+	var site := await _open_esperanza_shop(true)
+	var stock := site.shop_stock
+	for i in 14:
+		stock.buy_fish(GameState.get_species("mojarra"))
+	check(stock.get_fish().size() == 14 and stock.free_slots() == 0, "la pescadería queda llena (14 de 14)")
+
+	# 2. Un pescado sacado de la nevera se puede volver a guardar
+	var fridge: PlacedFurniture = null
+	for p in site.build_mode.placed:
+		if p.data.id == "fridge":
+			fridge = p
+	fridge.interact(site.player)
+	var taken := site.player.interactor.held_item as FishItem
+	check(taken != null and stock.get_fish().size() == 13, "E en la nevera saca un pescado")
+	check(fridge.can_receive(taken) and fridge.get_receive_text(taken) == tr("PROMPT_STORE_FISH_SHOP"), "mirando la nevera con el pescado en la mano, dice que se puede guardar")
+	check(site.player.interactor.give_to(fridge) and stock.get_fish().size() == 14, "el pescado vuelve a la nevera")
+
+	# 4. No se vende una nevera llena si el pescado no cabría en el resto
+	site.build_mode.enter()
+	check(is_equal_approx(site.build_mode.sell(fridge), 0.0) and site.build_mode.placed.has(fridge), "no se vende la nevera si su pescado no cabría en lo demás")
+	site.build_mode.exit()
+
+	# 3. Entrar y salir del modo construir no saca el pescado de la tabla
+	var board := stock.get_node("CuttingBoard") as CuttingBoard
+	var on_board := FishItem.create(GameState.get_species("mojarra"), 0.5, 95.0)
+	site.add_child(on_board)
+	site.player.interactor.grab(on_board)
+	site.player.interactor.give_to(board)
+	site.build_mode.enter()
+	site.build_mode.exit()
+	site.build_mode.enter()
+	site.build_mode.exit()
+	check(board.fish == on_board and stock.capacity == 14 and stock.get_fish().size() == 14,
+		"entrar y salir del modo construir deja el pescado en la tabla (y no cambia la capacidad)")
+
+	# 8. Domicilio a medio entregar al cerrar: se paga lo entregado
+	var order := site.delivery_desk.new_order(1)
+	order.paid = 12.0
+	order.delivered = 1
+	var money := GameState.money
+	GameState.advance_minutes(24 * 60)
+	check(site.delivery_desk.orders.is_empty() and GameState.money >= money + 12.0 - 0.01, "al cerrar, un domicilio a medio entregar se paga por lo entregado")
+	site.menus["summary"].close()
+
+	# 7. El pescado guardado en la pescadería pierde un poco de frescura cada noche
+	var saved: Array = GameState.get_property("local_esperanza").stock.fish
+	var fresh_before := float(saved[0].freshness)
+
+	# 1. Al día siguiente "Amoblar" en el mismo local: la pescadería no sigue funcionando
+	GameState.advance_day(GameState.LOCAL_CHOICE_PREFIX + "local_esperanza")
+	check(float((GameState.get_property("local_esperanza").stock.fish as Array)[0].freshness) < fresh_before,
+		"el pescado de las neveras pierde un poco de frescura en la noche")
+	check(not site.is_current_location(), "pasar de pescadería abierta a amoblar recarga la escena")
+	site._begin_day()
+	await get_tree().process_frame
+	check(site.shop_stock == null and site.shop == null and site.assistant == null and site.delivery_desk == null,
+		"un día de amoblar no quedan clientes, empleados ni domicilios de la pescadería")
+	check(is_equal_approx(GameState.stats["wages"], 0.0), "y no se pagan sueldos ese día")
+	site.queue_free()
+	await get_tree().process_frame
+	get_tree().paused = false
+
+	# 5. Un día en la casa no muestra avance de renovación
+	GameState.new_game()
+	var h := GameState.get_property("casa_esperanza")
+	h["owned"] = true
+	h["completed"] = true
+	GameState.advance_day(GameState.LOCAL_CHOICE_PREFIX + "casa_esperanza")
+	var home: RenovationSite = load(GameState.get_local("casa_esperanza").scene_path).instantiate()
+	home.change_scene_on_zone_change = false
+	home.autosave = false
+	add_child(home)
+	await get_tree().process_frame
+	GameState.advance_minutes(24 * 60)
+	var reno_word := tr("SUMMARY_RENO_PROGRESS").get_slice("%", 0).strip_edges()
+	check(not home.menus["summary"]._body.text.contains(reno_word), "un día en la casa no muestra \"Renovación: 0 % → 100 %\"")
+	home.menus["summary"].close()
+	home.queue_free()
+	await get_tree().process_frame
+	get_tree().paused = false
+
+	# Probable: comprar y vender de inmediato un local listo ya no da ganancia
+	GameState.new_game()
+	GameState.money = 5000.0
+	GameState.reputation = 5.0
+	GameState.buy_local("casa_esperanza")
+	var after_buy := GameState.money
+	var got := GameState.sell_local("casa_esperanza")
+	check(got < GameState.get_local("casa_esperanza").price, "vender la casa recién comprada no da ganancia (90 % del precio)")
+	check(GameState.sale_value("local_esperanza") == GameState.get_local("local_esperanza").renovated_value,
+		"un local renovado se sigue vendiendo a su valor de renovado")
 	GameState.new_game()

@@ -80,6 +80,17 @@ Dos revisores leyeron todo el código buscando errores de juego. Los errores con
 - **Clientes exigentes** hacían fila por pescado que después rechazaban, y bajaba la reputación. Ahora solo piden si hay pescado de la calidad que aceptan.
 - En el último día de la demo, el resumen ya no dice que la partida se guarda.
 
+En el local y la pescadería:
+- **La pescadería seguía funcionando un día de "Amoblar"**: si después de un día abierta se elegía "Amoblar" en el mismo local, seguían llegando clientes y domicilios, y el ayudante seguía atendiendo, pero sin cobrar sueldos ni servicios. Ahora la escena se recarga y la pescadería queda cerrada.
+- **Un pescado sacado de la nevera no se podía devolver**: al mirar la nevera con el pescado en la mano no pasaba nada, y E lo tiraba al piso. Ahora se guarda en la nevera o la vitrina.
+- **Entrar y salir del modo construir movía el pescado de la tabla**: con las neveras llenas se perdía, o la capacidad crecía sola y el pescado quedaba en el piso. Ahora se queda en la tabla.
+- **Vender una nevera llena**: el pescado que no cabía quedaba en el piso del centro o se perdía al otro día. Ahora no deja venderla si su pescado no cabe en las demás.
+- **Un día en la casa decía "Renovación: 0 % → 100 %"**. Ya no.
+- **Comprar y vender de inmediato** la casa o el local de la plaza daba $300 o $200 de ganancia sin hacer nada. Ahora un local que se compró listo se vende al 90 % de su precio. Los que se renuevan siguen valiendo su valor de renovado.
+- **El pescado de las neveras nunca perdía frescura** de un día a otro, aunque pasaran semanas. Ahora pierde lo mismo que en la carretilla con hielo.
+- **Domicilios a medio entregar al cerrar**: el pescado entregado nunca se pagaba. Ahora se paga.
+- El resumen ya no cuenta como entrega del ayudante un pescado que el jugador terminó rechazando en el regateo.
+
 **Material para Steam**: en la carpeta `marketing/` hay borradores de las cápsulas y del fondo y logo de la biblioteca, y 4 capturas sin interfaz a 1920×1080. Ver `marketing/README.md`.
 
 ## Qué NO se pudo hacer desde aquí

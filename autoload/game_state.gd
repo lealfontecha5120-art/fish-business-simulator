@@ -312,6 +312,13 @@ func apply_overnight_to_cart() -> void:
 		var mult := s.decay_multiplier if s else 1.0
 		data["freshness"] = maxf(float(data.get("freshness", 0.0)) - loss * mult, 0.0)
 	cart_state["ice"] = 0.0
+	# Las neveras y vitrinas de las pescaderías conservan como la carretilla con hielo.
+	for id in properties:
+		var stock: Dictionary = (properties[id] as Dictionary).get("stock", {})
+		for data: Dictionary in stock.get("fish", []):
+			var s := get_species(data.get("species", ""))
+			var mult := s.decay_multiplier if s else 1.0
+			data["freshness"] = maxf(float(data.get("freshness", 0.0)) - balance.overnight_loss_iced * mult, 0.0)
 
 
 ## Si el jugador quedó sin dinero ni pescado, un vecino le presta para no quedar atascado.
@@ -616,12 +623,20 @@ func buy_local(id: String) -> bool:
 	return true
 
 
+## Lo que se recibe al vender. Un local abandonado que el jugador renovó vale su valor de
+## renovado; uno que se compró listo (o la casa) se vende al 90 % de su precio, para que
+## comprar y vender de inmediato no dé ganancia.
+func sale_value(id: String) -> float:
+	var l := get_local(id)
+	return l.renovated_value if l.condition != "ready" else snappedf(l.price * balance.ready_resale_fraction, 0.01)
+
+
 ## Vende un local renovado. Devuelve lo que se recibió (0 si no se pudo).
 func sell_local(id: String) -> float:
 	var p := get_property(id)
 	if not p.owned or not p.completed:
 		return 0.0
-	var value := get_local(id).renovated_value
+	var value := sale_value(id)
 	earn(value, "property_sold")
 	p["owned"] = false
 	p["sold"] = true

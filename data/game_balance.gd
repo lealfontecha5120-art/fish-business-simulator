@@ -9,6 +9,8 @@ extends Resource
 @export var travel_sellback := 0.5
 ## Dinero al abrir una escena directamente con F6 desde el editor (prueba rápida del equipo).
 @export var quick_test_money := 5000.0
+## Un local que se compró listo (o la casa) se vende a esta fracción de su precio.
+@export var ready_resale_fraction := 0.9
 ## Días que dura la versión demo.
 @export var demo_days := 7
 ## Reputación de la prueba rápida (alta, para poder probar empleados, zonas y restaurantes).

@@ -54,7 +54,8 @@ func _claim_location() -> void:
 
 
 func is_current_location() -> bool:
-	return GameState.activity == local_id
+	# Si cambia de pescadería abierta a amoblar (o al revés), la escena se vuelve a cargar.
+	return GameState.activity == local_id and GameState.is_shop_open() == (shop_stock != null)
 
 
 func _create_menus() -> Dictionary:
@@ -88,9 +89,29 @@ func _prepare_day() -> void:
 		p.site = self
 	if GameState.is_shop_open():
 		_setup_shop()
+	elif shop_stock:
+		_teardown_shop()
 
 
 # --- Pescadería abierta ---------------------------------------------------
+
+## Un día de "Amoblar" o "Renovar" después de un día de pescadería en el mismo local: se quitan
+## clientes, inventario, teléfono, empleados, domicilios e inspección (el inventario ya quedó
+## guardado al cerrar el día anterior).
+func _teardown_shop() -> void:
+	for node: Node in [shop, shop_stock, assistant, delivery_desk, inspection, get_node_or_null("Phone")]:
+		if node and is_instance_valid(node):
+			node.queue_free()
+	shop = null
+	shop_stock = null
+	assistant = null
+	delivery_desk = null
+	inspection = null
+	_prep_furniture = null
+	prep_spot = null
+	(menus["wholesale"] as WholesaleMenu).cart = null
+	for p in build_mode.placed:
+		p.stock = null
 
 func _setup_shop() -> void:
 	if shop_stock == null:
@@ -135,11 +156,6 @@ func _on_assistant_prepared(steps: Array) -> void:
 ## y la rejilla para caminar. Se llama al empezar el día y al salir del modo construir.
 func _refresh_shop_layout(stock_state: Dictionary) -> void:
 	var board := shop_stock.get_node("CuttingBoard") as CuttingBoard
-	var leftover := board.take_fish()
-	if leftover:
-		stock_state = stock_state.duplicate(true)
-		(stock_state.get("fish", []) as Array).append(leftover.to_dict())
-		leftover.queue_free()
 	_prep_furniture = null
 	for p in build_mode.placed:
 		p.stock = shop_stock
@@ -149,6 +165,14 @@ func _refresh_shop_layout(stock_state: Dictionary) -> void:
 			_prep_furniture = p
 	shop_stock.setup_from(build_mode.placed)
 	shop_stock.import_state(stock_state)
+	# Si ya no hay mesa de preparación, el pescado de la tabla vuelve al inventario (o al piso,
+	# donde se puede recoger, si no cabe). Si hay mesa, se queda en la tabla.
+	if _prep_furniture == null and board.fish:
+		var leftover := board.take_fish()
+		if not shop_stock.store_fish(leftover):
+			leftover.collision_layer = 4
+			leftover.freeze = false
+			leftover.global_position = player.global_position + Vector3(0, 1.0, 0)
 	shop.rebuild_grid()
 	prep_spot = shop._spot_next_to(_prep_furniture) if _prep_furniture else null
 	_place_assistant()
@@ -228,6 +252,13 @@ func _on_day_started() -> void:
 func _collect_day_end(summary: Dictionary) -> void:
 	summary["renovation"] = GameState.renovation_progress(local_id)
 	if shop_stock:
+		if delivery_desk:
+			var partial := delivery_desk.settle_day_end()
+			if partial > 0.0:
+				summary["delivery_revenue"] = float(summary.get("delivery_revenue", 0.0)) + partial
+				summary["income"] = float(summary.get("income", 0.0)) + partial
+				summary["profit"] = float(summary.get("profit", 0.0)) + partial
+				summary["money"] = GameState.money
 		if assistant:
 			assistant.put_away()
 		var held := player.interactor.held_item

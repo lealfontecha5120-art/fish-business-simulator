@@ -71,5 +71,24 @@ func interact(player: Node) -> void:
 		get_tree().call_group("menu_host", "open_menu", "prices")
 
 
+## Neveras y vitrinas de la pescadería abierta reciben pescado (para devolver uno que se sacó).
+func is_storage() -> bool:
+	return stock != null and (data.functions.has("cold") or data.functions.has("display"))
+
+
+func can_receive(item: PickableItem) -> bool:
+	return is_storage() and stock.can_receive(item)
+
+
+func get_receive_text(item: PickableItem) -> String:
+	if not is_storage() or not item is FishItem:
+		return ""
+	return tr("PROMPT_STORE_FISH_SHOP") if stock.can_receive(item) else tr("SHOP_STORAGE_FULL")
+
+
+func receive(item: PickableItem) -> bool:
+	return can_receive(item) and stock.store_fish(item as FishItem)
+
+
 func to_dict() -> Dictionary:
 	return {"id": data.id, "x": center.x, "z": center.y, "rot": rotation_steps}

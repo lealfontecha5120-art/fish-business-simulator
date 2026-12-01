@@ -55,7 +55,7 @@ func refresh() -> void:
 	var lines: PackedStringArray = [tr(l.description_key), "",
 		tr("LOCAL_PRICE") % GameState.format_money(l.price),
 		tr("LOCAL_MATERIALS") % GameState.format_money(l.total_material_cost()),
-		tr("LOCAL_VALUE") % GameState.format_money(l.renovated_value),
+		tr("LOCAL_VALUE") % GameState.format_money(GameState.sale_value(l.id)),
 		tr("LOCAL_REQUIRES") % l.required_reputation, "",
 		tr("LOCAL_HOW_TO")]
 	_body.text = "\n".join(lines)

@@ -145,15 +145,23 @@ func show_summary(s: Dictionary) -> void:
 
 
 func _show_renovation_summary(s: Dictionary) -> void:
-	var lines: PackedStringArray = [
-		tr("SUMMARY_RENO_PROGRESS") % [int(float(s["reno_start"]) * 100), int(float(s["renovation"]) * 100)],
-		tr("SUMMARY_RENO_MATERIALS") % _money(s["materials"]),
-		tr("SUMMARY_RENO_REWARDS") % _money(s["reno_rewards"]),
-		"",
+	var lines: PackedStringArray = []
+	# La casa (o un local listo, sin nada que renovar) no muestra avance de renovación.
+	var local := GameState.get_local(str(s.get("activity", "")))
+	if s.get("activity_mode", "") != "home" and local and local.total_objects() > 0:
+		lines.append_array([
+			tr("SUMMARY_RENO_PROGRESS") % [int(float(s["reno_start"]) * 100), int(float(s["renovation"]) * 100)],
+			tr("SUMMARY_RENO_MATERIALS") % _money(s["materials"]),
+			tr("SUMMARY_RENO_REWARDS") % _money(s["reno_rewards"]),
+			"",
+		])
+	if s.get("mission_rewards", 0.0) > 0.0:
+		lines.append(tr("SUMMARY_MISSION_REWARDS") % _money(s["mission_rewards"]))
+	lines.append_array([
 		tr("SUMMARY_PROFIT") % _money(s["profit"]),
 		tr("SUMMARY_MONEY") % _money(s["money"]),
 		tr("SUMMARY_REPUTATION") % [s["reputation_start"], s["reputation"]],
-	]
+	])
 	_body.text = "\n".join(lines)
 	_refresh_plan()
 	open()

@@ -737,3 +737,6 @@ KEYNAME_CTRL,Ctrl,Ctrl
 HUD_PHOTO_MODE_OFF,Modo foto apagado (F10 lo vuelve a activar),Photo mode off (F10 turns it on again)
 HUD_SCREENSHOT_SAVED,Captura guardada en: %s,Screenshot saved to: %s
 BUILD_HELP_PAD,"Mando: cruceta ←/→ mueble, ↑/↓ categoría · A: colocar (o levantar el mueble del centro) · B: cancelar · Y: rotar · X: vender · LB/RB: girar · Start: salir","Gamepad: D-pad ←/→ item, ↑/↓ category · A: place (or pick up the item in the center) · B: cancel · Y: rotate · X: sell · LB/RB: turn · Start: exit"
+PROMPT_STORE_FISH_SHOP,E: guardar el pescado aquí,E: store the fish here
+SHOP_STORAGE_FULL,Las neveras y vitrinas están llenas,The fridges and display cases are full
+BUILD_EMPTY_STORAGE_FIRST,No se puede vender: el pescado que tiene adentro no cabría en las demás neveras y vitrinas. Véndalo o páselo primero,Can't sell it: the fish inside wouldn't fit in your other fridges and cases. Sell or move it first

@@ -187,6 +187,19 @@ func _expire(o: Dictionary) -> void:
 	orders_changed.emit()
 
 
+## Al cerrar el día: los pedidos a medio entregar se pagan por lo que ya se entregó (sin el envío)
+## y los que no tenían nada se pierden sin castigo (el cliente pide otro día).
+func settle_day_end() -> float:
+	var total := 0.0
+	for o in orders:
+		total += float(o.paid)
+	if total > 0.0:
+		GameState.earn(total, "delivery_revenue")
+	orders.clear()
+	orders_changed.emit()
+	return total
+
+
 ## El pedido más urgente (para la pista), o {} si no hay.
 func most_urgent() -> Dictionary:
 	var best := {}

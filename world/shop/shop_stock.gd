@@ -50,7 +50,17 @@ func _process(_delta: float) -> void:
 
 
 func _slot_position(index: int) -> Vector3:
-	return points[index] - global_position if index < points.size() else Vector3.ZERO
+	if points.is_empty():
+		return Vector3.ZERO
+	if index < points.size():
+		return points[index] - global_position
+	# Por si acaso (no debería pasar): encima del último espacio, nunca en el piso del centro.
+	return points[index % points.size()] - global_position + Vector3(0, 0.12 * (index / points.size()), 0)
+
+
+## Espacios para pescado que da un mueble (vitrinas y neveras).
+static func slots_of(f: FurnitureData) -> int:
+	return int(f.functions.get("display", 0)) * PER_DISPLAY + int(f.functions.get("cold", 0)) * PER_COLD
 
 
 ## Compra con precio de distribuidor (más barato que en la calle).

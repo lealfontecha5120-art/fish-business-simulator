@@ -123,14 +123,14 @@ func refresh() -> void:
 		var reward := float(local.task_rewards.get(task, 0.0))
 		var paid := (p.rewarded as Array).has(task)
 		_grid.add_child(make_label(("✓ " if paid else "") + GameState.format_money(reward), 110, false))
-	_info.text = tr("RENO_INFO") % [int(progress * 100), GameState.format_money(local.renovated_value),
+	_info.text = tr("RENO_INFO") % [int(progress * 100), GameState.format_money(GameState.sale_value(local.id)),
 		GameState.format_money(GameState.money)]
 	_before.texture = RenovationSite.load_photo(str(p.get("photo_before", "")))
 	_after.texture = RenovationSite.load_photo(str(p.get("photo_after", "")))
 	_keep.visible = p.completed and p.owned and local.total_objects() > 0
 	_sell.visible = p.completed and p.owned
 	_staff.visible = p.completed and p.owned and local.kind == "shop"
-	_sell.text = tr("RENO_SELL") % GameState.format_money(local.renovated_value)
+	_sell.text = tr("RENO_SELL") % GameState.format_money(GameState.sale_value(local.id))
 
 
 func _on_sell() -> void:

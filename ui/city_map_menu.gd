@@ -117,7 +117,7 @@ func _update_card() -> void:
 		tr("MAP_STATE") % [status, condition],
 		tr("MAP_SIZE") % l.size_m2,
 		tr("LOCAL_PRICE") % GameState.format_money(l.price),
-		tr("LOCAL_VALUE") % GameState.format_money(l.renovated_value),
+		tr("LOCAL_VALUE") % GameState.format_money(GameState.sale_value(l.id)),
 		tr("MAP_CUSTOMERS") % GameState.estimated_customers_per_hour(l.id),
 		tr("LOCAL_REQUIRES") % l.required_reputation,
 	]

@@ -135,8 +135,10 @@ func finish() -> void:
 	fish = null
 	state = State.IDLE
 	if manager.serve(c, f):
-		served += 1
-		GameState.stats["assistant_served"] = int(GameState.stats.get("assistant_served", 0)) + 1
+		# Si el cliente regatea, la venta la decide el jugador: no cuenta como entrega del ayudante.
+		if not (is_instance_valid(c) and c.state == Customer.State.HAGGLING):
+			served += 1
+			GameState.stats["assistant_served"] = int(GameState.stats.get("assistant_served", 0)) + 1
 	elif is_instance_valid(f) and f.get_parent() == self:
 		fish = f
 		_return_fish()
