@@ -12,6 +12,13 @@ static func build(data: FurnitureData) -> Node3D:
 	var h := data.height
 	var main := _mat(data.color)
 	var accent := _mat(data.accent_color)
+	if data.model_scene:
+		# Modelo de un pack (CC0): se escala para ocupar su espacio en la rejilla.
+		var model := data.model_scene.instantiate()
+		root.add_child(model)
+		if model is Node3D and data.model_size != Vector3.ZERO:
+			(model as Node3D).scale = Vector3(w, h, d) / data.model_size
+		return root
 	match data.shape:
 		FurnitureData.Shape.COUNTER:
 			_box(root, Vector3(w, h * 0.92, d), Vector3(0, h * 0.46, 0), main)

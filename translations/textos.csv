@@ -1,5 +1,5 @@
 keys,es,en
-MENU_SUBTITLE,"Fase 8: empleados, domicilios, nuevas zonas y Noruega","Phase 8: staff, deliveries, new zones and Norway"
+MENU_SUBTITLE,"Fase 9: sonido, arte, accesibilidad y lanzamiento","Phase 9: sound, art, accessibility and launch"
 MENU_PLAY,Jugar,Play
 MENU_OPTIONS,Opciones,Options
 MENU_QUIT,Salir del juego,Quit game
@@ -678,3 +678,49 @@ SUMMARY_MISSION_REWARDS,Premios de misiones: %s,Mission rewards: %s
 SUMMARY_DELIVERY_REVENUE,Domicilios: %s,Deliveries: %s
 SUMMARY_LEFTOVER_SHOP,Pescado que quedó en el local: %d (en vitrinas y neveras),Fish left in the shop: %d (in cases and fridges)
 LOCAL_ESPERANZA_DONE,Pescadería de La Esperanza,La Esperanza fish shop
+OPT_VOLUME_MASTER,Volumen general,Master volume
+OPT_VOLUME_MUSIC,Música,Music
+OPT_VOLUME_SFX,Efectos y ambiente,Effects and ambience
+OPT_UI_SCALE,Tamaño del texto y los menús,Text and menu size
+OPT_HOLD_TO_WORK,"Mantener clic para trabajar (si lo apaga, basta un clic)",Hold click to work (turn off to use a single click)
+OPT_CONTROLS,Cambiar teclas,Change keys
+CONTROLS_TITLE,Cambiar teclas,Change keys
+CONTROLS_HELP,"Pulse ""Cambiar"" y luego la tecla o el botón del ratón nuevo. El mando no cambia.","Press ""Change"" and then the new key or mouse button. The gamepad does not change."
+CONTROLS_CHANGE,Cambiar,Change
+CONTROLS_RESET,Teclas de fábrica,Default keys
+CONTROLS_RESET_DONE,Se volvió a las teclas de fábrica,Default keys restored
+CONTROLS_PRESS_KEY,Pulse una tecla...,Press a key...
+CONTROLS_PRESS_KEY_FOR,Pulse la tecla nueva para: %s (Esc cancela),Press the new key for: %s (Esc cancels)
+CONTROLS_CANCELLED,No se cambió nada,Nothing changed
+CONTROLS_CONFLICT,Esa tecla ya la usa: %s. Cambie esa primero,That key is already used by: %s. Change that one first
+CONTROLS_DONE,%s ahora usa: %s,%s now uses: %s
+KEY_MOUSE_LEFT,Clic izquierdo,Left click
+KEY_MOUSE_RIGHT,Clic derecho,Right click
+KEY_MOUSE_MIDDLE,Clic de la rueda,Middle click
+KEY_MOUSE_OTHER,Botón %d del ratón,Mouse button %d
+ACTION_MOVE_FORWARD,Avanzar,Move forward
+ACTION_MOVE_BACK,Retroceder,Move back
+ACTION_MOVE_LEFT,Izquierda,Move left
+ACTION_MOVE_RIGHT,Derecha,Move right
+ACTION_JUMP,Saltar,Jump
+ACTION_SPRINT,Correr,Sprint
+ACTION_INTERACT,Interactuar / trabajar,Interact / work
+ACTION_THROW,Lanzar / acción secundaria,Throw / secondary action
+ACTION_OFFER_EXTRA,Ñapa,Little extra (ñapa)
+ACTION_TOGGLE_CAMERA,Cambiar cámara,Switch camera
+ACTION_TABLET,Mapa,Map
+ACTION_BUILD_MODE,Modo construir,Build mode
+ACTION_TOGGLE_HELP,Ayuda en pantalla,On-screen help
+DEMO_LOCKED,No está en la demo,Not in the demo
+DEMO_TAG,DEMO,DEMO
+DEMO_END,"¡Fin de la demo! Gracias por jugar. El juego completo trae Girón, Floridablanca, Noruega, la casa, empleados y mucho más: agréguelo a su lista de deseos en Steam.","End of the demo! Thanks for playing. The full game has Girón, Floridablanca, Norway, your house, staff and much more: add it to your Steam wishlist."
+DEMO_END_BUTTON,Volver al menú,Back to menu
+MENU_CREDITS,Créditos,Credits
+CREDITS_TITLE,Créditos,Credits
+CREDITS_TEAM,"Fish Business Simulator: un juego hecho en Colombia por un equipo de dos personas, con ayuda de Claude (Anthropic) para el código, el diseño y la documentación.","Fish Business Simulator: a game made in Colombia by a team of two, with help from Claude (Anthropic) for code, design and documentation."
+CREDITS_CODE,Hecho con Godot Engine 4.7 (licencia MIT).,Made with Godot Engine 4.7 (MIT license).
+CREDITS_SOUND,"Sonidos y música: originales del proyecto, generados con tools/audio/generar_sonidos.py.","Sounds and music: original to the project, generated with tools/audio/generar_sonidos.py."
+CREDITS_ART,Modelos 3D: hechos con figuras dentro del proyecto. Los packs gratuitos que se agreguen se listan en CREDITOS.md.,3D models: built from shapes inside the project. Any free packs added are listed in CREDITOS.md.
+CREDITS_THANKS,Gracias a quienes prueban el juego y a las pescaderías de Santander.,Thanks to everyone who playtests the game and to the fish shops of Santander.
+CREDITS_GODOT_TITLE,Licencia de Godot Engine,Godot Engine license
+CREDITS_THIRD_PARTY_TITLE,Componentes de terceros de Godot Engine,Godot Engine third-party components

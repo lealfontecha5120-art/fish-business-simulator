@@ -214,6 +214,7 @@ func _sell_fish(c: Customer, fish: FishItem, pay: float, tip: float) -> void:
 	GameState.stats["kg_sold"] += fish.weight_kg
 	GameState.stats["fish_sold"] = int(GameState.stats.get("fish_sold", 0)) + 1
 	GameState.mark_tutorial("sold")
+	Audio.play("register", -4.0, 0.03)
 	GameState.report(tr("SALE_DONE") % GameState.format_money(pay + tip)
 		+ ("  " + tr("SALE_TIP") if tip > 0.0 else ""))
 	c.delivered += 1
@@ -286,6 +287,10 @@ func on_customer_gave_up(c: Customer) -> void:
 func _leave_queue(c: Customer, say_key: String) -> void:
 	queue.erase(c)
 	c.leave(say_key)
+	if say_key == "CUSTOMER_HAPPY":
+		Audio.play("happy", -6.0)
+	elif say_key in ["CUSTOMER_GAVE_UP", "CUSTOMER_TOO_EXPENSIVE", "CUSTOMER_BAD_FISH", "CUSTOMER_HAGGLE_NO"]:
+		Audio.play("angry", -8.0)
 	_update_queue_targets()
 
 

@@ -12,6 +12,8 @@ var local: LocalData
 var grid := AStarGrid2D.new()
 var entrance := Vector3.ZERO
 var register_spot: Variant = null
+## Centro de la caja registradora (los clientes de la fila la miran).
+var register_center: Variant = null
 var browse_spots: Array[Vector3] = []
 
 
@@ -74,10 +76,12 @@ func rebuild_grid() -> void:
 					grid.set_point_solid(Vector2i(x, y), true)
 					break
 	register_spot = null
+	register_center = null
 	browse_spots.clear()
 	for p in site.build_mode.placed:
 		if p.data.functions.has("register") and register_spot == null:
 			register_spot = _spot_next_to(p)
+			register_center = Vector3(p.center.x, 0.0, p.center.y)
 		elif p.data.functions.has("display"):
 			var spot: Variant = _spot_next_to(p)
 			if spot != null:

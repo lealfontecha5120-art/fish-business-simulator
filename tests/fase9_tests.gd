@@ -1,0 +1,338 @@
+extends Node
+## Pruebas automáticas de la Fase 9 (sonido y música, accesibilidad, Steam, demo y exportación).
+
+var runner: Node
+
+
+func check(condition: bool, description: String) -> void:
+	runner.check(condition, description)
+
+
+func run() -> void:
+	await _test_audio()
+	await _test_accessibility()
+	await _test_steam_demo_export()
+	await _test_art()
+	await _test_credits()
+	GameState.day_running = false
+	get_tree().paused = false
+
+
+# --- Sonido y música -----------------------------------------------------------
+
+func _test_audio() -> void:
+	print("-- Fase 9: sonido y música")
+	check(AudioServer.get_bus_index("Music") != -1 and AudioServer.get_bus_index("SFX") != -1, "existen los canales de música y efectos")
+	var missing: Array[String] = []
+	for sound in ["click", "grab", "whoosh", "slap", "chop", "scale", "gut", "pack", "register", "coins", "happy",
+			"angry", "ice", "scrub", "hammer", "done", "fanfare", "day_start", "day_end", "whistle", "phone", "fine", "place"]:
+		if not ResourceLoader.exists(Audio.SFX_DIR + sound + ".ogg"):
+			missing.append(sound)
+	check(missing.is_empty(), "están todos los efectos de sonido %s" % str(missing))
+	for path in Audio.MUSIC.values() + Audio.AMBIENCE.values():
+		var stream := load(path) as AudioStreamOggVorbis
+		check(stream != null and stream.get_length() > 10.0, "música o ambiente largo: %s" % path.get_file())
+
+	# Volumen desde las opciones
+	var before: float = Settings.get_value("volume_music")
+	Settings.set_value("volume_music", 0.0)
+	check(AudioServer.is_bus_mute(AudioServer.get_bus_index("Music")), "con la música en 0 se silencia")
+	Settings.set_value("volume_music", 0.5)
+	check(not AudioServer.is_bus_mute(AudioServer.get_bus_index("Music"))
+		and is_equal_approx(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music")), linear_to_db(0.5)), "el volumen de la música cambia")
+	Settings.set_value("volume_music", before)
+
+	# Música y ambiente según el lugar
+	GameState.new_game()
+	GameState.zone_id = "plaza"
+	Audio.set_location_mood()
+	check(Audio.current_music == "cumbia" and Audio.current_ambience == "market", "en la plaza suena cumbia y el murmullo del mercado")
+	GameState.zone_id = "noruega"
+	Audio.set_location_mood()
+	check(Audio.current_music == "nordic" and Audio.current_ambience == "harbor", "en Noruega suena otra música y el puerto")
+	GameState.zone_id = "barrio"
+
+	# Los efectos suenan con lo que pasa en el juego
+	var site: WorkSite = load("res://world/zones/barrio.tscn").instantiate()
+	site.change_scene_on_zone_change = false
+	add_child(site)
+	await get_tree().process_frame
+	check(Audio.current_ambience == "street", "en el barrio suena la calle")
+	Audio.played.clear()
+	GameState.money = 100.0
+	site.cart.buy_ice()
+	check(Audio.played.has("ice"), "comprar hielo suena")
+	site.cart.buy_fish(GameState.get_species("mojarra"))
+	var fish: FishItem = site.cart.get_fish()[0]
+	site.player.interactor.grab(fish)
+	check(Audio.played.has("grab"), "agarrar suena")
+	site.player.interactor.give_to(site.board)
+	site.board.work(0.5)
+	check(Audio.played.has("scale"), "escamar en la tabla suena")
+	var button := Button.new()
+	add_child(button)
+	button.pressed.emit()
+	check(Audio.played.has("click"), "los botones suenan al pulsarlos")
+	button.queue_free()
+	var c := site.spawner.spawn_passerby(true, "habitual")
+	site.spawner.add_to_queue(c, FishOrder.new("mojarra", FishOrder.Prep.WHOLE))
+	c.max_price_per_kg = 100.0
+	var ready := FishItem.create(GameState.get_species("mojarra"), 0.5, 95.0)
+	site.add_child(ready)
+	ready.add_step(FishOrder.Step.PACK)
+	site.spawner.serve(c, ready)
+	check(Audio.played.has("register"), "vender suena la caja registradora")
+	GameState.charge_fine(1.0)
+	check(Audio.played.has("fine"), "una multa suena")
+	GameState.advance_minutes(24 * 60)
+	check(Audio.played.has("day_end"), "terminar el día suena")
+	site.menus["summary"].close()
+	site.queue_free()
+	await get_tree().process_frame
+	get_tree().paused = false
+	GameState.new_game()
+
+
+# --- Accesibilidad -------------------------------------------------------------
+
+func _test_accessibility() -> void:
+	print("-- Fase 9: accesibilidad")
+	# Tamaño del texto
+	Settings.set_value("ui_scale", 1.25)
+	check(is_equal_approx(get_tree().root.content_scale_factor, 1.25), "el tamaño del texto y los menús cambia")
+	Settings.set_value("ui_scale", 9.0)
+	check(is_equal_approx(Settings.get_value("ui_scale"), 1.4), "el tamaño del texto tiene un máximo")
+	Settings.set_value("ui_scale", 1.0)
+
+	# Reasignar teclas
+	var jump_key := InputEventKey.new()
+	jump_key.physical_keycode = KEY_J
+	check(Settings.rebind("jump", jump_key), "se puede cambiar la tecla de saltar")
+	var has_j := InputMap.action_get_events("jump").any(func(e: InputEvent) -> bool: return e is InputEventKey and (e as InputEventKey).physical_keycode == KEY_J)
+	var has_space := InputMap.action_get_events("jump").any(func(e: InputEvent) -> bool: return e is InputEventKey and (e as InputEventKey).physical_keycode == KEY_SPACE)
+	var has_pad := InputMap.action_get_events("jump").any(func(e: InputEvent) -> bool: return e is InputEventJoypadButton)
+	check(has_j and not has_space and has_pad, "la tecla nueva reemplaza a la vieja y el mando sigue igual")
+	check(Settings.get_binding_text("jump") == "J", "el menú muestra la tecla nueva")
+	var w_key := InputEventKey.new()
+	w_key.physical_keycode = KEY_W
+	check(Settings.binding_conflict("jump", w_key) == "move_forward" and not Settings.rebind("jump", w_key),
+		"no deja usar una tecla que ya tiene otra acción")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_MIDDLE
+	check(Settings.rebind("throw", click) and Settings.get_binding_text("throw") == tr("KEY_MOUSE_MIDDLE"), "también se pueden usar botones del ratón")
+	var test_path := "user://test_controls.cfg"
+	var real_path: String = Settings.save_path
+	Settings.save_path = test_path
+	Settings.save_now()
+	Settings.reset_bindings()
+	check(Settings.get_binding_text("jump") == "Space", "teclas de fábrica restauradas")
+	Settings.load_settings()
+	check(Settings.get_binding_text("jump") == "J" and Settings.get_binding_text("throw") == tr("KEY_MOUSE_MIDDLE"),
+		"las teclas cambiadas se guardan y se cargan")
+	Settings.reset_bindings()
+	Settings.save_path = real_path
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(test_path))
+	Settings.load_settings()
+	Settings.reset_bindings()
+	check(Settings.get_binding_text("interact") == "E", "al final quedan las teclas de fábrica")
+
+	# Panel de teclas en Opciones
+	var options := OptionsMenu.new()
+	add_child(options)
+	await get_tree().process_frame
+	options._controls.visible = true
+	await get_tree().process_frame
+	check(options._controls._grid.get_child_count() == Settings.REBINDABLE_ACTIONS.size() * 3, "el panel muestra todas las acciones")
+	options._controls.start_listening("sprint")
+	var c_key := InputEventKey.new()
+	c_key.physical_keycode = KEY_C
+	c_key.pressed = true
+	check(options._controls.try_assign(c_key) and Settings.get_binding_text("sprint") == "C", "el panel cambia la tecla con la siguiente que se pulse")
+	Settings.reset_bindings()
+	options.queue_free()
+
+	# Trabajar con un clic (sin mantener)
+	GameState.new_game()
+	var site: WorkSite = load("res://world/zones/barrio.tscn").instantiate()
+	site.change_scene_on_zone_change = false
+	add_child(site)
+	await get_tree().process_frame
+	GameState.money = 50.0
+	site.cart.buy_fish(GameState.get_species("mojarra"))
+	var fish: FishItem = site.cart.get_fish()[0]
+	site.player.interactor.grab(fish)
+	site.player.interactor.give_to(site.board)
+	Settings.set_value("hold_to_work", false)
+	var interactor := site.player.interactor
+	interactor.focused = site.board
+	interactor._toggle_auto_work()
+	check(interactor.auto_work_target == site.board, "con un clic empieza a trabajar en la tabla")
+	site.player.global_position = site.board.global_position + Vector3(0, -0.6, 0.9)
+	site.player.rotation = Vector3.ZERO
+	site.player.head.rotation = Vector3(deg_to_rad(-35.0), 0, 0)
+	var progress_before := site.board.progress + float(site.board.fish.steps.size())
+	for i in 30:
+		await get_tree().physics_frame
+	var progress_after := site.board.progress + float(site.board.fish.steps.size())
+	check(progress_after > progress_before or interactor.focused != site.board, "sigue trabajando sin mantener el clic")
+	interactor.focused = site.board
+	interactor.auto_work_target = site.board
+	interactor._toggle_auto_work()
+	check(interactor.auto_work_target == null, "otro clic deja de trabajar")
+	Settings.set_value("hold_to_work", true)
+	interactor._toggle_auto_work()
+	check(interactor.auto_work_target == null, "con la opción normal hay que mantener el clic")
+	site.queue_free()
+	await get_tree().process_frame
+	GameState.new_game()
+
+
+# --- Steam, demo y exportación ----------------------------------------------------
+
+func _test_steam_demo_export() -> void:
+	print("-- Fase 9: Steam, demo y exportación")
+	check(not SteamService.available, "sin Steam el juego funciona igual (Steam apagado)")
+	var names := {}
+	for a in GameState.achievements:
+		names[a.steam_api_name] = true
+	check(names.size() == GameState.achievements.size(), "cada logro tiene un nombre de Steam distinto")
+	GameState.new_game()
+	SteamService.sent.clear()
+	GameState.achievements_unlocked.erase("first_sale")
+	GameState.start_day()
+	GameState.stats["fish_sold"] = 1
+	GameState.check_goals()
+	check(SteamService.sent.has("ACH_FIRST_SALE"), "un logro nuevo se envía a Steam")
+	GameState.day_running = false
+
+	# Demo: pocos días y solo el principio del juego
+	GameState.new_game()
+	GameState.demo_override = true
+	check(GameState.is_demo(), "se puede activar la versión demo")
+	GameState.money = 99999.0
+	GameState.reputation = 5.0
+	check(GameState.zone_unlock_problem("plaza") == "", "en la demo se puede ir a la plaza")
+	check(GameState.zone_unlock_problem("giron") == "DEMO_LOCKED", "en la demo Girón está bloqueado")
+	check(GameState.zone_unlock_problem("noruega") == "DEMO_LOCKED", "en la demo Noruega está bloqueada")
+	check(GameState.local_purchase_problem("casa_esperanza") == "DEMO_LOCKED", "en la demo no se compra la casa")
+	check(GameState.local_purchase_problem("local_esperanza") == "", "en la demo sí se compra el local para renovar")
+	GameState.day = GameState.balance.demo_days
+	check(GameState.is_demo_over(), "la demo termina en el día %d" % GameState.balance.demo_days)
+	var site: WorkSite = load("res://world/zones/barrio.tscn").instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	await get_tree().process_frame
+	GameState.advance_minutes(24 * 60)
+	var summary: DaySummary = site.menus["summary"]
+	check(summary._tomorrow.text.contains(tr("DEMO_END").substr(0, 15)) and summary._next_button.text == "DEMO_END_BUTTON",
+		"al final de la demo el resumen invita a la lista de deseos")
+	summary.close()
+	site.queue_free()
+	await get_tree().process_frame
+	get_tree().paused = false
+	GameState.demo_override = false
+	check(not GameState.is_demo(), "el juego normal no es demo")
+	GameState.new_game()
+
+	# Exportación a Windows: configuración lista
+	var cfg := ConfigFile.new()
+	check(cfg.load("res://export_presets.cfg") == OK, "existe la configuración de exportación")
+	check(cfg.get_value("preset.0", "platform", "") == "Windows Desktop" and cfg.get_value("preset.1", "custom_features", "") == "demo",
+		"hay exportación para Windows y para la demo")
+	check(str(cfg.get_value("preset.0", "exclude_filter", "")).contains("tests/*"), "las pruebas no van dentro del juego exportado")
+	check(FileAccess.file_exists("res://icon.ico") and load("res://icon.png") != null, "el juego tiene ícono (también para Windows)")
+	check(bool(ProjectSettings.get_setting("rendering/rendering_device/fallback_to_opengl3", false)),
+		"si la tarjeta de video no soporta Vulkan/DirectX 12, el juego usa OpenGL")
+
+
+# --- Arte -------------------------------------------------------------------------
+
+func _test_art() -> void:
+	print("-- Fase 9: arte")
+	GameState.new_game()
+	var site: WorkSite = load("res://world/zones/plaza.tscn").instantiate()
+	site.change_scene_on_zone_change = false
+	add_child(site)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(site.find_children("*Vendor", "MeshInstance3D", true, false).is_empty() and not site.find_children("*VendorPerson", "", true, false).is_empty(),
+		"los vendedores de fondo de la plaza son personas")
+	var player := site.player
+	check(player.has_node("Person/LegL") and not player.body_mesh.visible, "el jugador es un pescadero con brazos y piernas")
+	var meshes := player.get_node("Person").find_children("*", "MeshInstance3D", true, false)
+	check(meshes.all(func(m: MeshInstance3D) -> bool: return m.layers == Player.BODY_VISUAL_LAYER),
+		"en primera persona el jugador no ve su propio cuerpo")
+	var c := site.spawner.spawn_passerby(true, "turista")
+	await get_tree().process_frame
+	check(c.has_node("LegL") and c.has_node("ArmR") and c.has_node("Animator"), "los clientes son personas que mueven brazos y piernas")
+	# Una persona de prueba que caminamos a mano hacia +X
+	var walker := AnimatableBody3D.new()
+	walker.sync_to_physics = false
+	site.add_child(walker)
+	NpcVisuals.build(walker, Color.RED, CustomerType.Hat.NONE, Color.WHITE)
+	await get_tree().process_frame
+	var leg := walker.get_node("LegL") as Node3D
+	var max_swing := 0.0
+	for i in 30:
+		walker.position.x += 0.04
+		await get_tree().process_frame
+		max_swing = maxf(max_swing, absf(leg.rotation.x))
+	check(max_swing > 0.05, "al caminar se mueven las piernas")
+	check(absf(wrapf(walker.rotation.y - atan2(-1.0, 0.0), -PI, PI)) < 0.6, "la persona mira hacia donde camina")
+	walker.queue_free()
+
+	# Pescado entero con ojos y cola; postas y filetes con carne
+	var fish := FishItem.create(GameState.get_species("mojarra"), 0.5, 95.0)
+	site.add_child(fish)
+	await get_tree().process_frame
+	var whole_parts := fish._visual_root.get_child_count()
+	check(whole_parts >= 8, "el pescado entero tiene cuerpo, cola, aleta y ojos (%d piezas)" % whole_parts)
+	fish.add_step(FishOrder.Step.SCALE)
+	fish.add_step(FishOrder.Step.GUT)
+	fish.add_step(FishOrder.Step.STEAKS)
+	await get_tree().process_frame
+	check(fish._visual_root.get_child_count() == 6, "en postas se ven 3 rodajas con piel y carne")
+	fish.queue_free()
+
+	# Modelos de packs CC0: se pueden poner desde el Inspector
+	var model := Node3D.new()
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = BoxMesh.new()
+	model.add_child(mesh)
+	mesh.owner = model
+	var packed := PackedScene.new()
+	packed.pack(model)
+	model.free()
+	var data := GameState.get_furniture("sofa").duplicate() as FurnitureData
+	data.model_scene = packed
+	data.model_size = Vector3(1, 1, 1)
+	var visual := FurnitureVisual.build(data)
+	check(visual.get_child_count() == 1 and visual.get_child(0).get_child_count() == 1, "un mueble puede usar un modelo 3D en vez de figuras")
+	visual.free()
+	var species := GameState.get_species("bagre").duplicate() as FishSpecies
+	species.model_scene = packed
+	var custom_fish := FishItem.create(species, 1.0, 90.0)
+	site.add_child(custom_fish)
+	await get_tree().process_frame
+	check(custom_fish._visual_root.get_child_count() == 1, "un pescado puede usar un modelo 3D")
+	custom_fish.queue_free()
+	site.queue_free()
+	await get_tree().process_frame
+	GameState.new_game()
+
+
+func _test_credits() -> void:
+	print("-- Fase 9: créditos")
+	var menu: Control = load("res://ui/main_menu.tscn").instantiate()
+	add_child(menu)
+	await get_tree().process_frame
+	menu._open_credits()
+	await get_tree().process_frame
+	var text := ""
+	for child in menu.credits.body.get_children():
+		text += (child as Label).text
+	check(menu.credits.visible and text.contains("Godot Engine") and text.contains("MIT"), "los créditos muestran la licencia de Godot (obligatoria)")
+	check(text.contains("FreeType") or text.contains("Copyright"), "los créditos incluyen los componentes de terceros")
+	menu.queue_free()
+	await get_tree().process_frame

@@ -76,6 +76,11 @@ func _build(column: VBoxContainer) -> void:
 
 func _on_next_day() -> void:
 	close()
+	if GameState.is_demo_over():
+		# Fin de la demo: vuelve al menú principal (la partida queda guardada).
+		get_tree().paused = false
+		get_tree().change_scene_to_file("res://ui/main_menu.tscn")
+		return
 	next_day_requested.emit(selected_zone)
 
 
@@ -173,6 +178,10 @@ func _refresh_plan() -> void:
 		plan.append(tr("SUMMARY_NEXT_MISSION") % [tr(mission.title_key), GameState.goal_progress_text(mission),
 			GameState.format_money(mission.reward)])
 	plan.append(tr("QUICK_TEST_NO_SAVE") if GameState.quick_test else tr("SUMMARY_AUTOSAVE"))
+	if GameState.is_demo_over():
+		plan.append("")
+		plan.append(tr("DEMO_END"))
+	_next_button.text = "DEMO_END_BUTTON" if GameState.is_demo_over() else "SUMMARY_NEXT_DAY"
 	_tomorrow.text = "\n".join(plan)
 
 	for child in _zones_box.get_children():

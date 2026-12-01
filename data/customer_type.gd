@@ -10,6 +10,9 @@ enum Hat { NONE, CAP, CHEF, SUN_HAT, SCARF }
 ## Color del cuerpo (modelo provisional) y del sombrero.
 @export var color := Color(0.6, 0.6, 0.6)
 @export var hat: Hat = Hat.NONE
+## Modelos 3D opcionales (por ejemplo de un pack CC0). Si hay, se usa uno al azar en vez
+## de la persona hecha con figuras. Deben medir unos 1.7 m y mirar hacia -Z.
+@export var model_scenes: Array[PackedScene] = []
 @export var hat_color := Color(1, 1, 1)
 
 @export_group("Comportamiento")

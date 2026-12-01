@@ -6,6 +6,7 @@ extends Control
 signal closed
 
 var _first_control: Control
+var _controls: ControlsPanel
 
 
 func _ready() -> void:
@@ -19,11 +20,11 @@ func _ready() -> void:
 	dim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(dim)
 
-	var column := UIStyle.make_centered_panel(self, 820.0)
+	var column := UIStyle.make_centered_panel(self, 1560.0)
 	column.add_child(UIStyle.make_title("OPT_TITLE", 36))
 
 	var grid := GridContainer.new()
-	grid.columns = 2
+	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 28)
 	grid.add_theme_constant_override("v_separation", 10)
 	column.add_child(grid)
@@ -42,6 +43,16 @@ func _ready() -> void:
 	_add_check(grid, "OPT_INVERT_Y", "invert_y")
 	_add_option(grid, "OPT_LANGUAGE", "language", ["LANG_ES", "LANG_EN"], ["es", "en"])
 	_add_check(grid, "OPT_SHOW_FPS", "show_fps")
+	_add_slider(grid, "OPT_VOLUME_MASTER", "volume_master", 0.0, 1.0, 0.05, "%d %%", 100.0)
+	_add_slider(grid, "OPT_VOLUME_MUSIC", "volume_music", 0.0, 1.0, 0.05, "%d %%", 100.0)
+	_add_slider(grid, "OPT_VOLUME_SFX", "volume_sfx", 0.0, 1.0, 0.05, "%d %%", 100.0)
+	_add_slider(grid, "OPT_UI_SCALE", "ui_scale", 0.85, 1.4, 0.05, "%d %%", 100.0)
+	_add_check(grid, "OPT_HOLD_TO_WORK", "hold_to_work")
+
+	var controls := UIStyle.make_button("OPT_CONTROLS")
+	controls.size_flags_horizontal = SIZE_SHRINK_CENTER
+	controls.pressed.connect(func() -> void: _controls.visible = true)
+	column.add_child(controls)
 
 	var back := UIStyle.make_button("MENU_BACK")
 	back.size_flags_horizontal = SIZE_SHRINK_CENTER
@@ -49,6 +60,10 @@ func _ready() -> void:
 	column.add_child(back)
 
 	visibility_changed.connect(_on_visibility_changed)
+	_controls = ControlsPanel.new()
+	_controls.visible = false
+	_controls.closed.connect(func() -> void: _controls.visible = false)
+	add_child(_controls)
 
 
 func _on_visibility_changed() -> void:
@@ -57,7 +72,7 @@ func _on_visibility_changed() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("ui_cancel"):
+	if visible and not _controls.visible and event.is_action_pressed("ui_cancel"):
 		closed.emit()
 		get_viewport().set_input_as_handled()
 

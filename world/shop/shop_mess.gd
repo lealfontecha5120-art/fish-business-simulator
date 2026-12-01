@@ -48,6 +48,7 @@ func work(delta: float) -> void:
 		return
 	progress = minf(progress + delta / work_seconds(), 1.0)
 	_material.albedo_color.a = 0.85 * (1.0 - progress)
+	Audio.play("scrub", -10.0, 0.08, 0.3)
 	if progress >= 1.0:
 		cleaned = true
 		GameState.stats["messes_cleaned"] = int(GameState.stats.get("messes_cleaned", 0)) + 1

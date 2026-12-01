@@ -36,10 +36,25 @@ func _ready() -> void:
 	spring_arm.add_excluded_object(get_rid())
 	body_mesh.layers = BODY_VISUAL_LAYER
 	visor_mesh.layers = BODY_VISUAL_LAYER
+	# Modelo del pescadero (se ve en tercera persona y hace sombra; la cámara en primera
+	# persona no lo dibuja). La cápsula queda oculta.
+	var person := Node3D.new()
+	person.name = "Person"
+	add_child(person)
+	NpcVisuals.build_fishmonger(person)
+	_set_visual_layer(person, BODY_VISUAL_LAYER)
+	body_mesh.visible = false
 	fp_camera.cull_mask &= ~BODY_VISUAL_LAYER
 	Settings.settings_changed.connect(_on_settings_changed)
 	_on_settings_changed()
 	set_third_person(false)
+
+
+func _set_visual_layer(node: Node, layer: int) -> void:
+	if node is VisualInstance3D:
+		(node as VisualInstance3D).layers = layer
+	for child in node.get_children():
+		_set_visual_layer(child, layer)
 
 
 func _on_settings_changed() -> void:

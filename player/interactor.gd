@@ -23,6 +23,8 @@ signal prompt_changed(text: String)
 @export_flags_3d_physics var ray_mask := 29
 
 var player: Player
+## Objeto en el que se trabaja solo con un clic (opción de accesibilidad).
+var auto_work_target: Object = null
 var held_item: PickableItem = null
 var focused: Object = null
 
@@ -35,9 +37,12 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_update_focus()
+	if auto_work_target and (not is_instance_valid(auto_work_target) or focused != auto_work_target
+			or not auto_work_target.needs_work() or held_item):
+		auto_work_target = null
 	if held_item:
 		_move_held_item()
-	elif _is_working_input() and focused and focused.has_method("needs_work") and focused.needs_work():
+	elif (_is_working_input() or auto_work_target) and focused and focused.has_method("needs_work") and focused.needs_work():
 		focused.work(delta)
 	_update_prompt()
 
@@ -96,6 +101,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):
 		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and event is InputEventMouseButton:
 			return  # Ese clic sirve para recapturar el ratón, no para interactuar.
+		_toggle_auto_work()
 		try_interact()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("offer_extra"):
@@ -108,6 +114,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif focused and focused.has_method("secondary_interact"):
 			focused.secondary_interact(player)
 		get_viewport().set_input_as_handled()
+
+
+## Accesibilidad: con "mantener clic para trabajar" apagado, un clic empieza a trabajar
+## (escamar, limpiar, reparar...) y otro clic, o dejar de mirarlo, lo detiene.
+func _toggle_auto_work() -> void:
+	if Settings.get_value("hold_to_work") or held_item:
+		auto_work_target = null
+		return
+	if auto_work_target and auto_work_target == focused:
+		auto_work_target = null
+	elif focused and focused.has_method("needs_work") and focused.needs_work():
+		auto_work_target = focused
 
 
 ## Acción principal: entregar/soltar lo que tiene, agarrar lo que mira o usarlo.
@@ -130,6 +148,7 @@ func give_to(receiver: Object) -> bool:
 	var item := held_item
 	held_item = null
 	if receiver.receive(item):
+		Audio.play("slap", -6.0)
 		return true
 	held_item = item
 	return false
@@ -138,6 +157,7 @@ func give_to(receiver: Object) -> bool:
 func grab(item: PickableItem) -> void:
 	held_item = item
 	item.on_grabbed()
+	Audio.play("grab", -8.0)
 
 
 func drop() -> void:
@@ -153,6 +173,7 @@ func throw() -> void:
 	var item := held_item
 	drop()
 	item.linear_velocity = -player.head.global_basis.z * throw_speed
+	Audio.play("whoosh", -6.0)
 
 
 func get_hold_position() -> Vector3:

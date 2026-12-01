@@ -11,6 +11,13 @@ var path: PackedVector3Array = []
 var browse_seconds := 2.5
 
 
+## En la tienda, mientras espera, mira la caja (y mientras mira una vitrina, la vitrina).
+func get_look_target() -> Variant:
+	if shop_state == ShopState.IN_QUEUE and manager and manager.register_center != null:
+		return manager.register_center
+	return null
+
+
 func set_path(points: PackedVector3Array) -> void:
 	path = points
 

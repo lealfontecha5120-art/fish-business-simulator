@@ -175,44 +175,102 @@ func _rebuild_visual() -> void:
 	_last_quality = -1
 	_update_tint()
 
+	var flesh := StandardMaterial3D.new()
+	flesh.albedo_color = FLESH_COLOR
+	flesh.roughness = 0.6
 	if has_step(FishOrder.Step.FILLET):
-		var flesh := StandardMaterial3D.new()
-		flesh.albedo_color = FLESH_COLOR
+		# Dos filetes: óvalos planos de carne con un borde de piel.
 		for i in 2:
-			_add_box(Vector3(length * 0.75, 0.025, radius * 1.4),
-				Vector3(0, 0.0, (i - 0.5) * radius * 1.6), flesh)
+			var z := (i - 0.5) * radius * 1.7
+			_add_ellipsoid(Vector3(length * 0.4, 0.018, radius * 0.75), Vector3(0, 0.0, z), flesh)
+			_add_ellipsoid(Vector3(length * 0.41, 0.012, radius * 0.77), Vector3(0, -0.008, z), _body_material)
 	elif has_step(FishOrder.Step.STEAKS):
+		# Postas: rodajas de carne con el anillo de piel por fuera.
 		for i in 3:
-			var piece := MeshInstance3D.new()
-			var cyl := CylinderMesh.new()
-			cyl.top_radius = radius
-			cyl.bottom_radius = radius
-			cyl.height = length * 0.22
-			cyl.material = _body_material
-			piece.mesh = cyl
-			piece.rotation.z = PI * 0.5
-			piece.position.x = (i - 1) * length * 0.3
-			_visual_root.add_child(piece)
+			var x := (i - 1) * length * 0.3
+			_add_disc(radius, length * 0.2, Vector3(x, 0, 0), _body_material)
+			_add_disc(radius * 0.86, length * 0.2 + 0.006, Vector3(x, 0, 0), flesh)
+	elif species.model_scene:
+		var model := species.model_scene.instantiate()
+		_visual_root.add_child(model)
+		if model is Node3D:
+			(model as Node3D).scale = Vector3.ONE * length
 	else:
-		var body := MeshInstance3D.new()
-		var capsule := CapsuleMesh.new()
-		capsule.radius = radius
-		capsule.height = maxf(length, radius * 2.0 + 0.01)
-		capsule.material = _body_material
-		body.mesh = capsule
-		body.rotation.z = PI * 0.5
-		_visual_root.add_child(body)
-		_add_box(Vector3(0.02, radius * 1.8, radius * 1.4), Vector3(length * 0.55, 0, 0), _body_material)
+		_build_whole_fish(length, radius)
 		if has_step(FishOrder.Step.GUT):
 			var cut := StandardMaterial3D.new()
 			cut.albedo_color = Color(0.6, 0.15, 0.15)
-			_add_box(Vector3(length * 0.5, 0.01, 0.02), Vector3(0, -radius * 0.95, 0), cut)
+			_add_box(Vector3(length * 0.45, 0.012, 0.02), Vector3(-length * 0.05, -radius * 0.9, 0), cut)
 
 	if is_packed():
 		var bag := StandardMaterial3D.new()
 		bag.albedo_color = BAG_COLOR
 		bag.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		_add_box(Vector3(length + 0.08, radius * 2.0 + 0.08, radius * 2.0 + 0.1), Vector3.ZERO, bag)
+
+
+## Pescado entero de figuras: cuerpo ovalado y aplanado, cola, aletas y ojos (la cabeza mira a -X).
+func _build_whole_fish(length: float, radius: float) -> void:
+	_add_ellipsoid(Vector3(length * 0.46, radius, radius * 0.6), Vector3.ZERO, _body_material)
+	var belly := StandardMaterial3D.new()
+	belly.albedo_color = species.color.lightened(0.35)
+	_add_ellipsoid(Vector3(length * 0.38, radius * 0.55, radius * 0.52), Vector3(-length * 0.03, -radius * 0.4, 0), belly)
+	# Cola en V y aleta de arriba
+	for side in [-1, 1]:
+		var tail := MeshInstance3D.new()
+		var prism := PrismMesh.new()
+		prism.size = Vector3(radius * 1.1, length * 0.22, 0.012)
+		prism.material = _body_material
+		tail.mesh = prism
+		tail.position = Vector3(length * 0.52, side * radius * 0.42, 0)
+		tail.rotation.z = PI * 0.5 + side * 0.55
+		_visual_root.add_child(tail)
+	var fin := MeshInstance3D.new()
+	var fin_mesh := PrismMesh.new()
+	fin_mesh.size = Vector3(length * 0.3, radius * 0.7, 0.01)
+	fin_mesh.left_to_right = 0.2
+	fin_mesh.material = _body_material
+	fin.mesh = fin_mesh
+	fin.position = Vector3(-length * 0.02, radius * 1.15, 0)
+	_visual_root.add_child(fin)
+	# Ojos
+	var white := StandardMaterial3D.new()
+	white.albedo_color = Color(0.95, 0.95, 0.92)
+	var black := StandardMaterial3D.new()
+	black.albedo_color = Color(0.05, 0.05, 0.06)
+	for side in [-1, 1]:
+		var eye_pos := Vector3(-length * 0.33, radius * 0.25, side * radius * 0.42)
+		_add_ellipsoid(Vector3.ONE * radius * 0.17, eye_pos, white)
+		_add_ellipsoid(Vector3.ONE * radius * 0.09, eye_pos + Vector3(-0.004, 0, side * radius * 0.11), black)
+
+
+func _add_ellipsoid(radii: Vector3, pos: Vector3, material: Material) -> void:
+	var mi := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 1.0
+	sphere.height = 2.0
+	sphere.radial_segments = 16
+	sphere.rings = 8
+	sphere.material = material
+	mi.mesh = sphere
+	mi.scale = radii
+	mi.position = pos
+	_visual_root.add_child(mi)
+
+
+func _add_disc(radius: float, thickness: float, pos: Vector3, material: Material) -> void:
+	var mi := MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = radius
+	cyl.bottom_radius = radius
+	cyl.height = thickness
+	cyl.radial_segments = 16
+	cyl.material = material
+	mi.mesh = cyl
+	mi.rotation.z = PI * 0.5
+	mi.scale = Vector3(1.0, 1.0, 0.65)
+	mi.position = pos
+	_visual_root.add_child(mi)
 
 
 func _add_box(size: Vector3, pos: Vector3, material: Material) -> void:

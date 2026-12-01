@@ -38,6 +38,11 @@ const FUNCTION_KEYS := {"cold": "FURNFUNC_COLD", "display": "FURNFUNC_DISPLAY", 
 @export var comfort := 0
 ## Solo pisos: color del piso al aplicarlo a todo el local (precio por m²).
 @export var floor_color := Color(0.8, 0.74, 0.64)
+## Modelo 3D opcional (por ejemplo de un pack CC0). Si hay, se usa en vez de las figuras.
+@export var model_scene: PackedScene
+## Tamaño real del modelo en metros (ancho, alto, fondo) para ajustarlo a su espacio.
+## En (0, 0, 0) se usa tal cual.
+@export var model_size := Vector3.ZERO
 
 
 func is_floor() -> bool:

@@ -6,10 +6,13 @@ var _new_button: Button
 var _menu_root: Control
 var _confirm_root: Control
 var _options: OptionsMenu
+var credits: CreditsPage
 
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Audio.play_music("cumbia")
+	Audio.play_ambience("")
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	theme = UIStyle.get_theme()
 
@@ -34,11 +37,14 @@ func _ready() -> void:
 	_continue_button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	_new_button = _add_button(column, "MENU_NEW_GAME", _on_new_game)
 	_add_button(column, "MENU_OPTIONS", _open_options)
+	_add_button(column, "MENU_CREDITS", _open_credits)
 	_add_button(column, "MENU_QUIT", func() -> void: get_tree().quit())
 
 	var version := Label.new()
 	version.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	version.text = "v%s" % ProjectSettings.get_setting("application/config/version", "")
+	if GameState.is_demo():
+		version.text = tr("DEMO_TAG") + "  " + version.text
 	version.set_anchors_and_offsets_preset(PRESET_BOTTOM_RIGHT)
 	version.offset_left = -240
 	version.offset_top = -48
@@ -53,6 +59,12 @@ func _ready() -> void:
 	_options.visible = false
 	_options.closed.connect(_close_options)
 	add_child(_options)
+	credits = CreditsPage.new()
+	credits.visible = false
+	credits.closed.connect(func() -> void:
+		credits.visible = false
+		_menu_root.visible = true)
+	add_child(credits)
 	_refresh()
 
 
@@ -115,6 +127,11 @@ func _start_new_game() -> void:
 	GameState.new_game()
 	SaveGame.save()
 	get_tree().change_scene_to_file(GameState.get_zone().scene_path)
+
+
+func _open_credits() -> void:
+	_menu_root.visible = false
+	credits.visible = true
 
 
 func _open_options() -> void:

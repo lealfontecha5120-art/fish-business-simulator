@@ -13,8 +13,8 @@ Simulador de pescadería en primera y tercera persona para PC (Steam), hecho con
 | 5. Renovación y limpieza (local) | ✅ Aprobada |
 | 6. Mapa de la ciudad y modo construir | ✅ Aprobada |
 | 7. Pescadería funcionando, casa y guía | ✅ Aprobada |
-| 8. Expansión: empleados, domicilios, nuevas zonas, Noruega, misiones y logros | 🧪 Entregada, en pruebas ([lista de pruebas](docs/fases/FASE_8.md)) |
-| 9. Pulido y lanzamiento (arte, sonido, Steam) | Siguiente |
+| 8. Expansión: empleados, domicilios, nuevas zonas, Noruega, misiones y logros | ✅ Aprobada |
+| 9. Pulido y lanzamiento: sonido, arte, accesibilidad, Steam, demo y exportación | 🧪 Entregada, en pruebas ([lista de pruebas](docs/fases/FASE_9.md)) |
 
 ## Cómo jugar la versión actual
 1. Instale **Godot 4.7.2** estándar (no .NET).
@@ -27,7 +27,8 @@ Instrucciones detalladas en [docs/COMO_REVISAR.md](docs/COMO_REVISAR.md).
 ## Estructura del proyecto
 | Carpeta | Contenido |
 |---|---|
-| `autoload/` | Sistemas globales: opciones y controles (`Settings`), partida, dinero y reloj (`GameState`) |
+| `autoload/` | Sistemas globales: opciones y controles (`Settings`), partida, dinero y reloj (`GameState`), sonido (`Audio`) y Steam (`SteamService`) |
+| `audio/` | Efectos, ambientes y música (originales, generados con `tools/audio/generar_sonidos.py`) |
 | `data/` | Balance, especies, zonas, tipos de cliente, herramientas, locales, muebles, empleados, misiones y logros (`.tres`, editables en Godot) |
 | `fish/` | Pescado (frescura, preparación) y pedidos |
 | `npc/` | Clientes, inspector sanitario y ladrón |
@@ -39,7 +40,7 @@ Instrucciones detalladas en [docs/COMO_REVISAR.md](docs/COMO_REVISAR.md).
 | `world/renovation/` | Locales: escenas, objetos de renovación, paredes para pintar y tablero |
 | `world/build/` | Modo construir: cámara, rejilla, vista previa, muebles colocados |
 | `world/shop/` | Pescadería abierta: inventario, clientes que caminan por el local, teléfono, ayudante, canasta de domicilios, manchas e inspector |
-| `tools/` | Simulador de economía (`economy_report.tscn` → `docs/balance/SIMULACION.md`) |
+| `tools/` | Simulador de economía (`economy_report.tscn` → `docs/balance/SIMULACION.md`) y generador de sonidos (`tools/audio/`) |
 | `translations/` | Textos en español e inglés (`textos.csv`) |
 | `tests/` | Pruebas automáticas y herramienta de capturas |
 | `docs/` | Diseño, decisiones, hoja de ruta, guías y fases |
@@ -66,5 +67,8 @@ godot --headless --path . res://tools/economy_report.tscn -- 150
 | [docs/fases/](docs/fases/) | Entregas y listas de pruebas de cada fase |
 | [docs/balance/BALANCE.md](docs/balance/BALANCE.md) | Hoja de balance: números, zonas, clientes y ritmo de progreso |
 | [docs/ASSETS.md](docs/ASSETS.md) | Dónde conseguir modelos y sonidos gratuitos |
+| [docs/MODELOS_3D.md](docs/MODELOS_3D.md) | Cómo agregar modelos 3D gratuitos (CC0) al juego |
+| [docs/EXPORTAR.md](docs/EXPORTAR.md) | Cómo crear el .exe de Windows (juego completo y demo) |
+| [docs/STEAM.md](docs/STEAM.md) | Qué está listo para Steam y qué pasos faltan |
 | [docs/PROMPT_MAESTRO.md](docs/PROMPT_MAESTRO.md) | Prompt para continuar el proyecto con una IA |
 | [CREDITOS.md](CREDITOS.md) | Créditos y licencias |

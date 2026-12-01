@@ -246,7 +246,11 @@ El robot con ayudante y domiciliario (reputación 4–5) ganó $87–304 por dí
 
 **Prueba rápida (F6)**: $5.000 y reputación 4.5.
 
-## 13. Cómo volver a medir
+## 13. Demo y prueba rápida (Fase 9)
+- **Demo**: `demo_days` = 7 días. Solo barrio, plaza y local de La Esperanza.
+- **Prueba rápida (F6)**: $5.000 y reputación 4.5; no guarda la partida ni desbloquea logros.
+
+## 14. Cómo volver a medir
 ```bash
 # Simulador rápido (segundos): escribe docs/balance/SIMULACION.md
 godot --headless --path . res://tools/economy_report.tscn -- 150

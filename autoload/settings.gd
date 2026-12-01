@@ -33,6 +33,11 @@ const DEFAULTS := {
 	"invert_y": false,
 	"language": "es",
 	"show_fps": true,
+	"volume_master": 0.8,
+	"volume_music": 0.5,
+	"volume_sfx": 0.8,
+	"ui_scale": 1.0,
+	"hold_to_work": true,
 }
 
 ## Límites válidos para las opciones numéricas: [mínimo, máximo].
@@ -43,7 +48,19 @@ const RANGES := {
 	"render_scale": [0.5, 1.0],
 	"fov": [60.0, 100.0],
 	"mouse_sensitivity": [0.1, 3.0],
+	"volume_master": [0.0, 1.0],
+	"volume_music": [0.0, 1.0],
+	"volume_sfx": [0.0, 1.0],
+	"ui_scale": [0.85, 1.4],
 }
+
+const CONTROLS_SECTION := "controls"
+## Acciones que el jugador puede reasignar (teclado y ratón; el mando no cambia).
+const REBINDABLE_ACTIONS: Array[String] = ["move_forward", "move_back", "move_left", "move_right", "jump",
+	"sprint", "interact", "throw", "offer_extra", "toggle_camera", "tablet", "build_mode", "toggle_help"]
+
+## Teclas reasignadas: acción → [evento serializado]. Las que no están usan las de fábrica.
+var bindings := {}
 
 const LANGUAGES: Array[String] = ["es", "en"]
 
@@ -117,6 +134,8 @@ func save_now() -> void:
 	var cfg := ConfigFile.new()
 	for key: String in values:
 		cfg.set_value(SECTION, key, values[key])
+	for action: String in bindings:
+		cfg.set_value(CONTROLS_SECTION, action, bindings[action])
 	var err := cfg.save(save_path)
 	if err != OK:
 		push_warning("No se pudieron guardar las opciones (%s)" % error_string(err))
@@ -127,6 +146,13 @@ func load_settings() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(save_path) != OK:
 		return  # Primera vez: se usan los valores por defecto.
+	bindings.clear()
+	if cfg.has_section(CONTROLS_SECTION):
+		for action in cfg.get_section_keys(CONTROLS_SECTION):
+			var data: Variant = cfg.get_value(CONTROLS_SECTION, action)
+			if REBINDABLE_ACTIONS.has(action) and data is Dictionary:
+				bindings[action] = data
+	_apply_bindings()
 	for key: String in DEFAULTS:
 		if cfg.has_section_key(SECTION, key):
 			values[key] = _sanitize(key, cfg.get_value(SECTION, key))
@@ -138,6 +164,7 @@ func apply_all() -> void:
 	if not is_inside_tree():
 		return
 	TranslationServer.set_locale(str(get_value("language")))
+	get_tree().root.content_scale_factor = float(get_value("ui_scale"))
 	_apply_window()
 	apply_world_quality()
 
@@ -224,6 +251,99 @@ func ensure_input_actions() -> void:
 	_action("toggle_help", [_key(KEY_F1)])
 	_action("toggle_fps", [_key(KEY_F3)])
 	_action("stress_test", [_key(KEY_F4)])
+
+
+# --- Reasignar teclas --------------------------------------------------------
+
+## Convierte una tecla o botón del ratón en datos para guardar ({} si no sirve).
+static func event_to_dict(ev: InputEvent) -> Dictionary:
+	if ev is InputEventKey:
+		var k := ev as InputEventKey
+		var code := k.physical_keycode if k.physical_keycode != KEY_NONE else k.keycode
+		return {"type": "key", "code": int(code)}
+	if ev is InputEventMouseButton:
+		return {"type": "mouse", "button": int((ev as InputEventMouseButton).button_index)}
+	return {}
+
+
+static func dict_to_event(data: Dictionary) -> InputEvent:
+	match str(data.get("type", "")):
+		"key":
+			var ev := InputEventKey.new()
+			ev.physical_keycode = int(data.get("code", 0)) as Key
+			return ev
+		"mouse":
+			var ev := InputEventMouseButton.new()
+			ev.button_index = int(data.get("button", 1)) as MouseButton
+			return ev
+	return null
+
+
+## Texto de la tecla principal (teclado o ratón) de una acción, por ejemplo "E" o "Clic izquierdo".
+func get_binding_text(action: String) -> String:
+	for ev in InputMap.action_get_events(action):
+		if ev is InputEventKey:
+			var k := ev as InputEventKey
+			return OS.get_keycode_string(k.physical_keycode if k.physical_keycode != KEY_NONE else k.keycode)
+		if ev is InputEventMouseButton:
+			match (ev as InputEventMouseButton).button_index:
+				MOUSE_BUTTON_LEFT:
+					return tr("KEY_MOUSE_LEFT")
+				MOUSE_BUTTON_RIGHT:
+					return tr("KEY_MOUSE_RIGHT")
+				MOUSE_BUTTON_MIDDLE:
+					return tr("KEY_MOUSE_MIDDLE")
+			return tr("KEY_MOUSE_OTHER") % int((ev as InputEventMouseButton).button_index)
+	return "—"
+
+
+## Otra acción reasignable que ya usa esa tecla, o "".
+func binding_conflict(action: String, ev: InputEvent) -> String:
+	var wanted := event_to_dict(ev)
+	for other in REBINDABLE_ACTIONS:
+		if other == action:
+			continue
+		for existing in InputMap.action_get_events(other):
+			if event_to_dict(existing) == wanted:
+				return other
+	return ""
+
+
+## Cambia la tecla o botón del ratón de una acción (el mando se mantiene). Devuelve false si no se pudo.
+func rebind(action: String, ev: InputEvent) -> bool:
+	if not REBINDABLE_ACTIONS.has(action) or event_to_dict(ev).is_empty() or binding_conflict(action, ev) != "":
+		return false
+	bindings[action] = event_to_dict(ev)
+	_apply_binding(action)
+	_request_save()
+	settings_changed.emit()
+	return true
+
+
+## Vuelve a las teclas de fábrica.
+func reset_bindings() -> void:
+	bindings.clear()
+	for action in REBINDABLE_ACTIONS:
+		if InputMap.has_action(action):
+			InputMap.erase_action(action)
+	ensure_input_actions()
+	_request_save()
+	settings_changed.emit()
+
+
+func _apply_bindings() -> void:
+	for action: String in bindings:
+		_apply_binding(action)
+
+
+func _apply_binding(action: String) -> void:
+	var ev := dict_to_event(bindings[action])
+	if ev == null or not InputMap.has_action(action):
+		return
+	for existing in InputMap.action_get_events(action):
+		if existing is InputEventKey or existing is InputEventMouseButton:
+			InputMap.action_erase_event(action, existing)
+	InputMap.action_add_event(action, ev)
 
 
 func _action(action: StringName, events: Array[InputEvent]) -> void:

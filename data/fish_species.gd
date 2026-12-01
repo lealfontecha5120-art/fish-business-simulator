@@ -24,6 +24,9 @@ extends Resource
 @export var color := Color(0.7, 0.7, 0.75)
 ## Largo del modelo provisional, en metros.
 @export var length_m := 0.4
+## Modelo 3D opcional del pescado entero (por ejemplo de un pack CC0). Debe medir 1 m de
+## largo y mirar hacia -X; se escala al largo de la especie. Si no hay, se dibuja con figuras.
+@export var model_scene: PackedScene
 
 
 func average_weight() -> float:

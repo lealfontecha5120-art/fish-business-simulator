@@ -138,6 +138,7 @@ func _begin_day() -> void:
 	if GameState.quick_test:
 		lines.append(tr("QUICK_TEST_NOTE"))
 	hud.show_toast("\n".join(lines), 5.0)
+	Audio.set_location_mood()
 
 
 func _on_day_ended(summary: Dictionary) -> void:

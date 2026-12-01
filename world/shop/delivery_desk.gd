@@ -106,6 +106,7 @@ func new_order(restaurant := -1) -> Dictionary:
 	}
 	orders.append(order)
 	GameState.report(tr("DELIVERY_NEW_RESTAURANT" if restaurant == 1 else "DELIVERY_NEW") % order_text(order))
+	Audio.play("phone", -6.0, 0.0)
 	orders_changed.emit()
 	return order
 
@@ -169,6 +170,7 @@ func _complete(o: Dictionary) -> void:
 	GameState.stats["deliveries"] = int(GameState.stats.get("deliveries", 0)) + 1
 	GameState.change_reputation(b.rep_delivery_done)
 	GameState.report(tr("DELIVERY_SENT") % GameState.format_money(total))
+	Audio.play("register", -4.0, 0.03)
 	orders.erase(o)
 	completed += 1
 	_courier_away = b.delivery_trip_minutes

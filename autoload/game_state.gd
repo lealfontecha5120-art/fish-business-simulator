@@ -96,6 +96,12 @@ var employees: Array[String] = []
 ## Estadísticas acumuladas de toda la partida (para misiones y logros).
 var lifetime := {}
 var missions_done: Array[String] = []
+## Versión demo: se activa al exportar con la característica "demo" (o con la opción
+## fish_business/demo del proyecto). Pocos días y solo el principio del juego.
+const DEMO_ZONES: Array[String] = ["barrio", "plaza"]
+const DEMO_LOCALS: Array[String] = ["local_esperanza"]
+var demo_override := false
+
 ## Logros desbloqueados: son de la computadora (no de la partida) y no se borran al empezar otra.
 var achievements_unlocked: Array[String] = []
 var achievements_path := "user://logros.json"
@@ -404,6 +410,7 @@ func _charge(amount: float, category: String) -> void:
 
 func charge_fine(amount: float) -> void:
 	_charge(amount, "fines")
+	Audio.play("fine", -4.0, 0.0)
 
 
 func earn(amount: float, category: String) -> void:
@@ -437,6 +444,8 @@ func zone_unlock_problem(id: String) -> String:
 	var z := get_zone(id)
 	if is_zone_unlocked(id):
 		return "ZONE_ALREADY_UNLOCKED"
+	if is_demo() and not DEMO_ZONES.has(id):
+		return "DEMO_LOCKED"
 	if reputation + 0.0001 < z.unlock_reputation:
 		return "ZONE_NEEDS_REPUTATION"
 	if not can_afford(z.unlock_cost):
@@ -578,6 +587,8 @@ func local_purchase_problem(id: String) -> String:
 		return "LOCAL_ALREADY_OWNED"
 	if p.sold:
 		return "LOCAL_SOLD"
+	if is_demo() and not DEMO_LOCALS.has(id):
+		return "DEMO_LOCKED"
 	if l.requires_zone_permit != "" and not is_zone_unlocked(l.requires_zone_permit):
 		return "LOCAL_NEEDS_ZONE"
 	if reputation + 0.0001 < l.required_reputation:
@@ -827,6 +838,17 @@ func total_wages() -> float:
 		if e:
 			total += e.wage_per_day
 	return total
+
+
+# --- Versión demo ------------------------------------------------------------
+
+func is_demo() -> bool:
+	return demo_override or OS.has_feature("demo") or bool(ProjectSettings.get_setting("fish_business/demo", false))
+
+
+## En la demo, ¿ya se jugaron todos los días?
+func is_demo_over() -> bool:
+	return is_demo() and day >= balance.demo_days
 
 
 # --- Misiones y logros -------------------------------------------------------

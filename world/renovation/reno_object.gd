@@ -107,6 +107,7 @@ func finish() -> bool:
 	if cost > 0.0 and not GameState.spend_materials(cost):
 		return false
 	apply_done()
+	Audio.play("done", -6.0)
 	if site:
 		site.on_object_done(self)
 	return true
@@ -124,6 +125,7 @@ func work(delta: float) -> void:
 		return
 	progress = minf(progress + delta / work_seconds(), 1.0)
 	_show_progress()
+	Audio.play("scrub" if task in ["dirt", "paint"] else "hammer", -10.0, 0.08, 0.3)
 	if progress >= 1.0:
 		finish()
 

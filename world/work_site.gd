@@ -14,6 +14,24 @@ extends DaySite
 @onready var stress_test: StressTest = get_node_or_null("StressTest")
 
 
+func _ready() -> void:
+	super._ready()
+	_replace_background_vendors()
+
+
+## Los vendedores de fondo de la escena (cápsulas "...Vendor") se cambian por personas.
+func _replace_background_vendors() -> void:
+	for node in find_children("*Vendor", "MeshInstance3D", true, false):
+		var old := node as MeshInstance3D
+		var person := Node3D.new()
+		person.name = old.name + "Person"
+		old.get_parent().add_child(person)
+		person.position = old.position - Vector3(0, 0.85, 0)
+		person.rotation.y = PI if person.position.z < 3.0 else 0.0  # mirando al pasillo
+		NpcVisuals.build_vendor(person)
+		old.queue_free()
+
+
 func _claim_location() -> void:
 	GameState.activity = ""
 	GameState.activity_mode = ""

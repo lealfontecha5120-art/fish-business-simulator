@@ -46,7 +46,8 @@ func _ready() -> void:
 	collision_layer = 8
 	collision_mask = 0
 	if ctype:
-		_label = NpcVisuals.build(self, ctype.color, ctype.hat, ctype.hat_color)
+		var model: PackedScene = ctype.model_scenes.pick_random() if not ctype.model_scenes.is_empty() else null
+		_label = NpcVisuals.build(self, ctype.color, ctype.hat, ctype.hat_color, model)
 	else:
 		_label = NpcVisuals.build(self, Color(0.6, 0.6, 0.6), CustomerType.Hat.NONE, Color.WHITE)
 
@@ -102,6 +103,13 @@ func leave(say_key := "") -> void:
 ## Dice algo sin irse de la fila ni dejar de caminar.
 func say(say_key: String) -> void:
 	_say_key = say_key
+
+
+## Hacia dónde mira cuando está quieto (la carretilla o la caja mientras espera), o null.
+func get_look_target() -> Variant:
+	if is_waiting() and spawner and spawner.cart:
+		return spawner.cart.global_position
+	return null
 
 
 func is_waiting() -> bool:

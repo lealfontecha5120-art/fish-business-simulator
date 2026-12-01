@@ -49,6 +49,7 @@ func _physics_process(delta: float) -> void:
 
 
 func steal() -> void:
+	Audio.play("whistle", -4.0, 0.0)
 	var options: Array[FishItem] = cart.get_fish() if cart else []
 	if options.is_empty():
 		_label.text = tr("THIEF_NOTHING")

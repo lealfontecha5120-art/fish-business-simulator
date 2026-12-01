@@ -1,0 +1,98 @@
+# Fase 9: pulido y preparación para el lanzamiento
+
+**Estado**: entregada. El equipo debe probarla.
+**Rama**: `fase-9`
+**Versión de Godot**: 4.7.2 (la misma)
+
+## Qué se hizo
+- **Sonido y música**: todo es **original** del proyecto, generado con `tools/audio/generar_sonidos.py`. No hay problemas de licencia.
+  - **23 efectos**:
+    - Preparar: cuchillo, escamar, eviscerar, empacar.
+    - Ventas y compras: caja registradora, monedas, hielo.
+    - Clientes: contentos y molestos.
+    - En el local: limpiar, martillo, teléfono, colocar muebles.
+    - Eventos: silbato del ladrón, multa, campana al empezar el día, fin del día, fanfarria de misión o logro.
+    - Al jugar: clic de los botones, agarrar, lanzar.
+  - **Ambientes**: la calle (tráfico y pájaros), la plaza (murmullo de gente), el puerto de Noruega (olas y gaviotas) y la pescadería (zumbido de neveras).
+  - **Música**: una **cumbia** suave para Colombia y el menú, y un tema **nórdico** tranquilo para Noruega. Cambian solas según el lugar.
+  - **Volumen** en Opciones: general, música, y efectos y ambiente.
+- **Arte mejorado** (sin descargar nada; todo hecho dentro del proyecto):
+  - **Personas** con piernas, brazos, cabeza, ojos y pelo. Cada una sale con piel, pelo y ropa al azar. **Mueven brazos y piernas al caminar**, miran hacia donde caminan y, en la fila, miran la carretilla o la caja.
+  - **El jugador es un pescadero**: camisa blanca, delantal azul, botas amarillas y gorra. Se ve en tercera persona (V).
+  - **Pescados** con forma de pez: cuerpo, vientre más claro, cola, aleta y ojos. Las **postas** son rodajas con piel por fuera y carne por dentro; los **filetes**, óvalos de carne.
+  - Los vendedores de fondo de la plaza ahora son personas.
+  - **Listo para packs CC0**: muebles, clientes y pescados aceptan un modelo 3D (`.glb`) desde el Inspector, sin programar. Ver [MODELOS_3D.md](../MODELOS_3D.md).
+- **Accesibilidad** (Esc → Opciones):
+  - **Tamaño del texto y los menús** (de 85 % a 140 %).
+  - **"Mantener clic para trabajar"**: si se apaga, un clic empieza a escamar, limpiar o reparar, y otro clic lo detiene.
+  - **Cambiar teclas**: 13 acciones (moverse, saltar, correr, interactuar, ñapa, mapa…), con teclado o botones del ratón. Avisa si una tecla ya está en uso y tiene un botón de "Teclas de fábrica". El mando no cambia.
+- **Steam** (listo en el código; falta su cuenta):
+  - Los logros se envían a Steam cuando ustedes tengan el **App ID** y el complemento **GodotSteam**. Sin Steam, el juego funciona igual.
+  - Guía paso a paso en [STEAM.md](../STEAM.md): Steamworks, nombres de los logros, nube, demo y Next Fest.
+- **Versión demo**: dura **7 días** e incluye solo el barrio, la plaza y el local de La Esperanza. Al final invita a agregar el juego a la lista de deseos y vuelve al menú.
+- **Exportar a Windows**:
+  - Configuración lista para el juego completo y la demo (`export_presets.cfg`).
+  - **Ícono nuevo** (pez con moneda) para la ventana y el `.exe`, y pantalla de carga con el ícono.
+  - Si la tarjeta de video no soporta Vulkan ni DirectX 12, el juego **cambia solo a OpenGL**.
+  - Guía en [EXPORTAR.md](../EXPORTAR.md).
+- **Créditos** en el menú principal: el equipo, el sonido original y la **licencia de Godot y sus componentes**, que la ley pide incluir en el juego publicado.
+
+## Qué NO se pudo hacer desde aquí
+- **Descargar packs CC0** (Kenney y otros): el sistema de permisos de este entorno bloqueó la descarga, porque había que simular un navegador. Ustedes los pueden bajar en un minuto desde su navegador y agregarlos siguiendo [MODELOS_3D.md](../MODELOS_3D.md). Si los suben a GitHub, yo los conecto.
+- **Crear el `.exe`**: las plantillas de exportación de Godot no se pueden descargar desde aquí. Desde su editor es una sola vez: **Editor → Administrar plantillas de exportación → Descargar** (ver [EXPORTAR.md](../EXPORTAR.md)).
+- **Probar en el PC mínimo y medir los FPS**: solo lo pueden hacer ustedes.
+- **Cuenta de Steamworks, App ID, página de la tienda y tráiler**: son trámites suyos (ver [STEAM.md](../STEAM.md)).
+
+## Qué verificó Claude
+| Verificado | Cómo |
+|---|---|
+| ✅ 1.389 pruebas automáticas (110 nuevas): <ul><li>Sonido: archivos, volumen y silencio, música y ambiente según el lugar, sonidos de comprar, agarrar, escamar, vender, multas, botones y fin del día.</li><li>Accesibilidad: tamaño del texto, cambiar teclas (guardar, cargar, choques, ratón, teclas de fábrica, panel) y trabajar con un clic.</li><li>Steam: los logros se envían y el juego funciona sin Steam.</li><li>Demo: zonas y casa bloqueadas, fin en el día 7.</li><li>Exportación, ícono y OpenGL.</li><li>Arte: personas que caminan, pescadero, vendedores, pescado, modelos 3D opcionales.</li><li>Créditos con la licencia de Godot.</li></ul> | `tests/test_runner.tscn` |
+| ✅ Capturas del menú, opciones, cambiar teclas, créditos, la pescadería con el ayudante, Noruega y la plaza con el arte nuevo | Capturas por software |
+| ❌ **No verificado**: cómo **suenan** (no puedo escuchar), los FPS reales en sus PC y el `.exe` en Windows | Eso lo dicen ustedes |
+
+## Cómo probarlo
+1. En GitHub Desktop: **Fetch origin** y elijan la rama `fase-9`.
+2. **F5**: en el menú principal ya suena la cumbia. Revisen **Opciones** (volumen, texto, cambiar teclas) y **Créditos**.
+3. Jueguen un día: escuchen el cuchillo, la caja registradora, los clientes y la calle. Pulsen **V** para ver al pescadero.
+4. **F6** en `world/zones/noruega.tscn` para oír el puerto y la música nórdica.
+5. Opcional, el `.exe`: sigan [EXPORTAR.md](../EXPORTAR.md).
+
+## Lista de pruebas (marque ✅ o ❌)
+
+```
+SONIDO
+1.  [ ] En el menú suena música; los botones hacen clic
+2.  [ ] En la calle se oye el ambiente; en la plaza, gente; en Noruega, olas y gaviotas
+3.  [ ] Escamar, cortar, empacar, vender, comprar hielo y lanzar tienen sonido
+4.  [ ] Los volúmenes de Opciones funcionan (música en 0 = sin música)
+
+ARTE
+5.  [ ] Los clientes son personas que caminan moviendo brazos y piernas
+6.  [ ] En la fila miran la carretilla (o la caja en la pescadería)
+7.  [ ] Con V veo a mi pescadero (delantal, botas, gorra)
+8.  [ ] Los pescados tienen cola, aleta y ojos; las postas y filetes se ven como carne
+
+ACCESIBILIDAD
+9.  [ ] Cambio el tamaño del texto y los menús se agrandan
+10. [ ] Apago "Mantener clic para trabajar" y con un clic escamo sin mantener
+11. [ ] Cambio una tecla (por ejemplo, saltar) y funciona; "Teclas de fábrica" la devuelve
+
+LANZAMIENTO
+12. [ ] Menú principal → Créditos muestra el equipo y la licencia de Godot
+13. [ ] El ícono del pez aparece en la ventana del juego
+14. [ ] (Opcional) Exporto el .exe y lo abro en otra computadora
+15. [ ] (Opcional) Mido los FPS con F3 en el PC más débil
+```
+
+## Preguntas para el equipo
+1. ¿Los sonidos y la música les gustan o les cansan? ¿Cuál cambiarían?
+2. ¿Prefieren seguir con el arte hecho con figuras o agregar packs CC0 (Kenney)?
+3. ¿Ya empezaron con Steamworks? ¿Necesitan ayuda con los textos de la página de la tienda?
+4. **FPS en sus PC**: con el `.exe` es fácil medirlo. Es lo último que falta para saber si cumple los requisitos mínimos.
+
+## Siguiente paso
+Con la Fase 9 se completa la hoja de ruta. Lo que sigue depende de ustedes:
+- **Si agregan packs CC0**: los conecto y ajusto escalas y colores.
+- **Si miden los FPS**: optimizo lo que haga falta para la GTX 1050.
+- **Para Steam**: textos de la página de la tienda en español e inglés, la lista de capturas, la descripción del tráiler y la revisión de los logros en Steamworks.
+- **Después de las pruebas con jugadores**: corrección de errores y balance fino con sus comentarios. Luego, Acceso Anticipado o 1.0.

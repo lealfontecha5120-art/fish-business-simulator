@@ -159,6 +159,7 @@ func buy_fish(species: FishSpecies) -> BuyResult:
 		return BuyResult.NO_MONEY
 	store_fish(FishItem.create(species, weight, randf_range(92.0, 100.0)))
 	GameState.mark_tutorial("bought")
+	Audio.play("slap", -8.0, 0.1, 0.12)
 	return BuyResult.OK
 
 
@@ -168,6 +169,7 @@ func buy_ice() -> BuyResult:
 	if not GameState.spend(GameState.balance.ice_bag_price, "ice_cost"):
 		return BuyResult.NO_MONEY
 	add_ice(GameState.balance.ice_per_bag)
+	Audio.play("ice", -4.0)
 	return BuyResult.OK
 
 

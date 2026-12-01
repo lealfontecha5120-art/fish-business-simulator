@@ -15,6 +15,14 @@ const STEP_COLORS := {
 ## Se terminó un paso de preparación (escamar, eviscerar...).
 signal step_done(step: int)
 
+## Sonido de cada paso mientras se trabaja.
+const STEP_SOUNDS := {
+	FishOrder.Step.SCALE: "scale", FishOrder.Step.GUT: "gut", FishOrder.Step.STEAKS: "chop",
+	FishOrder.Step.FILLET: "chop", FishOrder.Step.PACK: "pack",
+}
+
+var _sound_timer := 0.0
+
 @onready var label: Label3D = $Label
 @onready var particles: CPUParticles3D = $Particles
 
@@ -163,6 +171,10 @@ func work(delta: float) -> void:
 		return
 	_worked_this_frame = true
 	particles.color = STEP_COLORS.get(step, Color.WHITE)
+	_sound_timer -= delta
+	if _sound_timer <= 0.0:
+		_sound_timer = 0.35
+		Audio.play(STEP_SOUNDS.get(step, "chop"), -6.0)
 	progress += delta * speed_multiplier * GameState.work_speed_multiplier() / step_duration(step)
 	if progress >= 1.0:
 		progress = 0.0

@@ -195,12 +195,14 @@ func place() -> bool:
 		moving = null
 		_clear_ghost()
 		_save()
+		Audio.play("place", -4.0)
 		return true
 	if not GameState.spend(selected.price, "furniture"):
 		_say(tr("NOT_ENOUGH_MONEY"))
 		return false
 	_spawn(selected, ghost_center, ghost_rotation)
 	_save()
+	Audio.play("place", -4.0)
 	# Sigue con el mismo mueble elegido, para poner varios seguidos.
 	set_ghost_center(ghost_center)
 	return true
@@ -246,6 +248,7 @@ func sell(p: PlacedFurniture) -> float:
 		_clear_ghost()
 	p.queue_free()
 	_save()
+	Audio.play("coins", -4.0)
 	_say(tr("BUILD_SOLD") % [tr(p.data.name_key), GameState.format_money(refund)])
 	return refund
 
