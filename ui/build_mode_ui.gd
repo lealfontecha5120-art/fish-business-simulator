@@ -5,6 +5,8 @@ extends CanvasLayer
 
 var build: BuildMode
 var category := FurnitureData.Category.COLD
+## Categorías que se muestran (pescadería o casa).
+var categories: Array[int] = FurnitureData.SHOP_CATEGORIES
 
 var _top: Label
 var _message: Label
@@ -32,6 +34,7 @@ func _ready() -> void:
 	top_panel.add_child(top_box)
 	_top = Label.new()
 	_top.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_top.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	top_box.add_child(_top)
 	_message = Label.new()
 	_message.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -44,9 +47,12 @@ func _ready() -> void:
 	side.offset_right = -10
 	side.offset_top = -180
 	side.offset_bottom = 120
+	side.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	root.add_child(side)
 	_checklist = Label.new()
 	_checklist.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_checklist.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_checklist.custom_minimum_size = Vector2(320, 0)
 	_checklist.add_theme_font_size_override("font_size", 20)
 	side.add_child(_checklist)
 
@@ -58,7 +64,10 @@ func _ready() -> void:
 	bottom.add_child(bottom_box)
 	_tabs = HBoxContainer.new()
 	bottom_box.add_child(_tabs)
-	for c in FurnitureData.Category.values():
+	if build and build.local and build.local.kind == "home":
+		categories = FurnitureData.HOME_CATEGORIES
+	category = categories[0] as FurnitureData.Category
+	for c in categories:
 		var tab := Button.new()
 		tab.text = FurnitureData.CATEGORY_KEYS[c]
 		tab.custom_minimum_size = Vector2(150, 40)
@@ -74,6 +83,7 @@ func _ready() -> void:
 	scroll.add_child(_cards)
 	_info = Label.new()
 	_info.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info.add_theme_font_size_override("font_size", 18)
 	bottom_box.add_child(_info)
 
@@ -89,7 +99,7 @@ func refresh() -> void:
 	_top.text = "%s    %s %s\n%s" % [tr("BUILD_TITLE"), tr("BUILD_MONEY"), GameState.format_money(GameState.money), tr("BUILD_HELP")]
 	_message.text = build.message
 	for i in _tabs.get_child_count():
-		(_tabs.get_child(i) as Button).modulate = UIStyle.COLOR_HIGHLIGHT if i == category else Color.WHITE
+		(_tabs.get_child(i) as Button).modulate = UIStyle.COLOR_HIGHLIGHT if categories[i] == category else Color.WHITE
 	for child in _cards.get_children():
 		child.queue_free()
 	for f in GameState.furniture:
@@ -123,10 +133,21 @@ func _show_info(f: FurnitureData) -> void:
 		parts.append(tr(FurnitureData.FUNCTION_KEYS.get(fn, fn)))
 	if f.decor_points > 0:
 		parts.append(tr("BUILD_DECOR") % f.decor_points)
+	if f.rest > 0:
+		parts.append(tr("BUILD_REST"))
+	if f.comfort > 0:
+		parts.append(tr("BUILD_COMFORT") % f.comfort)
 	_info.text = " · ".join(parts)
 
 
 func _update_checklist() -> void:
+	if build.local.kind == "home":
+		var comfort := GameState.home_comfort(build.local.id)
+		var mood := clampf(GameState.balance.mood_base + comfort * GameState.balance.mood_per_comfort, 0.0, 100.0)
+		_checklist.text = "\n".join([tr("BUILD_HOME_TITLE"),
+			"%s %s" % ["✓" if GameState.home_has_bed(build.local.id) else "✗", tr("BUILD_HOME_BED")],
+			tr("BUILD_HOME_COMFORT") % comfort, tr("BUILD_HOME_MOOD") % int(mood)])
+		return
 	var r := GameState.shop_readiness(build.local.id)
 	var lines: PackedStringArray = [tr("BUILD_CHECKLIST")]
 	for fn in ["cold", "display", "prep", "register", "sink"]:

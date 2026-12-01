@@ -26,6 +26,8 @@ const LOCALS_DIR := "res://data/locals/"
 const FURNITURE_DIR := "res://data/furniture/"
 ## Prefijo de la opción "renovar un local" al elegir el día siguiente.
 const LOCAL_CHOICE_PREFIX := "local:"
+## Prefijo de la opción "abrir la pescadería" de un local.
+const SHOP_CHOICE_PREFIX := "shop:"
 ## Versión del formato de la partida guardada (para migraciones futuras).
 const SAVE_VERSION := 1
 
@@ -39,6 +41,9 @@ var furniture: Array[FurnitureData] = []
 
 ## true desde que se empieza una partida (menú principal → Jugar).
 var game_active := false
+## Prueba rápida: una escena abierta directamente con F6 desde el editor. Da dinero de
+## prueba y NO guarda, para no dañar la partida real del equipo. No se guarda en el archivo.
+var quick_test := false
 var money := 0.0
 var day := 1
 ## Minutos desde la medianoche (360 = 06:00).
@@ -66,8 +71,15 @@ var prices_reviewed := false
 var cart_state := {"ice": 0.0, "fish": [], "lemons": 0}
 ## Nivel de herramienta que tiene el jugador por categoría (ToolData.Category → nivel).
 var tool_levels := {}
-## Actividad de hoy: "" = vender en zone_id; si no, el id del local que se está renovando.
+## Actividad de hoy: "" = vender en zone_id; si no, el id del local o casa donde se está.
 var activity := ""
+## Qué se hace en esa propiedad: "renovate" (renovar o amoblar), "shop" (pescadería abierta) o "home" (casa).
+var activity_mode := ""
+## Energía (0–100): baja al trabajar y se recupera al dormir. Ánimo (0–100): depende de la casa.
+var energy := 100.0
+var mood := 40.0
+## Guía del primer día: pasos cumplidos.
+var tutorial := {}
 ## Estado de cada local: {id: {owned, sold, completed, done: {tarea: [ids]}, paint: {pared: color},
 ## rewarded: [tareas pagadas], photo_before, photo_after}}
 var properties := {}
@@ -125,7 +137,11 @@ func new_game() -> void:
 	for c in ToolData.Category.values():
 		tool_levels[c] = 1
 	activity = ""
+	activity_mode = ""
 	properties = {}
+	energy = 100.0
+	mood = balance.mood_base
+	tutorial = {"bought": false, "prices": false, "prepared": false, "sold": false, "day_done": false}
 	sell_prices.clear()
 	for s in species:
 		sell_prices[s.id] = s.reference_price_per_kg
@@ -136,6 +152,7 @@ func new_game() -> void:
 	stats = _empty_stats()
 	day_running = false
 	game_active = true
+	quick_test = false
 
 
 ## Empieza la jornada en la zona actual (lo llama la escena de la zona al cargar).
@@ -143,8 +160,10 @@ func start_day() -> void:
 	time_minutes = balance.day_start_hour * 60.0
 	stats = _empty_stats()
 	_apply_wholesale_prices()
-	if is_renovating():
+	if is_at_property():
 		street_events = []
+		if is_shop_open():
+			_charge(get_local(activity).utilities_per_day, "permit")
 	else:
 		street_events = _roll_street_events()
 		_charge(get_zone().daily_cost, "permit")
@@ -158,6 +177,7 @@ func end_day() -> void:
 	if not day_running:
 		return
 	day_running = false
+	tutorial["day_done"] = true
 	next_market_news = _roll_market_news()
 	day_ended.emit(get_summary())
 
@@ -170,9 +190,18 @@ func advance_day(next_choice := "") -> void:
 		var local_id := next_choice.trim_prefix(LOCAL_CHOICE_PREFIX)
 		if owns_local(local_id):
 			activity = local_id
+			activity_mode = "home" if get_local(local_id).kind == "home" else "renovate"
+	elif next_choice.begins_with(SHOP_CHOICE_PREFIX):
+		var shop_id := next_choice.trim_prefix(SHOP_CHOICE_PREFIX)
+		if owns_local(shop_id) and shop_readiness(shop_id).ready:
+			activity = shop_id
+			activity_mode = "shop"
+			zone_id = get_local(shop_id).zone_id
 	elif next_choice != "" and unlocked_zones.has(next_choice):
 		zone_id = next_choice
 		activity = ""
+		activity_mode = ""
+	_sleep()
 	weather = forecast
 	forecast = _roll_weather()
 	market_news = next_market_news
@@ -186,7 +215,7 @@ func _empty_stats() -> Dictionary:
 		"revenue": 0.0, "tips": 0.0, "fish_cost": 0.0, "ice_cost": 0.0, "permit": 0.0, "fines": 0.0,
 		"served": 0, "lost": 0, "too_expensive": 0, "bad_fish": 0, "kg_sold": 0.0,
 		"stolen": 0, "discarded": 0, "haggles": 0, "napas": 0, "materials": 0.0, "reno_rewards": 0.0,
-		"reno_start": renovation_progress(activity) if is_renovating() else 0.0, "reputation_start": reputation,
+		"reno_start": renovation_progress(activity) if activity_mode == "renovate" else 0.0, "reputation_start": reputation,
 	}
 
 
@@ -201,8 +230,9 @@ func get_summary() -> Dictionary:
 	s["reputation"] = reputation
 	s["zone"] = zone_id
 	s["activity"] = activity
+	s["activity_mode"] = activity_mode
 	s["location_name"] = get_location_name()
-	if is_renovating():
+	if activity_mode == "renovate":
 		s["renovation"] = renovation_progress(activity)
 	s["weather"] = weather
 	s["weekday"] = get_weekday()
@@ -240,6 +270,7 @@ func _process(delta: float) -> void:
 func advance_minutes(minutes: float) -> void:
 	var before := int(time_minutes)
 	time_minutes += minutes
+	energy = maxf(energy - balance.energy_drain_per_hour * minutes / 60.0, 0.0)
 	if int(time_minutes) != before:
 		clock_minute.emit(int(time_minutes))
 	if time_minutes >= balance.day_end_hour * 60.0:
@@ -424,12 +455,22 @@ func get_news_for(species_id: String, news: Array = market_news) -> String:
 
 # --- Ubicación de hoy y locales ------------------------------------------
 
-func is_renovating() -> bool:
+## ¿Hoy se está en una propiedad (local o casa) en vez de vender en la calle?
+func is_at_property() -> bool:
 	return activity != ""
 
 
+## ¿Hoy se trabaja sin vender (renovando, amoblando o en la casa)?
+func is_renovating() -> bool:
+	return activity != "" and activity_mode != "shop"
+
+
+func is_shop_open() -> bool:
+	return activity != "" and activity_mode == "shop"
+
+
 func get_location_name() -> String:
-	if is_renovating():
+	if is_at_property():
 		var l := get_local(activity)
 		return tr(l.name_key) if l else activity
 	return tr(get_zone().name_key)
@@ -437,7 +478,7 @@ func get_location_name() -> String:
 
 ## Escena donde transcurre el día de hoy (zona de venta o local en renovación).
 func get_location_scene_path() -> String:
-	if is_renovating() and get_local(activity):
+	if is_at_property() and get_local(activity):
 		return get_local(activity).scene_path
 	return get_zone().scene_path
 
@@ -502,6 +543,7 @@ func sell_local(id: String) -> float:
 	p["sold"] = true
 	if activity == id:
 		activity = ""
+		activity_mode = ""
 	return value
 
 
@@ -590,6 +632,64 @@ func shop_readiness(local_id: String) -> Dictionary:
 	result["ready"] = result.cold >= 1 and result.display >= 1 and result.prep >= 1 and result.register >= 1 \
 		and result.sink >= 1
 	return result
+
+
+# --- Energía, ánimo y casa ----------------------------------------------
+
+## La noche: la energía se recupera (del todo si hay cama propia) y el ánimo depende de la casa.
+func _sleep() -> void:
+	var home := best_home()
+	energy = 100.0 if home != "" and home_has_bed(home) else balance.energy_rented_room
+	mood = clampf(balance.mood_base + (home_comfort(home) * balance.mood_per_comfort if home != "" else 0.0), 0.0, 100.0)
+
+
+## La casa propia con más comodidad ("" si no tiene).
+func best_home() -> String:
+	var best := ""
+	for l in locals:
+		if l.kind == "home" and owns_local(l.id):
+			if best == "" or home_comfort(l.id) > home_comfort(best):
+				best = l.id
+	return best
+
+
+func home_comfort(home_id: String) -> int:
+	var total := 0
+	for entry: Dictionary in get_placed_furniture(home_id):
+		var f := get_furniture(str(entry.get("id", "")))
+		if f:
+			total += f.comfort + f.decor_points
+	var floor_data := get_furniture(str(get_property(home_id).get("floor", "")))
+	if floor_data:
+		total += floor_data.decor_points
+	return total
+
+
+func home_has_bed(home_id: String) -> bool:
+	for entry: Dictionary in get_placed_furniture(home_id):
+		var f := get_furniture(str(entry.get("id", "")))
+		if f and f.rest > 0:
+			return true
+	return false
+
+
+func is_tired() -> bool:
+	return energy < balance.energy_tired
+
+
+## Multiplicador de velocidad de trabajo (más lento si está cansado).
+func work_speed_multiplier() -> float:
+	return balance.tired_speed if is_tired() else 1.0
+
+
+## Multiplicador de propinas según el ánimo.
+func mood_tip_multiplier() -> float:
+	return lerpf(balance.mood_tip_min, balance.mood_tip_max, clampf(mood / 100.0, 0.0, 1.0))
+
+
+func mark_tutorial(step: String) -> void:
+	if tutorial.has(step):
+		tutorial[step] = true
 
 
 func spend_materials(amount: float) -> bool:
@@ -705,7 +805,8 @@ func to_save_dict() -> Dictionary:
 		"weather": int(weather), "forecast": int(forecast),
 		"market_news": market_news.duplicate(true), "sell_prices": sell_prices.duplicate(),
 		"prices_reviewed": prices_reviewed, "cart_state": cart_state.duplicate(true), "tool_levels": levels,
-		"activity": activity, "properties": properties.duplicate(true),
+		"activity": activity, "activity_mode": activity_mode, "properties": properties.duplicate(true),
+		"energy": energy, "mood": mood, "tutorial": tutorial.duplicate(),
 	}
 
 
@@ -734,6 +835,12 @@ func from_save_dict(data: Dictionary) -> bool:
 	properties = data.get("properties", {})
 	var saved_activity := str(data.get("activity", ""))
 	activity = saved_activity if owns_local(saved_activity) else ""
+	activity_mode = str(data.get("activity_mode", "renovate" if activity != "" else "")) if activity != "" else ""
+	energy = clampf(float(data.get("energy", 100.0)), 0.0, 100.0)
+	mood = clampf(float(data.get("mood", balance.mood_base)), 0.0, 100.0)
+	var saved_tutorial: Dictionary = data.get("tutorial", {})
+	for step in tutorial:
+		tutorial[step] = bool(saved_tutorial.get(step, true))
 	for key in data.get("tool_levels", {}):
 		var c := int(key)
 		var level := int(data["tool_levels"][key])

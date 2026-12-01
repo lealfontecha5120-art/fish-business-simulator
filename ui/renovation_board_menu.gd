@@ -139,5 +139,6 @@ func _on_sell() -> void:
 ## Termina el día antes de tiempo (pasa directo al resumen).
 func _on_end_day() -> void:
 	close()
-	if GameState.day_running:
-		GameState.advance_minutes(GameState.balance.day_end_hour * 60.0 - GameState.time_minutes + 1.0)
+	var site := _site()
+	if site:
+		site.end_day_early()

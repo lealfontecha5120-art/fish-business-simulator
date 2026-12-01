@@ -12,10 +12,10 @@ Las estimaciones son **aproximadas** y se revisan al final de cada fase.
 | **3. Economía, zonas y clientes** ✅ | Hoja de balance, simulador de economía automático, tipos de cliente, reputación, llegada progresiva, día/noche, clima, eventos de calle | 3–4 semanas | ¿El dinero se siente justo? ¿Muy fácil o muy difícil? |
 | **4. Progresión y herramientas** ✅ | Tienda de mejoras, niveles, triciclo, puesto en plaza, guardado/carga | 2–3 semanas | ¿Cada mejora se nota? |
 | **5. Renovación y limpieza** ✅ | Local abandonado, suciedad, reparaciones con minijuegos, pintura, lista de tareas, antes/después | 4–5 semanas | ¿Renovar es satisfactorio? |
-| **6. Terreno y construcción** 🧪 en pruebas | Mapa del barrio, compra de lotes, modo construir/decorar, catálogo | 4–5 semanas | ¿Puedo construir mi pescadería fácilmente? |
-| **7. Pescadería + casa** | Local funcionando, inspecciones, casa, necesidades simples, tutorial, arte definitivo de la zona 1 | 4–6 semanas | Partida completa carretilla → casa (~10 h). **Posible Acceso Anticipado / demo para Steam Next Fest** |
-| **8. Expansión y contenido** | Empleados, delivery, distribuidora, zonas restantes, Noruega, misiones, logros de Steam | 6–8 semanas | Partida larga (~25–30 h) |
-| **9. Pulido y lanzamiento** | Audio, efectos, accesibilidad, inglés, optimización en el equipo mínimo, corrección de errores, integración con Steam | 4–6 semanas | Prueba con jugadores externos |
+| **6. Terreno y construcción** ✅ | Mapa del barrio, compra de lotes, modo construir/decorar, catálogo | 4–5 semanas | ¿Puedo construir mi pescadería fácilmente? |
+| **7. Pescadería + casa** 🧪 en pruebas | Local funcionando, casa, energía y ánimo, guía del primer día, "Cómo jugar". *Inspecciones del local → Fase 8; arte definitivo → Fase 9* | 4–6 semanas | Partida completa carretilla → casa (~10 h). **Posible Acceso Anticipado / demo para Steam Next Fest** |
+| **8. Expansión y contenido** | Empleados, delivery, distribuidora, inspecciones del local, zonas restantes, Noruega, misiones, logros de Steam | 6–8 semanas | Partida larga (~25–30 h) |
+| **9. Pulido y lanzamiento** | Arte definitivo (packs CC0), audio, efectos, accesibilidad, inglés, optimización en el equipo mínimo, corrección de errores, integración con Steam | 4–6 semanas | Prueba con jugadores externos |
 
 **Total estimado**: entre 9 y 14 meses hasta la versión 1.0. Un Acceso Anticipado podría salir hacia el mes 6–8.
 

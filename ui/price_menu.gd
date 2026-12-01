@@ -33,6 +33,7 @@ func _build(column: VBoxContainer) -> void:
 
 func refresh() -> void:
 	GameState.prices_reviewed = true
+	GameState.mark_tutorial("prices")
 	for child in _grid.get_children():
 		child.queue_free()
 	_price_labels.clear()

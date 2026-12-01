@@ -65,6 +65,25 @@ static func build(data: FurnitureData) -> Node3D:
 			_box(root, Vector3(w, h, d), Vector3(0, h * 0.5, 0), main)
 			_box(root, Vector3(w * 0.6, 0.04, d * 0.6), Vector3(0, h + 0.005, 0), accent)
 			_cylinder(root, 0.025, 0.3, Vector3(0, h + 0.15, d * 0.35), _mat(Color(0.7, 0.7, 0.75)))
+		FurnitureData.Shape.BED:
+			_box(root, Vector3(w, 0.35, d), Vector3(0, 0.175, 0), main)
+			_box(root, Vector3(w * 0.96, 0.15, d * 0.95), Vector3(0, 0.425, 0), _mat(Color(0.95, 0.95, 0.97)))
+			_box(root, Vector3(w, 0.9, 0.08), Vector3(0, 0.45, -d * 0.5 + 0.04), main)
+			_box(root, Vector3(w * 0.8, 0.1, d * 0.2), Vector3(0, 0.55, -d * 0.35), accent)
+			_box(root, Vector3(w * 0.96, 0.05, d * 0.55), Vector3(0, 0.52, d * 0.18), accent)
+		FurnitureData.Shape.SOFA:
+			_box(root, Vector3(w, 0.42, d), Vector3(0, 0.21, 0), main)
+			_box(root, Vector3(w, 0.5, 0.18), Vector3(0, 0.67, -d * 0.5 + 0.09), main)
+			for x in [-w * 0.5 + 0.09, w * 0.5 - 0.09]:
+				_box(root, Vector3(0.18, 0.25, d), Vector3(x, 0.55, 0), main)
+			_box(root, Vector3(w * 0.85, 0.1, d * 0.7), Vector3(0, 0.47, 0.05), accent)
+		FurnitureData.Shape.TV:
+			_box(root, Vector3(w, 0.5, d), Vector3(0, 0.25, 0), main)
+			_box(root, Vector3(w * 0.8, h - 0.6, 0.06), Vector3(0, 0.55 + (h - 0.6) * 0.5, 0), _mat(Color(0.08, 0.08, 0.1)))
+			var screen := _mat(data.accent_color)
+			screen.emission_enabled = true
+			screen.emission = data.accent_color * 0.6
+			_box(root, Vector3(w * 0.74, (h - 0.6) * 0.85, 0.02), Vector3(0, 0.55 + (h - 0.6) * 0.5, -0.04), screen)
 		_:
 			_box(root, Vector3(w, h, d), Vector3(0, h * 0.5, 0), main)
 	return root
@@ -78,6 +97,9 @@ static func add_collision(body: CollisionObject3D, data: FurnitureData) -> void:
 			_shape(body, Vector3(0.15, data.height, 0.15), Vector3(x, data.height * 0.5, 0))
 	elif data.shape == FurnitureData.Shape.WALL:
 		_shape(body, Vector3(fp.x, data.height, 0.15), Vector3(0, data.height * 0.5, 0))
+	elif data.shape == FurnitureData.Shape.GLASS_CASE:
+		# Solo la base choca: así se puede agarrar el pescado que está en la vitrina.
+		_shape(body, Vector3(fp.x, data.height * 0.55, fp.y), Vector3(0, data.height * 0.275, 0))
 	else:
 		_shape(body, Vector3(fp.x, maxf(data.height, 0.3), fp.y), Vector3(0, maxf(data.height, 0.3) * 0.5, 0))
 

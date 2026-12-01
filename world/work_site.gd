@@ -16,6 +16,7 @@ extends DaySite
 
 func _claim_location() -> void:
 	GameState.activity = ""
+	GameState.activity_mode = ""
 	if GameState.zone_id != zone_id:
 		# Escena abierta directamente (F6 o pruebas): se trabaja en esta zona.
 		if not GameState.unlocked_zones.has(zone_id):
@@ -24,7 +25,7 @@ func _claim_location() -> void:
 
 
 func is_current_location() -> bool:
-	return not GameState.is_renovating() and GameState.zone_id == zone_id
+	return not GameState.is_at_property() and GameState.zone_id == zone_id
 
 
 func _create_menus() -> Dictionary:

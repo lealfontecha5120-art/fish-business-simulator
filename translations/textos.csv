@@ -1,5 +1,5 @@
 keys,es,en
-MENU_SUBTITLE,Fase 6: mapa de la ciudad y modo construir,Phase 6: city map and build mode
+MENU_SUBTITLE,"Fase 7: pescadería, casa y guía","Phase 7: fish shop, home and guide"
 MENU_PLAY,Jugar,Play
 MENU_OPTIONS,Opciones,Options
 MENU_QUIT,Salir del juego,Quit game
@@ -390,7 +390,7 @@ BUILD_MONEY,Dinero:,Money:
 BUILD_HELP,Elija un mueble abajo · Clic: colocar · R: rotar · Clic derecho: cancelar · Clic sobre un mueble: moverlo · X: vender (80 %) · WASD: mover cámara · Q/E: girar · Rueda: acercar · B: salir,Pick an item below · Click: place · R: rotate · Right click: cancel · Click an item: move it · X: sell (80%) · WASD: move camera · Q/E: turn · Wheel: zoom · B: exit
 BUILD_CHECKLIST,Para abrir la pescadería:,To open the fish shop:
 BUILD_ATTRACTIVENESS,Atractivo: %d puntos,Attractiveness: %d points
-BUILD_READY,¡Lista para abrir! (Fase 7),Ready to open! (Phase 7)
+BUILD_READY,¡Lista para abrir! Elija 'Abrir' en el resumen del día,Ready to open! Choose 'Open' in the day summary
 BUILD_NOT_READY,Faltan cosas (✗),Some things are missing (✗)
 BUILD_CANT_PLACE,No cabe ahí,It doesn't fit there
 BUILD_DECOR,+%d de atractivo,+%d attractiveness
@@ -438,7 +438,7 @@ FURN_FLOOR_BLUE,Cerámica azul,Blue ceramic
 FURN_FLOOR_TERRACOTTA,Baldosa terracota,Terracotta tile
 FURN_FLOOR_EPOXY,Piso epóxico gris,Grey epoxy floor
 GOAL_BUILD,Pulse B para amoblar su pescadería. Falta: %s,Press B to furnish your fish shop. Missing: %s
-GOAL_SHOP_READY,¡Su pescadería está lista! Pulse B para seguir decorando (abrirá al público en la Fase 7),Your fish shop is ready! Press B to keep decorating (it opens to the public in Phase 7)
+GOAL_SHOP_READY,"¡Su pescadería está lista! Al dormir, elija 'Abrir' para recibir clientes","Your fish shop is ready! When you sleep, choose 'Open' to receive customers"
 LOCAL_NEEDS_ZONE,Necesita el permiso de la zona,Needs the zone permit
 LOCAL_PLAZA,Local en la plaza de mercado,Shop at the market hall
 LOCAL_PLAZA_DESC,"Un local limpio y listo para amoblar, frente al pasillo principal de la plaza.","A clean shop ready to furnish, facing the market hall's main aisle."
@@ -464,3 +464,73 @@ MAP_STATUS_SOLD,vendido,sold
 MAP_ZONE,Zona: %s,Zone: %s
 SUMMARY_OPEN_MAP,Ver mapa de la ciudad (Tab),See city map (Tab)
 SUMMARY_FURNISH,Amoblar,Furnish
+BUILD_COMFORT,+%d de comodidad,+%d comfort
+BUILD_REST,cama: descanso completo,bed: full rest
+BUILD_HOME_TITLE,Su casa:,Your home:
+BUILD_HOME_BED,Cama (dormir aquí recupera toda la energía),Bed (sleeping here restores all energy)
+BUILD_HOME_COMFORT,Comodidad: %d puntos,Comfort: %d points
+BUILD_HOME_MOOD,Ánimo al despertar: %d%%,Mood when waking up: %d%%
+FURNCAT_BED,Dormitorio,Bedroom
+FURNCAT_LIVING,Sala,Living room
+FURNCAT_KITCHEN,Cocina,Kitchen
+FURN_BED_SINGLE,Cama sencilla,Single bed
+FURN_BED_DOUBLE,Cama doble,Double bed
+FURN_SOFA,Sofá,Sofa
+FURN_TV,Televisor,TV
+FURN_DINING_TABLE,Comedor,Dining table
+FURN_BOOKSHELF,Biblioteca,Bookshelf
+FURN_STOVE,Estufa,Stove
+FURN_HOME_FRIDGE,Nevera de la casa,Home fridge
+FURN_KITCHEN_COUNTER,Mesón de cocina,Kitchen counter
+GOAL_DELIVER_SHOP,Entregue el pedido al cliente que está en la caja (E),Hand the order to the customer at the register (E)
+GOAL_HOME,Su casa: pulse B para decorarla. Más comodidad = mejor ánimo = más propinas,Your home: press B to decorate. More comfort = better mood = more tips
+GOAL_HOME_BED,Pulse B y compre una cama: dormir en su cama recupera toda la energía,Press B and buy a bed: sleeping in your bed restores all your energy
+GOAL_SHOP_CALL,No hay pescado: llame al mayorista con el teléfono rojo (junto al tablero),No fish: call the wholesaler with the red phone (next to the board)
+GOAL_SHOP_NO_ROUTE,Los clientes no pueden llegar a la caja: pulse B y despeje el camino,Customers can't reach the register: press B and clear the way
+GOAL_SHOP_ORDER,Cliente en la caja: %s. Tome el pescado (vitrina o nevera) y póngalo en la tabla,Customer at the register: %s. Take the fish (case or fridge) and put it on the board
+GOAL_SHOP_WAIT,Su pescadería está abierta. Espere clientes o adelante la limpieza del pescado,Your fish shop is open. Wait for customers or clean fish ahead of time
+HOME_BOARD_LABEL,AGENDA,PLANNER
+HOME_ESPERANZA,Casa en La Esperanza,House in La Esperanza
+HOME_ESPERANZA_DESC,Una casa amplia y luminosa en el barrio. Dormir en su propia cama le devuelve toda la energía y decorarla le sube el ánimo.,"A roomy, bright house in the neighborhood. Sleeping in your own bed restores all your energy and decorating it lifts your mood."
+HOWTO_TITLE,Cómo jugar,How to play
+HOWTO_CONTROLS_TITLE,Controles,Controls
+HOWTO_CONTROLS,"WASD: moverse · Shift: correr · Espacio: saltar · Ratón: mirar · V: primera o tercera persona
+E o clic: agarrar, usar, entregar · Mantener clic: trabajar (escamar, limpiar, pintar) · Clic derecho: lanzar o decir que no · R: ñapa o cambiar color
+Tab: mapa de la ciudad · B: modo construir (en su local o casa) · Esc: pausa · F1: ayuda · F3: FPS","WASD: move · Shift: run · Space: jump · Mouse: look · V: first or third person
+E or click: grab, use, hand over · Hold click: work (scale, clean, paint) · Right click: throw or say no · R: ñapa or change color
+Tab: city map · B: build mode (in your shop or home) · Esc: pause · F1: help · F3: FPS"
+HOWTO_STREET_TITLE,Vender en la calle,Selling on the street
+HOWTO_STREET,"Cada día va de 6:00 a 14:00 (unos 10 minutos). Compre pescado y hielo al mayorista; el hielo mantiene el pescado fresco. Fije sus precios en la pizarra. Bote el pescado dañado en la caneca: si el inspector lo encuentra, lo multa.","Each day runs from 6:00 to 14:00 (about 10 minutes). Buy fish and ice from the wholesaler; ice keeps fish fresh. Set your prices on the board. Throw spoiled fish in the bin: if the inspector finds it, you get fined."
+HOWTO_CUSTOMERS_TITLE,Atender clientes,Serving customers
+HOWTO_CUSTOMERS,"El globo de cada cliente dice qué quiere (especie y preparación). Ponga ese pescado en la tabla, mantenga clic para cada paso y entrégueselo. El regateador pide descuento: E acepta, clic derecho mantiene el precio y R da una ñapa (limones). El restaurantero pide varios pescados y el exigente solo acepta pescado fresco.","Each customer's bubble says what they want (species and preparation). Put that fish on the board, hold click for each step and hand it over. The haggler asks for a discount: E accepts, right click keeps the price and R gives a ñapa (limes). The restaurant owner wants several fish and the picky customer only accepts fresh fish."
+HOWTO_GROWTH_TITLE,Crecer,Growing
+HOWTO_GROWTH,"La reputación trae más clientes. En la ferretería compre mejores cuchillos, escamadores, balanza, nevera, uniforme y vehículo (triciclo, puesto fijo). Con reputación y dinero desbloquee la plaza de mercado. Al dormir, elija dónde trabajar mañana; la partida se guarda sola.","Reputation brings more customers. At the hardware store buy better knives, scalers, scale, cooler, uniform and vehicle (tricycle, fixed stall). With reputation and money unlock the market hall. When you sleep, choose where to work tomorrow; the game saves automatically."
+HOWTO_LOCAL_TITLE,Su local,Your shop
+HOWTO_LOCAL,"Compre un local en el mapa (Tab) o en el letrero SE VENDE. Si está abandonado, elija 'Renovar': recoja basura, limpie, cambie baldosas y vidrios, arregle tubería y electricidad, y pinte. Al terminar puede quedárselo o venderlo.","Buy a shop on the map (Tab) or at the FOR SALE sign. If it's abandoned, choose 'Renovate': pick up trash, clean, replace tiles and glass, fix pipes and wiring, and paint. When finished you can keep it or sell it."
+HOWTO_BUILD_TITLE,Modo construir,Build mode
+HOWTO_BUILD,"En su local o casa pulse B. Elija un mueble abajo; verde = cabe, rojo = no cabe. Clic coloca, R rota, clic sobre un mueble lo mueve, X lo vende. Para abrir la pescadería necesita nevera, vitrina, mesa de preparación, caja y lavaplatos.","In your shop or home press B. Pick an item below; green = fits, red = doesn't. Click places, R rotates, click an item to move it, X sells it. To open the fish shop you need a fridge, a display case, a prep table, a register and a sink."
+HOWTO_SHOP_TITLE,Su pescadería,Your fish shop
+HOWTO_SHOP,"Con el local listo, elija 'Abrir pescadería'. Pida pescado por el teléfono rojo: llega a las vitrinas y neveras (no necesita hielo). Para cambiar precios, clic derecho en el teléfono (o use una pizarra de precios). Los clientes entran, miran las vitrinas y hacen fila en la caja. Más decoración = más clientes.","With the shop ready, choose 'Open fish shop'. Order fish with the red phone: it goes to the display cases and fridges (no ice needed). To change prices, right-click the phone (or use a price board). Customers come in, look at the cases and queue at the register. More decoration = more customers."
+HOWTO_HOME_TITLE,Su casa,Your home
+HOWTO_HOME,"Al trabajar se gasta energía; cansado (menos de 30 %) trabaja más lento. Sin casa duerme en un cuarto alquilado y despierta al 75 %. Con casa y cama propia despierta al 100 %. Decorar la casa sube el ánimo, y con buen ánimo recibe más propinas.","Working uses energy; when tired (under 30%) you work slower. Without a home you sleep in a rented room and wake at 75%. With a home and your own bed you wake at 100%. Decorating your home lifts your mood, and a good mood brings more tips."
+HUD_ENERGY_MOOD,Energía %d%% · Ánimo %d%%,Energy %d%% · Mood %d%%
+HUD_TIRED,(cansado),(tired)
+MENU_HOW_TO_PLAY,Cómo jugar,How to play
+PROMPT_FRIDGE,E: sacar pescado de la nevera (%d),E: take fish from the fridge (%d)
+PROMPT_PHONE,E: llamar al mayorista (pedido),E: call the wholesaler (order)
+PROMPT_PHONE_PRICES,Clic derecho: cambiar precios,Right click: change prices
+PROMPT_SLEEP,E: dormir (terminar el día),E: sleep (end the day)
+SHOP_PHONE_LABEL,Teléfono,Phone
+SHOP_STOCK_STATUS,Pescado en vitrinas y neveras: %d/%d,Fish in cases and fridges: %d/%d
+SUMMARY_GO_HOME,Ir a casa,Go home
+SUMMARY_HOME_INFO,Comodidad: %d,Comfort: %d
+SUMMARY_OPEN_SHOP,Abrir,Open
+SUMMARY_SHOP_READY,¡Pescadería lista! Ábrala o siga amoblando,Fish shop ready! Open it or keep furnishing
+TUTORIAL_TITLE,Guía del primer día,First day guide
+TUTORIAL_BOUGHT,Comprar pescado al mayorista,Buy fish from the wholesaler
+TUTORIAL_PRICES,Revisar los precios en la pizarra,Check prices on the board
+TUTORIAL_PREPARED,Preparar un pescado en la tabla,Prepare a fish on the board
+TUTORIAL_SOLD,Venderle a un cliente,Sell to a customer
+TUTORIAL_DAY_DONE,Terminar el día,Finish the day
+QUICK_TEST_NOTE,"Prueba rápida (F6): tiene dinero de prueba y esta partida NO se guarda","Quick test (F6): you have test money and this game is NOT saved"
+QUICK_TEST_NO_SAVE,"Prueba rápida (F6): esta partida no se guarda (su partida real queda intacta)","Quick test (F6): this game is not saved (your real game stays untouched)"

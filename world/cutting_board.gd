@@ -24,6 +24,53 @@ var speed_multiplier := 1.0
 var _worked_this_frame := false
 
 
+## Crea una tabla de cortar con su modelo, etiqueta y partículas (para la pescadería propia).
+static func create_standalone() -> CuttingBoard:
+	var b := CuttingBoard.new()
+	b.name = "CuttingBoard"
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.72, 0.12, 0.85)
+	shape.shape = box
+	shape.position.y = 0.06
+	b.add_child(shape)
+	var mesh := MeshInstance3D.new()
+	var board_mesh := BoxMesh.new()
+	board_mesh.size = Vector3(0.7, 0.04, 0.8)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.93, 0.93, 0.9)
+	board_mesh.material = mat
+	mesh.mesh = board_mesh
+	mesh.position.y = 0.02
+	b.add_child(mesh)
+	var label := Label3D.new()
+	label.name = "Label"
+	label.position = Vector3(0, 0.6, 0.15)
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.pixel_size = 0.0018
+	label.font_size = 36
+	label.outline_size = 10
+	b.add_child(label)
+	var particles := CPUParticles3D.new()
+	particles.name = "Particles"
+	particles.position.y = 0.15
+	particles.emitting = false
+	particles.amount = 24
+	particles.lifetime = 0.5
+	var p_mesh := BoxMesh.new()
+	p_mesh.size = Vector3(0.02, 0.02, 0.005)
+	var p_mat := StandardMaterial3D.new()
+	p_mat.vertex_color_use_as_albedo = true
+	p_mesh.material = p_mat
+	particles.mesh = p_mesh
+	particles.direction = Vector3.UP
+	particles.spread = 70.0
+	particles.initial_velocity_min = 1.0
+	particles.initial_velocity_max = 2.2
+	b.add_child(particles)
+	return b
+
+
 func _process(_delta: float) -> void:
 	particles.emitting = _worked_this_frame
 	_worked_this_frame = false
@@ -89,10 +136,11 @@ func work(delta: float) -> void:
 		return
 	_worked_this_frame = true
 	particles.color = STEP_COLORS.get(step, Color.WHITE)
-	progress += delta * speed_multiplier / step_duration(step)
+	progress += delta * speed_multiplier * GameState.work_speed_multiplier() / step_duration(step)
 	if progress >= 1.0:
 		progress = 0.0
 		fish.add_step(step)
+		GameState.mark_tutorial("prepared")
 
 
 # --- Poner y quitar pescado -------------------------------------------

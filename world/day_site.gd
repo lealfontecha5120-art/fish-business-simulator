@@ -24,12 +24,22 @@ func _ready() -> void:
 	GameState.day_ended.connect(_on_day_ended)
 	if not GameState.game_active:
 		GameState.new_game()
+		_start_quick_test_if_editor()
 	_claim_location()
 	Settings.apply_world_quality()
 	hud.bind_player(player)
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_begin_day()
+
+
+## Escena abierta con F6 desde el editor (no desde el menú): prueba rápida con dinero
+## de prueba y sin guardar. Nunca pasa en el juego exportado ni en las pruebas automáticas.
+func _start_quick_test_if_editor() -> void:
+	if DisplayServer.get_name() == "headless" or not OS.has_feature("editor"):
+		return
+	GameState.quick_test = true
+	GameState.money = GameState.balance.quick_test_money
 
 
 func _exit_tree() -> void:
@@ -119,6 +129,8 @@ func _begin_day() -> void:
 		GameState.get_weather_name(), GameState.get_location_name()]]
 	if not GameState.is_renovating():
 		lines.append_array(GameState.get_news_texts())
+	if GameState.quick_test:
+		lines.append(tr("QUICK_TEST_NOTE"))
 	hud.show_toast("\n".join(lines), 5.0)
 
 
@@ -131,7 +143,7 @@ func _on_day_ended(summary: Dictionary) -> void:
 ## Cambia de escena si hoy toca otra ubicación.
 func start_next_day(next_choice := "") -> void:
 	GameState.advance_day(next_choice)
-	if autosave:
+	if autosave and not GameState.quick_test:
 		SaveGame.save()
 	if not is_current_location() and change_scene_on_zone_change:
 		get_tree().change_scene_to_file(GameState.get_location_scene_path())

@@ -75,12 +75,14 @@ func _on_next_day() -> void:
 
 func show_summary(s: Dictionary) -> void:
 	selected_zone = GameState.zone_id
-	if GameState.is_renovating() and not GameState.get_property(GameState.activity).completed:
+	if GameState.activity_mode == "renovate" and not GameState.get_property(GameState.activity).completed:
 		selected_zone = GameState.LOCAL_CHOICE_PREFIX + GameState.activity
+	elif GameState.is_shop_open() and GameState.shop_readiness(GameState.activity).ready:
+		selected_zone = GameState.SHOP_CHOICE_PREFIX + GameState.activity
 	_message.text = ""
 	_title.text = tr("SUMMARY_TITLE") % [s["day"], GameState.get_weekday_name(s["day"]),
 		s.get("location_name", tr(GameState.get_zone(s["zone"]).name_key))]
-	if s.get("activity", "") != "":
+	if s.get("activity_mode", "") in ["renovate", "home"]:
 		_show_renovation_summary(s)
 		return
 	var lines: PackedStringArray = [
@@ -145,7 +147,7 @@ func _refresh_plan() -> void:
 		plan.append_array(news)
 	plan.append("")
 	plan.append(GameState.get_next_goal_text())
-	plan.append(tr("SUMMARY_AUTOSAVE"))
+	plan.append(tr("QUICK_TEST_NO_SAVE") if GameState.quick_test else tr("SUMMARY_AUTOSAVE"))
 	_tomorrow.text = "\n".join(plan)
 
 	for child in _zones_box.get_children():
@@ -183,27 +185,36 @@ func _refresh_plan() -> void:
 		if not p.owned:
 			continue
 		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 14)
-		var info := make_label("", 360, false)
+		row.add_theme_constant_override("separation", 10)
+		var info := make_label("", 330, false)
 		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		info.add_theme_font_size_override("font_size", 18)
-		var button := Button.new()
-		button.custom_minimum_size = Vector2(220, 48)
-		button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
-		var choice := GameState.LOCAL_CHOICE_PREFIX + l.id
-		if p.completed:
-			info.text = "%s\n%s" % [tr(l.name_key), tr("SUMMARY_LOCAL_DONE")]
-			button.text = tr("ZONE_SELECTED") if selected_zone == choice else tr("SUMMARY_FURNISH")
-			button.disabled = selected_zone == choice
-			button.pressed.connect(_select_zone.bind(choice))
+		row.add_child(info)
+		var local_choice := GameState.LOCAL_CHOICE_PREFIX + l.id
+		if l.kind == "home":
+			info.text = "%s\n%s" % [tr(l.name_key), tr("SUMMARY_HOME_INFO") % GameState.home_comfort(l.id)]
+			row.add_child(_choice_button(local_choice, "SUMMARY_GO_HOME"))
+		elif p.completed:
+			var ready: bool = GameState.shop_readiness(l.id).ready
+			info.text = "%s\n%s" % [tr(l.name_key), tr("SUMMARY_SHOP_READY") if ready else tr("SUMMARY_LOCAL_DONE")]
+			row.add_child(_choice_button(local_choice, "SUMMARY_FURNISH"))
+			if ready:
+				row.add_child(_choice_button(GameState.SHOP_CHOICE_PREFIX + l.id, "SUMMARY_OPEN_SHOP"))
 		else:
 			info.text = "%s\n%s" % [tr(l.name_key), tr("SUMMARY_LOCAL_PROGRESS") % int(GameState.renovation_progress(l.id) * 100)]
-			button.text = tr("ZONE_SELECTED") if selected_zone == choice else tr("SUMMARY_RENOVATE")
-			button.disabled = selected_zone == choice
-			button.pressed.connect(_select_zone.bind(choice))
-		row.add_child(info)
-		row.add_child(button)
+			row.add_child(_choice_button(local_choice, "SUMMARY_RENOVATE"))
 		_zones_box.add_child(row)
+
+
+func _choice_button(choice: String, key: String) -> Button:
+	var button := Button.new()
+	button.custom_minimum_size = Vector2(150, 48)
+	button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+	button.add_theme_font_size_override("font_size", 18)
+	button.text = tr("ZONE_SELECTED") if selected_zone == choice else tr(key)
+	button.disabled = selected_zone == choice
+	button.pressed.connect(_select_zone.bind(choice))
+	return button
 
 
 func _select_zone(zone_id: String) -> void:

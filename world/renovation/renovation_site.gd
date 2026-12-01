@@ -18,6 +18,9 @@ const PHOTO_DIR := "user://fotos/"
 var local: LocalData
 var paint_color_index := 0
 var build_mode: BuildMode
+## Solo con la pescadería abierta: inventario (vitrinas y neveras) y clientes.
+var shop_stock: ShopStock
+var shop: ShopManager
 var objects: Array[RenoObject] = []
 var _completion_announced := false
 
@@ -30,9 +33,17 @@ func _ready() -> void:
 func _claim_location() -> void:
 	local = GameState.get_local(local_id)
 	if not GameState.owns_local(local_id):
-		# Escena abierta directamente (F6 o pruebas): el local se da por comprado.
-		GameState.get_property(local_id)["owned"] = true
+		# Escena abierta directamente (F6 o pruebas): el local se da por comprado
+		# (igual que al comprarlo: si viene listo, queda listo para amoblar).
+		var p := GameState.get_property(local_id)
+		p["owned"] = true
+		if local.condition == "ready":
+			p["completed"] = true
+	if GameState.activity != local_id or GameState.activity_mode == "":
+		GameState.activity_mode = "home" if local.kind == "home" else "renovate"
 	GameState.activity = local_id
+	if GameState.is_shop_open():
+		GameState.zone_id = local.zone_id
 
 
 func is_current_location() -> bool:
@@ -40,7 +51,8 @@ func is_current_location() -> bool:
 
 
 func _create_menus() -> Dictionary:
-	return {"reno_board": RenovationBoardMenu.new(), "minigame": TimingMinigame.new()}
+	return {"reno_board": RenovationBoardMenu.new(), "minigame": TimingMinigame.new(), "wholesale": WholesaleMenu.new(),
+		"prices": PriceMenu.new()}
 
 
 func _prepare_day() -> void:
@@ -49,6 +61,7 @@ func _prepare_day() -> void:
 		build_mode.name = "BuildMode"
 		add_child(build_mode)
 		build_mode.setup(self)
+		build_mode.exited.connect(_on_build_exited)
 	if objects.is_empty():
 		for node in get_tree().get_nodes_in_group("reno_object"):
 			if is_ancestor_of(node):
@@ -64,6 +77,62 @@ func _prepare_day() -> void:
 	_completion_announced = GameState.get_property(local_id).completed
 	# Los muebles y el piso van al final, para que el piso nuevo también pinte las baldosas.
 	build_mode.load_saved()
+	for p in build_mode.placed:
+		p.site = self
+	if GameState.is_shop_open():
+		_setup_shop()
+
+
+# --- Pescadería abierta ---------------------------------------------------
+
+func _setup_shop() -> void:
+	if shop_stock == null:
+		shop_stock = ShopStock.new()
+		shop_stock.name = "ShopStock"
+		add_child(shop_stock)
+		shop_stock.add_child(CuttingBoard.create_standalone())
+		var phone := ShopPhone.create()
+		add_child(phone)
+		var board_node := get_node_or_null("TaskBoard") as Node3D
+		if board_node:
+			phone.global_position = board_node.global_position + Vector3(1.3, 0, 0)
+		shop = ShopManager.new()
+		shop.name = "ShopManager"
+		add_child(shop)
+		shop.setup(self, shop_stock)
+		(menus["wholesale"] as WholesaleMenu).cart = shop_stock
+	shop.clear_all()
+	_refresh_shop_layout(GameState.get_property(local_id).get("stock", {}))
+
+
+## Coloca la tabla sobre la primera mesa de preparación, calcula los espacios del inventario
+## y la rejilla para caminar. Se llama al empezar el día y al salir del modo construir.
+func _refresh_shop_layout(stock_state: Dictionary) -> void:
+	var board := shop_stock.get_node("CuttingBoard") as CuttingBoard
+	var leftover := board.take_fish()
+	if leftover:
+		stock_state = stock_state.duplicate(true)
+		(stock_state.get("fish", []) as Array).append(leftover.to_dict())
+		leftover.queue_free()
+	for p in build_mode.placed:
+		p.stock = shop_stock
+		if p.data.functions.has("prep") and p.data.shape == FurnitureData.Shape.COUNTER:
+			board.global_position = Vector3(p.center.x, p.data.height, p.center.y)
+			board.rotation = Vector3(0, -p.rotation_steps * PI * 0.5, 0)
+	shop_stock.setup_from(build_mode.placed)
+	shop_stock.import_state(stock_state)
+	shop.rebuild_grid()
+
+
+func _on_build_exited() -> void:
+	if shop_stock:
+		_refresh_shop_layout(shop_stock.export_state())
+
+
+## Termina el día antes de tiempo (dormir en la cama de la casa o desde el tablero).
+func end_day_early() -> void:
+	if GameState.day_running:
+		GameState.advance_minutes(GameState.balance.day_end_hour * 60.0 - GameState.time_minutes + 1.0)
 
 
 func _on_day_started() -> void:
@@ -73,6 +142,18 @@ func _on_day_started() -> void:
 
 func _collect_day_end(summary: Dictionary) -> void:
 	summary["renovation"] = GameState.renovation_progress(local_id)
+	if shop_stock:
+		var held := player.interactor.held_item
+		if held:
+			player.interactor.drop()
+			if held is FishItem and not shop_stock.store_fish(held):
+				held.queue_free()
+		var board := shop_stock.get_node("CuttingBoard") as CuttingBoard
+		var on_board := board.take_fish()
+		if on_board and not shop_stock.store_fish(on_board):
+			on_board.queue_free()
+		GameState.get_property(local_id)["stock"] = shop_stock.export_state()
+		summary["leftover"] = shop_stock.get_fish().size()
 
 
 # --- Objetos -----------------------------------------------------------
@@ -135,6 +216,28 @@ func remaining_of(task: String) -> int:
 	return n
 
 
+func _shop_objective() -> String:
+	if not shop.is_open():
+		return tr("GOAL_SHOP_NO_ROUTE")
+	if shop.get_haggling_customer():
+		return tr("GOAL_HAGGLE")
+	var board := shop_stock.get_node("CuttingBoard") as CuttingBoard
+	var order := shop.get_front_order()
+	if board.fish:
+		if board.needs_work():
+			return tr("GOAL_WORK")
+		if order and board.fish.is_ready_for(order):
+			return tr("GOAL_TAKE_READY")
+	var held := player.interactor.held_item
+	if held is FishItem and order and (held as FishItem).is_ready_for(order):
+		return tr("GOAL_DELIVER_SHOP")
+	if shop_stock.get_fish().is_empty() and board.fish == null:
+		return tr("GOAL_SHOP_CALL")
+	if order:
+		return tr("GOAL_SHOP_ORDER") % order.get_text(self)
+	return tr("GOAL_SHOP_WAIT")
+
+
 # --- Fotos de antes y después -------------------------------------
 
 func photo_path(kind: String) -> String:
@@ -186,7 +289,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func get_objective_text() -> String:
+	if shop:
+		return _shop_objective()
 	var p := GameState.get_property(local_id)
+	if local.kind == "home":
+		return tr("GOAL_HOME_BED") if not GameState.home_has_bed(local_id) else tr("GOAL_HOME")
 	if p.completed and p.owned:
 		var r := GameState.shop_readiness(local_id)
 		if r.ready:

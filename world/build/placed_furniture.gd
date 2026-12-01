@@ -10,6 +10,9 @@ var data: FurnitureData
 var rotation_steps := 0
 ## Centro del mueble en el piso (X, Z).
 var center := Vector2.ZERO
+## Inventario de la pescadería (para sacar pescado de la nevera) y sitio (para dormir).
+var stock: ShopStock
+var site: Node
 
 
 static func create(p_data: FurnitureData, p_center: Vector2, p_rotation: int) -> PlacedFurniture:
@@ -38,6 +41,34 @@ func apply_transform() -> void:
 func get_rect() -> Rect2:
 	var fp := data.footprint(rotation_steps)
 	return Rect2(center - fp * 0.5, fp)
+
+
+# --- Interacción (nevera de la pescadería, cama de la casa) ------------
+
+func get_interaction_text() -> String:
+	if stock and data.functions.has("cold"):
+		return tr("PROMPT_FRIDGE") % stock.cold_count()
+	if data.rest > 0 and site and GameState.activity_mode == "home":
+		return tr("PROMPT_SLEEP")
+	if _is_shop_price_board():
+		return tr("PROMPT_PRICES")
+	return ""
+
+
+## La pizarra de precios de una pescadería abierta sirve para cambiar los precios.
+func _is_shop_price_board() -> bool:
+	return data.id == "price_chalk" and GameState.is_shop_open()
+
+
+func interact(player: Node) -> void:
+	if stock and data.functions.has("cold"):
+		var spawner := get_tree().get_first_node_in_group(CustomerSpawner.GROUP) as CustomerSpawner
+		var order := spawner.get_front_order() if spawner else null
+		stock.take_from_cold(player, order.species_id if order else "")
+	elif data.rest > 0 and site and GameState.activity_mode == "home" and site.has_method("end_day_early"):
+		site.end_day_early()
+	elif _is_shop_price_board():
+		get_tree().call_group("menu_host", "open_menu", "prices")
 
 
 func to_dict() -> Dictionary:

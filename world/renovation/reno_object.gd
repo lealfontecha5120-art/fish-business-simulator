@@ -81,7 +81,7 @@ func material_cost() -> float:
 func work_seconds() -> float:
 	var base := float(site.local.task_seconds.get(task, 3.0)) if site and site.local else 3.0
 	var effect := "clean_speed" if task == "dirt" else "repair_speed"
-	return base / GameState.tool_effect(effect)
+	return base / (GameState.tool_effect(effect) * GameState.work_speed_multiplier())
 
 
 ## Marca el objeto como terminado (al cargar la partida, sin cobrar ni avisar).

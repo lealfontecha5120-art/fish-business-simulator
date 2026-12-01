@@ -5,6 +5,8 @@ extends Resource
 
 @export_group("Dinero")
 @export var starting_money := 35.0
+## Dinero al abrir una escena directamente con F6 desde el editor (prueba rápida del equipo).
+@export var quick_test_money := 5000.0
 @export var ice_bag_price := 1.5
 ## Cuánto hielo (en %) agrega cada bolsa a la carretilla.
 @export var ice_per_bag := 50.0
@@ -109,3 +111,31 @@ extends Resource
 @export var lemon_pack_size := 10
 ## Descuento pequeño que se da junto con la ñapa.
 @export var napa_discount := 0.05
+
+@export_group("Energía y ánimo")
+## Energía que se pierde por hora de trabajo (de 100).
+@export var energy_drain_per_hour := 7.0
+## Energía al despertar sin casa propia (cuarto alquilado) o sin cama.
+@export var energy_rented_room := 75.0
+## Por debajo de esta energía se trabaja más lento.
+@export var energy_tired := 30.0
+@export var tired_speed := 0.85
+## Ánimo base sin casa, y cuánto suma cada punto de comodidad de la casa.
+@export var mood_base := 40.0
+@export var mood_per_comfort := 1.5
+## Propinas según el ánimo (0 → mínimo, 100 → máximo).
+@export var mood_tip_min := 0.9
+@export var mood_tip_max := 1.15
+
+@export_group("Pescadería propia")
+## Qué tan interesada está la gente que entra al local.
+@export var shop_interest := 0.85
+## Más clientes por cada punto de atractivo (decoración).
+@export var shop_attraction_per_point := 0.015
+## Paciencia extra de los clientes dentro del local (están cómodos).
+@export var shop_patience := 1.2
+## Descuento del mayorista al pedir para la pescadería (precio de distribuidor).
+@export var shop_wholesale_discount := 0.1
+## En una pescadería establecida la gente acepta precios un poco más altos (+ un extra por decoración).
+@export var shop_price_tolerance := 1.1
+@export var shop_price_tolerance_per_decor := 0.004

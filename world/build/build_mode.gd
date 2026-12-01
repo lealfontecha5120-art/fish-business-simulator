@@ -6,6 +6,7 @@ extends Node3D
 ## Mientras está activo, el reloj del día se detiene.
 
 signal changed
+signal exited
 
 const CELL := 0.5
 const SELL_BACK := 0.8
@@ -78,6 +79,13 @@ func can_build() -> bool:
 
 # --- Entrar y salir -------------------------------------------------------
 
+## El HUD del día se oculta mientras se construye (el modo construir tiene su propia interfaz).
+func _set_hud_visible(v: bool) -> void:
+	var hud = site.get("hud") if site else null
+	if hud is CanvasLayer:
+		(hud as CanvasLayer).visible = v
+
+
 func enter() -> bool:
 	if active or not can_build():
 		return false
@@ -89,6 +97,7 @@ func enter() -> bool:
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	ui.visible = true
+	_set_hud_visible(false)
 	ui.refresh()
 	changed.emit()
 	return true
@@ -105,10 +114,12 @@ func exit() -> void:
 	site.player.input_enabled = true
 	_grid.visible = false
 	ui.visible = false
+	_set_hud_visible(true)
 	get_tree().paused = false
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	changed.emit()
+	exited.emit()
 
 
 # --- Catálogo y vista previa --------------------------------------------
@@ -268,6 +279,7 @@ func _paint_floor(f: FurnitureData) -> void:
 
 func _spawn(f: FurnitureData, center: Vector2, rot: int) -> PlacedFurniture:
 	var p := PlacedFurniture.create(f, center, rot)
+	p.site = site
 	_furniture_root.add_child(p)
 	placed.append(p)
 	return p

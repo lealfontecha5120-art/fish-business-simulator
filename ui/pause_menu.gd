@@ -6,6 +6,7 @@ const MAIN_MENU_SCENE := "res://ui/main_menu.tscn"
 var _root: Control
 var _resume_button: Button
 var _options: OptionsMenu
+var _how_to: HowToPlay
 
 
 func _ready() -> void:
@@ -30,6 +31,9 @@ func _ready() -> void:
 	var options_button := UIStyle.make_button("MENU_OPTIONS")
 	options_button.pressed.connect(_open_options)
 	column.add_child(options_button)
+	var how_button := UIStyle.make_button("MENU_HOW_TO_PLAY")
+	how_button.pressed.connect(_open_how_to)
+	column.add_child(how_button)
 	var main_menu_button := UIStyle.make_button("MENU_MAIN_MENU_LOSE_DAY")
 	main_menu_button.custom_minimum_size.x = 520
 	main_menu_button.pressed.connect(_go_to_main_menu)
@@ -42,6 +46,10 @@ func _ready() -> void:
 	_options.visible = false
 	_options.closed.connect(_close_options)
 	add_child(_options)
+	_how_to = HowToPlay.new()
+	_how_to.visible = false
+	_how_to.closed.connect(_close_options)
+	add_child(_how_to)
 
 	visible = false
 
@@ -53,7 +61,7 @@ func is_open() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("pause"):
 		return
-	if _options.visible:
+	if _options.visible or _how_to.visible:
 		_close_options()
 	elif visible:
 		resume()
@@ -83,8 +91,14 @@ func _open_options() -> void:
 	_options.visible = true
 
 
+func _open_how_to() -> void:
+	_root.visible = false
+	_how_to.visible = true
+
+
 func _close_options() -> void:
 	_options.visible = false
+	_how_to.visible = false
 	_root.visible = true
 	_resume_button.grab_focus.call_deferred()
 

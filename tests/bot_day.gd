@@ -3,13 +3,14 @@ extends Node
 ## Compra, prepara y entrega pedidos, acepta regateos y bota pescado dañado, con un
 ## retraso por pescado que imita a un jugador humano. Los eventos ocurren al azar.
 ## Uso (rápido, sin ventana):
-##   godot --headless --fixed-fps 60 --path . res://tests/bot_day.tscn -- <días> <segundos> [barrio|plaza]
+##   godot --headless --fixed-fps 60 --path . res://tests/bot_day.tscn -- <días> <segundos> [barrio|plaza|tienda]
+## "tienda" abre la pescadería propia de La Esperanza ya amoblada.
 
 var days := 2
 ## Segundos que tarda el robot en mover cada pescado (caminar, mirar, etc.).
 var handling_seconds := 4.0
 var zone_id := "barrio"
-var site: WorkSite
+var site: DaySite
 var cart: FishCart
 var board: CuttingBoard
 var spawner: CustomerSpawner
@@ -27,13 +28,31 @@ func _ready() -> void:
 	if args.size() > 2:
 		zone_id = args[2]
 	GameState.game_active = false
-	site = load(GameState.get_zone(zone_id).scene_path).instantiate()
+	if zone_id == "tienda":
+		GameState.new_game()
+		var p := GameState.get_property("local_esperanza")
+		p["owned"] = true
+		p["completed"] = true
+		p["furniture"] = [{"id": "fridge", "x": 4.0, "z": -2.0, "rot": 0},
+			{"id": "display_small", "x": 2.0, "z": -0.5, "rot": 0}, {"id": "display_small", "x": -0.5, "z": -0.5, "rot": 0},
+			{"id": "steel_table", "x": 1.0, "z": -3.0, "rot": 0}, {"id": "register", "x": -1.5, "z": 1.5, "rot": 0},
+			{"id": "plant", "x": 4.25, "z": 3.25, "rot": 0}, {"id": "aquarium", "x": 3.5, "z": 2.0, "rot": 0}]
+		GameState.advance_day(GameState.SHOP_CHOICE_PREFIX + "local_esperanza")
+		GameState.day = 1
+		site = load(GameState.get_local("local_esperanza").scene_path).instantiate()
+	else:
+		site = load(GameState.get_zone(zone_id).scene_path).instantiate()
 	site.change_scene_on_zone_change = false
 	site.autosave = false
 	add_child(site)
-	cart = site.cart
-	board = site.board
-	spawner = site.spawner
+	if site is RenovationSite:
+		cart = site.shop_stock
+		board = cart.get_node("CuttingBoard")
+		spawner = site.shop
+	else:
+		cart = site.cart
+		board = site.board
+		spawner = site.spawner
 	player = site.player
 	GameState.day_ended.connect(_on_day_ended)
 
@@ -52,7 +71,7 @@ func _on_day_ended(summary: Dictionary) -> void:
 		return
 	(func() -> void:
 		site.menus["summary"].close()
-		site.start_next_day(zone_id)).call_deferred()
+		site.start_next_day(GameState.SHOP_CHOICE_PREFIX + "local_esperanza" if zone_id == "tienda" else zone_id)).call_deferred()
 
 
 func _process(delta: float) -> void:
@@ -76,7 +95,7 @@ func _process(delta: float) -> void:
 	if board.fish and order and board.fish.is_ready_for(order):
 		board.interact(player)
 		if not player.interactor.give_to(front):
-			player.interactor.give_to(cart if cart.can_receive(player.interactor.held_item) else site.get_node("TrashCan"))
+			_discard_held()
 		_busy = handling_seconds
 		return
 	if board.fish and (order == null or not board.fish.is_compatible_with(order)):
@@ -99,7 +118,7 @@ func _restock() -> void:
 	for fish in cart.get_fish():
 		if fish.get_quality() == Economy.Quality.BAD:
 			player.interactor.grab(fish)
-			player.interactor.give_to(site.get_node("TrashCan"))
+			_discard_held()
 	if cart.ice_level < 30.0:
 		cart.buy_ice()
 	if cart.lemons == 0:
@@ -107,6 +126,8 @@ func _restock() -> void:
 	if cart.get_fish().size() > 3 or GameState.get_hour() > 12.5:
 		return
 	var zone_demand: Dictionary = GameState.get_zone().species_demand
+	if cart.free_slots() == 0:
+		return
 	var weights := GameState.species.map(func(s: FishSpecies) -> float:
 		return s.demand_weight * float(zone_demand.get(s.id, 1.0)))
 	for i in cart.free_slots():
@@ -128,3 +149,16 @@ func _buy_upgrades() -> void:
 		var tool := GameState.get_next_tool(best)
 		GameState.buy_tool(best)
 		print("  Compra: %s (%s)" % [tr(tool.name_key), GameState.format_money(tool.price)])
+
+
+func _discard_held() -> void:
+	var held := player.interactor.held_item
+	if held == null:
+		return
+	if cart.can_receive(held):
+		player.interactor.give_to(cart)
+	elif site.has_node("TrashCan"):
+		player.interactor.give_to(site.get_node("TrashCan"))
+	else:
+		player.interactor.drop()
+		held.queue_free()

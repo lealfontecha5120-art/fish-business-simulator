@@ -11,13 +11,15 @@ Simulador de pescadería en primera y tercera persona para PC (Steam), hecho con
 | 3. Economía, zonas y clientes | ✅ Aprobada |
 | 4. Progresión, herramientas y guardar partida | ✅ Aprobada |
 | 5. Renovación y limpieza (local) | ✅ Aprobada |
-| 6. Mapa de la ciudad y modo construir | 🧪 Entregada, en pruebas ([lista de pruebas](docs/fases/FASE_6.md)) |
-| 7. Pescadería funcionando y casa | Siguiente |
+| 6. Mapa de la ciudad y modo construir | ✅ Aprobada |
+| 7. Pescadería funcionando, casa y guía | 🧪 Entregada, en pruebas ([lista de pruebas](docs/fases/FASE_7.md)) |
+| 8. Expansión: empleados, delivery, más zonas, Noruega | Siguiente |
 
 ## Cómo jugar la versión actual
 1. Instale **Godot 4.7.2** estándar (no .NET).
 2. Clone este repositorio con GitHub Desktop y elija la rama de la fase.
 3. En Godot: **Importar** → `project.godot` → **F5**.
+4. Para probar una parte suelta, abra su escena y pulse **F6**. Es una "prueba rápida": da $5.000 de prueba y no guarda.
 
 Instrucciones detalladas en [docs/COMO_REVISAR.md](docs/COMO_REVISAR.md).
 
@@ -35,6 +37,7 @@ Instrucciones detalladas en [docs/COMO_REVISAR.md](docs/COMO_REVISAR.md).
 | `world/` | Ciclo del día (`day_site.gd`), zonas (`zones/`), carretilla, tabla, pizarra, mayorista, ferretería, caneca, clientes, eventos, sol y clima |
 | `world/renovation/` | Locales: escenas, objetos de renovación, paredes para pintar y tablero |
 | `world/build/` | Modo construir: cámara, rejilla, vista previa, muebles colocados |
+| `world/shop/` | Pescadería abierta: inventario de vitrinas y neveras, clientes que caminan por el local, teléfono |
 | `tools/` | Simulador de economía (`economy_report.tscn` → `docs/balance/SIMULACION.md`) |
 | `translations/` | Textos en español e inglés (`textos.csv`) |
 | `tests/` | Pruebas automáticas y herramienta de capturas |

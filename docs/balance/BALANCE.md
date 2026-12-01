@@ -156,10 +156,56 @@ Archivos: `data/furniture/*.tres` y `data/locals/*.tres`.
 
 Ritmo esperado: el local de La Esperanza entre los días 12 y 18, renovado en 1 o 2 días y amoblado lo mínimo unos 5 a 8 días después.
 
-## 11. Cómo volver a medir
+## 11. Pescadería abierta, casa, energía y ánimo (Fase 7)
+
+Archivos: `data/balance.tres` (grupos "Energía y ánimo" y "Pescadería propia"), `data/locals/*.tres` y `data/furniture/*.tres`.
+
+**Pescadería abierta**
+| Número | Valor | Efecto |
+|---|---|---|
+| Interés base de los transeúntes | 0.85 | Parte de los que pasan por la zona que entran al local |
+| Atractivo por punto de decoración | +1.5 % | Más decoración = más clientes |
+| Paciencia en el local | × 1.2 | Esperan más que en la calle |
+| Descuento de distribuidor (teléfono) | 10 % | El pescado cuesta menos que en el camión |
+| Tolerancia de precio en el local | × 1.1, +0.4 % por punto de decoración | Aceptan precios algo más altos |
+| Servicios (luz y agua) | $4 por día abierto | Costo fijo del local |
+| Capacidad | 6 por vitrina, 8 por nevera | Inventario máximo |
+
+El robot abrió la pescadería de La Esperanza (mínima, sin decoración) 2 días: 21 y 28 clientes atendidos y $20–39 de ganancia por día, con las herramientas del inicio. Con herramientas y decoración debería superar a la carretilla. **Falta la opinión del equipo** sobre si se siente mejor.
+
+**Casa**: "Casa en La Esperanza", $2.000, reputación 4.0. Muebles de casa:
+
+| Mueble | Precio | Descanso | Comodidad |
+|---|---|---|---|
+| Cama sencilla | $120 | 1 | 2 |
+| Cama doble | $280 | 2 | 5 |
+| Sofá | $160 | — | 5 |
+| Televisor | $220 | — | 6 |
+| Comedor | $130 | — | 3 |
+| Biblioteca | $80 | — | 3 |
+| Estufa | $180 | — | 2 |
+| Nevera de casa | $200 | — | 2 |
+| Mesón de cocina | $110 | — | 2 |
+
+La decoración (plantas, lámparas, pisos) también suma comodidad.
+
+**Energía y ánimo**
+| Número | Valor |
+|---|---|
+| Gasto de energía | 7 % por hora de juego (un día de 6:00 a 14:00 gasta 56 %) |
+| Despertar sin casa (cuarto alquilado) | 75 % → cansado hacia las 12:30 |
+| Despertar con cama propia | 100 % → nunca se cansa en un día normal |
+| Cansado | menos de 30 %: trabaja al 85 % de velocidad y camina un 10 % más lento |
+| Ánimo | 40 + 1.5 por punto de comodidad (máximo 100) |
+| Propinas según el ánimo | × 0.90 (ánimo 0) a × 1.15 (ánimo 100); con 40 queda igual |
+
+**Prueba rápida** (`quick_test_money`): $5.000 al abrir una escena con F6 desde el editor.
+
+## 12. Cómo volver a medir
 ```bash
 # Simulador rápido (segundos): escribe docs/balance/SIMULACION.md
 godot --headless --path . res://tools/economy_report.tscn -- 150
-# Robot en la escena real (más lento, prueba todo junto): <días> <segundos por pescado> <zona>
+# Robot en la escena real (más lento, prueba todo junto): <días> <segundos por pescado> <zona o "tienda">
 godot --headless --fixed-fps 60 --path . res://tests/bot_day.tscn -- 3 5 plaza
+godot --headless --fixed-fps 60 --path . res://tests/bot_day.tscn -- 2 5 tienda
 ```

@@ -92,7 +92,7 @@ func on_customer_decide(c: Customer) -> void:
 	var tolerance := randf_range(b.price_tolerance_min, b.price_tolerance_max)
 	if c.ctype:
 		tolerance *= c.ctype.price_tolerance_multiplier
-	tolerance *= GameState.tool_effect("price_tolerance")
+	tolerance *= GameState.tool_effect("price_tolerance") * price_tolerance_bonus()
 	c.max_price_per_kg = GameState.get_reference_price(order.species_id) * tolerance
 	if GameState.get_sell_price(order.species_id) > c.max_price_per_kg:
 		c.say("CUSTOMER_TOO_EXPENSIVE")
@@ -100,6 +100,11 @@ func on_customer_decide(c: Customer) -> void:
 		GameState.change_reputation(b.rep_too_expensive)
 		return
 	add_to_queue(c, order, quantity)
+
+
+## Multiplicador extra de lo que aceptan pagar (la pescadería propia lo sube).
+func price_tolerance_bonus() -> float:
+	return 1.0
 
 
 func add_to_queue(c: Customer, order: FishOrder, quantity := 1) -> void:
@@ -191,7 +196,8 @@ func serve(c: Customer, fish: FishItem) -> bool:
 			_leave_queue(c, "CUSTOMER_TOO_EXPENSIVE")
 		return false
 
-	var tip: float = sale.tip * (c.ctype.tip_multiplier if c.ctype else 1.0) * GameState.tool_effect("tip")
+	var tip: float = sale.tip * (c.ctype.tip_multiplier if c.ctype else 1.0) * GameState.tool_effect("tip") \
+		* GameState.mood_tip_multiplier()
 	if c.ctype and c.ctype.haggles and c.quantity == 1:
 		var offer := snappedf(sale.pay * (1.0 - c.ctype.haggle_discount), 0.1)
 		c.start_haggle(fish, sale.pay, offer, 0.0)
@@ -206,6 +212,7 @@ func _sell_fish(c: Customer, fish: FishItem, pay: float, tip: float) -> void:
 	if tip > 0.0:
 		GameState.earn(tip, "tips")
 	GameState.stats["kg_sold"] += fish.weight_kg
+	GameState.mark_tutorial("sold")
 	GameState.report(tr("SALE_DONE") % GameState.format_money(pay + tip)
 		+ ("  " + tr("SALE_TIP") if tip > 0.0 else ""))
 	c.delivered += 1

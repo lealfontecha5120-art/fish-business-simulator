@@ -42,7 +42,7 @@ func _run_all() -> void:
 	_test_settings()
 	await _test_main_menu()
 	await _test_street()
-	for suite_path in ["res://tests/fase2_tests.gd", "res://tests/fase3_tests.gd", "res://tests/fase4_tests.gd", "res://tests/fase5_tests.gd", "res://tests/fase6_tests.gd"]:
+	for suite_path in ["res://tests/fase2_tests.gd", "res://tests/fase3_tests.gd", "res://tests/fase4_tests.gd", "res://tests/fase5_tests.gd", "res://tests/fase6_tests.gd", "res://tests/fase7_tests.gd"]:
 		await _run_suite(suite_path)
 	print("== Resultado: %d OK, %d fallos ==" % [_passed, _failed])
 	get_tree().quit(1 if _failed > 0 else 0)

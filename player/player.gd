@@ -106,7 +106,7 @@ func _physics_process(delta: float) -> void:
 	var direction := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y))
 	direction.y = 0.0
 	direction = direction.normalized() * minf(input_dir.length(), 1.0)
-	var speed := sprint_speed if sprinting else walk_speed
+	var speed := (sprint_speed if sprinting else walk_speed) * (0.9 if GameState.is_tired() else 1.0)
 	var weight := clampf(acceleration * delta, 0.0, 1.0)
 	velocity.x = lerpf(velocity.x, direction.x * speed, weight)
 	velocity.z = lerpf(velocity.z, direction.z * speed, weight)

@@ -10,6 +10,7 @@ description_key = "LOCAL_PLAZA_DESC"
 scene_path = "res://world/renovation/local_plaza.tscn"
 zone_id = "plaza"
 condition = "ready"
+entrance = Vector2(0, 2.6)
 requires_zone_permit = "plaza"
 size_m2 = 48.0
 map_position = Vector2(0.62, 0.5)

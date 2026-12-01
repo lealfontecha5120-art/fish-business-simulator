@@ -18,6 +18,12 @@ const TASK_KEYS := {
 @export_file("*.tscn") var scene_path := ""
 ## Zona donde está el local.
 @export var zone_id := "barrio"
+## Tipo de propiedad: local para pescadería o casa para vivir.
+@export_enum("shop", "home") var kind := "shop"
+## Servicios (agua, luz) por cada día que la pescadería está abierta.
+@export var utilities_per_day := 4.0
+## Punto de la puerta por donde entran los clientes (X, Z).
+@export var entrance := Vector2(0, 3.6)
 ## Estado al comprarlo: abandonado (hay que renovarlo) o listo para amoblar.
 @export_enum("abandoned", "ready") var condition := "abandoned"
 ## Si no está vacío, se necesita el permiso de esa zona para comprarlo.

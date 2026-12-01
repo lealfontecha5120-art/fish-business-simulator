@@ -13,6 +13,7 @@ var _help: Label
 var _status: Label
 var _objective: Label
 var _cart_label: Label
+var _tutorial: Label
 var _fps_timer := 0.0
 var _status_timer := 0.0
 var _toast_time_left := 0.0
@@ -58,19 +59,23 @@ func _ready() -> void:
 	_help.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_help.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 
-	_status = _make_label(root, "", 26)
-	_status.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	_status.offset_left = -520
-	_status.offset_right = -24
-	_status.offset_top = 16
+	# Estado y objetivo van apilados arriba a la derecha: el objetivo siempre queda
+	# debajo del estado (aunque este tenga más líneas) y crecen hacia la izquierda.
+	var top_right := VBoxContainer.new()
+	top_right.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	top_right.offset_left = -640
+	top_right.offset_right = -24
+	top_right.offset_top = 16
+	top_right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	top_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_right.add_theme_constant_override("separation", 10)
+	root.add_child(top_right)
+
+	_status = _make_label(top_right, "", 26)
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_status.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 
-	_objective = _make_label(root, "", 22)
-	_objective.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	_objective.offset_left = -620
-	_objective.offset_right = -24
-	_objective.offset_top = 124
+	_objective = _make_label(top_right, "", 22)
 	_objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_objective.modulate = UIStyle.COLOR_HIGHLIGHT
@@ -82,8 +87,13 @@ func _ready() -> void:
 	_cart_label.offset_right = -24
 	_cart_label.offset_top = -60
 	_cart_label.offset_bottom = -20
+	_cart_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_cart_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_cart_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+
+	_tutorial = _make_label(root, "", 21)
+	_tutorial.position = Vector2(20, 110)
+	_tutorial.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 
 	GameState.notify.connect(func(text: String) -> void: show_toast(text, 2.5))
 	Settings.settings_changed.connect(_refresh)
@@ -149,15 +159,39 @@ func get_status_text() -> String:
 	return _status.text
 
 
+const TUTORIAL_STEPS: Array[String] = ["bought", "prices", "prepared", "sold", "day_done"]
+
+
+## Guía del primer día: lista de pasos con ✓ (se oculta al completarla).
+func _update_tutorial() -> void:
+	var done := 0
+	var lines: PackedStringArray = [tr("TUTORIAL_TITLE")]
+	for step in TUTORIAL_STEPS:
+		var ok := bool(GameState.tutorial.get(step, true))
+		if ok:
+			done += 1
+		lines.append("%s %s" % ["✓" if ok else "○", tr("TUTORIAL_" + step.to_upper())])
+	_tutorial.visible = done < TUTORIAL_STEPS.size() and not GameState.is_at_property()
+	_tutorial.text = "\n".join(lines)
+
+
+func is_tutorial_visible() -> bool:
+	return _tutorial.visible
+
+
 func _update_status() -> void:
+	_update_tutorial()
 	_status.text = "%s    %s %d · %s    %s\n%s · %s\n%s %.1f / 5" % [
 		GameState.format_money(GameState.money), tr("HUD_DAY"), GameState.day, GameState.get_weekday_name(),
 		GameState.format_time(), GameState.get_location_name(), GameState.get_weather_name(),
 		tr("HUD_REPUTATION"), GameState.reputation]
+	_status.text += "\n" + tr("HUD_ENERGY_MOOD") % [int(GameState.energy), int(GameState.mood)]
+	if GameState.is_tired():
+		_status.text += "  " + tr("HUD_TIRED")
 	var cart := get_tree().get_first_node_in_group(FishCart.GROUP) as FishCart
 	if cart:
 		_cart_label.text = cart.get_status_text()
-	elif GameState.is_renovating():
+	elif GameState.activity_mode == "renovate":
 		_cart_label.text = tr("HUD_RENOVATION") % int(GameState.renovation_progress(GameState.activity) * 100)
 
 

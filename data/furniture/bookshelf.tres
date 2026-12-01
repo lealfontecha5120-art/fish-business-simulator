@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FurnitureData" format=3]
+
+[ext_resource type="Script" path="res://data/furniture_data.gd" id="1_furn"]
+
+[resource]
+script = ExtResource("1_furn")
+id = "bookshelf"
+name_key = "FURN_BOOKSHELF"
+category = 9
+price = 80.0
+required_reputation = 0.0
+cells = Vector2i(3, 1)
+height = 1.9
+shape = 0
+color = Color(0.5, 0.34, 0.2, 1)
+accent_color = Color(0.5, 0.34, 0.2, 1)
+comfort = 3

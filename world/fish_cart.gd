@@ -12,7 +12,7 @@ const SLOT_LAYER_HEIGHT := 0.1
 ## Nodos con el modelo de cada vehículo (nivel 1, 2 y 3).
 const VEHICLE_NODES := ["VehicleCart", "VehicleTricycle", "VehicleStall"]
 
-@onready var status_label: Label3D = $StatusLabel
+@onready var status_label: Label3D = get_node_or_null("StatusLabel")
 
 var capacity := 12
 ## Hielo en la carretilla, de 0 a 100 %.
@@ -158,6 +158,7 @@ func buy_fish(species: FishSpecies) -> BuyResult:
 	if not GameState.spend(cost, "fish_cost"):
 		return BuyResult.NO_MONEY
 	store_fish(FishItem.create(species, weight, randf_range(92.0, 100.0)))
+	GameState.mark_tutorial("bought")
 	return BuyResult.OK
 
 
