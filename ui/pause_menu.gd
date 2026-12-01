@@ -7,6 +7,7 @@ var _root: Control
 var _resume_button: Button
 var _options: OptionsMenu
 var _how_to: HowToPlay
+var _goals: GoalsPage
 
 
 func _ready() -> void:
@@ -34,6 +35,9 @@ func _ready() -> void:
 	var how_button := UIStyle.make_button("MENU_HOW_TO_PLAY")
 	how_button.pressed.connect(_open_how_to)
 	column.add_child(how_button)
+	var goals_button := UIStyle.make_button("MENU_GOALS")
+	goals_button.pressed.connect(_open_goals)
+	column.add_child(goals_button)
 	var main_menu_button := UIStyle.make_button("MENU_MAIN_MENU_LOSE_DAY")
 	main_menu_button.custom_minimum_size.x = 520
 	main_menu_button.pressed.connect(_go_to_main_menu)
@@ -50,6 +54,10 @@ func _ready() -> void:
 	_how_to.visible = false
 	_how_to.closed.connect(_close_options)
 	add_child(_how_to)
+	_goals = GoalsPage.new()
+	_goals.visible = false
+	_goals.closed.connect(_close_options)
+	add_child(_goals)
 
 	visible = false
 
@@ -61,7 +69,7 @@ func is_open() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("pause"):
 		return
-	if _options.visible or _how_to.visible:
+	if _options.visible or _how_to.visible or _goals.visible:
 		_close_options()
 	elif visible:
 		resume()
@@ -96,9 +104,15 @@ func _open_how_to() -> void:
 	_how_to.visible = true
 
 
+func _open_goals() -> void:
+	_root.visible = false
+	_goals.visible = true
+
+
 func _close_options() -> void:
 	_options.visible = false
 	_how_to.visible = false
+	_goals.visible = false
 	_root.visible = true
 	_resume_button.grab_focus.call_deferred()
 

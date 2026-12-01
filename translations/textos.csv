@@ -1,5 +1,5 @@
 keys,es,en
-MENU_SUBTITLE,"Fase 7: pescadería, casa y guía","Phase 7: fish shop, home and guide"
+MENU_SUBTITLE,"Fase 8: empleados, domicilios, nuevas zonas y Noruega","Phase 8: staff, deliveries, new zones and Norway"
 MENU_PLAY,Jugar,Play
 MENU_OPTIONS,Opciones,Options
 MENU_QUIT,Salir del juego,Quit game
@@ -532,5 +532,149 @@ TUTORIAL_PRICES,Revisar los precios en la pizarra,Check prices on the board
 TUTORIAL_PREPARED,Preparar un pescado en la tabla,Prepare a fish on the board
 TUTORIAL_SOLD,Venderle a un cliente,Sell to a customer
 TUTORIAL_DAY_DONE,Terminar el día,Finish the day
-QUICK_TEST_NOTE,"Prueba rápida (F6): tiene dinero de prueba y esta partida NO se guarda","Quick test (F6): you have test money and this game is NOT saved"
+QUICK_TEST_NOTE,"Prueba rápida (F6): tiene dinero y reputación de prueba, y esta partida NO se guarda","Quick test (F6): you have test money and reputation, and this game is NOT saved"
 QUICK_TEST_NO_SAVE,"Prueba rápida (F6): esta partida no se guarda (su partida real queda intacta)","Quick test (F6): this game is not saved (your real game stays untouched)"
+ZONE_GIRON,Girón (centro histórico),Girón (old town)
+ZONE_GIRON_DESC,"Calles coloniales y turistas, sobre todo el fin de semana. Les encanta el bocachico.","Colonial streets and tourists, especially on weekends. They love bocachico."
+ZONE_FLORIDA,Floridablanca (sector comercial),Floridablanca (shopping district)
+ZONE_FLORIDA_DESC,"Mucha gente con buen poder de compra: pagan más, pero son exigentes.","Lots of people with money to spend: they pay more, but they are demanding."
+ZONE_NORWAY,Noruega: puerto de Bergvik,Norway: Bergvik harbor
+ZONE_NORWAY_DESC,"Fin del juego: salmón, bacalao y caballa. Hace frío (el pescado dura más) y todo es más caro.","Endgame: salmon, cod and mackerel. It is cold (fish lasts longer) and everything costs more."
+FISH_SALMON,Salmón,Salmon
+FISH_COD,Bacalao,Cod
+FISH_MACKEREL,Caballa,Mackerel
+WHOLESALE_SIGN_GIRON,MAYORISTA DE GIRÓN,GIRÓN WHOLESALER
+WHOLESALE_SIGN_FLORIDA,DISTRIBUIDORA DEL MAR,SEA DISTRIBUTORS
+WHOLESALE_SIGN_NORWAY,FISKEGROSSIST,FISH WHOLESALER
+ZONE_SIGN_GIRON,Catedral de San Juan,Saint John Cathedral
+ZONE_SIGN_FLORIDA,C. C. CAÑAVERAL,CAÑAVERAL MALL
+ZONE_SIGN_NORWAY,FISKEHALLEN,FISH HALL
+HUD_TRAVEL_SOLD_FISH,Antes de viajar le vendió el pescado de la carretilla al mayorista: %s,Before traveling you sold the fish in your cart to the wholesaler: %s
+MAP_UNLOCK_INFO,Rep. %.1f · %s,Rep. %.1f · %s
+MAP_UNLOCKED,Permiso comprado,Permit bought
+STAFF_TITLE,Empleados de la pescadería,Fish shop staff
+STAFF_HELP,"Trabajan y cobran solo los días que abre su pescadería. Contratar tiene un pago único (uniforme, capacitación o moto).","They work and get paid only on days your fish shop is open. Hiring has a one-time cost (uniform, training or motorbike)."
+STAFF_COL_NAME,Empleado,Employee
+STAFF_COL_WAGE,Sueldo,Wage
+STAFF_COL_HIRE,Contratar,Hiring cost
+STAFF_PER_DAY,%s por día,%s per day
+STAFF_HIRE,Contratar,Hire
+STAFF_FIRE,Despedir,Dismiss
+STAFF_INFO,Dinero: %s    Sueldos por día abierto: %s,Money: %s    Wages per open day: %s
+STAFF_HIRED,¡Contrató: %s!,Hired: %s!
+STAFF_FIRED,%s ya no trabaja con usted,%s no longer works for you
+STAFF_ASSISTANT_IDLE,Ayudante: esperando clientes,Assistant: waiting for customers
+STAFF_ASSISTANT_WORKING,Ayudante: preparando %s,Assistant: preparing %s
+EMPLOYEE_ASSISTANT,Ayudante de mostrador,Counter assistant
+EMPLOYEE_ASSISTANT_DESC,"Atiende solo a los clientes de la fila con el pescado de las vitrinas y neveras. Es más lento que usted, pero no se cansa. Los regateos los decide usted.","Serves customers in line using fish from the cases and fridges. Slower than you, but never gets tired. You still decide on haggling."
+EMPLOYEE_COURIER,Domiciliario con moto,Delivery rider with motorbike
+EMPLOYEE_COURIER_DESC,"Habilita los domicilios: llegan pedidos por teléfono, usted los prepara y los deja en la canasta de domicilios.","Enables home deliveries: orders come in by phone, you prepare them and leave them in the delivery basket."
+EMPLOYEE_UNKNOWN,No existe,Unknown
+EMPLOYEE_ALREADY_HIRED,Ya trabaja con usted,Already hired
+EMPLOYEE_NEEDS_SHOP,Necesita una pescadería lista,Needs a ready fish shop
+EMPLOYEE_NEEDS_REPUTATION,Necesita reputación %.1f,Needs reputation %.1f
+BOARD_STAFF,Empleados,Staff
+GOAL_SHOP_ASSISTANT,Su ayudante está atendiendo al cliente de la caja. Atienda al siguiente o pida más pescado,Your assistant is serving the customer at the register. Serve the next one or order more fish
+SUMMARY_WAGES,Sueldos y contrataciones: −%s,Wages and hiring: −%s
+SUMMARY_ASSISTANT,Pescados que entregó su ayudante: %d,Fish delivered by your assistant: %d
+DELIVERY_NEW,Domicilio por teléfono: %s,Delivery order by phone: %s
+DELIVERY_NEW_RESTAURANT,¡Pedido de un restaurante! %s (paga más),Restaurant order! %s (pays more)
+DELIVERY_BAD_FISH,Ese pescado está dañado: no sirve para domicilio,That fish is spoiled: it cannot be delivered
+DELIVERY_NO_MATCH,Ningún domicilio pide ese pescado así preparado,No delivery order wants that fish prepared that way
+DELIVERY_NO_ORDERS,No hay domicilios pendientes,No pending delivery orders
+DELIVERY_PUT,E: poner en la canasta (%s),E: put in the basket (%s)
+DELIVERY_SENT,El domiciliario salió con el pedido: +%s,The rider left with the order: +%s
+DELIVERY_EXPIRED,Se canceló un domicilio por demora: %s,A delivery was cancelled for being late: %s
+DELIVERY_PROMPT,Canasta de domicilios (%d pendientes). Deje aquí el pescado preparado,Delivery basket (%d pending). Leave prepared fish here
+DELIVERY_TITLE,DOMICILIOS,DELIVERIES
+DELIVERY_NONE,Sin pedidos por ahora,No orders right now
+DELIVERY_LINE,%s · %d min,%s · %d min
+DELIVERY_RESTAURANT_TAG,[Restaurante],[Restaurant]
+DELIVERY_COURIER_AWAY,El domiciliario está repartiendo,The rider is out delivering
+GOAL_SHOP_DELIVERY,Domicilio pendiente: %s. Prepárelo y déjelo en la canasta,Pending delivery: %s. Prepare it and leave it in the basket
+SUMMARY_DELIVERIES,Domicilios entregados: %d (%s) · cancelados: %d,Deliveries: %d (%s) · cancelled: %d
+SHOP_MESS_CLEAN,Mantenga clic: limpiar escamas y sangre (%d %%),Hold click: clean scales and blood (%d %%)
+SHOP_INSPECTOR_ARRIVES,¡Llegó el inspector sanitario a revisar la pescadería!,The health inspector is here to check your fish shop!
+SHOP_INSPECTOR_NAME,Inspector sanitario,Health inspector
+SHOP_INSPECTOR_RESULT,Inspección: %d/100,Inspection: %d/100
+SHOP_INSPECTION_PASS,Inspección aprobada (%d/100): sube su reputación,Inspection passed (%d/100): your reputation goes up
+SHOP_INSPECTION_FAIL,Inspección reprobada (%d/100): multa de %s. Limpie el piso y bote el pescado dañado,Inspection failed (%d/100): %s fine. Clean the floor and throw away spoiled fish
+GOAL_SHOP_CLEAN,Hay %d manchas de escamas en el piso: límpielas (mantenga clic) antes de que llegue el inspector,There are %d scale stains on the floor: clean them (hold click) before the inspector comes
+SUMMARY_SHOP_INSPECTION_PASS,Inspección sanitaria: aprobada (%d/100),Health inspection: passed (%d/100)
+SUMMARY_SHOP_INSPECTION_FAIL,Inspección sanitaria: reprobada (%d/100),Health inspection: failed (%d/100)
+MENU_GOALS,Misiones y logros,Missions and achievements
+GOALS_TITLE,Misiones y logros,Missions and achievements
+GOALS_MISSIONS,Misiones (%d de %d): cada una da un premio en dinero,Missions (%d of %d): each one gives a cash reward
+GOALS_ACHIEVEMENTS,"Logros (%d de %d): se guardan en esta computadora, aunque empiece otra partida","Achievements (%d of %d): saved on this computer, even if you start a new game"
+GOALS_REWARD,Premio: %s,Reward: %s
+MISSION_DONE,¡Misión cumplida: %s! Premio: %s,Mission complete: %s! Reward: %s
+ACHIEVEMENT_UNLOCKED,¡Logro desbloqueado: %s!,Achievement unlocked: %s!
+SUMMARY_NEXT_MISSION,Misión: %s (%s) · premio %s,Mission: %s (%s) · reward %s
+MISSION_FIRST_SALES,Primeras ventas,First sales
+MISSION_FIRST_SALES_DESC,Venda 20 pescados.,Sell 20 fish.
+MISSION_REPUTATION_3,Buena fama en el barrio,A good name in the neighborhood
+MISSION_REPUTATION_3_DESC,Llegue a 3 estrellas de reputación.,Reach a 3-star reputation.
+MISSION_FIRST_TOOL,Mejores herramientas,Better tools
+MISSION_FIRST_TOOL_DESC,Compre una mejora en la ferretería.,Buy an upgrade at the hardware store.
+MISSION_NAPAS,Con ñapa,With a little extra
+MISSION_NAPAS_DESC,Dé 10 ñapas al regatear (tecla R).,Give 10 extras when haggling (R key).
+MISSION_PLAZA,A la plaza de mercado,To the market hall
+MISSION_PLAZA_DESC,Compre el permiso para vender en la plaza de mercado.,Buy the permit to sell at the market hall.
+MISSION_FIRST_LOCAL,Su propio local,Your own premises
+MISSION_FIRST_LOCAL_DESC,Compre un local en el mapa (tecla Tab).,Buy premises on the map (Tab key).
+MISSION_RENOVATED,Como nuevo,Good as new
+MISSION_RENOVATED_DESC,Tenga un local renovado o listo para amoblar.,Have premises renovated or ready to furnish.
+MISSION_SHOP_DAYS,Pescadería abierta,Open for business
+MISSION_SHOP_DAYS_DESC,Trabaje 3 días en su propia pescadería.,Work 3 days in your own fish shop.
+MISSION_FIRST_HIRE,Primer empleado,First employee
+MISSION_FIRST_HIRE_DESC,Contrate a alguien desde el tablero de su pescadería.,Hire someone from your fish shop's board.
+MISSION_DELIVERIES,Domicilios al día,Deliveries on time
+MISSION_DELIVERIES_DESC,Entregue 10 domicilios.,Complete 10 deliveries.
+MISSION_INSPECTIONS,Local impecable,Spotless shop
+MISSION_INSPECTIONS_DESC,Apruebe 3 inspecciones sanitarias en su pescadería.,Pass 3 health inspections at your fish shop.
+MISSION_HOME,"Hogar, dulce hogar",Home sweet home
+MISSION_HOME_DESC,Compre la casa en La Esperanza.,Buy the house in La Esperanza.
+MISSION_GIRON,Turismo en Girón,Tourism in Girón
+MISSION_GIRON_DESC,Compre el permiso para vender en Girón.,Buy the permit to sell in Girón.
+MISSION_FLORIDABLANCA,Clientes exigentes,Demanding customers
+MISSION_FLORIDABLANCA_DESC,Compre el permiso para vender en Floridablanca.,Buy the permit to sell in Floridablanca.
+MISSION_NORWAY,Rumbo a Noruega,Off to Norway
+MISSION_NORWAY_DESC,Compre el permiso de exportación para vender en Noruega.,Buy the export permit to sell in Norway.
+MISSION_SALMON,Rey del salmón,Salmon king
+MISSION_SALMON_DESC,Venda 50 kg de pescado en Noruega.,Sell 50 kg of fish in Norway.
+ACH_FIRST_SALE,¡Primera venta!,First sale!
+ACH_FIRST_SALE_DESC,Venda su primer pescado.,Sell your first fish.
+ACH_HUNDRED_FISH,Cien pescados,A hundred fish
+ACH_HUNDRED_FISH_DESC,Venda 100 pescados en una partida.,Sell 100 fish in one game.
+ACH_NAPA,La ñapa,The little extra
+ACH_NAPA_DESC,Dé su primera ñapa.,Give your first extra.
+ACH_FIVE_STARS,Cinco estrellas,Five stars
+ACH_FIVE_STARS_DESC,Llegue a la reputación máxima.,Reach maximum reputation.
+ACH_RENOVATED,Manos a la obra,Hands-on
+ACH_RENOVATED_DESC,Renueve por completo el local abandonado de La Esperanza.,Fully renovate the abandoned premises in La Esperanza.
+ACH_SHOP_OPEN,¡Abierto!,Open!
+ACH_SHOP_OPEN_DESC,Abra su propia pescadería.,Open your own fish shop.
+ACH_BOSS,Jefe,Boss
+ACH_BOSS_DESC,Contrate a su primer empleado.,Hire your first employee.
+ACH_DELIVERY,A domicilio,Home delivery
+ACH_DELIVERY_DESC,Entregue su primer domicilio.,Complete your first delivery.
+ACH_SPOTLESS,Impecable,Spotless
+ACH_SPOTLESS_DESC,Apruebe una inspección sanitaria en su pescadería.,Pass a health inspection at your fish shop.
+ACH_HOME,Casa propia,A home of your own
+ACH_HOME_DESC,Compre su casa.,Buy your house.
+ACH_ALL_COLOMBIA,Todo el Área Metropolitana,The whole metro area
+ACH_ALL_COLOMBIA_DESC,Consiga el permiso de Floridablanca.,Get the Floridablanca permit.
+ACH_VIKING,Vikingo,Viking
+ACH_VIKING_DESC,Llegue a Noruega.,Make it to Norway.
+ACH_TYCOON,Empresario del mar,Sea tycoon
+ACH_TYCOON_DESC,Tenga $10.000.,"Have $10,000."
+HOWTO_STAFF_TITLE,"Empleados, domicilios e higiene","Staff, deliveries and hygiene"
+HOWTO_STAFF,"En el tablero de su pescadería pulse 'Empleados'. El ayudante atiende solo a los clientes con el pescado de las vitrinas y neveras. El domiciliario trae pedidos por teléfono: prepárelos en la tabla y déjelos en la canasta naranja antes de que se venza el tiempo. Desde reputación 4 llegan pedidos de restaurantes (más pescados, pagan más). Escamar y eviscerar ensucia el piso: limpie las manchas manteniendo clic. El inspector sanitario puede llegar cualquier día: con el piso limpio y sin pescado dañado, aprueba y sube su reputación.","On your fish shop's board press 'Staff'. The assistant serves customers on their own with fish from the cases and fridges. The delivery rider brings phone orders: prepare them on the board and leave them in the orange basket before time runs out. From reputation 4, restaurant orders arrive (more fish, better pay). Scaling and gutting dirties the floor: clean stains by holding click. The health inspector can come any day: with a clean floor and no spoiled fish you pass and your reputation goes up."
+HOWTO_ZONES_TITLE,Zonas: de Bucaramanga a Noruega,Zones: from Bucaramanga to Norway
+HOWTO_ZONES,"Con más reputación puede comprar el permiso de nuevas zonas en el resumen del día: la plaza de mercado, Girón (turistas los fines de semana), Floridablanca (pagan más, pero son exigentes) y, al final, Noruega: salmón, bacalao y caballa, el pescado dura más por el frío y todo vale más. Al viajar entre Colombia y Noruega, el pescado de la carretilla se le vende al mayorista a mitad de precio.","With more reputation you can buy permits for new zones in the end-of-day summary: the market hall, Girón (tourists on weekends), Floridablanca (they pay more but are demanding) and finally Norway: salmon, cod and mackerel, fish lasts longer in the cold and everything is worth more. When traveling between Colombia and Norway, the fish in your cart is sold to the wholesaler at half price."
+HOWTO_GOALS_TITLE,Misiones y logros,Missions and achievements
+HOWTO_GOALS,Esc → 'Misiones y logros'. Las misiones guían la partida y cada una da un premio en dinero; la próxima aparece en el resumen del día. Los logros se guardan en esta computadora aunque empiece otra partida.,Esc → 'Missions and achievements'. Missions guide your game and each one gives a cash reward; the next one appears in the end-of-day summary. Achievements are saved on this computer even if you start another game.
+SUMMARY_MISSION_REWARDS,Premios de misiones: %s,Mission rewards: %s
+SUMMARY_DELIVERY_REVENUE,Domicilios: %s,Deliveries: %s
+SUMMARY_LEFTOVER_SHOP,Pescado que quedó en el local: %d (en vitrinas y neveras),Fish left in the shop: %d (in cases and fridges)
+LOCAL_ESPERANZA_DONE,Pescadería de La Esperanza,La Esperanza fish shop

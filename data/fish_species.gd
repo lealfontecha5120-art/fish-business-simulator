@@ -7,6 +7,8 @@ extends Resource
 @export var id := ""
 ## Clave de traducción del nombre (ver translations/textos.csv).
 @export var name_key := ""
+## Región donde se consigue y se vende ("colombia" o "norway"). Debe coincidir con la de la zona.
+@export var region := "colombia"
 ## Precio base de compra en el mayorista, en US$ por kilo.
 @export var wholesale_price_per_kg := 3.0
 ## Precio de referencia de venta en el barrio, en US$ por kilo.

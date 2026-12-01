@@ -5,7 +5,7 @@ extends Control
 signal closed
 
 const SECTIONS: Array[String] = ["HOWTO_CONTROLS", "HOWTO_STREET", "HOWTO_CUSTOMERS", "HOWTO_GROWTH",
-	"HOWTO_LOCAL", "HOWTO_BUILD", "HOWTO_SHOP", "HOWTO_HOME"]
+	"HOWTO_LOCAL", "HOWTO_BUILD", "HOWTO_SHOP", "HOWTO_STAFF", "HOWTO_HOME", "HOWTO_ZONES", "HOWTO_GOALS"]
 
 
 func _ready() -> void:

@@ -25,6 +25,6 @@ func interact(_player: Node) -> void:
 
 func _update_label() -> void:
 	var lines: PackedStringArray = [tr("PRICES_BOARD_TITLE")]
-	for s in GameState.species:
+	for s in GameState.get_zone_species():
 		lines.append("%s  %s/kg" % [tr(s.name_key), GameState.format_money(GameState.get_sell_price(s.id))])
 	label.text = "\n".join(lines)

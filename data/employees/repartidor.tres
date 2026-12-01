@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EmployeeData" format=3]
+
+[ext_resource type="Script" path="res://data/employee_data.gd" id="1_emp"]
+
+[resource]
+script = ExtResource("1_emp")
+id = "repartidor"
+name_key = "EMPLOYEE_COURIER"
+description_key = "EMPLOYEE_COURIER_DESC"
+role = 1
+wage_per_day = 10.0
+hire_cost = 120.0
+required_reputation = 4.0
+work_speed = 1.0
+color = Color(0.95, 0.6, 0.1, 1)

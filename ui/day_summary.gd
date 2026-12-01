@@ -49,9 +49,15 @@ func _build(column: VBoxContainer) -> void:
 	var zones_title := make_label("SUMMARY_WHERE")
 	zones_title.modulate = UIStyle.COLOR_HIGHLIGHT
 	right.add_child(zones_title)
+	# Con muchas zonas y propiedades la lista se desplaza (rueda del ratón o mando).
+	var zones_scroll := ScrollContainer.new()
+	zones_scroll.custom_minimum_size = Vector2(0, 360)
+	zones_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	right.add_child(zones_scroll)
 	_zones_box = VBoxContainer.new()
 	_zones_box.add_theme_constant_override("separation", 8)
-	right.add_child(_zones_box)
+	_zones_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	zones_scroll.add_child(_zones_box)
 	_message = make_label("", 0, false)
 	_message.modulate = UIStyle.COLOR_HIGHLIGHT
 	right.add_child(_message)
@@ -88,12 +94,27 @@ func show_summary(s: Dictionary) -> void:
 	var lines: PackedStringArray = [
 		tr("SUMMARY_SALES") % _money(s["revenue"]),
 		tr("SUMMARY_TIPS") % _money(s["tips"]),
+	]
+	if s.get("mission_rewards", 0.0) > 0.0:
+		lines.append(tr("SUMMARY_MISSION_REWARDS") % _money(s["mission_rewards"]))
+	if s.get("delivery_revenue", 0.0) > 0.0:
+		lines.append(tr("SUMMARY_DELIVERY_REVENUE") % _money(s["delivery_revenue"]))
+	lines.append_array([
 		tr("SUMMARY_FISH_COST") % _money(s["fish_cost"]),
 		tr("SUMMARY_ICE_COST") % _money(s["ice_cost"]),
 		tr("SUMMARY_PERMIT") % _money(s["permit"]),
-	]
+	])
 	if s["fines"] > 0.0:
 		lines.append(tr("SUMMARY_FINES") % _money(s["fines"]))
+	if s.get("wages", 0.0) + s.get("staff_hiring", 0.0) > 0.0:
+		lines.append(tr("SUMMARY_WAGES") % _money(s.get("wages", 0.0) + s.get("staff_hiring", 0.0)))
+	if s.get("assistant_served", 0) > 0:
+		lines.append(tr("SUMMARY_ASSISTANT") % s["assistant_served"])
+	if s.get("shop_inspection", -1) >= 0:
+		var passed: bool = s["shop_inspection"] >= GameState.balance.shop_inspection_pass_score
+		lines.append(tr("SUMMARY_SHOP_INSPECTION_PASS" if passed else "SUMMARY_SHOP_INSPECTION_FAIL") % s["shop_inspection"])
+	if s.get("deliveries", 0) + s.get("deliveries_lost", 0) > 0:
+		lines.append(tr("SUMMARY_DELIVERIES") % [s.get("deliveries", 0), _money(s.get("delivery_revenue", 0.0)), s.get("deliveries_lost", 0)])
 	lines.append_array([
 		tr("SUMMARY_PROFIT") % _money(s["profit"]),
 		tr("SUMMARY_MONEY") % _money(s["money"]),
@@ -111,7 +132,7 @@ func show_summary(s: Dictionary) -> void:
 		lines.append(tr("SUMMARY_STOLEN") % s["stolen"])
 	if s["discarded"] > 0:
 		lines.append(tr("SUMMARY_DISCARDED") % s["discarded"])
-	lines.append(tr("SUMMARY_LEFTOVER") % s.get("leftover", 0))
+	lines.append(tr("SUMMARY_LEFTOVER_SHOP" if s.get("activity_mode", "") == "shop" else "SUMMARY_LEFTOVER") % s.get("leftover", 0))
 	lines.append(tr("SUMMARY_REPUTATION") % [s["reputation_start"], s["reputation"]])
 	_body.text = "\n".join(lines)
 	_refresh_plan()
@@ -147,6 +168,10 @@ func _refresh_plan() -> void:
 		plan.append_array(news)
 	plan.append("")
 	plan.append(GameState.get_next_goal_text())
+	var mission := GameState.next_mission()
+	if mission:
+		plan.append(tr("SUMMARY_NEXT_MISSION") % [tr(mission.title_key), GameState.goal_progress_text(mission),
+			GameState.format_money(mission.reward)])
 	plan.append(tr("QUICK_TEST_NO_SAVE") if GameState.quick_test else tr("SUMMARY_AUTOSAVE"))
 	_tomorrow.text = "\n".join(plan)
 
@@ -158,6 +183,8 @@ func _refresh_plan() -> void:
 		var info := make_label("", 360, false)
 		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		var details := tr(z.description_key) + "\n" + tr("ZONE_DAILY_COST") % _money(z.daily_cost)
+		if not GameState.is_zone_unlocked(z.id) and GameState.zone_unlock_problem(z.id) == "ZONE_NEEDS_REPUTATION":
+			details = tr("ZONE_DAILY_COST") % _money(z.daily_cost)
 		info.text = "%s\n%s" % [tr(z.name_key), details]
 		info.add_theme_font_size_override("font_size", 18)
 		row.add_child(info)

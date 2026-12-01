@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EmployeeData" format=3]
+
+[ext_resource type="Script" path="res://data/employee_data.gd" id="1_emp"]
+
+[resource]
+script = ExtResource("1_emp")
+id = "ayudante"
+name_key = "EMPLOYEE_ASSISTANT"
+description_key = "EMPLOYEE_ASSISTANT_DESC"
+role = 0
+wage_per_day = 14.0
+hire_cost = 30.0
+required_reputation = 3.5
+work_speed = 0.7
+color = Color(0.2, 0.55, 0.85, 1)

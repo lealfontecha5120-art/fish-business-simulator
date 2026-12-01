@@ -1,0 +1,93 @@
+class_name StaffMenu
+extends GameMenu
+## Empleados de la pescadería: contratar y despedir. Se abre desde el tablero del local.
+## Los empleados trabajan (y cobran) solo los días que la pescadería abre.
+
+var _grid: GridContainer
+var _info: Label
+var _message: Label
+
+
+func _init() -> void:
+	panel_width = 1150.0
+
+
+func _build(column: VBoxContainer) -> void:
+	column.add_child(UIStyle.make_title("STAFF_TITLE", 36))
+	var help := UIStyle.make_title("STAFF_HELP", 20)
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	help.modulate = UIStyle.COLOR_HIGHLIGHT
+	column.add_child(help)
+	_grid = GridContainer.new()
+	_grid.columns = 4
+	_grid.add_theme_constant_override("h_separation", 20)
+	_grid.add_theme_constant_override("v_separation", 12)
+	column.add_child(_grid)
+	_info = make_label("", 0, false)
+	column.add_child(_info)
+	_message = make_label("", 0, false)
+	_message.modulate = UIStyle.COLOR_HIGHLIGHT
+	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(_message)
+	var close_button := UIStyle.make_button("MENU_CLOSE")
+	close_button.size_flags_horizontal = SIZE_SHRINK_CENTER
+	close_button.pressed.connect(close)
+	column.add_child(close_button)
+	_first_focus = close_button
+
+
+func open() -> void:
+	_message.text = ""
+	super.open()
+
+
+func refresh() -> void:
+	for child in _grid.get_children():
+		child.queue_free()
+	for header in ["STAFF_COL_NAME", "STAFF_COL_WAGE", "STAFF_COL_HIRE", ""]:
+		var h := make_label(header)
+		h.modulate = UIStyle.COLOR_HIGHLIGHT
+		_grid.add_child(h)
+	for e in GameState.employee_types:
+		var info := make_label("", 520, false)
+		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		info.text = "%s\n%s" % [tr(e.name_key), tr(e.description_key)]
+		_grid.add_child(info)
+		_grid.add_child(make_label(tr("STAFF_PER_DAY") % GameState.format_money(e.wage_per_day), 140, false))
+		_grid.add_child(make_label(GameState.format_money(e.hire_cost), 110, false))
+		var button := make_small_button("")
+		button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+		button.custom_minimum_size.x = 230
+		if GameState.is_hired(e.id):
+			button.text = tr("STAFF_FIRE")
+			button.pressed.connect(_on_fire.bind(e.id))
+		else:
+			button.text = tr("STAFF_HIRE")
+			var problem := GameState.hire_problem(e.id)
+			if problem == "EMPLOYEE_NEEDS_REPUTATION":
+				button.text = tr(problem) % e.required_reputation
+				button.disabled = true
+			elif problem != "":
+				button.text = tr(problem)
+				button.disabled = true
+			button.pressed.connect(_on_hire.bind(e.id))
+		_grid.add_child(button)
+	_info.text = tr("STAFF_INFO") % [GameState.format_money(GameState.money), GameState.format_money(GameState.total_wages())]
+
+
+func _on_hire(id: String) -> void:
+	if GameState.hire_employee(id):
+		_message.text = tr("STAFF_HIRED") % tr(GameState.get_employee(id).name_key)
+		_notify_site()
+	refresh()
+
+
+func _on_fire(id: String) -> void:
+	GameState.fire_employee(id)
+	_message.text = tr("STAFF_FIRED") % tr(GameState.get_employee(id).name_key)
+	_notify_site()
+	refresh()
+
+
+func _notify_site() -> void:
+	get_tree().call_group("menu_host", "refresh_staff")

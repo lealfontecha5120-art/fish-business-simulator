@@ -1,7 +1,7 @@
 extends Node
 ## Herramienta: toma capturas de una zona y de sus menús para revisar cómo se ven.
 ## Uso (necesita pantalla o Xvfb):
-##   godot --path . res://tests/capture_screenshots.tscn -- <carpeta_salida> [barrio|plaza] [soleado|nublado|lluvia]
+##   godot --path . res://tests/capture_screenshots.tscn -- <carpeta_salida> [barrio|plaza|giron|floridablanca|noruega] [soleado|nublado|lluvia]
 
 const VIEWS := [
 	# [nombre, posición, giro Y (grados), inclinación cabeza, tercera persona]
@@ -26,7 +26,7 @@ func _ready() -> void:
 	GameState.new_game()
 	GameState.weather = weather
 	GameState.zone_id = _zone
-	GameState.unlocked_zones = ["barrio", "plaza"]
+	GameState.unlocked_zones = ["barrio", "plaza", _zone] as Array[String]
 	var site: WorkSite = load(GameState.get_zone(_zone).scene_path).instantiate()
 	site.change_scene_on_zone_change = false
 	add_child(site)
@@ -36,7 +36,8 @@ func _ready() -> void:
 	spawner.auto_spawn = false
 	GameState.money = 200.0
 	GameState.time_minutes = 9.5 * 60
-	for s in GameState.species:
+	var zone_species := GameState.get_zone_species()
+	for s in zone_species:
 		for i in 2:
 			cart.buy_fish(s)
 	cart.buy_ice()
@@ -44,13 +45,13 @@ func _ready() -> void:
 	for i in 3:
 		var c := spawner.spawn_passerby(true, types[i])
 		c.position = Vector3(i * 1.5, spawner.walk_y, spawner.sidewalk_z)
-		spawner.add_to_queue(c, FishOrder.new(GameState.species[i].id, i + 1 as FishOrder.Prep), 2 if i == 1 else 1)
+		spawner.add_to_queue(c, FishOrder.new(zone_species[i % zone_species.size()].id, i + 1 as FishOrder.Prep), 2 if i == 1 else 1)
 		c.max_price_per_kg = 100.0
 	var haggler := spawner.spawn_passerby(true, "regateador")
 	haggler.position = Vector3(4.5, spawner.walk_y, spawner.sidewalk_z)
-	spawner.add_to_queue(haggler, FishOrder.new("mojarra", FishOrder.Prep.WHOLE))
+	spawner.add_to_queue(haggler, FishOrder.new(zone_species[0].id, FishOrder.Prep.WHOLE))
 	haggler.max_price_per_kg = 100.0
-	var hf := FishItem.create(GameState.get_species("mojarra"), 0.5, 95.0)
+	var hf := FishItem.create(zone_species[0], zone_species[0].average_weight(), 95.0)
 	site.add_child(hf)
 	hf.add_step(FishOrder.Step.PACK)
 	player.interactor.grab(hf)

@@ -3,8 +3,10 @@ extends Node
 ## Compra, prepara y entrega pedidos, acepta regateos y bota pescado dañado, con un
 ## retraso por pescado que imita a un jugador humano. Los eventos ocurren al azar.
 ## Uso (rápido, sin ventana):
-##   godot --headless --fixed-fps 60 --path . res://tests/bot_day.tscn -- <días> <segundos> [barrio|plaza|tienda]
-## "tienda" abre la pescadería propia de La Esperanza ya amoblada.
+##   godot --headless --fixed-fps 60 --path . res://tests/bot_day.tscn -- <días> <segundos> [barrio|plaza|giron|floridablanca|noruega|tienda|tienda_empleados]
+## "tienda" abre la pescadería propia de La Esperanza ya amoblada; "tienda_empleados" además
+## con ayudante y domiciliario. Girón, Floridablanca y Noruega empiezan como a mitad o final
+## del juego (con dinero, reputación y herramientas de esa etapa).
 
 var days := 2
 ## Segundos que tarda el robot en mover cada pescado (caminar, mirar, etc.).
@@ -28,8 +30,14 @@ func _ready() -> void:
 	if args.size() > 2:
 		zone_id = args[2]
 	GameState.game_active = false
+	var with_staff := zone_id == "tienda_empleados"
+	if with_staff:
+		zone_id = "tienda"
 	if zone_id == "tienda":
 		GameState.new_game()
+		if with_staff:
+			GameState.reputation = 4.2
+			GameState.money = 600.0
 		var p := GameState.get_property("local_esperanza")
 		p["owned"] = true
 		p["completed"] = true
@@ -37,11 +45,25 @@ func _ready() -> void:
 			{"id": "display_small", "x": 2.0, "z": -0.5, "rot": 0}, {"id": "display_small", "x": -0.5, "z": -0.5, "rot": 0},
 			{"id": "steel_table", "x": 1.0, "z": -3.0, "rot": 0}, {"id": "register", "x": -1.5, "z": 1.5, "rot": 0},
 			{"id": "plant", "x": 4.25, "z": 3.25, "rot": 0}, {"id": "aquarium", "x": 3.5, "z": 2.0, "rot": 0}]
+		if with_staff:
+			GameState.hire_employee("ayudante")
+			GameState.hire_employee("repartidor")
 		GameState.advance_day(GameState.SHOP_CHOICE_PREFIX + "local_esperanza")
 		GameState.day = 1
 		site = load(GameState.get_local("local_esperanza").scene_path).instantiate()
 	else:
-		site = load(GameState.get_zone(zone_id).scene_path).instantiate()
+		var zone := GameState.get_zone(zone_id)
+		if zone.unlock_reputation >= 4.0:
+			# Zona de mitad o final del juego: dinero, reputación y herramientas de esa etapa.
+			GameState.new_game()
+			GameState.money = 1500.0 if zone.region == "norway" else 400.0
+			GameState.reputation = zone.unlock_reputation
+			for c in ToolData.Category.values():
+				while GameState.get_next_tool(c) and GameState.get_next_tool(c).requires_zone == "" \
+						and GameState.get_next_tool(c).level <= 3:
+					GameState.tool_levels[c] = GameState.get_next_tool(c).level
+			GameState.zone_id = zone_id
+		site = load(zone.scene_path).instantiate()
 	site.change_scene_on_zone_change = false
 	site.autosave = false
 	add_child(site)
@@ -66,6 +88,10 @@ func _on_day_ended(summary: Dictionary) -> void:
 		GameState.format_money(summary.profit), summary.served, summary.lost, summary.too_expensive,
 		summary.haggles, summary.stolen, GameState.format_money(summary.fines), summary.reputation,
 		GameState.format_money(summary.money)])
+	if summary.get("activity_mode", "") == "shop":
+		print("    ayudante entregó %d · domicilios %d (%s) · cancelados %d · sueldos %s · inspección %d" % [
+			summary.get("assistant_served", 0), summary.get("deliveries", 0), GameState.format_money(summary.get("delivery_revenue", 0.0)),
+			summary.get("deliveries_lost", 0), GameState.format_money(summary.get("wages", 0.0)), summary.get("shop_inspection", -1)])
 	if _results.size() >= days:
 		get_tree().quit()
 		return
@@ -90,11 +116,23 @@ func _process(delta: float) -> void:
 	if board.fish and board.needs_work():
 		board.work(delta)
 		return
-	var front := spawner.get_front_customer()
+	var front := _target_customer()
 	var order := front.order if front else null
+	# Domicilios (si hay domiciliario): cuando no hay clientes o cuando uno está por vencerse.
+	var desk: DeliveryDesk = site.delivery_desk if site is RenovationSite else null
+	if desk and not desk.orders.is_empty() and (order == null or desk.most_urgent().minutes_left < 60.0):
+		var o := desk.most_urgent()
+		order = FishOrder.new(o.species, o.prep as FishOrder.Prep)
+		front = null
+	if order == null and site is RenovationSite and site.inspection and not site.inspection.get_messes().is_empty():
+		var mess: ShopMess = site.inspection.get_messes()[0]
+		_busy = mess.work_seconds()
+		mess.work(_busy + 0.1)
+		return
 	if board.fish and order and board.fish.is_ready_for(order):
 		board.interact(player)
-		if not player.interactor.give_to(front):
+		var target: Node = front if front else desk
+		if not player.interactor.give_to(target):
 			_discard_held()
 		_busy = handling_seconds
 		return
@@ -104,13 +142,25 @@ func _process(delta: float) -> void:
 		_busy = handling_seconds * 0.5
 		return
 	if board.fish == null and order:
-		var min_quality: int = front.ctype.min_quality if front.ctype else 2
+		var min_quality: int = front.ctype.min_quality if front and front.ctype else 2
 		for fish in cart.get_fish():
 			if fish.is_compatible_with(order) and int(fish.get_quality()) <= min_quality:
 				player.interactor.grab(fish)
 				player.interactor.give_to(board)
 				_busy = handling_seconds
 				return
+		if front == null and desk:
+			# Domicilio sin pescado de esa especie: se pide por teléfono.
+			cart.buy_fish(GameState.get_species(order.species_id))
+			_busy = handling_seconds
+
+
+## El primer cliente de la fila que espera y que no está atendiendo el ayudante.
+func _target_customer() -> Customer:
+	for c in spawner.queue:
+		if c.state == Customer.State.WAITING and not c.staff_claimed:
+			return c
+	return null
 
 
 ## Bota lo dañado y compra cuando queda poco pescado, según la demanda de la zona.
@@ -128,10 +178,11 @@ func _restock() -> void:
 	var zone_demand: Dictionary = GameState.get_zone().species_demand
 	if cart.free_slots() == 0:
 		return
-	var weights := GameState.species.map(func(s: FishSpecies) -> float:
+	var zone_species := GameState.get_zone_species()
+	var weights := zone_species.map(func(s: FishSpecies) -> float:
 		return s.demand_weight * float(zone_demand.get(s.id, 1.0)))
 	for i in cart.free_slots():
-		var s: FishSpecies = GameState.species[Economy.weighted_index(weights)]
+		var s: FishSpecies = zone_species[Economy.weighted_index(weights)]
 		if cart.buy_fish(s) != FishCart.BuyResult.OK:
 			break
 	_busy = handling_seconds * 3.0  # ir y volver del mayorista

@@ -40,6 +40,7 @@ func _start_quick_test_if_editor() -> void:
 		return
 	GameState.quick_test = true
 	GameState.money = GameState.balance.quick_test_money
+	GameState.reputation = GameState.balance.quick_test_reputation
 
 
 func _exit_tree() -> void:
@@ -102,6 +103,11 @@ func _build_menus() -> void:
 func open_menu(menu_name: String) -> void:
 	if menus.has(menu_name):
 		menus[menu_name].open()
+
+
+## Se llama al contratar o despedir empleados (solo los locales tienen empleados).
+func refresh_staff() -> void:
+	pass
 
 
 func open_property_menu(local_id: String) -> void:

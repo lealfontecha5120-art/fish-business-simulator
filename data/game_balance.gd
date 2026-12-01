@@ -5,8 +5,12 @@ extends Resource
 
 @export_group("Dinero")
 @export var starting_money := 35.0
+## Al viajar a otra región, el pescado de la carretilla se vende a esta fracción del precio del mayorista.
+@export var travel_sellback := 0.5
 ## Dinero al abrir una escena directamente con F6 desde el editor (prueba rápida del equipo).
 @export var quick_test_money := 5000.0
+## Reputación de la prueba rápida (alta, para poder probar empleados, zonas y restaurantes).
+@export var quick_test_reputation := 4.5
 @export var ice_bag_price := 1.5
 ## Cuánto hielo (en %) agrega cada bolsa a la carretilla.
 @export var ice_per_bag := 50.0
@@ -139,3 +143,48 @@ extends Resource
 ## En una pescadería establecida la gente acepta precios un poco más altos (+ un extra por decoración).
 @export var shop_price_tolerance := 1.1
 @export var shop_price_tolerance_per_decor := 0.004
+
+@export_group("Higiene e inspección del local")
+## Probabilidad de que escamar o eviscerar en el local deje una mancha en el piso.
+@export var shop_mess_chance := 0.12
+## Segundos para limpiar una mancha (con las herramientas básicas).
+@export var shop_mess_clean_seconds := 1.5
+## Probabilidad diaria de que el inspector visite la pescadería.
+@export var shop_inspection_chance := 0.3
+@export var shop_inspection_earliest_hour := 8.0
+@export var shop_inspection_latest_hour := 12.5
+## Segundos que se queda revisando.
+@export var shop_inspection_seconds := 3.0
+## Puntaje mínimo (de 100) para aprobar.
+@export var shop_inspection_pass_score := 70
+## Puntos que se pierden por cada mancha y por cada pescado dañado en el inventario.
+@export var shop_inspection_mess_penalty := 8
+@export var shop_inspection_bad_fish_penalty := 15
+@export var shop_inspection_fine := 30.0
+@export var rep_shop_inspection_pass := 0.15
+@export var rep_shop_inspection_fail := -0.2
+
+@export_group("Domicilios y restaurantes")
+## Pedidos a domicilio por hora de juego (con reputación 3 y en hora normal).
+@export var delivery_orders_per_hour := 0.6
+## Pedidos pendientes como máximo al mismo tiempo.
+@export var delivery_max_pending := 3
+## Minutos de juego para completar un domicilio antes de que se cancele.
+@export var delivery_deadline_minutes := 120.0
+## Probabilidad de que un domicilio pida una especie que el local tiene en ese momento.
+@export var delivery_in_stock_chance := 0.75
+## Lo que se cobra por cada envío, aparte del pescado.
+@export var delivery_fee := 2.5
+## Un domicilio paga su precio por kilo, pero como máximo este múltiplo del precio de referencia.
+@export var delivery_max_price_factor := 1.25
+## Minutos de juego que tarda el domiciliario en volver.
+@export var delivery_trip_minutes := 25.0
+@export var rep_delivery_done := 0.03
+@export var rep_delivery_expired := -0.08
+## Pedidos de restaurantes: desde esta reputación, más grandes y mejor pagados.
+@export var restaurant_min_reputation := 4.0
+@export var restaurant_order_chance := 0.3
+@export var restaurant_quantity_min := 3
+@export var restaurant_quantity_max := 5
+@export var restaurant_bonus := 0.15
+@export var restaurant_deadline_minutes := 180.0

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FishSpecies" format=3]
+
+[ext_resource type="Script" path="res://data/fish_species.gd" id="1_species"]
+
+[resource]
+script = ExtResource("1_species")
+id = "bacalao"
+name_key = "FISH_COD"
+region = "norway"
+wholesale_price_per_kg = 6.0
+reference_price_per_kg = 10.0
+min_weight_kg = 0.8
+max_weight_kg = 1.5
+decay_multiplier = 0.9
+demand_weight = 1.2
+color = Color(0.62, 0.6, 0.48, 1)
+length_m = 0.62

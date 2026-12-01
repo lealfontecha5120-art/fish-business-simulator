@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ZoneData" format=3]
+
+[ext_resource type="Script" path="res://data/zone_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "noruega"
+name_key = "ZONE_NORWAY"
+description_key = "ZONE_NORWAY_DESC"
+scene_path = "res://world/zones/noruega.tscn"
+order = 4
+region = "norway"
+climate_decay = 0.55
+passersby_per_hour = 20.0
+base_interest = 0.5
+customer_weights = {
+"habitual": 2.0,
+"exigente": 2.0,
+"turista": 2.0,
+"restaurantero": 1.5,
+"regateador": 0.3
+}
+species_demand = {
+"salmon": 1.5,
+"bacalao": 1.2,
+"caballa": 1.0
+}
+weekend_multiplier = 1.3
+tourist_bus_chance = 0.3
+price_level = 1.0
+daily_cost = 20.0
+unlock_reputation = 4.8
+unlock_cost = 3000.0

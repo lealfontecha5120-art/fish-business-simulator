@@ -45,6 +45,7 @@ func _test_data() -> void:
 func _test_buying() -> void:
 	print("-- Fase 5: comprar el local")
 	GameState.new_game()
+	GameState.missions_done.assign(GameState.missions.map(func(m: GoalData) -> String: return m.id))  # sin premios de misiones
 	var l := GameState.get_local(LOCAL)
 	GameState.reputation = l.required_reputation - 0.5
 	GameState.money = 1000.0

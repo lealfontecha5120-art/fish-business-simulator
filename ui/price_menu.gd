@@ -43,7 +43,7 @@ func refresh() -> void:
 		h.modulate = UIStyle.COLOR_HIGHLIGHT
 		_grid.add_child(h)
 	_first_focus = null
-	for s in GameState.species:
+	for s in GameState.get_zone_species():
 		_grid.add_child(make_label(s.name_key, 170))
 		_grid.add_child(make_label("%s/kg" % GameState.format_money(GameState.get_wholesale_price(s.id)), 130, false))
 		_grid.add_child(make_label("%s/kg" % GameState.format_money(GameState.get_reference_price(s.id)), 130, false))

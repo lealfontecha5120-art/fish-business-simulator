@@ -201,7 +201,52 @@ La decoración (plantas, lámparas, pisos) también suma comodidad.
 
 **Prueba rápida** (`quick_test_money`): $5.000 al abrir una escena con F6 desde el editor.
 
-## 12. Cómo volver a medir
+## 12. Zonas nuevas, empleados, domicilios e higiene (Fase 8)
+
+**Zonas** (`data/zones/*.tres`):
+
+| Zona | Región | Personas/hora | Nivel de precios | Costo diario | Permiso |
+|---|---|---|---|---|---|
+| Girón | Colombia | 15 (fin de semana ×1.6, bus de turistas 50 %) | 1.08 | $6 | reputación 4.0 + $250 |
+| Floridablanca | Colombia | 22 (clientes exigentes) | 1.18 | $9 | reputación 4.5 + $600 |
+| Noruega (puerto de Bergvik) | Noruega | 20 | 1.0 (frío: el pescado se daña al 55 %) | $20 | reputación 4.8 + $3.000 |
+
+**Especies de Noruega** (`data/species/`):
+
+| Especie | Compra $/kg | Referencia $/kg | Peso |
+|---|---|---|---|
+| Salmón | 9.0 | 14.0 | 1.0–1.8 kg |
+| Bacalao | 6.0 | 10.0 | 0.8–1.5 kg |
+| Caballa | 3.5 | 6.0 | 0.3–0.5 kg |
+
+Simulador (jugador normal, reputación 3, sin mejoras), ganancia por día: barrio $24, plaza $29, Girón $30, Floridablanca $44, Noruega $98. El robot en Noruega con reputación 5 y mejoras: $190–725 por día.
+
+**Empleados** (`data/employees/*.tres`):
+
+| Empleado | Sueldo por día abierto | Al contratar | Reputación |
+|---|---|---|---|
+| Ayudante de mostrador (velocidad 70 % del jugador) | $14 | $30 | 3.5 |
+| Domiciliario con moto | $10 | $120 | 4.0 |
+
+**Domicilios**:
+- Pedidos: 0.6 por hora con reputación 3, más con más reputación. Como máximo 3 pendientes; el 75 % pide algo que hay en el local.
+- Tiempo: 120 minutos de juego.
+- Pago: precio por kilo del jugador con tope del 125 % del de referencia, más $2,50 de envío.
+- Reputación: +0.03 al entregar, −0.08 si se cancela.
+- **Restaurantes** (desde reputación 4): 30 % de los pedidos, 3 a 5 pescados, +15 % de pago, 180 minutos.
+
+El robot con ayudante y domiciliario (reputación 4–5) ganó $87–304 por día, contra $74–186 sin empleados.
+
+**Higiene e inspección**:
+- Manchas: 12 % de probabilidad por cada escamado o eviscerado en el local; 1,5 s para limpiar cada una.
+- Inspector: 30 % de los días, entre las 8:00 y las 12:30. Puntaje: 100 − 8 por mancha − 15 por pescado dañado; aprueba con 70.
+- Aprobar: reputación +0.15. Reprobar: multa de $30 y reputación −0.2.
+
+**Misiones**: 16, con premios de $15 a $500 (total $2.040). **Logros**: 13.
+
+**Prueba rápida (F6)**: $5.000 y reputación 4.5.
+
+## 13. Cómo volver a medir
 ```bash
 # Simulador rápido (segundos): escribe docs/balance/SIMULACION.md
 godot --headless --path . res://tools/economy_report.tscn -- 150

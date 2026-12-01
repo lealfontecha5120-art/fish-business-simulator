@@ -21,6 +21,13 @@ var build_mode: BuildMode
 ## Solo con la pescadería abierta: inventario (vitrinas y neveras) y clientes.
 var shop_stock: ShopStock
 var shop: ShopManager
+var assistant: ShopAssistant
+var delivery_desk: DeliveryDesk
+var inspection: ShopInspection
+## Celda junto a la mesa de preparación (donde se trabaja), o null.
+var prep_spot: Variant = null
+## Mesa de preparación donde está la tabla (el ayudante trabaja a su lado).
+var _prep_furniture: PlacedFurniture
 var objects: Array[RenoObject] = []
 var _completion_announced := false
 
@@ -52,7 +59,7 @@ func is_current_location() -> bool:
 
 func _create_menus() -> Dictionary:
 	return {"reno_board": RenovationBoardMenu.new(), "minigame": TimingMinigame.new(), "wholesale": WholesaleMenu.new(),
-		"prices": PriceMenu.new()}
+		"prices": PriceMenu.new(), "staff": StaffMenu.new()}
 
 
 func _prepare_day() -> void:
@@ -101,8 +108,27 @@ func _setup_shop() -> void:
 		add_child(shop)
 		shop.setup(self, shop_stock)
 		(menus["wholesale"] as WholesaleMenu).cart = shop_stock
+		inspection = ShopInspection.new()
+		inspection.name = "ShopInspection"
+		add_child(inspection)
+		inspection.setup(self, shop, shop_stock)
+		(shop_stock.get_node("CuttingBoard") as CuttingBoard).step_done.connect(_on_prep_step)
 	shop.clear_all()
 	_refresh_shop_layout(GameState.get_property(local_id).get("stock", {}))
+	inspection.start_day(GameState.get_property(local_id).get("messes", []))
+	refresh_staff()
+
+
+## Escamar o eviscerar en el local puede ensuciar el piso junto a la mesa.
+func _on_prep_step(step: int) -> void:
+	if inspection:
+		var near: Vector3 = prep_spot if prep_spot != null else player.global_position
+		inspection.on_prep_step(step, near)
+
+
+func _on_assistant_prepared(steps: Array) -> void:
+	for step in steps:
+		_on_prep_step(step)
 
 
 ## Coloca la tabla sobre la primera mesa de preparación, calcula los espacios del inventario
@@ -114,14 +140,73 @@ func _refresh_shop_layout(stock_state: Dictionary) -> void:
 		stock_state = stock_state.duplicate(true)
 		(stock_state.get("fish", []) as Array).append(leftover.to_dict())
 		leftover.queue_free()
+	_prep_furniture = null
 	for p in build_mode.placed:
 		p.stock = shop_stock
 		if p.data.functions.has("prep") and p.data.shape == FurnitureData.Shape.COUNTER:
 			board.global_position = Vector3(p.center.x, p.data.height, p.center.y)
 			board.rotation = Vector3(0, -p.rotation_steps * PI * 0.5, 0)
+			_prep_furniture = p
 	shop_stock.setup_from(build_mode.placed)
 	shop_stock.import_state(stock_state)
 	shop.rebuild_grid()
+	prep_spot = shop._spot_next_to(_prep_furniture) if _prep_furniture else null
+	_place_assistant()
+
+
+## Crea o quita a los empleados según quién está contratado (pescadería abierta).
+func refresh_staff() -> void:
+	if not GameState.is_shop_open() or shop_stock == null:
+		return
+	var wants_assistant := GameState.has_employee_role(EmployeeData.Role.ASSISTANT)
+	if wants_assistant and assistant == null:
+		assistant = ShopAssistant.new()
+		assistant.name = "Assistant"
+		for id in GameState.employees:
+			var e := GameState.get_employee(id)
+			if e.role == EmployeeData.Role.ASSISTANT:
+				assistant.data = e
+		assistant.manager = shop
+		assistant.stock = shop_stock
+		assistant.board = shop_stock.get_node("CuttingBoard") as CuttingBoard
+		assistant.player = player
+		assistant.fish_prepared.connect(_on_assistant_prepared)
+		add_child(assistant)
+		_place_assistant()
+	elif not wants_assistant and assistant:
+		assistant.put_away()
+		assistant.queue_free()
+		assistant = null
+	var wants_courier := GameState.has_employee_role(EmployeeData.Role.COURIER)
+	if wants_courier and delivery_desk == null:
+		delivery_desk = DeliveryDesk.create()
+		delivery_desk.stock = shop_stock
+		add_child(delivery_desk)
+		var board_node := get_node_or_null("TaskBoard") as Node3D
+		if board_node:
+			# Debajo del tablero, pegada a la pared (mirando hacia adentro del local).
+			var inward := -board_node.global_transform.basis.z
+			if inward.dot(Vector3(-board_node.global_position.x, 0, -board_node.global_position.z)) < 0.0:
+				inward = -inward
+			delivery_desk.global_position = Vector3(board_node.global_position.x, 0.0, board_node.global_position.z) \
+				+ Vector3(inward.x, 0, inward.z).normalized() * 0.4
+	elif not wants_courier and delivery_desk:
+		delivery_desk.queue_free()
+		delivery_desk = null
+
+
+## El ayudante se para junto a la mesa de preparación (en una celda por donde se puede caminar).
+func _place_assistant() -> void:
+	if assistant == null:
+		return
+	var spot: Variant = prep_spot
+	if spot == null:
+		spot = shop.register_spot if shop.register_spot != null else Vector3(local.entrance.x, 0, local.entrance.y)
+	assistant.position = Vector3((spot as Vector3).x, 0.0, (spot as Vector3).z)
+	var board := shop_stock.get_node("CuttingBoard") as Node3D
+	var look := Vector3(board.global_position.x, 0.0, board.global_position.z)
+	if look.distance_to(assistant.position) > 0.05:
+		assistant.look_at(look, Vector3.UP)
 
 
 func _on_build_exited() -> void:
@@ -143,6 +228,8 @@ func _on_day_started() -> void:
 func _collect_day_end(summary: Dictionary) -> void:
 	summary["renovation"] = GameState.renovation_progress(local_id)
 	if shop_stock:
+		if assistant:
+			assistant.put_away()
 		var held := player.interactor.held_item
 		if held:
 			player.interactor.drop()
@@ -153,6 +240,8 @@ func _collect_day_end(summary: Dictionary) -> void:
 		if on_board and not shop_stock.store_fish(on_board):
 			on_board.queue_free()
 		GameState.get_property(local_id)["stock"] = shop_stock.export_state()
+		if inspection:
+			GameState.get_property(local_id)["messes"] = inspection.export_messes()
 		summary["leftover"] = shop_stock.get_fish().size()
 
 
@@ -221,6 +310,9 @@ func _shop_objective() -> String:
 		return tr("GOAL_SHOP_NO_ROUTE")
 	if shop.get_haggling_customer():
 		return tr("GOAL_HAGGLE")
+	var front := shop.get_front_customer()
+	if front and front.staff_claimed:
+		return tr("GOAL_SHOP_ASSISTANT")
 	var board := shop_stock.get_node("CuttingBoard") as CuttingBoard
 	var order := shop.get_front_order()
 	if board.fish:
@@ -235,6 +327,10 @@ func _shop_objective() -> String:
 		return tr("GOAL_SHOP_CALL")
 	if order:
 		return tr("GOAL_SHOP_ORDER") % order.get_text(self)
+	if delivery_desk and not delivery_desk.orders.is_empty():
+		return tr("GOAL_SHOP_DELIVERY") % delivery_desk.order_text(delivery_desk.most_urgent())
+	if inspection and not inspection.get_messes().is_empty():
+		return tr("GOAL_SHOP_CLEAN") % inspection.get_messes().size()
 	return tr("GOAL_SHOP_WAIT")
 
 

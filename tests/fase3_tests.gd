@@ -22,7 +22,7 @@ func run() -> void:
 
 func _test_data() -> void:
 	print("-- Fase 3: datos de zonas y tipos de cliente")
-	check(GameState.zones.size() == 2 and GameState.zones[0].id == "barrio", "hay 2 zonas y el barrio va primero")
+	check(GameState.zones.size() >= 2 and GameState.zones[0].id == "barrio", "hay zonas y el barrio va primero")
 	for z in GameState.zones:
 		check(ResourceLoader.exists(z.scene_path), "%s: la escena existe" % z.id)
 		var all_known := true
@@ -88,6 +88,7 @@ func _test_market_news() -> void:
 func _test_zones() -> void:
 	print("-- Fase 3: zonas y permisos")
 	GameState.new_game()
+	GameState.missions_done.assign(GameState.missions.map(func(m: GoalData) -> String: return m.id))  # sin premios de misiones
 	var plaza := GameState.get_zone("plaza")
 	check(GameState.unlocked_zones == ["barrio"], "al empezar solo se puede vender en el barrio")
 	GameState.reputation = plaza.unlock_reputation - 0.5

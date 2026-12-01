@@ -44,7 +44,7 @@ func _ready() -> void:
 	for o in site.objects:
 		if not o is RenoPaintPanel:
 			o.apply_done()
-	for s in GameState.species:
+	for s in GameState.get_zone_species():
 		for i in 3:
 			site.shop_stock.buy_fish(s)
 	site.shop.auto_spawn = false

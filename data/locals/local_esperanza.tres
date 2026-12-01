@@ -6,6 +6,7 @@
 script = ExtResource("1_local")
 id = "local_esperanza"
 name_key = "LOCAL_ESPERANZA"
+renovated_name_key = "LOCAL_ESPERANZA_DONE"
 description_key = "LOCAL_ESPERANZA_DESC"
 scene_path = "res://world/renovation/local_esperanza.tscn"
 zone_id = "barrio"

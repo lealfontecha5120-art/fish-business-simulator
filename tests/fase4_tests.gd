@@ -43,6 +43,7 @@ func _test_tool_data() -> void:
 func _test_buying_and_effects() -> void:
 	print("-- Fase 4: comprar mejoras y sus efectos")
 	GameState.new_game()
+	GameState.missions_done.assign(GameState.missions.map(func(m: GoalData) -> String: return m.id))  # sin premios de misiones
 	check(GameState.get_tool_level(ToolData.Category.KNIFE) == 1 and is_equal_approx(GameState.tool_effect("cut_speed"), 1.0),
 		"partida nueva: herramientas básicas")
 	check(GameState.get_next_goal_text().contains(tr("TOOL_KNIFE_2")), "la próxima meta es la mejora más barata (cuchillo de cocina)")

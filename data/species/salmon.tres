@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FishSpecies" format=3]
+
+[ext_resource type="Script" path="res://data/fish_species.gd" id="1_species"]
+
+[resource]
+script = ExtResource("1_species")
+id = "salmon"
+name_key = "FISH_SALMON"
+region = "norway"
+wholesale_price_per_kg = 9.0
+reference_price_per_kg = 14.0
+min_weight_kg = 1.0
+max_weight_kg = 1.8
+decay_multiplier = 1.0
+demand_weight = 1.5
+color = Color(0.78, 0.62, 0.6, 1)
+length_m = 0.7

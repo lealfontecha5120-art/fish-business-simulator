@@ -12,6 +12,9 @@ const STEP_COLORS := {
 	FishOrder.Step.PACK: Color(1, 1, 1),
 }
 
+## Se terminó un paso de preparación (escamar, eviscerar...).
+signal step_done(step: int)
+
 @onready var label: Label3D = $Label
 @onready var particles: CPUParticles3D = $Particles
 
@@ -82,29 +85,53 @@ func get_front_order() -> FishOrder:
 	return spawner.get_front_order() if spawner else null
 
 
-## Pedido con el que se está trabajando: el del primer cliente, o
-## "limpio sin empacar" para adelantar trabajo cuando no hay clientes.
+## Pedidos que se pueden preparar ahora: los de la fila (primero el de la caja, sin los que
+## atiende el ayudante) y los domicilios pendientes.
+func get_open_orders() -> Array[FishOrder]:
+	var result: Array[FishOrder] = []
+	var spawner := get_tree().get_first_node_in_group(CustomerSpawner.GROUP) as CustomerSpawner
+	if spawner:
+		for c in spawner.queue:
+			if c.order and c.is_waiting() and not c.staff_claimed:
+				result.append(c.order)
+	var desk := get_tree().get_first_node_in_group(DeliveryDesk.GROUP) as DeliveryDesk
+	if desk:
+		for o in desk.orders:
+			result.append(FishOrder.new(o.species, o.prep as FishOrder.Prep))
+	return result
+
+
+## El primer pedido abierto que sirve para el pescado de la tabla, o null.
+func _matching_order() -> FishOrder:
+	if fish == null:
+		return null
+	for order in get_open_orders():
+		if order.species_id == fish.species.id and fish.is_compatible_with(order):
+			return order
+	return null
+
+
+## Pedido con el que se está trabajando: el primer pedido abierto de esa especie, o
+## "limpio sin empacar" para adelantar trabajo cuando ningún pedido lo pide.
 func get_active_order() -> FishOrder:
-	var order := get_front_order()
-	if order and fish and order.species_id == fish.species.id:
+	var order := _matching_order()
+	if order:
 		return order
 	if fish and not fish.is_packed():
-		var prep_ahead := FishOrder.new(fish.species.id, FishOrder.Prep.CLEAN)
-		return prep_ahead
+		return FishOrder.new(fish.species.id, FishOrder.Prep.CLEAN)
 	return null
 
 
 func get_current_step() -> int:
 	if fish == null:
 		return -1
-	var order := get_active_order()
+	var real := _matching_order()
+	var order := real if real else get_active_order()
 	if order == null or not fish.is_compatible_with(order):
 		return -1
 	var step := fish.next_step_for(order)
-	# Sin cliente no se empaca: solo se adelanta la limpieza.
-	if step == FishOrder.Step.PACK and get_front_order() == null:
-		return -1
-	if step == FishOrder.Step.PACK and get_front_order().species_id != fish.species.id:
+	# Sin un pedido de esa especie no se empaca: solo se adelanta la limpieza.
+	if step == FishOrder.Step.PACK and real == null:
 		return -1
 	return step
 
@@ -141,6 +168,7 @@ func work(delta: float) -> void:
 		progress = 0.0
 		fish.add_step(step)
 		GameState.mark_tutorial("prepared")
+		step_done.emit(step)
 
 
 # --- Poner y quitar pescado -------------------------------------------
@@ -156,8 +184,11 @@ func get_receive_text(item: PickableItem) -> String:
 		return tr("BOARD_OCCUPIED")
 	if (item as FishItem).is_packed():
 		return tr("BOARD_ALREADY_PACKED")
+	var species_id := (item as FishItem).species.id
+	if get_open_orders().any(func(o: FishOrder) -> bool: return o.species_id == species_id):
+		return tr("PROMPT_PUT_ON_BOARD")
 	var order := get_front_order()
-	if order and order.species_id != (item as FishItem).species.id:
+	if order and order.species_id != species_id:
 		return tr("BOARD_PUT_WRONG_SPECIES") % tr(GameState.get_species(order.species_id).name_key)
 	return tr("PROMPT_PUT_ON_BOARD")
 
@@ -216,7 +247,7 @@ func get_interaction_text() -> String:
 	if step != -1:
 		return tr("BOARD_HOLD_TO_WORK") % [tr(FishOrder.STEP_KEYS[step]), int(progress * 100)]
 	var order := get_front_order()
-	if order and not fish.is_compatible_with(order):
+	if _matching_order() == null and order and not fish.is_compatible_with(order):
 		return tr("BOARD_INCOMPATIBLE")
 	return tr("BOARD_TAKE")
 
@@ -224,7 +255,8 @@ func get_interaction_text() -> String:
 func _update_label() -> void:
 	if label == null:
 		return
-	var order := get_front_order()
+	var matching := _matching_order()
+	var order := matching if matching else get_front_order()
 	var lines: PackedStringArray = []
 	lines.append(tr("BOARD_ORDER") % (order.get_text(self) if order else tr("BOARD_NO_ORDER")))
 	if fish:

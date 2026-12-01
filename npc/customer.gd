@@ -14,6 +14,8 @@ var order: FishOrder = null
 ## Cuántos pescados pide y cuántos ha recibido.
 var quantity := 1
 var delivered := 0
+## Un empleado (ayudante) ya está preparando su pedido.
+var staff_claimed := false
 var wants_to_buy := false
 ## Lo máximo que paga por kilo (lo decide al ver la pizarra).
 var max_price_per_kg := 0.0

@@ -11,6 +11,7 @@ var _before: TextureRect
 var _after: TextureRect
 var _message: Label
 var _keep: Button
+var _staff: Button
 var _sell: Button
 
 
@@ -67,6 +68,9 @@ func _build(column: VBoxContainer) -> void:
 	_sell.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	_sell.pressed.connect(_on_sell)
 	row.add_child(_sell)
+	_staff = UIStyle.make_button("BOARD_STAFF")
+	_staff.pressed.connect(func() -> void: get_tree().call_group("menu_host", "open_menu", "staff"))
+	row.add_child(_staff)
 	var end_day := UIStyle.make_button("RENO_END_DAY")
 	end_day.pressed.connect(_on_end_day)
 	row.add_child(end_day)
@@ -125,6 +129,7 @@ func refresh() -> void:
 	_after.texture = RenovationSite.load_photo(str(p.get("photo_after", "")))
 	_keep.visible = p.completed and p.owned and local.total_objects() > 0
 	_sell.visible = p.completed and p.owned
+	_staff.visible = p.completed and p.owned and local.kind == "shop"
 	_sell.text = tr("RENO_SELL") % GameState.format_money(local.renovated_value)
 
 

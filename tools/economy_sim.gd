@@ -57,7 +57,7 @@ func simulate_day(zone: ZoneData, weather: int, weekday: int, state: Dictionary)
 	var stock: Dictionary = state.get("stock", {}).duplicate()
 	var ice := 0.0
 	var wholesale := {}
-	for s in GameState.species:
+	for s in GameState.get_zone_species(zone):
 		wholesale[s.id] = s.wholesale_price_per_kg * randf_range(1.0 - b.wholesale_daily_variation, 1.0 + b.wholesale_daily_variation)
 	var day_seconds := (b.day_end_hour - b.day_start_hour) * b.real_seconds_per_game_hour
 	var pending_decisions: Array[float] = []
@@ -171,12 +171,12 @@ func _make_customer(zone: ZoneData, stock: Dictionary, queue: Array, fx: Diction
 	for c: Dictionary in queue:
 		reserved[c.species] = int(reserved.get(c.species, 0)) + int(c.remaining)
 	var available := func(id: String) -> int: return int(stock.get(id, 0)) - int(reserved.get(id, 0))
-	var weights := GameState.species.map(func(s: FishSpecies) -> float:
+	var weights := GameState.get_zone_species(zone).map(func(s: FishSpecies) -> float:
 		return s.demand_weight * float(zone.species_demand.get(s.id, 1.0)) * float(ctype.species_preference.get(s.id, 1.0)))
-	var wanted: FishSpecies = GameState.species[Economy.weighted_index(weights)]
+	var wanted: FishSpecies = GameState.get_zone_species(zone)[Economy.weighted_index(weights)]
 	if available.call(wanted.id) < quantity:
 		quantity = 1
-		var options := GameState.species.filter(func(s: FishSpecies) -> bool: return available.call(s.id) >= 1)
+		var options := GameState.get_zone_species(zone).filter(func(s: FishSpecies) -> bool: return available.call(s.id) >= 1)
 		if options.is_empty() or randf() < 0.5:
 			return {}
 		wanted = options[randi() % options.size()]
@@ -191,11 +191,11 @@ func _make_customer(zone: ZoneData, stock: Dictionary, queue: Array, fx: Diction
 
 func _restock(zone: ZoneData, stock: Dictionary, wholesale: Dictionary, money: float, capacity: int) -> float:
 	var spent := 0.0
-	var weights := GameState.species.map(func(s: FishSpecies) -> float:
+	var weights := GameState.get_zone_species(zone).map(func(s: FishSpecies) -> float:
 		return s.demand_weight * float(zone.species_demand.get(s.id, 1.0)))
 	var free := capacity - _count(stock)
 	for i in free:
-		var s: FishSpecies = GameState.species[Economy.weighted_index(weights)]
+		var s: FishSpecies = GameState.get_zone_species(zone)[Economy.weighted_index(weights)]
 		var cost: float = randf_range(s.min_weight_kg, s.max_weight_kg) * wholesale[s.id]
 		if spent + cost > money:
 			break

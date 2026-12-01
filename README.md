@@ -12,14 +12,15 @@ Simulador de pescadería en primera y tercera persona para PC (Steam), hecho con
 | 4. Progresión, herramientas y guardar partida | ✅ Aprobada |
 | 5. Renovación y limpieza (local) | ✅ Aprobada |
 | 6. Mapa de la ciudad y modo construir | ✅ Aprobada |
-| 7. Pescadería funcionando, casa y guía | 🧪 Entregada, en pruebas ([lista de pruebas](docs/fases/FASE_7.md)) |
-| 8. Expansión: empleados, delivery, más zonas, Noruega | Siguiente |
+| 7. Pescadería funcionando, casa y guía | ✅ Aprobada |
+| 8. Expansión: empleados, domicilios, nuevas zonas, Noruega, misiones y logros | 🧪 Entregada, en pruebas ([lista de pruebas](docs/fases/FASE_8.md)) |
+| 9. Pulido y lanzamiento (arte, sonido, Steam) | Siguiente |
 
 ## Cómo jugar la versión actual
 1. Instale **Godot 4.7.2** estándar (no .NET).
 2. Clone este repositorio con GitHub Desktop y elija la rama de la fase.
 3. En Godot: **Importar** → `project.godot` → **F5**.
-4. Para probar una parte suelta, abra su escena y pulse **F6**. Es una "prueba rápida": da $5.000 de prueba y no guarda.
+4. Para probar una parte suelta, abra su escena y pulse **F6**. Es una "prueba rápida": da $5.000 y reputación 4.5 de prueba, y no guarda.
 
 Instrucciones detalladas en [docs/COMO_REVISAR.md](docs/COMO_REVISAR.md).
 
@@ -27,7 +28,7 @@ Instrucciones detalladas en [docs/COMO_REVISAR.md](docs/COMO_REVISAR.md).
 | Carpeta | Contenido |
 |---|---|
 | `autoload/` | Sistemas globales: opciones y controles (`Settings`), partida, dinero y reloj (`GameState`) |
-| `data/` | Balance, especies, zonas, tipos de cliente, herramientas, locales y muebles (`.tres`, editables en Godot) |
+| `data/` | Balance, especies, zonas, tipos de cliente, herramientas, locales, muebles, empleados, misiones y logros (`.tres`, editables en Godot) |
 | `fish/` | Pescado (frescura, preparación) y pedidos |
 | `npc/` | Clientes, inspector sanitario y ladrón |
 | `systems/` | Reglas de venta (`economy.gd`) y partida guardada (`save_game.gd`) |
@@ -37,7 +38,7 @@ Instrucciones detalladas en [docs/COMO_REVISAR.md](docs/COMO_REVISAR.md).
 | `world/` | Ciclo del día (`day_site.gd`), zonas (`zones/`), carretilla, tabla, pizarra, mayorista, ferretería, caneca, clientes, eventos, sol y clima |
 | `world/renovation/` | Locales: escenas, objetos de renovación, paredes para pintar y tablero |
 | `world/build/` | Modo construir: cámara, rejilla, vista previa, muebles colocados |
-| `world/shop/` | Pescadería abierta: inventario de vitrinas y neveras, clientes que caminan por el local, teléfono |
+| `world/shop/` | Pescadería abierta: inventario, clientes que caminan por el local, teléfono, ayudante, canasta de domicilios, manchas e inspector |
 | `tools/` | Simulador de economía (`economy_report.tscn` → `docs/balance/SIMULACION.md`) |
 | `translations/` | Textos en español e inglés (`textos.csv`) |
 | `tests/` | Pruebas automáticas y herramienta de capturas |
@@ -49,6 +50,8 @@ godot --headless --path . --import
 godot --headless --path . res://tests/test_runner.tscn
 # Simular días completos con un jugador robot (balance): <días> <segundos por pedido>
 godot --headless --fixed-fps 60 --path . res://tests/bot_day.tscn -- 3 5 barrio
+# Solo una suite de pruebas (más rápido)
+godot --headless --path . res://tests/test_runner.tscn -- fase8
 # Simulador rápido de economía (escribe docs/balance/SIMULACION.md)
 godot --headless --path . res://tools/economy_report.tscn -- 150
 ```

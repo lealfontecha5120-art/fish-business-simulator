@@ -12,6 +12,8 @@ signal zone_unlocked(zone_id: String)
 signal tool_bought(tool: ToolData)
 ## Mensaje corto para mostrar en pantalla (lo muestra el HUD).
 signal notify(text: String)
+## Se cumplió una misión o se desbloqueó un logro.
+signal goal_completed(goal: GoalData, is_achievement: bool)
 
 enum Weather { SUNNY, CLOUDY, RAIN }
 
@@ -24,6 +26,12 @@ const CUSTOMERS_DIR := "res://data/customers/"
 const TOOLS_DIR := "res://data/tools/"
 const LOCALS_DIR := "res://data/locals/"
 const FURNITURE_DIR := "res://data/furniture/"
+const EMPLOYEES_DIR := "res://data/employees/"
+const MISSIONS_DIR := "res://data/missions/"
+const ACHIEVEMENTS_DIR := "res://data/achievements/"
+## Estadísticas del día que se suman a las acumuladas de la partida al terminar cada día.
+const LIFETIME_DAY_KEYS: Array[String] = ["fish_sold", "served", "kg_sold", "napas", "haggles", "deliveries",
+	"inspections_passed", "messes_cleaned", "assistant_served"]
 ## Prefijo de la opción "renovar un local" al elegir el día siguiente.
 const LOCAL_CHOICE_PREFIX := "local:"
 ## Prefijo de la opción "abrir la pescadería" de un local.
@@ -38,6 +46,9 @@ var customer_types: Array[CustomerType] = []
 var tools: Array[ToolData] = []
 var locals: Array[LocalData] = []
 var furniture: Array[FurnitureData] = []
+var employee_types: Array[EmployeeData] = []
+var missions: Array[GoalData] = []
+var achievements: Array[GoalData] = []
 
 ## true desde que se empieza una partida (menú principal → Jugar).
 var game_active := false
@@ -80,12 +91,21 @@ var energy := 100.0
 var mood := 40.0
 ## Guía del primer día: pasos cumplidos.
 var tutorial := {}
+## Empleados contratados (ids de data/employees/). Trabajan los días que abre la pescadería.
+var employees: Array[String] = []
+## Estadísticas acumuladas de toda la partida (para misiones y logros).
+var lifetime := {}
+var missions_done: Array[String] = []
+## Logros desbloqueados: son de la computadora (no de la partida) y no se borran al empezar otra.
+var achievements_unlocked: Array[String] = []
+var achievements_path := "user://logros.json"
 ## Estado de cada local: {id: {owned, sold, completed, done: {tarea: [ids]}, paint: {pared: color},
 ## rewarded: [tareas pagadas], photo_before, photo_after}}
 var properties := {}
 
 
 func _ready() -> void:
+	_load_achievements()
 	_load_data()
 
 
@@ -100,6 +120,11 @@ func _load_data() -> void:
 	furniture.assign(_load_dir(FURNITURE_DIR))
 	furniture.sort_custom(func(a: FurnitureData, b: FurnitureData) -> bool:
 		return a.category < b.category or (a.category == b.category and a.price < b.price))
+	employee_types.assign(_load_dir(EMPLOYEES_DIR))
+	missions.assign(_load_dir(MISSIONS_DIR))
+	missions.sort_custom(func(a: GoalData, b: GoalData) -> bool: return a.order < b.order)
+	achievements.assign(_load_dir(ACHIEVEMENTS_DIR))
+	achievements.sort_custom(func(a: GoalData, b: GoalData) -> bool: return a.order < b.order)
 	tools.assign(_load_dir(TOOLS_DIR))
 	tools.sort_custom(func(a: ToolData, b: ToolData) -> bool:
 		return a.category < b.category or (a.category == b.category and a.level < b.level))
@@ -142,6 +167,9 @@ func new_game() -> void:
 	energy = 100.0
 	mood = balance.mood_base
 	tutorial = {"bought": false, "prices": false, "prepared": false, "sold": false, "day_done": false}
+	employees = []
+	lifetime = {}
+	missions_done = []
 	sell_prices.clear()
 	for s in species:
 		sell_prices[s.id] = s.reference_price_per_kg
@@ -164,6 +192,8 @@ func start_day() -> void:
 		street_events = []
 		if is_shop_open():
 			_charge(get_local(activity).utilities_per_day, "permit")
+			if total_wages() > 0.0:
+				_charge(total_wages(), "wages")
 	else:
 		street_events = _roll_street_events()
 		_charge(get_zone().daily_cost, "permit")
@@ -179,6 +209,8 @@ func end_day() -> void:
 	day_running = false
 	tutorial["day_done"] = true
 	next_market_news = _roll_market_news()
+	_merge_day_into_lifetime()
+	check_goals()
 	day_ended.emit(get_summary())
 
 
@@ -198,6 +230,8 @@ func advance_day(next_choice := "") -> void:
 			activity_mode = "shop"
 			zone_id = get_local(shop_id).zone_id
 	elif next_choice != "" and unlocked_zones.has(next_choice):
+		if get_zone(next_choice).region != get_zone().region:
+			_sell_cart_before_travel()
 		zone_id = next_choice
 		activity = ""
 		activity_mode = ""
@@ -210,12 +244,30 @@ func advance_day(next_choice := "") -> void:
 	_check_rescue_loan()
 
 
+## Al viajar a otra región (Colombia ↔ Noruega), el pescado de la carretilla no sirve allá:
+## se le vende al mayorista a mitad de precio antes de viajar.
+func _sell_cart_before_travel() -> void:
+	var total := 0.0
+	for data: Dictionary in cart_state.get("fish", []):
+		var s := get_species(str(data.get("species", "")))
+		if s:
+			total += float(data.get("weight", 0.0)) * s.wholesale_price_per_kg * balance.travel_sellback
+	cart_state["fish"] = []
+	if total > 0.0:
+		earn(snappedf(total, 0.01), "travel_sellback")
+		report(tr("HUD_TRAVEL_SOLD_FISH") % format_money(total))
+
+
 func _empty_stats() -> Dictionary:
 	return {
 		"revenue": 0.0, "tips": 0.0, "fish_cost": 0.0, "ice_cost": 0.0, "permit": 0.0, "fines": 0.0,
 		"served": 0, "lost": 0, "too_expensive": 0, "bad_fish": 0, "kg_sold": 0.0,
 		"stolen": 0, "discarded": 0, "haggles": 0, "napas": 0, "materials": 0.0, "reno_rewards": 0.0,
 		"reno_start": renovation_progress(activity) if activity_mode == "renovate" else 0.0, "reputation_start": reputation,
+		"wages": 0.0, "staff_hiring": 0.0, "assistant_served": 0,
+		"deliveries": 0, "deliveries_lost": 0, "delivery_revenue": 0.0,
+		"shop_inspection": -1, "inspections_passed": 0, "messes_cleaned": 0,
+		"fish_sold": 0, "mission_rewards": 0.0,
 	}
 
 
@@ -223,8 +275,9 @@ func get_summary() -> Dictionary:
 	var s := stats.duplicate()
 	s["day"] = day
 	s["income"] = s["revenue"] + s["tips"]
-	s["income"] += s["reno_rewards"]
-	s["expenses"] = s["fish_cost"] + s["ice_cost"] + s["permit"] + s["fines"] + s["materials"]
+	s["income"] += s["reno_rewards"] + s["delivery_revenue"] + s["mission_rewards"]
+	s["expenses"] = s["fish_cost"] + s["ice_cost"] + s["permit"] + s["fines"] + s["materials"] \
+		+ s["wages"] + s["staff_hiring"]
 	s["profit"] = s["income"] - s["expenses"]
 	s["money"] = money
 	s["reputation"] = reputation
@@ -321,7 +374,7 @@ func _roll_weather() -> Weather:
 
 ## Multiplicador de daño del pescado por el clima de hoy.
 func decay_multiplier() -> float:
-	return balance.weather_decay[weather]
+	return balance.weather_decay[weather] * get_zone().climate_decay
 
 
 func ice_melt_multiplier() -> float:
@@ -397,10 +450,21 @@ func unlock_zone(id: String) -> bool:
 	_charge(get_zone(id).unlock_cost, "permits_bought")
 	unlocked_zones.append(id)
 	zone_unlocked.emit(id)
+	check_goals()
 	return true
 
 
 # --- Especies, tipos de cliente y precios ---------------------------------
+
+## Especies que se consiguen y se venden en una zona (por su región). Sin zona: la de hoy.
+func get_zone_species(zone: ZoneData = null) -> Array[FishSpecies]:
+	var z := zone if zone else get_zone()
+	var result: Array[FishSpecies] = []
+	for s in species:
+		if z == null or s.region == z.region:
+			result.append(s)
+	return result
+
 
 func get_species(id: String) -> FishSpecies:
 	for s in species:
@@ -472,6 +536,8 @@ func is_shop_open() -> bool:
 func get_location_name() -> String:
 	if is_at_property():
 		var l := get_local(activity)
+		if l and l.renovated_name_key != "" and get_property(l.id).completed:
+			return tr(l.renovated_name_key)
 		return tr(l.name_key) if l else activity
 	return tr(get_zone().name_key)
 
@@ -529,6 +595,7 @@ func buy_local(id: String) -> bool:
 	p["owned"] = true
 	if get_local(id).condition == "ready":
 		p["completed"] = true
+	check_goals()
 	return true
 
 
@@ -692,6 +759,189 @@ func mark_tutorial(step: String) -> void:
 		tutorial[step] = true
 
 
+# --- Empleados ------------------------------------------------------------
+
+func get_employee(id: String) -> EmployeeData:
+	for e in employee_types:
+		if e.id == id:
+			return e
+	return null
+
+
+func is_hired(id: String) -> bool:
+	return employees.has(id)
+
+
+## ¿Hay alguien contratado con ese rol? (EmployeeData.Role)
+func has_employee_role(role: int) -> bool:
+	for id in employees:
+		var e := get_employee(id)
+		if e and e.role == role:
+			return true
+	return false
+
+
+## ¿Tiene una pescadería propia lista (renovada o comprada lista)?
+func owns_shop() -> bool:
+	for l in locals:
+		if l.kind == "shop" and owns_local(l.id) and get_property(l.id).completed:
+			return true
+	return false
+
+
+## Devuelve "" si se puede contratar, o la clave del motivo por el que no.
+func hire_problem(id: String) -> String:
+	var e := get_employee(id)
+	if e == null:
+		return "EMPLOYEE_UNKNOWN"
+	if is_hired(id):
+		return "EMPLOYEE_ALREADY_HIRED"
+	if not owns_shop():
+		return "EMPLOYEE_NEEDS_SHOP"
+	if reputation + 0.0001 < e.required_reputation:
+		return "EMPLOYEE_NEEDS_REPUTATION"
+	if not can_afford(e.hire_cost):
+		return "NOT_ENOUGH_MONEY"
+	return ""
+
+
+func hire_employee(id: String) -> bool:
+	if hire_problem(id) != "":
+		return false
+	_charge(get_employee(id).hire_cost, "staff_hiring")
+	employees.append(id)
+	check_goals()
+	return true
+
+
+## Despedir no devuelve el pago de contratación.
+func fire_employee(id: String) -> void:
+	employees.erase(id)
+
+
+## Sueldos de un día de pescadería abierta.
+func total_wages() -> float:
+	var total := 0.0
+	for id in employees:
+		var e := get_employee(id)
+		if e:
+			total += e.wage_per_day
+	return total
+
+
+# --- Misiones y logros -------------------------------------------------------
+
+func _merge_day_into_lifetime() -> void:
+	for key in LIFETIME_DAY_KEYS:
+		lifetime[key] = lifetime.get(key, 0) + stats.get(key, 0)
+	lifetime["days"] = int(lifetime.get("days", 0)) + 1
+	if is_shop_open():
+		lifetime["shop_days"] = int(lifetime.get("shop_days", 0)) + 1
+	if get_zone().region == "norway":
+		lifetime["kg_norway"] = float(lifetime.get("kg_norway", 0.0)) + float(stats.get("kg_sold", 0.0))
+
+
+## Valor acumulado de una estadística, contando lo que va del día de hoy.
+func lifetime_value(key: String) -> float:
+	var value := float(lifetime.get(key, 0.0))
+	if day_running:
+		if LIFETIME_DAY_KEYS.has(key):
+			value += float(stats.get(key, 0.0))
+		elif key == "shop_days" and is_shop_open():
+			value += 1.0
+		elif key == "kg_norway" and get_zone().region == "norway":
+			value += float(stats.get("kg_sold", 0.0))
+	return value
+
+
+## [valor actual, meta] de una misión o logro.
+func goal_progress(g: GoalData) -> Array[float]:
+	var current := 0.0
+	match g.kind:
+		GoalData.Kind.STAT:
+			current = lifetime_value(g.stat)
+		GoalData.Kind.REPUTATION:
+			current = reputation
+		GoalData.Kind.ZONE:
+			current = 1.0 if is_zone_unlocked(g.target_id) else 0.0
+		GoalData.Kind.LOCAL_OWNED:
+			for l in locals:
+				if (g.target_id == "" and l.kind == "shop" or l.id == g.target_id) and owns_local(l.id):
+					current = 1.0
+		GoalData.Kind.LOCAL_COMPLETED:
+			for l in locals:
+				if (g.target_id == "" and l.kind == "shop" or l.id == g.target_id) and owns_local(l.id) and get_property(l.id).completed:
+					current = 1.0
+		GoalData.Kind.HIRED:
+			current = employees.size()
+		GoalData.Kind.MONEY:
+			current = money
+		GoalData.Kind.TOOLS:
+			current = float(lifetime.get("tools_count", 0))
+	return [current, g.target]
+
+
+func is_goal_met(g: GoalData) -> bool:
+	var p := goal_progress(g)
+	return p[0] + 0.0001 >= p[1]
+
+
+## Texto corto del avance, por ejemplo "12/20" o "3.0/3.5".
+func goal_progress_text(g: GoalData) -> String:
+	var p := goal_progress(g)
+	if g.kind == GoalData.Kind.REPUTATION:
+		return "%.1f/%.1f" % [minf(p[0], p[1]), p[1]]
+	if g.kind == GoalData.Kind.MONEY:
+		return "%s/%s" % [format_money(minf(p[0], p[1])), format_money(p[1])]
+	return "%d/%d" % [int(minf(p[0], p[1])), int(p[1])]
+
+
+## La próxima misión sin cumplir (en orden), o null.
+func next_mission() -> GoalData:
+	for m in missions:
+		if not missions_done.has(m.id):
+			return m
+	return null
+
+
+## Revisa misiones y logros: paga los premios y avisa. Se llama en los momentos clave.
+func check_goals() -> void:
+	if not game_active:
+		return
+	for m in missions:
+		if not missions_done.has(m.id) and is_goal_met(m):
+			missions_done.append(m.id)
+			if m.reward > 0.0:
+				earn(m.reward, "mission_rewards")
+			report(tr("MISSION_DONE") % [tr(m.title_key), format_money(m.reward)])
+			goal_completed.emit(m, false)
+	if quick_test:
+		return
+	for a in achievements:
+		if not achievements_unlocked.has(a.id) and is_goal_met(a):
+			achievements_unlocked.append(a.id)
+			_save_achievements()
+			report(tr("ACHIEVEMENT_UNLOCKED") % tr(a.title_key))
+			goal_completed.emit(a, true)
+
+
+func _load_achievements() -> void:
+	achievements_unlocked.clear()
+	if not FileAccess.file_exists(achievements_path):
+		return
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(achievements_path)) != OK or not json.data is Dictionary:
+		return
+	for id in (json.data as Dictionary).get("unlocked", []):
+		achievements_unlocked.append(str(id))
+
+
+func _save_achievements() -> void:
+	var file := FileAccess.open(achievements_path, FileAccess.WRITE)
+	if file:
+		file.store_string(JSON.stringify({"version": 1, "unlocked": achievements_unlocked}, "\t"))
+
+
 func spend_materials(amount: float) -> bool:
 	return spend(amount, "materials")
 
@@ -744,7 +994,9 @@ func buy_tool(category: int) -> bool:
 	var next := get_next_tool(category)
 	_charge(next.price, "tools_bought")
 	tool_levels[category] = next.level
+	lifetime["tools_count"] = int(lifetime.get("tools_count", 0)) + 1
 	tool_bought.emit(next)
+	check_goals()
 	return true
 
 
@@ -807,6 +1059,7 @@ func to_save_dict() -> Dictionary:
 		"prices_reviewed": prices_reviewed, "cart_state": cart_state.duplicate(true), "tool_levels": levels,
 		"activity": activity, "activity_mode": activity_mode, "properties": properties.duplicate(true),
 		"energy": energy, "mood": mood, "tutorial": tutorial.duplicate(),
+		"employees": employees.duplicate(), "lifetime": lifetime.duplicate(), "missions_done": missions_done.duplicate(),
 	}
 
 
@@ -838,6 +1091,13 @@ func from_save_dict(data: Dictionary) -> bool:
 	activity_mode = str(data.get("activity_mode", "renovate" if activity != "" else "")) if activity != "" else ""
 	energy = clampf(float(data.get("energy", 100.0)), 0.0, 100.0)
 	mood = clampf(float(data.get("mood", balance.mood_base)), 0.0, 100.0)
+	lifetime = (data.get("lifetime", {}) as Dictionary).duplicate()
+	for id in data.get("missions_done", []):
+		if not missions_done.has(str(id)):
+			missions_done.append(str(id))
+	for id in data.get("employees", []):
+		if get_employee(str(id)) and not employees.has(str(id)):
+			employees.append(str(id))
 	var saved_tutorial: Dictionary = data.get("tutorial", {})
 	for step in tutorial:
 		tutorial[step] = bool(saved_tutorial.get(step, true))
@@ -853,7 +1113,7 @@ func from_save_dict(data: Dictionary) -> bool:
 
 func _roll_market_news() -> Array:
 	var news := []
-	var pool := species.duplicate()
+	var pool := get_zone_species().duplicate()
 	pool.shuffle()
 	if randf() < balance.deal_chance and not pool.is_empty():
 		news.append({"type": "deal", "species": pool.pop_back().id})

@@ -137,7 +137,7 @@ func available_stock(species_id: String) -> int:
 ## Crea un pedido según los gustos de la zona y del tipo de cliente, y lo que hay.
 func make_order(ctype: CustomerType = null, quantity := 1) -> FishOrder:
 	var zone_demand: Dictionary = GameState.get_zone().species_demand
-	var all_species := GameState.species
+	var all_species := GameState.get_zone_species()
 	var weights := all_species.map(func(s: FishSpecies) -> float:
 		var w := s.demand_weight * float(zone_demand.get(s.id, 1.0))
 		if ctype:
@@ -212,6 +212,7 @@ func _sell_fish(c: Customer, fish: FishItem, pay: float, tip: float) -> void:
 	if tip > 0.0:
 		GameState.earn(tip, "tips")
 	GameState.stats["kg_sold"] += fish.weight_kg
+	GameState.stats["fish_sold"] = int(GameState.stats.get("fish_sold", 0)) + 1
 	GameState.mark_tutorial("sold")
 	GameState.report(tr("SALE_DONE") % GameState.format_money(pay + tip)
 		+ ("  " + tr("SALE_TIP") if tip > 0.0 else ""))
@@ -219,6 +220,7 @@ func _sell_fish(c: Customer, fish: FishItem, pay: float, tip: float) -> void:
 	if c.pending_fish == fish:
 		c.pending_fish = null
 	fish.queue_free()
+	GameState.check_goals()
 
 
 func _after_delivery(c: Customer, satisfaction: float, reputation: float) -> void:

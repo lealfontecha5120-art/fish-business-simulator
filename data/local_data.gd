@@ -13,6 +13,8 @@ const TASK_KEYS := {
 
 @export var id := ""
 @export var name_key := ""
+## Nombre cuando ya está renovado (opcional; si está vacío se usa name_key).
+@export var renovated_name_key := ""
 @export var description_key := ""
 ## Escena interior del local (renovación).
 @export_file("*.tscn") var scene_path := ""

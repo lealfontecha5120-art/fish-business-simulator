@@ -11,6 +11,10 @@ extends Resource
 @export_file("*.tscn") var scene_path := ""
 ## Orden en los menús (menor primero).
 @export var order := 0
+## Región: define qué especies hay ("colombia" o "norway").
+@export var region := "colombia"
+## Multiplica lo rápido que se daña el pescado por el clima de la región (frío = menos de 1).
+@export var climate_decay := 1.0
 
 @export_group("Clientes")
 ## Personas que pasan en una hora de juego.

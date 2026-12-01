@@ -1,0 +1,58 @@
+class_name ShopMess
+extends StaticBody3D
+## Mancha de escamas y sangre en el piso de la pescadería. Se limpia manteniendo clic.
+
+const COLLISION_LAYER := 16
+
+var progress := 0.0
+var cleaned := false
+var _material: StandardMaterial3D
+
+
+static func create() -> ShopMess:
+	var mess := ShopMess.new()
+	mess.name = "Mess"
+	mess.collision_layer = COLLISION_LAYER
+	mess.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.55, 0.12, 0.45)
+	shape.shape = box
+	shape.position.y = 0.06
+	mess.add_child(shape)
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.5, 0.012, 0.4)
+	mess._material = StandardMaterial3D.new()
+	mess._material.albedo_color = Color(0.55, 0.32, 0.3, 0.85)
+	mess._material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mess._material.roughness = 0.3
+	mesh.material = mess._material
+	mesh_instance.mesh = mesh
+	mesh_instance.position.y = 0.012
+	mess.add_child(mesh_instance)
+	mess.rotation.y = randf() * TAU
+	return mess
+
+
+func work_seconds() -> float:
+	return GameState.balance.shop_mess_clean_seconds / (GameState.tool_effect("clean_speed") * GameState.work_speed_multiplier())
+
+
+func needs_work() -> bool:
+	return not cleaned
+
+
+func work(delta: float) -> void:
+	if cleaned:
+		return
+	progress = minf(progress + delta / work_seconds(), 1.0)
+	_material.albedo_color.a = 0.85 * (1.0 - progress)
+	if progress >= 1.0:
+		cleaned = true
+		GameState.stats["messes_cleaned"] = int(GameState.stats.get("messes_cleaned", 0)) + 1
+		queue_free()
+
+
+func get_interaction_text() -> String:
+	return tr("SHOP_MESS_CLEAN") % int(progress * 100)

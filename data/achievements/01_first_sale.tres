@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GoalData" format=3]
+
+[ext_resource type="Script" path="res://data/goal_data.gd" id="1_goal"]
+
+[resource]
+script = ExtResource("1_goal")
+id = "first_sale"
+title_key = "ACH_FIRST_SALE"
+description_key = "ACH_FIRST_SALE_DESC"
+order = 1
+kind = 0
+stat = "fish_sold"
+target = 1.0
+target_id = ""
+reward = 0.0
+steam_api_name = "ACH_FIRST_SALE"

@@ -1,0 +1,177 @@
+class_name ShopAssistant
+extends AnimatableBody3D
+## Ayudante de mostrador (empleado). Atiende solo a los clientes de la fila con el pescado
+## del local: toma uno compatible de las vitrinas o neveras, lo prepara (más lento que el
+## jugador) y se lo entrega. No toma al cliente de la caja si el jugador ya está preparando
+## un pescado para él. Los regateos los sigue decidiendo el jugador.
+
+## Terminó de preparar un pescado (pasos que hizo), para las manchas del piso.
+signal fish_prepared(steps: Array)
+
+enum State { IDLE, WORKING }
+
+## Tiempo mínimo por pedido (ir por el pescado y volver), en segundos reales.
+const MIN_SECONDS := 2.0
+
+var data: EmployeeData
+var manager: ShopManager
+var stock: ShopStock
+var board: CuttingBoard
+var player: Player
+var state := State.IDLE
+var customer: Customer
+var fish: FishItem
+var time_left := 0.0
+var served := 0
+var _label: Label3D
+var _think := 0.0
+
+
+func _ready() -> void:
+	sync_to_physics = false
+	collision_layer = 8
+	collision_mask = 0
+	var color := data.color if data else Color(0.2, 0.55, 0.85)
+	_label = NpcVisuals.build(self, color, CustomerType.Hat.CAP, Color(0.95, 0.95, 0.95))
+	_update_label()
+
+
+func _process(delta: float) -> void:
+	if not GameState.day_running or manager == null or stock == null:
+		return
+	match state:
+		State.IDLE:
+			_think -= delta
+			if _think <= 0.0:
+				_think = 0.25
+				try_start()
+		State.WORKING:
+			if not _customer_still_waiting():
+				_return_fish()
+			else:
+				time_left -= delta
+				if time_left <= 0.0:
+					finish()
+	_update_label()
+
+
+## Busca un cliente de la fila al que pueda atender con el pescado que hay. Devuelve true si empezó.
+func try_start() -> bool:
+	if state != State.IDLE:
+		return false
+	var front := manager.get_front_customer()
+	for c in manager.queue:
+		if c.staff_claimed or c.state != Customer.State.WAITING or c.order == null or c.remaining() <= 0:
+			continue
+		if c == front and _player_is_preparing_for(c):
+			continue
+		var chosen := _pick_fish(c.order)
+		if chosen:
+			_start(c, chosen)
+			return true
+	return false
+
+
+func _player_is_preparing_for(c: Customer) -> bool:
+	if board and board.fish and board.fish.is_compatible_with(c.order):
+		return true
+	var held: PickableItem = player.interactor.held_item if player else null
+	return held is FishItem and (held as FishItem).is_compatible_with(c.order)
+
+
+## El mejor pescado del inventario para ese pedido: primero uno ya preparado, luego el más fresco.
+func _pick_fish(order: FishOrder) -> FishItem:
+	var best: FishItem = null
+	for f in stock.get_fish():
+		if not f.is_compatible_with(order) or f.get_quality() == Economy.Quality.BAD:
+			continue
+		if best == null or (f.is_ready_for(order) and not best.is_ready_for(order)) \
+				or (f.is_ready_for(order) == best.is_ready_for(order) and f.freshness > best.freshness):
+			best = f
+	return best
+
+
+func _start(c: Customer, f: FishItem) -> void:
+	customer = c
+	fish = f
+	c.staff_claimed = true
+	stock.remove_fish(f)
+	f.reparent(self)
+	f.freeze = true
+	f.position = Vector3(0, 1.0, -0.4)
+	f.rotation = Vector3.ZERO
+	time_left = maxf(work_seconds(f, c.order), MIN_SECONDS)
+	state = State.WORKING
+
+
+## Segundos que tarda en preparar ese pescado para el pedido (usa las herramientas del jugador).
+func work_seconds(f: FishItem, order: FishOrder) -> float:
+	var total := 0.0
+	for step in order.required_steps():
+		if not f.has_step(step):
+			total += board.step_duration(step) if board else 2.0
+	return total / maxf(data.work_speed if data else 0.7, 0.1)
+
+
+## Termina de preparar y entrega el pescado al cliente.
+func finish() -> void:
+	if fish == null:
+		state = State.IDLE
+		return
+	if not _customer_still_waiting():
+		_return_fish()
+		return
+	var done_steps := []
+	var step := fish.next_step_for(customer.order)
+	while step != -1:
+		fish.add_step(step)
+		done_steps.append(step)
+		step = fish.next_step_for(customer.order)
+	fish_prepared.emit(done_steps)
+	var c := customer
+	var f := fish
+	c.staff_claimed = false
+	customer = null
+	fish = null
+	state = State.IDLE
+	if manager.serve(c, f):
+		served += 1
+		GameState.stats["assistant_served"] = int(GameState.stats.get("assistant_served", 0)) + 1
+	elif is_instance_valid(f) and f.get_parent() == self:
+		fish = f
+		_return_fish()
+
+
+func _customer_still_waiting() -> bool:
+	return customer != null and is_instance_valid(customer) and customer.is_waiting() \
+		and customer.state != Customer.State.HAGGLING and customer.remaining() > 0
+
+
+## Devuelve el pescado que tenía al inventario (o lo deja en el piso si ya no cabe).
+func _return_fish() -> void:
+	if customer and is_instance_valid(customer):
+		customer.staff_claimed = false
+	customer = null
+	if fish and is_instance_valid(fish) and not stock.store_fish(fish):
+		fish.reparent(get_parent())
+		fish.freeze = false
+	fish = null
+	state = State.IDLE
+
+
+## Al final del día devuelve lo que tenga en la mano.
+func put_away() -> void:
+	if fish:
+		_return_fish()
+
+
+func get_status_text() -> String:
+	if state == State.WORKING and fish:
+		return tr("STAFF_ASSISTANT_WORKING") % tr(fish.species.name_key)
+	return tr("STAFF_ASSISTANT_IDLE")
+
+
+func _update_label() -> void:
+	if _label:
+		_label.text = get_status_text()
+		_label.modulate = Color(0.75, 0.9, 1.0)

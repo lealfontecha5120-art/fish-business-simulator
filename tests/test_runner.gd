@@ -36,14 +36,23 @@ func _wait_physics(frames: int) -> void:
 
 
 func _run_all() -> void:
+	# Con argumentos (por ejemplo "-- fase8") solo corren las suites que los contienen.
+	var only := OS.get_cmdline_user_args()
+	# Los logros de las pruebas van a un archivo aparte (no tocan los del jugador).
+	GameState.achievements_path = "user://test_logros.json"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.achievements_path))
+	GameState._load_achievements()
 	print("== Pruebas automáticas — Fase 1 ==")
 	_test_input_actions()
 	_test_translations()
 	_test_settings()
-	await _test_main_menu()
-	await _test_street()
-	for suite_path in ["res://tests/fase2_tests.gd", "res://tests/fase3_tests.gd", "res://tests/fase4_tests.gd", "res://tests/fase5_tests.gd", "res://tests/fase6_tests.gd", "res://tests/fase7_tests.gd"]:
-		await _run_suite(suite_path)
+	if only.is_empty():
+		await _test_main_menu()
+		await _test_street()
+	for suite_path: String in ["res://tests/fase2_tests.gd", "res://tests/fase3_tests.gd", "res://tests/fase4_tests.gd", "res://tests/fase5_tests.gd", "res://tests/fase6_tests.gd", "res://tests/fase7_tests.gd", "res://tests/fase8_tests.gd"]:
+		if only.is_empty() or Array(only).any(func(o: String) -> bool: return suite_path.contains(o)):
+			await _run_suite(suite_path)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.achievements_path))
 	print("== Resultado: %d OK, %d fallos ==" % [_passed, _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
 
