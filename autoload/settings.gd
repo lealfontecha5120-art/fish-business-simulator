@@ -75,6 +75,8 @@ func _ready() -> void:
 	_save_timer = Timer.new()
 	_save_timer.one_shot = true
 	_save_timer.wait_time = 0.5
+	# Las opciones también se cambian desde la pausa: el temporizador debe correr con el juego pausado.
+	_save_timer.process_mode = Node.PROCESS_MODE_ALWAYS
 	_save_timer.timeout.connect(save_now)
 	add_child(_save_timer)
 	load_settings()
@@ -82,8 +84,15 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
-	# Guardar al cerrar la ventana por si quedó un cambio pendiente.
-	if what == NOTIFICATION_WM_CLOSE_REQUEST and _save_timer and not _save_timer.is_stopped():
+	# Guardar al cerrar la ventana (o al salir con el botón Salir) por si quedó un cambio pendiente.
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_EXIT_TREE:
+		flush()
+
+
+## Guarda ya si hay un cambio esperando (se llama antes de salir del juego).
+func flush() -> void:
+	if _save_timer and not _save_timer.is_stopped():
+		_save_timer.stop()
 		save_now()
 
 
@@ -173,16 +182,25 @@ func _apply_window() -> void:
 	Engine.max_fps = FPS_LIMITS[int(get_value("fps_limit_index"))]
 	if DisplayServer.get_name() == "headless":
 		return
-	match int(get_value("window_mode")):
-		WindowMode.WINDOWED:
-			if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_WINDOWED:
-				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-		WindowMode.FULLSCREEN:
-			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
-		WindowMode.BORDERLESS:
-			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	var wanted := window_mode_for(int(get_value("window_mode")), DisplayServer.window_get_mode())
+	# Solo se cambia si hace falta: así mover un deslizador no parpadea ni restaura una ventana maximizada.
+	if wanted != DisplayServer.window_get_mode():
+		DisplayServer.window_set_mode(wanted)
 	DisplayServer.window_set_vsync_mode(
 		DisplayServer.VSYNC_ENABLED if get_value("vsync") else DisplayServer.VSYNC_DISABLED)
+
+
+## El modo de ventana que corresponde a la opción. En "ventana", una ventana maximizada o
+## minimizada se deja como está.
+static func window_mode_for(option: int, current: DisplayServer.WindowMode) -> DisplayServer.WindowMode:
+	match option:
+		WindowMode.FULLSCREEN:
+			return DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+		WindowMode.BORDERLESS:
+			return DisplayServer.WINDOW_MODE_FULLSCREEN
+	if current in [DisplayServer.WINDOW_MODE_MAXIMIZED, DisplayServer.WINDOW_MODE_MINIMIZED, DisplayServer.WINDOW_MODE_WINDOWED]:
+		return current
+	return DisplayServer.WINDOW_MODE_WINDOWED
 
 
 ## Aplica la calidad gráfica a la escena actual. Las escenas 3D llaman a esto
@@ -260,6 +278,18 @@ func ensure_input_actions() -> void:
 	_action("stress_test", [_key(KEY_F4)])
 	_action("photo_mode", [_key(KEY_F10)])
 	_action("screenshot", [_key(KEY_F12)])
+	# Los menús de Godot no traen botones de mando para aceptar y volver: A acepta, B vuelve.
+	_add_event_if_missing("ui_accept", _joy(JOY_BUTTON_A))
+	_add_event_if_missing("ui_cancel", _joy(JOY_BUTTON_B))
+
+
+func _add_event_if_missing(action: StringName, ev: InputEvent) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action, 0.5)
+	for existing in InputMap.action_get_events(action):
+		if existing.is_match(ev):
+			return
+	InputMap.action_add_event(action, ev)
 
 
 # --- Reasignar teclas --------------------------------------------------------
@@ -315,7 +345,13 @@ func adapt_hold_text(text: String) -> String:
 func _event_text(ev: InputEvent) -> String:
 	if ev is InputEventKey:
 		var k := ev as InputEventKey
-		var key_name := OS.get_keycode_string(k.physical_keycode if k.physical_keycode != KEY_NONE else k.keycode)
+		var code := k.physical_keycode if k.physical_keycode != KEY_NONE else k.keycode
+		# El nombre según la distribución del teclado del jugador (por ejemplo, la Ñ del teclado español).
+		if k.physical_keycode != KEY_NONE and DisplayServer.get_name() != "headless":
+			var label := DisplayServer.keyboard_get_label_from_physical(k.physical_keycode)
+			if label != KEY_NONE:
+				code = label
+		var key_name := OS.get_keycode_string(code)
 		# Algunas teclas tienen nombre en español (por ejemplo "Space" → "Espacio").
 		var translation_key := "KEYNAME_" + key_name.to_upper().replace(" ", "_")
 		var translated := tr(translation_key)
@@ -338,10 +374,14 @@ func get_binding_text(action: String) -> String:
 	return "—"
 
 
-## Otra acción reasignable que ya usa esa tecla, o "".
+## Teclas fijas que no se pueden usar para otra acción (pausa, FPS, prueba de carga, foto, captura).
+const RESERVED_ACTIONS: Array[String] = ["pause", "toggle_fps", "stress_test", "photo_mode", "screenshot"]
+
+
+## Otra acción reasignable (o una tecla fija) que ya usa esa tecla, o "".
 func binding_conflict(action: String, ev: InputEvent) -> String:
 	var wanted := event_to_dict(ev)
-	for other in REBINDABLE_ACTIONS:
+	for other in REBINDABLE_ACTIONS + RESERVED_ACTIONS:
 		if other == action:
 			continue
 		for existing in InputMap.action_get_events(other):
@@ -377,14 +417,35 @@ func _apply_bindings() -> void:
 		_apply_binding(action)
 
 
+## Cambia la tecla principal de la acción. Las demás se mantienen (por ejemplo, "usar" sigue
+## funcionando con el clic izquierdo aunque se cambie la E), igual que el mando.
 func _apply_binding(action: String) -> void:
 	var ev := dict_to_event(bindings[action])
 	if ev == null or not InputMap.has_action(action):
 		return
+	var keep: Array[InputEvent] = []
+	var replaced := false
 	for existing in InputMap.action_get_events(action):
 		if existing is InputEventKey or existing is InputEventMouseButton:
 			InputMap.action_erase_event(action, existing)
+			if not replaced:
+				replaced = true
+			elif event_to_dict(existing) != event_to_dict(ev):
+				keep.append(existing)
 	InputMap.action_add_event(action, ev)
+	for k in keep:
+		InputMap.action_add_event(action, k)
+
+
+## Cambia las marcas {acción} de un texto por su tecla actual, por ejemplo "{interact}: soltar" → "E: soltar".
+func key_text(text: String) -> String:
+	if not "{" in text:
+		return text
+	for action in REBINDABLE_ACTIONS:
+		var token := "{" + action + "}"
+		if token in text:
+			text = text.replace(token, get_binding_text(action))
+	return text
 
 
 func _action(action: StringName, events: Array[InputEvent]) -> void:

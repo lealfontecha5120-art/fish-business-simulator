@@ -43,7 +43,9 @@ func _ready() -> void:
 	main_menu_button.pressed.connect(_go_to_main_menu)
 	column.add_child(main_menu_button)
 	var quit_button := UIStyle.make_button("MENU_QUIT")
-	quit_button.pressed.connect(func() -> void: get_tree().quit())
+	quit_button.pressed.connect(func() -> void:
+		Settings.flush()
+		get_tree().quit())
 	column.add_child(quit_button)
 
 	_options = OptionsMenu.new()
@@ -67,6 +69,11 @@ func is_open() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# B (o Esc) en la pausa sigue el juego; las páginas de opciones, ayuda y metas manejan su propio "volver".
+	if visible and _root.visible and event.is_action_pressed("ui_cancel"):
+		resume()
+		get_viewport().set_input_as_handled()
+		return
 	if not event.is_action_pressed("pause"):
 		return
 	if _options.visible or _how_to.visible or _goals.visible:

@@ -48,12 +48,25 @@ func _ready() -> void:
 		if visible:
 			_waiting_for = ""
 			_message.text = tr("CONTROLS_HELP")
-			refresh())
+			refresh()
+			_focus_first_change.call_deferred())
+
+
+func _focus_first_change() -> void:
+	var c := UIStyle.first_focusable(_grid)
+	if c and visible:
+		c.grab_focus()
 
 
 func refresh() -> void:
+	# Al rehacer la lista, el foco vuelve al botón "Cambiar" de la misma acción (teclado y mando).
+	var focus := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	var focused_action := str(focus.get_meta("action", "")) if focus and _grid.is_ancestor_of(focus) else ""
 	for child in _grid.get_children():
+		_grid.remove_child(child)
 		child.queue_free()
+	var first: Button = null
+	var refocus: Button = null
 	for action in Settings.REBINDABLE_ACTIONS:
 		var name_label := Label.new()
 		name_label.text = "ACTION_" + action.to_upper()
@@ -61,15 +74,25 @@ func refresh() -> void:
 		_grid.add_child(name_label)
 		var key_label := Label.new()
 		key_label.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
-		key_label.text = tr("CONTROLS_PRESS_KEY") if _waiting_for == action else Settings.get_binding_text(action)
-		key_label.custom_minimum_size.x = 220
+		# Todas las teclas de la acción, por ejemplo "E / Clic izquierdo".
+		key_label.text = tr("CONTROLS_PRESS_KEY") if _waiting_for == action else Settings.get_bindings_text(action)
+		key_label.custom_minimum_size.x = 300
 		key_label.modulate = UIStyle.COLOR_HIGHLIGHT if _waiting_for == action else Color.WHITE
 		_grid.add_child(key_label)
 		var change := Button.new()
 		change.text = "CONTROLS_CHANGE"
 		change.custom_minimum_size = Vector2(160, 40)
 		change.pressed.connect(start_listening.bind(action))
+		change.set_meta("action", action)
 		_grid.add_child(change)
+		if first == null:
+			first = change
+		if action == focused_action:
+			refocus = change
+	if refocus:
+		refocus.grab_focus()
+	elif visible and is_inside_tree() and get_viewport().gui_get_focus_owner() == null and first:
+		first.grab_focus.call_deferred()
 
 
 func start_listening(action: String) -> void:
@@ -82,7 +105,9 @@ func start_listening(action: String) -> void:
 func try_assign(event: InputEvent) -> bool:
 	if _waiting_for == "":
 		return false
-	if event is InputEventKey and (event as InputEventKey).physical_keycode == KEY_ESCAPE:
+	# Esc (o B en el mando) cancela; el mando no se reasigna.
+	if (event is InputEventKey and (event as InputEventKey).physical_keycode == KEY_ESCAPE) \
+			or (event is InputEventJoypadButton and event.is_action_pressed("ui_cancel")):
 		_waiting_for = ""
 		_message.text = tr("CONTROLS_CANCELLED")
 		refresh()

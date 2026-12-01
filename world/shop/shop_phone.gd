@@ -27,6 +27,7 @@ static func create() -> ShopPhone:
 	label.font_size = 36
 	label.outline_size = 10
 	phone.add_child(label)
+	label.add_to_group(NpcVisuals.BUBBLE_GROUP)  # se oculta en el modo foto
 	return phone
 
 

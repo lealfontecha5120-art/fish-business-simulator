@@ -5,6 +5,7 @@ var _continue_button: Button
 var _new_button: Button
 var _menu_root: Control
 var _confirm_root: Control
+var _confirm_no: Button
 var _options: OptionsMenu
 var credits: CreditsPage
 
@@ -38,7 +39,9 @@ func _ready() -> void:
 	_new_button = _add_button(column, "MENU_NEW_GAME", _on_new_game)
 	_add_button(column, "MENU_OPTIONS", _open_options)
 	_add_button(column, "MENU_CREDITS", _open_credits)
-	_add_button(column, "MENU_QUIT", func() -> void: get_tree().quit())
+	_add_button(column, "MENU_QUIT", func() -> void:
+		Settings.flush()
+		get_tree().quit())
 
 	var version := Label.new()
 	version.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
@@ -63,7 +66,8 @@ func _ready() -> void:
 	credits.visible = false
 	credits.closed.connect(func() -> void:
 		credits.visible = false
-		_menu_root.visible = true)
+		_menu_root.visible = true
+		_refresh())
 	add_child(credits)
 	_refresh()
 
@@ -90,10 +94,20 @@ func _build_confirm() -> void:
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(text)
 	_add_button(column, "MENU_CONFIRM_YES", _start_new_game)
-	_add_button(column, "MENU_CONFIRM_NO", func() -> void:
-		_confirm_root.visible = false
-		_menu_root.visible = true
-		_refresh())
+	_confirm_no = _add_button(column, "MENU_CONFIRM_NO", _cancel_new_game)
+
+
+func _cancel_new_game() -> void:
+	_confirm_root.visible = false
+	_menu_root.visible = true
+	_refresh()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	# Esc o B en la pregunta de "Nueva partida" es "No".
+	if _confirm_root.visible and event.is_action_pressed("ui_cancel"):
+		_cancel_new_game()
+		get_viewport().set_input_as_handled()
 
 
 ## Actualiza el botón Continuar según la partida guardada.
@@ -120,6 +134,8 @@ func _on_new_game() -> void:
 	if SaveGame.exists():
 		_menu_root.visible = false
 		_confirm_root.visible = true
+		# "No" tiene el foco para no borrar la partida por accidente.
+		_confirm_no.grab_focus.call_deferred()
 	else:
 		_start_new_game()
 

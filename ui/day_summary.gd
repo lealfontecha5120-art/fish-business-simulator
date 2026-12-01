@@ -53,6 +53,7 @@ func _build(column: VBoxContainer) -> void:
 	var zones_scroll := ScrollContainer.new()
 	zones_scroll.custom_minimum_size = Vector2(0, 360)
 	zones_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	zones_scroll.follow_focus = true
 	right.add_child(zones_scroll)
 	_zones_box = VBoxContainer.new()
 	_zones_box.add_theme_constant_override("separation", 8)
@@ -208,8 +209,14 @@ func _refresh_plan() -> void:
 	_next_button.text = "DEMO_END_BUTTON" if GameState.is_demo_over() else "SUMMARY_NEXT_DAY"
 	_tomorrow.text = "\n".join(plan)
 
+	# Si el foco estaba en un botón de la lista, pasa a "Siguiente día" (los botones se rehacen).
+	var focus := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	var had_focus := focus != null and _zones_box.is_ancestor_of(focus)
 	for child in _zones_box.get_children():
+		_zones_box.remove_child(child)
 		child.queue_free()
+	if had_focus and visible:
+		_next_button.grab_focus()
 	for z in GameState.zones:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 14)

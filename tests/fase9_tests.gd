@@ -19,6 +19,7 @@ func run() -> void:
 	await _test_photo_and_gamepad()
 	await _test_audit_fixes()
 	await _test_audit_fixes_shop()
+	await _test_audit_fixes_ui()
 	await _test_seasons()
 	_test_new_species()
 	await _test_influencer()
@@ -754,6 +755,334 @@ func _test_audit_fixes_shop() -> void:
 	check(got < GameState.get_local("casa_esperanza").price, "vender la casa recién comprada no da ganancia (90 % del precio)")
 	check(GameState.sale_value("local_esperanza") == GameState.get_local("local_esperanza").renovated_value,
 		"un local renovado se sigue vendiendo a su valor de renovado")
+	GameState.new_game()
+
+
+# --- Errores de la revisión: menús, mando y opciones -------------------------------------
+
+func _release(ev: InputEvent) -> InputEvent:
+	var up := ev.duplicate() as InputEvent
+	if up is InputEventKey:
+		(up as InputEventKey).pressed = false
+	elif up is InputEventJoypadButton:
+		(up as InputEventJoypadButton).pressed = false
+	elif up is InputEventMouseButton:
+		(up as InputEventMouseButton).pressed = false
+	return up
+
+
+func _push(ev: InputEvent) -> void:
+	get_viewport().push_input(ev)
+	get_viewport().push_input(_release(ev))
+
+
+func _key_event(code: Key) -> InputEventKey:
+	var ev := InputEventKey.new()
+	ev.physical_keycode = code
+	ev.keycode = code
+	ev.pressed = true
+	return ev
+
+
+func _test_menu() -> GameMenu:
+	var m := GameMenu.new()
+	add_child(m)
+	for i in 3:
+		var b := Button.new()
+		b.text = "B%d" % i
+		m._column.add_child(b)
+		if i == 0:
+			m._first_focus = b
+	return m
+
+
+func _focus_in(node: Node) -> bool:
+	var owner := get_viewport().gui_get_focus_owner()
+	return owner != null and node.is_ancestor_of(owner)
+
+
+func _test_audit_fixes_ui() -> void:
+	print("-- Fase 9: errores de la revisión (menús, mando y opciones)")
+	GameState.new_game()
+	# A acepta y B vuelve en todos los menús (Godot no los trae para el mando)
+	check(InputMap.action_get_events("ui_accept").any(func(e: InputEvent) -> bool:
+		return e is InputEventJoypadButton and (e as InputEventJoypadButton).button_index == JOY_BUTTON_A),
+		"A del mando acepta en los menús")
+	check(InputMap.action_get_events("ui_cancel").any(func(e: InputEvent) -> bool:
+		return e is InputEventJoypadButton and (e as InputEventJoypadButton).button_index == JOY_BUTTON_B),
+		"B del mando vuelve en los menús")
+	var holder := Control.new()
+	add_child(holder)
+	var button := Button.new()
+	holder.add_child(button)
+	var presses := [0]
+	button.pressed.connect(func() -> void: presses[0] += 1)
+	await get_tree().process_frame
+	button.grab_focus()
+	_push(_pad(JOY_BUTTON_A))
+	check(presses[0] == 1, "A pulsa el botón que tiene el foco")
+	holder.queue_free()
+
+	# Menús uno encima de otro: B cierra el de arriba y el de abajo recupera el foco
+	var under := _test_menu()
+	var over := _test_menu()
+	under.open()
+	await get_tree().process_frame
+	over.open()
+	await get_tree().process_frame
+	check(_focus_in(over), "al abrir un menú, su primer botón tiene el foco")
+	_push(_pad(JOY_BUTTON_B))
+	check(not over.visible and under.visible and get_tree().paused, "B cierra el menú de arriba (el de abajo sigue abierto)")
+	await get_tree().process_frame
+	check(_focus_in(under), "el menú de abajo recupera el foco")
+	var focused := get_viewport().gui_get_focus_owner()
+	focused.get_parent().remove_child(focused)
+	focused.queue_free()
+	check(get_viewport().gui_get_focus_owner() == null, "(prueba) se borró el botón que tenía el foco")
+	_push(_key_event(KEY_DOWN))
+	check(_focus_in(under), "si se pierde el foco, la primera flecha (o la cruceta) lo devuelve")
+	under.close()
+	over.queue_free()
+	under.queue_free()
+	check(not get_tree().paused, "al cerrar el último menú el juego sigue")
+
+	# Resumen del día: elegir zona no deja el teclado/mando sin foco; el panel se desplaza con la interfaz grande
+	GameState.money = 1000.0
+	GameState.reputation = 5.0
+	GameState.unlock_zone("plaza")
+	var site: WorkSite = load("res://world/zones/barrio.tscn").instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	site.spawner.auto_spawn = false
+	await get_tree().process_frame
+	Settings.set_value("ui_scale", 1.4)
+	GameState.advance_minutes(24 * 60)
+	var summary: DaySummary = site.menus["summary"]
+	await get_tree().process_frame
+	var work_here: Button = null
+	for b in summary._zones_box.find_children("*", "Button", true, false):
+		if (b as Button).text == tr("ZONE_WORK_HERE") and not (b as Button).disabled:
+			work_here = b
+	check(work_here != null, "(prueba) el resumen tiene el botón 'Trabajar aquí' de la plaza")
+	if work_here:
+		work_here.grab_focus()
+		work_here.pressed.emit()
+		check(get_viewport().gui_get_focus_owner() == summary._next_button, "al elegir zona, el foco pasa a 'Siguiente día'")
+	check(summary.find_child("PanelScroll", true, false) is ScrollContainer and (summary.find_child("PanelScroll", true, false) as ScrollContainer).follow_focus,
+		"los menús se desplazan si no caben en la pantalla (y siguen al botón con el foco)")
+	# Un panel alto en una pantalla pequeña: al dar el foco al último botón, se desplaza hasta él.
+	var small := Control.new()
+	small.size = Vector2(700, 300)
+	add_child(small)
+	var tall := UIStyle.make_centered_panel(small, 500.0)
+	var last: Button = null
+	for i in 12:
+		last = UIStyle.make_button("MENU_BACK")
+		tall.add_child(last)
+	for i in 2:
+		await get_tree().process_frame
+	last.grab_focus()
+	for i in 3:
+		await get_tree().process_frame
+	var area := (small.get_node("PanelScroll") as Control).get_global_rect()
+	check(area.encloses(last.get_global_rect().grow(-1.0)), "si el panel no cabe, se desplaza hasta el botón con el foco (como 'Siguiente día' con la interfaz grande)")
+	small.queue_free()
+	Settings.set_value("ui_scale", 1.0)
+	summary.close()
+	site.queue_free()
+	await get_tree().process_frame
+	get_tree().paused = false
+
+	# Las opciones cambiadas con el juego en pausa se guardan (y al salir se guarda lo pendiente)
+	var test_path := "user://test_settings_pause.cfg"
+	var real_path: String = Settings.save_path
+	var music: float = Settings.get_value("volume_music")
+	Settings.save_path = test_path
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(test_path))
+	get_tree().paused = true
+	Settings.set_value("volume_music", 0.3)
+	await get_tree().create_timer(0.8, true).timeout
+	check(FileAccess.file_exists(test_path), "las opciones cambiadas desde la pausa se guardan")
+	get_tree().paused = false
+	Settings.set_value("volume_music", 0.45)
+	Settings.flush()
+	var cfg := ConfigFile.new()
+	cfg.load(test_path)
+	check(is_equal_approx(float(cfg.get_value(Settings.SECTION, "volume_music", 0.0)), 0.45), "al salir del juego se guarda el último cambio")
+	Settings.set_value("volume_music", music)
+	Settings.flush()
+	Settings.save_path = real_path
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(test_path))
+
+	# Ventana: no se restaura una ventana maximizada al mover una opción
+	check(Settings.window_mode_for(Settings.WindowMode.WINDOWED, DisplayServer.WINDOW_MODE_MAXIMIZED) == DisplayServer.WINDOW_MODE_MAXIMIZED,
+		"en modo ventana, una ventana maximizada se queda maximizada")
+	check(Settings.window_mode_for(Settings.WindowMode.WINDOWED, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN) == DisplayServer.WINDOW_MODE_WINDOWED
+		and Settings.window_mode_for(Settings.WindowMode.FULLSCREEN, DisplayServer.WINDOW_MODE_WINDOWED) == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN,
+		"pantalla completa y ventana siguen funcionando")
+
+	# Minijuego: el clic cuenta aunque la interfaz esté encima
+	var game := TimingMinigame.new()
+	add_child(game)
+	await get_tree().process_frame
+	game.visible = true
+	for i in 2:
+		await get_tree().process_frame
+	game._flash = 0.0
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	_push(click)
+	check(not game._cancel.get_global_rect().has_point(game.get_global_mouse_position()) and game._flash > 0.0,
+		"en el minijuego de reparar, el clic también cuenta")
+	game.visible = false
+	game.queue_free()
+
+	# Menú principal: el foco no se pierde y la pregunta de nueva partida se responde con teclado o mando
+	GameState.new_game()
+	SaveGame.save()
+	var menu: Control = load("res://ui/main_menu.tscn").instantiate()
+	add_child(menu)
+	await get_tree().process_frame
+	menu._open_credits()
+	await get_tree().process_frame
+	check(_focus_in(menu.credits), "en los créditos el botón Volver tiene el foco")
+	_push(_pad(JOY_BUTTON_B))
+	await get_tree().process_frame
+	check(not menu.credits.visible and _focus_in(menu._menu_root), "al cerrar los créditos un botón del menú tiene el foco")
+	menu._on_new_game()
+	await get_tree().process_frame
+	check(get_viewport().gui_get_focus_owner() == menu._confirm_no, "al preguntar por nueva partida, 'No' tiene el foco")
+	_push(_pad(JOY_BUTTON_B))
+	check(not menu._confirm_root.visible and menu._menu_root.visible, "B (o Esc) responde que no")
+	menu.queue_free()
+	await get_tree().process_frame
+	SaveGame.delete()
+
+	# Créditos en el idioma nuevo sin reiniciar
+	var credits := CreditsPage.new()
+	add_child(credits)
+	await get_tree().process_frame
+	var locale := TranslationServer.get_locale()
+	TranslationServer.set_locale("en")
+	await get_tree().process_frame
+	var text_en := (credits.body.get_child(0) as Label).text
+	TranslationServer.set_locale("es")
+	await get_tree().process_frame
+	var text_es := (credits.body.get_child(0) as Label).text
+	check(text_en != text_es and text_es == tr("CREDITS_TEAM"), "los créditos cambian de idioma sin volver a abrir el juego")
+	TranslationServer.set_locale(locale)
+	credits.queue_free()
+
+	# Páginas de solo texto: se desplazan con el stick derecho
+	var goals := GoalsPage.new()
+	add_child(goals)
+	goals.visible = false
+	goals.visible = true
+	for i in 3:
+		await get_tree().process_frame
+	check(_focus_in(goals), "en Metas el botón Volver tiene el foco")
+	goals.set_process(false)
+	Input.action_press("look_down", 1.0)
+	goals._process(0.5)
+	Input.action_release("look_down")
+	check(goals._scroll.scroll_vertical > 0, "el stick derecho desplaza las páginas de Metas, Cómo jugar y Créditos")
+	goals.queue_free()
+
+	# Teclas reasignadas: el clic se mantiene, los textos muestran la tecla nueva, teclas fijas protegidas
+	var f_key := _key_event(KEY_F)
+	check(Settings.rebind("interact", f_key), "se puede cambiar la tecla de usar")
+	var events := InputMap.action_get_events("interact")
+	var has_f := events.any(func(e: InputEvent) -> bool: return e is InputEventKey and (e as InputEventKey).physical_keycode == KEY_F)
+	var has_e := events.any(func(e: InputEvent) -> bool: return e is InputEventKey and (e as InputEventKey).physical_keycode == KEY_E)
+	var has_click := events.any(func(e: InputEvent) -> bool: return e is InputEventMouseButton and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT)
+	check(has_f and has_click and not has_e, "al cambiar la E por la F, el clic izquierdo sigue sirviendo para usar")
+	check(Settings.get_bindings_text("interact").contains("F") and Settings.get_bindings_text("interact").contains(tr("KEY_MOUSE_LEFT")),
+		"el panel de teclas muestra la tecla y el clic")
+	check(Settings.key_text(tr("PROMPT_HOLDING")).begins_with("F:") and Settings.key_text(tr("HAGGLE_PROMPT")).begins_with("F:"),
+		"las ayudas en pantalla muestran la tecla nueva")
+	var how := HowToPlay.new()
+	add_child(how)
+	await get_tree().process_frame
+	var controls_text := ""
+	for label: Label in how._texts:
+		if how._texts[label] == "HOWTO_CONTROLS":
+			controls_text = label.text
+	check(controls_text != "" and not controls_text.contains("{") and controls_text.contains("F "),
+		"Cómo jugar explica los controles con las teclas actuales")
+	how.queue_free()
+	Input.parse_input_event(_key_event(KEY_F))
+	Input.flush_buffered_events()
+	check(Interactor._interact_key_or_pad_pressed(), "mantener la tecla nueva cuenta para trabajar (también con el ratón suelto)")
+	Input.parse_input_event(_release(_key_event(KEY_F)))
+	Input.flush_buffered_events()
+	check(not Interactor._interact_key_or_pad_pressed(), "al soltarla deja de trabajar")
+	var left := InputEventMouseButton.new()
+	left.button_index = MOUSE_BUTTON_LEFT
+	check(Settings.rebind("interact", left), "se puede dejar solo el clic para usar")
+	var kb_mouse := InputMap.action_get_events("interact").filter(func(e: InputEvent) -> bool:
+		return e is InputEventKey or e is InputEventMouseButton)
+	check(kb_mouse.size() == 1, "sin repetir el clic")
+	check(Settings.binding_conflict("toggle_help", _key_event(KEY_F10)) == "photo_mode" and not Settings.rebind("toggle_help", _key_event(KEY_F10)),
+		"no deja usar las teclas fijas (pausa, F3, F4, F10, F12)")
+	check(tr("ACTION_PHOTO_MODE") != "ACTION_PHOTO_MODE", "el aviso dice qué tecla fija es")
+	Settings.reset_bindings()
+	check(Settings.key_text("{interact}: x") == "E: x" and Settings.key_text("sin teclas") == "sin teclas", "con las teclas de fábrica vuelve la E")
+
+	# Panel de teclas: B cancela la espera y el foco no se pierde
+	var options := OptionsMenu.new()
+	add_child(options)
+	await get_tree().process_frame
+	options._controls.visible = true
+	await get_tree().process_frame
+	check(_focus_in(options._controls), "al abrir el panel de teclas hay un botón con el foco")
+	options._controls.start_listening("jump")
+	check(options._controls.try_assign(_pad(JOY_BUTTON_B)) and options._controls._waiting_for == "", "B del mando cancela el cambio de tecla")
+	options.queue_free()
+	await get_tree().process_frame
+
+	# Modo foto y modo construir, y el dinero flotante en el modo foto
+	GameState.new_game()
+	GameState.money = 3000.0
+	GameState.reputation = 4.5
+	var p := GameState.get_property("local_plaza")
+	p["owned"] = true
+	p["completed"] = true
+	GameState.advance_day(GameState.LOCAL_CHOICE_PREFIX + "local_plaza")
+	var local_site: RenovationSite = load(GameState.get_local("local_plaza").scene_path).instantiate()
+	local_site.change_scene_on_zone_change = false
+	local_site.autosave = false
+	add_child(local_site)
+	for i in 3:
+		await get_tree().process_frame
+	var camera_notices := [0]
+	local_site.player.camera_mode_changed.connect(func(_tp: bool) -> void: camera_notices[0] += 1)
+	local_site.hud.set_photo_mode(true)
+	local_site.build_mode.enter()
+	local_site.build_mode.exit()
+	check(not local_site.hud.visible and local_site.hud.photo_mode, "salir de construir no muestra el HUD si el modo foto sigue encendido")
+	check(camera_notices[0] == 0, "salir de construir no muestra el aviso de cambio de cámara")
+	var popup := MoneyPopup.spawn(local_site, Vector3(0, 1, 0), "+$1.00")
+	check(popup != null and not popup.visible, "en el modo foto no aparece el dinero flotante")
+	local_site.hud.set_photo_mode(false)
+	check(local_site.hud.visible, "al apagar el modo foto vuelve el HUD")
+	# Pausa: B sigue el juego
+	var pause := local_site.get_node("PauseMenu")
+	pause.open()
+	_push(_pad(JOY_BUTTON_B))
+	check(not pause.visible and not get_tree().paused, "B en la pausa vuelve al juego")
+	local_site.queue_free()
+	await get_tree().process_frame
+	get_tree().paused = false
+
+	# Otros
+	check(MeshBuilder.vertex_color_material().vertex_color_is_srgb, "lo unido se ve del mismo color que los bloques sueltos (sRGB)")
+	check(SteamService.init_ex_args(["retrieve_stats", "app_id"], 480) == [false, 480]
+		and SteamService.init_ex_args(["app_id", "embed_callbacks"], 480) == [480, false],
+		"Steam se inicia bien con GodotSteam viejo y nuevo")
+	check(not FileAccess.get_file_as_string("res://.gitignore").contains("export_presets.cfg"),
+		"la configuración de exportación se sube a GitHub")
 	GameState.new_game()
 
 

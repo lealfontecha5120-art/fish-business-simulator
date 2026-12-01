@@ -29,7 +29,7 @@ OPT_SHOW_FPS,Mostrar FPS,Show FPS
 LANG_ES,Español,Español
 LANG_EN,English,English
 PROMPT_GRAB,E: agarrar %s,E: pick up %s
-PROMPT_HOLDING,E: soltar    Clic derecho: lanzar,E: drop    Right click: throw
+PROMPT_HOLDING,{interact}: soltar    {throw}: lanzar,{interact}: drop    {throw}: throw
 PROMPT_SWITCH_ON,E: encender la luz,E: turn the light on
 PROMPT_SWITCH_OFF,E: apagar la luz,E: turn the light off
 ITEM_FISH,pescado (prueba),fish (test)
@@ -176,7 +176,7 @@ GOAL_CATCH_THIEF,"¡Un ladrón se lleva su pescado! Alcáncelo, mírelo y pulse 
 GOAL_HAGGLE,"Un cliente pide descuento: E acepta, clic derecho mantiene el precio","A customer wants a discount: E accepts, right click keeps the price"
 GOAL_TRASH,Hay pescado dañado: bótelo en la caneca verde,There is spoiled fish: throw it in the green bin
 HAGGLE_BUBBLE,¿Me lo deja en %s?,Would you take %s?
-HAGGLE_PROMPT,E: aceptar %s    Clic derecho: mantener %s,E: accept %s    Right click: keep %s
+HAGGLE_PROMPT,{interact}: aceptar %s    {throw}: mantener %s,{interact}: accept %s    {throw}: keep %s
 HUD_DAY_START,Día %d · %s · %s · %s,Day %d · %s · %s · %s
 INSPECTION_FAIL,Multa del inspector: %d pescado(s) dañado(s). −%s,Inspector's fine: %d spoiled fish. −%s
 INSPECTION_PASS,El inspector lo felicita: todo limpio y fresco,The inspector congratulates you: all clean and fresh
@@ -331,7 +331,7 @@ LOCAL_SIGN_SOLD,VENDIDO,SOLD
 LOCAL_SIGN_TITLE,SE VENDE,FOR SALE
 LOCAL_VALUE,Valor después de renovar: %s,Value after renovation: %s
 MINIGAME_CANCEL,Cancelar,Cancel
-MINIGAME_HELP,Pulse E o clic cuando la aguja blanca esté en la zona verde (%d/%d),Press E or click when the white needle is in the green zone (%d/%d)
+MINIGAME_HELP,Pulse {interact} o clic cuando la aguja blanca esté en la zona verde (%d/%d),Press {interact} or click when the white needle is in the green zone (%d/%d)
 PROMPT_LOCAL,E: ver el local (%s),E: see the shop (%s)
 PROMPT_RENO_BOARD,E: lista de tareas de la renovación,E: renovation task list
 RENO_ACTION_DIRT,Mantenga clic: limpiar la mancha (%d%%),Hold click: clean the stain (%d%%)
@@ -341,7 +341,7 @@ RENO_ACTION_WINDOW,Mantenga clic: cambiar el vidrio (%d%%),Hold click: replace t
 RENO_ACTION_TRASH,E: recoger la basura,E: pick up the trash
 RENO_ACTION_PIPE,E: arreglar la fuga de la tubería,E: fix the leaking pipe
 RENO_ACTION_ELECTRIC,E: arreglar el tablero eléctrico,E: fix the electrical panel
-RENO_ACTION_PAINT,Mantenga clic: pintar de %s (%d%%)    R: otro color,Hold click: paint %s (%d%%)    R: other color
+RENO_ACTION_PAINT,Mantenga clic: pintar de %s (%d%%)    {offer_extra}: otro color,Hold click: paint %s (%d%%)    {offer_extra}: other color
 RENO_BOARD_LABEL,LISTA DE TAREAS,TASK LIST
 RENO_COLOR_SELECTED,Color: %s,Color: %s
 RENO_COL_TASK,Tarea,Task
@@ -387,7 +387,7 @@ TOOL_REPAIR_2,Taladro y espátula,Drill and trowel
 TOOL_REPAIR_3,Kit profesional de construcción,Professional construction kit
 BUILD_TITLE,MODO CONSTRUIR,BUILD MODE
 BUILD_MONEY,Dinero:,Money:
-BUILD_HELP,Elija un mueble abajo · Clic: colocar · R: rotar · Clic derecho: cancelar · Clic sobre un mueble: moverlo · X: vender (80 %) · WASD: mover cámara · Q/E: girar · Rueda: acercar · B: salir,Pick an item below · Click: place · R: rotate · Right click: cancel · Click an item: move it · X: sell (80%) · WASD: move camera · Q/E: turn · Wheel: zoom · B: exit
+BUILD_HELP,Elija un mueble abajo · Clic: colocar · R: rotar · Clic derecho: cancelar · Clic sobre un mueble: moverlo · X: vender (80 %) · WASD: mover cámara · Q/E: girar · Rueda: acercar · {build_mode}: salir,Pick an item below · Click: place · R: rotate · Right click: cancel · Click an item: move it · X: sell (80%) · WASD: move camera · Q/E: turn · Wheel: zoom · {build_mode}: exit
 BUILD_CHECKLIST,Para abrir la pescadería:,To open the fish shop:
 BUILD_ATTRACTIVENESS,Atractivo: %d puntos,Attractiveness: %d points
 BUILD_READY,¡Lista para abrir! Elija 'Abrir' en el resumen del día,Ready to open! Choose 'Open' in the day summary
@@ -494,11 +494,13 @@ HOME_ESPERANZA,Casa en La Esperanza,House in La Esperanza
 HOME_ESPERANZA_DESC,Una casa amplia y luminosa en el barrio. Dormir en su propia cama le devuelve toda la energía y decorarla le sube el ánimo.,"A roomy, bright house in the neighborhood. Sleeping in your own bed restores all your energy and decorating it lifts your mood."
 HOWTO_TITLE,Cómo jugar,How to play
 HOWTO_CONTROLS_TITLE,Controles,Controls
-HOWTO_CONTROLS,"WASD: moverse · Shift: correr · Espacio: saltar · Ratón: mirar · V: primera o tercera persona
-E o clic: agarrar, usar, entregar · Mantener clic: trabajar (escamar, limpiar, pintar) · Clic derecho: lanzar o decir que no · R: ñapa o cambiar color
-Tab: mapa de la ciudad · B: modo construir (en su local o casa) · Esc: pausa · F1: ayuda · F3: FPS Modo foto: F10 oculta la interfaz y F12 guarda una captura (en la carpeta ""capturas"" del juego). Con mando: stick izquierdo para moverse, derecho para mirar, X interactuar, A saltar, B ñapa, Y cámara, Back mapa, Start pausa y cruceta arriba para construir.","WASD: move · Shift: run · Space: jump · Mouse: look · V: first or third person
-E or click: grab, use, hand over · Hold click: work (scale, clean, paint) · Right click: throw or say no · R: ñapa or change color
-Tab: city map · B: build mode (in your shop or home) · Esc: pause · F1: help · F3: FPS Photo mode: F10 hides the interface and F12 saves a screenshot (in the game's ""capturas"" folder). With a gamepad: left stick to move, right stick to look, X interact, A jump, B ñapa, Y camera, Back map, Start pause and D-pad up to build."
+HOWTO_CONTROLS,"{move_forward}/{move_left}/{move_back}/{move_right}: moverse · {sprint}: correr · {jump}: saltar · Ratón: mirar · {toggle_camera}: primera o tercera persona
+{interact} o clic: agarrar, usar, entregar · Mantener clic: trabajar (escamar, limpiar, pintar) · {throw}: lanzar o decir que no · {offer_extra}: ñapa o cambiar color
+{tablet}: mapa de la ciudad · {build_mode}: modo construir (en su local o casa) · Esc: pausa · {toggle_help}: ayuda · F3: FPS
+Modo foto: F10 oculta la interfaz y F12 guarda una captura (en la carpeta ""capturas"" del juego). Con mando: stick izquierdo para moverse, derecho para mirar, X interactuar, A saltar, B ñapa, Y cámara, Back mapa, Start pausa y cruceta arriba para construir. En los menús: A aceptar y B volver.","{move_forward}/{move_left}/{move_back}/{move_right}: move · {sprint}: run · {jump}: jump · Mouse: look · {toggle_camera}: first or third person
+{interact} or click: grab, use, hand over · Hold click: work (scale, clean, paint) · {throw}: throw or say no · {offer_extra}: ñapa or change color
+{tablet}: city map · {build_mode}: build mode (in your shop or home) · Esc: pause · {toggle_help}: help · F3: FPS
+Photo mode: F10 hides the interface and F12 saves a screenshot (in the game's ""capturas"" folder). With a gamepad: left stick to move, right stick to look, X interact, A jump, B ñapa, Y camera, Back map, Start pause and D-pad up to build. In menus: A to accept and B to go back."
 HOWTO_STREET_TITLE,Vender en la calle,Selling on the street
 HOWTO_STREET,"Cada día va de 6:00 a 14:00 (unos 10 minutos). Compre pescado y hielo al mayorista; el hielo mantiene el pescado fresco. Fije sus precios en la pizarra. Bote el pescado dañado en la caneca: si el inspector lo encuentra, lo multa.","Each day runs from 6:00 to 14:00 (about 10 minutes). Buy fish and ice from the wholesaler; ice keeps fish fresh. Set your prices on the board. Throw spoiled fish in the bin: if the inspector finds it, you get fined."
 HOWTO_CUSTOMERS_TITLE,Atender clientes,Serving customers
@@ -762,3 +764,8 @@ INFLUENCER_BAD,La influenciadora publicó una mala reseña: baja su reputación,
 SUMMARY_INFLUENCER_GOOD,Reseña de la influenciadora: excelente (más gente el resto del día),Influencer review: excellent (more people for the rest of the day)
 SUMMARY_INFLUENCER_OK,Reseña de la influenciadora: normal,Influencer review: average
 SUMMARY_INFLUENCER_BAD,Reseña de la influenciadora: mala,Influencer review: bad
+ACTION_PAUSE,Pausa (tecla fija),Pause (fixed key)
+ACTION_TOGGLE_FPS,Contador de FPS (tecla fija),FPS counter (fixed key)
+ACTION_STRESS_TEST,Prueba de rendimiento (tecla fija),Performance test (fixed key)
+ACTION_PHOTO_MODE,Modo foto (tecla fija),Photo mode (fixed key)
+ACTION_SCREENSHOT,Captura de pantalla (tecla fija),Screenshot (fixed key)

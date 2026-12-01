@@ -32,13 +32,36 @@ func _try_init() -> void:
 	_steam = Engine.get_singleton("Steam")
 	OS.set_environment("SteamAppId", str(app_id))
 	OS.set_environment("SteamGameId", str(app_id))
-	var result: Variant = _steam.call("steamInitEx", false, app_id) if _steam.has_method("steamInitEx") else _steam.call("steamInit")
+	var result: Variant
+	if _steam.has_method("steamInitEx"):
+		result = _steam.callv("steamInitEx", init_ex_args(_arg_names(_steam, "steamInitEx"), app_id))
+	else:
+		result = _steam.call("steamInit")
 	if result is Dictionary:
 		available = int((result as Dictionary).get("status", 1)) == 0
 	else:
 		available = bool(result)
 	if not available:
 		push_warning("Steam no se pudo iniciar: %s" % str(result))
+
+
+## Argumentos de steamInitEx según la versión de GodotSteam: las versiones viejas piden
+## (retrieve_stats, app_id) y las nuevas (app_id, embed_callbacks). Los callbacks se corren
+## aquí mismo en _process, así que no se piden "embebidos".
+static func init_ex_args(arg_names: Array, app_id: int) -> Array:
+	if not arg_names.is_empty() and str(arg_names[0]) == "retrieve_stats":
+		return [false, app_id]
+	return [app_id, false]
+
+
+static func _arg_names(obj: Object, method: String) -> Array:
+	for m: Dictionary in obj.get_method_list():
+		if str(m.get("name", "")) == method:
+			var names := []
+			for a: Dictionary in m.get("args", []):
+				names.append(str(a.get("name", "")))
+			return names
+	return []
 
 
 func _process(_delta: float) -> void:

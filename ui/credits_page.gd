@@ -8,6 +8,9 @@ signal closed
 const TEAM_KEYS: Array[String] = ["CREDITS_TEAM", "CREDITS_CODE", "CREDITS_SOUND", "CREDITS_ART", "CREDITS_THANKS"]
 
 var body: VBoxContainer
+var _scroll: ScrollContainer
+var _back: Button
+var _locale := ""
 
 
 func _ready() -> void:
@@ -21,14 +24,41 @@ func _ready() -> void:
 	add_child(dim)
 	var column := UIStyle.make_centered_panel(self, 1200.0)
 	column.add_child(UIStyle.make_title("CREDITS_TITLE", 34))
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(1140, 640)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	column.add_child(scroll)
+	_scroll = ScrollContainer.new()
+	_scroll.custom_minimum_size = Vector2(1140, 640)
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(_scroll)
 	body = VBoxContainer.new()
 	body.size_flags_horizontal = SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 10)
-	scroll.add_child(body)
+	_scroll.add_child(body)
+	_fill()
+	_back = UIStyle.make_button("MENU_BACK")
+	_back.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_back.pressed.connect(func() -> void: closed.emit())
+	column.add_child(_back)
+	visibility_changed.connect(func() -> void:
+		if visible:
+			_scroll.scroll_vertical = 0
+			_back.grab_focus.call_deferred())
+
+
+func _notification(what: int) -> void:
+	# Si cambian el idioma en Opciones, los créditos se vuelven a escribir en el idioma nuevo.
+	if what == NOTIFICATION_TRANSLATION_CHANGED and body and TranslationServer.get_locale() != _locale:
+		for child in body.get_children():
+			body.remove_child(child)
+			child.queue_free()
+		_fill()
+
+
+func _process(delta: float) -> void:
+	if visible:
+		UIStyle.scroll_with_gamepad(_scroll, delta, true)
+
+
+func _fill() -> void:
+	_locale = TranslationServer.get_locale()
 	for key in TEAM_KEYS:
 		_paragraph(tr(key), 20)
 	_paragraph(tr("CREDITS_GODOT_TITLE"), 24, UIStyle.COLOR_HIGHLIGHT)
@@ -42,10 +72,6 @@ func _ready() -> void:
 			parts.append("%s (%s)" % [", ".join(PackedStringArray(p.get("copyright", []))), p.get("license", "")])
 		lines.append("%s: %s" % [component.get("name", ""), "; ".join(parts)])
 	_paragraph("\n".join(lines), 13)
-	var back := UIStyle.make_button("MENU_BACK")
-	back.size_flags_horizontal = SIZE_SHRINK_CENTER
-	back.pressed.connect(func() -> void: closed.emit())
-	column.add_child(back)
 
 
 func _paragraph(text: String, size: int, color := Color.WHITE) -> void:

@@ -22,6 +22,7 @@ var _help: Label
 var _zone: ColorRect
 var _needle: ColorRect
 var _flash := 0.0
+var _cancel: Button
 
 
 func _init() -> void:
@@ -48,10 +49,10 @@ func _build(column: VBoxContainer) -> void:
 	_needle.color = Color(1, 1, 1)
 	_needle.size = Vector2(6, 56)
 	bar.add_child(_needle)
-	var cancel := UIStyle.make_button("MINIGAME_CANCEL")
-	cancel.size_flags_horizontal = SIZE_SHRINK_CENTER
-	cancel.pressed.connect(close)
-	column.add_child(cancel)
+	_cancel = UIStyle.make_button("MINIGAME_CANCEL")
+	_cancel.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_cancel.pressed.connect(close)
+	column.add_child(_cancel)
 
 
 func start_for(o: RenoObject) -> void:
@@ -78,7 +79,7 @@ func _new_zone() -> void:
 
 
 func _update_view() -> void:
-	_help.text = tr("MINIGAME_HELP") % [hits, HITS_NEEDED]
+	_help.text = Settings.key_text(tr("MINIGAME_HELP")) % [hits, HITS_NEEDED]
 	_zone.position = Vector2((zone_center - zone_width * 0.5) * BAR_WIDTH, 0)
 	_zone.size = Vector2(zone_width * BAR_WIDTH, 44)
 	_needle.position = Vector2(needle * BAR_WIDTH - 3, -6)
@@ -118,6 +119,17 @@ func press(at := -1.0) -> bool:
 		finished.emit(true)
 	_update_view()
 	return hit
+
+
+## El clic izquierdo en cualquier parte (menos en "Cancelar") también cuenta: la interfaz se
+## lo quedaría antes de llegar a _unhandled_input.
+func _input(event: InputEvent) -> void:
+	if not visible or not event is InputEventMouseButton:
+		return
+	var mb := event as InputEventMouseButton
+	if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and not _cancel.get_global_rect().has_point(_cancel.get_global_mouse_position()):
+		press()
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:

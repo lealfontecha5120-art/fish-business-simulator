@@ -116,6 +116,24 @@ Para que no todos los días sean iguales, hay temporadas que se repiten cada 6 s
 - **Si se cansa de esperar o le dan pescado que no le sirve**: mala reseña (−0,3).
 - El resumen del día cuenta cómo le fue. Los números están en el grupo "Influenciadora gastronómica" de `data/balance.tres`.
 
+## Revisión de menús, mando y opciones (novena entrega)
+Una tercera revisión del código probó los menús con teclado y mando, y las opciones. Se corrigió:
+- **Mando en los menús**: antes, con solo un mando no se podía pulsar ningún botón (ni empezar una partida). Ahora **A acepta** y **B vuelve** en todos los menús, y en la pausa B sigue el juego.
+- **El foco ya no se pierde**: al elegir zona en el resumen del día, al cerrar el mapa o los créditos, un botón queda marcado. Si alguna vez nada está marcado, la primera flecha o la cruceta lo arregla.
+- **Interfaz grande (Opciones → Tamaño del texto)**: los menús que no caben se pueden desplazar (rueda, barra o mando) y siguen solos al botón marcado. Opciones pasa a una sola columna, así el deslizador del tamaño nunca queda fuera de la pantalla. Ese deslizador se aplica al soltarlo.
+- **Las opciones cambiadas desde la pausa se guardan**, también si cierran el juego con "Salir del juego".
+- **Minijuego de reparar**: el clic ahora sí cuenta, como dice la ayuda.
+- **Menú principal**: la pregunta de "Nueva partida" marca "No" y se responde con Esc o B.
+- **Teclas reasignadas**:
+  - Si cambian la E, el **clic izquierdo sigue sirviendo** para usar y trabajar.
+  - Los textos de ayuda ("E: soltar", el regateo, el modo construir, el minijuego, "Cómo jugar") muestran la tecla que hayan puesto.
+  - No se pueden usar las teclas fijas (Esc, F3, F4, F10, F12).
+  - Los nombres de las teclas siguen la distribución del teclado (por ejemplo, la Ñ).
+- **Modo foto y modo construir**: salir de construir ya no vuelve a mostrar la interfaz si el modo foto sigue encendido. Tampoco aparece el aviso "Cámara: …". En el modo foto se ocultan también el dinero flotante y los letreros del mostrador.
+- **Colores**: en el renderizador principal (Forward+), la calle, las personas y los pescados se veían más claros que en las capturas. Ahora se ven del color elegido.
+- **Exportar**: `export_presets.cfg` no estaba en GitHub (solo existía en esta máquina). Ya está subido, con las dos versiones (juego completo y demo).
+- Otros: la ventana maximizada ya no se restaura al mover una opción, y los créditos cambian de idioma sin reiniciar.
+
 ## Qué NO se pudo hacer desde aquí
 - **Descargar packs CC0** (Kenney y otros): el sistema de permisos de este entorno bloqueó la descarga, porque había que simular un navegador. Ustedes los pueden bajar en un minuto desde su navegador y agregarlos siguiendo [MODELOS_3D.md](../MODELOS_3D.md). Si los suben a GitHub, yo los conecto.
 - **Crear el `.exe`**: las plantillas de exportación de Godot no se pueden descargar desde aquí. Desde su editor es una sola vez: **Editor → Administrar plantillas de exportación → Descargar** (ver [EXPORTAR.md](../EXPORTAR.md)).
@@ -157,6 +175,8 @@ ACCESIBILIDAD
     [ ] Al vender sale el dinero flotando ("+$") y cada día empieza con un fundido
     [ ] F10 oculta la interfaz y F12 guarda una captura (el aviso dice dónde)
     [ ] (Si tienen mando) Juego y modo construir funcionan con el mando
+    [ ] (Si tienen mando) En los menús A acepta y B vuelve; puedo empezar una partida solo con el mando
+    [ ] Con el tamaño de la interfaz al 140 %, Opciones y el resumen del día se pueden usar (se desplazan)
 10. [ ] Apago "Mantener clic para trabajar" y con un clic escamo sin mantener
 11. [ ] Cambio una tecla (por ejemplo, saltar) y funciona; "Teclas de fábrica" la devuelve
 

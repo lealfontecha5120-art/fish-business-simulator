@@ -22,6 +22,9 @@ static func spawn(parent: Node, at: Vector3, text: String, color := Color(0.45, 
 	popup.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	parent.add_child(popup)
 	popup.global_position = at
+	# En el modo foto no aparece (como los globos de texto).
+	popup.add_to_group(NpcVisuals.BUBBLE_GROUP)
+	popup.visible = popup.get_tree().get_nodes_in_group("photo_mode_on").is_empty()
 	return popup
 
 

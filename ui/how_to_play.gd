@@ -4,6 +4,11 @@ extends Control
 
 signal closed
 
+var _scroll: ScrollContainer
+var _back: Button
+## Etiqueta de cada sección → clave del texto (se rellena con las teclas actuales al abrir).
+var _texts := {}
+
 const SECTIONS: Array[String] = ["HOWTO_CONTROLS", "HOWTO_STREET", "HOWTO_CUSTOMERS", "HOWTO_GROWTH",
 	"HOWTO_LOCAL", "HOWTO_BUILD", "HOWTO_SHOP", "HOWTO_STAFF", "HOWTO_HOME", "HOWTO_ZONES", "HOWTO_GOALS"]
 
@@ -19,14 +24,14 @@ func _ready() -> void:
 	add_child(dim)
 	var column := UIStyle.make_centered_panel(self, 1100.0)
 	column.add_child(UIStyle.make_title("HOWTO_TITLE", 34))
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(1040, 640)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	column.add_child(scroll)
+	_scroll = ScrollContainer.new()
+	_scroll.custom_minimum_size = Vector2(1040, 640)
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(_scroll)
 	var body := VBoxContainer.new()
 	body.size_flags_horizontal = SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 14)
-	scroll.add_child(body)
+	_scroll.add_child(body)
 	for key in SECTIONS:
 		var title := Label.new()
 		title.text = key + "_TITLE"
@@ -34,15 +39,33 @@ func _ready() -> void:
 		title.add_theme_font_size_override("font_size", 26)
 		body.add_child(title)
 		var text := Label.new()
-		text.text = key
+		text.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+		_texts[text] = key
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		text.custom_minimum_size.x = 1000
 		text.add_theme_font_size_override("font_size", 20)
 		body.add_child(text)
-	var back := UIStyle.make_button("MENU_BACK")
-	back.size_flags_horizontal = SIZE_SHRINK_CENTER
-	back.pressed.connect(func() -> void: closed.emit())
-	column.add_child(back)
+	_back = UIStyle.make_button("MENU_BACK")
+	_back.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_back.pressed.connect(func() -> void: closed.emit())
+	column.add_child(_back)
+	visibility_changed.connect(func() -> void:
+		if visible:
+			refresh())
+	refresh()
+
+
+## Los textos con las teclas actuales (si el jugador las cambió) y el idioma actual.
+func refresh() -> void:
+	for label: Label in _texts:
+		label.text = Settings.key_text(tr(_texts[label]))
+	if visible and is_inside_tree():
+		_back.grab_focus.call_deferred()
+
+
+func _process(delta: float) -> void:
+	if visible:
+		UIStyle.scroll_with_gamepad(_scroll, delta, true)
 
 
 func _unhandled_input(event: InputEvent) -> void:

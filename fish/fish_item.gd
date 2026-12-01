@@ -173,6 +173,7 @@ func _rebuild_visual() -> void:
 	var radius := length * 0.2
 	var scaled := has_step(FishOrder.Step.SCALE)
 	_body_material.vertex_color_use_as_albedo = true
+	_body_material.vertex_color_is_srgb = true
 	_body_material.roughness = 0.3 if scaled else 0.75
 	_body_material.metallic = 0.35 if scaled else 0.1
 	_last_quality = -1

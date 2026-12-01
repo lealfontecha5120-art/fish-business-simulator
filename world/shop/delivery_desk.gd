@@ -50,6 +50,7 @@ static func create() -> DeliveryDesk:
 	label.no_depth_test = true
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	desk.add_child(label)
+	label.add_to_group(NpcVisuals.BUBBLE_GROUP)  # se oculta en el modo foto
 	desk._label = label
 	# El domiciliario espera al lado de la canasta (modelo provisional)
 	var courier := AnimatableBody3D.new()

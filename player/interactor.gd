@@ -50,9 +50,24 @@ func _physics_process(delta: float) -> void:
 func _is_working_input() -> bool:
 	if not player.input_enabled or not Input.is_action_pressed("interact"):
 		return false
-	# Con el ratón suelto (menús, Alt+Tab) el clic no cuenta como trabajo.
-	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or Input.is_key_pressed(KEY_E) \
+	# Con el ratón suelto (menús, Alt+Tab) el clic no cuenta como trabajo; la tecla y el mando sí.
+	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or _interact_key_or_pad_pressed() \
 		or DisplayServer.get_name() == "headless"
+
+
+## true si se mantiene una tecla o un botón del mando de "usar" (no el ratón), aunque se haya reasignado.
+static func _interact_key_or_pad_pressed() -> bool:
+	for ev in InputMap.action_get_events("interact"):
+		if ev is InputEventKey:
+			var k := ev as InputEventKey
+			if (k.physical_keycode != KEY_NONE and Input.is_physical_key_pressed(k.physical_keycode)) \
+					or (k.keycode != KEY_NONE and Input.is_key_pressed(k.keycode)):
+				return true
+		elif ev is InputEventJoypadButton:
+			for device in Input.get_connected_joypads():
+				if Input.is_joy_button_pressed(device, (ev as InputEventJoypadButton).button_index):
+					return true
+	return false
 
 
 ## El rayo sale de la cabeza en la dirección de la mirada. En tercera persona
@@ -81,7 +96,7 @@ func _update_focus() -> void:
 func _update_prompt() -> void:
 	var text := ""
 	if held_item:
-		text = tr("PROMPT_HOLDING")
+		text = Settings.key_text(tr("PROMPT_HOLDING"))
 		if focused:
 			var receive_text: String = focused.get_receive_text(held_item)
 			if focused.can_receive(held_item):

@@ -64,6 +64,7 @@ static func create_standalone() -> CuttingBoard:
 	label.font_size = 36
 	label.outline_size = 10
 	b.add_child(label)
+	label.add_to_group(NpcVisuals.BUBBLE_GROUP)  # se oculta en el modo foto
 	var particles := CPUParticles3D.new()
 	particles.name = "Particles"
 	particles.position.y = 0.15
@@ -74,6 +75,7 @@ static func create_standalone() -> CuttingBoard:
 	p_mesh.size = Vector3(0.02, 0.02, 0.005)
 	var p_mat := StandardMaterial3D.new()
 	p_mat.vertex_color_use_as_albedo = true
+	p_mat.vertex_color_is_srgb = true
 	p_mesh.material = p_mat
 	particles.mesh = p_mesh
 	particles.direction = Vector3.UP

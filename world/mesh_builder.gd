@@ -21,6 +21,9 @@ static func vertex_color_material() -> StandardMaterial3D:
 	if _vertex_color_material == null:
 		_vertex_color_material = StandardMaterial3D.new()
 		_vertex_color_material.vertex_color_use_as_albedo = true
+		# Los colores se escriben como en el editor (sRGB). Sin esto, en Forward+ todo lo unido
+		# se vería más claro que los bloques sueltos del mismo color.
+		_vertex_color_material.vertex_color_is_srgb = true
 		_vertex_color_material.roughness = 1.0
 		_vertex_color_material.metallic_specular = 0.15
 	return _vertex_color_material

@@ -46,27 +46,49 @@ func open() -> void:
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	refresh()
-	if _first_focus:
-		_first_focus.grab_focus.call_deferred()
+	focus_first.call_deferred()
 
 
 func close() -> void:
 	if not visible:
 		return
 	visible = false
-	# Si queda otro menú abierto debajo (por ejemplo, el resumen), el juego sigue en pausa.
-	if not _another_menu_open():
+	# Si queda otro menú abierto debajo (por ejemplo, el resumen), el juego sigue en pausa
+	# y ese menú recupera el foco (para seguir con teclado o mando).
+	var below := _top_other_menu()
+	if below == null:
 		get_tree().paused = false
 		if DisplayServer.get_name() != "headless":
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	else:
+		below.focus_first.call_deferred()
 	closed.emit()
 
 
-func _another_menu_open() -> bool:
+## El menú visible que queda más arriba, sin contar este (o null).
+func _top_other_menu() -> GameMenu:
+	var top: GameMenu = null
 	for m in get_tree().get_nodes_in_group(GROUP):
-		if m != self and (m as Control).visible:
-			return true
-	return false
+		if m != self and m is GameMenu and (m as Control).visible and (top == null or m.is_greater_than(top)):
+			top = m
+	return top
+
+
+## Da el foco al primer botón del menú (si el de siempre ya no existe, al primero que haya).
+func focus_first() -> void:
+	if not visible or not is_inside_tree():
+		return
+	if _first_focus and is_instance_valid(_first_focus) and _first_focus.is_visible_in_tree() \
+			and not _first_focus.is_queued_for_deletion():
+		_first_focus.grab_focus()
+		return
+	var c := UIStyle.first_focusable(self)
+	if c:
+		c.grab_focus()
+
+
+const NAV_ACTIONS: Array[StringName] = [&"ui_up", &"ui_down", &"ui_left", &"ui_right", &"ui_focus_next",
+	&"ui_focus_prev", &"ui_accept"]
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -76,6 +98,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		if closable:
 			close()
 		get_viewport().set_input_as_handled()
+		return
+	# Si ningún botón tiene el foco (por ejemplo, se rehízo una lista), la primera flecha
+	# o botón del mando lo devuelve al menú de más arriba (los menús de encima reciben esto primero).
+	if get_viewport().gui_get_focus_owner() == null:
+		for action in NAV_ACTIONS:
+			if event.is_action_pressed(action):
+				focus_first()
+				get_viewport().set_input_as_handled()
+				return
 
 
 func make_label(text: String, min_width := 0.0, translate := true) -> Label:

@@ -5,8 +5,13 @@ extends Control
 
 signal closed
 
+## Por debajo de este ancho (interfaz grande o ventana angosta) las opciones van en una columna.
+const WIDE_LAYOUT_WIDTH := 1600.0
+
 var _first_control: Control
 var _controls: ControlsPanel
+var _grid: GridContainer
+var _panel: Control
 
 
 func _ready() -> void:
@@ -21,9 +26,11 @@ func _ready() -> void:
 	add_child(dim)
 
 	var column := UIStyle.make_centered_panel(self, 1560.0)
+	_panel = column.get_parent() as Control
 	column.add_child(UIStyle.make_title("OPT_TITLE", 36))
 
 	var grid := GridContainer.new()
+	_grid = grid
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 28)
 	grid.add_theme_constant_override("v_separation", 10)
@@ -60,6 +67,8 @@ func _ready() -> void:
 	column.add_child(back)
 
 	visibility_changed.connect(_on_visibility_changed)
+	resized.connect(_fit_layout)
+	_fit_layout()
 	_controls = ControlsPanel.new()
 	_controls.visible = false
 	_controls.closed.connect(func() -> void: _controls.visible = false)
@@ -67,8 +76,20 @@ func _ready() -> void:
 
 
 func _on_visibility_changed() -> void:
+	if visible:
+		_fit_layout()
 	if visible and _first_control:
 		_first_control.grab_focus.call_deferred()
+
+
+## Dos pares de opciones por fila si caben; si no (por ejemplo, con la interfaz al 140 %),
+## una opción por fila para que no quede nada fuera de la pantalla.
+func _fit_layout() -> void:
+	if _grid == null or not is_inside_tree():
+		return
+	var narrow := get_viewport_rect().size.x < WIDE_LAYOUT_WIDTH
+	_grid.columns = 2 if narrow else 4
+	_panel.custom_minimum_size.x = 860.0 if narrow else 1560.0
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -135,9 +156,17 @@ func _add_slider(grid: GridContainer, label_key: String, setting: String,
 	value_label.custom_minimum_size.x = 80
 	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	value_label.text = fmt % (slider.value * display_mult)
+	# El tamaño de la interfaz se aplica al soltar el deslizador (si no, todo cambia de tamaño
+	# bajo el ratón mientras se arrastra). Con teclado o mando se aplica al momento.
+	var dragging := [false]
+	slider.drag_started.connect(func() -> void: dragging[0] = true)
+	slider.drag_ended.connect(func(_changed: bool) -> void:
+		dragging[0] = false
+		Settings.set_value(setting, slider.value))
 	slider.value_changed.connect(func(v: float) -> void:
 		value_label.text = fmt % (v * display_mult)
-		Settings.set_value(setting, v))
+		if not (setting == "ui_scale" and dragging[0]):
+			Settings.set_value(setting, v))
 	row.add_child(slider)
 	row.add_child(value_label)
 	grid.add_child(row)

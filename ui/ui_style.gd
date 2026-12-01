@@ -77,10 +77,18 @@ static func make_title(text_key: String, font_size := 40) -> Label:
 
 ## Contenedor centrado en pantalla con un panel y una columna vertical dentro.
 ## Devuelve la columna (VBoxContainer) para agregarle contenido.
+## Si el panel no cabe (por ejemplo, con la interfaz grande en Opciones), se puede desplazar
+## con la rueda o las barras, y sigue solo al botón que tiene el foco (teclado y mando).
 static func make_centered_panel(parent: Control, min_width := 480.0) -> VBoxContainer:
+	var scroll := ScrollContainer.new()
+	scroll.name = "PanelScroll"
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.follow_focus = true
+	parent.add_child(scroll)
 	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	parent.add_child(center)
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_child(center)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(min_width, 0)
 	center.add_child(panel)
@@ -88,3 +96,28 @@ static func make_centered_panel(parent: Control, min_width := 480.0) -> VBoxCont
 	column.add_theme_constant_override("separation", 14)
 	panel.add_child(column)
 	return column
+
+
+## El primer control visible que puede recibir el foco dentro de `root` (o null).
+static func first_focusable(root: Node) -> Control:
+	for child in root.get_children():
+		var c := child as Control
+		if c == null or not c.is_visible_in_tree() or c.is_queued_for_deletion():
+			continue
+		if c.focus_mode == Control.FOCUS_ALL and not c is ScrollContainer \
+				and not (c is BaseButton and (c as BaseButton).disabled):
+			return c
+		var inner := first_focusable(c)
+		if inner:
+			return inner
+	return null
+
+
+## Desplaza una lista larga con el stick derecho del mando (y con la cruceta, el stick
+## izquierdo o las flechas si `with_dpad`), para las páginas que solo tienen texto.
+static func scroll_with_gamepad(scroll: ScrollContainer, delta: float, with_dpad := false) -> void:
+	var axis := Input.get_axis("look_up", "look_down")
+	if with_dpad:
+		axis += Input.get_axis("ui_up", "ui_down")
+	if absf(axis) > 0.15:
+		scroll.scroll_vertical += int(clampf(axis, -1.0, 1.0) * 900.0 * delta)

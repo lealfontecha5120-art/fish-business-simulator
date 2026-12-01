@@ -21,6 +21,7 @@ size = Vector3(0.7, 0.04, 0.8)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_particle"]
 vertex_color_use_as_albedo = true
+vertex_color_is_srgb = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_particle"]
 material = SubResource("StandardMaterial3D_particle")

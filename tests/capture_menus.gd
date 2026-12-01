@@ -1,6 +1,6 @@
 extends Node
 ## Herramienta: capturas del menú principal, opciones, cambiar teclas y créditos.
-## Uso (necesita pantalla o Xvfb): godot --path . res://tests/capture_menus.tscn -- <carpeta>
+## Uso (necesita pantalla o Xvfb): godot --path . res://tests/capture_menus.tscn -- <carpeta> [tamaño de la interfaz]
 
 var _out := ""
 
@@ -8,6 +8,9 @@ var _out := ""
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	_out = args[0] if args.size() > 0 else OS.get_user_data_dir()
+	# Tamaño de la interfaz (por ejemplo 1.4), sin cambiar las opciones guardadas.
+	if args.size() > 1:
+		get_tree().root.content_scale_factor = float(args[1])
 	var menu: Control = load("res://ui/main_menu.tscn").instantiate()
 	add_child(menu)
 	await _frames(20)

@@ -69,9 +69,14 @@ func get_active_camera() -> Camera3D:
 
 func set_third_person(enabled: bool) -> void:
 	third_person = enabled
-	tp_camera.current = enabled
-	fp_camera.current = not enabled
+	use_own_camera()
 	camera_mode_changed.emit(enabled)
+
+
+## Vuelve a la cámara del jugador (la que tenía) sin avisar de un cambio de cámara.
+func use_own_camera() -> void:
+	tp_camera.current = third_person
+	fp_camera.current = not third_person
 
 
 func toggle_camera() -> void:

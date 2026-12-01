@@ -6,6 +6,7 @@ extends Control
 signal closed
 
 var _body: VBoxContainer
+var _scroll: ScrollContainer
 
 
 func _ready() -> void:
@@ -19,21 +20,27 @@ func _ready() -> void:
 	add_child(dim)
 	var column := UIStyle.make_centered_panel(self, 1100.0)
 	column.add_child(UIStyle.make_title("GOALS_TITLE", 34))
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(1040, 640)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	column.add_child(scroll)
+	_scroll = ScrollContainer.new()
+	_scroll.custom_minimum_size = Vector2(1040, 640)
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(_scroll)
 	_body = VBoxContainer.new()
 	_body.size_flags_horizontal = SIZE_EXPAND_FILL
 	_body.add_theme_constant_override("separation", 6)
-	scroll.add_child(_body)
+	_scroll.add_child(_body)
 	var back := UIStyle.make_button("MENU_BACK")
 	back.size_flags_horizontal = SIZE_SHRINK_CENTER
 	back.pressed.connect(func() -> void: closed.emit())
 	column.add_child(back)
 	visibility_changed.connect(func() -> void:
 		if visible:
-			refresh())
+			refresh()
+			back.grab_focus.call_deferred())
+
+
+func _process(delta: float) -> void:
+	if visible:
+		UIStyle.scroll_with_gamepad(_scroll, delta, true)
 
 
 func refresh() -> void:

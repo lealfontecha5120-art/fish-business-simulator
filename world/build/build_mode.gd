@@ -83,7 +83,8 @@ func can_build() -> bool:
 func _set_hud_visible(v: bool) -> void:
 	var hud = site.get("hud") if site else null
 	if hud is CanvasLayer:
-		(hud as CanvasLayer).visible = v
+		# Si el modo foto sigue encendido, el HUD se queda oculto al salir.
+		(hud as CanvasLayer).visible = v and not bool(hud.get("photo_mode"))
 
 
 func enter() -> bool:
@@ -110,7 +111,7 @@ func exit() -> void:
 	active = false
 	camera.current = false
 	_set_ceiling_visible(true)
-	site.player.set_third_person(site.player.third_person)
+	site.player.use_own_camera()
 	site.player.input_enabled = true
 	_grid.visible = false
 	ui.visible = false
