@@ -20,4 +20,8 @@ Cada decisión tiene número, fecha, estado y motivo. Si se cambia una decisión
 | D-014 | 2026-12-01 | Flujo de Git: rama `main` estable; cada fase en una rama propia; el equipo prueba y aprueba antes de unir | Aprobada | Así `main` siempre funciona |
 | D-016 | 2026-12-01 | Los controles se registran desde código (`autoload/settings.gd`), no en la configuración del proyecto | Aprobada | Facilita la futura reasignación de teclas desde el menú de opciones |
 | D-017 | 2026-12-01 | La interfaz de la Fase 1 se construye desde código con un estilo común (`ui/ui_style.gd`) | Aprobada | Es más rápida de iterar; en la fase de arte se rehará con escenas y un tema definitivo |
+| D-018 | 2026-12-01 | Un día de juego (6:00–14:00) dura **10 minutos reales** (75 s por hora) | Aprobada (se ajusta tras la prueba de diversión) | Coincide con la prueba de diversión de 10 minutos; se cambia en `data/balance.tres` |
+| D-019 | 2026-12-01 | Lo comprado al mayorista llega **directo a la carretilla** | Aprobada | Evita cargar 12 pescados uno por uno; el viaje al camión sigue costando tiempo |
+| D-020 | 2026-12-01 | El cliente paga **precio por kilo × peso del pescado entero**; limpiar y cortar no se cobra aparte | Aprobada | Así funciona en las pescaderías de Colombia; la preparación cuesta tiempo, no dinero |
+| D-021 | 2026-12-01 | Todos los números de balance viven en `data/balance.tres` y `data/species/*.tres` | Aprobada | Se ajustan desde el Inspector de Godot sin programar |
 | D-015 | 2026-12-01 | Assets gratuitos: solo **CC0** o licencias que permitan uso comercial. Todo se registra en `CREDITOS.md` | Aprobada | Para evitar problemas legales en Steam |

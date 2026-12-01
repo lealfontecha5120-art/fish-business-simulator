@@ -1,0 +1,91 @@
+class_name PriceMenu
+extends GameMenu
+## Menú de la pizarra: el jugador fija su precio de venta por kilo.
+## Muestra el costo de hoy en el mayorista y el precio de referencia del barrio.
+
+const STEP := 0.1
+
+var _grid: GridContainer
+var _price_labels := {}
+var _margin_labels := {}
+
+
+func _init() -> void:
+	panel_width = 1100.0
+
+
+func _build(column: VBoxContainer) -> void:
+	column.add_child(UIStyle.make_title("PRICES_TITLE", 36))
+	var help := UIStyle.make_title("PRICES_HELP", 20)
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	help.modulate = UIStyle.COLOR_HIGHLIGHT
+	column.add_child(help)
+	_grid = GridContainer.new()
+	_grid.columns = 7
+	_grid.add_theme_constant_override("h_separation", 18)
+	_grid.add_theme_constant_override("v_separation", 8)
+	column.add_child(_grid)
+	var close_button := UIStyle.make_button("MENU_CLOSE")
+	close_button.size_flags_horizontal = SIZE_SHRINK_CENTER
+	close_button.pressed.connect(close)
+	column.add_child(close_button)
+
+
+func refresh() -> void:
+	GameState.prices_reviewed = true
+	for child in _grid.get_children():
+		child.queue_free()
+	_price_labels.clear()
+	_margin_labels.clear()
+	for header in ["WHOLESALE_SPECIES", "PRICES_COST", "PRICES_REFERENCE", "", "PRICES_YOURS", "", "PRICES_MARGIN"]:
+		var h := make_label(header)
+		h.modulate = UIStyle.COLOR_HIGHLIGHT
+		_grid.add_child(h)
+	_first_focus = null
+	for s in GameState.species:
+		_grid.add_child(make_label(s.name_key, 170))
+		_grid.add_child(make_label("%s/kg" % GameState.format_money(GameState.get_wholesale_price(s.id)), 130, false))
+		_grid.add_child(make_label("%s/kg" % GameState.format_money(s.reference_price_per_kg), 130, false))
+		var minus := make_small_button("−")
+		minus.custom_minimum_size.x = 56
+		minus.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+		minus.pressed.connect(_change.bind(s.id, -STEP))
+		_grid.add_child(minus)
+		var price_label := make_label("", 130, false)
+		price_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_grid.add_child(price_label)
+		_price_labels[s.id] = price_label
+		var plus := make_small_button("+")
+		plus.custom_minimum_size.x = 56
+		plus.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+		plus.pressed.connect(_change.bind(s.id, STEP))
+		_grid.add_child(plus)
+		var margin := make_label("", 150, false)
+		_grid.add_child(margin)
+		_margin_labels[s.id] = margin
+		if _first_focus == null:
+			_first_focus = plus
+		_update_row(s.id)
+
+
+func _change(species_id: String, amount: float) -> void:
+	GameState.set_sell_price(species_id, GameState.get_sell_price(species_id) + amount)
+	_update_row(species_id)
+
+
+func _update_row(species_id: String) -> void:
+	var price := GameState.get_sell_price(species_id)
+	var cost := GameState.get_wholesale_price(species_id)
+	var reference := GameState.get_species(species_id).reference_price_per_kg
+	var price_label: Label = _price_labels[species_id]
+	price_label.text = GameState.format_money(price)
+	# Verde: precio justo. Amarillo: algo caro. Rojo: muchos clientes no lo pagarán.
+	if price <= reference:
+		price_label.modulate = Color(0.6, 1.0, 0.6)
+	elif price <= reference * 1.15:
+		price_label.modulate = Color(1.0, 0.9, 0.5)
+	else:
+		price_label.modulate = Color(1.0, 0.5, 0.45)
+	var margin_label: Label = _margin_labels[species_id]
+	margin_label.text = "%s/kg" % GameState.format_money(price - cost)
+	margin_label.modulate = Color(0.6, 1.0, 0.6) if price > cost else Color(1.0, 0.5, 0.45)

@@ -1,5 +1,5 @@
 keys,es,en
-MENU_SUBTITLE,Fase 1: prototipo técnico,Phase 1: tech prototype
+MENU_SUBTITLE,Fase 2: la carretilla,Phase 2: the street cart
 MENU_PLAY,Jugar,Play
 MENU_OPTIONS,Opciones,Options
 MENU_QUIT,Salir del juego,Quit game
@@ -35,7 +35,7 @@ PROMPT_SWITCH_OFF,E: apagar la luz,E: turn the light off
 ITEM_FISH,pescado (prueba),fish (test)
 ITEM_CRATE,caja de madera,wooden crate
 ITEM_ICE,bloque de hielo,ice block
-HUD_WELCOME,Calle de pruebas. Pulse F1 para ver u ocultar los controles,Test street. Press F1 to show or hide controls
+HUD_WELCOME,Día 1 en el barrio. Siga las pistas de arriba a la derecha. F1: controles,Day 1 in the neighborhood. Follow the hints at the top right. F1: controls
 HUD_CAMERA_FIRST,Cámara: primera persona,Camera: first person
 HUD_CAMERA_THIRD,Cámara: tercera persona,Camera: third person
 HUD_STRESS_ON,Prueba de rendimiento: %d peatones,Performance test: %d pedestrians
@@ -44,3 +44,110 @@ HELP_MOVE,WASD: moverse    Shift: correr    Espacio: saltar,WASD: move    Shift:
 HELP_CAMERA,V: cambiar cámara (primera / tercera persona),V: switch camera (first / third person)
 HELP_INTERACT,E o clic: interactuar    Clic derecho: lanzar,E or click: interact    Right click: throw
 HELP_SYSTEM,Esc: pausa    F3: FPS    F4: prueba de rendimiento    F1: ayuda,Esc: pause    F3: FPS    F4: performance test    F1: help
+FISH_MOJARRA,Mojarra roja,Red tilapia
+FISH_BOCACHICO,Bocachico,Bocachico
+FISH_CACHAMA,Cachama,Cachama
+FISH_BAGRE,Bagre,Catfish
+QUALITY_FRESH,fresco,fresh
+QUALITY_GOOD,bueno,good
+QUALITY_REGULAR,regular,fair
+QUALITY_BAD,dañado,spoiled
+FISHSTATE_SCALED,escamado,scaled
+FISHSTATE_CLEAN,limpio,cleaned
+FISHSTATE_STEAKS,en postas,in steaks
+FISHSTATE_FILLET,en filete,filleted
+FISHSTATE_PACKED,empacado,packed
+PREP_WHOLE,entero,whole
+PREP_CLEAN,limpio,cleaned
+PREP_STEAKS,en postas,in steaks
+PREP_FILLET,en filete,filleted
+STEP_SCALE,Escamar,Scaling
+STEP_GUT,Eviscerar,Gutting
+STEP_STEAKS,Cortar postas,Cutting steaks
+STEP_FILLET,Filetear,Filleting
+STEP_PACK,Empacar,Packing
+PROMPT_STORE_FISH,E: guardar en la carretilla,E: store in the cart
+PROMPT_ADD_ICE,E: poner hielo en la carretilla,E: add ice to the cart
+PROMPT_PUT_ON_BOARD,E: poner en la tabla de cortar,E: put on the cutting board
+PROMPT_GIVE_ORDER,E: entregar el pedido,E: hand over the order
+PROMPT_PRICES,E: cambiar precios,E: change prices
+PROMPT_WHOLESALE,E: comprar al mayorista,E: buy from the wholesaler
+CART_FULL,La carretilla está llena,The cart is full
+CART_STATUS,Carretilla: %d/%d pescados · Hielo %d%%,Cart: %d/%d fish · Ice %d%%
+BOARD_OCCUPIED,La tabla ya tiene un pescado,The board already has a fish
+BOARD_ALREADY_PACKED,Ese pescado ya está empacado,That fish is already packed
+BOARD_PUT_WRONG_SPECIES,E: poner en la tabla (el cliente quiere %s),E: put on the board (the customer wants %s)
+BOARD_EMPTY,Tabla de cortar: ponga aquí un pescado,Cutting board: put a fish here
+BOARD_EMPTY_ORDER,Tabla vacía. Pedido: %s,Empty board. Order: %s
+BOARD_HOLD_TO_WORK,Mantenga clic: %s (%d%%)    Clic derecho: retirar,Hold click: %s (%d%%)    Right click: remove
+BOARD_INCOMPATIBLE,Este pescado no sirve para el pedido. E: tomarlo,This fish doesn't fit the order. E: take it
+BOARD_TAKE,E: tomar el pescado,E: take the fish
+BOARD_ORDER,Pedido: %s,Order: %s
+BOARD_NO_ORDER,sin clientes,no customers
+BOARD_READY,¡Listo para entregar!,Ready to hand over!
+CUSTOMER_WANTS,Quiere: %s,Wants: %s
+CUSTOMER_PATIENCE,Paciencia,Patience
+CUSTOMER_WRONG_ORDER,No es lo que pidió (%s),Not what they ordered (%s)
+CUSTOMER_NOT_READY,Todavía falta: %s,Still missing: %s
+CUSTOMER_HAPPY,"¡Gracias, vecino!","Thanks, neighbor!"
+CUSTOMER_OK,Gracias,Thanks
+CUSTOMER_GAVE_UP,Me cansé de esperar...,I'm tired of waiting...
+CUSTOMER_TOO_EXPENSIVE,"¡Uy, qué caro!","Wow, too expensive!"
+CUSTOMER_BAD_FISH,¡Ese pescado huele mal!,That fish smells bad!
+CUSTOMER_NOTHING,No hay lo que busco,You don't have what I want
+SALE_DONE,Venta: +%s,Sale: +%s
+SALE_TIP,(¡con propina!),(with a tip!)
+NOT_ENOUGH_MONEY,No le alcanza el dinero,Not enough money
+MENU_CLOSE,Cerrar,Close
+WHOLESALE_SIGN,"MAYORISTA
+Pescados del Magdalena","WHOLESALER
+Magdalena River Fish"
+WHOLESALE_HINT,E: comprar,E: buy
+WHOLESALE_TITLE,Mayorista: pescado del día,Wholesaler: today's fish
+WHOLESALE_SUBTITLE,Precios de hoy. El ayudante lleva su compra a la carretilla.,Today's prices. The helper takes your purchase to your cart.
+WHOLESALE_SPECIES,Especie,Species
+WHOLESALE_PRICE,Precio hoy,Today's price
+WHOLESALE_WEIGHT,Peso de cada uno,Weight each
+WHOLESALE_EACH,Costo aprox.,Approx. cost
+WHOLESALE_BUY_1,Comprar 1,Buy 1
+WHOLESALE_BUY_5,Comprar 5,Buy 5
+WHOLESALE_BUY_ICE,Comprar hielo,Buy ice
+WHOLESALE_ICE_ROW,Bolsa de hielo: %s (+%d%%). Hielo en la carretilla: %d%%,Ice bag: %s (+%d%%). Ice in the cart: %d%%
+WHOLESALE_INFO,Dinero: %s    Carretilla: %d/%d pescados,Money: %s    Cart: %d/%d fish
+WHOLESALE_BOUGHT,Compró %d × %s,Bought %d × %s
+WHOLESALE_ICE_BOUGHT,Hielo agregado a la carretilla,Ice added to the cart
+WHOLESALE_ICE_FULL,La carretilla ya tiene todo el hielo que cabe,The cart already has all the ice it can hold
+PRICES_TITLE,Pizarra de precios (por kilo),Price board (per kilo)
+PRICES_HELP,Verde: precio justo. Amarillo: algo caro. Rojo: muchos clientes no lo pagarán.,Green: fair price. Yellow: a bit expensive. Red: many customers won't pay it.
+PRICES_COST,Costo hoy,Cost today
+PRICES_REFERENCE,Precio del barrio,Neighborhood price
+PRICES_YOURS,Su precio,Your price
+PRICES_MARGIN,Ganancia,Profit
+PRICES_BOARD_TITLE,PRECIOS POR KILO,PRICES PER KILO
+SUMMARY_TITLE,Fin del día %d,End of day %d
+SUMMARY_SALES,Ventas: %s,Sales: %s
+SUMMARY_TIPS,Propinas: %s,Tips: %s
+SUMMARY_FISH_COST,Pescado comprado: −%s,Fish bought: −%s
+SUMMARY_ICE_COST,Hielo: −%s,Ice: −%s
+SUMMARY_PERMIT,Permiso municipal: −%s,Street permit: −%s
+SUMMARY_PROFIT,Ganancia del día: %s,Today's profit: %s
+SUMMARY_MONEY,Dinero total: %s,Total money: %s
+SUMMARY_SERVED,Clientes atendidos: %d (%.1f kg vendidos),Customers served: %d (%.1f kg sold)
+SUMMARY_LOST,Clientes que se cansaron de esperar: %d,Customers who got tired of waiting: %d
+SUMMARY_EXPENSIVE,Les pareció caro: %d,Thought it was too expensive: %d
+SUMMARY_BAD_FISH,Pescado dañado rechazado: %d,Spoiled fish rejected: %d
+SUMMARY_REPUTATION,Reputación: %.1f → %.1f de 5,Reputation: %.1f → %.1f of 5
+SUMMARY_NEXT_DAY,Dormir y empezar el día siguiente,Sleep and start the next day
+HUD_DAY,Día,Day
+HUD_REPUTATION,Reputación,Reputation
+HUD_NEW_DAY,Día %d: ¡a trabajar!,Day %d: let's get to work!
+HUD_RESCUE_LOAN,Un vecino le prestó %s para volver a empezar,A neighbor lent you %s to start again
+GOAL_BUY,Vaya al camión blanco del MAYORISTA (dese la vuelta: está cruzando la calle) y compre pescado,Go to the white WHOLESALER truck (turn around: it's across the street) and buy fish
+GOAL_PRICES,Revise sus precios en la pizarra junto a la carretilla,Check your prices on the board next to the cart
+GOAL_ICE,¡Su pescado no tiene hielo! Compre hielo al mayorista,Your fish has no ice! Buy ice from the wholesaler
+GOAL_PUT_ON_BOARD,Cliente esperando: %s. Tome ese pescado de la carretilla y póngalo en la tabla,Customer waiting: %s. Take that fish from the cart and put it on the board
+GOAL_WORK,Mantenga clic izquierdo sobre la tabla para preparar el pescado,Hold left click on the board to prepare the fish
+GOAL_TAKE_READY,¡Listo! Tome el pescado de la tabla (E),Ready! Take the fish from the board (E)
+GOAL_DELIVER,Mire al cliente y entréguele el pedido (E),Look at the customer and hand over the order (E)
+GOAL_WAIT,Espere clientes. Puede adelantar trabajo limpiando pescado en la tabla,Wait for customers. You can get ahead by cleaning fish on the board
+SUMMARY_LEFTOVER,Pescado que quedó en la carretilla: %d (pierde frescura en la noche),Fish left in the cart: %d (loses freshness overnight)

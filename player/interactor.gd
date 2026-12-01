@@ -1,21 +1,26 @@
 class_name Interactor
 extends Node
-## Detecta el objeto al que mira el jugador y permite agarrar, soltar, lanzar o usar.
+## Detecta el objeto al que mira el jugador y permite agarrar, soltar, lanzar,
+## entregar, usar y trabajar (mantener clic).
 ##
-## Un objeto es "usable" si tiene los métodos `get_interaction_text()` e
-## `interact(player)`. Los objetos agarrables son `PickableItem`.
+## Interfaces que puede tener un objeto (se revisan por nombre de método):
+## - Usable:      get_interaction_text(), interact(player)
+## - Secundaria:  secondary_interact(player)        (clic derecho sin nada en la mano)
+## - Trabajo:     needs_work() -> bool, work(delta)  (mantener clic izquierdo / E)
+## - Receptor:    can_receive(item), get_receive_text(item), receive(item) -> bool
+## Los objetos agarrables son `PickableItem`.
 
 signal prompt_changed(text: String)
 
 ## Distancia máxima para interactuar, en metros (medida desde la cabeza).
-@export var reach := 2.5
+@export var reach := 3.0
 @export var throw_speed := 7.0
 ## Posición donde se sostiene el objeto, relativa a la cabeza.
 @export var hold_offset := Vector3(0.0, -0.25, -1.1)
 ## Si el objeto queda más lejos que esto (atascado), se suelta solo.
 @export var max_hold_distance := 2.5
-## Capas que detecta el rayo: mundo (1) + objetos (3).
-@export_flags_3d_physics var ray_mask := 5
+## Capas que detecta el rayo: mundo (1) + objetos (3) + clientes (4).
+@export_flags_3d_physics var ray_mask := 13
 
 var player: Player
 var held_item: PickableItem = null
@@ -28,27 +33,43 @@ func _ready() -> void:
 	player = get_parent() as Player
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	_update_focus()
 	if held_item:
 		_move_held_item()
+	elif _is_working_input() and focused and focused.has_method("needs_work") and focused.needs_work():
+		focused.work(delta)
 	_update_prompt()
+
+
+func _is_working_input() -> bool:
+	if not player.input_enabled or not Input.is_action_pressed("interact"):
+		return false
+	# Con el ratón suelto (menús, Alt+Tab) el clic no cuenta como trabajo.
+	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or Input.is_key_pressed(KEY_E) \
+		or DisplayServer.get_name() == "headless"
 
 
 ## El rayo sale de la cabeza en la dirección de la mirada. En tercera persona
 ## la cámara está alineada detrás de la cabeza, así que la mira coincide.
 func _update_focus() -> void:
 	focused = null
-	if held_item:
-		return
 	var from := player.head.global_position
 	var to := from - player.head.global_basis.z * reach
-	var query := PhysicsRayQueryParameters3D.create(from, to, ray_mask, [player.get_rid()])
+	var exclude: Array[RID] = [player.get_rid()]
+	if held_item:
+		exclude.append(held_item.get_rid())
+	var query := PhysicsRayQueryParameters3D.create(from, to, ray_mask, exclude)
 	var hit := player.get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():
 		return
 	var collider: Object = hit["collider"]
-	if collider is PickableItem or (collider and collider.has_method("interact")):
+	if collider == null:
+		return
+	if held_item:
+		if collider.has_method("can_receive"):
+			focused = collider
+	elif collider is PickableItem or collider.has_method("interact"):
 		focused = collider
 
 
@@ -56,6 +77,12 @@ func _update_prompt() -> void:
 	var text := ""
 	if held_item:
 		text = tr("PROMPT_HOLDING")
+		if focused:
+			var receive_text: String = focused.get_receive_text(held_item)
+			if focused.can_receive(held_item):
+				text = receive_text
+			elif receive_text != "":
+				text = receive_text + "\n" + text
 	elif focused and focused.has_method("get_interaction_text"):
 		text = focused.get_interaction_text()
 	if text != _last_prompt:
@@ -71,19 +98,37 @@ func _unhandled_input(event: InputEvent) -> void:
 			return  # Ese clic sirve para recapturar el ratón, no para interactuar.
 		try_interact()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("throw") and held_item:
-		throw()
+	elif event.is_action_pressed("throw"):
+		if held_item:
+			throw()
+		elif focused and focused.has_method("secondary_interact"):
+			focused.secondary_interact(player)
 		get_viewport().set_input_as_handled()
 
 
-## Acción principal: soltar lo que tiene, agarrar lo que mira o usarlo.
+## Acción principal: entregar/soltar lo que tiene, agarrar lo que mira o usarlo.
 func try_interact() -> void:
 	if held_item:
-		drop()
+		if focused and focused.can_receive(held_item):
+			give_to(focused)
+		else:
+			drop()
 	elif focused is PickableItem:
 		grab(focused as PickableItem)
 	elif focused and focused.has_method("interact"):
 		focused.interact(player)
+
+
+## Entrega lo que tiene en la mano a un receptor. Si no lo acepta, lo sigue sosteniendo.
+func give_to(receiver: Object) -> bool:
+	if held_item == null:
+		return false
+	var item := held_item
+	held_item = null
+	if receiver.receive(item):
+		return true
+	held_item = item
+	return false
 
 
 func grab(item: PickableItem) -> void:

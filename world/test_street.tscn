@@ -3,13 +3,15 @@
 [ext_resource type="Script" path="res://world/test_street.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://props/greybox_block.tscn" id="2_block"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="3_player"]
-[ext_resource type="PackedScene" path="res://props/fish_placeholder.tscn" id="4_fish"]
 [ext_resource type="PackedScene" path="res://props/crate.tscn" id="5_crate"]
 [ext_resource type="PackedScene" path="res://props/ice_block.tscn" id="6_ice"]
 [ext_resource type="Script" path="res://props/light_switch.gd" id="7_switch"]
 [ext_resource type="Script" path="res://world/stress_test.gd" id="8_stress"]
 [ext_resource type="PackedScene" path="res://ui/hud.tscn" id="9_hud"]
 [ext_resource type="PackedScene" path="res://ui/pause_menu.tscn" id="10_pause"]
+[ext_resource type="PackedScene" path="res://world/fish_cart.tscn" id="11_cart"]
+[ext_resource type="PackedScene" path="res://world/wholesaler.tscn" id="12_wholesaler"]
+[ext_resource type="Script" path="res://world/customer_spawner.gd" id="13_spawner"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_main"]
 sky_top_color = Color(0.32, 0.58, 0.92, 1)
@@ -49,9 +51,6 @@ shadow_enabled = true
 [node name="Ground" type="Node3D" parent="."]
 
 [node name="Buildings" type="Node3D" parent="."]
-
-[node name="Cart" type="Node3D" parent="."]
-position = Vector3(0, 0.15, 5.6)
 
 [node name="TestZone" type="Node3D" parent="."]
 
@@ -367,36 +366,6 @@ position = Vector3(39, 0, 6.99)
 size = Vector3(1.2, 2.2, 0.1)
 color = Color(0.35, 0.22, 0.15, 1)
 
-[node name="CartTray" parent="Cart" instance=ExtResource("2_block")]
-position = Vector3(0, 0.55, 0)
-size = Vector3(1.6, 0.3, 0.9)
-color = Color(0.2, 0.55, 0.75, 1)
-
-[node name="CartHandleL" parent="Cart" instance=ExtResource("2_block")]
-position = Vector3(-1.15, 0.75, -0.35)
-size = Vector3(0.8, 0.06, 0.06)
-color = Color(0.3, 0.3, 0.3, 1)
-
-[node name="CartHandleR" parent="Cart" instance=ExtResource("2_block")]
-position = Vector3(-1.15, 0.75, 0.35)
-size = Vector3(0.8, 0.06, 0.06)
-color = Color(0.3, 0.3, 0.3, 1)
-
-[node name="CartWheel" parent="Cart" instance=ExtResource("2_block")]
-position = Vector3(0.5, 0, 0)
-size = Vector3(0.5, 0.5, 0.12)
-color = Color(0.15, 0.15, 0.15, 1)
-
-[node name="CartLegL" parent="Cart" instance=ExtResource("2_block")]
-position = Vector3(-0.6, 0, -0.35)
-size = Vector3(0.08, 0.55, 0.08)
-color = Color(0.3, 0.3, 0.3, 1)
-
-[node name="CartLegR" parent="Cart" instance=ExtResource("2_block")]
-position = Vector3(-0.6, 0, 0.35)
-size = Vector3(0.08, 0.55, 0.08)
-color = Color(0.3, 0.3, 0.3, 1)
-
 [node name="Ramp" parent="TestZone" instance=ExtResource("2_block")]
 position = Vector3(24, -0.5, -1.5)
 rotation = Vector3(0, 0, 0.26)
@@ -473,29 +442,30 @@ mesh = SubResource("BoxMesh_switch")
 [node name="Collision" type="CollisionShape3D" parent="StreetLamp/Switch"]
 shape = SubResource("BoxShape3D_switch")
 
-[node name="Fish0" parent="Items" instance=ExtResource("4_fish")]
-position = Vector3(-0.5, 1.12, 5.5)
+[node name="Cart" parent="." instance=ExtResource("11_cart")]
+position = Vector3(0, 0.15, 5)
 
-[node name="Fish1" parent="Items" instance=ExtResource("4_fish")]
-position = Vector3(0, 1.12, 5.5)
-
-[node name="Fish2" parent="Items" instance=ExtResource("4_fish")]
-position = Vector3(0.5, 1.12, 5.5)
+[node name="Wholesaler" parent="." instance=ExtResource("12_wholesaler")]
+position = Vector3(-12, 0.02, -1.6)
 
 [node name="Ice" parent="Items" instance=ExtResource("6_ice")]
-position = Vector3(0, 1.2, 5.85)
+position = Vector3(-1.6, 0.4, 4.6)
 
 [node name="Crate0" parent="Items" instance=ExtResource("5_crate")]
-position = Vector3(1.6, 0.4, 5.2)
+position = Vector3(1.9, 0.4, 5.3)
 
 [node name="Crate1" parent="Items" instance=ExtResource("5_crate")]
-position = Vector3(1.6, 0.4, 5.9)
+position = Vector3(1.9, 0.4, 6)
 
 [node name="Crate2" parent="Items" instance=ExtResource("5_crate")]
-position = Vector3(-2.4, 0.4, 6.3)
+position = Vector3(-2.6, 0.4, 6.3)
+
+[node name="CustomerSpawner" type="Node3D" parent="." node_paths=PackedStringArray("cart")]
+script = ExtResource("13_spawner")
+cart = NodePath("../Cart")
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
-position = Vector3(0, 0.2, 2.5)
+position = Vector3(0, 0.2, 2.8)
 rotation = Vector3(0, 3.14159, 0)
 
 [node name="StressTest" type="Node3D" parent="."]

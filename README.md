@@ -6,8 +6,9 @@ Simulador de pescadería en primera y tercera persona para PC (Steam), hecho con
 | Fase | Estado |
 |---|---|
 | 0. Diseño | ✅ Aprobada |
-| 1. Base técnica (greybox) | 🧪 Entregada, en pruebas del equipo ([lista de pruebas](docs/fases/FASE_1.md)) |
-| 2. La carretilla | Siguiente |
+| 1. Base técnica (greybox) | ✅ Aprobada |
+| 2. La carretilla | 🧪 Entregada, prueba de diversión ([lista de pruebas](docs/fases/FASE_2.md)) |
+| 3. Economía, zonas y clientes | Siguiente |
 
 ## Cómo jugar la versión actual
 1. Instale **Godot 4.7.2** estándar (no .NET).
@@ -19,11 +20,15 @@ Instrucciones detalladas en [docs/COMO_REVISAR.md](docs/COMO_REVISAR.md).
 ## Estructura del proyecto
 | Carpeta | Contenido |
 |---|---|
-| `autoload/` | Sistemas globales (opciones del juego y controles) |
+| `autoload/` | Sistemas globales: opciones y controles (`Settings`), partida, dinero y reloj (`GameState`) |
+| `data/` | Números de balance y especies de pescado (`.tres`, editables en Godot) |
+| `fish/` | Pescado (frescura, preparación) y pedidos |
+| `npc/` | Clientes |
+| `systems/` | Reglas de venta (`economy.gd`) |
 | `player/` | Jugador, cámaras e interacción |
 | `props/` | Objetos: bloques de prueba, objetos agarrables, interruptor |
 | `ui/` | Menú principal, pausa, opciones, HUD y estilo visual |
-| `world/` | Escenarios (calle de pruebas) y prueba de rendimiento |
+| `world/` | Calle, carretilla, tabla de cortar, pizarra, mayorista, llegada de clientes y prueba de rendimiento |
 | `translations/` | Textos en español e inglés (`textos.csv`) |
 | `tests/` | Pruebas automáticas y herramienta de capturas |
 | `docs/` | Diseño, decisiones, hoja de ruta, guías y fases |
@@ -32,6 +37,8 @@ Instrucciones detalladas en [docs/COMO_REVISAR.md](docs/COMO_REVISAR.md).
 ```bash
 godot --headless --path . --import
 godot --headless --path . res://tests/test_runner.tscn
+# Simular días completos con un jugador robot (balance): <días> <segundos por pedido>
+godot --headless --fixed-fps 60 --path . res://tests/bot_day.tscn -- 3 5
 ```
 
 ## Documentos

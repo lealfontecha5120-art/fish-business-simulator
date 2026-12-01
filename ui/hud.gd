@@ -10,7 +10,11 @@ var _prompt: Label
 var _fps: Label
 var _toast: Label
 var _help: Label
+var _status: Label
+var _objective: Label
+var _cart_label: Label
 var _fps_timer := 0.0
+var _status_timer := 0.0
 var _toast_time_left := 0.0
 
 
@@ -54,6 +58,34 @@ func _ready() -> void:
 	_help.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_help.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 
+	_status = _make_label(root, "", 26)
+	_status.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_status.offset_left = -520
+	_status.offset_right = -24
+	_status.offset_top = 16
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_status.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+
+	_objective = _make_label(root, "", 22)
+	_objective.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_objective.offset_left = -620
+	_objective.offset_right = -24
+	_objective.offset_top = 96
+	_objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_objective.modulate = UIStyle.COLOR_HIGHLIGHT
+	_objective.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+
+	_cart_label = _make_label(root, "", 22)
+	_cart_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_cart_label.offset_left = -620
+	_cart_label.offset_right = -24
+	_cart_label.offset_top = -60
+	_cart_label.offset_bottom = -20
+	_cart_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_cart_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+
+	GameState.notify.connect(func(text: String) -> void: show_toast(text, 2.5))
 	Settings.settings_changed.connect(_refresh)
 	_refresh()
 
@@ -108,7 +140,29 @@ func _unhandled_input(event: InputEvent) -> void:
 		_help.visible = not _help.visible
 
 
+## Texto de "qué hacer ahora" (lo calcula la calle).
+func set_objective(text: String) -> void:
+	_objective.text = text
+
+
+func get_status_text() -> String:
+	return _status.text
+
+
+func _update_status() -> void:
+	_status.text = "%s    %s %d    %s\n%s %.1f / 5" % [
+		GameState.format_money(GameState.money), tr("HUD_DAY"), GameState.day,
+		GameState.format_time(), tr("HUD_REPUTATION"), GameState.reputation]
+	var cart := get_tree().get_first_node_in_group(FishCart.GROUP) as FishCart
+	if cart:
+		_cart_label.text = tr("CART_STATUS") % [cart.capacity - cart.free_slots(), cart.capacity, cart.ice_level]
+
+
 func _process(delta: float) -> void:
+	_status_timer -= delta
+	if _status_timer <= 0.0:
+		_status_timer = 0.2
+		_update_status()
 	if _toast_time_left > 0.0:
 		_toast_time_left -= delta
 		if _toast_time_left <= 0.0:

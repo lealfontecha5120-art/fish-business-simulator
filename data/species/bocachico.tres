@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FishSpecies" format=3]
+
+[ext_resource type="Script" path="res://data/fish_species.gd" id="1_species"]
+
+[resource]
+script = ExtResource("1_species")
+id = "bocachico"
+name_key = "FISH_BOCACHICO"
+wholesale_price_per_kg = 2.6
+reference_price_per_kg = 4.4
+min_weight_kg = 0.45
+max_weight_kg = 0.85
+decay_multiplier = 1.2
+demand_weight = 3.0
+color = Color(0.62, 0.68, 0.72, 1)
+length_m = 0.38

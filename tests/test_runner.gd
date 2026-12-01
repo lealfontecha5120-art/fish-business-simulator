@@ -8,7 +8,6 @@ extends Node
 const STREET_SCENE := "res://world/test_street.tscn"
 const FISH_SCENE := "res://props/fish_placeholder.tscn"
 const TRANSLATIONS_CSV := "res://translations/textos.csv"
-const KEY_PREFIXES := ["MENU_", "OPT_", "PROMPT_", "ITEM_", "HUD_", "HELP_", "PAUSE_", "LANG_"]
 
 var _passed := 0
 var _failed := 0
@@ -27,6 +26,10 @@ func check(condition: bool, description: String) -> void:
 		printerr("  FALLO  ", description)
 
 
+func wait_physics(frames: int) -> void:
+	await _wait_physics(frames)
+
+
 func _wait_physics(frames: int) -> void:
 	for i in frames:
 		await get_tree().physics_frame
@@ -39,6 +42,10 @@ func _run_all() -> void:
 	_test_settings()
 	await _test_main_menu()
 	await _test_street()
+	var fase2: Node = load("res://tests/fase2_tests.gd").new()
+	fase2.runner = self
+	add_child(fase2)
+	await fase2.run()
 	print("== Resultado: %d OK, %d fallos ==" % [_passed, _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
 
@@ -75,9 +82,9 @@ func _test_translations() -> void:
 
 	# Toda clave usada en el código debe existir en el CSV.
 	var regex := RegEx.new()
-	regex.compile("\"((?:%s)[A-Z0-9_]+)\"" % "|".join(KEY_PREFIXES))
+	regex.compile("\"([A-Z][A-Z0-9]+_[A-Z0-9_]+)\"")
 	var missing: Array[String] = []
-	for path in _list_files("res://", ["gd", "tscn"]):
+	for path in _list_files("res://", ["gd", "tscn", "tres"]):
 		if path.begins_with("res://tests/"):
 			continue
 		var text := FileAccess.get_file_as_string(path)

@@ -1,0 +1,181 @@
+class_name CuttingBoard
+extends StaticBody3D
+## Tabla de cortar: aquí se prepara el pescado para el cliente que está de primero.
+## Se pone el pescado (E), se mantiene clic para cada paso y se toma listo (E).
+## Si no hay clientes, se puede adelantar trabajo: escamar y eviscerar.
+
+const STEP_COLORS := {
+	FishOrder.Step.SCALE: Color(0.85, 0.9, 0.95),
+	FishOrder.Step.GUT: Color(0.7, 0.15, 0.15),
+	FishOrder.Step.STEAKS: Color(0.95, 0.75, 0.7),
+	FishOrder.Step.FILLET: Color(0.95, 0.8, 0.75),
+	FishOrder.Step.PACK: Color(1, 1, 1),
+}
+
+@onready var label: Label3D = $Label
+@onready var particles: CPUParticles3D = $Particles
+
+var fish: FishItem = null
+## Avance del paso actual, de 0 a 1.
+var progress := 0.0
+## Multiplicador de velocidad (en la Fase 4 lo mejoran las herramientas).
+var speed_multiplier := 1.0
+
+var _worked_this_frame := false
+
+
+func _process(_delta: float) -> void:
+	particles.emitting = _worked_this_frame
+	_worked_this_frame = false
+	_update_label()
+
+
+func get_front_order() -> FishOrder:
+	var spawner := get_tree().get_first_node_in_group(CustomerSpawner.GROUP) as CustomerSpawner
+	return spawner.get_front_order() if spawner else null
+
+
+## Pedido con el que se está trabajando: el del primer cliente, o
+## "limpio sin empacar" para adelantar trabajo cuando no hay clientes.
+func get_active_order() -> FishOrder:
+	var order := get_front_order()
+	if order and fish and order.species_id == fish.species.id:
+		return order
+	if fish and not fish.is_packed():
+		var prep_ahead := FishOrder.new(fish.species.id, FishOrder.Prep.CLEAN)
+		return prep_ahead
+	return null
+
+
+func get_current_step() -> int:
+	if fish == null:
+		return -1
+	var order := get_active_order()
+	if order == null or not fish.is_compatible_with(order):
+		return -1
+	var step := fish.next_step_for(order)
+	# Sin cliente no se empaca: solo se adelanta la limpieza.
+	if step == FishOrder.Step.PACK and get_front_order() == null:
+		return -1
+	if step == FishOrder.Step.PACK and get_front_order().species_id != fish.species.id:
+		return -1
+	return step
+
+
+func needs_work() -> bool:
+	return get_current_step() != -1
+
+
+func step_duration(step: int) -> float:
+	var b := GameState.balance
+	match step:
+		FishOrder.Step.SCALE:
+			return b.time_scale
+		FishOrder.Step.GUT:
+			return b.time_gut
+		FishOrder.Step.STEAKS:
+			return b.time_steaks
+		FishOrder.Step.FILLET:
+			return b.time_fillet
+		FishOrder.Step.PACK:
+			return b.time_pack
+	return 1.0
+
+
+## Se llama cada cuadro mientras el jugador mantiene clic sobre la tabla.
+func work(delta: float) -> void:
+	var step := get_current_step()
+	if step == -1:
+		return
+	_worked_this_frame = true
+	particles.color = STEP_COLORS.get(step, Color.WHITE)
+	progress += delta * speed_multiplier / step_duration(step)
+	if progress >= 1.0:
+		progress = 0.0
+		fish.add_step(step)
+
+
+# --- Poner y quitar pescado -------------------------------------------
+
+func can_receive(item: PickableItem) -> bool:
+	return item is FishItem and fish == null and not (item as FishItem).is_packed()
+
+
+func get_receive_text(item: PickableItem) -> String:
+	if not item is FishItem:
+		return ""
+	if fish != null:
+		return tr("BOARD_OCCUPIED")
+	if (item as FishItem).is_packed():
+		return tr("BOARD_ALREADY_PACKED")
+	var order := get_front_order()
+	if order and order.species_id != (item as FishItem).species.id:
+		return tr("BOARD_PUT_WRONG_SPECIES") % tr(GameState.get_species(order.species_id).name_key)
+	return tr("PROMPT_PUT_ON_BOARD")
+
+
+func receive(item: PickableItem) -> bool:
+	if not can_receive(item):
+		return false
+	fish = item as FishItem
+	progress = 0.0
+	fish.is_held = false
+	fish.gravity_scale = 1.0
+	fish.freeze = true
+	fish.reparent(self)
+	fish.position = Vector3(0, 0.05 + fish.species.length_m * 0.2, 0)
+	fish.rotation = Vector3(0, PI * 0.5, 0)
+	# Mientras está en la tabla el rayo debe tocar la tabla, no el pescado.
+	fish.collision_layer = 0
+	return true
+
+
+## E (tocar): tomar el pescado cuando no falta trabajo.
+func interact(player: Node) -> void:
+	if fish and not needs_work():
+		_give_fish_to(player)
+
+
+## Clic derecho: retirar el pescado en cualquier momento.
+func secondary_interact(player: Node) -> void:
+	if fish:
+		_give_fish_to(player)
+
+
+func _give_fish_to(player: Node) -> void:
+	var taken := fish
+	fish = null
+	progress = 0.0
+	taken.collision_layer = 4
+	taken.reparent(get_tree().current_scene if get_tree().current_scene else get_parent())
+	player.interactor.grab(taken)
+
+
+func get_interaction_text() -> String:
+	if fish == null:
+		var order := get_front_order()
+		if order:
+			return tr("BOARD_EMPTY_ORDER") % order.get_text(self)
+		return tr("BOARD_EMPTY")
+	var step := get_current_step()
+	if step != -1:
+		return tr("BOARD_HOLD_TO_WORK") % [tr(FishOrder.STEP_KEYS[step]), int(progress * 100)]
+	var order := get_front_order()
+	if order and not fish.is_compatible_with(order):
+		return tr("BOARD_INCOMPATIBLE")
+	return tr("BOARD_TAKE")
+
+
+func _update_label() -> void:
+	if label == null:
+		return
+	var order := get_front_order()
+	var lines: PackedStringArray = []
+	lines.append(tr("BOARD_ORDER") % (order.get_text(self) if order else tr("BOARD_NO_ORDER")))
+	if fish:
+		var step := get_current_step()
+		if step != -1:
+			lines.append("%s %d%%" % [tr(FishOrder.STEP_KEYS[step]), int(progress * 100)])
+		elif order and fish.is_ready_for(order):
+			lines.append(tr("BOARD_READY"))
+	label.text = "\n".join(lines)
