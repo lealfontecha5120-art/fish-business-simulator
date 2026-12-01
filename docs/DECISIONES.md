@@ -38,4 +38,9 @@ Cada decisión tiene número, fecha, estado y motivo. Si se cambia una decisión
 | D-033 | 2026-12-01 | Cada local es un `.tres` en `data/locals/` con conteos, costos, pagos y tiempos por tarea; una prueba verifica que la escena coincida | Aprobada | Evita que el diseño y la escena se desincronicen |
 | D-034 | 2026-12-01 | Se cobra el material **al terminar** cada objeto (no al empezar) | Aprobada | Si el día termina a mitad de un trabajo, no se pierde dinero |
 | D-035 | 2026-12-01 | Local renovado: **quedárselo** (para la pescadería, Fases 6–7) o **venderlo** (estilo House Flipper) | Aprobada | Dos caminos de progreso |
+| D-036 | 2026-12-01 | Mapa de la ciudad como menú (Tab), con lotes de `data/locals/` y zonas futuras bloqueadas | Aprobada | Equivalente al mapa de mundos de Los Sims 4 |
+| D-037 | 2026-12-01 | Modo construir con **rejilla de 0.5 m** y rotación de 90°; el reloj se detiene mientras se construye | Aprobada | Simple, preciso y sin presión de tiempo (como en Los Sims) |
+| D-038 | 2026-12-01 | Muebles en `data/furniture/*.tres` con funciones (nevera, vitrina, preparación, caja, lavaplatos) y puntos de atractivo | Aprobada | La Fase 7 usará estas funciones para abrir la pescadería |
+| D-039 | 2026-12-01 | Vender un mueble devuelve el **80 %**; moverlo es gratis | Aprobada | Permite experimentar sin castigo grande |
+| D-040 | 2026-12-01 | Los menús se pueden apilar: cerrar uno no quita la pausa si queda otro abierto | Aprobada | Corrige el mapa abierto desde el resumen |
 | D-015 | 2026-12-01 | Assets gratuitos: solo **CC0** o licencias que permitan uso comercial. Todo se registra en `CREDITOS.md` | Aprobada | Para evitar problemas legales en Steam |

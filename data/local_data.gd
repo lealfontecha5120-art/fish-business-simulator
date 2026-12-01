@@ -18,10 +18,27 @@ const TASK_KEYS := {
 @export_file("*.tscn") var scene_path := ""
 ## Zona donde está el local.
 @export var zone_id := "barrio"
+## Estado al comprarlo: abandonado (hay que renovarlo) o listo para amoblar.
+@export_enum("abandoned", "ready") var condition := "abandoned"
+## Si no está vacío, se necesita el permiso de esa zona para comprarlo.
+@export var requires_zone_permit := ""
+@export var size_m2 := 80.0
+## Posición del lote en el mapa de la ciudad (0..1 en cada eje).
+@export var map_position := Vector2(0.3, 0.5)
 @export var price := 450.0
 @export var required_reputation := 3.0
 ## Lo que vale renovado (si se vende).
 @export var renovated_value := 950.0
+@export_group("Interior (modo construir)")
+## Rectángulo del piso donde se puede amoblar (X, Z en metros): mínimo y máximo.
+@export var room_min := Vector2(-4.8, -3.8)
+@export var room_max := Vector2(4.8, 3.8)
+## Zonas que no se pueden ocupar (puerta, mostrador viejo, lavaplatos...): Rect2 en X, Z.
+@export var blocked_areas: Array[Rect2] = []
+## Funciones que el local ya trae (por ejemplo, un lavaplatos): {"sink": 1}.
+@export var built_in := {}
+
+@export_group("Renovación")
 ## Cuántos objetos tiene cada tarea en la escena (lo revisan las pruebas automáticas).
 @export var task_counts := {}
 ## Costo de materiales por objeto (vidrio, baldosa, pintura...).

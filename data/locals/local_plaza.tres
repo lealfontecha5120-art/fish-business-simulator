@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="LocalData" format=3]
+
+[ext_resource type="Script" path="res://data/local_data.gd" id="1_local"]
+
+[resource]
+script = ExtResource("1_local")
+id = "local_plaza"
+name_key = "LOCAL_PLAZA"
+description_key = "LOCAL_PLAZA_DESC"
+scene_path = "res://world/renovation/local_plaza.tscn"
+zone_id = "plaza"
+condition = "ready"
+requires_zone_permit = "plaza"
+size_m2 = 48.0
+map_position = Vector2(0.62, 0.5)
+room_min = Vector2(-3.8, -2.8)
+room_max = Vector2(3.8, 2.8)
+blocked_areas = Array[Rect2]([Rect2(-1.3, 2.0, 2.6, 1.0), Rect2(-3.9, 2.4, 1.4, 0.5)])
+price = 1100.0
+required_reputation = 3.5
+renovated_value = 1300.0
+task_counts = {}
+material_costs = {}
+task_rewards = {}
+task_seconds = {}

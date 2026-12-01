@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FurnitureData" format=3]
+
+[ext_resource type="Script" path="res://data/furniture_data.gd" id="1_furn"]
+
+[resource]
+script = ExtResource("1_furn")
+id = "fridge"
+name_key = "FURN_FRIDGE"
+category = 0
+price = 150.0
+required_reputation = 0.0
+cells = Vector2i(2, 2)
+height = 2.0
+shape = 3
+color = Color(0.92, 0.93, 0.95, 1)
+accent_color = Color(0.6, 0.75, 0.9, 1)
+functions = {
+"cold": 1
+}

@@ -83,7 +83,7 @@ func _build_menus() -> void:
 	add_child(layer)
 	var summary := DaySummary.new()
 	summary.next_day_requested.connect(start_next_day)
-	menus = {"summary": summary, "tools": ToolShopMenu.new()}
+	menus = {"summary": summary, "tools": ToolShopMenu.new(), "map": CityMapMenu.new()}
 	menus.merge(_create_menus())
 	for m: GameMenu in menus.values():
 		layer.add_child(m)
@@ -147,7 +147,10 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed \
+	if event.is_action_pressed("tablet") and not get_tree().paused:
+		open_menu("map")
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.pressed \
 			and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not get_tree().paused:
 		# Si la ventana perdió el ratón (Alt+Tab), un clic lo vuelve a capturar.
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

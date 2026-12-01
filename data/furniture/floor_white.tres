@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FurnitureData" format=3]
+
+[ext_resource type="Script" path="res://data/furniture_data.gd" id="1_furn"]
+
+[resource]
+script = ExtResource("1_furn")
+id = "floor_white"
+name_key = "FURN_FLOOR_WHITE"
+category = 7
+price = 1.5
+required_reputation = 0.0
+cells = Vector2i(1, 1)
+height = 0.0
+shape = 14
+color = Color(0.94, 0.94, 0.92, 1)
+accent_color = Color(0.94, 0.94, 0.92, 1)
+decor_points = 1
+floor_color = Color(0.94, 0.94, 0.92, 1)

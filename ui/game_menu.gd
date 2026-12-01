@@ -13,7 +13,11 @@ var _column: VBoxContainer
 var _first_focus: Control
 
 
+const GROUP := "game_menu"
+
+
 func _ready() -> void:
+	add_to_group(GROUP)
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	theme = UIStyle.get_theme()
 	process_mode = PROCESS_MODE_ALWAYS
@@ -50,10 +54,19 @@ func close() -> void:
 	if not visible:
 		return
 	visible = false
-	get_tree().paused = false
-	if DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	# Si queda otro menú abierto debajo (por ejemplo, el resumen), el juego sigue en pausa.
+	if not _another_menu_open():
+		get_tree().paused = false
+		if DisplayServer.get_name() != "headless":
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	closed.emit()
+
+
+func _another_menu_open() -> bool:
+	for m in get_tree().get_nodes_in_group(GROUP):
+		if m != self and (m as Control).visible:
+			return true
+	return false
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FurnitureData" format=3]
+
+[ext_resource type="Script" path="res://data/furniture_data.gd" id="1_furn"]
+
+[resource]
+script = ExtResource("1_furn")
+id = "bench"
+name_key = "FURN_BENCH"
+category = 4
+price = 40.0
+required_reputation = 0.0
+cells = Vector2i(4, 1)
+height = 0.45
+shape = 11
+color = Color(0.55, 0.38, 0.22, 1)
+accent_color = Color(0.4, 0.28, 0.18, 1)
+decor_points = 2

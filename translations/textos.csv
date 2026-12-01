@@ -1,5 +1,5 @@
 keys,es,en
-MENU_SUBTITLE,Fase 5: renovación del local,Phase 5: shop renovation
+MENU_SUBTITLE,Fase 6: mapa de la ciudad y modo construir,Phase 6: city map and build mode
 MENU_PLAY,Jugar,Play
 MENU_OPTIONS,Opciones,Options
 MENU_QUIT,Salir del juego,Quit game
@@ -43,7 +43,7 @@ HUD_STRESS_OFF,Prueba de rendimiento desactivada,Performance test off
 HELP_MOVE,WASD: moverse    Shift: correr    Espacio: saltar,WASD: move    Shift: run    Space: jump
 HELP_CAMERA,V: cambiar cámara (primera / tercera persona),V: switch camera (first / third person)
 HELP_INTERACT,E o clic: interactuar    Clic derecho: lanzar / no    R: ñapa,E or click: interact    Right click: throw / no    R: ñapa
-HELP_SYSTEM,Esc: pausa    F3: FPS    F4: prueba de rendimiento    F1: ayuda,Esc: pause    F3: FPS    F4: performance test    F1: help
+HELP_SYSTEM,Esc: pausa    Tab: mapa    B: construir (en su local)    F3: FPS    F1: ayuda,Esc: pause    Tab: map    B: build (in your shop)    F3: FPS    F1: help
 FISH_MOJARRA,Mojarra roja,Red tilapia
 FISH_BOCACHICO,Bocachico,Bocachico
 FISH_CACHAMA,Cachama,Cachama
@@ -354,7 +354,7 @@ RENO_EACH,%s c/u,%s each
 RENO_END_DAY,Terminar el día,End the day
 RENO_INFO,Avance: %d%%    Valor renovado: %s    Su dinero: %s,Progress: %d%%    Renovated value: %s    Your money: %s
 RENO_KEEP,Quedarme el local,Keep the shop
-RENO_KEPT,¡Es suyo! En la Fase 6 podrá amoblarlo para su pescadería,It's yours! In Phase 6 you'll be able to furnish it for your fish shop
+RENO_KEPT,¡Es suyo! Pulse B para entrar al modo construir y amoblar su pescadería,It's yours! Press B to enter build mode and furnish your fish shop
 RENO_NEEDS_MONEY,Necesita %s para los materiales,You need %s for materials
 RENO_PAINT_BLOCKED,Primero limpie las manchas y resane las grietas de esta pared,First clean the stains and patch the cracks on this wall
 RENO_PAINT_SAME,Esta pared ya es %s. R o clic derecho: elegir otro color,This wall is already %s. R or right click: choose another color
@@ -371,7 +371,7 @@ RENO_TASK_PIPE,Arreglar la tubería,Fix the pipe
 RENO_TASK_ELECTRIC,Arreglar la electricidad,Fix the wiring
 RENO_TASK_PAINT,Pintar las paredes,Paint the walls
 RENO_TASK_DONE,¡Tarea terminada: %s! +%s,Task done: %s! +%s
-SUMMARY_LOCAL_DONE,Renovado ✓ (se amobla en la Fase 6),Renovated ✓ (furnished in Phase 6)
+SUMMARY_LOCAL_DONE,Listo ✓ — elija 'Amoblar' para usar el modo construir,Ready ✓ — choose 'Furnish' to use build mode
 SUMMARY_LOCAL_PROGRESS,Renovación: %d%%,Renovation: %d%%
 SUMMARY_RENOVATE,Renovar,Renovate
 SUMMARY_RENO_MATERIALS,Materiales: −%s,Materials: −%s
@@ -385,3 +385,82 @@ TOOL_CLEANING_3,Hidrolavadora,Pressure washer
 TOOL_REPAIR_1,Herramientas básicas,Basic tools
 TOOL_REPAIR_2,Taladro y espátula,Drill and trowel
 TOOL_REPAIR_3,Kit profesional de construcción,Professional construction kit
+BUILD_TITLE,MODO CONSTRUIR,BUILD MODE
+BUILD_MONEY,Dinero:,Money:
+BUILD_HELP,Elija un mueble abajo · Clic: colocar · R: rotar · Clic derecho: cancelar · Clic sobre un mueble: moverlo · X: vender (80 %) · WASD: mover cámara · Q/E: girar · Rueda: acercar · B: salir,Pick an item below · Click: place · R: rotate · Right click: cancel · Click an item: move it · X: sell (80%) · WASD: move camera · Q/E: turn · Wheel: zoom · B: exit
+BUILD_CHECKLIST,Para abrir la pescadería:,To open the fish shop:
+BUILD_ATTRACTIVENESS,Atractivo: %d puntos,Attractiveness: %d points
+BUILD_READY,¡Lista para abrir! (Fase 7),Ready to open! (Phase 7)
+BUILD_NOT_READY,Faltan cosas (✗),Some things are missing (✗)
+BUILD_CANT_PLACE,No cabe ahí,It doesn't fit there
+BUILD_DECOR,+%d de atractivo,+%d attractiveness
+BUILD_FLOOR_DONE,Piso nuevo: %s (%s),New floor: %s (%s)
+BUILD_FLOOR_SAME,El local ya tiene ese piso,The shop already has that floor
+BUILD_NEEDS_REPUTATION,Necesita reputación %.1f,Needs reputation %.1f
+BUILD_NOT_YET,El modo construir se abre cuando el local está renovado y es suyo,Build mode opens when the shop is renovated and yours
+BUILD_PER_M2,/m²,/m²
+BUILD_SIZE,%.1f × %.1f m,%.1f × %.1f m
+BUILD_SOLD,Vendió %s por %s,Sold %s for %s
+FURNCAT_COLD,Refrigeración,Cooling
+FURNCAT_DISPLAY,Exhibición,Display
+FURNCAT_PREP,Preparación,Preparation
+FURNCAT_REGISTER,Caja,Checkout
+FURNCAT_DECOR,Decoración,Decor
+FURNCAT_SIGNS,Letreros,Signs
+FURNCAT_BUILD,Paredes y puertas,Walls and doors
+FURNCAT_FLOOR,Pisos,Floors
+FURNFUNC_COLD,Refrigeración (nevera),Cooling (fridge)
+FURNFUNC_DISPLAY,Exhibición (vitrina),Display (case)
+FURNFUNC_PREP,Mesa de preparación,Prep table
+FURNFUNC_REGISTER,Caja registradora,Cash register
+FURNFUNC_SINK,Lavaplatos,Sink
+FURN_FRIDGE,Nevera vertical,Upright fridge
+FURN_FREEZER,Congelador horizontal,Chest freezer
+FURN_COLD_ROOM,Cámara fría,Walk-in cooler
+FURN_ICE_TABLE,Mesa con hielo,Ice table
+FURN_DISPLAY_SMALL,Vitrina refrigerada pequeña,Small refrigerated case
+FURN_DISPLAY_LARGE,Vitrina refrigerada grande,Large refrigerated case
+FURN_STEEL_TABLE,Mesa de acero inoxidable,Stainless steel table
+FURN_PRO_BOARD,Tabla de corte profesional,Professional cutting board
+FURN_SINK,Lavaplatos industrial,Industrial sink
+FURN_REGISTER,Caja registradora,Cash register
+FURN_COUNTER,Mostrador de madera,Wooden counter
+FURN_PLANT,Planta,Plant
+FURN_BENCH,Banca de espera,Waiting bench
+FURN_LAMP,Lámpara de pie,Floor lamp
+FURN_AQUARIUM,Acuario decorativo,Decorative aquarium
+FURN_SIGN_SHOP,"Letrero ""Pescadería""","""Fish Shop"" sign"
+FURN_PRICE_CHALK,Pizarra de precios,Price board
+FURN_WALL,Pared divisoria (1 m),Partition wall (1 m)
+FURN_DOOR,Puerta interior,Interior door
+FURN_FLOOR_WHITE,Baldosa blanca,White tile
+FURN_FLOOR_BLUE,Cerámica azul,Blue ceramic
+FURN_FLOOR_TERRACOTTA,Baldosa terracota,Terracotta tile
+FURN_FLOOR_EPOXY,Piso epóxico gris,Grey epoxy floor
+GOAL_BUILD,Pulse B para amoblar su pescadería. Falta: %s,Press B to furnish your fish shop. Missing: %s
+GOAL_SHOP_READY,¡Su pescadería está lista! Pulse B para seguir decorando (abrirá al público en la Fase 7),Your fish shop is ready! Press B to keep decorating (it opens to the public in Phase 7)
+LOCAL_NEEDS_ZONE,Necesita el permiso de la zona,Needs the zone permit
+LOCAL_PLAZA,Local en la plaza de mercado,Shop at the market hall
+LOCAL_PLAZA_DESC,"Un local limpio y listo para amoblar, frente al pasillo principal de la plaza.","A clean shop ready to furnish, facing the market hall's main aisle."
+MAP_TITLE,Mapa de la ciudad,City map
+MAP_AREA_ESPERANZA,Barrio La Esperanza,La Esperanza neighborhood
+MAP_AREA_PLAZA,Plaza de mercado,Market hall
+MAP_AREA_GIRON,Girón (casco colonial),Girón (old town)
+MAP_AREA_FLORIDA,Floridablanca,Floridablanca
+MAP_AREA_NORWAY,Noruega,Norway
+MAP_LOCKED,Próximamente,Coming soon
+MAP_BOUGHT,¡Es suyo! En 'Planear mañana' elija trabajar en él,It's yours! In 'Plan tomorrow' choose to work there
+MAP_CONDITION_ABANDONED,abandonado (hay que renovarlo),abandoned (needs renovation)
+MAP_CONDITION_READY,listo para amoblar,ready to furnish
+MAP_CUSTOMERS,Clientes estimados: %.0f por hora,Estimated customers: %.0f per hour
+MAP_REQUIRES_PERMIT,Requiere el permiso de %s,Requires the %s permit
+MAP_SHOP_NOT_READY,Pescadería: todavía faltan muebles,Fish shop: still missing furniture
+MAP_SHOP_READY,Pescadería: ¡lista para abrir!,Fish shop: ready to open!
+MAP_SIZE,Tamaño: %.0f m²,Size: %.0f m²
+MAP_STATE,"Estado: %s, %s","State: %s, %s"
+MAP_STATUS_FOR_SALE,en venta,for sale
+MAP_STATUS_OWNED,es suyo,yours
+MAP_STATUS_SOLD,vendido,sold
+MAP_ZONE,Zona: %s,Zone: %s
+SUMMARY_OPEN_MAP,Ver mapa de la ciudad (Tab),See city map (Tab)
+SUMMARY_FURNISH,Amoblar,Furnish

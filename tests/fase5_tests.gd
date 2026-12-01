@@ -188,7 +188,8 @@ func _test_full_renovation_and_sale() -> void:
 		rewards += float(l.task_rewards[task])
 	var expected := money_before - l.total_material_cost() + rewards
 	check(absf(GameState.money - expected) < 0.05, "se cobran los materiales y se pagan todas las tareas (%s)" % GameState.format_money(GameState.money))
-	check(site.get_objective_text() == tr("GOAL_RENO_COMPLETE"), "la pista dice que la renovación terminó")
+	check(site.get_objective_text().begins_with(tr("GOAL_BUILD").split("%")[0]),
+		"la pista dice que ya se puede amoblar (B)")
 	site.open_menu("reno_board")
 	var board: RenovationBoardMenu = site.menus["reno_board"]
 	check(board.visible and board._sell.visible and board._keep.visible, "el tablero ofrece quedarse el local o venderlo")

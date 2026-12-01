@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FurnitureData" format=3]
+
+[ext_resource type="Script" path="res://data/furniture_data.gd" id="1_furn"]
+
+[resource]
+script = ExtResource("1_furn")
+id = "aquarium"
+name_key = "FURN_AQUARIUM"
+category = 4
+price = 120.0
+required_reputation = 3.0
+cells = Vector2i(4, 2)
+height = 1.4
+shape = 9
+color = Color(0.3, 0.3, 0.33, 1)
+accent_color = Color(0.35, 0.7, 0.9, 1)
+decor_points = 8

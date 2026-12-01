@@ -17,6 +17,7 @@ const PHOTO_DIR := "user://fotos/"
 
 var local: LocalData
 var paint_color_index := 0
+var build_mode: BuildMode
 var objects: Array[RenoObject] = []
 var _completion_announced := false
 
@@ -43,6 +44,11 @@ func _create_menus() -> Dictionary:
 
 
 func _prepare_day() -> void:
+	if build_mode == null:
+		build_mode = BuildMode.new()
+		build_mode.name = "BuildMode"
+		add_child(build_mode)
+		build_mode.setup(self)
 	if objects.is_empty():
 		for node in get_tree().get_nodes_in_group("reno_object"):
 			if is_ancestor_of(node):
@@ -56,6 +62,8 @@ func _prepare_day() -> void:
 		if o is RenoPaintPanel and paint.has(o.get_object_id()):
 			(o as RenoPaintPanel).set_paint(int(paint[o.get_object_id()]))
 	_completion_announced = GameState.get_property(local_id).completed
+	# Los muebles y el piso van al final, para que el piso nuevo también pinte las baldosas.
+	build_mode.load_saved()
 
 
 func _on_day_started() -> void:
@@ -166,8 +174,29 @@ static func load_photo(path: String) -> Texture2D:
 
 # --- Pistas -------------------------------------------------------------
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("build_mode") and build_mode and not build_mode.active:
+		if build_mode.can_build():
+			build_mode.enter()
+		else:
+			hud.show_toast(tr("BUILD_NOT_YET"), 2.5)
+		get_viewport().set_input_as_handled()
+		return
+	super._unhandled_input(event)
+
+
 func get_objective_text() -> String:
-	if GameState.get_property(local_id).completed:
+	var p := GameState.get_property(local_id)
+	if p.completed and p.owned:
+		var r := GameState.shop_readiness(local_id)
+		if r.ready:
+			return tr("GOAL_SHOP_READY")
+		var missing: PackedStringArray = []
+		for fn in ["cold", "display", "prep", "register", "sink"]:
+			if int(r[fn]) < 1:
+				missing.append(tr(FurnitureData.FUNCTION_KEYS[fn]))
+		return tr("GOAL_BUILD") % ", ".join(missing)
+	if p.completed:
 		return tr("GOAL_RENO_COMPLETE")
 	for task in LocalData.TASKS:
 		var left := remaining_of(task)

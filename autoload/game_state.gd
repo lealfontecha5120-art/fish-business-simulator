@@ -23,6 +23,7 @@ const ZONES_DIR := "res://data/zones/"
 const CUSTOMERS_DIR := "res://data/customers/"
 const TOOLS_DIR := "res://data/tools/"
 const LOCALS_DIR := "res://data/locals/"
+const FURNITURE_DIR := "res://data/furniture/"
 ## Prefijo de la opción "renovar un local" al elegir el día siguiente.
 const LOCAL_CHOICE_PREFIX := "local:"
 ## Versión del formato de la partida guardada (para migraciones futuras).
@@ -34,6 +35,7 @@ var zones: Array[ZoneData] = []
 var customer_types: Array[CustomerType] = []
 var tools: Array[ToolData] = []
 var locals: Array[LocalData] = []
+var furniture: Array[FurnitureData] = []
 
 ## true desde que se empieza una partida (menú principal → Jugar).
 var game_active := false
@@ -83,6 +85,9 @@ func _load_data() -> void:
 	zones.sort_custom(func(a: ZoneData, b: ZoneData) -> bool: return a.order < b.order)
 	customer_types.assign(_load_dir(CUSTOMERS_DIR))
 	locals.assign(_load_dir(LOCALS_DIR))
+	furniture.assign(_load_dir(FURNITURE_DIR))
+	furniture.sort_custom(func(a: FurnitureData, b: FurnitureData) -> bool:
+		return a.category < b.category or (a.category == b.category and a.price < b.price))
 	tools.assign(_load_dir(TOOLS_DIR))
 	tools.sort_custom(func(a: ToolData, b: ToolData) -> bool:
 		return a.category < b.category or (a.category == b.category and a.level < b.level))
@@ -447,7 +452,8 @@ func get_local(id: String) -> LocalData:
 ## Estado guardado de un local (se crea vacío si no existe).
 func get_property(id: String) -> Dictionary:
 	if not properties.has(id):
-		properties[id] = {"owned": false, "sold": false, "completed": false, "done": {}, "paint": {}, "rewarded": []}
+		properties[id] = {"owned": false, "sold": false, "completed": false, "done": {}, "paint": {}, "rewarded": [],
+			"furniture": [], "floor": ""}
 	return properties[id]
 
 
@@ -465,6 +471,8 @@ func local_purchase_problem(id: String) -> String:
 		return "LOCAL_ALREADY_OWNED"
 	if p.sold:
 		return "LOCAL_SOLD"
+	if l.requires_zone_permit != "" and not is_zone_unlocked(l.requires_zone_permit):
+		return "LOCAL_NEEDS_ZONE"
 	if reputation + 0.0001 < l.required_reputation:
 		return "LOCAL_NEEDS_REPUTATION"
 	if not can_afford(l.price):
@@ -476,7 +484,10 @@ func buy_local(id: String) -> bool:
 	if local_purchase_problem(id) != "":
 		return false
 	_charge(get_local(id).price, "property_bought")
-	get_property(id)["owned"] = true
+	var p := get_property(id)
+	p["owned"] = true
+	if get_local(id).condition == "ready":
+		p["completed"] = true
 	return true
 
 
@@ -529,12 +540,56 @@ func mark_task_object_done(local_id: String, task: String, object_id: String) ->
 ## Avance total de la renovación, de 0 a 1.
 func renovation_progress(local_id: String) -> float:
 	var l := get_local(local_id)
-	if l == null or l.total_objects() == 0:
+	if l == null:
 		return 0.0
+	if l.total_objects() == 0:
+		return 1.0
 	var done := 0
 	for t in LocalData.TASKS:
 		done += mini(task_done_count(local_id, t), int(l.task_counts.get(t, 0)))
 	return float(done) / l.total_objects()
+
+
+## Clientes por hora que se estiman para un local (según su zona).
+func estimated_customers_per_hour(local_id: String) -> float:
+	var z := get_zone(get_local(local_id).zone_id)
+	return z.passersby_per_hour * z.base_interest
+
+
+func get_furniture(id: String) -> FurnitureData:
+	for f in furniture:
+		if f.id == id:
+			return f
+	return null
+
+
+## Muebles colocados en un local: [{id, x, z, rot}].
+func get_placed_furniture(local_id: String) -> Array:
+	var p := get_property(local_id)
+	if not p.has("furniture"):
+		p["furniture"] = []
+	return p["furniture"]
+
+
+## ¿Qué tiene el local para abrir la pescadería? Devuelve cada función, el atractivo y si está listo.
+func shop_readiness(local_id: String) -> Dictionary:
+	var result := {"cold": 0, "display": 0, "prep": 0, "register": 0, "sink": 0, "decor": 0}
+	var l := get_local(local_id)
+	for fn in l.built_in if l else {}:
+		result[fn] = int(result.get(fn, 0)) + int(l.built_in[fn])
+	for entry: Dictionary in get_placed_furniture(local_id):
+		var f := get_furniture(str(entry.get("id", "")))
+		if f == null:
+			continue
+		for fn in f.functions:
+			result[fn] = int(result.get(fn, 0)) + int(f.functions[fn])
+		result["decor"] += f.decor_points
+	var floor_id := str(get_property(local_id).get("floor", ""))
+	if get_furniture(floor_id):
+		result["decor"] += get_furniture(floor_id).decor_points
+	result["ready"] = result.cold >= 1 and result.display >= 1 and result.prep >= 1 and result.register >= 1 \
+		and result.sink >= 1
+	return result
 
 
 func spend_materials(amount: float) -> bool:

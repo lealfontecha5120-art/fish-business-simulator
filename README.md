@@ -10,8 +10,9 @@ Simulador de pescadería en primera y tercera persona para PC (Steam), hecho con
 | 2. La carretilla | ✅ Aprobada |
 | 3. Economía, zonas y clientes | ✅ Aprobada |
 | 4. Progresión, herramientas y guardar partida | ✅ Aprobada |
-| 5. Renovación y limpieza (local) | 🧪 Entregada, en pruebas ([lista de pruebas](docs/fases/FASE_5.md)) |
-| 6. Terreno y construcción | Siguiente |
+| 5. Renovación y limpieza (local) | ✅ Aprobada |
+| 6. Mapa de la ciudad y modo construir | 🧪 Entregada, en pruebas ([lista de pruebas](docs/fases/FASE_6.md)) |
+| 7. Pescadería funcionando y casa | Siguiente |
 
 ## Cómo jugar la versión actual
 1. Instale **Godot 4.7.2** estándar (no .NET).
@@ -24,7 +25,7 @@ Instrucciones detalladas en [docs/COMO_REVISAR.md](docs/COMO_REVISAR.md).
 | Carpeta | Contenido |
 |---|---|
 | `autoload/` | Sistemas globales: opciones y controles (`Settings`), partida, dinero y reloj (`GameState`) |
-| `data/` | Balance, especies, zonas, tipos de cliente, herramientas y locales (`.tres`, editables en Godot) |
+| `data/` | Balance, especies, zonas, tipos de cliente, herramientas, locales y muebles (`.tres`, editables en Godot) |
 | `fish/` | Pescado (frescura, preparación) y pedidos |
 | `npc/` | Clientes, inspector sanitario y ladrón |
 | `systems/` | Reglas de venta (`economy.gd`) y partida guardada (`save_game.gd`) |
@@ -32,7 +33,8 @@ Instrucciones detalladas en [docs/COMO_REVISAR.md](docs/COMO_REVISAR.md).
 | `props/` | Objetos: bloques de prueba, objetos agarrables, interruptor |
 | `ui/` | Menú principal, pausa, opciones, HUD y estilo visual |
 | `world/` | Ciclo del día (`day_site.gd`), zonas (`zones/`), carretilla, tabla, pizarra, mayorista, ferretería, caneca, clientes, eventos, sol y clima |
-| `world/renovation/` | Local en renovación: escena, objetos (manchas, basura, baldosas...), paredes para pintar y tablero |
+| `world/renovation/` | Locales: escenas, objetos de renovación, paredes para pintar y tablero |
+| `world/build/` | Modo construir: cámara, rejilla, vista previa, muebles colocados |
 | `tools/` | Simulador de economía (`economy_report.tscn` → `docs/balance/SIMULACION.md`) |
 | `translations/` | Textos en español e inglés (`textos.csv`) |
 | `tests/` | Pruebas automáticas y herramienta de capturas |

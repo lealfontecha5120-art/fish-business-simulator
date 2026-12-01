@@ -1,0 +1,143 @@
+class_name BuildModeUI
+extends CanvasLayer
+## Interfaz del modo construir: barra superior con ayuda, lista "lista para abrir",
+## pestañas de categorías y tarjetas del catálogo con precio.
+
+var build: BuildMode
+var category := FurnitureData.Category.COLD
+
+var _top: Label
+var _message: Label
+var _checklist: Label
+var _tabs: HBoxContainer
+var _cards: HBoxContainer
+var _info: Label
+
+
+func _ready() -> void:
+	layer = 9
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	visible = false
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.theme = UIStyle.get_theme()
+	add_child(root)
+
+	var top_panel := PanelContainer.new()
+	top_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	top_panel.offset_bottom = 110
+	root.add_child(top_panel)
+	var top_box := VBoxContainer.new()
+	top_panel.add_child(top_box)
+	_top = Label.new()
+	_top.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	top_box.add_child(_top)
+	_message = Label.new()
+	_message.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_message.modulate = UIStyle.COLOR_HIGHLIGHT
+	top_box.add_child(_message)
+
+	var side := PanelContainer.new()
+	side.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	side.offset_left = -360
+	side.offset_right = -10
+	side.offset_top = -180
+	side.offset_bottom = 120
+	root.add_child(side)
+	_checklist = Label.new()
+	_checklist.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_checklist.add_theme_font_size_override("font_size", 20)
+	side.add_child(_checklist)
+
+	var bottom := PanelContainer.new()
+	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	bottom.offset_top = -250
+	root.add_child(bottom)
+	var bottom_box := VBoxContainer.new()
+	bottom.add_child(bottom_box)
+	_tabs = HBoxContainer.new()
+	bottom_box.add_child(_tabs)
+	for c in FurnitureData.Category.values():
+		var tab := Button.new()
+		tab.text = FurnitureData.CATEGORY_KEYS[c]
+		tab.custom_minimum_size = Vector2(150, 40)
+		tab.add_theme_font_size_override("font_size", 18)
+		tab.pressed.connect(_set_category.bind(c))
+		_tabs.add_child(tab)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, 120)
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	bottom_box.add_child(scroll)
+	_cards = HBoxContainer.new()
+	_cards.add_theme_constant_override("separation", 10)
+	scroll.add_child(_cards)
+	_info = Label.new()
+	_info.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_info.add_theme_font_size_override("font_size", 18)
+	bottom_box.add_child(_info)
+
+
+func _set_category(c: int) -> void:
+	category = c as FurnitureData.Category
+	refresh()
+
+
+func refresh() -> void:
+	if build == null:
+		return
+	_top.text = "%s    %s %s\n%s" % [tr("BUILD_TITLE"), tr("BUILD_MONEY"), GameState.format_money(GameState.money), tr("BUILD_HELP")]
+	_message.text = build.message
+	for i in _tabs.get_child_count():
+		(_tabs.get_child(i) as Button).modulate = UIStyle.COLOR_HIGHLIGHT if i == category else Color.WHITE
+	for child in _cards.get_children():
+		child.queue_free()
+	for f in GameState.furniture:
+		if f.category != category:
+			continue
+		var card := Button.new()
+		card.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		card.custom_minimum_size = Vector2(210, 110)
+		card.add_theme_font_size_override("font_size", 17)
+		var price := GameState.format_money(f.price) + (tr("BUILD_PER_M2") if f.is_floor() else "")
+		card.text = "%s\n%s" % [tr(f.name_key), price]
+		if GameState.reputation + 0.0001 < f.required_reputation:
+			card.text += "\n" + tr("BUILD_NEEDS_REPUTATION") % f.required_reputation
+			card.disabled = true
+		card.pressed.connect(_on_card.bind(f))
+		card.mouse_entered.connect(_show_info.bind(f))
+		_cards.add_child(card)
+	_update_checklist()
+
+
+func _on_card(f: FurnitureData) -> void:
+	build.select_item(f)
+	_show_info(f)
+
+
+func _show_info(f: FurnitureData) -> void:
+	var parts: PackedStringArray = [tr(f.name_key)]
+	if not f.is_floor():
+		parts.append(tr("BUILD_SIZE") % [f.cells.x * 0.5, f.cells.y * 0.5])
+	for fn in f.functions:
+		parts.append(tr(FurnitureData.FUNCTION_KEYS.get(fn, fn)))
+	if f.decor_points > 0:
+		parts.append(tr("BUILD_DECOR") % f.decor_points)
+	_info.text = " · ".join(parts)
+
+
+func _update_checklist() -> void:
+	var r := GameState.shop_readiness(build.local.id)
+	var lines: PackedStringArray = [tr("BUILD_CHECKLIST")]
+	for fn in ["cold", "display", "prep", "register", "sink"]:
+		lines.append("%s %s" % ["✓" if int(r[fn]) >= 1 else "✗", tr(FurnitureData.FUNCTION_KEYS[fn])])
+	lines.append(tr("BUILD_ATTRACTIVENESS") % int(r.decor))
+	lines.append("")
+	lines.append(tr("BUILD_READY") if r.ready else tr("BUILD_NOT_READY"))
+	_checklist.text = "\n".join(lines)
+
+
+func _process(_delta: float) -> void:
+	if visible and build:
+		_top.text = "%s    %s %s\n%s" % [tr("BUILD_TITLE"), tr("BUILD_MONEY"), GameState.format_money(GameState.money), tr("BUILD_HELP")]
+		_message.text = build.message

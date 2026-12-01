@@ -55,6 +55,10 @@ func _build(column: VBoxContainer) -> void:
 	_message = make_label("", 0, false)
 	_message.modulate = UIStyle.COLOR_HIGHLIGHT
 	right.add_child(_message)
+	var map_button := make_small_button("SUMMARY_OPEN_MAP")
+	map_button.custom_minimum_size.x = 300
+	map_button.pressed.connect(func() -> void: get_tree().call_group("menu_host", "open_menu", "map"))
+	right.add_child(map_button)
 
 	_next_button = UIStyle.make_button("SUMMARY_NEXT_DAY")
 	_next_button.custom_minimum_size.x = 520
@@ -189,8 +193,9 @@ func _refresh_plan() -> void:
 		var choice := GameState.LOCAL_CHOICE_PREFIX + l.id
 		if p.completed:
 			info.text = "%s\n%s" % [tr(l.name_key), tr("SUMMARY_LOCAL_DONE")]
-			button.text = "✓"
-			button.disabled = true
+			button.text = tr("ZONE_SELECTED") if selected_zone == choice else tr("SUMMARY_FURNISH")
+			button.disabled = selected_zone == choice
+			button.pressed.connect(_select_zone.bind(choice))
 		else:
 			info.text = "%s\n%s" % [tr(l.name_key), tr("SUMMARY_LOCAL_PROGRESS") % int(GameState.renovation_progress(l.id) * 100)]
 			button.text = tr("ZONE_SELECTED") if selected_zone == choice else tr("SUMMARY_RENOVATE")

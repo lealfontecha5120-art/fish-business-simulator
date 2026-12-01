@@ -106,6 +106,8 @@ func refresh() -> void:
 		_grid.add_child(h)
 	for task in LocalData.TASKS:
 		var total := int(local.task_counts.get(task, 0))
+		if total == 0:
+			continue
 		var done := mini(GameState.task_done_count(local.id, task), total)
 		var name_label := make_label(LocalData.TASK_KEYS[task], 300)
 		if done >= total:
@@ -121,7 +123,7 @@ func refresh() -> void:
 		GameState.format_money(GameState.money)]
 	_before.texture = RenovationSite.load_photo(str(p.get("photo_before", "")))
 	_after.texture = RenovationSite.load_photo(str(p.get("photo_after", "")))
-	_keep.visible = p.completed and p.owned
+	_keep.visible = p.completed and p.owned and local.total_objects() > 0
 	_sell.visible = p.completed and p.owned
 	_sell.text = tr("RENO_SELL") % GameState.format_money(local.renovated_value)
 

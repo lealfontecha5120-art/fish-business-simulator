@@ -143,7 +143,20 @@ Precio $450 (requiere reputación 3.0) · valor renovado $950 · ganancia si se 
 
 Herramientas de renovación: limpieza ×1.6 ($40) y ×2.8 ($150, rep. 3.0); construcción ×1.5 ($60) y ×2.2 ($180, rep. 3.5). La construcción también agranda la zona verde del minijuego.
 
-## 10. Cómo volver a medir
+## 10. Muebles y locales (Fase 6)
+
+Archivos: `data/furniture/*.tres` y `data/locals/*.tres`.
+
+**Pescadería mínima** (nevera $150 + vitrina pequeña $240 + mesa de acero $110 + caja $90; el local de La Esperanza ya trae lavaplatos) = **$590**. Con decoración y un piso nuevo, unos $750–900.
+
+| Local | Estado | Precio | Requisitos | Tamaño | Valor |
+|---|---|---|---|---|---|
+| La Esperanza (barrio) | abandonado | $450 | reputación 3.0 | 80 m² | $950 renovado |
+| Plaza de mercado | listo | $1.100 | reputación 3.5 + permiso de la plaza | 48 m² | $1.300 |
+
+Ritmo esperado: el local de La Esperanza entre los días 12 y 18, renovado en 1 o 2 días y amoblado lo mínimo unos 5 a 8 días después.
+
+## 11. Cómo volver a medir
 ```bash
 # Simulador rápido (segundos): escribe docs/balance/SIMULACION.md
 godot --headless --path . res://tools/economy_report.tscn -- 150
