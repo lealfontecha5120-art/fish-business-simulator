@@ -6,8 +6,8 @@ Las estimaciones son **aproximadas** y se revisan al final de cada fase.
 
 | Fase | Contenido | Estimación | Qué prueba el equipo |
 |---|---|---|---|
-| **0. Diseño** | GDD, decisiones, assets, plan | 1 semana | Leer y aprobar GDD y DECISIONES |
-| **1. Base técnica (greybox)** | Proyecto Godot, movimiento 1.ª/3.ª persona, interacción, calle de prueba con cubos, menú de opciones gráficas, contador de FPS | 2 semanas | Moverse, cambiar cámara, agarrar objetos, medir FPS en sus PC |
+| **0. Diseño** ✅ | GDD, decisiones, assets, plan | 1 semana | Leer y aprobar GDD y DECISIONES |
+| **1. Base técnica (greybox)** 🧪 en pruebas | Proyecto Godot, movimiento 1.ª/3.ª persona, interacción, calle de prueba con cubos, menú de opciones gráficas, contador de FPS | 2 semanas | Moverse, cambiar cámara, agarrar objetos, medir FPS en sus PC |
 | **2. Corte vertical: la carretilla** | Mayorista, compra, frescura, hielo, preparación (pesar/escamar/cortar/empacar), clientes simples, cobrar, moneda | 3–4 semanas | **Prueba de diversión**: ¿10 min jugando son entretenidos? |
 | **3. Economía, zonas y clientes** | Hoja de balance, simulador de economía automático, tipos de cliente, reputación, llegada progresiva, día/noche, clima, eventos de calle | 3–4 semanas | ¿El dinero se siente justo? ¿Muy fácil o muy difícil? |
 | **4. Progresión y herramientas** | Tienda de mejoras, niveles, triciclo, puesto en plaza, guardado/carga | 2–3 semanas | ¿Cada mejora se nota? |

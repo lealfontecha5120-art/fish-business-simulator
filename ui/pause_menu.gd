@@ -1,0 +1,93 @@
+extends CanvasLayer
+## Menú de pausa (tecla Esc o botón Start). Detiene el juego mientras está abierto.
+
+const MAIN_MENU_SCENE := "res://ui/main_menu.tscn"
+
+var _root: Control
+var _resume_button: Button
+var _options: OptionsMenu
+
+
+func _ready() -> void:
+	layer = 10
+	process_mode = PROCESS_MODE_ALWAYS
+
+	_root = Control.new()
+	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_root.theme = UIStyle.get_theme()
+	add_child(_root)
+
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.45)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_root.add_child(dim)
+
+	var column := UIStyle.make_centered_panel(_root)
+	column.add_child(UIStyle.make_title("PAUSE_TITLE"))
+	_resume_button = UIStyle.make_button("MENU_RESUME")
+	_resume_button.pressed.connect(resume)
+	column.add_child(_resume_button)
+	var options_button := UIStyle.make_button("MENU_OPTIONS")
+	options_button.pressed.connect(_open_options)
+	column.add_child(options_button)
+	var main_menu_button := UIStyle.make_button("MENU_MAIN_MENU")
+	main_menu_button.pressed.connect(_go_to_main_menu)
+	column.add_child(main_menu_button)
+	var quit_button := UIStyle.make_button("MENU_QUIT")
+	quit_button.pressed.connect(func() -> void: get_tree().quit())
+	column.add_child(quit_button)
+
+	_options = OptionsMenu.new()
+	_options.visible = false
+	_options.closed.connect(_close_options)
+	add_child(_options)
+
+	visible = false
+
+
+func is_open() -> bool:
+	return visible
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("pause"):
+		return
+	if _options.visible:
+		_close_options()
+	elif visible:
+		resume()
+	else:
+		open()
+	get_viewport().set_input_as_handled()
+
+
+func open() -> void:
+	visible = true
+	_root.visible = true
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_resume_button.grab_focus.call_deferred()
+
+
+func resume() -> void:
+	visible = false
+	_options.visible = false
+	get_tree().paused = false
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _open_options() -> void:
+	_root.visible = false
+	_options.visible = true
+
+
+func _close_options() -> void:
+	_options.visible = false
+	_root.visible = true
+	_resume_button.grab_focus.call_deferred()
+
+
+func _go_to_main_menu() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file(MAIN_MENU_SCENE)

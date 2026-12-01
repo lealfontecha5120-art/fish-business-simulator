@@ -1,0 +1,129 @@
+class_name OptionsMenu
+extends Control
+## Menú de opciones (gráficos, controles, idioma). Se usa en el menú principal
+## y en el menú de pausa. Cada cambio se aplica y se guarda al instante.
+
+signal closed
+
+var _first_control: Control
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	theme = UIStyle.get_theme()
+	mouse_filter = MOUSE_FILTER_STOP
+	process_mode = PROCESS_MODE_ALWAYS
+
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.55)
+	dim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(dim)
+
+	var column := UIStyle.make_centered_panel(self, 820.0)
+	column.add_child(UIStyle.make_title("OPT_TITLE", 36))
+
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 28)
+	grid.add_theme_constant_override("v_separation", 10)
+	column.add_child(grid)
+
+	var quality_items: Array[String] = []
+	quality_items.assign(Settings.QUALITY_KEYS)
+	_add_option(grid, "OPT_QUALITY", "quality", quality_items)
+	_add_option(grid, "OPT_WINDOW_MODE", "window_mode",
+		["OPT_WINDOWED", "OPT_FULLSCREEN", "OPT_BORDERLESS"])
+	_add_check(grid, "OPT_VSYNC", "vsync")
+	_add_option(grid, "OPT_FPS_LIMIT", "fps_limit_index",
+		["30", "60", "120", "144", "OPT_UNLIMITED"])
+	_add_slider(grid, "OPT_RENDER_SCALE", "render_scale", 0.5, 1.0, 0.05, "%d %%", 100.0)
+	_add_slider(grid, "OPT_FOV", "fov", 60.0, 100.0, 1.0, "%d°")
+	_add_slider(grid, "OPT_SENSITIVITY", "mouse_sensitivity", 0.1, 3.0, 0.1, "%.1f")
+	_add_check(grid, "OPT_INVERT_Y", "invert_y")
+	_add_option(grid, "OPT_LANGUAGE", "language", ["LANG_ES", "LANG_EN"], ["es", "en"])
+	_add_check(grid, "OPT_SHOW_FPS", "show_fps")
+
+	var back := UIStyle.make_button("MENU_BACK")
+	back.size_flags_horizontal = SIZE_SHRINK_CENTER
+	back.pressed.connect(func() -> void: closed.emit())
+	column.add_child(back)
+
+	visibility_changed.connect(_on_visibility_changed)
+
+
+func _on_visibility_changed() -> void:
+	if visible and _first_control:
+		_first_control.grab_focus.call_deferred()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		closed.emit()
+		get_viewport().set_input_as_handled()
+
+
+func _add_label(grid: GridContainer, key: String) -> void:
+	var label := Label.new()
+	label.text = key
+	label.custom_minimum_size.x = 380
+	grid.add_child(label)
+
+
+func _remember_first(control: Control) -> void:
+	if _first_control == null:
+		_first_control = control
+
+
+## Lista desplegable. Si se pasan `values`, la opción guarda ese valor;
+## si no, guarda el índice elegido.
+func _add_option(grid: GridContainer, label_key: String, setting: String,
+		item_keys: Array, values: Array = []) -> void:
+	_add_label(grid, label_key)
+	var ob := OptionButton.new()
+	ob.custom_minimum_size.x = 340
+	for k: String in item_keys:
+		ob.add_item(k)
+	var current: Variant = Settings.get_value(setting)
+	ob.selected = values.find(current) if not values.is_empty() else int(current)
+	ob.item_selected.connect(func(index: int) -> void:
+		Settings.set_value(setting, values[index] if not values.is_empty() else index))
+	grid.add_child(ob)
+	_remember_first(ob)
+
+
+func _add_check(grid: GridContainer, label_key: String, setting: String) -> void:
+	_add_label(grid, label_key)
+	var check := CheckButton.new()
+	check.button_pressed = bool(Settings.get_value(setting))
+	check.toggled.connect(func(on: bool) -> void: Settings.set_value(setting, on))
+	grid.add_child(check)
+	_remember_first(check)
+
+
+## Deslizador con su valor a la derecha. `display_mult` permite mostrar,
+## por ejemplo, 0.75 como "75 %".
+func _add_slider(grid: GridContainer, label_key: String, setting: String,
+		min_value: float, max_value: float, step: float, fmt: String,
+		display_mult := 1.0) -> void:
+	_add_label(grid, label_key)
+	var row := HBoxContainer.new()
+	row.custom_minimum_size.x = 340
+	var slider := HSlider.new()
+	slider.min_value = min_value
+	slider.max_value = max_value
+	slider.step = step
+	slider.value = float(Settings.get_value(setting))
+	slider.size_flags_horizontal = SIZE_EXPAND_FILL
+	slider.size_flags_vertical = SIZE_SHRINK_CENTER
+	var value_label := Label.new()
+	value_label.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+	value_label.custom_minimum_size.x = 80
+	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	value_label.text = fmt % (slider.value * display_mult)
+	slider.value_changed.connect(func(v: float) -> void:
+		value_label.text = fmt % (v * display_mult)
+		Settings.set_value(setting, v))
+	row.add_child(slider)
+	row.add_child(value_label)
+	grid.add_child(row)
+	_remember_first(slider)

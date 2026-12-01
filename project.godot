@@ -1,0 +1,41 @@
+; Archivo de configuración del motor (Godot 4.7.2).
+; Se puede editar desde Proyecto > Configuración del proyecto.
+
+config_version=5
+
+[application]
+
+config/name="Fish Business Simulator"
+config/description="Simulador de pescadería: de la carretilla al imperio."
+config/version="0.1.0-fase1"
+run/main_scene="res://ui/main_menu.tscn"
+config/features=PackedStringArray("4.7", "Forward Plus")
+config/icon="res://icon.svg"
+
+[autoload]
+
+Settings="*res://autoload/settings.gd"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/window_width_override=1600
+window/size/window_height_override=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://translations/textos.es.translation", "res://translations/textos.en.translation")
+locale/fallback="es"
+
+[layer_names]
+
+3d_physics/layer_1="mundo"
+3d_physics/layer_2="jugador"
+3d_physics/layer_3="objetos"
+
+[rendering]
+
+renderer/rendering_method="forward_plus"

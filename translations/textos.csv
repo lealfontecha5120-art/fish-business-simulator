@@ -1,0 +1,46 @@
+keys,es,en
+MENU_SUBTITLE,Fase 1: prototipo técnico,Phase 1: tech prototype
+MENU_PLAY,Jugar,Play
+MENU_OPTIONS,Opciones,Options
+MENU_QUIT,Salir del juego,Quit game
+MENU_BACK,Volver,Back
+MENU_RESUME,Continuar,Resume
+MENU_MAIN_MENU,Menú principal,Main menu
+PAUSE_TITLE,Pausa,Paused
+OPT_TITLE,Opciones,Options
+OPT_QUALITY,Calidad gráfica,Graphics quality
+OPT_QUALITY_LOW,Baja,Low
+OPT_QUALITY_MEDIUM,Media,Medium
+OPT_QUALITY_HIGH,Alta,High
+OPT_QUALITY_ULTRA,Ultra,Ultra
+OPT_WINDOW_MODE,Modo de ventana,Window mode
+OPT_WINDOWED,Ventana,Windowed
+OPT_FULLSCREEN,Pantalla completa,Fullscreen
+OPT_BORDERLESS,Ventana sin bordes,Borderless window
+OPT_VSYNC,Sincronización vertical (VSync),Vertical sync (VSync)
+OPT_FPS_LIMIT,Límite de FPS,FPS limit
+OPT_UNLIMITED,Sin límite,Unlimited
+OPT_RENDER_SCALE,Escala de resolución 3D,3D resolution scale
+OPT_FOV,Campo de visión,Field of view
+OPT_SENSITIVITY,Sensibilidad del ratón,Mouse sensitivity
+OPT_INVERT_Y,Invertir eje vertical,Invert vertical axis
+OPT_LANGUAGE,Idioma,Language
+OPT_SHOW_FPS,Mostrar FPS,Show FPS
+LANG_ES,Español,Español
+LANG_EN,English,English
+PROMPT_GRAB,E: agarrar %s,E: pick up %s
+PROMPT_HOLDING,E: soltar    Clic derecho: lanzar,E: drop    Right click: throw
+PROMPT_SWITCH_ON,E: encender la luz,E: turn the light on
+PROMPT_SWITCH_OFF,E: apagar la luz,E: turn the light off
+ITEM_FISH,pescado (prueba),fish (test)
+ITEM_CRATE,caja de madera,wooden crate
+ITEM_ICE,bloque de hielo,ice block
+HUD_WELCOME,Calle de pruebas. Pulse F1 para ver u ocultar los controles,Test street. Press F1 to show or hide controls
+HUD_CAMERA_FIRST,Cámara: primera persona,Camera: first person
+HUD_CAMERA_THIRD,Cámara: tercera persona,Camera: third person
+HUD_STRESS_ON,Prueba de rendimiento: %d peatones,Performance test: %d pedestrians
+HUD_STRESS_OFF,Prueba de rendimiento desactivada,Performance test off
+HELP_MOVE,WASD: moverse    Shift: correr    Espacio: saltar,WASD: move    Shift: run    Space: jump
+HELP_CAMERA,V: cambiar cámara (primera / tercera persona),V: switch camera (first / third person)
+HELP_INTERACT,E o clic: interactuar    Clic derecho: lanzar,E or click: interact    Right click: throw
+HELP_SYSTEM,Esc: pausa    F3: FPS    F4: prueba de rendimiento    F1: ayuda,Esc: pause    F3: FPS    F4: performance test    F1: help

@@ -12,7 +12,7 @@ No hace falta saber programar. Su trabajo es **jugar, observar y contarme**.
    - Envíeme el nombre exacto, por ejemplo `su-usuario/fish-business-simulator`.
 4. **Instalar GitHub Desktop** (desktop.github.com). Sirve para descargar el proyecto sin usar comandos.
    - *File → Clone repository* → elija el repositorio → elija una carpeta (por ejemplo `Documentos\FishBusiness`).
-5. **Instalar Godot**: le diré la versión **exacta** al empezar la Fase 1. Se descarga de godotengine.org (versión normal, **no** la .NET). No se instala: es un solo .exe.
+5. **Instalar Godot 4.7.2** (versión estándar, **no** la .NET). Puede bajarlo de https://godotengine.org/download/archive/4.7.2-stable/ (Windows 64-bit) o directamente de GitHub: https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_win64.exe.zip. Descomprima el .zip: no se instala, es un solo .exe. Ambos deben usar exactamente esta versión.
 
 ## B. Cada vez que yo entregue algo
 

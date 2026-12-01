@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://props/pickable_item.gd" id="1_item"]
+
+[sub_resource type="StandardMaterial3D" id="mat"]
+albedo_color = Color(0.62, 0.7, 0.78, 1)
+metallic = 0.3
+roughness = 0.4
+
+[sub_resource type="CapsuleMesh" id="mesh"]
+material = SubResource("mat")
+radius = 0.08
+height = 0.45
+
+[sub_resource type="CapsuleShape3D" id="shape"]
+radius = 0.08
+height = 0.45
+
+[sub_resource type="BoxMesh" id="tail"]
+material = SubResource("mat")
+size = Vector3(0.02, 0.16, 0.12)
+
+[node name="FishPlaceholder" type="RigidBody3D"]
+collision_layer = 4
+collision_mask = 5
+mass = 0.8
+script = ExtResource("1_item")
+item_name_key = "ITEM_FISH"
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("mesh")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+rotation = Vector3(0, 0, 1.5708)
+shape = SubResource("shape")
+
+[node name="Tail" type="MeshInstance3D" parent="."]
+position = Vector3(0.26, 0, 0)
+rotation = Vector3(0, 1.5708, 0)
+mesh = SubResource("tail")

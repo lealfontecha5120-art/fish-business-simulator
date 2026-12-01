@@ -6,7 +6,7 @@ Cada decisión tiene número, fecha, estado y motivo. Si se cambia una decisión
 |---|---|---|---|---|
 | D-001 | 2026-12-01 | Motor **Godot 4** | Aprobada | Gratuito, sin regalías, sus escenas y scripts son texto (Claude puede escribirlos y verificarlos), ligero para equipos modestos |
 | D-002 | 2026-12-01 | Lenguaje **GDScript** (no C#) | Aprobada | No requiere .NET, exporta más fácil, es más simple de leer para el equipo y es más rápido de iterar |
-| D-003 | 2026-12-01 | Versión exacta de Godot: la **última 4.x estable** al iniciar la Fase 1. Todo el equipo usa la misma | Aprobada | Mezclar versiones rompe el proyecto |
+| D-003 | 2026-12-01 | Versión exacta de Godot: **4.7.2 estable** (estándar, no .NET). Todo el equipo usa la misma | Aprobada | Era la última estable al iniciar la Fase 1. Mezclar versiones rompe el proyecto |
 | D-004 | 2026-12-01 | Plataforma: **PC Windows en Steam**. Móvil fuera de alcance | Aprobada | Decisión del equipo |
 | D-005 | 2026-12-01 | Título: **Fish Business Simulator** | Aprobada (verificar disponibilidad en Steam) | Decisión del equipo |
 | D-006 | 2026-12-01 | Estilo visual en la línea de *Supermarket Simulator*, con assets propios o CC0 | Aprobada | Decisión del equipo. Se inspira, no se copia |
@@ -18,4 +18,6 @@ Cada decisión tiene número, fecha, estado y motivo. Si se cambia una decisión
 | D-012 | 2026-12-01 | Idiomas al lanzamiento: **español e inglés** | Aprobada | El inglés multiplica el público en Steam |
 | D-013 | 2026-12-01 | Datos de balance (precios, especies, zonas, herramientas) en **Resources de Godot (.tres)**, no dentro del código | Aprobada | Se pueden editar sin programar |
 | D-014 | 2026-12-01 | Flujo de Git: rama `main` estable; cada fase en una rama propia; el equipo prueba y aprueba antes de unir | Aprobada | Así `main` siempre funciona |
+| D-016 | 2026-12-01 | Los controles se registran desde código (`autoload/settings.gd`), no en la configuración del proyecto | Aprobada | Facilita la futura reasignación de teclas desde el menú de opciones |
+| D-017 | 2026-12-01 | La interfaz de la Fase 1 se construye desde código con un estilo común (`ui/ui_style.gd`) | Aprobada | Es más rápida de iterar; en la fase de arte se rehará con escenas y un tema definitivo |
 | D-015 | 2026-12-01 | Assets gratuitos: solo **CC0** o licencias que permitan uso comercial. Todo se registra en `CREDITOS.md` | Aprobada | Para evitar problemas legales en Steam |

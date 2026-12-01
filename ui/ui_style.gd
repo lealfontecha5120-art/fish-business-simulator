@@ -1,0 +1,90 @@
+class_name UIStyle
+extends RefCounted
+## Estilo visual provisional de la interfaz (colores, tamaños, botones).
+## En la fase de arte se reemplazará por un tema definitivo.
+
+const COLOR_PANEL := Color(0.07, 0.13, 0.19, 0.94)
+const COLOR_BUTTON := Color(0.13, 0.24, 0.33)
+const COLOR_ACCENT := Color(0.12, 0.62, 0.72)
+const COLOR_ACCENT_DARK := Color(0.08, 0.45, 0.53)
+const COLOR_TEXT := Color(0.96, 0.97, 0.98)
+const COLOR_HIGHLIGHT := Color(0.95, 0.69, 0.2)
+
+static var _theme: Theme
+
+
+static func get_theme() -> Theme:
+	if _theme == null:
+		_theme = _build_theme()
+	return _theme
+
+
+static func _build_theme() -> Theme:
+	var t := Theme.new()
+	t.default_font_size = 24
+
+	var normal := _box(COLOR_BUTTON)
+	var hover := _box(COLOR_ACCENT)
+	var pressed := _box(COLOR_ACCENT_DARK)
+	var focus := _box(Color(0, 0, 0, 0))
+	focus.draw_center = false
+	focus.border_color = COLOR_HIGHLIGHT
+	focus.set_border_width_all(3)
+	for type in ["Button", "OptionButton", "CheckButton"]:
+		t.set_stylebox("normal", type, normal)
+		t.set_stylebox("hover", type, hover)
+		t.set_stylebox("pressed", type, pressed)
+		t.set_stylebox("focus", type, focus)
+		t.set_color("font_color", type, COLOR_TEXT)
+		t.set_color("font_hover_color", type, COLOR_TEXT)
+		t.set_color("font_pressed_color", type, COLOR_TEXT)
+		t.set_color("font_focus_color", type, COLOR_TEXT)
+
+	var panel := _box(COLOR_PANEL)
+	panel.set_content_margin_all(32)
+	panel.set_corner_radius_all(16)
+	t.set_stylebox("panel", "PanelContainer", panel)
+	t.set_color("font_color", "Label", COLOR_TEXT)
+	return t
+
+
+static func _box(c: Color) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = c
+	box.set_corner_radius_all(8)
+	box.content_margin_left = 16
+	box.content_margin_right = 16
+	box.content_margin_top = 8
+	box.content_margin_bottom = 8
+	return box
+
+
+## Botón grande de menú. `text_key` es una clave de traducción.
+static func make_button(text_key: String) -> Button:
+	var b := Button.new()
+	b.text = text_key
+	b.custom_minimum_size = Vector2(340, 56)
+	return b
+
+
+static func make_title(text_key: String, font_size := 40) -> Label:
+	var l := Label.new()
+	l.text = text_key
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", font_size)
+	return l
+
+
+## Contenedor centrado en pantalla con un panel y una columna vertical dentro.
+## Devuelve la columna (VBoxContainer) para agregarle contenido.
+static func make_centered_panel(parent: Control, min_width := 480.0) -> VBoxContainer:
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	parent.add_child(center)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(min_width, 0)
+	center.add_child(panel)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 14)
+	panel.add_child(column)
+	return column
