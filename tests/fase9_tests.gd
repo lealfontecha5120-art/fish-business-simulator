@@ -15,6 +15,7 @@ func run() -> void:
 	await _test_art()
 	await _test_credits()
 	await _test_polish_and_performance()
+	_test_save_backup()
 	GameState.day_running = false
 	get_tree().paused = false
 
@@ -395,4 +396,49 @@ func _test_polish_and_performance() -> void:
 	check(Settings.adapt_hold_text(tr("RENO_ACTION_DIRT")) == tr("RENO_ACTION_DIRT"), "con la opción normal los textos no cambian")
 	site.queue_free()
 	await get_tree().process_frame
+	GameState.new_game()
+
+
+# --- Partida guardada: copia de respaldo y lugar al continuar --------------------------
+
+func _test_save_backup() -> void:
+	print("-- Fase 9: copia de respaldo de la partida")
+	var real_path := SaveGame.path
+	SaveGame.path = "user://test_respaldo.json"
+	SaveGame.delete()
+	GameState.new_game()
+	GameState.money = 111.0
+	SaveGame.save()
+	check(not FileAccess.file_exists(SaveGame.backup_path()), "la primera vez no hay copia (no había partida anterior)")
+	GameState.money = 222.0
+	SaveGame.save()
+	check(FileAccess.file_exists(SaveGame.backup_path()), "al guardar, la partida anterior queda como copia de respaldo")
+	# El archivo principal se daña (por ejemplo, se apagó el computador mientras guardaba)
+	var file := FileAccess.open(SaveGame.path, FileAccess.WRITE)
+	file.store_string("{ dañado")
+	file.close()
+	SaveGame.restored_from_backup = false
+	check(SaveGame.load_into_game() and is_equal_approx(GameState.money, 111.0) and SaveGame.restored_from_backup,
+		"si la partida se daña, se carga la copia de respaldo")
+	var bak := FileAccess.open(SaveGame.backup_path(), FileAccess.WRITE)
+	bak.store_string("[]")
+	bak.close()
+	check(not SaveGame.load_into_game(), "si las dos están dañadas, no carga nada (y el juego no se cae)")
+	SaveGame.delete()
+	check(not SaveGame.exists(), "borrar la partida borra también la copia")
+
+	# Continuar lleva al lugar elegido al dormir (no siempre a la calle)
+	GameState.new_game()
+	var p := GameState.get_property("local_plaza")
+	p["owned"] = true
+	p["completed"] = true
+	GameState.activity = "local_plaza"
+	GameState.activity_mode = "renovate"
+	SaveGame.save()
+	GameState.new_game()
+	SaveGame.load_into_game()
+	check(GameState.get_location_scene_path() == GameState.get_local("local_plaza").scene_path,
+		"al continuar, el juego abre el local donde se iba a trabajar")
+	SaveGame.delete()
+	SaveGame.path = real_path
 	GameState.new_game()

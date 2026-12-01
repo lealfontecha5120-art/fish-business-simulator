@@ -70,4 +70,6 @@ Cada decisión tiene número, fecha, estado y motivo. Si se cambia una decisión
 | D-065 | 2026-12-01 | Pantalla de **Créditos** con la licencia de Godot y sus componentes | Aprobada | La licencia MIT lo exige en el juego publicado |
 | D-066 | 2026-12-01 | Rendimiento: los bloques fijos de cada zona se unen al cargar en mallas por trozos de 24 m (con el color en los vértices); personas de 5 piezas y pescados de 1 | Aprobada | En la plaza llena bajan las llamadas de dibujo de ~1.070 a 356; el procesador del requisito mínimo es lo que más limita |
 | D-067 | 2026-12-01 | La ayuda en pantalla se arma con las teclas actuales del jugador | Aprobada | Si cambia teclas, la ayuda no queda desactualizada |
+| D-068 | 2026-12-01 | Al guardar, la partida anterior queda como copia de respaldo (`.bak`); si la principal está dañada se carga la copia | Aprobada | Un corte de luz mientras guarda no hace perder la partida |
+| D-069 | 2026-12-01 | "Continuar" abre el lugar del día guardado (zona, local, pescadería o casa) | Aprobada | Antes siempre abría la calle y se perdía el plan elegido al dormir |
 | D-015 | 2026-12-01 | Assets gratuitos: solo **CC0** o licencias que permitan uso comercial. Todo se registra en `CREDITOS.md` | Aprobada | Para evitar problemas legales en Steam |

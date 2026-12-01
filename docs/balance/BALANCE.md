@@ -250,7 +250,22 @@ El robot con ayudante y domiciliario (reputación 4–5) ganó $87–304 por dí
 - **Demo**: `demo_days` = 7 días. Solo barrio, plaza y local de La Esperanza.
 - **Prueba rápida (F6)**: $5.000 y reputación 4.5; no guarda la partida ni desbloquea logros.
 
-## 14. Cómo volver a medir
+## 14. Duración de la partida completa (simulada)
+Tabla completa en [PARTIDA_COMPLETA.md](PARTIDA_COMPLETA.md) (`tools/campaign_report.tscn`, 20 partidas de un jugador normal que primero ahorra para el local y los muebles).
+
+| Meta | Horas de juego (mediana) |
+|---|---|
+| Permiso de la plaza | 2,2 h |
+| Compra el local | 6,2 h |
+| Abre la pescadería | 9,2 h |
+| Compra la casa | 16,9 h |
+| Llega a Noruega | 24,2 h |
+
+- La partida completa (~24 h) está dentro de la meta de la hoja de ruta (25–30 h).
+- **La casa llega más tarde** que las ~10 h previstas en la Fase 7. Pero el simulador es pesimista con la pescadería: el robot jugando de verdad ganó $87–304 por día con empleados.
+- **No se cambió el precio de la casa** ($2.000) hasta tener la opinión del equipo. Si se siente lenta, bajarla a $1.500 o subir un poco la ganancia del local.
+
+## 15. Cómo volver a medir
 ```bash
 # Simulador rápido (segundos): escribe docs/balance/SIMULACION.md
 godot --headless --path . res://tools/economy_report.tscn -- 150

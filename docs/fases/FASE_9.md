@@ -51,6 +51,14 @@
 - **Textos para la página de Steam** en español e inglés: descripciones, características, etiquetas, requisitos, capturas sugeridas y guion del tráiler. Están en [TIENDA_STEAM.md](../TIENDA_STEAM.md).
 - **Revisión del inglés**: no quedan textos sin traducir; se mejoraron dos frases.
 
+## Robustez (tercera entrega)
+- **Error corregido**: "Continuar" desde el menú principal siempre abría la calle. Si la partida se había guardado para trabajar en el local, abrir la pescadería o ir a la casa, ese plan se perdía. Ahora abre el lugar elegido al dormir.
+- **Copia de respaldo de la partida**: cada vez que se guarda, la partida anterior queda como `partida.json.bak`. Si el archivo principal se daña (por ejemplo, si se apaga el computador mientras guarda), el juego carga la copia sola.
+- **Prueba larga**: el robot jugó 7 días seguidos en la pescadería con empleados, en Noruega y en el barrio, **sin ningún error**.
+- **Duración de la partida completa**: nueva herramienta `tools/campaign_report.tscn` que simula partidas enteras y escribe [PARTIDA_COMPLETA.md](../balance/PARTIDA_COMPLETA.md) con el día y las horas en que se llega a cada meta.
+  - Un jugador normal tarda unas 2 h en llegar a la plaza, 6 h en comprar el local, 9 h en abrir la pescadería, 17 h en comprar la casa y **24 h en llegar a Noruega**.
+  - Con 24 h, la partida completa queda dentro de la meta (25–30 h). La casa llega algo tarde; ver la hoja de balance.
+
 ## Qué NO se pudo hacer desde aquí
 - **Descargar packs CC0** (Kenney y otros): el sistema de permisos de este entorno bloqueó la descarga, porque había que simular un navegador. Ustedes los pueden bajar en un minuto desde su navegador y agregarlos siguiendo [MODELOS_3D.md](../MODELOS_3D.md). Si los suben a GitHub, yo los conecto.
 - **Crear el `.exe`**: las plantillas de exportación de Godot no se pueden descargar desde aquí. Desde su editor es una sola vez: **Editor → Administrar plantillas de exportación → Descargar** (ver [EXPORTAR.md](../EXPORTAR.md)).

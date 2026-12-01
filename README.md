@@ -53,6 +53,8 @@ godot --headless --path . res://tests/test_runner.tscn
 godot --headless --fixed-fps 60 --path . res://tests/bot_day.tscn -- 3 5 barrio
 # Rendimiento (con pantalla): llamadas de dibujo y tiempo de scripts en una escena llena
 godot --path . res://tests/benchmark.tscn -- plaza 30
+# Duración de la partida completa (escribe docs/balance/PARTIDA_COMPLETA.md)
+godot --headless --path . res://tools/campaign_report.tscn -- 20
 # Solo una suite de pruebas (más rápido)
 godot --headless --path . res://tests/test_runner.tscn -- fase8
 # Simulador rápido de economía (escribe docs/balance/SIMULACION.md)

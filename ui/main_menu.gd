@@ -109,7 +109,8 @@ func _refresh() -> void:
 
 func _on_continue() -> void:
 	if SaveGame.load_into_game():
-		get_tree().change_scene_to_file(GameState.get_zone().scene_path)
+		# Al lugar de hoy: la zona, o el local / la pescadería / la casa si eso se eligió al dormir.
+		get_tree().change_scene_to_file(GameState.get_location_scene_path())
 	else:
 		_continue_button.text = tr("MENU_SAVE_BROKEN")
 		_continue_button.disabled = true
