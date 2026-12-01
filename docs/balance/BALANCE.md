@@ -93,24 +93,37 @@ Resultados completos en **[SIMULACION.md](SIMULACION.md)**, que se genera solo. 
 
 **Conclusión de diseño**: el límite es el **tiempo de preparación**, no la cantidad de gente. Por eso las mejoras de herramientas de la Fase 4 (cuchillos y escamadores más rápidos) serán la forma natural de ganar más, sobre todo en la plaza.
 
-## 7. Ritmo de progreso y precios propuestos para la Fase 4
+## 7. Herramientas y mejoras (Fase 4)
 
-Con un jugador normal (≈ $25/día, cada día = 10 minutos):
+Se compran en la **ferretería** (barrio y plaza). Archivos: `data/tools/*.tres`.
 
-| Meta (GDD) | Tiempo objetivo | Día aprox. | Precio propuesto |
+| Categoría | Nivel 2 | Nivel 3 | Nivel 4 |
 |---|---|---|---|
-| Primera mejora (cuchillo de cocina) | ~20 min | día 2–3 | **$30** |
-| Escamador de cepillo | ~40 min | día 4–5 | **$45** |
-| Nevera portátil (hielo dura el doble) | ~1 h | día 6 | **$70** |
-| Permiso de la plaza | ~40 min | día 4 (simulado) | $80 + reputación 3.5 (ya en el juego) |
-| Triciclo con toldo (+capacidad) | ~1.5 h | día 9–10 | **$180** |
-| Puesto fijo en la plaza | ~3 h | día 18 | **$400** |
-| Primer local (Fase 5–6) | ~5–6 h | día 30–36 | **$900–1.200** |
-| Casa (Fase 7) | ~10 h | día 60 | **$2.500** |
+| Cuchillo (eviscerar, postas, filete) | Cocina, **$30**: ×1.4 | Fileteador, **$90** (rep. 3.0): ×1.8 | Profesional, **$220** (rep. 3.5): ×2.4 |
+| Escamador | Cepillo, **$45**: ×1.6 | Eléctrico, **$160** (rep. 3.0): ×2.8 | — |
+| Balanza | Digital, **$60**: precios +5 %, empacar ×1.25 | Con etiquetas, **$180** (rep. 3.5): precios +8 %, empacar ×1.6 | — |
+| Conservación | Nevera portátil, **$70**: hielo −50 %, daño con hielo −20 % | Vitrina, **$300** (rep. 4.0): hielo −75 %, daño con hielo −50 % | — |
+| Uniforme | Delantal y guantes, **$35**: paciencia +10 %, inspector ×2 | Completo, **$120** (rep. 3.5): paciencia +20 %, propinas +25 % | — |
+| Vehículo | Triciclo, **$180**: 20 pescados, sombra −15 % de daño | Puesto fijo, **$400** (rep. 4.0 + permiso de plaza): 30 pescados, +15 % de gente, **solo en la plaza** | — |
 
-Estos precios se confirmarán en la Fase 4 con el simulador.
+**Ñapa**: paquete de 10 limones por $1. Al regatear, **R** da ñapa: cobra el precio menos 5 % (en vez de 15 %), el cliente siempre acepta y la reputación sube +0.05.
 
-## 8. Cómo volver a medir
+## 8. Ritmo de progreso (simulado)
+
+Jugador normal (7 s por pescado) que compra mejoras en orden y guarda $30 de reserva. Detalle completo en [SIMULACION.md](SIMULACION.md).
+
+| Meta | Objetivo (GDD) | Simulado |
+|---|---|---|
+| Primera mejora (cuchillo de cocina) | ~20 min | día 2–3 (20–30 min) ✅ |
+| Escamador de cepillo | ~40 min | día 4 (40 min) ✅ |
+| Permiso de la plaza | ~1 h | día 7–11 (70–110 min) ✅ |
+| Triciclo | ~1.5 h | día 17 (~3 h); antes si se prioriza ⚠️ |
+| Juego de cuchillos profesional | — | día ~35 (~6 h) |
+| Ganancia diaria | — | de ≈ $20–25 al inicio a ≈ $60–80 con buenas herramientas |
+
+Las metas siguientes (local propio ~$900–1.200 y casa ~$2.500) se ajustarán en las Fases 5 a 7.
+
+## 9. Cómo volver a medir
 ```bash
 # Simulador rápido (segundos): escribe docs/balance/SIMULACION.md
 godot --headless --path . res://tools/economy_report.tscn -- 150

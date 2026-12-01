@@ -57,7 +57,9 @@ func _process(delta: float) -> void:
 func decay(hours: float) -> void:
 	var b := GameState.balance
 	var rate := b.freshness_loss_per_hour_iced if cooled else b.freshness_loss_per_hour
-	rate *= species.decay_multiplier * GameState.decay_multiplier()
+	rate *= species.decay_multiplier * GameState.decay_multiplier() * GameState.tool_effect("decay")
+	if cooled:
+		rate *= GameState.tool_effect("iced_decay")
 	freshness = maxf(freshness - rate * hours, 0.0)
 	_update_tint()
 

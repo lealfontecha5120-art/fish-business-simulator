@@ -22,7 +22,7 @@ extends Resource
 @export var wholesale_daily_variation := 0.15
 
 @export_group("Carretilla")
-@export var cart_capacity := 12
+## (La capacidad depende del vehículo: data/tools/vehicle_*.tres)
 ## Cuánto hielo se derrite por hora de juego, en %.
 @export var ice_melt_per_hour := 6.0
 
@@ -57,12 +57,14 @@ extends Resource
 
 @export_group("Reputación")
 @export var starting_reputation := 2.5
-@export var rep_happy := 0.03
+@export var rep_happy := 0.025
 @export var rep_ok := 0.01
 @export var rep_lost_customer := -0.1
 @export var rep_bad_fish := -0.3
 @export var rep_too_expensive := -0.02
 @export var rep_haggle_accept := 0.02
+## Ñapa (limones y cilantro de regalo) al regatear.
+@export var rep_napa := 0.05
 
 @export_group("Preparación (segundos manteniendo clic)")
 @export var time_scale := 4.0
@@ -100,3 +102,10 @@ extends Resource
 @export var thief_speed := 3.2
 ## Cuántos turistas llegan en un bus.
 @export var tourist_bus_size := 5
+
+@export_group("Ñapa")
+## Paquete de limones para dar ñapa al regatear.
+@export var lemon_pack_price := 1.0
+@export var lemon_pack_size := 10
+## Descuento pequeño que se da junto con la ñapa.
+@export var napa_discount := 0.05

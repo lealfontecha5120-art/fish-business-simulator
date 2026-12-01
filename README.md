@@ -8,8 +8,9 @@ Simulador de pescadería en primera y tercera persona para PC (Steam), hecho con
 | 0. Diseño | ✅ Aprobada |
 | 1. Base técnica (greybox) | ✅ Aprobada |
 | 2. La carretilla | ✅ Aprobada |
-| 3. Economía, zonas y clientes | 🧪 Entregada, en pruebas ([lista de pruebas](docs/fases/FASE_3.md)) |
-| 4. Progresión, herramientas y guardar partida | Siguiente |
+| 3. Economía, zonas y clientes | ✅ Aprobada |
+| 4. Progresión, herramientas y guardar partida | 🧪 Entregada, en pruebas ([lista de pruebas](docs/fases/FASE_4.md)) |
+| 5. Renovación y limpieza (local) | Siguiente |
 
 ## Cómo jugar la versión actual
 1. Instale **Godot 4.7.2** estándar (no .NET).
@@ -22,10 +23,10 @@ Instrucciones detalladas en [docs/COMO_REVISAR.md](docs/COMO_REVISAR.md).
 | Carpeta | Contenido |
 |---|---|
 | `autoload/` | Sistemas globales: opciones y controles (`Settings`), partida, dinero y reloj (`GameState`) |
-| `data/` | Balance, especies, zonas y tipos de cliente (`.tres`, editables en Godot) |
+| `data/` | Balance, especies, zonas, tipos de cliente y herramientas (`.tres`, editables en Godot) |
 | `fish/` | Pescado (frescura, preparación) y pedidos |
 | `npc/` | Clientes, inspector sanitario y ladrón |
-| `systems/` | Reglas de venta (`economy.gd`) |
+| `systems/` | Reglas de venta (`economy.gd`) y partida guardada (`save_game.gd`) |
 | `player/` | Jugador, cámaras e interacción |
 | `props/` | Objetos: bloques de prueba, objetos agarrables, interruptor |
 | `ui/` | Menú principal, pausa, opciones, HUD y estilo visual |

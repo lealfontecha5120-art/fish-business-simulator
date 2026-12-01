@@ -72,6 +72,33 @@ func _ready() -> void:
 		for i in 20:
 			await get_tree().process_frame
 		_save(view[0])
+	# Ferretería y su menú
+	var shop: Node3D = site.get_node("ToolShop")
+	player.global_position = shop.global_position + Vector3(0, 0.2, 3.4)
+	player.rotation = Vector3.ZERO
+	player.head.rotation = Vector3(deg_to_rad(5.0), 0, 0)
+	player.set_third_person(false)
+	for i in 20:
+		await get_tree().process_frame
+	_save("ferreteria")
+	site.open_menu("tools")
+	for i in 10:
+		await get_tree().process_frame
+	_save("menu_ferreteria")
+	site.menus["tools"].close()
+	# Vehículo mejorado (triciclo en el barrio, puesto fijo en la plaza)
+	GameState.money = 2000.0
+	GameState.reputation = 5.0
+	GameState.buy_tool(ToolData.Category.VEHICLE)
+	if _zone == "plaza":
+		GameState.buy_tool(ToolData.Category.VEHICLE)
+	cart.refresh_vehicle()
+	player.global_position = Vector3(-2.8, 0.2, 1.4)
+	player.rotation = Vector3(0, deg_to_rad(-142.0), 0)
+	player.head.rotation = Vector3(deg_to_rad(-10.0), 0, 0)
+	for i in 20:
+		await get_tree().process_frame
+	_save("vehiculo_mejorado")
 	site.open_menu("wholesale")
 	for i in 10:
 		await get_tree().process_frame

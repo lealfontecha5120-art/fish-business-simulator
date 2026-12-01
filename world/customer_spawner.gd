@@ -50,7 +50,7 @@ func spawn_passerby(force_buyer := false, type_id := "", direction := 0.0) -> Cu
 	c.walk_direction = direction if direction != 0.0 else (1.0 if randf() < 0.5 else -1.0)
 	c.street_half_length = street_half_length
 	c.speed = GameState.balance.customer_speed * randf_range(0.85, 1.15)
-	c.wants_to_buy = force_buyer or randf() < GameState.get_zone().base_interest
+	c.wants_to_buy = force_buyer or randf() < GameState.get_zone().base_interest * GameState.tool_effect("interest")
 	c.decision_x = _cart_x() - c.walk_direction * decision_distance
 	c.position = Vector3(-c.walk_direction * (street_half_length - 0.5), walk_y,
 		sidewalk_z + randf_range(-0.25, 0.25))
@@ -92,6 +92,7 @@ func on_customer_decide(c: Customer) -> void:
 	var tolerance := randf_range(b.price_tolerance_min, b.price_tolerance_max)
 	if c.ctype:
 		tolerance *= c.ctype.price_tolerance_multiplier
+	tolerance *= GameState.tool_effect("price_tolerance")
 	c.max_price_per_kg = GameState.get_reference_price(order.species_id) * tolerance
 	if GameState.get_sell_price(order.species_id) > c.max_price_per_kg:
 		c.say("CUSTOMER_TOO_EXPENSIVE")
@@ -105,6 +106,7 @@ func add_to_queue(c: Customer, order: FishOrder, quantity := 1) -> void:
 	var patience := GameState.balance.customer_patience_seconds
 	if c.ctype:
 		patience *= c.ctype.patience_multiplier
+	patience *= GameState.tool_effect("patience")
 	c.join_queue(order, quantity, patience)
 	queue.append(c)
 	_update_queue_targets()
@@ -189,7 +191,7 @@ func serve(c: Customer, fish: FishItem) -> bool:
 			_leave_queue(c, "CUSTOMER_TOO_EXPENSIVE")
 		return false
 
-	var tip: float = sale.tip * (c.ctype.tip_multiplier if c.ctype else 1.0)
+	var tip: float = sale.tip * (c.ctype.tip_multiplier if c.ctype else 1.0) * GameState.tool_effect("tip")
 	if c.ctype and c.ctype.haggles and c.quantity == 1:
 		var offer := snappedf(sale.pay * (1.0 - c.ctype.haggle_discount), 0.1)
 		c.start_haggle(fish, sale.pay, offer, 0.0)
@@ -244,6 +246,25 @@ func resolve_haggle(c: Customer, accept: bool, roll := -1.0) -> void:
 		c.give_back_pending_fish()
 		GameState.stats["too_expensive"] += 1
 		_leave_queue(c, "CUSTOMER_HAGGLE_NO")
+
+
+## Ñapa: un descuento pequeño más limones y cilantro de regalo. El cliente siempre
+## acepta y queda feliz. Necesita limones en la carretilla.
+func can_offer_napa() -> bool:
+	return cart != null and cart.lemons > 0
+
+
+func resolve_haggle_with_napa(c: Customer) -> bool:
+	if c.state != Customer.State.HAGGLING or c.pending_fish == null or not can_offer_napa():
+		return false
+	var b := GameState.balance
+	cart.use_lemon()
+	GameState.stats["napas"] = int(GameState.stats.get("napas", 0)) + 1
+	var price := snappedf(c.haggle_full * (1.0 - b.napa_discount), 0.01)
+	_sell_fish(c, c.pending_fish, price, 0.0)
+	_after_delivery(c, 1.0, b.rep_napa)
+	c.say("CUSTOMER_NAPA_HAPPY")
+	return true
 
 
 func on_customer_gave_up(c: Customer) -> void:

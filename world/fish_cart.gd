@@ -4,31 +4,48 @@ extends StaticBody3D
 ## Se le puede poner pescado o bloques de hielo mirándola con algo en la mano.
 
 const GROUP := "fish_cart"
-## Columnas (a lo largo de X) y capas apiladas del exhibidor.
-const SLOT_COLUMNS := 4
-const SLOT_X := [0.14, 0.31, 0.48, 0.65]
+## Posiciones del exhibidor: columnas (X) y filas (Z) por capa; las capas se apilan.
+const SLOT_X := [0.22, 0.58]
+const SLOT_Z := [-0.28, 0.0, 0.28]
 const SLOT_BASE_Y := 0.95
 const SLOT_LAYER_HEIGHT := 0.1
+## Nodos con el modelo de cada vehículo (nivel 1, 2 y 3).
+const VEHICLE_NODES := ["VehicleCart", "VehicleTricycle", "VehicleStall"]
 
 @onready var status_label: Label3D = $StatusLabel
 
 var capacity := 12
 ## Hielo en la carretilla, de 0 a 100 %.
 var ice_level := 0.0
+## Limones para dar ñapa al regatear.
+var lemons := 0
 var _slots: Array = []
 
 
 func _ready() -> void:
 	add_to_group(GROUP)
-	capacity = GameState.balance.cart_capacity
-	_slots.resize(capacity)
+	GameState.tool_bought.connect(func(_tool: ToolData) -> void: refresh_vehicle())
+	refresh_vehicle()
+
+
+## Ajusta la capacidad y el modelo al vehículo que tiene el jugador.
+func refresh_vehicle() -> void:
+	var new_capacity := GameState.cart_capacity()
+	if new_capacity > _slots.size():
+		_slots.resize(new_capacity)
+	capacity = maxi(new_capacity, _slots.size() - _slots.count(null))
+	var level := GameState.get_active_tool(ToolData.Category.VEHICLE).level
+	for i in VEHICLE_NODES.size():
+		var node := get_node_or_null(VEHICLE_NODES[i]) as Node3D
+		if node:
+			node.visible = i + 1 == level
 	_update_label()
 
 
 func _process(delta: float) -> void:
 	var hours := GameState.game_hours_per_second() * delta
 	if hours > 0.0 and ice_level > 0.0:
-		var melt := GameState.balance.ice_melt_per_hour * GameState.ice_melt_multiplier()
+		var melt := GameState.balance.ice_melt_per_hour * GameState.ice_melt_multiplier() * GameState.tool_effect("ice_melt")
 		ice_level = maxf(ice_level - melt * hours, 0.0)
 	var cooled := ice_level > 0.0
 	for fish in _slots:
@@ -48,7 +65,8 @@ func get_fish() -> Array[FishItem]:
 
 
 func free_slots() -> int:
-	return _slots.count(null)
+	var used := _slots.size() - _slots.count(null)
+	return maxi(capacity - used, 0)
 
 
 func stock_of(species_id: String) -> int:
@@ -62,7 +80,7 @@ func stock_of(species_id: String) -> int:
 ## Guarda un pescado en el primer espacio libre. Devuelve false si está llena.
 func store_fish(fish: FishItem) -> bool:
 	var index := _slots.find(null)
-	if index == -1:
+	if index == -1 or free_slots() == 0:
 		return false
 	_slots[index] = fish
 	if fish.get_parent() == null:
@@ -73,7 +91,7 @@ func store_fish(fish: FishItem) -> bool:
 	fish.linear_velocity = Vector3.ZERO
 	fish.angular_velocity = Vector3.ZERO
 	fish.position = _slot_position(index)
-	fish.rotation = Vector3(0, PI * 0.5, 0)
+	fish.rotation = Vector3.ZERO
 	fish.cooled = ice_level > 0.0
 	if not fish.grabbed.is_connected(_on_fish_grabbed):
 		fish.grabbed.connect(_on_fish_grabbed.bind(fish))
@@ -82,9 +100,11 @@ func store_fish(fish: FishItem) -> bool:
 
 
 func _slot_position(index: int) -> Vector3:
-	var column := index % SLOT_COLUMNS
-	var layer := index / SLOT_COLUMNS
-	return Vector3(SLOT_X[column], SLOT_BASE_Y + layer * SLOT_LAYER_HEIGHT, 0.0)
+	var per_layer := SLOT_X.size() * SLOT_Z.size()
+	var in_layer := index % per_layer
+	var layer := index / per_layer
+	return Vector3(SLOT_X[in_layer % SLOT_X.size()], SLOT_BASE_Y + layer * SLOT_LAYER_HEIGHT,
+		SLOT_Z[in_layer / SLOT_X.size()])
 
 
 func _on_fish_grabbed(fish: FishItem) -> void:
@@ -108,6 +128,25 @@ func remove_fish(fish: FishItem) -> void:
 # --- Compras (las usa el mayorista) --------------------------------------
 
 enum BuyResult { OK, NO_SPACE, NO_MONEY, FULL_ICE }
+
+
+## Compra un paquete de limones para la ñapa.
+func buy_lemons() -> BuyResult:
+	var b := GameState.balance
+	if not GameState.spend(b.lemon_pack_price, "ice_cost"):
+		return BuyResult.NO_MONEY
+	lemons += b.lemon_pack_size
+	_update_label()
+	return BuyResult.OK
+
+
+## Usa un limón para una ñapa. Devuelve false si no hay.
+func use_lemon() -> bool:
+	if lemons <= 0:
+		return false
+	lemons -= 1
+	_update_label()
+	return true
 
 
 ## Compra un pescado al precio de hoy y lo deja en la carretilla.
@@ -142,7 +181,7 @@ func export_state() -> Dictionary:
 	var fish_data := []
 	for fish in get_fish():
 		fish_data.append(fish.to_dict())
-	return {"ice": ice_level, "fish": fish_data}
+	return {"ice": ice_level, "fish": fish_data, "lemons": lemons}
 
 
 ## Reemplaza el contenido de la carretilla por el guardado.
@@ -151,6 +190,7 @@ func import_state(state: Dictionary) -> void:
 		remove_fish(fish)
 		fish.queue_free()
 	ice_level = clampf(float(state.get("ice", 0.0)), 0.0, 100.0)
+	lemons = maxi(int(state.get("lemons", 0)), 0)
 	for data: Dictionary in state.get("fish", []):
 		var fish := FishItem.from_dict(data)
 		if fish == null or not store_fish(fish):
@@ -188,9 +228,16 @@ func receive(item: PickableItem) -> bool:
 
 
 func get_interaction_text() -> String:
-	return tr("CART_STATUS") % [capacity - free_slots(), capacity, ice_level]
+	return get_status_text()
+
+
+func get_status_text() -> String:
+	var text := tr("CART_STATUS") % [capacity - free_slots(), capacity, ice_level]
+	if lemons > 0:
+		text += " · " + tr("CART_LEMONS") % lemons
+	return text
 
 
 func _update_label() -> void:
 	if status_label:
-		status_label.text = tr("CART_STATUS") % [capacity - free_slots(), capacity, ice_level]
+		status_label.text = get_status_text()

@@ -30,7 +30,8 @@ func _ready() -> void:
 	var options_button := UIStyle.make_button("MENU_OPTIONS")
 	options_button.pressed.connect(_open_options)
 	column.add_child(options_button)
-	var main_menu_button := UIStyle.make_button("MENU_MAIN_MENU")
+	var main_menu_button := UIStyle.make_button("MENU_MAIN_MENU_LOSE_DAY")
+	main_menu_button.custom_minimum_size.x = 520
 	main_menu_button.pressed.connect(_go_to_main_menu)
 	column.add_child(main_menu_button)
 	var quit_button := UIStyle.make_button("MENU_QUIT")

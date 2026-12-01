@@ -29,6 +29,7 @@ func _ready() -> void:
 	GameState.game_active = false
 	site = load(GameState.get_zone(zone_id).scene_path).instantiate()
 	site.change_scene_on_zone_change = false
+	site.autosave = false
 	add_child(site)
 	cart = site.cart
 	board = site.board
@@ -39,6 +40,7 @@ func _ready() -> void:
 
 func _on_day_ended(summary: Dictionary) -> void:
 	_results.append(summary)
+	_buy_upgrades()
 	print("Día %d (%s, %s, %s): ventas %s, gastos %s, ganancia %s, atendidos %d, perdidos %d, caro %d, regateos %d, robado %d, multas %s, reputación %.2f, dinero %s" % [
 		summary.day, GameState.get_weekday_name(summary.day), GameState.get_weather_name(summary.weather), summary.zone,
 		GameState.format_money(summary.income), GameState.format_money(summary.expenses),
@@ -58,7 +60,10 @@ func _process(delta: float) -> void:
 		return
 	var haggler := spawner.get_haggling_customer()
 	if haggler:
-		haggler.interact(player)
+		if spawner.can_offer_napa():
+			haggler.offer_extra_interact(player)
+		else:
+			haggler.interact(player)
 	_busy -= delta
 	if _busy > 0.0:
 		return
@@ -97,6 +102,8 @@ func _restock() -> void:
 			player.interactor.give_to(site.get_node("TrashCan"))
 	if cart.ice_level < 30.0:
 		cart.buy_ice()
+	if cart.lemons == 0:
+		cart.buy_lemons()
 	if cart.get_fish().size() > 3 or GameState.get_hour() > 12.5:
 		return
 	var zone_demand: Dictionary = GameState.get_zone().species_demand
@@ -107,3 +114,17 @@ func _restock() -> void:
 		if cart.buy_fish(s) != FishCart.BuyResult.OK:
 			break
 	_busy = handling_seconds * 3.0  # ir y volver del mayorista
+
+
+## Al final del día compra la mejora más barata que pueda pagar (dejando $30 de reserva).
+func _buy_upgrades() -> void:
+	var best := -1
+	for c in ToolData.Category.values():
+		var next := GameState.get_next_tool(c)
+		if next and GameState.tool_purchase_problem(c) == "" and GameState.money >= next.price + 30.0:
+			if best == -1 or next.price < GameState.get_next_tool(best).price:
+				best = c
+	if best != -1:
+		var tool := GameState.get_next_tool(best)
+		GameState.buy_tool(best)
+		print("  Compra: %s (%s)" % [tr(tool.name_key), GameState.format_money(tool.price)])

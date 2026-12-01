@@ -29,4 +29,8 @@ Cada decisión tiene número, fecha, estado y motivo. Si se cambia una decisión
 | D-024 | 2026-12-01 | El día 1 es **lunes**; el viernes tiene más demanda (tradición de comer pescado) | Aprobada | Da ritmo semanal y decisiones de compra |
 | D-025 | 2026-12-01 | Plaza de mercado: **reputación 3.5 + $80** de permiso y $5 diarios | Aprobada (ajustable) | El simulador la desbloquea hacia el día 4 (~40 min) |
 | D-026 | 2026-12-01 | El límite de ganancia es el **tiempo de preparación**: las mejoras de la Fase 4 apuntarán a hacerlo más rápido | Aprobada | Lo mostró el simulador (más gente no sirve si no se alcanza a atender) |
+| D-027 | 2026-12-01 | Las mejoras son **niveles por categoría** (cuchillo, escamador, balanza, conservación, uniforme, vehículo), un `.tres` por nivel en `data/tools/` | Aprobada | Agregar o ajustar mejoras no requiere programar |
+| D-028 | 2026-12-01 | **Ñapa** al regatear (idea del equipo): limones de regalo + 5 % de descuento | Aprobada | Tradición colombiana; decisión más interesante que solo sí o no |
+| D-029 | 2026-12-01 | La partida se **guarda automáticamente al dormir**, en JSON (`user://partida.json`), con número de versión | Aprobada | Simple y seguro; si se sale a mitad del día, se repite ese día |
+| D-030 | 2026-12-01 | El **puesto fijo** solo funciona en la plaza; en el barrio se usa el triciclo | Aprobada | Es un puesto físico en la plaza de mercado (GDD etapa 3) |
 | D-015 | 2026-12-01 | Assets gratuitos: solo **CC0** o licencias que permitan uso comercial. Todo se registra en `CREDITOS.md` | Aprobada | Para evitar problemas legales en Steam |

@@ -9,6 +9,7 @@ signal day_started(day: int)
 signal day_ended(summary: Dictionary)
 signal reputation_changed(reputation: float)
 signal zone_unlocked(zone_id: String)
+signal tool_bought(tool: ToolData)
 ## Mensaje corto para mostrar en pantalla (lo muestra el HUD).
 signal notify(text: String)
 
@@ -20,11 +21,15 @@ const BALANCE_PATH := "res://data/balance.tres"
 const SPECIES_DIR := "res://data/species/"
 const ZONES_DIR := "res://data/zones/"
 const CUSTOMERS_DIR := "res://data/customers/"
+const TOOLS_DIR := "res://data/tools/"
+## Versión del formato de la partida guardada (para migraciones futuras).
+const SAVE_VERSION := 1
 
 var balance: GameBalance
 var species: Array[FishSpecies] = []
 var zones: Array[ZoneData] = []
 var customer_types: Array[CustomerType] = []
+var tools: Array[ToolData] = []
 
 ## true desde que se empieza una partida (menú principal → Jugar).
 var game_active := false
@@ -52,7 +57,9 @@ var stats := {}
 ## Se vuelve true cuando el jugador abre la pizarra de precios (para el tutorial).
 var prices_reviewed := false
 ## Contenido de la carretilla entre días: {"ice": float, "fish": [diccionarios de FishItem]}
-var cart_state := {"ice": 0.0, "fish": []}
+var cart_state := {"ice": 0.0, "fish": [], "lemons": 0}
+## Nivel de herramienta que tiene el jugador por categoría (ToolData.Category → nivel).
+var tool_levels := {}
 
 
 func _ready() -> void:
@@ -66,6 +73,9 @@ func _load_data() -> void:
 	zones.assign(_load_dir(ZONES_DIR))
 	zones.sort_custom(func(a: ZoneData, b: ZoneData) -> bool: return a.order < b.order)
 	customer_types.assign(_load_dir(CUSTOMERS_DIR))
+	tools.assign(_load_dir(TOOLS_DIR))
+	tools.sort_custom(func(a: ToolData, b: ToolData) -> bool:
+		return a.category < b.category or (a.category == b.category and a.level < b.level))
 
 
 func _load_dir(path: String) -> Array:
@@ -95,7 +105,10 @@ func new_game() -> void:
 	prices_reviewed = false
 	zone_id = "barrio"
 	unlocked_zones = ["barrio"]
-	cart_state = {"ice": 0.0, "fish": []}
+	cart_state = {"ice": 0.0, "fish": [], "lemons": 0}
+	tool_levels.clear()
+	for c in ToolData.Category.values():
+		tool_levels[c] = 1
 	sell_prices.clear()
 	for s in species:
 		sell_prices[s.id] = s.reference_price_per_kg
@@ -147,7 +160,7 @@ func _empty_stats() -> Dictionary:
 	return {
 		"revenue": 0.0, "tips": 0.0, "fish_cost": 0.0, "ice_cost": 0.0, "permit": 0.0, "fines": 0.0,
 		"served": 0, "lost": 0, "too_expensive": 0, "bad_fish": 0, "kg_sold": 0.0,
-		"stolen": 0, "discarded": 0, "haggles": 0, "reputation_start": reputation,
+		"stolen": 0, "discarded": 0, "haggles": 0, "napas": 0, "reputation_start": reputation,
 	}
 
 
@@ -376,6 +389,148 @@ func get_news_for(species_id: String, news: Array = market_news) -> String:
 		if n.get("species") == species_id:
 			return n["type"]
 	return ""
+
+
+# --- Herramientas y mejoras ---------------------------------------------
+
+func get_tool_level(category: int) -> int:
+	return int(tool_levels.get(category, 1))
+
+
+func get_tool(category: int, level := -1) -> ToolData:
+	var wanted := get_tool_level(category) if level < 0 else level
+	for t in tools:
+		if t.category == category and t.level == wanted:
+			return t
+	return null
+
+
+func get_next_tool(category: int) -> ToolData:
+	return get_tool(category, get_tool_level(category) + 1)
+
+
+## La herramienta que realmente se usa hoy: un puesto fijo en la plaza no sirve en el barrio.
+func get_active_tool(category: int) -> ToolData:
+	var level := get_tool_level(category)
+	var t := get_tool(category, level)
+	while t and t.requires_zone != "" and t.requires_zone != zone_id and level > 1:
+		level -= 1
+		t = get_tool(category, level)
+	return t
+
+
+## Devuelve "" si se puede comprar el siguiente nivel, o la clave del motivo por el que no.
+func tool_purchase_problem(category: int) -> String:
+	var next := get_next_tool(category)
+	if next == null:
+		return "TOOL_MAX_LEVEL"
+	if reputation + 0.0001 < next.required_reputation:
+		return "TOOL_NEEDS_REPUTATION"
+	if next.requires_zone != "" and not is_zone_unlocked(next.requires_zone):
+		return "TOOL_NEEDS_ZONE"
+	if not can_afford(next.price):
+		return "NOT_ENOUGH_MONEY"
+	return ""
+
+
+func buy_tool(category: int) -> bool:
+	if tool_purchase_problem(category) != "":
+		return false
+	var next := get_next_tool(category)
+	_charge(next.price, "tools_bought")
+	tool_levels[category] = next.level
+	tool_bought.emit(next)
+	return true
+
+
+## Multiplicador total de un efecto ("scale_speed", "ice_melt"...) con las herramientas de hoy.
+func tool_effect(field: String) -> float:
+	var total := 1.0
+	for c in ToolData.Category.values():
+		var t := get_active_tool(c)
+		if t:
+			total *= float(t.get(field))
+	return total
+
+
+func has_tool_flag(field: String) -> bool:
+	for c in ToolData.Category.values():
+		var t := get_active_tool(c)
+		if t and bool(t.get(field)):
+			return true
+	return false
+
+
+func cart_capacity() -> int:
+	var vehicle := get_active_tool(ToolData.Category.VEHICLE)
+	return vehicle.capacity if vehicle and vehicle.capacity > 0 else 12
+
+
+## Texto de la próxima meta: la mejora más barata que se puede alcanzar o la plaza.
+func get_next_goal_text() -> String:
+	var best: ToolData = null
+	for c in ToolData.Category.values():
+		var next := get_next_tool(c)
+		if next == null or reputation + 0.0001 < next.required_reputation:
+			continue
+		if next.requires_zone != "" and not is_zone_unlocked(next.requires_zone):
+			continue
+		if best == null or next.price < best.price:
+			best = next
+	for z in zones:
+		if not is_zone_unlocked(z.id) and (best == null or z.unlock_cost < best.price):
+			if reputation + 0.0001 >= z.unlock_reputation:
+				return tr("GOAL_NEXT_ZONE") % [tr(z.name_key), format_money(z.unlock_cost)]
+			return tr("GOAL_NEXT_ZONE_REP") % [z.unlock_reputation, tr(z.name_key)]
+	if best:
+		return tr("GOAL_NEXT_TOOL") % [tr(best.name_key), format_money(best.price)]
+	return tr("GOAL_NEXT_NONE")
+
+
+# --- Guardar y cargar ---------------------------------------------------
+
+## Todo lo necesario para continuar la partida al día siguiente (se guarda en JSON).
+func to_save_dict() -> Dictionary:
+	var levels := {}
+	for c in tool_levels:
+		levels[str(c)] = tool_levels[c]
+	return {
+		"version": SAVE_VERSION, "money": money, "day": day, "reputation": reputation,
+		"zone_id": zone_id, "unlocked_zones": unlocked_zones.duplicate(),
+		"weather": int(weather), "forecast": int(forecast),
+		"market_news": market_news.duplicate(true), "sell_prices": sell_prices.duplicate(),
+		"prices_reviewed": prices_reviewed, "cart_state": cart_state.duplicate(true), "tool_levels": levels,
+	}
+
+
+## Carga una partida guardada. Devuelve false si los datos no sirven.
+func from_save_dict(data: Dictionary) -> bool:
+	if not data.has("day") or not data.has("money"):
+		return false
+	new_game()
+	money = float(data.get("money", balance.starting_money))
+	day = maxi(int(data.get("day", 1)), 1)
+	reputation = clampf(float(data.get("reputation", balance.starting_reputation)), 0.0, 5.0)
+	unlocked_zones.assign(data.get("unlocked_zones", ["barrio"]))
+	if not unlocked_zones.has("barrio"):
+		unlocked_zones.append("barrio")
+	var saved_zone := str(data.get("zone_id", "barrio"))
+	zone_id = saved_zone if unlocked_zones.has(saved_zone) and get_zone(saved_zone).id == saved_zone else "barrio"
+	weather = clampi(int(data.get("weather", 0)), 0, 2) as Weather
+	forecast = clampi(int(data.get("forecast", 0)), 0, 2) as Weather
+	market_news = data.get("market_news", [])
+	for id in data.get("sell_prices", {}):
+		if get_species(id):
+			set_sell_price(id, float(data["sell_prices"][id]))
+	prices_reviewed = bool(data.get("prices_reviewed", false))
+	var cart: Dictionary = data.get("cart_state", {})
+	cart_state = {"ice": float(cart.get("ice", 0.0)), "fish": cart.get("fish", []), "lemons": int(cart.get("lemons", 0))}
+	for key in data.get("tool_levels", {}):
+		var c := int(key)
+		var level := int(data["tool_levels"][key])
+		if get_tool(c, level):
+			tool_levels[c] = level
+	return true
 
 
 # --- Eventos ----------------------------------------------------------

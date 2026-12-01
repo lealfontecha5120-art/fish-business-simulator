@@ -63,7 +63,8 @@ func inspect() -> String:
 		GameState.report(tr(result_key))
 	else:
 		result_key = "INSPECTION_PASS"
-		GameState.change_reputation(b.rep_inspection_pass)
+		var bonus := 2.0 if GameState.has_tool_flag("inspection_bonus") else 1.0
+		GameState.change_reputation(b.rep_inspection_pass * bonus)
 		GameState.report(tr(result_key))
 	_label.text = tr(result_key + "_SHORT")
 	state = State.LEAVING

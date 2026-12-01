@@ -70,15 +70,15 @@ func step_duration(step: int) -> float:
 	var b := GameState.balance
 	match step:
 		FishOrder.Step.SCALE:
-			return b.time_scale
+			return b.time_scale / GameState.tool_effect("scale_speed")
 		FishOrder.Step.GUT:
-			return b.time_gut
+			return b.time_gut / GameState.tool_effect("cut_speed")
 		FishOrder.Step.STEAKS:
-			return b.time_steaks
+			return b.time_steaks / GameState.tool_effect("cut_speed")
 		FishOrder.Step.FILLET:
-			return b.time_fillet
+			return b.time_fillet / GameState.tool_effect("cut_speed")
 		FishOrder.Step.PACK:
-			return b.time_pack
+			return b.time_pack / GameState.tool_effect("pack_speed")
 	return 1.0
 
 

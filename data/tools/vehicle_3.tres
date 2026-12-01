@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ToolData" format=3]
+
+[ext_resource type="Script" path="res://data/tool_data.gd" id="1_tool"]
+
+[resource]
+script = ExtResource("1_tool")
+id = "vehicle_3"
+name_key = "TOOL_VEHICLE_3"
+category = 5
+level = 3
+price = 400.0
+required_reputation = 4.0
+requires_zone = "plaza"
+capacity = 30
+decay = 0.8
+interest = 1.15

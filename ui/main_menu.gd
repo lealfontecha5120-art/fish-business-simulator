@@ -1,9 +1,10 @@
 extends Control
-## Menú principal: Jugar, Opciones, Salir.
+## Menú principal: Continuar (si hay partida guardada), Nueva partida, Opciones, Salir.
 
-
-var _play_button: Button
+var _continue_button: Button
+var _new_button: Button
 var _menu_root: Control
+var _confirm_root: Control
 var _options: OptionsMenu
 
 
@@ -29,18 +30,11 @@ func _ready() -> void:
 	subtitle.modulate = UIStyle.COLOR_HIGHLIGHT
 	column.add_child(subtitle)
 
-	_play_button = UIStyle.make_button("MENU_PLAY")
-	_play_button.size_flags_horizontal = SIZE_SHRINK_CENTER
-	_play_button.pressed.connect(_on_play)
-	column.add_child(_play_button)
-	var options_button := UIStyle.make_button("MENU_OPTIONS")
-	options_button.size_flags_horizontal = SIZE_SHRINK_CENTER
-	options_button.pressed.connect(_open_options)
-	column.add_child(options_button)
-	var quit_button := UIStyle.make_button("MENU_QUIT")
-	quit_button.size_flags_horizontal = SIZE_SHRINK_CENTER
-	quit_button.pressed.connect(func() -> void: get_tree().quit())
-	column.add_child(quit_button)
+	_continue_button = _add_button(column, "MENU_CONTINUE", _on_continue)
+	_continue_button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+	_new_button = _add_button(column, "MENU_NEW_GAME", _on_new_game)
+	_add_button(column, "MENU_OPTIONS", _open_options)
+	_add_button(column, "MENU_QUIT", func() -> void: get_tree().quit())
 
 	var version := Label.new()
 	version.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
@@ -53,16 +47,73 @@ func _ready() -> void:
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(version)
 
+	_build_confirm()
+
 	_options = OptionsMenu.new()
 	_options.visible = false
 	_options.closed.connect(_close_options)
 	add_child(_options)
+	_refresh()
 
-	_play_button.grab_focus.call_deferred()
+
+func _add_button(column: VBoxContainer, key: String, action: Callable) -> Button:
+	var b := UIStyle.make_button(key)
+	b.size_flags_horizontal = SIZE_SHRINK_CENTER
+	b.pressed.connect(action)
+	column.add_child(b)
+	return b
 
 
-func _on_play() -> void:
+func _build_confirm() -> void:
+	_confirm_root = Control.new()
+	_confirm_root.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_confirm_root.visible = false
+	add_child(_confirm_root)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.5)
+	dim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	_confirm_root.add_child(dim)
+	var column := UIStyle.make_centered_panel(_confirm_root, 620.0)
+	var text := UIStyle.make_title("MENU_CONFIRM_NEW", 24)
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(text)
+	_add_button(column, "MENU_CONFIRM_YES", _start_new_game)
+	_add_button(column, "MENU_CONFIRM_NO", func() -> void:
+		_confirm_root.visible = false
+		_menu_root.visible = true
+		_refresh())
+
+
+## Actualiza el botón Continuar según la partida guardada.
+func _refresh() -> void:
+	var data := SaveGame.read()
+	_continue_button.visible = not data.is_empty()
+	if not data.is_empty():
+		_continue_button.text = tr("MENU_CONTINUE_DAY") % int(data.get("day", 1))
+		_continue_button.grab_focus.call_deferred()
+	else:
+		_new_button.grab_focus.call_deferred()
+
+
+func _on_continue() -> void:
+	if SaveGame.load_into_game():
+		get_tree().change_scene_to_file(GameState.get_zone().scene_path)
+	else:
+		_continue_button.text = tr("MENU_SAVE_BROKEN")
+		_continue_button.disabled = true
+
+
+func _on_new_game() -> void:
+	if SaveGame.exists():
+		_menu_root.visible = false
+		_confirm_root.visible = true
+	else:
+		_start_new_game()
+
+
+func _start_new_game() -> void:
 	GameState.new_game()
+	SaveGame.save()
 	get_tree().change_scene_to_file(GameState.get_zone().scene_path)
 
 
@@ -74,4 +125,4 @@ func _open_options() -> void:
 func _close_options() -> void:
 	_options.visible = false
 	_menu_root.visible = true
-	_play_button.grab_focus.call_deferred()
+	_refresh()

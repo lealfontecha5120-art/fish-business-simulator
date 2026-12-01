@@ -94,6 +94,8 @@ func show_summary(s: Dictionary) -> void:
 	])
 	if s["haggles"] > 0:
 		lines.append(tr("SUMMARY_HAGGLES") % s["haggles"])
+	if s.get("napas", 0) > 0:
+		lines.append(tr("SUMMARY_NAPAS") % s["napas"])
 	if s["stolen"] > 0:
 		lines.append(tr("SUMMARY_STOLEN") % s["stolen"])
 	if s["discarded"] > 0:
@@ -117,6 +119,9 @@ func _refresh_plan() -> void:
 		plan.append(tr("SUMMARY_NO_NEWS"))
 	else:
 		plan.append_array(news)
+	plan.append("")
+	plan.append(GameState.get_next_goal_text())
+	plan.append(tr("SUMMARY_AUTOSAVE"))
 	_tomorrow.text = "\n".join(plan)
 
 	for child in _zones_box.get_children():

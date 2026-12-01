@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://world/day_cycle.gd" id="15_daycycle"]
 [ext_resource type="PackedScene" path="res://world/trash_can.tscn" id="16_trash"]
 [ext_resource type="Script" path="res://world/wholesaler.gd" id="17_wholesaler_script"]
+[ext_resource type="Script" path="res://world/tool_shop.gd" id="18_toolshop"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_main"]
 sky_top_color = Color(0.32, 0.58, 0.92, 1)
@@ -47,6 +48,9 @@ size = Vector3(3.6, 1.1, 1.4)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vendor"]
 albedo_color = Color(0.85, 0.6, 0.45, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_shop"]
+size = Vector3(2.6, 2.4, 0.8)
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_vendor"]
 material = SubResource("StandardMaterial3D_vendor")
@@ -463,8 +467,57 @@ shape = SubResource("BoxShape3D_switch")
 [node name="Wholesaler" parent="." instance=ExtResource("12_wholesaler")]
 position = Vector3(-12, 0.02, -1.6)
 
+[node name="ToolShop" type="StaticBody3D" parent="."]
+position = Vector3(8, 0.15, -6.7)
+script = ExtResource("18_toolshop")
+
+[node name="Collision" type="CollisionShape3D" parent="ToolShop"]
+position = Vector3(0, 1.2, 0)
+shape = SubResource("BoxShape3D_shop")
+
 [node name="Ice" parent="Items" instance=ExtResource("6_ice")]
 position = Vector3(-1.6, 0.4, 3.9)
+
+[node name="Front" parent="ToolShop" instance=ExtResource("2_block")]
+position = Vector3(0, 0, 0)
+size = Vector3(2.6, 2.3, 0.6)
+color = Color(0.35, 0.45, 0.55, 1)
+
+[node name="Window" parent="ToolShop" instance=ExtResource("2_block")]
+position = Vector3(0, 0.9, 0.32)
+size = Vector3(1.7, 1, 0.04)
+color = Color(0.7, 0.85, 0.95, 1)
+
+[node name="Awning" parent="ToolShop" instance=ExtResource("2_block")]
+position = Vector3(0, 2.45, 0.6)
+size = Vector3(3, 0.08, 1.4)
+color = Color(0.95, 0.55, 0.2, 1)
+
+[node name="ToolA" parent="ToolShop" instance=ExtResource("2_block")]
+position = Vector3(-0.5, 1.1, 0.36)
+size = Vector3(0.5, 0.06, 0.04)
+color = Color(0.7, 0.7, 0.75, 1)
+
+[node name="ToolB" parent="ToolShop" instance=ExtResource("2_block")]
+position = Vector3(0.4, 1.25, 0.36)
+size = Vector3(0.06, 0.45, 0.04)
+color = Color(0.6, 0.35, 0.2, 1)
+
+[node name="Sign" type="Label3D" parent="ToolShop"]
+position = Vector3(0, 2.12, 0.33)
+pixel_size = 0.0045
+font_size = 56
+outline_size = 12
+modulate = Color(1, 0.9, 0.45, 1)
+text = "SHOP_SIGN"
+
+[node name="Hint" type="Label3D" parent="ToolShop"]
+position = Vector3(0, 1.35, 1.0)
+billboard = 1
+pixel_size = 0.004
+font_size = 44
+outline_size = 12
+text = "SHOP_HINT"
 
 [node name="Crate0" parent="Items" instance=ExtResource("5_crate")]
 position = Vector3(1.9, 0.4, 5.3)

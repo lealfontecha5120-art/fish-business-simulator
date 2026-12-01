@@ -156,7 +156,7 @@ func _update_status() -> void:
 		tr("HUD_REPUTATION"), GameState.reputation]
 	var cart := get_tree().get_first_node_in_group(FishCart.GROUP) as FishCart
 	if cart:
-		_cart_label.text = tr("CART_STATUS") % [cart.capacity - cart.free_slots(), cart.capacity, cart.ice_level]
+		_cart_label.text = cart.get_status_text()
 
 
 func _process(delta: float) -> void:

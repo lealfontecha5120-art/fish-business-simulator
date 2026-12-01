@@ -9,6 +9,8 @@ extends Node3D
 @export var player_spawn_yaw_degrees := 180.0
 ## Si es false, al cambiar de zona no se cambia de escena (lo usan las pruebas).
 @export var change_scene_on_zone_change := true
+## Si es true, se guarda la partida cada noche (las pruebas lo apagan).
+@export var autosave := true
 
 @onready var player: Player = $Player
 @onready var hud: CanvasLayer = $HUD
@@ -56,7 +58,8 @@ func _build_menus() -> void:
 	var prices := PriceMenu.new()
 	var summary := DaySummary.new()
 	summary.next_day_requested.connect(start_next_day)
-	menus = {"wholesale": wholesale, "prices": prices, "summary": summary}
+	var tools := ToolShopMenu.new()
+	menus = {"wholesale": wholesale, "prices": prices, "summary": summary, "tools": tools}
 	for m: GameMenu in menus.values():
 		layer.add_child(m)
 
@@ -82,6 +85,7 @@ func _begin_day() -> void:
 	if leftover:
 		leftover.queue_free()
 	cart.import_state(GameState.cart_state)
+	cart.refresh_vehicle()
 	GameState.start_day()
 	day_cycle.apply_weather()
 	player.global_position = player_spawn
@@ -111,6 +115,8 @@ func _on_day_ended(summary: Dictionary) -> void:
 ## Pasa al día siguiente en la zona elegida (cambia de escena si es otra zona).
 func start_next_day(next_zone_id := "") -> void:
 	GameState.advance_day(next_zone_id)
+	if autosave:
+		SaveGame.save()
 	if GameState.zone_id != zone_id and change_scene_on_zone_change:
 		get_tree().change_scene_to_file(GameState.get_zone().scene_path)
 		return

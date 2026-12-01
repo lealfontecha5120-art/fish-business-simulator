@@ -39,15 +39,16 @@ func _ready() -> void:
 	lines.append("")
 	lines.append("## Partida simulada (jugador normal, 7 s por pescado)")
 	lines.append("")
-	lines.append("Empieza en el barrio; pasa a la plaza cuando tiene reputación y dinero para el permiso.")
+	lines.append("Empieza en el barrio con $%d. Compra mejoras en orden cuando le alcanza (guardando $30 de reserva)" % int(GameState.balance.starting_money))
+	lines.append("y pasa a la plaza cuando tiene reputación y dinero para el permiso. Cada día dura 10 minutos.")
 	lines.append("")
-	lines.append("| Día | Zona | Ganancia | Dinero | Reputación | Atendidos | Perdidos |")
-	lines.append("|---|---|---|---|---|---|---|")
+	lines.append("| Día | Tiempo | Zona | Ganancia | Dinero | Reputación | Atendidos | Perdidos | Compras |")
+	lines.append("|---|---|---|---|---|---|---|---|---|")
 	var sim := EconomySim.new(7.0)
-	for r: Dictionary in sim.campaign(20):
-		lines.append("| %d | %s%s | %s | %s | %.2f | %d | %d |" % [r.day, r.zone,
-			" → plaza" if r.has("unlocked") else "", GameState.format_money(r.profit),
-			GameState.format_money(r.money), r.reputation, r.served, r.lost])
+	for r: Dictionary in sim.campaign(40):
+		lines.append("| %d | %d min | %s | %s | %s | %.2f | %d | %d | %s |" % [r.day, r.day * 10, r.zone,
+			GameState.format_money(r.profit), GameState.format_money(r.money), r.reputation, r.served, r.lost,
+			", ".join(r.bought)])
 	var file := FileAccess.open(OUTPUT, FileAccess.WRITE)
 	file.store_string("\n".join(lines) + "\n")
 	file.close()

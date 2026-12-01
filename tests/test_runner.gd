@@ -42,23 +42,30 @@ func _run_all() -> void:
 	_test_settings()
 	await _test_main_menu()
 	await _test_street()
-	var fase2: Node = load("res://tests/fase2_tests.gd").new()
-	fase2.runner = self
-	add_child(fase2)
-	await fase2.run()
-	var fase3: Node = load("res://tests/fase3_tests.gd").new()
-	fase3.runner = self
-	add_child(fase3)
-	await fase3.run()
+	for suite_path in ["res://tests/fase2_tests.gd", "res://tests/fase3_tests.gd", "res://tests/fase4_tests.gd"]:
+		await _run_suite(suite_path)
 	print("== Resultado: %d OK, %d fallos ==" % [_passed, _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
+
+
+## Ejecuta una suite de pruebas. Si no compila, cuenta como fallo (no se ignora).
+func _run_suite(path: String) -> void:
+	var script := load(path) as GDScript
+	if script == null or not script.can_instantiate():
+		check(false, "la suite %s compila sin errores" % path)
+		return
+	var suite: Node = script.new()
+	suite.runner = self
+	add_child(suite)
+	await suite.run()
+	suite.queue_free()
 
 
 func _test_input_actions() -> void:
 	print("-- Controles")
 	for action in ["move_forward", "move_back", "move_left", "move_right", "look_up",
 			"look_down", "look_left", "look_right", "jump", "sprint", "interact", "throw",
-			"toggle_camera", "pause", "toggle_help", "toggle_fps", "stress_test"]:
+			"toggle_camera", "pause", "toggle_help", "toggle_fps", "stress_test", "offer_extra"]:
 		check(InputMap.has_action(action) and not InputMap.action_get_events(action).is_empty(),
 			"acción '%s' registrada con al menos un control" % action)
 

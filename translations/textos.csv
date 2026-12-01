@@ -1,5 +1,5 @@
 keys,es,en
-MENU_SUBTITLE,"Fase 3: economía, zonas y clientes","Phase 3: economy, zones and customers"
+MENU_SUBTITLE,"Fase 4: herramientas, mejoras y partida guardada","Phase 4: tools, upgrades and saved games"
 MENU_PLAY,Jugar,Play
 MENU_OPTIONS,Opciones,Options
 MENU_QUIT,Salir del juego,Quit game
@@ -42,7 +42,7 @@ HUD_STRESS_ON,Prueba de rendimiento: %d peatones,Performance test: %d pedestrian
 HUD_STRESS_OFF,Prueba de rendimiento desactivada,Performance test off
 HELP_MOVE,WASD: moverse    Shift: correr    Espacio: saltar,WASD: move    Shift: run    Space: jump
 HELP_CAMERA,V: cambiar cámara (primera / tercera persona),V: switch camera (first / third person)
-HELP_INTERACT,E o clic: interactuar    Clic derecho: lanzar,E or click: interact    Right click: throw
+HELP_INTERACT,E o clic: interactuar    Clic derecho: lanzar / no    R: ñapa,E or click: interact    Right click: throw / no    R: ñapa
 HELP_SYSTEM,Esc: pausa    F3: FPS    F4: prueba de rendimiento    F1: ayuda,Esc: pause    F3: FPS    F4: performance test    F1: help
 FISH_MOJARRA,Mojarra roja,Red tilapia
 FISH_BOCACHICO,Bocachico,Bocachico
@@ -73,7 +73,7 @@ PROMPT_GIVE_ORDER,E: entregar el pedido,E: hand over the order
 PROMPT_PRICES,E: cambiar precios,E: change prices
 PROMPT_WHOLESALE,E: comprar al mayorista,E: buy from the wholesaler
 CART_FULL,La carretilla está llena,The cart is full
-CART_STATUS,Carretilla: %d/%d pescados · Hielo %d%%,Cart: %d/%d fish · Ice %d%%
+CART_STATUS,Pescado: %d/%d · Hielo %d%%,Fish: %d/%d · Ice %d%%
 BOARD_OCCUPIED,La tabla ya tiene un pescado,The board already has a fish
 BOARD_ALREADY_PACKED,Ese pescado ya está empacado,That fish is already packed
 BOARD_PUT_WRONG_SPECIES,E: poner en la tabla (el cliente quiere %s),E: put on the board (the customer wants %s)
@@ -113,7 +113,7 @@ WHOLESALE_BUY_1,Comprar 1,Buy 1
 WHOLESALE_BUY_5,Comprar 5,Buy 5
 WHOLESALE_BUY_ICE,Comprar hielo,Buy ice
 WHOLESALE_ICE_ROW,Bolsa de hielo: %s (+%d%%). Hielo en la carretilla: %d%%,Ice bag: %s (+%d%%). Ice in the cart: %d%%
-WHOLESALE_INFO,Dinero: %s    Carretilla: %d/%d pescados,Money: %s    Cart: %d/%d fish
+WHOLESALE_INFO,Dinero: %s    Pescado: %d/%d,Money: %s    Fish: %d/%d
 WHOLESALE_BOUGHT,Compró %d × %s,Bought %d × %s
 WHOLESALE_ICE_BOUGHT,Hielo agregado a la carretilla,Ice added to the cart
 WHOLESALE_ICE_FULL,La carretilla ya tiene todo el hielo que cabe,The cart already has all the ice it can hold
@@ -224,3 +224,79 @@ ZONE_SELECTED,✓ Elegida,✓ Selected
 ZONE_UNLOCK,Comprar permiso %s,Buy permit %s
 ZONE_UNLOCKED_MSG,¡Ya puede vender en %s!,You can now sell at %s!
 ZONE_WORK_HERE,Trabajar aquí,Work here
+CART_LEMONS,Limones %d,Limes %d
+CUSTOMER_NAPA_HAPPY,"¡Ay, qué amable! Vuelvo mañana",How kind! I'll come back tomorrow
+HAGGLE_NAPA,R: ñapa (limones y cilantro) y cobra %s,R: give a ñapa (limes and cilantro) and charge %s
+HAGGLE_NO_LEMONS,(Sin limones para la ñapa: cómprelos al mayorista),(No limes for a ñapa: buy them at the wholesaler)
+EFFECT_SCALE_SPEED,escama %.1f× más rápido,scales %.1f× faster
+EFFECT_CUT_SPEED,corta %.1f× más rápido,cuts %.1f× faster
+EFFECT_PACK_SPEED,empaca %.1f× más rápido,packs %.1f× faster
+EFFECT_ICE_MELT,el hielo se derrite %d%% menos,ice melts %d%% less
+EFFECT_ICED_DECAY,el pescado con hielo se daña %d%% menos,iced fish spoils %d%% less
+EFFECT_DECAY,sombra: el pescado se daña %d%% menos,shade: fish spoils %d%% less
+EFFECT_PRICE_TOLERANCE,los clientes aceptan precios %d%% más altos,customers accept %d%% higher prices
+EFFECT_PATIENCE,los clientes esperan %d%% más,customers wait %d%% longer
+EFFECT_TIP,%d%% más propina,%d%% more tips
+EFFECT_INTEREST,%d%% más gente se acerca a comprar,%d%% more people come to buy
+EFFECT_CAPACITY,capacidad: %d pescados,capacity: %d fish
+EFFECT_INSPECTION,el inspector lo aprecia (doble reputación),the inspector likes it (double reputation)
+EFFECT_ONLY_IN_ZONE,solo en %s,only at %s
+GOAL_NEXT_TOOL,Próxima meta: %s (%s) en la ferretería,Next goal: %s (%s) at the hardware store
+GOAL_NEXT_ZONE,Próxima meta: permiso para %s (%s),Next goal: permit for %s (%s)
+GOAL_NEXT_ZONE_REP,Próxima meta: llegar a reputación %.1f para vender en %s,Next goal: reach reputation %.1f to sell at %s
+GOAL_NEXT_NONE,¡Tiene todas las mejoras disponibles!,You have every upgrade available!
+MENU_CONTINUE,Continuar,Continue
+MENU_CONTINUE_DAY,Continuar (día %d),Continue (day %d)
+MENU_NEW_GAME,Nueva partida,New game
+MENU_CONFIRM_NEW,¿Empezar una partida nueva? Se borrará la partida guardada.,Start a new game? Your saved game will be deleted.
+MENU_CONFIRM_YES,"Sí, empezar de nuevo","Yes, start over"
+MENU_CONFIRM_NO,"No, volver","No, go back"
+MENU_SAVE_BROKEN,La partida guardada está dañada,The saved game is damaged
+MENU_MAIN_MENU_LOSE_DAY,Menú principal (se pierde el día de hoy),Main menu (today's progress is lost)
+PROMPT_TOOL_SHOP,E: entrar a la ferretería,E: enter the hardware store
+SHOP_SIGN,FERRETERÍA,HARDWARE STORE
+SHOP_HINT,E: herramientas y mejoras,E: tools and upgrades
+SHOP_TITLE,Ferretería: herramientas y mejoras,Hardware store: tools and upgrades
+SHOP_SUBTITLE,Mejores herramientas = atender más rápido = más clientes y más dinero,Better tools = faster service = more customers and more money
+SHOP_CATEGORY,Categoría,Category
+SHOP_CURRENT,Tiene,You have
+SHOP_NEXT,Siguiente mejora,Next upgrade
+SHOP_PRICE,Precio,Price
+SHOP_BUY,Comprar,Buy
+SHOP_LEVEL,nivel,level
+SHOP_INFO,Dinero: %s    Reputación: %.1f / 5,Money: %s    Reputation: %.1f / 5
+SHOP_BOUGHT,¡Compró: %s!,Bought: %s!
+STALL_SIGN,PESCADERÍA,FISH STALL
+SUMMARY_AUTOSAVE,La partida se guarda automáticamente al dormir,The game is saved automatically when you sleep
+SUMMARY_NAPAS,Ñapas dadas: %d,Ñapas given: %d
+TOOLCAT_KNIFE,Cuchillo,Knife
+TOOLCAT_SCALER,Escamador,Scaler
+TOOLCAT_SCALE,Balanza,Scale
+TOOLCAT_COOLER,Conservación,Cooling
+TOOLCAT_UNIFORM,Uniforme,Uniform
+TOOLCAT_VEHICLE,Vehículo,Vehicle
+TOOL_KNIFE_1,Cuchillo básico,Basic knife
+TOOL_KNIFE_2,Cuchillo de cocina,Kitchen knife
+TOOL_KNIFE_3,Cuchillo fileteador,Fillet knife
+TOOL_KNIFE_4,Juego profesional de acero inoxidable,Professional stainless steel set
+TOOL_SCALER_1,Escamador manual,Manual scaler
+TOOL_SCALER_2,Escamador de cepillo,Brush scaler
+TOOL_SCALER_3,Escamador eléctrico,Electric scaler
+TOOL_SCALE_1,Balanza colgante,Hanging scale
+TOOL_SCALE_2,Balanza digital,Digital scale
+TOOL_SCALE_3,Balanza con impresora de etiquetas,Label-printing scale
+TOOL_COOLER_1,Caja de icopor,Styrofoam box
+TOOL_COOLER_2,Nevera portátil,Portable cooler
+TOOL_COOLER_3,Vitrina refrigerada,Refrigerated display
+TOOL_UNIFORM_1,Ropa de diario,Everyday clothes
+TOOL_UNIFORM_2,Delantal y guantes,Apron and gloves
+TOOL_UNIFORM_3,Uniforme completo,Full uniform
+TOOL_VEHICLE_1,Carretilla,Hand cart
+TOOL_VEHICLE_2,Triciclo con toldo,Tricycle with awning
+TOOL_VEHICLE_3,Puesto fijo en la plaza,Fixed stall at the market hall
+TOOL_MAX_LEVEL,Ya tiene el mejor nivel,You already have the best level
+TOOL_NEEDS_REPUTATION,Necesita reputación %.1f,Needs reputation %.1f
+TOOL_NEEDS_ZONE,Necesita el permiso de %s,Needs the permit for %s
+WHOLESALE_BUY_LEMONS,Comprar limones,Buy limes
+WHOLESALE_LEMON_ROW,Limones para la ñapa: %s por %d. En la carretilla: %d,Limes for ñapas: %s for %d. In the cart: %d
+WHOLESALE_LEMONS_BOUGHT,Limones guardados en la carretilla,Limes stored in the cart

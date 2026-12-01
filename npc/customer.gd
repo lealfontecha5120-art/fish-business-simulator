@@ -137,7 +137,10 @@ func get_type_name() -> String:
 
 func get_interaction_text() -> String:
 	if state == State.HAGGLING:
-		return tr("HAGGLE_PROMPT") % [GameState.format_money(haggle_offer), GameState.format_money(haggle_full)]
+		var napa_price := GameState.format_money(haggle_full * (1.0 - GameState.balance.napa_discount))
+		var napa := tr("HAGGLE_NAPA") % napa_price if spawner and spawner.can_offer_napa() else tr("HAGGLE_NO_LEMONS")
+		return tr("HAGGLE_PROMPT") % [GameState.format_money(haggle_offer), GameState.format_money(haggle_full)] \
+			+ "\n" + napa
 	if is_waiting() and order:
 		return "%s: %s" % [get_type_name(), tr("CUSTOMER_WANTS") % get_order_text()]
 	return ""
@@ -147,6 +150,12 @@ func get_interaction_text() -> String:
 func interact(_player: Node) -> void:
 	if state == State.HAGGLING and spawner:
 		spawner.resolve_haggle(self, true)
+
+
+## R: dar ñapa (limones) con un descuento pequeño.
+func offer_extra_interact(_player: Node) -> void:
+	if state == State.HAGGLING and spawner:
+		spawner.resolve_haggle_with_napa(self)
 
 
 ## Clic derecho: no aceptar el descuento.

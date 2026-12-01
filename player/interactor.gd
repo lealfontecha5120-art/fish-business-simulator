@@ -98,6 +98,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			return  # Ese clic sirve para recapturar el ratón, no para interactuar.
 		try_interact()
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("offer_extra"):
+		if held_item == null and focused and focused.has_method("offer_extra_interact"):
+			focused.offer_extra_interact(player)
+			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("throw"):
 		if held_item:
 			throw()

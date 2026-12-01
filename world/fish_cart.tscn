@@ -44,6 +44,15 @@ albedo_color = Color(0.45, 0.3, 0.18, 1)
 material = SubResource("StandardMaterial3D_wood")
 size = Vector3(0.06, 0.9, 0.06)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_glass"]
+transparency = 1
+albedo_color = Color(0.85, 0.95, 1, 0.22)
+roughness = 0.05
+
+[sub_resource type="BoxMesh" id="BoxMesh_glass"]
+material = SubResource("StandardMaterial3D_glass")
+size = Vector3(0.84, 0.4, 0.9)
+
 [node name="Cart" type="StaticBody3D"]
 script = ExtResource("1_cart")
 
@@ -56,48 +65,169 @@ position = Vector3(0, 0.55, 0)
 size = Vector3(1.6, 0.3, 0.9)
 color = Color(0.2, 0.55, 0.75, 1)
 
-[node name="HandleL" parent="." instance=ExtResource("2_block")]
-position = Vector3(-1.15, 0.75, -0.35)
-size = Vector3(0.8, 0.06, 0.06)
-color = Color(0.3, 0.3, 0.3, 1)
-
-[node name="HandleR" parent="." instance=ExtResource("2_block")]
-position = Vector3(-1.15, 0.75, 0.35)
-size = Vector3(0.8, 0.06, 0.06)
-color = Color(0.3, 0.3, 0.3, 1)
-
-[node name="Wheel" parent="." instance=ExtResource("2_block")]
-position = Vector3(0.5, 0, 0)
-size = Vector3(0.5, 0.5, 0.12)
-color = Color(0.15, 0.15, 0.15, 1)
-
-[node name="LegL" parent="." instance=ExtResource("2_block")]
-position = Vector3(-0.6, 0, -0.35)
-size = Vector3(0.08, 0.55, 0.08)
-color = Color(0.3, 0.3, 0.3, 1)
-
-[node name="LegR" parent="." instance=ExtResource("2_block")]
-position = Vector3(-0.6, 0, 0.35)
-size = Vector3(0.08, 0.55, 0.08)
-color = Color(0.3, 0.3, 0.3, 1)
-
 [node name="IceBed" parent="." instance=ExtResource("2_block")]
 position = Vector3(0.4, 0.85, 0)
 size = Vector3(0.78, 0.03, 0.86)
 color = Color(0.82, 0.93, 1, 1)
 
-[node name="UmbrellaPole" parent="." instance=ExtResource("2_block")]
+[node name="VehicleCart" type="Node3D" parent="."]
+
+[node name="HandleL" parent="VehicleCart" instance=ExtResource("2_block")]
+position = Vector3(-1.15, 0.75, -0.35)
+size = Vector3(0.8, 0.06, 0.06)
+color = Color(0.3, 0.3, 0.3, 1)
+
+[node name="HandleR" parent="VehicleCart" instance=ExtResource("2_block")]
+position = Vector3(-1.15, 0.75, 0.35)
+size = Vector3(0.8, 0.06, 0.06)
+color = Color(0.3, 0.3, 0.3, 1)
+
+[node name="Wheel" parent="VehicleCart" instance=ExtResource("2_block")]
+position = Vector3(0.5, 0, 0)
+size = Vector3(0.5, 0.5, 0.12)
+color = Color(0.15, 0.15, 0.15, 1)
+
+[node name="LegL" parent="VehicleCart" instance=ExtResource("2_block")]
+position = Vector3(-0.6, 0, -0.35)
+size = Vector3(0.08, 0.55, 0.08)
+color = Color(0.3, 0.3, 0.3, 1)
+
+[node name="LegR" parent="VehicleCart" instance=ExtResource("2_block")]
+position = Vector3(-0.6, 0, 0.35)
+size = Vector3(0.08, 0.55, 0.08)
+color = Color(0.3, 0.3, 0.3, 1)
+
+[node name="UmbrellaPole" parent="VehicleCart" instance=ExtResource("2_block")]
 position = Vector3(0.9, 0.85, 0.38)
 size = Vector3(0.05, 1.5, 0.05)
 color = Color(0.3, 0.3, 0.3, 1)
 
-[node name="Umbrella" parent="." instance=ExtResource("2_block")]
+[node name="Umbrella" parent="VehicleCart" instance=ExtResource("2_block")]
 position = Vector3(0.2, 2.35, 0)
 size = Vector3(2.2, 0.06, 1.5)
 color = Color(0.95, 0.4, 0.3, 1)
 
+[node name="VehicleTricycle" type="Node3D" parent="."]
+visible = false
+
+[node name="RearWheelL" parent="VehicleTricycle" instance=ExtResource("2_block")]
+position = Vector3(0.4, 0, -0.5)
+size = Vector3(0.6, 0.6, 0.08)
+color = Color(0.12, 0.12, 0.12, 1)
+
+[node name="RimL" parent="VehicleTricycle" instance=ExtResource("2_block")]
+position = Vector3(0, 0.85, -0.47)
+size = Vector3(1.62, 0.22, 0.04)
+color = Color(0.98, 0.8, 0.25, 1)
+
+[node name="RearWheelR" parent="VehicleTricycle" instance=ExtResource("2_block")]
+position = Vector3(0.4, 0, 0.5)
+size = Vector3(0.6, 0.6, 0.08)
+color = Color(0.12, 0.12, 0.12, 1)
+
+[node name="RimR" parent="VehicleTricycle" instance=ExtResource("2_block")]
+position = Vector3(0, 0.85, 0.47)
+size = Vector3(1.62, 0.22, 0.04)
+color = Color(0.98, 0.8, 0.25, 1)
+
+[node name="FrontWheel" parent="VehicleTricycle" instance=ExtResource("2_block")]
+position = Vector3(-1.5, 0, 0)
+size = Vector3(0.6, 0.6, 0.08)
+color = Color(0.12, 0.12, 0.12, 1)
+
+[node name="Frame" parent="VehicleTricycle" instance=ExtResource("2_block")]
+position = Vector3(-1.1, 0.5, 0)
+size = Vector3(0.8, 0.07, 0.07)
+color = Color(0.3, 0.3, 0.3, 1)
+
+[node name="Stem" parent="VehicleTricycle" instance=ExtResource("2_block")]
+position = Vector3(-1.5, 0.3, 0)
+size = Vector3(0.06, 0.85, 0.06)
+color = Color(0.3, 0.3, 0.3, 1)
+
+[node name="Handlebar" parent="VehicleTricycle" instance=ExtResource("2_block")]
+position = Vector3(-1.5, 1.15, 0)
+size = Vector3(0.06, 0.06, 0.6)
+color = Color(0.3, 0.3, 0.3, 1)
+
+[node name="Seat" parent="VehicleTricycle" instance=ExtResource("2_block")]
+position = Vector3(-1.15, 0.9, 0)
+size = Vector3(0.32, 0.08, 0.26)
+color = Color(0.15, 0.15, 0.15, 1)
+
+[node name="AwningPost0" parent="VehicleTricycle" instance=ExtResource("2_block")]
+position = Vector3(-0.78, 0.85, -0.45)
+size = Vector3(0.05, 1.35, 0.05)
+color = Color(0.3, 0.3, 0.3, 1)
+
+[node name="AwningPost1" parent="VehicleTricycle" instance=ExtResource("2_block")]
+position = Vector3(-0.78, 0.85, 0.45)
+size = Vector3(0.05, 1.35, 0.05)
+color = Color(0.3, 0.3, 0.3, 1)
+
+[node name="AwningPost2" parent="VehicleTricycle" instance=ExtResource("2_block")]
+position = Vector3(0.78, 0.85, -0.45)
+size = Vector3(0.05, 1.35, 0.05)
+color = Color(0.3, 0.3, 0.3, 1)
+
+[node name="AwningPost3" parent="VehicleTricycle" instance=ExtResource("2_block")]
+position = Vector3(0.78, 0.85, 0.45)
+size = Vector3(0.05, 1.35, 0.05)
+color = Color(0.3, 0.3, 0.3, 1)
+
+[node name="Awning" parent="VehicleTricycle" instance=ExtResource("2_block")]
+position = Vector3(0, 2.2, 0)
+size = Vector3(1.9, 0.06, 1.3)
+color = Color(0.3, 0.7, 0.45, 1)
+
+[node name="AwningStripe" parent="VehicleTricycle" instance=ExtResource("2_block")]
+position = Vector3(0, 2.17, 0)
+size = Vector3(1.92, 0.04, 0.35)
+color = Color(0.98, 0.95, 0.85, 1)
+
+[node name="VehicleStall" type="Node3D" parent="."]
+visible = false
+
+[node name="CounterFront" parent="VehicleStall" instance=ExtResource("2_block")]
+position = Vector3(0, 0, -0.5)
+size = Vector3(2.4, 0.95, 0.08)
+color = Color(0.85, 0.88, 0.92, 1)
+
+[node name="CounterSideL" parent="VehicleStall" instance=ExtResource("2_block")]
+position = Vector3(-1.2, 0, 0)
+size = Vector3(0.08, 0.95, 1)
+color = Color(0.85, 0.88, 0.92, 1)
+
+[node name="CounterSideR" parent="VehicleStall" instance=ExtResource("2_block")]
+position = Vector3(1.2, 0, 0)
+size = Vector3(0.08, 0.95, 1)
+color = Color(0.85, 0.88, 0.92, 1)
+
+[node name="BackWall" parent="VehicleStall" instance=ExtResource("2_block")]
+position = Vector3(0, 0, 0.6)
+size = Vector3(2.6, 2.3, 0.08)
+color = Color(0.95, 0.97, 1, 1)
+
+[node name="Roof" parent="VehicleStall" instance=ExtResource("2_block")]
+position = Vector3(0, 2.35, 0)
+size = Vector3(2.8, 0.08, 1.5)
+color = Color(0.15, 0.45, 0.65, 1)
+
+[node name="Vitrine" type="MeshInstance3D" parent="VehicleStall"]
+position = Vector3(0.4, 1.05, 0)
+mesh = SubResource("BoxMesh_glass")
+
+[node name="StallSign" type="Label3D" parent="VehicleStall"]
+position = Vector3(0, 2.0, 0.55)
+rotation = Vector3(0, 3.14159, 0)
+pixel_size = 0.005
+font_size = 56
+outline_size = 12
+modulate = Color(1, 0.9, 0.45, 1)
+text = "STALL_SIGN"
+
 [node name="StatusLabel" type="Label3D" parent="."]
-position = Vector3(0, 2.0, -0.2)
+position = Vector3(0, 2.65, -0.2)
 billboard = 1
 pixel_size = 0.004
 font_size = 36
@@ -138,7 +268,7 @@ scale_amount_min = 0.6
 scale_amount_max = 1.2
 
 [node name="PriceBoard" type="StaticBody3D" parent="."]
-position = Vector3(1.2, 0, -0.1)
+position = Vector3(1.45, 0, -0.1)
 script = ExtResource("4_prices")
 
 [node name="Collision" type="CollisionShape3D" parent="PriceBoard"]

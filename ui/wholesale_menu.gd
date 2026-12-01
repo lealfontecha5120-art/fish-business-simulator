@@ -9,6 +9,7 @@ var _grid: GridContainer
 var _info: Label
 var _message: Label
 var _ice_label: Label
+var _lemon_label: Label
 
 
 func _init() -> void:
@@ -36,6 +37,16 @@ func _build(column: VBoxContainer) -> void:
 	buy_ice.pressed.connect(_on_buy_ice)
 	ice_row.add_child(buy_ice)
 	column.add_child(ice_row)
+
+	var lemon_row := HBoxContainer.new()
+	lemon_row.add_theme_constant_override("separation", 22)
+	_lemon_label = make_label("", 640, false)
+	lemon_row.add_child(_lemon_label)
+	var buy_lemons := make_small_button("WHOLESALE_BUY_LEMONS")
+	buy_lemons.custom_minimum_size.x = 260
+	buy_lemons.pressed.connect(_on_buy_lemons)
+	lemon_row.add_child(buy_lemons)
+	column.add_child(lemon_row)
 
 	_info = make_label("", 0, false)
 	_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -89,6 +100,8 @@ func _update_info() -> void:
 		return
 	_ice_label.text = tr("WHOLESALE_ICE_ROW") % [GameState.format_money(GameState.balance.ice_bag_price),
 		GameState.balance.ice_per_bag, cart.ice_level]
+	_lemon_label.text = tr("WHOLESALE_LEMON_ROW") % [GameState.format_money(GameState.balance.lemon_pack_price),
+		GameState.balance.lemon_pack_size, cart.lemons]
 	_info.text = tr("WHOLESALE_INFO") % [GameState.format_money(GameState.money),
 		cart.capacity - cart.free_slots(), cart.capacity]
 
@@ -118,6 +131,14 @@ func _on_buy_ice() -> void:
 			_message.text = tr("WHOLESALE_ICE_FULL")
 		FishCart.BuyResult.NO_MONEY:
 			_message.text = tr("NOT_ENOUGH_MONEY")
+	_update_info()
+
+
+func _on_buy_lemons() -> void:
+	if cart.buy_lemons() == FishCart.BuyResult.OK:
+		_message.text = tr("WHOLESALE_LEMONS_BOUGHT")
+	else:
+		_message.text = tr("NOT_ENOUGH_MONEY")
 	_update_info()
 
 

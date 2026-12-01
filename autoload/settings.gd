@@ -212,6 +212,7 @@ func ensure_input_actions() -> void:
 	_action("sprint", [_key(KEY_SHIFT), _joy(JOY_BUTTON_LEFT_STICK)])
 	_action("interact", [_key(KEY_E), _mouse(MOUSE_BUTTON_LEFT), _joy(JOY_BUTTON_X)])
 	_action("throw", [_mouse(MOUSE_BUTTON_RIGHT), _joy(JOY_BUTTON_RIGHT_SHOULDER)])
+	_action("offer_extra", [_key(KEY_R), _joy(JOY_BUTTON_B)])
 	_action("toggle_camera", [_key(KEY_V), _joy(JOY_BUTTON_Y)])
 	_action("pause", [_key(KEY_ESCAPE), _joy(JOY_BUTTON_START)])
 	_action("toggle_help", [_key(KEY_F1)])

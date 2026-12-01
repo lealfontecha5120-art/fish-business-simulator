@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ToolData" format=3]
+
+[ext_resource type="Script" path="res://data/tool_data.gd" id="1_tool"]
+
+[resource]
+script = ExtResource("1_tool")
+id = "cooler_2"
+name_key = "TOOL_COOLER_2"
+category = 3
+level = 2
+price = 70.0
+required_reputation = 0.0
+ice_melt = 0.5
+iced_decay = 0.8

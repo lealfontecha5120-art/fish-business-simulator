@@ -28,6 +28,11 @@ No hace falta saber programar. Su trabajo es **jugar, observar y contarme**.
    - Para un video corto, use `Win + G` (barra de juegos de Windows).
    - Si hay error, abra en Godot el panel de abajo **"Depurador" → "Errores"**, haga clic derecho → copiar, y péguemelo.
 
+## B2. La partida guardada
+- El juego se guarda solo **cada noche** (al pulsar "Dormir").
+- Para empezar de cero: menú principal → **Nueva partida** → confirmar.
+- Archivo en Windows: `%APPDATA%\Godot\app_userdata\Fish Business Simulator\partida.json`. Si algo falla al cargar, envíeme ese archivo.
+
 ## C. Cómo reportarme (copie y llene esta plantilla)
 
 ```
