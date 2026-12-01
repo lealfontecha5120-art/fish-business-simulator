@@ -1,5 +1,5 @@
 keys,es,en
-MENU_SUBTITLE,"Fase 4: herramientas, mejoras y partida guardada","Phase 4: tools, upgrades and saved games"
+MENU_SUBTITLE,Fase 5: renovación del local,Phase 5: shop renovation
 MENU_PLAY,Jugar,Play
 MENU_OPTIONS,Opciones,Options
 MENU_QUIT,Salir del juego,Quit game
@@ -300,3 +300,88 @@ TOOL_NEEDS_ZONE,Necesita el permiso de %s,Needs the permit for %s
 WHOLESALE_BUY_LEMONS,Comprar limones,Buy limes
 WHOLESALE_LEMON_ROW,Limones para la ñapa: %s por %d. En la carretilla: %d,Limes for ñapas: %s for %d. In the cart: %d
 WHOLESALE_LEMONS_BOUGHT,Limones guardados en la carretilla,Limes stored in the cart
+COLOR_BONE,blanco hueso,bone white
+COLOR_SKY,azul cielo,sky blue
+COLOR_MINT,verde menta,mint green
+COLOR_YELLOW,amarillo,yellow
+COLOR_TERRACOTTA,terracota,terracotta
+COLOR_PINK,rosado,pink
+EFFECT_CLEAN_SPEED,limpia %.1f× más rápido,cleans %.1f× faster
+EFFECT_REPAIR_SPEED,repara y pinta %.1f× más rápido,repairs and paints %.1f× faster
+GOAL_RENO_COMPLETE,¡Local renovado! En el tablero de tareas decida si se lo queda o lo vende,Shop renovated! On the task board decide whether to keep it or sell it
+GOAL_RENO_NEXT,Renovación: %s (%d/%d). El tablero de tareas está junto a la puerta,Renovation: %s (%d/%d). The task board is next to the door
+GOAL_RENO_PAINT_HINT,R o clic derecho: cambiar color. Mantenga clic para pintar,R or right click: change color. Hold click to paint
+HUD_RENOVATION,Renovación: %d%%,Renovation: %d%%
+LOCAL_ALREADY_OWNED,Ya es suyo,It's already yours
+LOCAL_NOT_FOUND,Local no encontrado,Shop not found
+LOCAL_SOLD,Este local ya se vendió,This shop has already been sold
+LOCAL_BOUGHT,¡El local es suyo! En el resumen del día elija 'Renovar' para trabajar en él,The shop is yours! In the day summary choose 'Renovate' to work on it
+LOCAL_BUY,Comprar por %s,Buy for %s
+LOCAL_ESPERANZA,Local abandonado de La Esperanza,Abandoned shop in La Esperanza
+LOCAL_ESPERANZA_DESC,"Un viejo local con basura, manchas, vidrios rotos, una fuga y la luz dañada. Barato, pero hay que arreglarlo.","An old shop with trash, stains, broken windows, a leak and faulty wiring. Cheap, but it needs fixing."
+LOCAL_HOW_TO,"Cómo funciona: cómprelo, luego en el resumen del día elija 'Renovar'. Ese día no vende pescado: trabaja dentro del local.","How it works: buy it, then in the day summary choose 'Renovate'. That day you don't sell fish: you work inside the shop."
+LOCAL_MATERIALS,Materiales aproximados: %s,Approximate materials: %s
+LOCAL_NEEDS_REPUTATION,Necesita reputación %.1f para comprarlo,Needs reputation %.1f to buy it
+LOCAL_OWNED_PROGRESS,Es suyo · renovación %d%%,Yours · renovation %d%%
+LOCAL_PRICE,Precio: %s,Price: %s
+LOCAL_REQUIRES,Requisito: reputación %.1f,Requirement: reputation %.1f
+LOCAL_SIGN_FOR_SALE,SE VENDE · %s,FOR SALE · %s
+LOCAL_SIGN_OWNED,SU LOCAL · %d%%,YOUR SHOP · %d%%
+LOCAL_SIGN_SOLD,VENDIDO,SOLD
+LOCAL_SIGN_TITLE,SE VENDE,FOR SALE
+LOCAL_VALUE,Valor después de renovar: %s,Value after renovation: %s
+MINIGAME_CANCEL,Cancelar,Cancel
+MINIGAME_HELP,Pulse E o clic cuando la aguja blanca esté en la zona verde (%d/%d),Press E or click when the white needle is in the green zone (%d/%d)
+PROMPT_LOCAL,E: ver el local (%s),E: see the shop (%s)
+PROMPT_RENO_BOARD,E: lista de tareas de la renovación,E: renovation task list
+RENO_ACTION_DIRT,Mantenga clic: limpiar la mancha (%d%%),Hold click: clean the stain (%d%%)
+RENO_ACTION_TILE,Mantenga clic: cambiar la baldosa (%d%%),Hold click: replace the tile (%d%%)
+RENO_ACTION_CRACK,Mantenga clic: resanar la grieta (%d%%),Hold click: patch the crack (%d%%)
+RENO_ACTION_WINDOW,Mantenga clic: cambiar el vidrio (%d%%),Hold click: replace the glass (%d%%)
+RENO_ACTION_TRASH,E: recoger la basura,E: pick up the trash
+RENO_ACTION_PIPE,E: arreglar la fuga de la tubería,E: fix the leaking pipe
+RENO_ACTION_ELECTRIC,E: arreglar el tablero eléctrico,E: fix the electrical panel
+RENO_ACTION_PAINT,Mantenga clic: pintar de %s (%d%%)    R: otro color,Hold click: paint %s (%d%%)    R: other color
+RENO_BOARD_LABEL,LISTA DE TAREAS,TASK LIST
+RENO_COLOR_SELECTED,Color: %s,Color: %s
+RENO_COL_TASK,Tarea,Task
+RENO_COL_PROGRESS,Avance,Progress
+RENO_COL_COST,Materiales,Materials
+RENO_COL_REWARD,Pago al terminar,Paid when done
+RENO_COMPLETE,¡Renovación terminada! Revise el tablero de tareas,Renovation finished! Check the task board
+RENO_COST,Materiales: %s,Materials: %s
+RENO_EACH,%s c/u,%s each
+RENO_END_DAY,Terminar el día,End the day
+RENO_INFO,Avance: %d%%    Valor renovado: %s    Su dinero: %s,Progress: %d%%    Renovated value: %s    Your money: %s
+RENO_KEEP,Quedarme el local,Keep the shop
+RENO_KEPT,¡Es suyo! En la Fase 6 podrá amoblarlo para su pescadería,It's yours! In Phase 6 you'll be able to furnish it for your fish shop
+RENO_NEEDS_MONEY,Necesita %s para los materiales,You need %s for materials
+RENO_PAINT_BLOCKED,Primero limpie las manchas y resane las grietas de esta pared,First clean the stains and patch the cracks on this wall
+RENO_PAINT_SAME,Esta pared ya es %s. R o clic derecho: elegir otro color,This wall is already %s. R or right click: choose another color
+RENO_PHOTO_BEFORE,Antes,Before
+RENO_PHOTO_AFTER,Después,After
+RENO_SELL,Vender por %s,Sell for %s
+RENO_SOLD,¡Vendido por %s!,Sold for %s!
+RENO_TASK_TRASH,Recoger la basura,Pick up the trash
+RENO_TASK_DIRT,Limpiar las manchas,Clean the stains
+RENO_TASK_TILE,Cambiar baldosas rotas,Replace broken tiles
+RENO_TASK_CRACK,Resanar grietas,Patch cracks
+RENO_TASK_WINDOW,Cambiar vidrios rotos,Replace broken windows
+RENO_TASK_PIPE,Arreglar la tubería,Fix the pipe
+RENO_TASK_ELECTRIC,Arreglar la electricidad,Fix the wiring
+RENO_TASK_PAINT,Pintar las paredes,Paint the walls
+RENO_TASK_DONE,¡Tarea terminada: %s! +%s,Task done: %s! +%s
+SUMMARY_LOCAL_DONE,Renovado ✓ (se amobla en la Fase 6),Renovated ✓ (furnished in Phase 6)
+SUMMARY_LOCAL_PROGRESS,Renovación: %d%%,Renovation: %d%%
+SUMMARY_RENOVATE,Renovar,Renovate
+SUMMARY_RENO_MATERIALS,Materiales: −%s,Materials: −%s
+SUMMARY_RENO_PROGRESS,Renovación: %d%% → %d%%,Renovation: %d%% → %d%%
+SUMMARY_RENO_REWARDS,Pagos por tareas terminadas: %s,Payments for finished tasks: %s
+TOOLCAT_CLEANING,Limpieza,Cleaning
+TOOLCAT_REPAIR,Construcción,Construction
+TOOL_CLEANING_1,Esponja y balde,Sponge and bucket
+TOOL_CLEANING_2,Trapero y cepillo,Mop and brush
+TOOL_CLEANING_3,Hidrolavadora,Pressure washer
+TOOL_REPAIR_1,Herramientas básicas,Basic tools
+TOOL_REPAIR_2,Taladro y espátula,Drill and trowel
+TOOL_REPAIR_3,Kit profesional de construcción,Professional construction kit

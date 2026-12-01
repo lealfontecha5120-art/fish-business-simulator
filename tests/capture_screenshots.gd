@@ -10,6 +10,7 @@ const VIEWS := [
 	["clientes", Vector3(-4, 0.2, 2.6), -125.0, -6.0, false],
 	["mayorista", Vector3(-12, 0.2, 3.5), 0.0, 0.0, false],
 	["vista_larga", Vector3(-30, 0.2, 2.5), -90.0, 0.0, false],
+	["local_en_venta", Vector3(-24, 0.2, -2.6), 0.0, 6.0, false],
 ]
 
 var _out_dir := ""

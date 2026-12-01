@@ -33,4 +33,9 @@ Cada decisión tiene número, fecha, estado y motivo. Si se cambia una decisión
 | D-028 | 2026-12-01 | **Ñapa** al regatear (idea del equipo): limones de regalo + 5 % de descuento | Aprobada | Tradición colombiana; decisión más interesante que solo sí o no |
 | D-029 | 2026-12-01 | La partida se **guarda automáticamente al dormir**, en JSON (`user://partida.json`), con número de versión | Aprobada | Simple y seguro; si se sale a mitad del día, se repite ese día |
 | D-030 | 2026-12-01 | El **puesto fijo** solo funciona en la plaza; en el barrio se usa el triciclo | Aprobada | Es un puesto físico en la plaza de mercado (GDD etapa 3) |
+| D-031 | 2026-12-01 | El ciclo del día vive en una base común (`DaySite`): zonas de venta (`WorkSite`) y locales en renovación (`RenovationSite`) | Aprobada | Cualquier escena nueva (local, casa) hereda el día, el resumen y el guardado |
+| D-032 | 2026-12-01 | Renovar es una **actividad del día** (en vez de vender), elegida en "Planear mañana" | Aprobada | Crea la decisión "vender hoy o invertir en el local" |
+| D-033 | 2026-12-01 | Cada local es un `.tres` en `data/locals/` con conteos, costos, pagos y tiempos por tarea; una prueba verifica que la escena coincida | Aprobada | Evita que el diseño y la escena se desincronicen |
+| D-034 | 2026-12-01 | Se cobra el material **al terminar** cada objeto (no al empezar) | Aprobada | Si el día termina a mitad de un trabajo, no se pierde dinero |
+| D-035 | 2026-12-01 | Local renovado: **quedárselo** (para la pescadería, Fases 6–7) o **venderlo** (estilo House Flipper) | Aprobada | Dos caminos de progreso |
 | D-015 | 2026-12-01 | Assets gratuitos: solo **CC0** o licencias que permitan uso comercial. Todo se registra en `CREDITOS.md` | Aprobada | Para evitar problemas legales en Steam |

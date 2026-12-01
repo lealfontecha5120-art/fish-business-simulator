@@ -19,8 +19,8 @@ signal prompt_changed(text: String)
 @export var hold_offset := Vector3(0.0, -0.25, -1.1)
 ## Si el objeto queda más lejos que esto (atascado), se suelta solo.
 @export var max_hold_distance := 2.5
-## Capas que detecta el rayo: mundo (1) + objetos (3) + clientes (4).
-@export_flags_3d_physics var ray_mask := 13
+## Capas que detecta el rayo: mundo (1) + objetos (3) + clientes (4) + renovación (5).
+@export_flags_3d_physics var ray_mask := 29
 
 var player: Player
 var held_item: PickableItem = null

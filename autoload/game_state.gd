@@ -22,6 +22,9 @@ const SPECIES_DIR := "res://data/species/"
 const ZONES_DIR := "res://data/zones/"
 const CUSTOMERS_DIR := "res://data/customers/"
 const TOOLS_DIR := "res://data/tools/"
+const LOCALS_DIR := "res://data/locals/"
+## Prefijo de la opción "renovar un local" al elegir el día siguiente.
+const LOCAL_CHOICE_PREFIX := "local:"
 ## Versión del formato de la partida guardada (para migraciones futuras).
 const SAVE_VERSION := 1
 
@@ -30,6 +33,7 @@ var species: Array[FishSpecies] = []
 var zones: Array[ZoneData] = []
 var customer_types: Array[CustomerType] = []
 var tools: Array[ToolData] = []
+var locals: Array[LocalData] = []
 
 ## true desde que se empieza una partida (menú principal → Jugar).
 var game_active := false
@@ -60,6 +64,11 @@ var prices_reviewed := false
 var cart_state := {"ice": 0.0, "fish": [], "lemons": 0}
 ## Nivel de herramienta que tiene el jugador por categoría (ToolData.Category → nivel).
 var tool_levels := {}
+## Actividad de hoy: "" = vender en zone_id; si no, el id del local que se está renovando.
+var activity := ""
+## Estado de cada local: {id: {owned, sold, completed, done: {tarea: [ids]}, paint: {pared: color},
+## rewarded: [tareas pagadas], photo_before, photo_after}}
+var properties := {}
 
 
 func _ready() -> void:
@@ -73,6 +82,7 @@ func _load_data() -> void:
 	zones.assign(_load_dir(ZONES_DIR))
 	zones.sort_custom(func(a: ZoneData, b: ZoneData) -> bool: return a.order < b.order)
 	customer_types.assign(_load_dir(CUSTOMERS_DIR))
+	locals.assign(_load_dir(LOCALS_DIR))
 	tools.assign(_load_dir(TOOLS_DIR))
 	tools.sort_custom(func(a: ToolData, b: ToolData) -> bool:
 		return a.category < b.category or (a.category == b.category and a.level < b.level))
@@ -109,6 +119,8 @@ func new_game() -> void:
 	tool_levels.clear()
 	for c in ToolData.Category.values():
 		tool_levels[c] = 1
+	activity = ""
+	properties = {}
 	sell_prices.clear()
 	for s in species:
 		sell_prices[s.id] = s.reference_price_per_kg
@@ -126,8 +138,11 @@ func start_day() -> void:
 	time_minutes = balance.day_start_hour * 60.0
 	stats = _empty_stats()
 	_apply_wholesale_prices()
-	street_events = _roll_street_events()
-	_charge(get_zone().daily_cost, "permit")
+	if is_renovating():
+		street_events = []
+	else:
+		street_events = _roll_street_events()
+		_charge(get_zone().daily_cost, "permit")
 	day_running = true
 	day_started.emit(day)
 	money_changed.emit(money)
@@ -144,10 +159,15 @@ func end_day() -> void:
 
 ## Pasa al día siguiente: noche, clima, noticias y zona elegida.
 ## Después la escena de la zona debe llamar a start_day().
-func advance_day(next_zone_id := "") -> void:
+func advance_day(next_choice := "") -> void:
 	day += 1
-	if next_zone_id != "" and unlocked_zones.has(next_zone_id):
-		zone_id = next_zone_id
+	if next_choice.begins_with(LOCAL_CHOICE_PREFIX):
+		var local_id := next_choice.trim_prefix(LOCAL_CHOICE_PREFIX)
+		if owns_local(local_id):
+			activity = local_id
+	elif next_choice != "" and unlocked_zones.has(next_choice):
+		zone_id = next_choice
+		activity = ""
 	weather = forecast
 	forecast = _roll_weather()
 	market_news = next_market_news
@@ -160,7 +180,8 @@ func _empty_stats() -> Dictionary:
 	return {
 		"revenue": 0.0, "tips": 0.0, "fish_cost": 0.0, "ice_cost": 0.0, "permit": 0.0, "fines": 0.0,
 		"served": 0, "lost": 0, "too_expensive": 0, "bad_fish": 0, "kg_sold": 0.0,
-		"stolen": 0, "discarded": 0, "haggles": 0, "napas": 0, "reputation_start": reputation,
+		"stolen": 0, "discarded": 0, "haggles": 0, "napas": 0, "materials": 0.0, "reno_rewards": 0.0,
+		"reno_start": renovation_progress(activity) if is_renovating() else 0.0, "reputation_start": reputation,
 	}
 
 
@@ -168,11 +189,16 @@ func get_summary() -> Dictionary:
 	var s := stats.duplicate()
 	s["day"] = day
 	s["income"] = s["revenue"] + s["tips"]
-	s["expenses"] = s["fish_cost"] + s["ice_cost"] + s["permit"] + s["fines"]
+	s["income"] += s["reno_rewards"]
+	s["expenses"] = s["fish_cost"] + s["ice_cost"] + s["permit"] + s["fines"] + s["materials"]
 	s["profit"] = s["income"] - s["expenses"]
 	s["money"] = money
 	s["reputation"] = reputation
 	s["zone"] = zone_id
+	s["activity"] = activity
+	s["location_name"] = get_location_name()
+	if is_renovating():
+		s["renovation"] = renovation_progress(activity)
 	s["weather"] = weather
 	s["weekday"] = get_weekday()
 	return s
@@ -391,6 +417,130 @@ func get_news_for(species_id: String, news: Array = market_news) -> String:
 	return ""
 
 
+# --- Ubicación de hoy y locales ------------------------------------------
+
+func is_renovating() -> bool:
+	return activity != ""
+
+
+func get_location_name() -> String:
+	if is_renovating():
+		var l := get_local(activity)
+		return tr(l.name_key) if l else activity
+	return tr(get_zone().name_key)
+
+
+## Escena donde transcurre el día de hoy (zona de venta o local en renovación).
+func get_location_scene_path() -> String:
+	if is_renovating() and get_local(activity):
+		return get_local(activity).scene_path
+	return get_zone().scene_path
+
+
+func get_local(id: String) -> LocalData:
+	for l in locals:
+		if l.id == id:
+			return l
+	return null
+
+
+## Estado guardado de un local (se crea vacío si no existe).
+func get_property(id: String) -> Dictionary:
+	if not properties.has(id):
+		properties[id] = {"owned": false, "sold": false, "completed": false, "done": {}, "paint": {}, "rewarded": []}
+	return properties[id]
+
+
+func owns_local(id: String) -> bool:
+	return id != "" and properties.has(id) and bool(properties[id].get("owned", false))
+
+
+## Devuelve "" si se puede comprar, o la clave del motivo por el que no.
+func local_purchase_problem(id: String) -> String:
+	var l := get_local(id)
+	if l == null:
+		return "LOCAL_NOT_FOUND"
+	var p := get_property(id)
+	if p.owned:
+		return "LOCAL_ALREADY_OWNED"
+	if p.sold:
+		return "LOCAL_SOLD"
+	if reputation + 0.0001 < l.required_reputation:
+		return "LOCAL_NEEDS_REPUTATION"
+	if not can_afford(l.price):
+		return "NOT_ENOUGH_MONEY"
+	return ""
+
+
+func buy_local(id: String) -> bool:
+	if local_purchase_problem(id) != "":
+		return false
+	_charge(get_local(id).price, "property_bought")
+	get_property(id)["owned"] = true
+	return true
+
+
+## Vende un local renovado. Devuelve lo que se recibió (0 si no se pudo).
+func sell_local(id: String) -> float:
+	var p := get_property(id)
+	if not p.owned or not p.completed:
+		return 0.0
+	var value := get_local(id).renovated_value
+	earn(value, "property_sold")
+	p["owned"] = false
+	p["sold"] = true
+	if activity == id:
+		activity = ""
+	return value
+
+
+func is_task_object_done(local_id: String, task: String, object_id: String) -> bool:
+	var done: Dictionary = get_property(local_id).get("done", {})
+	return done.has(task) and (done[task] as Array).has(object_id)
+
+
+func task_done_count(local_id: String, task: String) -> int:
+	var done: Dictionary = get_property(local_id).get("done", {})
+	return (done.get(task, []) as Array).size()
+
+
+## Marca un objeto como terminado. Si completa la tarea, paga la recompensa.
+## Devuelve la recompensa pagada (0 si la tarea aún no se completa).
+func mark_task_object_done(local_id: String, task: String, object_id: String) -> float:
+	var p := get_property(local_id)
+	var done: Dictionary = p.get("done", {})
+	if not done.has(task):
+		done[task] = []
+	if not (done[task] as Array).has(object_id):
+		(done[task] as Array).append(object_id)
+	p["done"] = done
+	var l := get_local(local_id)
+	var reward := 0.0
+	if task_done_count(local_id, task) >= int(l.task_counts.get(task, 0)) and not (p.rewarded as Array).has(task):
+		(p.rewarded as Array).append(task)
+		reward = float(l.task_rewards.get(task, 0.0))
+		if reward > 0.0:
+			earn(reward, "reno_rewards")
+	if renovation_progress(local_id) >= 1.0:
+		p["completed"] = true
+	return reward
+
+
+## Avance total de la renovación, de 0 a 1.
+func renovation_progress(local_id: String) -> float:
+	var l := get_local(local_id)
+	if l == null or l.total_objects() == 0:
+		return 0.0
+	var done := 0
+	for t in LocalData.TASKS:
+		done += mini(task_done_count(local_id, t), int(l.task_counts.get(t, 0)))
+	return float(done) / l.total_objects()
+
+
+func spend_materials(amount: float) -> bool:
+	return spend(amount, "materials")
+
+
 # --- Herramientas y mejoras ---------------------------------------------
 
 func get_tool_level(category: int) -> int:
@@ -500,6 +650,7 @@ func to_save_dict() -> Dictionary:
 		"weather": int(weather), "forecast": int(forecast),
 		"market_news": market_news.duplicate(true), "sell_prices": sell_prices.duplicate(),
 		"prices_reviewed": prices_reviewed, "cart_state": cart_state.duplicate(true), "tool_levels": levels,
+		"activity": activity, "properties": properties.duplicate(true),
 	}
 
 
@@ -525,6 +676,9 @@ func from_save_dict(data: Dictionary) -> bool:
 	prices_reviewed = bool(data.get("prices_reviewed", false))
 	var cart: Dictionary = data.get("cart_state", {})
 	cart_state = {"ice": float(cart.get("ice", 0.0)), "fish": cart.get("fish", []), "lemons": int(cart.get("lemons", 0))}
+	properties = data.get("properties", {})
+	var saved_activity := str(data.get("activity", ""))
+	activity = saved_activity if owns_local(saved_activity) else ""
 	for key in data.get("tool_levels", {}):
 		var c := int(key)
 		var level := int(data["tool_levels"][key])

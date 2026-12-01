@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://world/trash_can.tscn" id="16_trash"]
 [ext_resource type="Script" path="res://world/wholesaler.gd" id="17_wholesaler_script"]
 [ext_resource type="Script" path="res://world/tool_shop.gd" id="18_toolshop"]
+[ext_resource type="Script" path="res://world/for_sale_sign.gd" id="19_forsale"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_main"]
 sky_top_color = Color(0.32, 0.58, 0.92, 1)
@@ -48,6 +49,9 @@ size = Vector3(3.6, 1.1, 1.4)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vendor"]
 albedo_color = Color(0.85, 0.6, 0.45, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_facade"]
+size = Vector3(4, 3, 0.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_shop"]
 size = Vector3(2.6, 2.4, 0.8)

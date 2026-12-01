@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="LocalData" format=3]
+
+[ext_resource type="Script" path="res://data/local_data.gd" id="1_local"]
+
+[resource]
+script = ExtResource("1_local")
+id = "local_esperanza"
+name_key = "LOCAL_ESPERANZA"
+description_key = "LOCAL_ESPERANZA_DESC"
+scene_path = "res://world/renovation/local_esperanza.tscn"
+zone_id = "barrio"
+price = 450.0
+required_reputation = 3.0
+renovated_value = 950.0
+task_counts = {
+"trash": 20,
+"dirt": 30,
+"tile": 12,
+"crack": 8,
+"window": 4,
+"pipe": 1,
+"electric": 1,
+"paint": 9
+}
+material_costs = {
+"window": 8.0,
+"tile": 3.0,
+"crack": 2.0,
+"pipe": 15.0,
+"electric": 20.0,
+"paint": 4.0
+}
+task_rewards = {
+"trash": 10.0,
+"dirt": 20.0,
+"tile": 10.0,
+"crack": 10.0,
+"window": 10.0,
+"pipe": 10.0,
+"electric": 10.0,
+"paint": 20.0
+}
+task_seconds = {
+"dirt": 6.0,
+"tile": 6.0,
+"crack": 7.0,
+"window": 8.0,
+"paint": 14.0
+}

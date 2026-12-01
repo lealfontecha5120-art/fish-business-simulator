@@ -4,16 +4,16 @@ extends Resource
 ## por nivel en data/tools/, editable desde el Inspector de Godot. El nivel 1 de cada
 ## categoría es lo que el jugador tiene al empezar.
 
-enum Category { KNIFE, SCALER, SCALE, COOLER, UNIFORM, VEHICLE }
+enum Category { KNIFE, SCALER, SCALE, COOLER, UNIFORM, VEHICLE, CLEANING, REPAIR }
 
 const CATEGORY_KEYS: Array[String] = ["TOOLCAT_KNIFE", "TOOLCAT_SCALER", "TOOLCAT_SCALE",
-	"TOOLCAT_COOLER", "TOOLCAT_UNIFORM", "TOOLCAT_VEHICLE"]
+	"TOOLCAT_COOLER", "TOOLCAT_UNIFORM", "TOOLCAT_VEHICLE", "TOOLCAT_CLEANING", "TOOLCAT_REPAIR"]
 ## Efectos multiplicadores (1 = sin efecto) y la clave de texto que los describe.
 const MULTIPLIER_EFFECTS := {
 	"scale_speed": "EFFECT_SCALE_SPEED", "cut_speed": "EFFECT_CUT_SPEED", "pack_speed": "EFFECT_PACK_SPEED",
 	"ice_melt": "EFFECT_ICE_MELT", "iced_decay": "EFFECT_ICED_DECAY", "decay": "EFFECT_DECAY",
 	"price_tolerance": "EFFECT_PRICE_TOLERANCE", "patience": "EFFECT_PATIENCE", "tip": "EFFECT_TIP",
-	"interest": "EFFECT_INTEREST",
+	"interest": "EFFECT_INTEREST", "clean_speed": "EFFECT_CLEAN_SPEED", "repair_speed": "EFFECT_REPAIR_SPEED",
 }
 
 @export var id := ""
@@ -43,6 +43,10 @@ const MULTIPLIER_EFFECTS := {
 @export var tip := 1.0
 ## Más gente interesada en comprar.
 @export var interest := 1.0
+## Velocidad de limpiar manchas (renovación).
+@export var clean_speed := 1.0
+## Velocidad de reparar y pintar (renovación) y facilidad de los minijuegos.
+@export var repair_speed := 1.0
 ## Capacidad de pescado (solo vehículos; 0 = no cambia).
 @export var capacity := 0
 ## El inspector sanitario da el doble de reputación al aprobar.

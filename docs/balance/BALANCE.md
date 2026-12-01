@@ -123,7 +123,27 @@ Jugador normal (7 s por pescado) que compra mejoras en orden y guarda $30 de res
 
 Las metas siguientes (local propio ~$900–1.200 y casa ~$2.500) se ajustarán en las Fases 5 a 7.
 
-## 9. Cómo volver a medir
+## 9. Renovación de locales (Fase 5)
+
+Archivo: `data/locals/local_esperanza.tres`.
+
+| Tarea | Cantidad | Material c/u | Tiempo c/u (sin mejoras) | Pago al terminar la tarea |
+|---|---|---|---|---|
+| Basura | 20 | — | instantáneo | $10 |
+| Manchas | 30 | — | 6 s | $20 |
+| Baldosas | 12 | $3 | 6 s | $10 |
+| Grietas | 8 | $2 | 7 s | $10 |
+| Vidrios | 4 | $8 | 8 s | $10 |
+| Tubería | 1 | $15 | minijuego | $10 |
+| Electricidad | 1 | $20 | minijuego | $10 |
+| Pintar paredes | 9 | $4 | 14 s | $20 |
+| **Total** | **85** | **$155** | **≈ 8 min de clic + caminar ≈ 12–20 min** | **$100** |
+
+Precio $450 (requiere reputación 3.0) · valor renovado $950 · ganancia si se vende ≈ $445.
+
+Herramientas de renovación: limpieza ×1.6 ($40) y ×2.8 ($150, rep. 3.0); construcción ×1.5 ($60) y ×2.2 ($180, rep. 3.5). La construcción también agranda la zona verde del minijuego.
+
+## 10. Cómo volver a medir
 ```bash
 # Simulador rápido (segundos): escribe docs/balance/SIMULACION.md
 godot --headless --path . res://tools/economy_report.tscn -- 150

@@ -71,9 +71,14 @@ func _on_next_day() -> void:
 
 func show_summary(s: Dictionary) -> void:
 	selected_zone = GameState.zone_id
+	if GameState.is_renovating() and not GameState.get_property(GameState.activity).completed:
+		selected_zone = GameState.LOCAL_CHOICE_PREFIX + GameState.activity
 	_message.text = ""
 	_title.text = tr("SUMMARY_TITLE") % [s["day"], GameState.get_weekday_name(s["day"]),
-		tr(GameState.get_zone(s["zone"]).name_key)]
+		s.get("location_name", tr(GameState.get_zone(s["zone"]).name_key))]
+	if s.get("activity", "") != "":
+		_show_renovation_summary(s)
+		return
 	var lines: PackedStringArray = [
 		tr("SUMMARY_SALES") % _money(s["revenue"]),
 		tr("SUMMARY_TIPS") % _money(s["tips"]),
@@ -102,6 +107,21 @@ func show_summary(s: Dictionary) -> void:
 		lines.append(tr("SUMMARY_DISCARDED") % s["discarded"])
 	lines.append(tr("SUMMARY_LEFTOVER") % s.get("leftover", 0))
 	lines.append(tr("SUMMARY_REPUTATION") % [s["reputation_start"], s["reputation"]])
+	_body.text = "\n".join(lines)
+	_refresh_plan()
+	open()
+
+
+func _show_renovation_summary(s: Dictionary) -> void:
+	var lines: PackedStringArray = [
+		tr("SUMMARY_RENO_PROGRESS") % [int(float(s["reno_start"]) * 100), int(float(s["renovation"]) * 100)],
+		tr("SUMMARY_RENO_MATERIALS") % _money(s["materials"]),
+		tr("SUMMARY_RENO_REWARDS") % _money(s["reno_rewards"]),
+		"",
+		tr("SUMMARY_PROFIT") % _money(s["profit"]),
+		tr("SUMMARY_MONEY") % _money(s["money"]),
+		tr("SUMMARY_REPUTATION") % [s["reputation_start"], s["reputation"]],
+	]
 	_body.text = "\n".join(lines)
 	_refresh_plan()
 	open()
@@ -152,6 +172,31 @@ func _refresh_plan() -> void:
 				button.disabled = true
 				info.text += "\n" + tr(problem)
 			button.pressed.connect(_unlock_zone.bind(z.id))
+		row.add_child(button)
+		_zones_box.add_child(row)
+	for l in GameState.locals:
+		var p := GameState.get_property(l.id)
+		if not p.owned:
+			continue
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 14)
+		var info := make_label("", 360, false)
+		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		info.add_theme_font_size_override("font_size", 18)
+		var button := Button.new()
+		button.custom_minimum_size = Vector2(220, 48)
+		button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+		var choice := GameState.LOCAL_CHOICE_PREFIX + l.id
+		if p.completed:
+			info.text = "%s\n%s" % [tr(l.name_key), tr("SUMMARY_LOCAL_DONE")]
+			button.text = "✓"
+			button.disabled = true
+		else:
+			info.text = "%s\n%s" % [tr(l.name_key), tr("SUMMARY_LOCAL_PROGRESS") % int(GameState.renovation_progress(l.id) * 100)]
+			button.text = tr("ZONE_SELECTED") if selected_zone == choice else tr("SUMMARY_RENOVATE")
+			button.disabled = selected_zone == choice
+			button.pressed.connect(_select_zone.bind(choice))
+		row.add_child(info)
 		row.add_child(button)
 		_zones_box.add_child(row)
 
