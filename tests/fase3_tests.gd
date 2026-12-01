@@ -294,13 +294,20 @@ func _test_events() -> void:
 	thief2._escape()
 	check(GameState.stats.stolen == 1, "si escapa, cuenta como pescado robado")
 
-	# Eventos programados
+	# Eventos programados (sin clientes al azar, para contar solo los del bus)
+	site.spawner.auto_spawn = false
+	site.spawner.clear_all()
+	await get_tree().process_frame
 	var before := site.spawner.customers.size()
 	GameState.street_events = [{"type": "tourist_bus", "minute": int(GameState.time_minutes) - 1, "fired": false}]
 	await get_tree().process_frame
 	await get_tree().process_frame
 	check(site.spawner.customers.size() == before + GameState.balance.tourist_bus_size and GameState.street_events[0].fired,
 		"el bus de turistas llega a la hora programada")
+	for i in 10:
+		await get_tree().physics_frame
+	check(site.spawner.customers.size() == before + GameState.balance.tourist_bus_size,
+		"todos los turistas del bus siguen en la calle (no desaparecen al llegar)")
 
 	# Clima
 	GameState.weather = GameState.Weather.RAIN

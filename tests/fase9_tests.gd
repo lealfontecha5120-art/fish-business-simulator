@@ -16,6 +16,7 @@ func run() -> void:
 	await _test_credits()
 	await _test_polish_and_performance()
 	_test_save_backup()
+	await _test_photo_and_gamepad()
 	GameState.day_running = false
 	get_tree().paused = false
 
@@ -441,4 +442,73 @@ func _test_save_backup() -> void:
 		"al continuar, el juego abre el local donde se iba a trabajar")
 	SaveGame.delete()
 	SaveGame.path = real_path
+	GameState.new_game()
+
+
+# --- Modo foto y mando ------------------------------------------------------------------
+
+func _pad(button: JoyButton) -> InputEventJoypadButton:
+	var ev := InputEventJoypadButton.new()
+	ev.button_index = button
+	ev.pressed = true
+	return ev
+
+
+func _test_photo_and_gamepad() -> void:
+	print("-- Fase 9: modo foto y mando")
+	for action in ["photo_mode", "screenshot", "build_place", "build_cancel", "build_prev_item", "build_next_item",
+			"build_prev_category", "build_next_category"]:
+		check(InputMap.has_action(action), "existe la acción '%s'" % action)
+	GameState.new_game()
+	GameState.money = 3000.0
+	GameState.reputation = 4.5
+	var p := GameState.get_property("local_plaza")
+	p["owned"] = true
+	p["completed"] = true
+	GameState.advance_day(GameState.LOCAL_CHOICE_PREFIX + "local_plaza")
+	var site: RenovationSite = load(GameState.get_local("local_plaza").scene_path).instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	for i in 5:
+		await get_tree().process_frame
+
+	# Modo foto: F10 oculta toda la interfaz
+	site.hud.set_photo_mode(true)
+	check(not site.hud.visible, "en modo foto se oculta toda la interfaz")
+	site.hud.set_photo_mode(false)
+	check(site.hud.visible, "al salir del modo foto vuelve la interfaz")
+	var shot := ScreenFade.save_screenshot()
+	check(shot == "" or FileAccess.file_exists(shot), "F12 guarda una captura (sin pantalla no hay imagen y no falla)")
+	if shot != "":
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(shot))
+
+	# Modo construir solo con el mando
+	var build := site.build_mode
+	build.enter()
+	build._unhandled_input(_pad(JOY_BUTTON_DPAD_RIGHT))
+	check(build.using_pad and build.selected != null, "con la cruceta se elige un mueble")
+	var first: FurnitureData = build.selected
+	build._unhandled_input(_pad(JOY_BUTTON_DPAD_RIGHT))
+	check(build.selected != null and build.selected != first, "la cruceta pasa al siguiente mueble")
+	var rotation := build.ghost_rotation
+	build._unhandled_input(_pad(JOY_BUTTON_Y))
+	check(build.ghost_rotation != rotation, "Y rota el mueble")
+	build.set_ghost_center(Vector2(0.0, 0.0))
+	var placed := build.placed.size()
+	build._unhandled_input(_pad(JOY_BUTTON_A))
+	check(build.placed.size() == placed + 1 or not build.ghost_valid, "A coloca el mueble")
+	build._unhandled_input(_pad(JOY_BUTTON_B))
+	check(build.selected == null, "B cancela")
+	var category: int = build.ui.category
+	build._unhandled_input(_pad(JOY_BUTTON_DPAD_DOWN))
+	check(build.ui.category != category, "la cruceta abajo cambia de categoría")
+	build._unhandled_input(_pad(JOY_BUTTON_DPAD_UP))
+	check(build.active and build.ui.category == category, "la cruceta arriba vuelve de categoría (y no sale del modo construir)")
+	check(build.ui._top.text.contains("A:"), "con el mando, la ayuda de arriba explica los botones")
+	build._unhandled_input(_pad(JOY_BUTTON_START))
+	check(not build.active, "Start sale del modo construir")
+	site.queue_free()
+	await get_tree().process_frame
+	get_tree().paused = false
 	GameState.new_game()

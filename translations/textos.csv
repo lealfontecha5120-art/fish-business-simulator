@@ -496,9 +496,9 @@ HOWTO_TITLE,Cómo jugar,How to play
 HOWTO_CONTROLS_TITLE,Controles,Controls
 HOWTO_CONTROLS,"WASD: moverse · Shift: correr · Espacio: saltar · Ratón: mirar · V: primera o tercera persona
 E o clic: agarrar, usar, entregar · Mantener clic: trabajar (escamar, limpiar, pintar) · Clic derecho: lanzar o decir que no · R: ñapa o cambiar color
-Tab: mapa de la ciudad · B: modo construir (en su local o casa) · Esc: pausa · F1: ayuda · F3: FPS","WASD: move · Shift: run · Space: jump · Mouse: look · V: first or third person
+Tab: mapa de la ciudad · B: modo construir (en su local o casa) · Esc: pausa · F1: ayuda · F3: FPS Modo foto: F10 oculta la interfaz y F12 guarda una captura (en la carpeta ""capturas"" del juego). Con mando: stick izquierdo para moverse, derecho para mirar, X interactuar, A saltar, B ñapa, Y cámara, Back mapa, Start pausa y cruceta arriba para construir.","WASD: move · Shift: run · Space: jump · Mouse: look · V: first or third person
 E or click: grab, use, hand over · Hold click: work (scale, clean, paint) · Right click: throw or say no · R: ñapa or change color
-Tab: city map · B: build mode (in your shop or home) · Esc: pause · F1: help · F3: FPS"
+Tab: city map · B: build mode (in your shop or home) · Esc: pause · F1: help · F3: FPS Photo mode: F10 hides the interface and F12 saves a screenshot (in the game's ""capturas"" folder). With a gamepad: left stick to move, right stick to look, X interact, A jump, B ñapa, Y camera, Back map, Start pause and D-pad up to build."
 HOWTO_STREET_TITLE,Vender en la calle,Selling on the street
 HOWTO_STREET,"Cada día va de 6:00 a 14:00 (unos 10 minutos). Compre pescado y hielo al mayorista; el hielo mantiene el pescado fresco. Fije sus precios en la pizarra. Bote el pescado dañado en la caneca: si el inspector lo encuentra, lo multa.","Each day runs from 6:00 to 14:00 (about 10 minutes). Buy fish and ice from the wholesaler; ice keeps fish fresh. Set your prices on the board. Throw spoiled fish in the bin: if the inspector finds it, you get fined."
 HOWTO_CUSTOMERS_TITLE,Atender clientes,Serving customers
@@ -734,3 +734,6 @@ KEYNAME_LEFT,Flecha izquierda,Left arrow
 KEYNAME_RIGHT,Flecha derecha,Right arrow
 KEYNAME_BACKSPACE,Retroceso,Backspace
 KEYNAME_CTRL,Ctrl,Ctrl
+HUD_PHOTO_MODE_OFF,Modo foto apagado (F10 lo vuelve a activar),Photo mode off (F10 turns it on again)
+HUD_SCREENSHOT_SAVED,Captura guardada en: %s,Screenshot saved to: %s
+BUILD_HELP_PAD,"Mando: cruceta ←/→ mueble, ↑/↓ categoría · A: colocar (o levantar el mueble del centro) · B: cancelar · Y: rotar · X: vender · LB/RB: girar · Start: salir","Gamepad: D-pad ←/→ item, ↑/↓ category · A: place (or pick up the item in the center) · B: cancel · Y: rotate · X: sell · LB/RB: turn · Start: exit"

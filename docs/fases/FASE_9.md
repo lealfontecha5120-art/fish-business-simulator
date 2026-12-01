@@ -59,6 +59,15 @@
   - Un jugador normal tarda unas 2 h en llegar a la plaza, 6 h en comprar el local, 9 h en abrir la pescadería, 17 h en comprar la casa y **24 h en llegar a Noruega**.
   - Con 24 h, la partida completa queda dentro de la meta (25–30 h). La casa llega algo tarde; ver la hoja de balance.
 
+## Modo foto y mando (cuarta entrega)
+- **Modo foto**: **F10** oculta toda la interfaz y **F12** guarda una captura en PNG, en la carpeta `capturas` del juego (el aviso muestra dónde). Sirve para las capturas y el tráiler de Steam.
+- **Mando** (Xbox, PlayStation, Steam Deck):
+  - **Para jugar**: stick izquierdo para moverse, derecho para mirar; X interactúa, A salta, B da la ñapa, Y cambia la cámara, Back abre el mapa, Start pausa y la cruceta hacia arriba entra al modo construir.
+  - **En el modo construir**: la cruceta elige el mueble (←/→) y la categoría (↑/↓); A coloca, o levanta el mueble del centro; B cancela, Y rota, X vende, LB/RB giran la cámara y Start sale.
+  - Con el mando, el mueble se coloca en el centro de la pantalla y la ayuda de arriba explica los botones. La tarjeta del mueble elegido se resalta.
+  - Los pisos se eligen con el ratón, porque se cobran al elegirlos.
+- **Error corregido (venía de la Fase 3)**: el bus de turistas traía 5 personas, pero 4 aparecían por fuera del borde de la calle y desaparecían al instante. Llegaba un solo turista. Ahora llegan los cinco en fila. Esto se nota sobre todo en Girón, donde el bus llega uno de cada dos días.
+
 ## Qué NO se pudo hacer desde aquí
 - **Descargar packs CC0** (Kenney y otros): el sistema de permisos de este entorno bloqueó la descarga, porque había que simular un navegador. Ustedes los pueden bajar en un minuto desde su navegador y agregarlos siguiendo [MODELOS_3D.md](../MODELOS_3D.md). Si los suben a GitHub, yo los conecto.
 - **Crear el `.exe`**: las plantillas de exportación de Godot no se pueden descargar desde aquí. Desde su editor es una sola vez: **Editor → Administrar plantillas de exportación → Descargar** (ver [EXPORTAR.md](../EXPORTAR.md)).
@@ -98,6 +107,8 @@ ACCESIBILIDAD
 9.  [ ] Cambio el tamaño del texto y los menús se agrandan
     [ ] Si cambio una tecla, la ayuda de abajo (F1) muestra la tecla nueva
     [ ] Al vender sale el dinero flotando ("+$") y cada día empieza con un fundido
+    [ ] F10 oculta la interfaz y F12 guarda una captura (el aviso dice dónde)
+    [ ] (Si tienen mando) Juego y modo construir funcionan con el mando
 10. [ ] Apago "Mantener clic para trabajar" y con un clic escamo sin mantener
 11. [ ] Cambio una tecla (por ejemplo, saltar) y funciona; "Teclas de fábrica" la devuelve
 

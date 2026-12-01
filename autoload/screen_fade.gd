@@ -27,3 +27,31 @@ func fade_in(seconds := 0.8) -> void:
 
 func get_alpha() -> float:
 	return _rect.color.a
+
+
+## Carpeta donde se guardan las capturas (F12).
+const SCREENSHOT_DIR := "user://capturas"
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("screenshot"):
+		var path := save_screenshot()
+		if path != "":
+			GameState.report(tr("HUD_SCREENSHOT_SAVED") % ProjectSettings.globalize_path(path))
+		get_viewport().set_input_as_handled()
+
+
+## Guarda lo que se ve en pantalla como PNG. Devuelve la ruta ("" si no se pudo).
+func save_screenshot() -> String:
+	if DisplayServer.get_name() == "headless":
+		return ""  # Sin pantalla no hay imagen (pruebas automáticas).
+	var image := get_viewport().get_texture().get_image()
+	if image == null or image.is_empty():
+		return ""
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SCREENSHOT_DIR))
+	var stamp := Time.get_datetime_string_from_system().replace(":", "-").replace("T", "_")
+	var path := "%s/captura_%s_%d.png" % [SCREENSHOT_DIR, stamp, Time.get_ticks_msec() % 1000]
+	if image.save_png(path) != OK:
+		return ""
+	Audio.play("click", 0.0, 0.0)
+	return path

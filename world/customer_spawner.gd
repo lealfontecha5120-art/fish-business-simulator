@@ -65,7 +65,8 @@ func spawn_tourist_bus(count: int) -> void:
 	var direction := 1.0 if randf() < 0.5 else -1.0
 	for i in count:
 		var c := spawn_passerby(true, "turista", direction)
-		c.position.x -= direction * i * 1.2
+		# En fila hacia adentro de la calle (antes quedaban por fuera del borde y desaparecían).
+		c.position.x += direction * i * 1.2
 
 
 func pick_customer_type() -> CustomerType:

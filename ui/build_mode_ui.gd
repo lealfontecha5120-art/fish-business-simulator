@@ -96,7 +96,7 @@ func _set_category(c: int) -> void:
 func refresh() -> void:
 	if build == null:
 		return
-	_top.text = "%s    %s %s\n%s" % [tr("BUILD_TITLE"), tr("BUILD_MONEY"), GameState.format_money(GameState.money), tr("BUILD_HELP")]
+	_top.text = "%s    %s %s\n%s" % [tr("BUILD_TITLE"), tr("BUILD_MONEY"), GameState.format_money(GameState.money), tr("BUILD_HELP_PAD" if build.using_pad else "BUILD_HELP")]
 	_message.text = build.message
 	for i in _tabs.get_child_count():
 		(_tabs.get_child(i) as Button).modulate = UIStyle.COLOR_HIGHLIGHT if categories[i] == category else Color.WHITE
@@ -114,15 +114,46 @@ func refresh() -> void:
 		if GameState.reputation + 0.0001 < f.required_reputation:
 			card.text += "\n" + tr("BUILD_NEEDS_REPUTATION") % f.required_reputation
 			card.disabled = true
+		if build.selected == f:
+			card.modulate = UIStyle.COLOR_HIGHLIGHT
 		card.pressed.connect(_on_card.bind(f))
 		card.mouse_entered.connect(_show_info.bind(f))
 		_cards.add_child(card)
 	_update_checklist()
 
 
+## Muebles de la categoría actual (en el orden de las tarjetas).
+func items_in_category() -> Array[FurnitureData]:
+	var result: Array[FurnitureData] = []
+	for f in GameState.furniture:
+		if f.category == category:
+			result.append(f)
+	return result
+
+
+## Mando: siguiente o anterior mueble de la categoría (se elige de una vez).
+func cycle_item(direction: int) -> void:
+	# Los pisos se cobran al elegirlos: con el mando no se recorren (se eligen con el ratón).
+	var items := items_in_category().filter(func(f: FurnitureData) -> bool:
+		return not f.is_floor() and GameState.reputation + 0.0001 >= f.required_reputation)
+	if items.is_empty():
+		return
+	var index := items.find(build.selected) if build.selected else -1
+	index = wrapi(index + direction, 0, items.size()) if index != -1 else (0 if direction > 0 else items.size() - 1)
+	_on_card(items[index])
+
+
+## Mando: siguiente o anterior categoría.
+func cycle_category(direction: int) -> void:
+	var index := categories.find(category)
+	_set_category(categories[wrapi(index + direction, 0, categories.size())])
+	build.cancel()
+
+
 func _on_card(f: FurnitureData) -> void:
 	build.select_item(f)
 	_show_info(f)
+	refresh()
 
 
 func _show_info(f: FurnitureData) -> void:
@@ -160,5 +191,5 @@ func _update_checklist() -> void:
 
 func _process(_delta: float) -> void:
 	if visible and build:
-		_top.text = "%s    %s %s\n%s" % [tr("BUILD_TITLE"), tr("BUILD_MONEY"), GameState.format_money(GameState.money), tr("BUILD_HELP")]
+		_top.text = "%s    %s %s\n%s" % [tr("BUILD_TITLE"), tr("BUILD_MONEY"), GameState.format_money(GameState.money), tr("BUILD_HELP_PAD" if build.using_pad else "BUILD_HELP")]
 		_message.text = build.message

@@ -140,10 +140,23 @@ func _refresh() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("toggle_fps"):
+	if event.is_action_pressed("photo_mode"):
+		set_photo_mode(not photo_mode)
+	elif event.is_action_pressed("toggle_fps"):
 		Settings.set_value("show_fps", not Settings.get_value("show_fps"))
 	elif event.is_action_pressed("toggle_help"):
 		_help.visible = not _help.visible
+
+
+## Modo foto (F10): oculta toda la interfaz para tomar capturas limpias (F12 las guarda).
+var photo_mode := false
+
+
+func set_photo_mode(enabled: bool) -> void:
+	photo_mode = enabled
+	visible = not enabled
+	if not enabled:
+		show_toast(tr("HUD_PHOTO_MODE_OFF"), 2.0)
 
 
 ## Texto de "qué hacer ahora" (lo calcula la calle).

@@ -311,9 +311,22 @@ func _update_camera() -> void:
 	camera.look_at(cam_target, Vector3.UP)
 
 
+## true cuando se está usando el mando: el mueble se coloca en el centro de la pantalla.
+var using_pad := false
+
+
+## Punto del piso en el centro de la pantalla (cursor del mando).
+func center_screen() -> Vector2:
+	return get_viewport().get_visible_rect().size * 0.5
+
+
 func _process(delta: float) -> void:
 	if not active:
 		return
+	if using_pad and selected:
+		var point: Variant = floor_point_at(center_screen())
+		if point != null:
+			set_ghost_center(Vector2(point.x, point.z))
 	var move := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if move != Vector2.ZERO:
 		var yaw := deg_to_rad(cam_yaw)
@@ -344,7 +357,28 @@ func furniture_at(screen_pos: Vector2) -> PlacedFurniture:
 func _unhandled_input(event: InputEvent) -> void:
 	if not active:
 		return
-	if event is InputEventMouseMotion:
+	var was_pad := using_pad
+	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.3):
+		using_pad = true
+	elif event is InputEventMouseMotion:
+		using_pad = false
+	if was_pad != using_pad:
+		ui.refresh()
+	# Mando: elegir mueble y categoría con la cruceta (antes que "salir", que usa la misma flecha).
+	if event.is_action_pressed("build_prev_item") or event.is_action_pressed("build_next_item"):
+		ui.cycle_item(1 if event.is_action_pressed("build_next_item") else -1)
+	elif event.is_action_pressed("build_prev_category") or event.is_action_pressed("build_next_category"):
+		ui.cycle_category(1 if event.is_action_pressed("build_next_category") else -1)
+	elif event.is_action_pressed("build_place"):
+		if selected:
+			place()
+		else:
+			var p := furniture_at(center_screen())
+			if p:
+				pick_up(p)
+	elif event.is_action_pressed("build_cancel"):
+		cancel()
+	elif event is InputEventMouseMotion:
 		var point: Variant = floor_point_at((event as InputEventMouseMotion).position)
 		if point != null:
 			set_ghost_center(Vector2(point.x, point.z))
@@ -374,7 +408,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if moving:
 			sell(moving)
 		else:
-			sell(furniture_at(get_viewport().get_mouse_position()))
+			sell(furniture_at(center_screen() if using_pad else get_viewport().get_mouse_position()))
 	elif event.is_action_pressed("build_mode") or event.is_action_pressed("pause"):
 		exit()
 	else:
