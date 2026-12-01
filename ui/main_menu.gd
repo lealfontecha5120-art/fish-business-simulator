@@ -1,7 +1,6 @@
 extends Control
 ## Menú principal: Jugar, Opciones, Salir.
 
-const GAME_SCENE := "res://world/test_street.tscn"
 
 var _play_button: Button
 var _menu_root: Control
@@ -63,7 +62,8 @@ func _ready() -> void:
 
 
 func _on_play() -> void:
-	get_tree().change_scene_to_file(GAME_SCENE)
+	GameState.new_game()
+	get_tree().change_scene_to_file(GameState.get_zone().scene_path)
 
 
 func _open_options() -> void:

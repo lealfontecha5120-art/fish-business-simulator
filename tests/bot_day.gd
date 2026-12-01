@@ -1,14 +1,15 @@
 extends Node
-## Herramienta de balance: un "jugador robot" juega días completos en la calle.
-## Compra, pone precios de referencia, prepara y entrega pedidos, con un retraso
-## por pedido que imita a un jugador humano.
+## Herramienta de balance: un "jugador robot" juega días completos en la escena real.
+## Compra, prepara y entrega pedidos, acepta regateos y bota pescado dañado, con un
+## retraso por pescado que imita a un jugador humano. Los eventos ocurren al azar.
 ## Uso (rápido, sin ventana):
-##   godot --headless --fixed-fps 60 --path . res://tests/bot_day.tscn -- <días> <segundos_por_pedido>
+##   godot --headless --fixed-fps 60 --path . res://tests/bot_day.tscn -- <días> <segundos> [barrio|plaza]
 
 var days := 2
 ## Segundos que tarda el robot en mover cada pescado (caminar, mirar, etc.).
 var handling_seconds := 4.0
-var street: Node3D
+var zone_id := "barrio"
+var site: WorkSite
 var cart: FishCart
 var board: CuttingBoard
 var spawner: CustomerSpawner
@@ -23,31 +24,41 @@ func _ready() -> void:
 		days = int(args[0])
 	if args.size() > 1:
 		handling_seconds = float(args[1])
-	street = load("res://world/test_street.tscn").instantiate()
-	add_child(street)
-	cart = street.get_node("Cart")
-	board = street.get_node("Cart/CuttingBoard")
-	spawner = street.get_node("CustomerSpawner")
-	player = street.get_node("Player")
+	if args.size() > 2:
+		zone_id = args[2]
+	GameState.game_active = false
+	site = load(GameState.get_zone(zone_id).scene_path).instantiate()
+	site.change_scene_on_zone_change = false
+	add_child(site)
+	cart = site.cart
+	board = site.board
+	spawner = site.spawner
+	player = site.player
 	GameState.day_ended.connect(_on_day_ended)
 
 
 func _on_day_ended(summary: Dictionary) -> void:
 	_results.append(summary)
-	print("Día %d: ventas %s, gastos %s, ganancia %s, atendidos %d, perdidos %d, caro %d, dañado %d, reputación %.2f, dinero %s" % [
-		summary.day, GameState.format_money(summary.income), GameState.format_money(summary.expenses),
+	print("Día %d (%s, %s, %s): ventas %s, gastos %s, ganancia %s, atendidos %d, perdidos %d, caro %d, regateos %d, robado %d, multas %s, reputación %.2f, dinero %s" % [
+		summary.day, GameState.get_weekday_name(summary.day), GameState.get_weather_name(summary.weather), summary.zone,
+		GameState.format_money(summary.income), GameState.format_money(summary.expenses),
 		GameState.format_money(summary.profit), summary.served, summary.lost, summary.too_expensive,
-		summary.bad_fish, summary.reputation, GameState.format_money(summary.money)])
+		summary.haggles, summary.stolen, GameState.format_money(summary.fines), summary.reputation,
+		GameState.format_money(summary.money)])
 	if _results.size() >= days:
 		get_tree().quit()
 		return
-	street.menus["summary"].close()
-	street.start_next_day()
+	(func() -> void:
+		site.menus["summary"].close()
+		site.start_next_day(zone_id)).call_deferred()
 
 
 func _process(delta: float) -> void:
 	if not GameState.day_running or get_tree().paused:
 		return
+	var haggler := spawner.get_haggling_customer()
+	if haggler:
+		haggler.interact(player)
 	_busy -= delta
 	if _busy > 0.0:
 		return
@@ -55,10 +66,12 @@ func _process(delta: float) -> void:
 	if board.fish and board.needs_work():
 		board.work(delta)
 		return
-	var order := spawner.get_front_order()
+	var front := spawner.get_front_customer()
+	var order := front.order if front else null
 	if board.fish and order and board.fish.is_ready_for(order):
 		board.interact(player)
-		player.interactor.give_to(spawner.queue[0])
+		if not player.interactor.give_to(front):
+			player.interactor.give_to(cart if cart.can_receive(player.interactor.held_item) else site.get_node("TrashCan"))
 		_busy = handling_seconds
 		return
 	if board.fish and (order == null or not board.fish.is_compatible_with(order)):
@@ -67,21 +80,28 @@ func _process(delta: float) -> void:
 		_busy = handling_seconds * 0.5
 		return
 	if board.fish == null and order:
+		var min_quality: int = front.ctype.min_quality if front.ctype else 2
 		for fish in cart.get_fish():
-			if fish.is_compatible_with(order):
+			if fish.is_compatible_with(order) and int(fish.get_quality()) <= min_quality:
 				player.interactor.grab(fish)
 				player.interactor.give_to(board)
 				_busy = handling_seconds
 				return
 
 
-## Compra cuando queda poco pescado, según la demanda del barrio.
+## Bota lo dañado y compra cuando queda poco pescado, según la demanda de la zona.
 func _restock() -> void:
+	for fish in cart.get_fish():
+		if fish.get_quality() == Economy.Quality.BAD:
+			player.interactor.grab(fish)
+			player.interactor.give_to(site.get_node("TrashCan"))
 	if cart.ice_level < 30.0:
 		cart.buy_ice()
 	if cart.get_fish().size() > 3 or GameState.get_hour() > 12.5:
 		return
-	var weights := GameState.species.map(func(s: FishSpecies) -> float: return s.demand_weight)
+	var zone_demand: Dictionary = GameState.get_zone().species_demand
+	var weights := GameState.species.map(func(s: FishSpecies) -> float:
+		return s.demand_weight * float(zone_demand.get(s.id, 1.0)))
 	for i in cart.free_slots():
 		var s: FishSpecies = GameState.species[Economy.weighted_index(weights)]
 		if cart.buy_fish(s) != FishCart.BuyResult.OK:

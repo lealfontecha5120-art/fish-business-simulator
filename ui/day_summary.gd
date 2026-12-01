@@ -1,43 +1,89 @@
 class_name DaySummary
 extends GameMenu
-## Resumen al final del día: ventas, gastos, ganancia, clientes y reputación.
+## Fin del día: resultados (izquierda) y planear mañana (derecha):
+## día de la semana, pronóstico del clima, noticias del mayorista y zona de trabajo.
 
-signal next_day_requested
+signal next_day_requested(zone_id: String)
+
+var selected_zone := ""
 
 var _title: Label
 var _body: Label
+var _tomorrow: Label
+var _zones_box: VBoxContainer
+var _next_button: Button
+var _message: Label
 
 
 func _init() -> void:
 	closable = false
-	panel_width = 700.0
+	panel_width = 1240.0
 
 
 func _build(column: VBoxContainer) -> void:
 	_title = make_label("", 0, false)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title.add_theme_font_size_override("font_size", 36)
+	_title.add_theme_font_size_override("font_size", 34)
 	column.add_child(_title)
-	_body = make_label("", 0, false)
-	column.add_child(_body)
-	var next := UIStyle.make_button("SUMMARY_NEXT_DAY")
-	next.size_flags_horizontal = SIZE_SHRINK_CENTER
-	next.pressed.connect(func() -> void:
-		close()
-		next_day_requested.emit())
-	column.add_child(next)
-	_first_focus = next
+
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation", 40)
+	column.add_child(columns)
+
+	_body = make_label("", 520, false)
+	_body.add_theme_font_size_override("font_size", 21)
+	columns.add_child(_body)
+
+	var right := VBoxContainer.new()
+	right.custom_minimum_size.x = 600
+	right.add_theme_constant_override("separation", 10)
+	columns.add_child(right)
+	var plan_title := make_label("SUMMARY_PLAN")
+	plan_title.add_theme_font_size_override("font_size", 26)
+	plan_title.modulate = UIStyle.COLOR_HIGHLIGHT
+	right.add_child(plan_title)
+	_tomorrow = make_label("", 0, false)
+	_tomorrow.add_theme_font_size_override("font_size", 21)
+	_tomorrow.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	right.add_child(_tomorrow)
+	var zones_title := make_label("SUMMARY_WHERE")
+	zones_title.modulate = UIStyle.COLOR_HIGHLIGHT
+	right.add_child(zones_title)
+	_zones_box = VBoxContainer.new()
+	_zones_box.add_theme_constant_override("separation", 8)
+	right.add_child(_zones_box)
+	_message = make_label("", 0, false)
+	_message.modulate = UIStyle.COLOR_HIGHLIGHT
+	right.add_child(_message)
+
+	_next_button = UIStyle.make_button("SUMMARY_NEXT_DAY")
+	_next_button.custom_minimum_size.x = 520
+	_next_button.size_flags_horizontal = SIZE_SHRINK_CENTER
+	_next_button.pressed.connect(_on_next_day)
+	column.add_child(_next_button)
+	_first_focus = _next_button
+
+
+func _on_next_day() -> void:
+	close()
+	next_day_requested.emit(selected_zone)
 
 
 func show_summary(s: Dictionary) -> void:
-	_title.text = tr("SUMMARY_TITLE") % s["day"]
+	selected_zone = GameState.zone_id
+	_message.text = ""
+	_title.text = tr("SUMMARY_TITLE") % [s["day"], GameState.get_weekday_name(s["day"]),
+		tr(GameState.get_zone(s["zone"]).name_key)]
 	var lines: PackedStringArray = [
 		tr("SUMMARY_SALES") % _money(s["revenue"]),
 		tr("SUMMARY_TIPS") % _money(s["tips"]),
 		tr("SUMMARY_FISH_COST") % _money(s["fish_cost"]),
 		tr("SUMMARY_ICE_COST") % _money(s["ice_cost"]),
 		tr("SUMMARY_PERMIT") % _money(s["permit"]),
-		"",
+	]
+	if s["fines"] > 0.0:
+		lines.append(tr("SUMMARY_FINES") % _money(s["fines"]))
+	lines.append_array([
 		tr("SUMMARY_PROFIT") % _money(s["profit"]),
 		tr("SUMMARY_MONEY") % _money(s["money"]),
 		"",
@@ -45,11 +91,76 @@ func show_summary(s: Dictionary) -> void:
 		tr("SUMMARY_LOST") % s["lost"],
 		tr("SUMMARY_EXPENSIVE") % s["too_expensive"],
 		tr("SUMMARY_BAD_FISH") % s["bad_fish"],
-		tr("SUMMARY_LEFTOVER") % s.get("leftover", 0),
-		tr("SUMMARY_REPUTATION") % [s["reputation_start"], s["reputation"]],
-	]
+	])
+	if s["haggles"] > 0:
+		lines.append(tr("SUMMARY_HAGGLES") % s["haggles"])
+	if s["stolen"] > 0:
+		lines.append(tr("SUMMARY_STOLEN") % s["stolen"])
+	if s["discarded"] > 0:
+		lines.append(tr("SUMMARY_DISCARDED") % s["discarded"])
+	lines.append(tr("SUMMARY_LEFTOVER") % s.get("leftover", 0))
+	lines.append(tr("SUMMARY_REPUTATION") % [s["reputation_start"], s["reputation"]])
 	_body.text = "\n".join(lines)
+	_refresh_plan()
 	open()
+
+
+func _refresh_plan() -> void:
+	var tomorrow := GameState.day + 1
+	var plan: PackedStringArray = [tr("SUMMARY_TOMORROW") % [GameState.get_weekday_name(tomorrow),
+		GameState.get_weather_name(GameState.forecast)]]
+	plan.append(tr(["SUMMARY_WEATHER_TIP_SUNNY", "SUMMARY_WEATHER_TIP_CLOUDY", "SUMMARY_WEATHER_TIP_RAIN"][GameState.forecast]))
+	if GameState.get_weekday(tomorrow) == 4:
+		plan.append(tr("SUMMARY_FRIDAY_TIP"))
+	var news := GameState.get_news_texts(GameState.next_market_news)
+	if news.is_empty():
+		plan.append(tr("SUMMARY_NO_NEWS"))
+	else:
+		plan.append_array(news)
+	_tomorrow.text = "\n".join(plan)
+
+	for child in _zones_box.get_children():
+		child.queue_free()
+	for z in GameState.zones:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 14)
+		var info := make_label("", 360, false)
+		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var details := tr(z.description_key) + "\n" + tr("ZONE_DAILY_COST") % _money(z.daily_cost)
+		info.text = "%s\n%s" % [tr(z.name_key), details]
+		info.add_theme_font_size_override("font_size", 18)
+		row.add_child(info)
+		var button := Button.new()
+		button.custom_minimum_size = Vector2(220, 48)
+		button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+		if GameState.is_zone_unlocked(z.id):
+			button.text = tr("ZONE_SELECTED") if z.id == selected_zone else tr("ZONE_WORK_HERE")
+			button.disabled = z.id == selected_zone
+			button.pressed.connect(_select_zone.bind(z.id))
+		else:
+			button.text = tr("ZONE_UNLOCK") % _money(z.unlock_cost)
+			var problem := GameState.zone_unlock_problem(z.id)
+			if problem == "ZONE_NEEDS_REPUTATION":
+				button.disabled = true
+				info.text += "\n" + tr("ZONE_NEEDS_REPUTATION") % z.unlock_reputation
+			elif problem != "":
+				button.disabled = true
+				info.text += "\n" + tr(problem)
+			button.pressed.connect(_unlock_zone.bind(z.id))
+		row.add_child(button)
+		_zones_box.add_child(row)
+
+
+func _select_zone(zone_id: String) -> void:
+	selected_zone = zone_id
+	_refresh_plan()
+
+
+func _unlock_zone(zone_id: String) -> void:
+	if GameState.unlock_zone(zone_id):
+		selected_zone = zone_id
+		_message.text = tr("ZONE_UNLOCKED_MSG") % tr(GameState.get_zone(zone_id).name_key)
+	_refresh_plan()
 
 
 func _money(amount: float) -> String:

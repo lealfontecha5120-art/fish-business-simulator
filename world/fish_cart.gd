@@ -28,7 +28,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var hours := GameState.game_hours_per_second() * delta
 	if hours > 0.0 and ice_level > 0.0:
-		ice_level = maxf(ice_level - GameState.balance.ice_melt_per_hour * hours, 0.0)
+		var melt := GameState.balance.ice_melt_per_hour * GameState.ice_melt_multiplier()
+		ice_level = maxf(ice_level - melt * hours, 0.0)
 	var cooled := ice_level > 0.0
 	for fish in _slots:
 		if fish:
@@ -135,14 +136,25 @@ func add_ice(amount: float) -> void:
 	_update_label()
 
 
-## Lo que pasa con el pescado guardado durante la noche.
-func apply_overnight() -> void:
-	var b := GameState.balance
-	var loss := b.overnight_loss_iced if ice_level >= 30.0 else b.overnight_loss
+# --- Guardar entre días ------------------------------------------------
+
+func export_state() -> Dictionary:
+	var fish_data := []
 	for fish in get_fish():
-		fish.freshness = maxf(fish.freshness - loss * fish.species.decay_multiplier, 0.0)
-		fish._update_tint()
-	ice_level = 0.0
+		fish_data.append(fish.to_dict())
+	return {"ice": ice_level, "fish": fish_data}
+
+
+## Reemplaza el contenido de la carretilla por el guardado.
+func import_state(state: Dictionary) -> void:
+	for fish in get_fish():
+		remove_fish(fish)
+		fish.queue_free()
+	ice_level = clampf(float(state.get("ice", 0.0)), 0.0, 100.0)
+	for data: Dictionary in state.get("fish", []):
+		var fish := FishItem.from_dict(data)
+		if fish == null or not store_fish(fish):
+			break
 	_update_label()
 
 

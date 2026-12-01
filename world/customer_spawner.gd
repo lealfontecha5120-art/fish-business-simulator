@@ -1,7 +1,7 @@
 class_name CustomerSpawner
 extends Node3D
-## Hace aparecer personas en la acera según la hora y la reputación (GDD 7.2),
-## maneja la fila de la carretilla y cobra las ventas.
+## Hace aparecer personas en la calle según la zona, la hora, el día, el clima y la
+## reputación (GDD 7.2); maneja la fila de la carretilla, el regateo y cobra las ventas.
 
 const GROUP := "customer_spawner"
 
@@ -14,6 +14,8 @@ const GROUP := "customer_spawner"
 @export var queue_spacing := 1.5
 ## Si es false no llegan clientes solos (lo usan las pruebas automáticas).
 @export var auto_spawn := true
+## Altura del piso por donde caminan (acera = 0.15, plaza = 0).
+@export var walk_y := 0.15
 
 var customers: Array[Customer] = []
 var queue: Array[Customer] = []
@@ -21,7 +23,11 @@ var queue: Array[Customer] = []
 
 func _ready() -> void:
 	add_to_group(GROUP)
-	GameState.day_ended.connect(func(_summary: Dictionary) -> void: send_everyone_home())
+	GameState.day_ended.connect(_on_day_ended)
+
+
+func _on_day_ended(_summary: Dictionary) -> void:
+	send_everyone_home()
 
 
 func _process(delta: float) -> void:
@@ -36,15 +42,17 @@ func _cart_x() -> float:
 	return cart.global_position.x if cart else 0.0
 
 
-func spawn_passerby(force_buyer := false) -> Customer:
+## Crea una persona que camina por la acera. `type_id` fuerza un tipo de cliente.
+func spawn_passerby(force_buyer := false, type_id := "", direction := 0.0) -> Customer:
 	var c := Customer.new()
 	c.spawner = self
-	c.walk_direction = 1.0 if randf() < 0.5 else -1.0
+	c.ctype = GameState.get_customer_type(type_id) if type_id != "" else pick_customer_type()
+	c.walk_direction = direction if direction != 0.0 else (1.0 if randf() < 0.5 else -1.0)
 	c.street_half_length = street_half_length
 	c.speed = GameState.balance.customer_speed * randf_range(0.85, 1.15)
-	c.wants_to_buy = force_buyer or randf() < GameState.balance.base_interest
+	c.wants_to_buy = force_buyer or randf() < GameState.get_zone().base_interest
 	c.decision_x = _cart_x() - c.walk_direction * decision_distance
-	c.position = Vector3(-c.walk_direction * (street_half_length - 0.5), 0.15,
+	c.position = Vector3(-c.walk_direction * (street_half_length - 0.5), walk_y,
 		sidewalk_z + randf_range(-0.25, 0.25))
 	c.left_street.connect(_on_customer_left_street)
 	add_child(c)
@@ -52,35 +60,59 @@ func spawn_passerby(force_buyer := false) -> Customer:
 	return c
 
 
+## Un bus de turistas: llega un grupo desde un extremo de la calle.
+func spawn_tourist_bus(count: int) -> void:
+	var direction := 1.0 if randf() < 0.5 else -1.0
+	for i in count:
+		var c := spawn_passerby(true, "turista", direction)
+		c.position.x -= direction * i * 1.2
+
+
+func pick_customer_type() -> CustomerType:
+	var weights_by_id: Dictionary = GameState.get_zone().customer_weights
+	var types := GameState.customer_types
+	var weights := types.map(func(t: CustomerType) -> float: return float(weights_by_id.get(t.id, 0.0)))
+	return types[Economy.weighted_index(weights)]
+
+
 # --- Decidir y hacer la fila ----------------------------------------------
 
 func on_customer_decide(c: Customer) -> void:
 	if not c.wants_to_buy or queue.size() >= GameState.balance.max_queue or not GameState.day_running:
 		return
-	var order := make_order()
+	var quantity := randi_range(c.ctype.quantity_min, c.ctype.quantity_max) if c.ctype else 1
+	var order := make_order(c.ctype, quantity)
+	if order == null and quantity > 1:
+		quantity = 1
+		order = make_order(c.ctype, 1)
 	if order == null:
 		c.say("CUSTOMER_NOTHING")
 		return
 	var b := GameState.balance
-	var species := GameState.get_species(order.species_id)
-	c.max_price_per_kg = species.reference_price_per_kg * randf_range(b.price_tolerance_min, b.price_tolerance_max)
+	var tolerance := randf_range(b.price_tolerance_min, b.price_tolerance_max)
+	if c.ctype:
+		tolerance *= c.ctype.price_tolerance_multiplier
+	c.max_price_per_kg = GameState.get_reference_price(order.species_id) * tolerance
 	if GameState.get_sell_price(order.species_id) > c.max_price_per_kg:
 		c.say("CUSTOMER_TOO_EXPENSIVE")
 		GameState.stats["too_expensive"] += 1
 		GameState.change_reputation(b.rep_too_expensive)
 		return
-	add_to_queue(c, order)
+	add_to_queue(c, order, quantity)
 
 
-func add_to_queue(c: Customer, order: FishOrder) -> void:
-	c.join_queue(order, GameState.balance.customer_patience_seconds)
+func add_to_queue(c: Customer, order: FishOrder, quantity := 1) -> void:
+	var patience := GameState.balance.customer_patience_seconds
+	if c.ctype:
+		patience *= c.ctype.patience_multiplier
+	c.join_queue(order, quantity, patience)
 	queue.append(c)
 	_update_queue_targets()
 
 
 func _update_queue_targets() -> void:
 	for i in queue.size():
-		queue[i].queue_target = Vector3(_cart_x() + i * queue_spacing, 0.15, sidewalk_z)
+		queue[i].queue_target = Vector3(_cart_x() + i * queue_spacing, walk_y, sidewalk_z)
 
 
 ## Unidades disponibles de una especie (carretilla + tabla) que no están ya pedidas.
@@ -90,40 +122,65 @@ func available_stock(species_id: String) -> int:
 	if board and board.fish and board.fish.species.id == species_id:
 		n += 1
 	for c in queue:
-		if c.order.species_id == species_id:
-			n -= 1
+		if c.order and c.order.species_id == species_id and c.state != Customer.State.HAGGLING:
+			n -= c.remaining()
 	return n
 
 
-## Crea un pedido según lo que le gusta al barrio y lo que hay disponible.
-func make_order() -> FishOrder:
+## Crea un pedido según los gustos de la zona y del tipo de cliente, y lo que hay.
+func make_order(ctype: CustomerType = null, quantity := 1) -> FishOrder:
+	var zone_demand: Dictionary = GameState.get_zone().species_demand
 	var all_species := GameState.species
-	var weights := all_species.map(func(s: FishSpecies) -> float: return s.demand_weight)
+	var weights := all_species.map(func(s: FishSpecies) -> float:
+		var w := s.demand_weight * float(zone_demand.get(s.id, 1.0))
+		if ctype:
+			w *= float(ctype.species_preference.get(s.id, 1.0))
+		return w)
 	var wanted: FishSpecies = all_species[Economy.weighted_index(weights)]
-	if available_stock(wanted.id) <= 0:
-		var options := all_species.filter(func(s: FishSpecies) -> bool: return available_stock(s.id) > 0)
+	if available_stock(wanted.id) < quantity:
+		var options := all_species.filter(func(s: FishSpecies) -> bool: return available_stock(s.id) >= quantity)
 		if options.is_empty() or randf() < 0.5:
 			return null
 		wanted = options[randi() % options.size()]
-	var prep: FishOrder.Prep = Economy.weighted_index(GameState.balance.prep_weights) as FishOrder.Prep
+	var prep_weights: Array = GameState.balance.prep_weights
+	if ctype and not ctype.prep_weights.is_empty():
+		prep_weights = ctype.prep_weights
+	var prep: FishOrder.Prep = Economy.weighted_index(prep_weights) as FishOrder.Prep
 	return FishOrder.new(wanted.id, prep)
 
 
 func get_front_order() -> FishOrder:
-	return queue[0].order if not queue.is_empty() else null
+	for c in queue:
+		if c.state != Customer.State.HAGGLING:
+			return c.order
+	return null
+
+
+func get_front_customer() -> Customer:
+	for c in queue:
+		if c.state != Customer.State.HAGGLING:
+			return c
+	return null
+
+
+func get_haggling_customer() -> Customer:
+	for c in queue:
+		if c.state == Customer.State.HAGGLING:
+			return c
+	return null
 
 
 # --- Vender ------------------------------------------------------------
 
-## Cobra la venta. Devuelve true si el cliente aceptó el pescado.
+## Recibe un pescado listo. Devuelve true si el cliente se quedó con él.
 func serve(c: Customer, fish: FishItem) -> bool:
 	var b := GameState.balance
 	var species := fish.species
 	var wait_fraction := 1.0 - c.patience / c.max_patience
 	var sale := Economy.compute_sale(GameState.get_sell_price(species.id), c.max_price_per_kg,
-		species.reference_price_per_kg, fish.weight_kg, fish.freshness, wait_fraction, b)
-	GameState.change_reputation(sale.reputation)
+		GameState.get_reference_price(species.id), fish.weight_kg, fish.freshness, wait_fraction, b)
 	if not sale.accepted:
+		GameState.change_reputation(sale.reputation)
 		if sale.reason == "bad_fish":
 			GameState.stats["bad_fish"] += 1
 			_leave_queue(c, "CUSTOMER_BAD_FISH")
@@ -132,21 +189,65 @@ func serve(c: Customer, fish: FishItem) -> bool:
 			_leave_queue(c, "CUSTOMER_TOO_EXPENSIVE")
 		return false
 
-	GameState.earn(sale.pay, "revenue")
-	if sale.tip > 0.0:
-		GameState.earn(sale.tip, "tips")
-	GameState.stats["served"] += 1
-	GameState.stats["kg_sold"] += fish.weight_kg
-	var total: float = sale.pay + sale.tip
-	GameState.report(tr("SALE_DONE") % GameState.format_money(total)
-		+ ("  " + tr("SALE_TIP") if sale.tip > 0.0 else ""))
-	fish.queue_free()
-	var mood := "CUSTOMER_HAPPY" if sale.satisfaction >= 0.85 else "CUSTOMER_OK"
-	_leave_queue(c, mood)
+	var tip: float = sale.tip * (c.ctype.tip_multiplier if c.ctype else 1.0)
+	if c.ctype and c.ctype.haggles and c.quantity == 1:
+		var offer := snappedf(sale.pay * (1.0 - c.ctype.haggle_discount), 0.1)
+		c.start_haggle(fish, sale.pay, offer, 0.0)
+		return true
+	_sell_fish(c, fish, sale.pay, tip)
+	_after_delivery(c, sale.satisfaction, sale.reputation)
 	return true
 
 
+func _sell_fish(c: Customer, fish: FishItem, pay: float, tip: float) -> void:
+	GameState.earn(pay, "revenue")
+	if tip > 0.0:
+		GameState.earn(tip, "tips")
+	GameState.stats["kg_sold"] += fish.weight_kg
+	GameState.report(tr("SALE_DONE") % GameState.format_money(pay + tip)
+		+ ("  " + tr("SALE_TIP") if tip > 0.0 else ""))
+	c.delivered += 1
+	if c.pending_fish == fish:
+		c.pending_fish = null
+	fish.queue_free()
+
+
+func _after_delivery(c: Customer, satisfaction: float, reputation: float) -> void:
+	if c.remaining() > 0:
+		# Pedido de varios pescados: recupera algo de paciencia con cada entrega.
+		c.patience = minf(c.patience + c.max_patience * GameState.balance.multi_order_patience_refill, c.max_patience)
+		_update_queue_targets()
+		return
+	GameState.stats["served"] += 1
+	GameState.change_reputation(reputation)
+	_leave_queue(c, "CUSTOMER_HAPPY" if satisfaction >= 0.85 else "CUSTOMER_OK")
+
+
+## Respuesta del jugador al regateo. `roll` permite fijar el azar en las pruebas.
+func resolve_haggle(c: Customer, accept: bool, roll := -1.0) -> void:
+	if c.state != Customer.State.HAGGLING or c.pending_fish == null:
+		return
+	var b := GameState.balance
+	var fish := c.pending_fish
+	if accept:
+		GameState.stats["haggles"] += 1
+		_sell_fish(c, fish, c.haggle_offer, 0.0)
+		_after_delivery(c, 0.9, b.rep_haggle_accept)
+		return
+	if roll < 0.0:
+		roll = randf()
+	if roll < c.ctype.haggle_accepts_full_price:
+		_sell_fish(c, fish, c.haggle_full, 0.0)
+		GameState.stats["served"] += 1
+		_leave_queue(c, "CUSTOMER_GRUMBLE")
+	else:
+		c.give_back_pending_fish()
+		GameState.stats["too_expensive"] += 1
+		_leave_queue(c, "CUSTOMER_HAGGLE_NO")
+
+
 func on_customer_gave_up(c: Customer) -> void:
+	c.give_back_pending_fish()
 	GameState.stats["lost"] += 1
 	GameState.change_reputation(GameState.balance.rep_lost_customer)
 	_leave_queue(c, "CUSTOMER_GAVE_UP")
@@ -165,6 +266,7 @@ func _on_customer_left_street(c: Customer) -> void:
 
 func send_everyone_home() -> void:
 	for c in queue.duplicate():
+		c.give_back_pending_fish()
 		_leave_queue(c, "")
 	for c in customers:
 		if c.state == Customer.State.WALKING:
@@ -173,6 +275,7 @@ func send_everyone_home() -> void:
 
 func clear_all() -> void:
 	for c in customers:
-		c.queue_free()
+		if is_instance_valid(c):
+			c.queue_free()
 	customers.clear()
 	queue.clear()

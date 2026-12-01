@@ -143,12 +143,19 @@ func secondary_interact(player: Node) -> void:
 
 
 func _give_fish_to(player: Node) -> void:
+	player.interactor.grab(take_fish())
+
+
+## Quita el pescado de la tabla y lo devuelve (sin dárselo a nadie).
+func take_fish() -> FishItem:
 	var taken := fish
+	if taken == null:
+		return null
 	fish = null
 	progress = 0.0
 	taken.collision_layer = 4
 	taken.reparent(get_tree().current_scene if get_tree().current_scene else get_parent())
-	player.interactor.grab(taken)
+	return taken
 
 
 func get_interaction_text() -> String:

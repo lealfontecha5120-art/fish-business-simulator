@@ -1,19 +1,19 @@
 class_name Customer
 extends AnimatableBody3D
-## Cliente (modelo provisional: cápsula de color). Camina por la acera; si le
-## interesa, hace la fila en la carretilla, pide, espera y paga o se va.
+## Cliente (modelo provisional). Camina por la acera; si le interesa, hace la fila,
+## pide, espera, puede regatear y paga o se va. Su tipo (data/customers/*.tres)
+## cambia la paciencia, lo que paga, lo que pide y cómo se ve.
 
 signal left_street(customer: Customer)
 
-enum State { WALKING, TO_QUEUE, WAITING, LEAVING }
-
-const COLORS: Array[Color] = [
-	Color(0.9, 0.35, 0.3), Color(0.3, 0.55, 0.9), Color(0.95, 0.8, 0.3),
-	Color(0.4, 0.75, 0.45), Color(0.75, 0.45, 0.8), Color(0.35, 0.7, 0.75),
-]
+enum State { WALKING, TO_QUEUE, WAITING, HAGGLING, LEAVING }
 
 var state: State = State.WALKING
+var ctype: CustomerType
 var order: FishOrder = null
+## Cuántos pescados pide y cuántos ha recibido.
+var quantity := 1
+var delivered := 0
 var wants_to_buy := false
 ## Lo máximo que paga por kilo (lo decide al ver la pizarra).
 var max_price_per_kg := 0.0
@@ -28,6 +28,12 @@ var queue_target := Vector3.ZERO
 var street_half_length := 40.0
 var spawner: CustomerSpawner
 
+## Regateo: el pescado que tiene en la mano, lo que ofrece y el precio completo.
+var pending_fish: FishItem = null
+var pending_tip := 0.0
+var haggle_offer := 0.0
+var haggle_full := 0.0
+
 var _decided := false
 var _label: Label3D
 var _say_key := ""
@@ -37,33 +43,10 @@ func _ready() -> void:
 	sync_to_physics = false
 	collision_layer = 8
 	collision_mask = 0
-	var shape := CollisionShape3D.new()
-	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.3
-	capsule.height = 1.7
-	shape.shape = capsule
-	shape.position.y = 0.85
-	add_child(shape)
-
-	var body := MeshInstance3D.new()
-	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.3
-	mesh.height = 1.7
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = COLORS[randi() % COLORS.size()]
-	mesh.material = mat
-	body.mesh = mesh
-	body.position.y = 0.85
-	add_child(body)
-
-	_label = Label3D.new()
-	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_label.position.y = 2.15
-	_label.font_size = 36
-	_label.pixel_size = 0.0026
-	_label.outline_size = 10
-	_label.no_depth_test = true
-	add_child(_label)
+	if ctype:
+		_label = NpcVisuals.build(self, ctype.color, ctype.hat, ctype.hat_color)
+	else:
+		_label = NpcVisuals.build(self, Color(0.6, 0.6, 0.6), CustomerType.Hat.NONE, Color.WHITE)
 
 
 func _physics_process(delta: float) -> void:
@@ -75,8 +58,8 @@ func _physics_process(delta: float) -> void:
 				if spawner:
 					spawner.on_customer_decide(self)
 			_check_end_of_street()
-		State.TO_QUEUE, State.WAITING:
-			_move_towards(queue_target, delta)
+		State.TO_QUEUE, State.WAITING, State.HAGGLING:
+			position = position.move_toward(queue_target, speed * delta)
 			if state == State.TO_QUEUE and position.distance_to(queue_target) < 0.05:
 				state = State.WAITING
 			# La paciencia empieza a bajar desde que hace la fila.
@@ -89,21 +72,23 @@ func _physics_process(delta: float) -> void:
 	_update_label()
 
 
-func _move_towards(target: Vector3, delta: float) -> void:
-	position = position.move_toward(target, speed * delta)
-
-
 func _check_end_of_street() -> void:
 	if absf(position.x) > street_half_length:
 		left_street.emit(self)
 		queue_free()
 
 
-func join_queue(p_order: FishOrder, p_patience: float) -> void:
+func join_queue(p_order: FishOrder, p_quantity: int, p_patience: float) -> void:
 	order = p_order
+	quantity = maxi(p_quantity, 1)
+	delivered = 0
 	max_patience = p_patience
 	patience = p_patience
 	state = State.TO_QUEUE
+
+
+func remaining() -> int:
+	return quantity - delivered
 
 
 ## Se va de la calle diciendo algo (clave de traducción, puede ser "").
@@ -121,20 +106,66 @@ func is_waiting() -> bool:
 	return state == State.TO_QUEUE or state == State.WAITING
 
 
+func start_haggle(fish: FishItem, full_price: float, offer: float, tip: float) -> void:
+	pending_fish = fish
+	pending_tip = tip
+	haggle_full = full_price
+	haggle_offer = offer
+	NpcVisuals.hold_item(self, fish)
+	state = State.HAGGLING
+
+
+## Devuelve el pescado que tenía en la mano (lo deja en el suelo).
+func give_back_pending_fish() -> void:
+	if pending_fish and is_instance_valid(pending_fish):
+		NpcVisuals.drop_item(self, pending_fish)
+	pending_fish = null
+
+
+func get_order_text() -> String:
+	if order == null:
+		return ""
+	var text := order.get_text(self)
+	return "%d × %s" % [remaining(), text] if quantity > 1 else text
+
+
+func get_type_name() -> String:
+	return tr(ctype.name_key) if ctype else ""
+
+
 # --- Interacción con el jugador -----------------------------------------
 
 func get_interaction_text() -> String:
+	if state == State.HAGGLING:
+		return tr("HAGGLE_PROMPT") % [GameState.format_money(haggle_offer), GameState.format_money(haggle_full)]
 	if is_waiting() and order:
-		return tr("CUSTOMER_WANTS") % order.get_text(self)
+		return "%s: %s" % [get_type_name(), tr("CUSTOMER_WANTS") % get_order_text()]
 	return ""
 
 
+## E: aceptar el descuento cuando está regateando.
 func interact(_player: Node) -> void:
-	pass
+	if state == State.HAGGLING and spawner:
+		spawner.resolve_haggle(self, true)
+
+
+## Clic derecho: no aceptar el descuento.
+func secondary_interact(_player: Node) -> void:
+	if state == State.HAGGLING and spawner:
+		spawner.resolve_haggle(self, false)
+
+
+func _quality_ok(fish: FishItem) -> bool:
+	var q := int(fish.get_quality())
+	# El pescado dañado se "acepta" para que el cliente se queje y se vaya.
+	return q == Economy.Quality.BAD or ctype == null or q <= ctype.min_quality
 
 
 func can_receive(item: PickableItem) -> bool:
-	return is_waiting() and item is FishItem and (item as FishItem).is_ready_for(order)
+	if not is_waiting() or not item is FishItem:
+		return false
+	var fish := item as FishItem
+	return fish.is_ready_for(order) and _quality_ok(fish)
 
 
 func get_receive_text(item: PickableItem) -> String:
@@ -142,13 +173,13 @@ func get_receive_text(item: PickableItem) -> String:
 		return ""
 	var fish := item as FishItem
 	if fish.is_ready_for(order):
-		return tr("PROMPT_GIVE_ORDER")
+		return tr("PROMPT_GIVE_ORDER") if _quality_ok(fish) else tr("CUSTOMER_WANTS_FRESHER")
 	if fish.species.id != order.species_id or not fish.is_compatible_with(order):
-		return tr("CUSTOMER_WRONG_ORDER") % order.get_text(self)
+		return tr("CUSTOMER_WRONG_ORDER") % get_order_text()
 	return tr("CUSTOMER_NOT_READY") % tr(FishOrder.STEP_KEYS[fish.next_step_for(order)])
 
 
-## Devuelve true si el cliente aceptó el pescado.
+## Devuelve true si el cliente se quedó con el pescado.
 func receive(item: PickableItem) -> bool:
 	if spawner == null or not can_receive(item):
 		return false
@@ -156,9 +187,12 @@ func receive(item: PickableItem) -> bool:
 
 
 func _update_label() -> void:
-	if is_waiting() and order:
+	if state == State.HAGGLING:
+		_label.text = tr("HAGGLE_BUBBLE") % GameState.format_money(haggle_offer)
+		_label.modulate = Color(1, 0.85, 0.4)
+	elif is_waiting() and order:
 		var p := clampf(patience / max_patience, 0.0, 1.0)
-		_label.text = "%s\n%s %d%%" % [order.get_text(self), tr("CUSTOMER_PATIENCE"), int(p * 100)]
+		_label.text = "%s\n%s · %s %d%%" % [get_order_text(), get_type_name(), tr("CUSTOMER_PATIENCE"), int(p * 100)]
 		_label.modulate = Color(1, 0.35, 0.3).lerp(Color(0.5, 1, 0.5), p)
 	elif _say_key != "":
 		_label.text = tr(_say_key)

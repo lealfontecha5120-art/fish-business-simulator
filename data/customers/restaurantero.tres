@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CustomerType" format=3]
+
+[ext_resource type="Script" path="res://data/customer_type.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "restaurantero"
+name_key = "CTYPE_RESTAURANTERO"
+color = Color(0.9, 0.9, 0.92, 1)
+hat = 2
+hat_color = Color(1, 1, 1, 1)
+patience_multiplier = 1.6
+price_tolerance_multiplier = 0.95
+tip_multiplier = 0.5
+min_quality = 1
+prep_weights = Array[float]([0.1, 0.3, 0.5, 0.1])
+species_preference = {
+"bagre": 2.0,
+"cachama": 1.5
+}
+quantity_min = 2
+quantity_max = 3

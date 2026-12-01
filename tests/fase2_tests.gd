@@ -59,8 +59,12 @@ func _test_game_state() -> void:
 	var on_end := func(summary: Dictionary) -> void: ended.append(summary)
 	GameState.day_ended.connect(on_end)
 	GameState.new_game()
-	check(is_equal_approx(GameState.money, b.starting_money - b.daily_permit_cost),
-		"partida nueva: dinero inicial menos el permiso del día")
+	check(not GameState.day_running and is_equal_approx(GameState.money, b.starting_money),
+		"partida nueva: dinero inicial, el día aún no empieza")
+	GameState.start_day()
+	var permit := GameState.get_zone().daily_cost
+	check(is_equal_approx(GameState.money, b.starting_money - permit),
+		"al empezar el día se cobra el permiso de la zona")
 	check(GameState.day == 1 and GameState.format_time() == "06:00" and GameState.day_running, "empieza el día 1 a las 06:00")
 	var prices_ok := true
 	for s in GameState.species:
@@ -83,9 +87,10 @@ func _test_game_state() -> void:
 	GameState.advance_minutes(24 * 60)
 	check(not GameState.day_running and ended.size() == 1, "a las 14:00 termina el día y se emite el resumen")
 	check(ended.size() == 1 and ended[0].has("profit"), "el resumen trae la ganancia del día")
-	var money_before := GameState.money
-	GameState.next_day()
-	check(GameState.day == 2 and is_equal_approx(GameState.money, money_before - b.daily_permit_cost),
+	GameState.money = 100.0
+	GameState.advance_day()
+	GameState.start_day()
+	check(GameState.day == 2 and is_equal_approx(GameState.money, 100.0 - permit),
 		"día siguiente: día 2 y se cobra el permiso otra vez")
 	GameState.day_ended.disconnect(on_end)
 	GameState.day_running = false
@@ -118,6 +123,7 @@ func _test_orders_and_fish() -> void:
 
 	var b := GameState.balance
 	GameState.day_running = false
+	GameState.weather = GameState.Weather.CLOUDY  # clima neutro (×1)
 	fish.freshness = 100.0
 	fish.cooled = false
 	fish.decay(1.0)
@@ -133,7 +139,8 @@ func _test_orders_and_fish() -> void:
 
 func _test_street_day() -> void:
 	print("-- Fase 2: un día en la calle")
-	var street: Node3D = load("res://world/test_street.tscn").instantiate()
+	GameState.game_active = false  # la escena empieza una partida nueva
+	var street: Node3D = load("res://world/zones/barrio.tscn").instantiate()
 	add_child(street)
 	await runner.wait_physics(20)
 	var cart: FishCart = street.get_node("Cart")
@@ -177,7 +184,7 @@ func _test_street_day() -> void:
 	check(not get_tree().paused, "cerrar los menús reanuda el juego")
 
 	# Un cliente pide mojarra limpia
-	var customer := spawner.spawn_passerby(true)
+	var customer := spawner.spawn_passerby(true, "habitual")
 	spawner.add_to_queue(customer, FishOrder.new("mojarra", FishOrder.Prep.CLEAN))
 	customer.max_price_per_kg = 100.0
 	check(spawner.get_front_order() != null and street.get_objective_text().contains(tr("FISH_MOJARRA")),
@@ -208,7 +215,7 @@ func _test_street_day() -> void:
 	check(GameState.stats["served"] == served_before + 1 and spawner.queue.is_empty(), "el cliente queda atendido y sale de la fila")
 
 	# Pedido equivocado y pescado dañado
-	var picky := spawner.spawn_passerby(true)
+	var picky := spawner.spawn_passerby(true, "habitual")
 	spawner.add_to_queue(picky, FishOrder.new("bagre", FishOrder.Prep.CLEAN))
 	var other: FishItem = cart.get_fish()[0]
 	player.interactor.grab(other)
@@ -217,7 +224,7 @@ func _test_street_day() -> void:
 	spawner.on_customer_gave_up(picky)
 	check(GameState.stats["lost"] == 1, "si se acaba la paciencia, cuenta como cliente perdido")
 
-	var unlucky := spawner.spawn_passerby(true)
+	var unlucky := spawner.spawn_passerby(true, "habitual")
 	spawner.add_to_queue(unlucky, FishOrder.new("mojarra", FishOrder.Prep.WHOLE))
 	unlucky.max_price_per_kg = 100.0
 	other.add_step(FishOrder.Step.PACK)

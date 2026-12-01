@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ZoneData" format=3]
+
+[ext_resource type="Script" path="res://data/zone_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "plaza"
+name_key = "ZONE_PLAZA"
+description_key = "ZONE_PLAZA_DESC"
+scene_path = "res://world/zones/plaza.tscn"
+order = 1
+passersby_per_hour = 17.0
+base_interest = 0.5
+customer_weights = {
+"habitual": 3.0,
+"regateador": 2.5,
+"exigente": 1.0,
+"turista": 1.0,
+"restaurantero": 1.6
+}
+species_demand = {
+"bagre": 2.5,
+"cachama": 1.6,
+"mojarra": 0.8
+}
+weekend_multiplier = 1.35
+tourist_bus_chance = 0.35
+price_level = 0.97
+daily_cost = 5.0
+unlock_reputation = 3.5
+unlock_cost = 80.0

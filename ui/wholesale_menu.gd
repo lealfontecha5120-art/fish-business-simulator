@@ -61,8 +61,16 @@ func refresh() -> void:
 	_first_focus = null
 	for s in GameState.species:
 		var price := GameState.get_wholesale_price(s.id)
-		_grid.add_child(make_label(s.name_key, 180))
-		_grid.add_child(make_label("%s/kg" % GameState.format_money(price), 140, false))
+		_grid.add_child(make_label(s.name_key, 170))
+		var price_label := make_label("%s/kg" % GameState.format_money(price), 140, false)
+		match GameState.get_news_for(s.id):
+			"deal":
+				price_label.text += "  " + tr("WHOLESALE_TAG_DEAL")
+				price_label.modulate = Color(0.6, 1.0, 0.6)
+			"shortage":
+				price_label.text += "  " + tr("WHOLESALE_TAG_SHORTAGE")
+				price_label.modulate = Color(1.0, 0.55, 0.45)
+		_grid.add_child(price_label)
 		_grid.add_child(make_label("%.2f–%.2f kg" % [s.min_weight_kg, s.max_weight_kg], 170, false))
 		_grid.add_child(make_label("≈ %s" % GameState.format_money(price * s.average_weight()), 120, false))
 		var buy_one := make_small_button("WHOLESALE_BUY_1")

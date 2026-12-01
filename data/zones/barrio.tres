@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ZoneData" format=3]
+
+[ext_resource type="Script" path="res://data/zone_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "barrio"
+name_key = "ZONE_BARRIO"
+description_key = "ZONE_BARRIO_DESC"
+scene_path = "res://world/zones/barrio.tscn"
+order = 0
+passersby_per_hour = 10.0
+base_interest = 0.6
+customer_weights = {
+"habitual": 5.0,
+"regateador": 2.0,
+"exigente": 1.0,
+"turista": 0.3,
+"restaurantero": 0.4
+}
+species_demand = {
+"mojarra": 1.2,
+"bocachico": 1.2,
+"bagre": 0.7
+}
+weekend_multiplier = 1.15
+tourist_bus_chance = 0.0
+price_level = 1.0
+daily_cost = 2.0
+unlock_reputation = 0.0
+unlock_cost = 0.0

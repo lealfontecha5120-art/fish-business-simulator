@@ -45,7 +45,7 @@ func refresh() -> void:
 	for s in GameState.species:
 		_grid.add_child(make_label(s.name_key, 170))
 		_grid.add_child(make_label("%s/kg" % GameState.format_money(GameState.get_wholesale_price(s.id)), 130, false))
-		_grid.add_child(make_label("%s/kg" % GameState.format_money(s.reference_price_per_kg), 130, false))
+		_grid.add_child(make_label("%s/kg" % GameState.format_money(GameState.get_reference_price(s.id)), 130, false))
 		var minus := make_small_button("−")
 		minus.custom_minimum_size.x = 56
 		minus.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
@@ -76,7 +76,7 @@ func _change(species_id: String, amount: float) -> void:
 func _update_row(species_id: String) -> void:
 	var price := GameState.get_sell_price(species_id)
 	var cost := GameState.get_wholesale_price(species_id)
-	var reference := GameState.get_species(species_id).reference_price_per_kg
+	var reference := GameState.get_reference_price(species_id)
 	var price_label: Label = _price_labels[species_id]
 	price_label.text = GameState.format_money(price)
 	# Verde: precio justo. Amarillo: algo caro. Rojo: muchos clientes no lo pagarán.

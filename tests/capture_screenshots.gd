@@ -1,44 +1,68 @@
 extends Node
-## Herramienta: toma capturas de la calle y de los menús para revisar cómo se ven.
+## Herramienta: toma capturas de una zona y de sus menús para revisar cómo se ven.
 ## Uso (necesita pantalla o Xvfb):
-##   godot --path . res://tests/capture_screenshots.tscn -- <carpeta_salida>
+##   godot --path . res://tests/capture_screenshots.tscn -- <carpeta_salida> [barrio|plaza] [soleado|nublado|lluvia]
 
 const VIEWS := [
 	# [nombre, posición, giro Y (grados), inclinación cabeza, tercera persona]
-	["carretilla_1p", Vector3(0, 0.2, 3.3), 180.0, -28.0, false],
-	["carretilla_3p", Vector3(-0.5, 0.2, 2.6), 160.0, -15.0, true],
-	["clientes", Vector3(-4, 0.2, 2.6), -125.0, -8.0, false],
-	["mayorista", Vector3(-12, 0.2, 4.0), 0.0, 5.0, false],
-	["calle", Vector3(-30, 0.2, 0), -90.0, 0.0, false],
+	["carretilla", Vector3(0, 0.2, 3.3), 180.0, -22.0, false],
+	["carretilla_3p", Vector3(-0.5, 0.2, 2.6), 160.0, -12.0, true],
+	["clientes", Vector3(-4, 0.2, 2.6), -125.0, -6.0, false],
+	["mayorista", Vector3(-12, 0.2, 3.5), 0.0, 0.0, false],
+	["vista_larga", Vector3(-30, 0.2, 2.5), -90.0, 0.0, false],
 ]
 
 var _out_dir := ""
+var _zone := "barrio"
 
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	_out_dir = args[0] if args.size() > 0 else OS.get_user_data_dir()
-	var street: Node3D = load("res://world/test_street.tscn").instantiate()
-	add_child(street)
-	var player: Player = street.get_node("Player")
-	var cart: FishCart = street.get_node("Cart")
-	var board: CuttingBoard = street.get_node("Cart/CuttingBoard")
-	var spawner: CustomerSpawner = street.get_node("CustomerSpawner")
+	_zone = args[1] if args.size() > 1 else "barrio"
+	var weather: int = {"soleado": 0, "nublado": 1, "lluvia": 2}.get(args[2] if args.size() > 2 else "soleado", 0)
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.weather = weather
+	GameState.zone_id = _zone
+	GameState.unlocked_zones = ["barrio", "plaza"]
+	var site: WorkSite = load(GameState.get_zone(_zone).scene_path).instantiate()
+	site.change_scene_on_zone_change = false
+	add_child(site)
+	var player := site.player
+	var cart := site.cart
+	var spawner := site.spawner
 	spawner.auto_spawn = false
+	GameState.money = 200.0
+	GameState.time_minutes = 9.5 * 60
 	for s in GameState.species:
 		for i in 2:
 			cart.buy_fish(s)
 	cart.buy_ice()
+	var types := ["habitual", "restaurantero", "turista"]
 	for i in 3:
-		var c := spawner.spawn_passerby(true)
-		c.position = Vector3(i * 1.1, 0.15, 6.4)
-		spawner.add_to_queue(c, FishOrder.new(GameState.species[i].id, i + 1 as FishOrder.Prep))
+		var c := spawner.spawn_passerby(true, types[i])
+		c.position = Vector3(i * 1.5, spawner.walk_y, spawner.sidewalk_z)
+		spawner.add_to_queue(c, FishOrder.new(GameState.species[i].id, i + 1 as FishOrder.Prep), 2 if i == 1 else 1)
 		c.max_price_per_kg = 100.0
+	var haggler := spawner.spawn_passerby(true, "regateador")
+	haggler.position = Vector3(4.5, spawner.walk_y, spawner.sidewalk_z)
+	spawner.add_to_queue(haggler, FishOrder.new("mojarra", FishOrder.Prep.WHOLE))
+	haggler.max_price_per_kg = 100.0
+	var hf := FishItem.create(GameState.get_species("mojarra"), 0.5, 95.0)
+	site.add_child(hf)
+	hf.add_step(FishOrder.Step.PACK)
+	player.interactor.grab(hf)
+	player.interactor.give_to(haggler)
 	var fish: FishItem = cart.get_fish()[0]
 	player.interactor.grab(fish)
-	player.interactor.give_to(board)
-	board.work(GameState.balance.time_scale * 0.6)
-	for i in 30:
+	player.interactor.give_to(site.board)
+	site.board.work(GameState.balance.time_scale * 0.6)
+	var thief := site.events.spawn_thief()
+	thief.position = Vector3(-3, spawner.walk_y, spawner.sidewalk_z - 0.3)
+	thief.steal()
+	thief.state = Thief.State.FLEEING
+	for i in 40:
 		await get_tree().process_frame
 	for view in VIEWS:
 		player.global_position = view[1]
@@ -48,12 +72,13 @@ func _ready() -> void:
 		for i in 20:
 			await get_tree().process_frame
 		_save(view[0])
-	for menu_name in ["wholesale", "prices"]:
-		street.open_menu(menu_name)
-		for i in 10:
-			await get_tree().process_frame
-		_save("menu_" + menu_name)
-		street.menus[menu_name].close()
+	site.open_menu("wholesale")
+	for i in 10:
+		await get_tree().process_frame
+	_save("menu_mayorista")
+	site.menus["wholesale"].close()
+	GameState.next_market_news = [{"type": "deal", "species": "bagre"}]
+	GameState.reputation = 3.6
 	GameState.advance_minutes(24 * 60)
 	for i in 10:
 		await get_tree().process_frame
@@ -62,6 +87,6 @@ func _ready() -> void:
 
 
 func _save(shot_name: String) -> void:
-	var path := _out_dir.path_join("%s.png" % shot_name)
+	var path := _out_dir.path_join("%s_%s.png" % [_zone, shot_name])
 	get_viewport().get_texture().get_image().save_png(path)
 	print("Captura: ", path)

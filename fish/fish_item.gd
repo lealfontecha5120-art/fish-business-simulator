@@ -57,8 +57,24 @@ func _process(delta: float) -> void:
 func decay(hours: float) -> void:
 	var b := GameState.balance
 	var rate := b.freshness_loss_per_hour_iced if cooled else b.freshness_loss_per_hour
-	freshness = maxf(freshness - rate * species.decay_multiplier * hours, 0.0)
+	rate *= species.decay_multiplier * GameState.decay_multiplier()
+	freshness = maxf(freshness - rate * hours, 0.0)
 	_update_tint()
+
+
+## Datos para guardar el pescado entre días (y en la partida guardada).
+func to_dict() -> Dictionary:
+	return {"species": species.id, "weight": weight_kg, "freshness": freshness, "steps": steps.duplicate()}
+
+
+static func from_dict(data: Dictionary) -> FishItem:
+	var s := GameState.get_species(data.get("species", ""))
+	if s == null:
+		return null
+	var fish := create(s, float(data.get("weight", s.average_weight())), float(data.get("freshness", 100.0)))
+	for step in data.get("steps", []):
+		fish.steps.append(int(step))
+	return fish
 
 
 func get_quality() -> Economy.Quality:

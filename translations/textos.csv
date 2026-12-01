@@ -1,5 +1,5 @@
 keys,es,en
-MENU_SUBTITLE,Fase 2: la carretilla,Phase 2: the street cart
+MENU_SUBTITLE,"Fase 3: economía, zonas y clientes","Phase 3: economy, zones and customers"
 MENU_PLAY,Jugar,Play
 MENU_OPTIONS,Opciones,Options
 MENU_QUIT,Salir del juego,Quit game
@@ -85,7 +85,7 @@ BOARD_TAKE,E: tomar el pescado,E: take the fish
 BOARD_ORDER,Pedido: %s,Order: %s
 BOARD_NO_ORDER,sin clientes,no customers
 BOARD_READY,¡Listo para entregar!,Ready to hand over!
-CUSTOMER_WANTS,Quiere: %s,Wants: %s
+CUSTOMER_WANTS,quiere %s,wants %s
 CUSTOMER_PATIENCE,Paciencia,Patience
 CUSTOMER_WRONG_ORDER,No es lo que pidió (%s),Not what they ordered (%s)
 CUSTOMER_NOT_READY,Todavía falta: %s,Still missing: %s
@@ -124,12 +124,12 @@ PRICES_REFERENCE,Precio del barrio,Neighborhood price
 PRICES_YOURS,Su precio,Your price
 PRICES_MARGIN,Ganancia,Profit
 PRICES_BOARD_TITLE,PRECIOS POR KILO,PRICES PER KILO
-SUMMARY_TITLE,Fin del día %d,End of day %d
+SUMMARY_TITLE,Fin del día %d (%s) · %s,End of day %d (%s) · %s
 SUMMARY_SALES,Ventas: %s,Sales: %s
 SUMMARY_TIPS,Propinas: %s,Tips: %s
 SUMMARY_FISH_COST,Pescado comprado: −%s,Fish bought: −%s
 SUMMARY_ICE_COST,Hielo: −%s,Ice: −%s
-SUMMARY_PERMIT,Permiso municipal: −%s,Street permit: −%s
+SUMMARY_PERMIT,Permiso o arriendo: −%s,Permit or rent: −%s
 SUMMARY_PROFIT,Ganancia del día: %s,Today's profit: %s
 SUMMARY_MONEY,Dinero total: %s,Total money: %s
 SUMMARY_SERVED,Clientes atendidos: %d (%.1f kg vendidos),Customers served: %d (%.1f kg sold)
@@ -151,3 +151,76 @@ GOAL_TAKE_READY,¡Listo! Tome el pescado de la tabla (E),Ready! Take the fish fr
 GOAL_DELIVER,Mire al cliente y entréguele el pedido (E),Look at the customer and hand over the order (E)
 GOAL_WAIT,Espere clientes. Puede adelantar trabajo limpiando pescado en la tabla,Wait for customers. You can get ahead by cleaning fish on the board
 SUMMARY_LEFTOVER,Pescado que quedó en la carretilla: %d (pierde frescura en la noche),Fish left in the cart: %d (loses freshness overnight)
+CTYPE_HABITUAL,Vecina habitual,Regular neighbor
+CTYPE_REGATEADOR,Regateador,Haggler
+CTYPE_TURISTA,Turista,Tourist
+CTYPE_RESTAURANTERO,Restaurantero,Restaurant owner
+CTYPE_EXIGENTE,Cliente exigente,Picky customer
+CUSTOMER_GRUMBLE,Bueno... está bien,Well... fine
+CUSTOMER_HAGGLE_NO,"Entonces no, gracias","No deal, then"
+CUSTOMER_WANTS_FRESHER,Lo quiere más fresco (solo acepta pescado fresco),Wants it fresher (only accepts fresh fish)
+DAY_MON,Lunes,Monday
+DAY_TUE,Martes,Tuesday
+DAY_WED,Miércoles,Wednesday
+DAY_THU,Jueves,Thursday
+DAY_FRI,Viernes,Friday
+DAY_SAT,Sábado,Saturday
+DAY_SUN,Domingo,Sunday
+WEATHER_SUNNY,Soleado,Sunny
+WEATHER_CLOUDY,Nublado,Cloudy
+WEATHER_RAIN,Lluvia,Rain
+EVENT_INSPECTOR,¡Viene el inspector sanitario! Bote el pescado dañado,The health inspector is coming! Throw away spoiled fish
+EVENT_THIEF,Alguien sospechoso ronda la carretilla...,Someone suspicious is near the cart...
+EVENT_TOURIST_BUS,¡Llegó un bus de turistas!,A tourist bus has arrived!
+GOAL_CATCH_THIEF,"¡Un ladrón se lleva su pescado! Alcáncelo, mírelo y pulse E","A thief is running off with your fish! Catch up, look at him and press E"
+GOAL_HAGGLE,"Un cliente pide descuento: E acepta, clic derecho mantiene el precio","A customer wants a discount: E accepts, right click keeps the price"
+GOAL_TRASH,Hay pescado dañado: bótelo en la caneca verde,There is spoiled fish: throw it in the green bin
+HAGGLE_BUBBLE,¿Me lo deja en %s?,Would you take %s?
+HAGGLE_PROMPT,E: aceptar %s    Clic derecho: mantener %s,E: accept %s    Right click: keep %s
+HUD_DAY_START,Día %d · %s · %s · %s,Day %d · %s · %s · %s
+INSPECTION_FAIL,Multa del inspector: %d pescado(s) dañado(s). −%s,Inspector's fine: %d spoiled fish. −%s
+INSPECTION_PASS,El inspector lo felicita: todo limpio y fresco,The inspector congratulates you: all clean and fresh
+INSPECTION_WARN_ICE,El inspector advierte: el pescado necesita hielo,The inspector warns: the fish needs ice
+INSPECTION_FAIL_SHORT,¡Multa!,Fined!
+INSPECTION_PASS_SHORT,¡Todo en orden!,All good!
+INSPECTION_WARN_ICE_SHORT,Ponga hielo,Add ice
+INSPECTOR_CHECKING,Inspección sanitaria...,Health inspection...
+INSPECTOR_NAME,Inspector sanitario,Health inspector
+NEWS_DEAL,Oferta en el mayorista: %s −%d%%,Wholesaler deal: %s −%d%%
+NEWS_SHORTAGE,Escasez de %s: +%d%% en el mayorista,%s shortage: +%d%% at the wholesaler
+PROMPT_CATCH_THIEF,E: ¡atrapar al ladrón!,E: catch the thief!
+PROMPT_TRASH,E: botar el pescado,E: throw the fish away
+TRASH_NAME,Caneca de basura,Trash bin
+TRASH_DONE,Pescado a la basura,Fish thrown away
+THIEF_CAUGHT,¡Recuperó el pescado! Recójalo del piso,You got the fish back! Pick it up from the ground
+THIEF_CAUGHT_SHORT,"¡Perdón, perdón!","Sorry, sorry!"
+THIEF_ESCAPED,El ladrón escapó con un pescado,The thief got away with a fish
+THIEF_LABEL,¡LADRÓN!,THIEF!
+THIEF_NOTHING,"Mmm, nada que llevar","Hmm, nothing to take"
+THIEF_STOLE,¡Le robaron un pescado de la carretilla!,Someone stole a fish from your cart!
+SUMMARY_DISCARDED,Pescado botado: %d,Fish thrown away: %d
+SUMMARY_FINES,Multas: −%s,Fines: −%s
+SUMMARY_FRIDAY_TIP,Es viernes: la gente compra más pescado. ¡Lleve suficiente!,It's Friday: people buy more fish. Bring enough!
+SUMMARY_HAGGLES,Descuentos dados al regatear: %d,Discounts given when haggling: %d
+SUMMARY_NO_NEWS,Sin noticias del mayorista,No news from the wholesaler
+SUMMARY_PLAN,Planear mañana,Plan tomorrow
+SUMMARY_STOLEN,Pescado robado: %d,Fish stolen: %d
+SUMMARY_TOMORROW,Mañana: %s · %s,Tomorrow: %s · %s
+SUMMARY_WEATHER_TIP_SUNNY,Hará calor: el pescado se daña y el hielo se derrite más rápido,It will be hot: fish spoils and ice melts faster
+SUMMARY_WEATHER_TIP_CLOUDY,Día fresco: condiciones normales,Mild day: normal conditions
+SUMMARY_WEATHER_TIP_RAIN,Con lluvia sale menos gente: compre menos pescado,Fewer people go out in the rain: buy less fish
+SUMMARY_WHERE,¿Dónde trabajar mañana?,Where to work tomorrow?
+WHOLESALE_SIGN_PLAZA,BODEGA MAYORISTA,WHOLESALE STORE
+WHOLESALE_TAG_DEAL,OFERTA,DEAL
+WHOLESALE_TAG_SHORTAGE,ESCASEZ,SHORTAGE
+ZONE_ALREADY_UNLOCKED,Ya tiene el permiso,You already have the permit
+ZONE_BARRIO,Barrio La Esperanza,La Esperanza neighborhood
+ZONE_BARRIO_DESC,"Calle tranquila. Vecinas fieles, precios populares.","Quiet street. Loyal neighbors, low prices."
+ZONE_PLAZA,Plaza de mercado,Market hall
+ZONE_PLAZA_DESC,"Mucha gente, mucho regateo, restauranteros y turistas.","Busy, lots of haggling, restaurant owners and tourists."
+ZONE_DAILY_COST,Costo diario: %s,Daily cost: %s
+ZONE_NEEDS_REPUTATION,Necesita reputación %.1f,Needs reputation %.1f
+ZONE_SELECTED,✓ Elegida,✓ Selected
+ZONE_UNLOCK,Comprar permiso %s,Buy permit %s
+ZONE_UNLOCKED_MSG,¡Ya puede vender en %s!,You can now sell at %s!
+ZONE_WORK_HERE,Trabajar aquí,Work here

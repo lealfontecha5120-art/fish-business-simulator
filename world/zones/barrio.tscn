@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://world/test_street.gd" id="1_script"]
+[ext_resource type="Script" path="res://world/work_site.gd" id="1_site"]
 [ext_resource type="PackedScene" path="res://props/greybox_block.tscn" id="2_block"]
 [ext_resource type="PackedScene" path="res://player/player.tscn" id="3_player"]
 [ext_resource type="PackedScene" path="res://props/crate.tscn" id="5_crate"]
@@ -12,6 +12,10 @@
 [ext_resource type="PackedScene" path="res://world/fish_cart.tscn" id="11_cart"]
 [ext_resource type="PackedScene" path="res://world/wholesaler.tscn" id="12_wholesaler"]
 [ext_resource type="Script" path="res://world/customer_spawner.gd" id="13_spawner"]
+[ext_resource type="Script" path="res://world/event_director.gd" id="14_events"]
+[ext_resource type="Script" path="res://world/day_cycle.gd" id="15_daycycle"]
+[ext_resource type="PackedScene" path="res://world/trash_can.tscn" id="16_trash"]
+[ext_resource type="Script" path="res://world/wholesaler.gd" id="17_wholesaler_script"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_main"]
 sky_top_color = Color(0.32, 0.58, 0.92, 1)
@@ -28,6 +32,8 @@ ambient_light_source = 3
 ambient_light_color = Color(0.9, 0.88, 0.84, 1)
 ambient_light_sky_contribution = 0.45
 tonemap_mode = 2
+tonemap_exposure = 0.9
+tonemap_white = 1.6
 glow_enabled = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_switch"]
@@ -36,8 +42,20 @@ size = Vector3(0.14, 0.22, 0.06)
 [sub_resource type="BoxShape3D" id="BoxShape3D_switch"]
 size = Vector3(0.2, 0.3, 0.1)
 
-[node name="TestStreet" type="Node3D"]
-script = ExtResource("1_script")
+[sub_resource type="BoxShape3D" id="BoxShape3D_stall"]
+size = Vector3(3.6, 1.1, 1.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vendor"]
+albedo_color = Color(0.85, 0.6, 0.45, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_vendor"]
+material = SubResource("StandardMaterial3D_vendor")
+radius = 0.3
+height = 1.7
+
+[node name="WorkSite" type="Node3D"]
+script = ExtResource("1_site")
+zone_id = "barrio"
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." groups=["world_environment"]]
 environment = SubResource("Environment_main")
@@ -52,9 +70,9 @@ shadow_enabled = true
 
 [node name="Buildings" type="Node3D" parent="."]
 
-[node name="TestZone" type="Node3D" parent="."]
-
 [node name="Items" type="Node3D" parent="."]
+
+[node name="TestZone" type="Node3D" parent="."]
 
 [node name="Grass" parent="Ground" instance=ExtResource("2_block")]
 position = Vector3(0, -0.2, 0)
@@ -69,12 +87,12 @@ color = Color(0.28, 0.29, 0.31, 1)
 [node name="SidewalkNorth" parent="Ground" instance=ExtResource("2_block")]
 position = Vector3(0, 0, -5.5)
 size = Vector3(84, 0.15, 3)
-color = Color(0.78, 0.76, 0.72, 1)
+color = Color(0.66, 0.64, 0.6, 1)
 
 [node name="SidewalkSouth" parent="Ground" instance=ExtResource("2_block")]
 position = Vector3(0, 0, 5.5)
 size = Vector3(84, 0.15, 3)
-color = Color(0.78, 0.76, 0.72, 1)
+color = Color(0.66, 0.64, 0.6, 1)
 
 [node name="LaneMark0" parent="Ground" instance=ExtResource("2_block")]
 position = Vector3(-36, 0.02, 0)
@@ -442,14 +460,11 @@ mesh = SubResource("BoxMesh_switch")
 [node name="Collision" type="CollisionShape3D" parent="StreetLamp/Switch"]
 shape = SubResource("BoxShape3D_switch")
 
-[node name="Cart" parent="." instance=ExtResource("11_cart")]
-position = Vector3(0, 0.15, 5)
-
 [node name="Wholesaler" parent="." instance=ExtResource("12_wholesaler")]
 position = Vector3(-12, 0.02, -1.6)
 
 [node name="Ice" parent="Items" instance=ExtResource("6_ice")]
-position = Vector3(-1.6, 0.4, 4.6)
+position = Vector3(-1.6, 0.4, 3.9)
 
 [node name="Crate0" parent="Items" instance=ExtResource("5_crate")]
 position = Vector3(1.9, 0.4, 5.3)
@@ -460,13 +475,31 @@ position = Vector3(1.9, 0.4, 6)
 [node name="Crate2" parent="Items" instance=ExtResource("5_crate")]
 position = Vector3(-2.6, 0.4, 6.3)
 
+[node name="Cart" parent="." instance=ExtResource("11_cart")]
+position = Vector3(0, 0.15, 5)
+
+[node name="TrashCan" parent="." instance=ExtResource("16_trash")]
+position = Vector3(-2.5, 0.15, 4.3)
+
 [node name="CustomerSpawner" type="Node3D" parent="." node_paths=PackedStringArray("cart")]
 script = ExtResource("13_spawner")
 cart = NodePath("../Cart")
+walk_y = 0.15
+
+[node name="EventDirector" type="Node3D" parent="." node_paths=PackedStringArray("cart", "spawner")]
+script = ExtResource("14_events")
+cart = NodePath("../Cart")
+spawner = NodePath("../CustomerSpawner")
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 position = Vector3(0, 0.2, 2.8)
 rotation = Vector3(0, 3.14159, 0)
+
+[node name="DayCycle" type="Node" parent="." node_paths=PackedStringArray("sun", "world_environment", "follow")]
+script = ExtResource("15_daycycle")
+sun = NodePath("../Sun")
+world_environment = NodePath("../WorldEnvironment")
+follow = NodePath("../Player")
 
 [node name="StressTest" type="Node3D" parent="."]
 script = ExtResource("8_stress")

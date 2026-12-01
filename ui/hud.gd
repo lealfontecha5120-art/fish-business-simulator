@@ -70,7 +70,7 @@ func _ready() -> void:
 	_objective.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_objective.offset_left = -620
 	_objective.offset_right = -24
-	_objective.offset_top = 96
+	_objective.offset_top = 124
 	_objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_objective.modulate = UIStyle.COLOR_HIGHLIGHT
@@ -150,9 +150,10 @@ func get_status_text() -> String:
 
 
 func _update_status() -> void:
-	_status.text = "%s    %s %d    %s\n%s %.1f / 5" % [
-		GameState.format_money(GameState.money), tr("HUD_DAY"), GameState.day,
-		GameState.format_time(), tr("HUD_REPUTATION"), GameState.reputation]
+	_status.text = "%s    %s %d · %s    %s\n%s · %s\n%s %.1f / 5" % [
+		GameState.format_money(GameState.money), tr("HUD_DAY"), GameState.day, GameState.get_weekday_name(),
+		GameState.format_time(), tr(GameState.get_zone().name_key), GameState.get_weather_name(),
+		tr("HUD_REPUTATION"), GameState.reputation]
 	var cart := get_tree().get_first_node_in_group(FishCart.GROUP) as FishCart
 	if cart:
 		_cart_label.text = tr("CART_STATUS") % [cart.capacity - cart.free_slots(), cart.capacity, cart.ice_level]

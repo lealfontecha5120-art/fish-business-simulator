@@ -5,8 +5,6 @@ extends Resource
 
 @export_group("Dinero")
 @export var starting_money := 35.0
-## Permiso municipal para vender en la calle, se cobra al empezar cada día.
-@export var daily_permit_cost := 2.0
 @export var ice_bag_price := 1.5
 ## Cuánto hielo (en %) agrega cada bolsa a la carretilla.
 @export var ice_per_bag := 50.0
@@ -40,10 +38,7 @@ extends Resource
 @export var regular_min := 25.0
 
 @export_group("Clientes")
-## Personas que pasan por la acera en una hora de juego (barrio popular).
-@export var passersby_per_hour := 10.0
-## Probabilidad de que una persona que pasa quiera comprar.
-@export var base_interest := 0.6
+## (La afluencia y el interés de cada zona están en data/zones/*.tres)
 ## Multiplicador de afluencia por hora del día (desde day_start_hour, una entrada por hora).
 @export var hour_flow: Array[float] = [1.0, 1.2, 1.0, 0.8, 0.6, 0.7, 0.5, 0.4]
 @export var max_queue := 3
@@ -57,6 +52,8 @@ extends Resource
 @export var prep_weights: Array[float] = [0.25, 0.4, 0.2, 0.15]
 ## Propina (como fracción del pago) cuando el cliente queda muy contento.
 @export var tip_fraction := 0.1
+## Paciencia que recupera un cliente de varios pescados con cada entrega (fracción).
+@export var multi_order_patience_refill := 0.35
 
 @export_group("Reputación")
 @export var starting_reputation := 2.5
@@ -65,6 +62,7 @@ extends Resource
 @export var rep_lost_customer := -0.1
 @export var rep_bad_fish := -0.3
 @export var rep_too_expensive := -0.02
+@export var rep_haggle_accept := 0.02
 
 @export_group("Preparación (segundos manteniendo clic)")
 @export var time_scale := 4.0
@@ -72,3 +70,33 @@ extends Resource
 @export var time_steaks := 3.0
 @export var time_fillet := 5.0
 @export var time_pack := 1.5
+
+@export_group("Calendario y clima")
+## Afluencia por día de la semana (lunes a domingo). El viernes se come pescado.
+@export var weekday_flow: Array[float] = [0.9, 0.9, 1.0, 1.0, 1.3, 1.15, 1.05]
+## Probabilidad de cada clima: soleado, nublado, lluvia.
+@export var weather_weights: Array[float] = [0.45, 0.35, 0.2]
+## Afluencia según el clima (soleado, nublado, lluvia).
+@export var weather_flow: Array[float] = [1.05, 1.0, 0.6]
+## Velocidad a la que se daña el pescado según el clima.
+@export var weather_decay: Array[float] = [1.3, 1.0, 0.85]
+## Velocidad a la que se derrite el hielo según el clima.
+@export var weather_ice_melt: Array[float] = [1.4, 1.0, 0.8]
+
+@export_group("Eventos")
+## Oferta del mayorista: una especie más barata (se anuncia el día anterior).
+@export var deal_chance := 0.25
+@export var deal_discount := 0.3
+## Escasez: una especie más cara en el mayorista (se anuncia el día anterior).
+@export var shortage_chance := 0.15
+@export var shortage_increase := 0.4
+## Visita del inspector sanitario.
+@export var inspection_chance := 0.3
+@export var inspection_fine := 6.0
+@export var rep_inspection_pass := 0.1
+@export var rep_inspection_fail := -0.25
+## Un ladrón intenta robar un pescado de la carretilla.
+@export var thief_chance := 0.2
+@export var thief_speed := 3.2
+## Cuántos turistas llegan en un bus.
+@export var tourist_bus_size := 5

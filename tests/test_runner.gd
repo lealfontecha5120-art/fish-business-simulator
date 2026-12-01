@@ -5,7 +5,7 @@ extends Node
 ##   godot --headless --path . res://tests/test_runner.tscn
 ## Termina con código 0 si todo pasa y 1 si algo falla.
 
-const STREET_SCENE := "res://world/test_street.tscn"
+const STREET_SCENE := "res://world/zones/barrio.tscn"
 const FISH_SCENE := "res://props/fish_placeholder.tscn"
 const TRANSLATIONS_CSV := "res://translations/textos.csv"
 
@@ -46,6 +46,10 @@ func _run_all() -> void:
 	fase2.runner = self
 	add_child(fase2)
 	await fase2.run()
+	var fase3: Node = load("res://tests/fase3_tests.gd").new()
+	fase3.runner = self
+	add_child(fase3)
+	await fase3.run()
 	print("== Resultado: %d OK, %d fallos ==" % [_passed, _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
 

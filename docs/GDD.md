@@ -63,6 +63,8 @@ Se desbloquea cuando el negocio ya es una distribuidora. Es un puerto pesquero f
 
 ## 7. Zonas y clientes
 
+> **Fase 3**: los valores actuales y probados de zonas, clientes, clima y eventos están en [balance/BALANCE.md](balance/BALANCE.md), que es la fuente oficial de números. Esta sección describe la intención de diseño.
+
 ### 7.1 Zonas (valores *provisionales*)
 
 | Zona (nombre de trabajo) | Desbloqueo | Flujo base (clientes/h) | Poder adquisitivo | Prefiere |

@@ -24,4 +24,9 @@ Cada decisión tiene número, fecha, estado y motivo. Si se cambia una decisión
 | D-019 | 2026-12-01 | Lo comprado al mayorista llega **directo a la carretilla** | Aprobada | Evita cargar 12 pescados uno por uno; el viaje al camión sigue costando tiempo |
 | D-020 | 2026-12-01 | El cliente paga **precio por kilo × peso del pescado entero**; limpiar y cortar no se cobra aparte | Aprobada | Así funciona en las pescaderías de Colombia; la preparación cuesta tiempo, no dinero |
 | D-021 | 2026-12-01 | Todos los números de balance viven en `data/balance.tres` y `data/species/*.tres` | Aprobada | Se ajustan desde el Inspector de Godot sin programar |
+| D-022 | 2026-12-01 | Cada zona es una **escena propia** (`world/zones/`) con un script común (`WorkSite`) y sus datos en `data/zones/` | Aprobada | Agregar zonas nuevas (Girón, Noruega) es crear la escena y su .tres |
+| D-023 | 2026-12-01 | El contenido de la carretilla se guarda como **datos** en `GameState` entre días | Aprobada | Permite cambiar de zona y es la base para guardar partida (Fase 4) |
+| D-024 | 2026-12-01 | El día 1 es **lunes**; el viernes tiene más demanda (tradición de comer pescado) | Aprobada | Da ritmo semanal y decisiones de compra |
+| D-025 | 2026-12-01 | Plaza de mercado: **reputación 3.5 + $80** de permiso y $5 diarios | Aprobada (ajustable) | El simulador la desbloquea hacia el día 4 (~40 min) |
+| D-026 | 2026-12-01 | El límite de ganancia es el **tiempo de preparación**: las mejoras de la Fase 4 apuntarán a hacerlo más rápido | Aprobada | Lo mostró el simulador (más gente no sirve si no se alcanza a atender) |
 | D-015 | 2026-12-01 | Assets gratuitos: solo **CC0** o licencias que permitan uso comercial. Todo se registra en `CREDITOS.md` | Aprobada | Para evitar problemas legales en Steam |
