@@ -105,6 +105,9 @@ var demo_override := false
 ## Logros desbloqueados: son de la computadora (no de la partida) y no se borran al empezar otra.
 var achievements_unlocked: Array[String] = []
 var achievements_path := "user://logros.json"
+## Avisos de la noche (préstamo de un vecino, venta del pescado al viajar): se muestran al
+## empezar el día siguiente, porque durante la noche se cambia de escena.
+var overnight_notes: Array[String] = []
 ## Estado de cada local: {id: {owned, sold, completed, done: {tarea: [ids]}, paint: {pared: color},
 ## rewarded: [tareas pagadas], photo_before, photo_after}}
 var properties := {}
@@ -232,9 +235,12 @@ func advance_day(next_choice := "") -> void:
 	elif next_choice.begins_with(SHOP_CHOICE_PREFIX):
 		var shop_id := next_choice.trim_prefix(SHOP_CHOICE_PREFIX)
 		if owns_local(shop_id) and shop_readiness(shop_id).ready:
+			var shop_zone := get_local(shop_id).zone_id
+			if get_zone(shop_zone).region != get_zone().region:
+				_sell_cart_before_travel()
 			activity = shop_id
 			activity_mode = "shop"
-			zone_id = get_local(shop_id).zone_id
+			zone_id = shop_zone
 	elif next_choice != "" and unlocked_zones.has(next_choice):
 		if get_zone(next_choice).region != get_zone().region:
 			_sell_cart_before_travel()
@@ -261,7 +267,7 @@ func _sell_cart_before_travel() -> void:
 	cart_state["fish"] = []
 	if total > 0.0:
 		earn(snappedf(total, 0.01), "travel_sellback")
-		report(tr("HUD_TRAVEL_SOLD_FISH") % format_money(total))
+		overnight_notes.append(tr("HUD_TRAVEL_SOLD_FISH") % format_money(total))
 
 
 func _empty_stats() -> Dictionary:
@@ -316,7 +322,7 @@ func _check_rescue_loan() -> void:
 	var needed := cheapest + get_zone().daily_cost
 	if cart_state.get("fish", []).is_empty() and money < needed:
 		earn(balance.rescue_loan, "loan")
-		report(tr("HUD_RESCUE_LOAN") % format_money(balance.rescue_loan))
+		overnight_notes.append(tr("HUD_RESCUE_LOAN") % format_money(balance.rescue_loan))
 
 
 # --- Reloj y calendario --------------------------------------------------
@@ -1114,6 +1120,12 @@ func from_save_dict(data: Dictionary) -> bool:
 	energy = clampf(float(data.get("energy", 100.0)), 0.0, 100.0)
 	mood = clampf(float(data.get("mood", balance.mood_base)), 0.0, 100.0)
 	lifetime = (data.get("lifetime", {}) as Dictionary).duplicate()
+	if not lifetime.has("tools_count"):
+		# Partida de antes de las misiones: las mejoras ya compradas también cuentan.
+		var bought := 0
+		for key in data.get("tool_levels", {}):
+			bought += maxi(int(data["tool_levels"][key]) - 1, 0)
+		lifetime["tools_count"] = bought
 	for id in data.get("missions_done", []):
 		if not missions_done.has(str(id)):
 			missions_done.append(str(id))

@@ -17,6 +17,7 @@ func run() -> void:
 	await _test_polish_and_performance()
 	_test_save_backup()
 	await _test_photo_and_gamepad()
+	await _test_audit_fixes()
 	GameState.day_running = false
 	get_tree().paused = false
 
@@ -509,6 +510,114 @@ func _test_photo_and_gamepad() -> void:
 	build._unhandled_input(_pad(JOY_BUTTON_START))
 	check(not build.active, "Start sale del modo construir")
 	site.queue_free()
+	await get_tree().process_frame
+	get_tree().paused = false
+	GameState.new_game()
+
+
+# --- Errores encontrados en la revisión del código ------------------------------------
+
+func _test_audit_fixes() -> void:
+	print("-- Fase 9: errores corregidos en la revisión (calle y economía)")
+	GameState.new_game()
+	var site: WorkSite = load("res://world/zones/barrio.tscn").instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	await get_tree().process_frame
+	site.spawner.auto_spawn = false
+
+	# 1. Más pescado del que cabe hoy (del puesto de 30 a una zona con triciclo de 20): no se pierde
+	var many := []
+	for i in 25:
+		many.append({"species": "mojarra", "weight": 0.5, "freshness": 90.0, "steps": []})
+	many.insert(3, {"species": "no_existe", "weight": 1.0, "freshness": 90.0, "steps": []})
+	site.cart.import_state({"ice": 50.0, "fish": many, "lemons": 0})
+	check(site.cart.get_fish().size() == 25, "al llegar con más pescado del que cabe, no se pierde ninguno (ni por una especie desconocida)")
+
+	# 3. Un cliente regateando al cerrar: el pescado vuelve a la carretilla
+	site.cart.import_state({"ice": 50.0, "fish": [], "lemons": 0})
+	GameState.money = 100.0
+	site.cart.buy_fish(GameState.get_species("mojarra"))
+	var haggler := site.spawner.spawn_passerby(true, "regateador")
+	site.spawner.add_to_queue(haggler, FishOrder.new("mojarra", FishOrder.Prep.WHOLE))
+	haggler.max_price_per_kg = 100.0
+	var hf := FishItem.create(GameState.get_species("mojarra"), 0.5, 95.0)
+	site.add_child(hf)
+	hf.add_step(FishOrder.Step.PACK)
+	site.spawner.serve(haggler, hf)
+	check(haggler.state == Customer.State.HAGGLING, "el regateador recibe el pescado y espera la respuesta")
+	# 4. Mientras espera la respuesta, la paciencia no baja
+	haggler.patience = 0.5
+	for i in 40:
+		await get_tree().physics_frame
+	check(is_instance_valid(haggler) and haggler.state == Customer.State.HAGGLING and is_equal_approx(haggler.patience, 0.5),
+		"mientras regatea no se le acaba la paciencia (no se va con el pescado entregado)")
+	site.spawner.send_everyone_home()
+	check(site.cart.get_fish().size() == 2 and site.cart.get_fish().has(hf), "al cerrar, el pescado del regateo vuelve a la carretilla")
+
+	# 6. El avance de la tabla es de un solo paso
+	var board := site.board
+	var raw := FishItem.create(GameState.get_species("mojarra"), 0.5, 95.0)
+	site.add_child(raw)
+	site.player.interactor.grab(raw)
+	site.player.interactor.give_to(board)
+	board.progress = 0.95
+	board._progress_step = FishOrder.Step.FILLET
+	board.work(0.01)
+	check(board.progress < 0.5, "si el pedido cambia a medio paso, el avance empieza de cero")
+
+	# 8. Un cliente exigente no hace fila por pescado que va a rechazar
+	var exigente := GameState.get_customer_type("exigente")
+	site.cart.import_state({"ice": 50.0, "fish": [{"species": "bagre", "weight": 1.0, "freshness": 30.0, "steps": []}], "lemons": 0})
+	var bad_for_him: int = int(site.cart.get_fish()[0].get_quality()) > exigente.min_quality
+	check(not bad_for_him or site.spawner.available_stock("bagre", exigente.min_quality) == 0,
+		"para un cliente exigente no cuenta el pescado que no aceptaría")
+	site.queue_free()
+	await get_tree().process_frame
+	get_tree().paused = false
+
+	# 2. Ir de Noruega a la pescadería de Colombia vende el pescado a mitad de precio
+	GameState.new_game()
+	var p := GameState.get_property("local_esperanza")
+	p["owned"] = true
+	p["completed"] = true
+	p["furniture"] = [{"id": "fridge", "x": 4.0, "z": -2.0, "rot": 0}, {"id": "display_small", "x": 2.0, "z": -0.5, "rot": 0},
+		{"id": "steel_table", "x": 1.0, "z": -3.0, "rot": 0}, {"id": "register", "x": -1.5, "z": 1.0, "rot": 0}]
+	GameState.zone_id = "noruega"
+	GameState.unlocked_zones.append("noruega")
+	GameState.cart_state = {"ice": 50.0, "fish": [{"species": "salmon", "weight": 1.5, "freshness": 90.0, "steps": []}], "lemons": 0}
+	var money := GameState.money
+	GameState.advance_day(GameState.SHOP_CHOICE_PREFIX + "local_esperanza")
+	check((GameState.cart_state.fish as Array).is_empty() and GameState.money > money,
+		"ir de Noruega a la pescadería de Colombia vende el salmón al mayorista")
+	# 5. Los avisos de la noche se muestran al empezar el día
+	check(GameState.overnight_notes.size() == 1, "el aviso de la venta queda guardado para el día siguiente")
+	GameState.overnight_notes.clear()
+
+	# 7. Partidas viejas (sin estadísticas acumuladas): las mejoras compradas cuentan
+	GameState.new_game()
+	var old_save := GameState.to_save_dict()
+	old_save.erase("lifetime")
+	old_save["tool_levels"] = {"0": 3, "1": 2}
+	GameState.from_save_dict(old_save)
+	check(int(GameState.lifetime.get("tools_count", 0)) == 3, "en una partida vieja, las mejoras ya compradas cuentan para las misiones")
+
+	# 5 (en pantalla). El préstamo del vecino aparece en el aviso de la mañana
+	GameState.new_game()
+	var site2: WorkSite = load("res://world/zones/barrio.tscn").instantiate()
+	site2.change_scene_on_zone_change = false
+	site2.autosave = false
+	add_child(site2)
+	await get_tree().process_frame
+	GameState.money = 0.0
+	site2.cart.import_state({"ice": 0.0, "fish": [], "lemons": 0})
+	GameState.advance_minutes(24 * 60)
+	site2.menus["summary"].close()
+	site2.start_next_day("barrio")
+	check(site2.hud._toast.text.contains(tr("HUD_RESCUE_LOAN").get_slice("%", 0).strip_edges().substr(0, 12)),
+		"el préstamo del vecino se ve en el aviso de la mañana")
+	site2.queue_free()
 	await get_tree().process_frame
 	get_tree().paused = false
 	GameState.new_game()

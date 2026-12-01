@@ -65,8 +65,10 @@ func _physics_process(delta: float) -> void:
 			position = position.move_toward(queue_target, speed * delta)
 			if state == State.TO_QUEUE and position.distance_to(queue_target) < 0.05:
 				state = State.WAITING
-			# La paciencia empieza a bajar desde que hace la fila.
-			patience -= delta
+			# La paciencia empieza a bajar desde que hace la fila (no mientras espera que el
+			# jugador responda a su regateo: ya recibió el pescado).
+			if state != State.HAGGLING:
+				patience -= delta
 			if patience <= 0.0 and spawner:
 				spawner.on_customer_gave_up(self)
 		State.LEAVING:

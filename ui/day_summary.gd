@@ -179,6 +179,7 @@ func _refresh_plan() -> void:
 			GameState.format_money(mission.reward)])
 	plan.append(tr("QUICK_TEST_NO_SAVE") if GameState.quick_test else tr("SUMMARY_AUTOSAVE"))
 	if GameState.is_demo_over():
+		plan.remove_at(plan.size() - 1)  # en la demo, el último día no se guarda
 		plan.append("")
 		plan.append(tr("DEMO_END"))
 	_next_button.text = "DEMO_END_BUTTON" if GameState.is_demo_over() else "SUMMARY_NEXT_DAY"

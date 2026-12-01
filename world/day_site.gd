@@ -137,6 +137,8 @@ func _begin_day() -> void:
 		lines.append_array(GameState.get_news_texts())
 	if GameState.quick_test:
 		lines.append(tr("QUICK_TEST_NOTE"))
+	lines.append_array(GameState.overnight_notes)
+	GameState.overnight_notes.clear()
 	hud.show_toast("\n".join(lines), 5.0)
 	Audio.set_location_mood()
 	ScreenFade.fade_in()

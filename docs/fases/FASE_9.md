@@ -68,6 +68,20 @@
   - Los pisos se eligen con el ratón, porque se cobran al elegirlos.
 - **Error corregido (venía de la Fase 3)**: el bus de turistas traía 5 personas, pero 4 aparecían por fuera del borde de la calle y desaparecían al instante. Llegaba un solo turista. Ahora llegan los cinco en fila. Esto se nota sobre todo en Girón, donde el bus llega uno de cada dos días.
 
+## Revisión completa del código (quinta entrega)
+Dos revisores leyeron todo el código buscando errores de juego. Los errores confirmados se corrigieron, cada uno con su prueba automática:
+- **Pescado perdido al cambiar de vehículo**: al salir de la plaza con el puesto fijo (30 espacios) hacia otra zona (triciclo de 20), se borraba el pescado que no cabía. Ahora se conserva todo.
+- **Viajar desde Noruega a la pescadería de Colombia** no vendía el pescado noruego (quedaba salmón que nadie pide). Ahora se vende a mitad de precio, como al viajar por la calle.
+- **El pescado de un regateo al cerrar el día** quedaba tirado en el piso y se perdía. Ahora vuelve a la carretilla.
+- **Un cliente regateando seguía perdiendo paciencia** mientras esperaba la respuesta del jugador, y se iba sin pagar aunque ya tenía su pescado. Ahora espera.
+- **Los avisos de la noche** (préstamo de un vecino, venta del pescado al viajar) no se veían. Ahora salen en el aviso de la mañana.
+- **El avance de la tabla pasaba de un paso a otro**: si el pedido cambiaba a medio filete, el siguiente paso arrancaba casi terminado. Ahora empieza de cero.
+- **Partidas de antes de la Fase 8**: las mejoras ya compradas no contaban para la misión "Mejores herramientas". Ahora sí.
+- **Clientes exigentes** hacían fila por pescado que después rechazaban, y bajaba la reputación. Ahora solo piden si hay pescado de la calidad que aceptan.
+- En el último día de la demo, el resumen ya no dice que la partida se guarda.
+
+**Material para Steam**: en la carpeta `marketing/` hay borradores de las cápsulas y del fondo y logo de la biblioteca, y 4 capturas sin interfaz a 1920×1080. Ver `marketing/README.md`.
+
 ## Qué NO se pudo hacer desde aquí
 - **Descargar packs CC0** (Kenney y otros): el sistema de permisos de este entorno bloqueó la descarga, porque había que simular un navegador. Ustedes los pueden bajar en un minuto desde su navegador y agregarlos siguiendo [MODELOS_3D.md](../MODELOS_3D.md). Si los suben a GitHub, yo los conecto.
 - **Crear el `.exe`**: las plantillas de exportación de Godot no se pueden descargar desde aquí. Desde su editor es una sola vez: **Editor → Administrar plantillas de exportación → Descargar** (ver [EXPORTAR.md](../EXPORTAR.md)).

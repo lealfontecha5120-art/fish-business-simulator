@@ -43,7 +43,8 @@ func _physics_process(delta: float) -> void:
 				position = position.move_toward(queue_target, speed * delta)
 			if state == State.TO_QUEUE and position.distance_to(queue_target) < 0.05:
 				state = State.WAITING
-			patience -= delta
+			if state != State.HAGGLING:
+				patience -= delta
 			if patience <= 0.0 and manager:
 				manager.on_customer_gave_up(self)
 	_update_label()

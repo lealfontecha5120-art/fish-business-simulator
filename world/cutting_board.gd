@@ -22,6 +22,8 @@ const STEP_SOUNDS := {
 }
 
 var _sound_timer := 0.0
+## Paso al que corresponde `progress` (si el pedido cambia a medio paso, se reinicia).
+var _progress_step := -1
 
 @onready var label: Label3D = $Label
 @onready var particles: CPUParticles3D = $Particles
@@ -169,6 +171,9 @@ func work(delta: float) -> void:
 	var step := get_current_step()
 	if step == -1:
 		return
+	if step != _progress_step:
+		progress = 0.0
+		_progress_step = step
 	_worked_this_frame = true
 	particles.color = STEP_COLORS.get(step, Color.WHITE)
 	_sound_timer -= delta

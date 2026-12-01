@@ -124,8 +124,14 @@ func _update_queue_targets() -> void:
 
 
 ## Unidades disponibles de una especie (carretilla + tabla) que no están ya pedidas.
-func available_stock(species_id: String) -> int:
-	var n := cart.stock_of(species_id) if cart else 0
+## Pescado de esa especie que queda para nuevos pedidos (solo cuenta el de calidad que
+## acepta el cliente: un cliente exigente no hace fila por pescado que va a rechazar).
+func available_stock(species_id: String, min_quality: int = Economy.Quality.REGULAR) -> int:
+	var n := 0
+	if cart:
+		for fish in cart.get_fish():
+			if fish.species.id == species_id and int(fish.get_quality()) <= min_quality:
+				n += 1
 	var board := cart.get_node_or_null("CuttingBoard") as CuttingBoard if cart else null
 	if board and board.fish and board.fish.species.id == species_id:
 		n += 1
@@ -145,8 +151,9 @@ func make_order(ctype: CustomerType = null, quantity := 1) -> FishOrder:
 			w *= float(ctype.species_preference.get(s.id, 1.0))
 		return w)
 	var wanted: FishSpecies = all_species[Economy.weighted_index(weights)]
-	if available_stock(wanted.id) < quantity:
-		var options := all_species.filter(func(s: FishSpecies) -> bool: return available_stock(s.id) >= quantity)
+	var min_quality: int = ctype.min_quality if ctype else Economy.Quality.REGULAR
+	if available_stock(wanted.id, min_quality) < quantity:
+		var options := all_species.filter(func(s: FishSpecies) -> bool: return available_stock(s.id, min_quality) >= quantity)
 		if options.is_empty() or randf() < 0.5:
 			return null
 		wanted = options[randi() % options.size()]
@@ -303,6 +310,11 @@ func _on_customer_left_street(c: Customer) -> void:
 
 func send_everyone_home() -> void:
 	for c in queue.duplicate():
+		var pending: FishItem = c.pending_fish
+		if pending and is_instance_valid(pending) and cart:
+			pending.collision_layer = 4
+			if cart.store_fish(pending):
+				c.pending_fish = null
 		c.give_back_pending_fish()
 		_leave_queue(c, "")
 	for c in customers:

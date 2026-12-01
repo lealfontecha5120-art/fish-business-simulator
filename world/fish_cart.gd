@@ -194,10 +194,18 @@ func import_state(state: Dictionary) -> void:
 		fish.queue_free()
 	ice_level = clampf(float(state.get("ice", 0.0)), 0.0, 100.0)
 	lemons = maxi(int(state.get("lemons", 0)), 0)
-	for data: Dictionary in state.get("fish", []):
+	# Si trae más pescado del que cabe hoy (por ejemplo, del puesto fijo de la plaza a otra zona),
+	# se queda con todo: nunca se pierde pescado pagado.
+	var saved: Array = state.get("fish", [])
+	if saved.size() > _slots.size():
+		_slots.resize(saved.size())
+	capacity = maxi(capacity, saved.size())
+	for data: Dictionary in saved:
 		var fish := FishItem.from_dict(data)
-		if fish == null or not store_fish(fish):
-			break
+		if fish == null:
+			continue  # una especie que ya no existe no borra el resto
+		if not store_fish(fish):
+			fish.queue_free()
 	_update_label()
 
 
