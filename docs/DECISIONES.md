@@ -1,0 +1,21 @@
+# Registro de decisiones
+
+Cada decisión tiene número, fecha, estado y motivo. Si se cambia una decisión, no se borra: se marca como **Reemplazada** y se crea una nueva.
+
+| ID | Fecha | Decisión | Estado | Motivo |
+|---|---|---|---|---|
+| D-001 | 2026-12-01 | Motor **Godot 4** | Aprobada | Gratuito, sin regalías, sus escenas y scripts son texto (Claude puede escribirlos y verificarlos), ligero para equipos modestos |
+| D-002 | 2026-12-01 | Lenguaje **GDScript** (no C#) | Propuesta | No requiere .NET, exporta más fácil, es más simple de leer para el equipo y es más rápido de iterar |
+| D-003 | 2026-12-01 | Versión exacta de Godot: la **última 4.x estable** al iniciar la Fase 1. Todo el equipo usa la misma | Propuesta | Mezclar versiones rompe el proyecto |
+| D-004 | 2026-12-01 | Plataforma: **PC Windows en Steam**. Móvil fuera de alcance | Aprobada | Decisión del equipo |
+| D-005 | 2026-12-01 | Título: **Fish Business Simulator** | Aprobada (verificar disponibilidad en Steam) | Decisión del equipo |
+| D-006 | 2026-12-01 | Estilo visual en la línea de *Supermarket Simulator*, con assets propios o CC0 | Aprobada | Decisión del equipo. Se inspira, no se copia |
+| D-007 | 2026-12-01 | Renderizador: **Forward+ con presets de calidad**. Si la GTX 1050 no alcanza los 60 FPS en Bajo, se evalúa el renderizador **Mobile**, y el **Compatibility** (OpenGL 3.3) como respaldo para GPU AMD antiguas | Propuesta (se valida en la Fase 1) | Godot 4 no usa DirectX 11: usa Vulkan, DirectX 12 u OpenGL. La GTX 1050 soporta Vulkan. La R9 270X tiene soporte limitado, así que debe probarse. En la página de Steam se pondrá "Vulkan / DirectX 12" en lugar de "DirectX 11" |
+| D-008 | 2026-12-01 | Ambientación inicial: **Área Metropolitana de Bucaramanga** (Santander, Colombia), con barrios y personajes ficticios | Aprobada | Decisión del equipo |
+| D-009 | 2026-12-01 | Primera zona internacional (fin de juego): **Noruega** | Aprobada | Decisión del equipo |
+| D-010 | 2026-12-01 | Modelo: **pago único**, sin microtransacciones ni moneda premium | Propuesta | En Steam los jugadores de simuladores rechazan las microtransacciones. Reemplaza la idea de "Perlas" |
+| D-011 | 2026-12-01 | Moneda del juego: nombre provisional **"Conchas" (₵)** | Pendiente | El equipo debe elegir el nombre |
+| D-012 | 2026-12-01 | Idiomas al lanzamiento: **español e inglés** | Propuesta | El inglés multiplica el público en Steam |
+| D-013 | 2026-12-01 | Datos de balance (precios, especies, zonas, herramientas) en **Resources de Godot (.tres)**, no dentro del código | Propuesta | Se pueden editar sin programar |
+| D-014 | 2026-12-01 | Flujo de Git: rama `main` estable; cada fase en una rama propia; el equipo prueba y aprueba antes de unir | Propuesta | Así `main` siempre funciona |
+| D-015 | 2026-12-01 | Assets gratuitos: solo **CC0** o licencias que permitan uso comercial. Todo se registra en `CREDITOS.md` | Aprobada | Para evitar problemas legales en Steam |

@@ -1,0 +1,213 @@
+# Fish Business Simulator — Documento de Diseño (GDD)
+
+> Documento vivo. Versión 0.1 (Fase 0). Todo número marcado como *provisional* se ajusta en la Fase 3 con la hoja de balance.
+
+## 1. Ficha
+
+| Campo | Valor |
+|---|---|
+| Título | **Fish Business Simulator** (verificar en Steam que no exista otro igual antes de crear la página) |
+| Género | Simulador de gestión + renovación |
+| Plataforma | PC Windows 10/11 64-bit (Steam). Linux/Steam Deck como extra futuro |
+| Motor | Godot 4 (GDScript) |
+| Cámara | Primera persona (principal) y tercera persona (alternable) |
+| Estilo | Low-poly limpio y luminoso, en la línea de *Supermarket Simulator* (sin copiar sus assets) |
+| Modelo de negocio | Juego de pago único en Steam. Sin microtransacciones |
+| Idiomas | Español (base) e inglés al lanzamiento |
+| Equipo | 2 personas (1 h/día cada una: pruebas, decisiones, arte) + Claude (código, diseño, documentación) |
+
+## 2. Visión
+
+> Empiezas vendiendo pescado con una carretilla en las calles del Área Metropolitana de Bucaramanga y, a fuerza de trabajo, terminas con tu pescadería, tu casa y una empresa que llega hasta los puertos de Noruega.
+
+## 3. Pilares
+
+1. **Satisfacción**: escamar, filetear, fregar y reparar se siente bien (sonido, animación, partículas, respuesta inmediata).
+2. **Progresión visible**: siempre sabes cuál es tu próxima mejora y te falta poco para lograrla.
+3. **Economía justa**: el esfuerzo y las buenas decisiones se pagan; no hay grind aburrido.
+4. **De la calle al imperio**: cada etapa se siente distinta.
+5. **Relajante y accesible**: tutorial gradual, castigos suaves, modo relajado.
+
+## 4. Ambientación
+
+### 4.1 Colombia — Área Metropolitana de Bucaramanga (juego principal)
+Ciudad ficticia inspirada en Bucaramanga, Floridablanca, Girón y Piedecuesta. Los nombres de barrios, negocios y personajes son **inventados**; solo se usan nombres de municipios como referencia geográfica.
+
+Detalle importante de ambientación: Santander no tiene mar. El pescado llega del río Magdalena (Barrancabermeja) y de la costa Caribe en camiones refrigerados. Esto justifica el sistema de **mayorista + frescura + hielo**.
+
+Temporadas con impacto en la demanda: **Semana Santa** (pico enorme), diciembre/fin de año, puentes festivos y temporada de lluvias.
+
+### 4.2 Noruega (contenido avanzado)
+Se desbloquea cuando el negocio ya es una distribuidora. Es un puerto pesquero ficticio inspirado en Bergen, con clima frío, auroras, salmón, bacalao (skrei), arenque y cangrejo real. El jugador abre una sucursal y además puede **importar** productos noruegos a Colombia.
+
+## 5. Bucles de juego
+
+| Escala | Bucle |
+|---|---|
+| Minuto a minuto | Atender cliente → pesar → preparar el corte → cobrar → reponer exhibición/hielo |
+| Día | Madrugar al mayorista → comprar según previsión → montar el puesto → vender → cerrar, limpiar, revisar ganancias |
+| Semana | Elegir mejoras, pagar gastos, aprovechar eventos y temporadas |
+| Largo plazo | Subir de etapa, comprar terreno, renovar, construir, comprar casa, contratar, expandirse a nuevas zonas y a Noruega |
+
+## 6. Etapas del negocio
+
+| # | Etapa | Qué cambia |
+|---|---|---|
+| 1 | **Carretilla** | Capacidad pequeña, hielo limitado, venta ambulante y permiso municipal |
+| 2 | **Triciclo con toldo** | Más capacidad, sombra (más frescura) y acceso a más calles |
+| 3 | **Puesto en plaza de mercado** | Ubicación fija, vitrina, clientes habituales y arriendo |
+| 4 | **Local propio** | Compra de terreno (menú estilo Sims), renovación (estilo House Flipper) y construcción |
+| 5 | **Pescadería grande + casa** | Cámara fría, empleados, inspecciones sanitarias, casa propia |
+| 6 | **Distribuidora** | Venta a restaurantes, delivery, sucursales en otras zonas |
+| 7 | **Internacional** | Noruega: sucursal y ruta de importación |
+
+## 7. Zonas y clientes
+
+### 7.1 Zonas (valores *provisionales*)
+
+| Zona (nombre de trabajo) | Desbloqueo | Flujo base (clientes/h) | Poder adquisitivo | Prefiere |
+|---|---|---|---|---|
+| Barrio popular "La Esperanza" | Inicio | 8 | Bajo | Mojarra, bocachico, precio bajo |
+| Plaza de mercado central | Etapa 2 | 14 | Bajo-medio | Variedad, regateo |
+| Casco colonial (Girón) | Etapa 3 | 10 (×2 fines de semana) | Medio | Turistas, pescado frito/preparado |
+| Residencial (Floridablanca) | Etapa 4 | 9 | Medio-alto | Filetes limpios, higiene alta |
+| Zona comercial | Etapa 5 | 16 | Medio | Rapidez, empacado |
+| Zona exclusiva | Etapa 5 + reputación 4★ | 6 | Alto | Salmón, mariscos, cortes premium |
+| Puerto noruego | Etapa 7 | 12 | Muy alto | Salmón, bacalao, cangrejo real |
+
+### 7.2 Llegada progresiva
+```
+clientes_por_hora = flujo_base_zona
+                  × mult_reputación   (1★ = 0.5 … 5★ = 2.0)
+                  × mult_hora         (mañana alta, mediodía media, tarde baja)
+                  × mult_clima        (lluvia 0.6)
+                  × mult_temporada    (Semana Santa 2.5)
+                  × mult_publicidad   (volantes, letrero, redes)
+                  × mult_atractivo    (limpieza + decoración + variedad)
+```
+
+### 7.3 Tipos de cliente
+| Tipo | Paciencia | Presupuesto | Comportamiento |
+|---|---|---|---|
+| Vecina habitual | Alta | Bajo | Vuelve si la tratas bien y da propina pequeña |
+| Regateador | Media | Bajo | Pide descuento; si aceptas, ganas fidelidad pero menos dinero |
+| Turista | Media | Medio | Paga más por preparados |
+| Restaurantero | Baja | Alto | Compra por kilos y exige calidad |
+| Exigente | Baja | Alto | Revisa frescura e higiene y deja reseña |
+| Ladrón ocasional | — | — | Evento raro. Se previene con vitrina o empleado |
+
+Satisfacción = f(tiempo de espera, calidad, precio vs. referencia de la zona, higiene, corte correcto). Afecta reputación y propinas.
+
+## 8. Producto: pescado
+
+### 8.1 Especies iniciales (Colombia)
+| Especie | Origen | Rareza | Notas |
+|---|---|---|---|
+| Mojarra roja (tilapia) | Cultivo | Común | La más vendida, barata |
+| Bocachico | Río Magdalena | Común | Muchas espinas, ideal para frito |
+| Bagre | Río Magdalena | Poco común | Para "viudo" y postas |
+| Cachama | Cultivo | Común | Económica |
+| Trucha | Cultivo de zona fría | Poco común | Filete |
+| Pargo rojo | Costa Caribe | Poco común | Premium para restaurantes |
+| Róbalo | Costa | Raro | Caro |
+| Sierra / corvina | Costa | Poco común | Postas |
+| Camarón | Costa | Poco común | Marisco, requiere más hielo |
+
+Noruega añade: salmón, bacalao (skrei), arenque, caballa, cangrejo real.
+
+### 8.2 Frescura y calidad
+- Cada pieza tiene un valor de **frescura (100 → 0)** que baja con el tiempo. Con calor baja más rápido; con hielo, vitrina o cámara fría, mucho más lento.
+- Calidad: **Fresco (≥80) / Bueno (≥50) / Regular (≥25) / Malo (<25)**. El pescado malo no se debe vender: si alguien lo compra, baja la reputación.
+- El hielo es un consumible con costo.
+
+### 8.3 Preparación (minijuegos cortos en primera persona)
+1. **Pesar** en la balanza (la precisión mejora con una balanza mejor).
+2. **Escamar**: arrastrar el escamador sobre el pescado. Las escamas saltan con partículas y sonido.
+3. **Eviscerar/limpiar**.
+4. **Cortar** según el pedido: entero, postas, filete o mariposa. Hay una guía de corte; si fallas, desperdicias.
+5. **Empacar** con hielo y bolsa.
+
+La calidad del corte y el desperdicio dependen de la herramienta y de la habilidad del jugador.
+
+## 9. Herramientas y mejoras
+
+| Herramienta | Niveles (ejemplo) | Mejora |
+|---|---|---|
+| Cuchillo | Básico → Cocina → Fileteador → Inoxidable → Profesional | Velocidad, menos desperdicio |
+| Escamador | Manual → Cepillo → Eléctrico → Industrial | Velocidad de escamado |
+| Balanza | Colgante → Mecánica → Digital → Con impresora de etiquetas | Precisión, confianza del cliente |
+| Conservación | Icopor → Nevera portátil → Vitrina refrigerada → Cámara fría | Frescura |
+| Tabla | Madera → Polietileno → Mesa de acero | Higiene |
+| Uniforme | Ropa común → Delantal → Uniforme completo | Higiene y reputación |
+| Vehículo | Carretilla → Triciclo → Puesto → Camioneta de reparto | Capacidad y zonas |
+
+## 10. Economía
+
+- **Moneda propia**: nombre provisional "Conchas" (símbolo ₵). *Decisión pendiente*.
+- Precio de compra en el mayorista: varía cada día ±15 % y depende de la temporada.
+- El jugador **fija su precio de venta** por kilo (como en Supermarket Simulator). Cada zona tiene un precio de referencia y, si te pasas mucho, el cliente no compra.
+- **Gastos**: permiso municipal, hielo, arriendo, servicios, sueldos e impuestos.
+- **Banco** (etapa 4+): préstamo e hipoteca con intereses.
+- Objetivos de ritmo (*provisional*):
+  - La 1.ª mejora (cuchillo) se compra en ~20 min de juego.
+  - El triciclo en ~1,5 h.
+  - El primer local en ~5–6 h.
+  - La casa en ~10 h.
+  - Noruega en ~25–30 h.
+
+## 11. Renovación y limpieza (inspirado en House Flipper)
+- Los locales y casas en venta pueden estar **abandonados**: son más baratos, pero hay que arreglarlos.
+- **Limpiar**: manchas, basura, moho, telarañas, vidrios sucios y mal olor (con indicador visual).
+- **Reparar**: tuberías, cableado, paredes, piso, puertas, ventanas y techo (minijuegos de 10 a 40 s).
+- **Remodelar**: demoler paredes, pintar, enchapar, cambiar piso.
+- **Lista de tareas** con % de avance. Al completarla, el local sube de valor y de atractivo.
+- **Antes / después** con una foto automática al terminar.
+
+## 12. Compra de terreno y construcción (inspirado en Los Sims 4)
+- Menú **"Mapa del barrio"**: vista aérea de la zona con lotes marcados. Al pasar el ratón por un lote se ve su ficha con tamaño, precio, tipo (comercial/residencial), estado (vacío/abandonado/listo), flujo de clientes estimado e impuesto. Tiene botón **Comprar**.
+- **Modo construir**: cámara aérea libre, rejilla, paredes, pisos, techos, puertas y ventanas.
+- **Modo comprar/decorar**: catálogo por categorías (refrigeración, exhibición, preparación, caja, decoración, letreros) con vista previa y rotación.
+- Normas: zonas de preparación, almacén, atención y baño. Las inspecciones sanitarias evalúan la distribución y la limpieza.
+
+## 13. Casa propia
+- Se compra en un terreno residencial con el mismo menú, y se renueva y decora igual.
+- Necesidades simples: **energía** y **ánimo** (sin hambre ni baño, para no agobiar). Dormir bien en una buena cama da un bono de velocidad al día siguiente.
+- Se puede cocinar el pescado propio para obtener bonificaciones temporales.
+
+## 14. Controles (PC)
+| Acción | Teclado/ratón | Mando |
+|---|---|---|
+| Moverse | WASD | Stick izq. |
+| Mirar | Ratón | Stick der. |
+| Interactuar / usar herramienta | Clic izq. / E | A / RT |
+| Acción secundaria | Clic der. | LT |
+| Cambiar cámara 1.ª/3.ª | V | Y |
+| Inventario / tablet de gestión | Tab | Select |
+| Modo construir | B | — |
+
+## 15. Estilo visual y audio
+- Referencia: *Supermarket Simulator* (Nokta Games). Usa low-poly semirrealista y limpio, con colores saturados suaves, iluminación brillante y amable, interfaz clara con iconos grandes y la primera persona como protagonista. **No se copia ningún asset, logo ni interfaz exacta.**
+- Ambiente colombiano: fachadas coloridas, toldos, motos, música ambiental tropical suave (licencia libre).
+- Ambiente noruego: casas de madera de colores, nieve y muelles.
+- Audio de alta prioridad: escamado, corte, hielo, caja registradora y bullicio de mercado.
+
+## 16. Requisitos técnicos
+
+| | Mínimo | Recomendado (equipo de desarrollo) |
+|---|---|---|
+| SO | Windows 10 64-bit | Windows 10/11 64-bit |
+| CPU | i5-3550 / Ryzen 5 2500X | i7-11400H |
+| RAM | 8 GB | 16 GB+ |
+| GPU | GTX 1050 / R9 270X | RTX 3050 4 GB |
+| Gráficos | Vulkan o DirectX 12 (ver DECISIONES D-007) | — |
+| Objetivo | 60 FPS en calidad Baja a 1080p (30 FPS como piso absoluto) | 60 FPS en Alta a 1080p |
+
+Presupuesto técnico: modelos low-poly, texturas ≤1K (atlas), máximo ~150 NPC simultáneos en la zona más grande, LOD y oclusión, e iluminación principalmente horneada o simple.
+
+## 17. Alcance
+
+**MVP / Acceso Anticipado (Fases 1 a 7)**: etapas 1 a 5, cuatro zonas de Colombia, ~10 especies, herramientas, renovación, compra de terreno, construcción, casa, guardado, español e inglés.
+
+**Lanzamiento 1.0 (Fases 8 y 9)**: empleados, delivery, distribuidora, zonas restantes, Noruega, misiones, logros de Steam y pulido.
+
+**Fuera de alcance**: multijugador, versión móvil y DLC.
