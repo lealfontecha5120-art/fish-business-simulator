@@ -46,7 +46,7 @@ func _test_zones() -> void:
 
 	var colombia := GameState.get_zone_species(GameState.get_zone("barrio"))
 	var norway := GameState.get_zone_species(GameState.get_zone("noruega"))
-	check(colombia.size() == 4 and colombia.all(func(s: FishSpecies) -> bool: return s.region == "colombia"), "en Colombia se venden las 4 especies de siempre")
+	check(colombia.size() == 6 and colombia.all(func(s: FishSpecies) -> bool: return s.region == "colombia"), "en Colombia se venden 6 especies")
 	check(norway.map(func(s: FishSpecies) -> String: return s.id).has("salmon") and norway.size() == 3,
 		"en Noruega se venden salmón, bacalao y caballa")
 	check(norway.all(func(s: FishSpecies) -> bool: return s.wholesale_price_per_kg > 0.0 and s.reference_price_per_kg > s.wholesale_price_per_kg),

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FishSpecies" format=3]
+
+[ext_resource type="Script" path="res://data/fish_species.gd" id="1_species"]
+
+[resource]
+script = ExtResource("1_species")
+id = "corvina"
+name_key = "FISH_CORVINA"
+region = "colombia"
+wholesale_price_per_kg = 6.5
+reference_price_per_kg = 9.5
+min_weight_kg = 0.8
+max_weight_kg = 1.6
+decay_multiplier = 1.0
+demand_weight = 0.7
+color = Color(0.72, 0.7, 0.62, 1)
+length_m = 0.55

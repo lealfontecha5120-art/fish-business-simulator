@@ -20,6 +20,7 @@ func run() -> void:
 	await _test_audit_fixes()
 	await _test_audit_fixes_shop()
 	await _test_seasons()
+	_test_new_species()
 	GameState.day_running = false
 	get_tree().paused = false
 
@@ -824,3 +825,14 @@ func _test_seasons() -> void:
 	await get_tree().process_frame
 	get_tree().paused = false
 	GameState.new_game()
+
+
+func _test_new_species() -> void:
+	print("-- Fase 9: especies nuevas (pargo rojo y corvina)")
+	for id in ["pargo", "corvina"]:
+		var s := GameState.get_species(id)
+		check(s != null and s.region == "colombia" and s.reference_price_per_kg > s.wholesale_price_per_kg, "existe %s y deja ganancia" % id)
+	var barrio := GameState.get_zone("barrio")
+	var florida := GameState.get_zone("floridablanca")
+	check(float(florida.species_demand.get("pargo", 1.0)) > float(barrio.species_demand.get("pargo", 1.0)) * 3.0,
+		"el pargo rojo se pide mucho más en Floridablanca que en el barrio")

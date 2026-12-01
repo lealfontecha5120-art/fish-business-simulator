@@ -106,6 +106,9 @@ Para que no todos los días sean iguales, hay temporadas que se repiten cada 6 s
   - Al empezar el día sale un aviso y la temporada aparece arriba, junto al clima.
 - Todo está en `data/seasons/` y se puede ajustar desde el Inspector.
 
+## Especies nuevas (séptima entrega)
+- **Pargo rojo** y **corvina**: pescados de Colombia más caros. En el barrio casi no se piden, así que el comienzo no cambia. Se piden mucho en Girón y en **Floridablanca**, que ahora rinde más (unos $56 por día para un jugador normal, antes $44).
+
 ## Qué NO se pudo hacer desde aquí
 - **Descargar packs CC0** (Kenney y otros): el sistema de permisos de este entorno bloqueó la descarga, porque había que simular un navegador. Ustedes los pueden bajar en un minuto desde su navegador y agregarlos siguiendo [MODELOS_3D.md](../MODELOS_3D.md). Si los suben a GitHub, yo los conecto.
 - **Crear el `.exe`**: las plantillas de exportación de Godot no se pueden descargar desde aquí. Desde su editor es una sola vez: **Editor → Administrar plantillas de exportación → Descargar** (ver [EXPORTAR.md](../EXPORTAR.md)).

@@ -21,7 +21,9 @@ customer_weights = {
 species_demand = {
 "bagre": 2.5,
 "cachama": 1.6,
-"mojarra": 0.8
+"mojarra": 0.8,
+"pargo": 0.8,
+"corvina": 1.0
 }
 weekend_multiplier = 1.35
 tourist_bus_chance = 0.35

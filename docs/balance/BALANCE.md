@@ -19,6 +19,10 @@ Después de cambiar algo, ejecute el simulador para ver el efecto (ver al final)
 | Bocachico | 2.60 | 4.40 | 1.80 | 0.65 kg | ≈ $1.17 | rápido (×1.2) |
 | Cachama | 2.80 | 4.60 | 1.80 | 0.85 kg | ≈ $1.53 | lento (×0.9) |
 | Bagre | 5.00 | 8.00 | 3.00 | 1.25 kg | ≈ $3.75 | lento (×0.8) |
+| Pargo rojo (Fase 9) | 9.00 | 13.00 | 4.00 | 0.90 kg | ≈ $3.60 | rápido (×1.1) |
+| Corvina (Fase 9) | 6.50 | 9.50 | 3.00 | 1.20 kg | ≈ $3.60 | normal (×1.0) |
+
+El pargo rojo y la corvina casi no se piden en el barrio (×0.15 y ×0.3), pero sí en Girón y sobre todo en Floridablanca (×2.2 y ×1.6). Así el comienzo no cambia y las zonas avanzadas rinden más. En el simulador, un jugador normal pasa de $44 a unos $56 por día en Floridablanca.
 
 La mojarra es la que más se pide, pero el bagre es el que más deja por pescado. Por eso la plaza, donde se pide más bagre, rinde más.
 

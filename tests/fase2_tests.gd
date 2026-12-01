@@ -20,7 +20,7 @@ func _test_data() -> void:
 	print("-- Fase 2: datos de balance y especies")
 	var b := GameState.balance
 	check(b != null, "se carga data/balance.tres")
-	check(GameState.get_zone_species(GameState.get_zone("barrio")).size() == 4, "en Colombia hay 4 especies (mojarra, bocachico, cachama, bagre)")
+	check(GameState.get_zone_species(GameState.get_zone("barrio")).size() == 6, "en Colombia hay 6 especies (mojarra, bocachico, cachama, bagre, pargo rojo y corvina)")
 	for s in GameState.species:
 		check(s.reference_price_per_kg > s.wholesale_price_per_kg,
 			"%s: se vende más caro de lo que cuesta" % s.id)
