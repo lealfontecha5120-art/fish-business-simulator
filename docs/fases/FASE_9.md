@@ -60,7 +60,7 @@
   - Con 24 h, la partida completa queda dentro de la meta (25–30 h). La casa llega algo tarde; ver la hoja de balance.
 
 ## Modo foto y mando (cuarta entrega)
-- **Modo foto**: **F10** oculta toda la interfaz y **F12** guarda una captura en PNG, en la carpeta `capturas` del juego (el aviso muestra dónde). Sirve para las capturas y el tráiler de Steam.
+- **Modo foto**: **F10** oculta toda la interfaz (también los globos de texto de las personas) y **F12** guarda una captura en PNG, en la carpeta `capturas` del juego (el aviso muestra dónde). Sirve para las capturas y el tráiler de Steam.
 - **Mando** (Xbox, PlayStation, Steam Deck):
   - **Para jugar**: stick izquierdo para moverse, derecho para mirar; X interactúa, A salta, B da la ñapa, Y cambia la cámara, Back abre el mapa, Start pausa y la cruceta hacia arriba entra al modo construir.
   - **En el modo construir**: la cruceta elige el mueble (←/→) y la categoría (↑/↓); A coloca, o levanta el mueble del centro; B cancela, Y rota, X vende, LB/RB giran la cámara y Start sale.

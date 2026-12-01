@@ -4,6 +4,9 @@ extends RefCounted
 ## y un globo de texto encima. Lo usan clientes, inspector y ladrón.
 
 
+## Grupo de los globos de texto de las personas (el modo foto los oculta).
+const BUBBLE_GROUP := "npc_bubble"
+
 const SKIN_TONES: Array[Color] = [Color(0.96, 0.8, 0.69), Color(0.87, 0.67, 0.52), Color(0.74, 0.55, 0.4),
 	Color(0.56, 0.39, 0.27), Color(0.42, 0.29, 0.2)]
 const HAIR_COLORS: Array[Color] = [Color(0.1, 0.08, 0.07), Color(0.25, 0.16, 0.1), Color(0.45, 0.3, 0.15),
@@ -50,6 +53,9 @@ static func build(body: CollisionObject3D, color: Color, hat: int, hat_color: Co
 	label.pixel_size = 0.0023
 	label.outline_size = 10
 	label.no_depth_test = true
+	label.add_to_group(BUBBLE_GROUP)
+	# Si se crea durante el modo foto, nace oculto.
+	label.visible = not body.get_tree().get_nodes_in_group("photo_mode_on").size() > 0 if body.is_inside_tree() else true
 	body.add_child(label)
 	return label
 

@@ -155,6 +155,12 @@ var photo_mode := false
 func set_photo_mode(enabled: bool) -> void:
 	photo_mode = enabled
 	visible = not enabled
+	# También se ocultan los globos de texto de clientes y empleados.
+	get_tree().call_group(NpcVisuals.BUBBLE_GROUP, "set_visible", not enabled)
+	if enabled:
+		add_to_group("photo_mode_on")
+	elif is_in_group("photo_mode_on"):
+		remove_from_group("photo_mode_on")
 	if not enabled:
 		show_toast(tr("HUD_PHOTO_MODE_OFF"), 2.0)
 

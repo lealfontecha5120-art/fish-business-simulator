@@ -475,10 +475,17 @@ func _test_photo_and_gamepad() -> void:
 		await get_tree().process_frame
 
 	# Modo foto: F10 oculta toda la interfaz
+	var bubble_owner := AnimatableBody3D.new()
+	site.add_child(bubble_owner)
+	var bubble := NpcVisuals.build(bubble_owner, Color.RED, CustomerType.Hat.NONE, Color.WHITE)
 	site.hud.set_photo_mode(true)
 	check(not site.hud.visible, "en modo foto se oculta toda la interfaz")
+	check(not bubble.visible, "en modo foto se ocultan los globos de texto de las personas")
+	var late_owner := AnimatableBody3D.new()
+	site.add_child(late_owner)
+	check(not NpcVisuals.build(late_owner, Color.RED, CustomerType.Hat.NONE, Color.WHITE).visible, "las personas que llegan durante el modo foto tampoco muestran globo")
 	site.hud.set_photo_mode(false)
-	check(site.hud.visible, "al salir del modo foto vuelve la interfaz")
+	check(site.hud.visible and bubble.visible, "al salir del modo foto vuelve la interfaz y los globos")
 	var shot := ScreenFade.save_screenshot()
 	check(shot == "" or FileAccess.file_exists(shot), "F12 guarda una captura (sin pantalla no hay imagen y no falla)")
 	if shot != "":
