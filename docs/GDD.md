@@ -143,7 +143,7 @@ La calidad del corte y el desperdicio dependen de la herramienta y de la habilid
 
 ## 10. Economía
 
-- **Moneda propia**: nombre provisional "Conchas" (símbolo ₵). *Decisión pendiente*.
+- **Moneda**: **dólar (US$)** en todo el juego (Colombia y Noruega).
 - Precio de compra en el mayorista: varía cada día ±15 % y depende de la temporada.
 - El jugador **fija su precio de venta** por kilo (como en Supermarket Simulator). Cada zona tiene un precio de referencia y, si te pasas mucho, el cliente no compra.
 - **Gastos**: permiso municipal, hielo, arriendo, servicios, sueldos e impuestos.

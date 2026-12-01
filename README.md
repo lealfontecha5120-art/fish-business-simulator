@@ -3,7 +3,7 @@
 Simulador de pescadería en primera y tercera persona para PC (Steam), hecho con Godot 4. Empiezas con una carretilla en las calles del Área Metropolitana de Bucaramanga y terminas con tu propia pescadería, tu casa y una empresa que llega hasta Noruega.
 
 ## Estado
-**Fase 0: Diseño** (en revisión por el equipo).
+**Fase 0: Diseño** — aprobada. Siguiente: Fase 1 (base técnica).
 
 ## Documentos
 | Archivo | Para qué |

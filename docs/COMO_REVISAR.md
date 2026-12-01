@@ -67,7 +67,7 @@ Ideas:
 ## E. Qué revisar en la FASE 0 (ahora)
 
 1. Lea `docs/GDD.md`. ¿Es el juego que imagina? Anote lo que cambiaría.
-2. Lea `docs/DECISIONES.md` y responda las que están **Propuesta** o **Pendiente**: apruébelas o cámbielas.
-3. Elija el **nombre de la moneda** (D-011).
+2. Lea `docs/DECISIONES.md` (todas aprobadas el 2026-12-01).
+3. Moneda: dólar (US$) — aprobada (D-011).
 4. Revise `docs/ROADMAP.md`. ¿El orden de las fases le parece bien?
 5. Busque en Steam "Fish Business Simulator" para ver si ya existe un juego con ese nombre.
