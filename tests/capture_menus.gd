@@ -26,6 +26,21 @@ func _ready() -> void:
 	menu._open_credits()
 	await _frames(10)
 	_save("creditos")
+	menu.queue_free()
+	# Libro de cuentas con días de ejemplo (en memoria, no se guarda)
+	GameState.new_game()
+	for i in 18:
+		var profit := 12.0 + i * 3.5 + float(i % 4) * 2.5 - (45.0 if i == 7 else 0.0)
+		GameState.zone_id = ["barrio", "plaza", "giron"][mini(i / 6, 2)]
+		GameState.record_history({"day": i + 1, "weekday": i % 7, "income": 60.0 + i * 5.0,
+			"expenses": 60.0 + i * 5.0 - profit, "profit": profit, "served": 6 + i})
+	var ledger := LedgerPage.new()
+	add_child(ledger)
+	ledger.visible = false
+	ledger.visible = true
+	await _frames(10)
+	_save("cuentas")
+	GameState.new_game()
 	get_tree().quit()
 
 

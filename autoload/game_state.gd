@@ -98,6 +98,9 @@ var employees: Array[String] = []
 ## Estadísticas acumuladas de toda la partida (para misiones y logros).
 var lifetime := {}
 var missions_done: Array[String] = []
+## Libro de cuentas: un resumen por día (los últimos HISTORY_MAX días), del más viejo al más nuevo.
+var history: Array[Dictionary] = []
+const HISTORY_MAX := 60
 ## Versión demo: se activa al exportar con la característica "demo" (o con la opción
 ## fish_business/demo del proyecto). Pocos días y solo el principio del juego.
 const DEMO_ZONES: Array[String] = ["barrio", "plaza"]
@@ -183,6 +186,7 @@ func new_game() -> void:
 	tutorial = {"bought": false, "prices": false, "prepared": false, "sold": false, "day_done": false}
 	employees = []
 	lifetime = {}
+	history = []
 	missions_done = []
 	sell_prices.clear()
 	for s in species:
@@ -226,7 +230,35 @@ func end_day() -> void:
 	next_market_news = _roll_market_news()
 	_merge_day_into_lifetime()
 	check_goals()
-	day_ended.emit(get_summary())
+	var summary := get_summary()
+	record_history(summary)
+	day_ended.emit(summary)
+
+
+## Anota el día en el libro de cuentas (solo lo necesario para la gráfica y la lista).
+func record_history(summary: Dictionary) -> void:
+	history.append({
+		"day": int(summary.get("day", day)), "weekday": int(summary.get("weekday", 0)),
+		"place": activity if activity != "" else zone_id, "mode": activity_mode,
+		"income": snappedf(float(summary.get("income", 0.0)), 0.01),
+		"expenses": snappedf(float(summary.get("expenses", 0.0)), 0.01),
+		"profit": snappedf(float(summary.get("profit", 0.0)), 0.01),
+		"served": int(summary.get("served", 0)), "reputation": snappedf(reputation, 0.01),
+	})
+	while history.size() > HISTORY_MAX:
+		history.remove_at(0)
+
+
+## Nombre del lugar de un día del libro de cuentas (zona, local, pescadería o casa).
+func history_place_name(entry: Dictionary) -> String:
+	var place := str(entry.get("place", ""))
+	var l := get_local(place)
+	if l:
+		if str(entry.get("mode", "")) == "shop" and l.renovated_name_key != "":
+			return tr(l.renovated_name_key)
+		return tr(l.name_key)
+	var z := get_zone(place)
+	return tr(z.name_key) if z and z.id == place else place
 
 
 ## Pasa al día siguiente: noche, clima, noticias y zona elegida.
@@ -1142,6 +1174,7 @@ func to_save_dict() -> Dictionary:
 		"activity": activity, "activity_mode": activity_mode, "properties": properties.duplicate(true),
 		"energy": energy, "mood": mood, "tutorial": tutorial.duplicate(),
 		"employees": employees.duplicate(), "lifetime": lifetime.duplicate(), "missions_done": missions_done.duplicate(),
+		"history": history.duplicate(true),
 	}
 
 
@@ -1174,6 +1207,13 @@ func from_save_dict(data: Dictionary) -> bool:
 	energy = clampf(float(data.get("energy", 100.0)), 0.0, 100.0)
 	mood = clampf(float(data.get("mood", balance.mood_base)), 0.0, 100.0)
 	lifetime = (data.get("lifetime", {}) as Dictionary).duplicate()
+	# Libro de cuentas (las partidas viejas no lo tienen: empieza vacío).
+	history.clear()
+	var saved_history: Variant = data.get("history", [])
+	if saved_history is Array:
+		for e: Variant in (saved_history as Array).slice(-HISTORY_MAX):
+			if e is Dictionary and (e as Dictionary).has("day") and (e as Dictionary).has("profit"):
+				history.append((e as Dictionary).duplicate())
 	if not lifetime.has("tools_count"):
 		# Partida de antes de las misiones: las mejoras ya compradas también cuentan.
 		var bought := 0

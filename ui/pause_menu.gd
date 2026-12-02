@@ -8,6 +8,7 @@ var _resume_button: Button
 var _options: OptionsMenu
 var _how_to: HowToPlay
 var _goals: GoalsPage
+var ledger: LedgerPage
 
 
 func _ready() -> void:
@@ -38,6 +39,9 @@ func _ready() -> void:
 	var goals_button := UIStyle.make_button("MENU_GOALS")
 	goals_button.pressed.connect(_open_goals)
 	column.add_child(goals_button)
+	var ledger_button := UIStyle.make_button("MENU_LEDGER")
+	ledger_button.pressed.connect(_open_ledger)
+	column.add_child(ledger_button)
 	var main_menu_button := UIStyle.make_button("MENU_MAIN_MENU_LOSE_DAY")
 	main_menu_button.custom_minimum_size.x = 520
 	main_menu_button.pressed.connect(_go_to_main_menu)
@@ -60,6 +64,10 @@ func _ready() -> void:
 	_goals.visible = false
 	_goals.closed.connect(_close_options)
 	add_child(_goals)
+	ledger = LedgerPage.new()
+	ledger.visible = false
+	ledger.closed.connect(_close_options)
+	add_child(ledger)
 
 	visible = false
 
@@ -76,7 +84,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if not event.is_action_pressed("pause"):
 		return
-	if _options.visible or _how_to.visible or _goals.visible:
+	if _options.visible or _how_to.visible or _goals.visible or ledger.visible:
 		_close_options()
 	elif visible:
 		resume()
@@ -116,10 +124,16 @@ func _open_goals() -> void:
 	_goals.visible = true
 
 
+func _open_ledger() -> void:
+	_root.visible = false
+	ledger.visible = true
+
+
 func _close_options() -> void:
 	_options.visible = false
 	_how_to.visible = false
 	_goals.visible = false
+	ledger.visible = false
 	_root.visible = true
 	_resume_button.grab_focus.call_deferred()
 

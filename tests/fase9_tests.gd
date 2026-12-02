@@ -21,6 +21,7 @@ func run() -> void:
 	await _test_audit_fixes_shop()
 	await _test_audit_fixes_ui()
 	await _test_cleaner()
+	await _test_ledger()
 	await _test_seasons()
 	_test_new_species()
 	await _test_influencer()
@@ -1201,6 +1202,74 @@ func _test_cleaner() -> void:
 	site.queue_free()
 	await get_tree().process_frame
 	get_tree().paused = false
+	GameState.new_game()
+
+
+# --- Libro de cuentas ----------------------------------------------------------------
+
+func _test_ledger() -> void:
+	print("-- Fase 9: libro de cuentas")
+	GameState.new_game()
+	check(GameState.history.is_empty(), "una partida nueva empieza sin días anotados")
+	# Un día real: al terminar se anota con su ganancia
+	GameState.missions_done.assign(GameState.missions.map(func(m: GoalData) -> String: return m.id))  # sin premios de misiones
+	GameState.start_day()
+	GameState.stats["revenue"] = 80.0
+	GameState.stats["fish_cost"] = 30.0
+	GameState.stats["served"] = 9
+	var expected: float = GameState.get_summary()["profit"]
+	GameState.end_day()
+	check(GameState.history.size() == 1 and is_equal_approx(float(GameState.history[0]["profit"]), expected)
+		and int(GameState.history[0]["served"]) == 9 and str(GameState.history[0]["place"]) == "barrio",
+		"al terminar el día se anota la ganancia, los clientes y el lugar")
+	check(GameState.history_place_name(GameState.history[0]) == tr(GameState.get_zone("barrio").name_key), "el libro dice dónde trabajó")
+	# Se guardan los últimos 60 días
+	for i in 70:
+		GameState.day += 1
+		GameState.record_history({"day": GameState.day, "weekday": GameState.get_weekday(), "income": 50.0 + i,
+			"expenses": 40.0, "profit": 10.0 + i - (30.0 if i % 5 == 0 else 0.0), "served": 5})
+	check(GameState.history.size() == GameState.HISTORY_MAX and int(GameState.history[-1]["day"]) == GameState.day,
+		"el libro guarda los últimos %d días" % GameState.HISTORY_MAX)
+	# Se guarda con la partida (y una partida vieja sin libro carga bien)
+	var data: Dictionary = JSON.parse_string(JSON.stringify(GameState.to_save_dict()))
+	var last_profit := float(GameState.history[-1]["profit"])
+	GameState.new_game()
+	check(GameState.from_save_dict(data) and GameState.history.size() == GameState.HISTORY_MAX
+		and is_equal_approx(float(GameState.history[-1]["profit"]), last_profit), "el libro de cuentas se guarda con la partida")
+	data.erase("history")
+	check(GameState.from_save_dict(data) and GameState.history.is_empty(), "una partida guardada sin libro carga bien")
+	data["history"] = [{"day": 3, "profit": 12.5}, "basura", {"sin": "datos"}]
+	check(GameState.from_save_dict(data) and GameState.history.size() == 1, "si el libro guardado tiene datos dañados, se ignoran")
+
+	# La página: totales, gráfica de 14 días y la lista
+	GameState.new_game()
+	for i in 20:
+		GameState.record_history({"day": i + 1, "weekday": i % 7, "income": 60.0, "expenses": 40.0 + (50.0 if i == 18 else 0.0),
+			"profit": 20.0 - (50.0 if i == 18 else 0.0) + (40.0 if i == 9 else 0.0), "served": 6})
+	var page := LedgerPage.new()
+	add_child(page)
+	page.visible = false
+	page.visible = true
+	for i in 3:
+		await get_tree().process_frame
+	check(page.chart.values.size() == LedgerPage.CHART_DAYS, "la gráfica muestra los últimos %d días" % LedgerPage.CHART_DAYS)
+	check(page.summary_label.text.contains(tr("LEDGER_BEST") % [10, GameState.format_money(60.0)]), "dice cuál fue el mejor día")
+	check(page._body.get_child_count() == 40, "la lista tiene todos los días anotados")
+	var loss_index := page.chart.values.find(-30.0)
+	var gain_bar := page.chart.bar_rect(0)
+	var loss_bar := page.chart.bar_rect(loss_index)
+	check(loss_index != -1 and gain_bar.end.y <= page.chart.zero_y() + 0.5 and loss_bar.position.y >= page.chart.zero_y() - 0.5 and loss_bar.size.y > 0.0,
+		"las ganancias van hacia arriba y las pérdidas hacia abajo")
+	check(_focus_in(page), "el botón Volver tiene el foco")
+	page.queue_free()
+	GameState.history.clear()
+	var empty_page := LedgerPage.new()
+	add_child(empty_page)
+	empty_page.visible = false
+	empty_page.visible = true
+	check(empty_page.summary_label.text == tr("LEDGER_EMPTY") and empty_page.chart.values.is_empty(), "sin días anotados explica qué va a aparecer")
+	empty_page.queue_free()
+	await get_tree().process_frame
 	GameState.new_game()
 
 

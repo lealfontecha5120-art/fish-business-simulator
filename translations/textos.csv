@@ -675,7 +675,7 @@ HOWTO_STAFF,"En el tablero de su pescadería pulse 'Empleados'. El ayudante atie
 HOWTO_ZONES_TITLE,Zonas: de Bucaramanga a Noruega,Zones: from Bucaramanga to Norway
 HOWTO_ZONES,"Con más reputación puede comprar el permiso de nuevas zonas en el resumen del día: la plaza de mercado, Girón (turistas los fines de semana), Floridablanca (pagan más, pero son exigentes) y, al final, Noruega: salmón, bacalao y caballa, el pescado dura más por el frío y todo vale más. Al viajar entre Colombia y Noruega, el pescado de la carretilla se le vende al mayorista a mitad de precio. Hay temporadas: la Semana Santa (cada 6 semanas, la de más ventas), la Feria de Bucaramanga (más turistas) y en Noruega la temporada del bacalao. El resumen del día avisa unos días antes.","With more reputation you can buy permits for new zones in the end-of-day summary: the market hall, Girón (tourists on weekends), Floridablanca (they pay more but are demanding) and finally Norway: salmon, cod and mackerel, fish lasts longer in the cold and everything is worth more. When traveling between Colombia and Norway, the fish in your cart is sold to the wholesaler at half price. There are seasons: Holy Week (every 6 weeks, the best for sales), the Bucaramanga Fair (more tourists) and cod season in Norway. The end-of-day summary warns you a few days ahead."
 HOWTO_GOALS_TITLE,Misiones y logros,Missions and achievements
-HOWTO_GOALS,Esc → 'Misiones y logros'. Las misiones guían la partida y cada una da un premio en dinero; la próxima aparece en el resumen del día. Los logros se guardan en esta computadora aunque empiece otra partida.,Esc → 'Missions and achievements'. Missions guide your game and each one gives a cash reward; the next one appears in the end-of-day summary. Achievements are saved on this computer even if you start another game.
+HOWTO_GOALS,Esc → 'Misiones y logros'. Las misiones guían la partida y cada una da un premio en dinero; la próxima aparece en el resumen del día. Los logros se guardan en esta computadora aunque empiece otra partida. En Esc → 'Cuentas' ve la ganancia de cada día en una gráfica y la lista de ingresos y gastos.,Esc → 'Missions and achievements'. Missions guide your game and each one gives a cash reward; the next one appears in the end-of-day summary. Achievements are saved on this computer even if you start another game. In Esc → 'Ledger' you can see each day's profit in a chart and a list of income and expenses.
 SUMMARY_MISSION_REWARDS,Premios de misiones: %s,Mission rewards: %s
 SUMMARY_DELIVERY_REVENUE,Domicilios: %s,Deliveries: %s
 SUMMARY_LEFTOVER_SHOP,Pescado que quedó en el local: %d (en vitrinas y neveras),Fish left in the shop: %d (in cases and fridges)
@@ -776,3 +776,12 @@ STAFF_CLEANER_GOING,Aseador: va a limpiar una mancha,Cleaner: going to a stain
 STAFF_CLEANER_WORKING,Aseador: limpiando (%d %%),Cleaner: cleaning (%d%%)
 SUMMARY_CLEANER,Manchas que limpió su aseador: %d,Stains cleaned by your cleaner: %d
 GOAL_SHOP_CLEANER,Su aseador está limpiando las manchas del piso (%d). Atienda a sus clientes,Your cleaner is cleaning the floor stains (%d). Serve your customers
+MENU_LEDGER,Cuentas,Ledger
+LEDGER_TITLE,Libro de cuentas,Ledger
+LEDGER_EMPTY,"Todavía no hay días anotados. Al terminar cada día, aquí aparecen sus ingresos, gastos y ganancia.","No days recorded yet. At the end of each day, your income, expenses and profit appear here."
+LEDGER_WEEK,Últimos %d días: ganancia %s (en promedio %s por día),Last %d days: profit %s (%s per day on average)
+LEDGER_BEST,Mejor día: el día %d (%s),Best day: day %d (%s)
+LEDGER_TOTAL,Ganancia de los %d días anotados: %s,Profit over the %d recorded days: %s
+LEDGER_DAY_SHORT,D%d,D%d
+LEDGER_ROW_TITLE,Día %d · %s · %s,Day %d · %s · %s
+LEDGER_ROW_DETAIL,Ingresos %s · Gastos %s · Ganancia %s · Clientes atendidos: %d,Income %s · Expenses %s · Profit %s · Customers served: %d
