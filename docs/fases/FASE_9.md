@@ -203,9 +203,14 @@ Una quinta revisión probó lo último (partidas, libro de cuentas, decoración 
   - Con solo partidas dañadas, "Cargar partida" sigue a mano para borrarlas.
 - **El ayudante ya no tapa la tabla** (igual que el aseador).
 
+## El juego para Windows (entrega final)
+- Claude exportó el **juego completo** y la **demo** para Windows y se los mandó en dos `.zip` (37 MB cada uno). Cada uno trae el `.exe` y un `LEEME.txt` con las instrucciones.
+- Se abren con doble clic, sin instalar nada. Como el `.exe` no está firmado, Windows puede decir "Windows protegió su PC": **Más información → Ejecutar de todas formas**.
+- Antes de mandarlos, se probó que el juego exportado abre la calle y la pescadería sin errores, y que el `.exe` lleva el ícono del pez.
+- Para exportarlos ustedes mismos más adelante: [EXPORTAR.md](../EXPORTAR.md).
+
 ## Qué NO se pudo hacer desde aquí
 - **Descargar packs CC0** (Kenney y otros): el sistema de permisos de este entorno bloqueó la descarga, porque había que simular un navegador. Ustedes los pueden bajar en un minuto desde su navegador y agregarlos siguiendo [MODELOS_3D.md](../MODELOS_3D.md). Si los suben a GitHub, yo los conecto.
-- **Crear el `.exe`**: las plantillas de exportación de Godot no se pueden descargar desde aquí. Desde su editor es una sola vez: **Editor → Administrar plantillas de exportación → Descargar** (ver [EXPORTAR.md](../EXPORTAR.md)).
 - **Probar en el PC mínimo y medir los FPS**: solo lo pueden hacer ustedes.
 - **Cuenta de Steamworks, App ID, página de la tienda y tráiler**: son trámites suyos (ver [STEAM.md](../STEAM.md)).
 
