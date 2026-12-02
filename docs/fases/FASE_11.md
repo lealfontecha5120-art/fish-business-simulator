@@ -365,22 +365,20 @@ Un revisor que no hizo el trabajo comparó las capturas de antes y después con 
 - Girón tiene ambiente, nubes y tono AgX; oclusión desde Media, SSIL en Alta y Ultra, y nada caro en Baja.
 - En los interiores hay luz de día detrás de las ventanas, el vidrio brilla, hay lámparas con bombillo que se esconden con el techo, luz que entra por las ventanas y la sonda de reflejos solo desde Media; al abrir un interior en Alta ya tiene oclusión y luz rebotada.
 
-### Rendimiento (después del Paso 4)
+### Rendimiento (después del Paso 4, versión de la ronda 2)
 | Escena | Renderizador | Calidad | Llamadas de dibujo (sombras) | Paso 3 | Cambio | Triángulos |
 |---|---|---|---|---|---|---|
-| Plaza "calle" | Forward+ | Media | **233** (121) | 232 (121) | 0 % | 216 mil |
-| Plaza "calle" | Forward+ | Baja | 153 (41) | 152 (41) | +1 % | 183 mil |
-| Plaza "llena" | Forward+ | Media | **290** (168) | 289 (168) | 0 % | 277 mil |
-| Barrio "calle" | Forward+ | Media | 207 (107) | 207 (107) | 0 % | 188 mil |
-| Barrio "calle" | Forward+ | Baja | 135 (35) | 135 (35) | 0 % | 120 mil |
-| Plaza "calle" | OpenGL | Media | **237** | 236 | 0 % | 216 mil |
-| Plaza "calle" | OpenGL | Baja | 155 | 154 | +1 % | 183 mil |
-| Plaza "llena" | OpenGL | Media | **294** | 293 | 0 % | 277 mil |
-| Barrio "calle" | OpenGL | Media | 212 | 212 | 0 % | 188 mil |
+| Plaza "calle" | Forward+ | Media | **227** (116) | 226 (116) | 0 % | 220 mil |
+| Plaza "calle" | Forward+ | Baja | 150 (39) | — | — | 185 mil |
+| Plaza "llena" | Forward+ | Media | **284** (163) | 283 (163) | 0 % | 280 mil |
+| Barrio "calle" | Forward+ | Media | 207 (107) | — | — | 188 mil |
+| Barrio "calle" | Forward+ | Baja | 135 (35) | — | — | 120 mil |
+| Plaza "calle" | OpenGL | Media | **231** | — | — | 220 mil |
+| Plaza "calle" | OpenGL | Baja | 152 | — | — | 185 mil |
+| Plaza "llena" | OpenGL | Media | **288** | — | — | 280 mil |
+| Barrio "calle" | OpenGL | Media | 212 | — | — | 188 mil |
 
-- Una llamada de dibujo más (las nubes de las zonas que no las tenían) y unos 11 mil triángulos más. Todo queda lejos del límite de 450.
-- Interiores: unas 95 a 99 llamadas por vista en la pescadería, con o sin oclusión.
-- Las calidades se comprobaron al cargar: en Baja no hay SSAO, SSIL ni brillo; en Media hay SSAO y brillo; en Alta, además, SSIL.
+- Una llamada de dibujo más que al cierre del Paso 3 (las nubes de cada zona). Todo lejos del límite de 450; la calidad Baja sigue liviana.
 
 ### Revisión independiente
 Un revisor que no hizo el trabajo comparó cada captura con la del final del Paso 3 (mismos assets) y midió brillo y saturación.
@@ -396,7 +394,8 @@ Un revisor que no hizo el trabajo comparó cada captura con la del final del Pas
   - al amanecer las sombras quedaban café: ambiente de amanecer más neutro en la plaza, Girón y Floridablanca;
   - las mismas nubes salían en el mismo sitio en todas las zonas: semilla propia por zona; con lluvia son grises; en Noruega, más altas y lejanas;
   - quedan como decisión (D-151, D-153): no hay ventanas encendidas de noche (no hay noche jugable) y las vitrinas siguen en barniz.
-- **Ronda 2**: en curso.
+- **Ronda 2: no pasa** por una regresión nueva: el brillo de luz de día del vidrio también se ponía en los vidrios rotos del local abandonado (dejaba de verse el vidrio oscuro con grietas de D-142). Los 12 hallazgos de la ronda 1 quedaron resueltos o cerrados con decisión. Se corrigió: el vidrio brilla solo cuando está limpio o se cambia (al cargar, si la tarea ya estaba hecha, y al terminarla), con prueba; y esta tabla de rendimiento quedó con la medición de la ronda 2.
+- **Ronda 3**: en curso.
 
 ---
 

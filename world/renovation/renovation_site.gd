@@ -99,20 +99,20 @@ func _apply_interior_look() -> void:
 		if node is Node3D and (node is GreyboxBlock or node is RenoObject):
 			windows.append(node as Node3D)
 	# El vidrio de las ventanas brilla un poco con el color del cielo: es lo más claro del cuarto y
-	# se lee como luz de día (sin brillo parecían paneles azules pintados).
+	# se lee como luz de día (sin brillo parecían paneles azules pintados). El vidrio roto del local
+	# abandonado no: brilla cuando se cambia (RenoObject.apply_done).
 	for w in windows:
 		var glass: StandardMaterial3D = null
 		if w is RenoObject:
-			glass = (w as RenoObject)._material
+			if (w as RenoObject).done:
+				glass = (w as RenoObject)._material
 		elif w is GreyboxBlock and (w as GreyboxBlock).get_mesh_instance():
 			var mi := (w as GreyboxBlock).get_mesh_instance()
 			glass = StandardMaterial3D.new()
 			glass.albedo_color = (w as GreyboxBlock).color
 			mi.material_override = glass
 		if glass:
-			glass.emission_enabled = true
-			glass.emission = Color(0.78, 0.88, 1.0)
-			glass.emission_energy_multiplier = 0.6
+			RenoObject.glow_glass(glass)
 	for w in windows:
 		var light := OmniLight3D.new()
 		light.name = "Daylight"

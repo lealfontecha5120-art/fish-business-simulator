@@ -852,11 +852,17 @@ func _test_interior_light() -> void:
 		"las lámparas tienen pantalla y bombillo")
 	# Las lámparas van dentro del techo: en el modo construir se esconden con él.
 	check(ceiling != null and bulbs != null and ceiling.is_ancestor_of(bulbs), "las lámparas se esconden con el techo")
-	var glowing := 0
+	# El vidrio roto del local abandonado sigue oscuro (con sus grietas); al cambiarlo, brilla.
+	var broken: RenoObject = null
+	var broken_glowing := 0
 	for node in site.find_children("Window*", "", true, false):
-		if node is RenoObject and (node as RenoObject)._material.emission_enabled:
-			glowing += 1
-	check(glowing >= 1, "el vidrio de las ventanas brilla con la luz del día (%d)" % glowing)
+		if node is RenoObject and not (node as RenoObject).done:
+			broken = node as RenoObject
+			broken_glowing += 1 if broken._material.emission_enabled else 0
+	check(broken != null and broken_glowing == 0, "el vidrio roto no brilla como vidrio limpio")
+	if broken:
+		broken.apply_done()
+	check(broken != null and broken._material.emission_enabled, "al cambiar el vidrio, brilla con la luz del día")
 	check(not site.find_children("Daylight", "OmniLight3D", true, false).is_empty(), "entra luz de día por las ventanas")
 	var probe := site.get_node_or_null("RoomReflections") as ReflectionProbe
 	var saved := int(Settings.get_value("quality"))

@@ -258,6 +258,18 @@ func work_seconds() -> float:
 	return base / (GameState.tool_effect(effect) * GameState.work_speed_multiplier())
 
 
+## Vidrio con luz de día (Paso 4 de la Fase 11): brilla un poco con el color del cielo. Solo el
+## vidrio limpio o nuevo: el roto del local abandonado sigue oscuro con sus grietas (D-142).
+const GLASS_GLOW := Color(0.78, 0.88, 1.0)
+const GLASS_GLOW_ENERGY := 0.6
+
+
+static func glow_glass(m: StandardMaterial3D) -> void:
+	m.emission_enabled = true
+	m.emission = GLASS_GLOW
+	m.emission_energy_multiplier = GLASS_GLOW_ENERGY
+
+
 ## Marca el objeto como terminado (al cargar la partida, sin cobrar ni avisar).
 func apply_done() -> void:
 	done = true
@@ -280,6 +292,9 @@ func apply_done() -> void:
 		if task == "tile":
 			visible = false
 			collision_layer = 0
+		# El vidrio nuevo deja entrar la luz del día.
+		if task == "window":
+			glow_glass(_material)
 	if _particles:
 		_particles.emitting = false
 
