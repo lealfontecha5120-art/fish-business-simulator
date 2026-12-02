@@ -1260,6 +1260,10 @@ func _test_ui_review_fixes() -> void:
 	await get_tree().process_frame
 	site.spawner.auto_spawn = false
 	var hud: Node = site.hud
+	# Íconos en textura: la copia escala sus formas a los píxeles de destino (a 720p un ícono de 30
+	# mide 20 píxeles; a 1440p, 40). Así salen completos con cualquier escala de interfaz.
+	check(is_equal_approx(HudIcon.bake_scale(20, 30.0) * 30.0, 20.0) and is_equal_approx(HudIcon.bake_scale(40, 30.0) * 30.0, 40.0),
+		"los íconos se dibujan completos en su textura con cualquier escala de interfaz")
 	var interact := Settings.get_binding_text("interact", false)
 	check(not (hud._key_parts(interact) as Array).is_empty(), "la tecla de usar sale como tecla (%s)" % interact)
 	var not_keys := []

@@ -113,6 +113,8 @@ func _fit_layout() -> void:
 	var narrow := get_viewport_rect().size.x < WIDE_LAYOUT_WIDTH
 	_grid.columns = 2 if narrow else 4
 	_panel.custom_minimum_size.x = 860.0 if narrow else 1560.0
+	# Una opción por fila: filas un poco más juntas para que todo quepa en la Steam Deck al 120 %.
+	_grid.add_theme_constant_override("v_separation", 7 if narrow else 10)
 
 
 func _unhandled_input(event: InputEvent) -> void:

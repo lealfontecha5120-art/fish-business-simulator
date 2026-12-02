@@ -48,7 +48,7 @@ func _draw() -> void:
 	# Píxeles de verdad en pantalla (con la escala de la interfaz).
 	if _bake_copy:
 		# Llena toda la textura: las formas se dibujan a `side` y se agrandan o achican a sus píxeles.
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * (float(_bake_px) / side))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * bake_scale(_bake_px, side))
 		_draw_shape()
 		return
 	var ui_scale := get_viewport().get_final_transform().get_scale().x if is_inside_tree() else 1.0
@@ -61,6 +61,12 @@ func _draw() -> void:
 	if px >= 8 and not _baking.has(key) and is_inside_tree() and DisplayServer.get_name() != "headless":
 		_baking[key] = true
 		_bake.call_deferred(kind, px, side)
+
+
+## Escala con la que la copia dibuja sus formas en la textura: de `side` (tamaño del ícono en la
+## interfaz) a `px` (píxeles de la textura, con la escala de la interfaz).
+static func bake_scale(px: int, side: float) -> float:
+	return float(px) / side if side > 0.0 else 1.0
 
 
 ## Dibuja el ícono una vez en una textura (en un SubViewport) y avisa a los íconos para que la usen.

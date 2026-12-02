@@ -507,7 +507,7 @@ Un revisor que no hizo el trabajo comparó las capturas con las del Paso 4 y mid
 
 ---
 
-## Paso 7: interfaz final 🚧
+## Paso 7: interfaz final ✅
 
 ### Qué se hizo
 - **Íconos propios** (`ui/hud_icon.gd`, D-165): dinero, día, reloj, lugar, clima, reputación, energía, ánimo, pescado, hielo, temporada, objetivo y renovación, dibujados con la paleta y borde azul noche.
@@ -522,7 +522,7 @@ Un revisor que no hizo el trabajo comparó las capturas con las del Paso 4 y mid
 ### Rendimiento
 La interfaz suma llamadas de dibujo propias (2D), que cuentan en el límite de 450: desde la revisión 1 la medición las anota aparte. Se mide junto con el Paso 8.
 
-### Revisión independiente
+### Revisión independiente (3 rondas)
 - **Ronda 1** (junto con el Paso 8): **no pasa** (2 hallazgos altos). Se corrigió:
   - el aviso dibujaba como tecla cosas que no son teclas ("Vecina habitual", "Tabla de cortar"): ahora solo las teclas y botones de verdad; el clic, con el dibujo del ratón; "Mantenga clic" y "Pulse X" con la palabra como texto; hay prueba;
   - las tarjetas se montaban (la guía del primer día tapaba la tecla del aviso y, al 120 %, los avisos de arriba quedaban bajo el estado): el aviso sube si se cruza con la guía y los avisos de arriba usan el espacio libre, con salto de línea;
@@ -535,11 +535,12 @@ La interfaz suma llamadas de dibujo propias (2D), que cuentan en el límite de 4
   - los avisos de arriba quedaban corridos a la izquierda aunque cupieran al centro: van centrados en la pantalla cuando caben y dejan libre el contador de FPS (F3);
   - el logo quedaba pegado al borde del panel: el panel del menú es un poco más ancho;
   - detalles: F3 muestra el escalado que de verdad se usa, ESTILO.md tiene la fila del Paso 8 y los comentarios de `ui_style.gd` quedaron en su sitio.
-- **Ronda 3**: en curso.
+- **Ronda 3: pasa** (junto con el Paso 8). Los íconos salen completos a 720p, en la Steam Deck al 120 % y a 1440p; Opciones cabe; los avisos de arriba van centrados cuando caben. Se corrigieron también dos detalles bajos: en la Deck al 120 % las filas de Opciones van un poco más juntas para que quepa todo, y hay prueba de la escala con que se dibujan los íconos en su textura.
+- Antes y después: `docs/arte/antes_despues/paso7/` (HUD, menús, opciones y los avisos en la Steam Deck al 120 %).
 
 ---
 
-## Paso 8: rendimiento y opciones 🚧
+## Paso 8: rendimiento y opciones ✅
 
 ### Qué se hizo
 - **Escalado de la imagen** (Opciones, D-168): con la escala de resolución 3D por debajo de 100 %, la imagen se agranda con el método elegido: básico, AMD FSR 1 o **AMD FSR 2** (con FSR 2 se apaga el MSAA: él suaviza los bordes). En OpenGL queda el básico.
@@ -552,12 +553,13 @@ La interfaz suma llamadas de dibujo propias (2D), que cuentan en el límite de 4
 ### Rendimiento
 Se mide en el proyecto al cerrar la revisión (en la copia de integración, el Paso 6 dejó la plaza llena en 325 de 450).
 
-### Revisión independiente
+### Revisión independiente (3 rondas)
 - **Ronda 1** (junto con el Paso 7): **no pasa**. Se corrigió:
   - "Agrandar la imagen con" se podía elegir aunque no hiciera nada: ahora se llama "Al bajar la escala, usar", se apaga con la escala al 100 % o en OpenGL y dice cuál es rápido y cuál pesado; se quitaron las cifras sin medir ("30–50 %");
   - la guía `docs/arte/medir_fps.md` pide anotar la resolución (F3 ahora la muestra, con la escala 3D), usa F4 para llenar la calle de gente, compara FSR 1 y FSR 2, y explica el renderizador de respaldo sin Steam y a dónde enviar los datos.
 - **Ronda 2: no pasa** (con el Paso 7). Se corrigió: el texto "AMD FSR 2 (mejor calidad, más pesado)" ensanchaba Opciones hasta salirse de la pantalla; ahora es "AMD FSR 2 (mejor calidad)" (lo de "más pesado" va en la ayuda de la opción) y las listas de Opciones ya no se ensanchan con su texto.
-- **Ronda 3**: en curso.
+- **Ronda 3: pasa** (junto con el Paso 7). Los íconos salen completos a 720p, en la Steam Deck al 120 % y a 1440p; Opciones cabe; los avisos de arriba van centrados cuando caben. Se corrigieron también dos detalles bajos: en la Deck al 120 % las filas de Opciones van un poco más juntas para que quepa todo, y hay prueba de la escala con que se dibujan los íconos en su textura.
+- Antes y después: la pantalla de Opciones está en `docs/arte/antes_despues/paso7/opciones.jpg`.
 
 ---
 
