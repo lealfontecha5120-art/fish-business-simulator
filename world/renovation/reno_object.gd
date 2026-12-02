@@ -312,7 +312,7 @@ func work(delta: float) -> void:
 	_show_progress()
 	if task == "dirt":
 		if _puffs == null:
-			_puffs = AmbientFx.work_puffs(Palette.color("acera").darkened(0.1))
+			_puffs = AmbientFx.work_puffs(Color(0.92, 0.95, 1.0))  # espuma de la esponja
 			add_child(_puffs)
 		_puffs.poke()
 	Audio.play("scrub" if task in ["dirt", "paint"] else "hammer", -10.0, 0.08, 0.3)

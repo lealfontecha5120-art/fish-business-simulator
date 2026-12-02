@@ -47,6 +47,8 @@ func _ready() -> void:
 	for s in GameState.get_zone_species():
 		for i in 3:
 			site.cart.buy_fish(s)
+	# La semilla otra vez justo antes de la gente: las partículas de la zona también usan el azar.
+	seed(11)
 	for i in people:
 		var c := site.spawner.spawn_passerby(i < 6, "habitual")
 		c.position.x = randf_range(-20.0, 20.0)

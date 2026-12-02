@@ -950,15 +950,23 @@ func _test_focus_outline() -> void:
 	outline.set_target(board)
 	var mesh := board.find_children("*", "MeshInstance3D", false, false)[0] as MeshInstance3D
 	var mat := mesh.get_active_material(0) as BaseMaterial3D
-	check(mat != null and mat.stencil_mode == BaseMaterial3D.STENCIL_MODE_OUTLINE,
-		"lo que se mira lleva contorno")
+	var pass2 := mat.next_pass as ShaderMaterial if mat else null
+	check(mat != null and mat.stencil_mode == BaseMaterial3D.STENCIL_MODE_CUSTOM and pass2 != null
+		and pass2.shader.resource_path.ends_with("contorno.gdshader"), "lo que se mira lleva contorno")
+	check(pass2 != null and Color(pass2.get_shader_parameter("outline_color")).is_equal_approx(Palette.color("dorado_moneda")),
+		"el contorno es dorado moneda (de la paleta)")
 	var fish_outlined := false
 	for m in fish.find_children("*", "MeshInstance3D", true, false):
 		var mi := m as MeshInstance3D
 		for i in (mi.mesh.get_surface_count() if mi.mesh else 0):
 			var fm := mi.get_active_material(i) as BaseMaterial3D
-			fish_outlined = fish_outlined or (fm != null and fm.stencil_mode == BaseMaterial3D.STENCIL_MODE_OUTLINE)
+			fish_outlined = fish_outlined or (fm != null and fm.stencil_mode != BaseMaterial3D.STENCIL_MODE_DISABLED)
 	check(not fish_outlined, "lo de adentro que se usa por separado (el pescado en la tabla) no lleva el contorno")
+	outline.set_target(null)
+	# Cada vez que se mira se copia el material de ese momento (no queda una copia vieja guardada).
+	outline.set_target(board)
+	var again := mesh.get_active_material(0)
+	check(again != mat, "al mirarlo otra vez el contorno sale del material de ese momento")
 	outline.set_target(null)
 	var back := mesh.get_active_material(0) as BaseMaterial3D
 	check(back != null and back.stencil_mode == BaseMaterial3D.STENCIL_MODE_DISABLED and mesh.get_surface_override_material(0) == null,
@@ -970,17 +978,18 @@ func _test_focus_outline() -> void:
 func _test_fp_hands_tools() -> void:
 	print("-- Fase 11: manos de primera persona")
 	check(FpHands.tool_for(null) == FpHands.Tool.NONE, "sin trabajo no hay herramienta")
-	var dirt := RenoObject.new()
-	dirt.task = "dirt"
-	var crack := RenoObject.new()
-	crack.task = "cracks"
-	var pipe := RenoObject.new()
-	pipe.task = "pipe"
-	check(FpHands.tool_for(dirt) == FpHands.Tool.SPONGE and FpHands.tool_for(crack) == FpHands.Tool.TROWEL
-		and FpHands.tool_for(pipe) == FpHands.Tool.WRENCH, "la esponja limpia, la llana resana y la llave arregla tubos")
-	dirt.free()
-	crack.free()
-	pipe.free()
+	# Con los nombres de verdad de las tareas (LocalData.TASKS).
+	var expected := {"trash": FpHands.Tool.SPONGE, "dirt": FpHands.Tool.SPONGE, "tile": FpHands.Tool.TROWEL,
+		"crack": FpHands.Tool.TROWEL, "window": FpHands.Tool.TROWEL}
+	var wrong := []
+	for task: String in expected:
+		check(task in LocalData.TASKS, "la tarea %s existe en el juego" % task)
+		var obj := RenoObject.new()
+		obj.task = task
+		if FpHands.tool_for(obj) != expected[task]:
+			wrong.append(task)
+		obj.free()
+	check(wrong.is_empty(), "la esponja limpia y la llana resana, cambia baldosas y pone vidrios %s" % [wrong])
 
 
 func _test_fp_hands_player() -> void:
@@ -1082,9 +1091,13 @@ func _test_ambience_barrio() -> void:
 		await get_tree().physics_frame
 	site.birds._process(0.1)
 	check(bird.state != Birds.State.GROUND, "las palomas salen volando cuando el jugador se acerca")
-	check(_uses_shader(site.get_node_or_null("StreetProps/Foliage") as MeshInstance3D, "viento.gdshader"),
+	var bird_at := (bird.node as Node3D).position
+	check(absf((bird.target as Vector3).x - bird_at.x) < 0.5 and (bird.target as Vector3).y > bird_at.y + 1.5
+		and absf((bird.away as Vector3).z - (bird.target as Vector3).z) < 1.5,
+		"al espantarse suben en vertical y se van a lo largo de la calle (sin cruzar las fachadas)")
+	check(_uses_shader(site.find_children("Foliage_*", "MeshInstance3D", true, false).front() as MeshInstance3D, "viento.gdshader"),
 		"las copas de los guayacanes se mecen con el viento")
-	check(_uses_shader(site.get_node_or_null("FacadeKit/Awnings") as MeshInstance3D, "viento.gdshader"),
+	check(_uses_shader(site.find_children("Awnings_*", "MeshInstance3D", true, false).front() as MeshInstance3D, "viento.gdshader"),
 		"los toldos de lona se mecen con el viento")
 	check(_uses_shader(site.cart.get_node_or_null("VehicleCart/Canvas") as MeshInstance3D, "viento.gdshader"),
 		"la sombrilla de la carretilla se mece con el viento")

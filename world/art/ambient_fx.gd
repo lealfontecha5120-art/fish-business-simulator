@@ -67,7 +67,13 @@ static func petals(at: Vector3, radius: float) -> CPUParticles3D:
 	p.angular_velocity_max = 180.0
 	p.particle_flag_rotate_y = true
 	p.color = Palette.color("ocre").lightened(0.15)
-	p.color_ramp = _fade_curve()
+	# Se desvanecen antes de llegar al piso (no lo atraviesan).
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 0))
+	fade.set_color(1, Color(1, 1, 1, 0))
+	fade.add_point(0.1, Color(1, 1, 1, 1))
+	fade.add_point(0.6, Color(1, 1, 1, 1))
+	p.color_ramp = fade
 	p.preprocess = 7.0
 	return p
 
@@ -151,7 +157,7 @@ static func dust(center: Vector3, extents: Vector3) -> CPUParticles3D:
 
 ## Moscas zumbando sobre la basura: puntos oscuros que cambian de rumbo todo el tiempo.
 static func flies(at: Vector3) -> CPUParticles3D:
-	var p := _base("Flies", 4, 0.6)
+	var p := _base("Flies", 5, 1.2)
 	var box := BoxMesh.new()
 	box.size = Vector3(0.012, 0.008, 0.016)
 	box.material = _material(true)
@@ -165,6 +171,8 @@ static func flies(at: Vector3) -> CPUParticles3D:
 	p.initial_velocity_min = 0.4
 	p.initial_velocity_max = 0.8
 	p.color = Palette.color("asfalto").darkened(0.5)
+	# Aparecen y se van poco a poco (antes vivían 0,6 s y parpadeaban).
+	p.color_ramp = _fade_curve()
 	p.preprocess = 1.0
 	return p
 
@@ -281,8 +289,8 @@ static func ice_drips(cart: Node, at: Vector3, extents: Vector3) -> CartIceFx:
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	p.visibility_range_end = 15.0
 	var drop := SphereMesh.new()
-	drop.radius = 0.008
-	drop.height = 0.024
+	drop.radius = 0.011
+	drop.height = 0.03
 	drop.radial_segments = 6
 	drop.rings = 3
 	var m := _material()

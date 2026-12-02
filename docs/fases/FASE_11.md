@@ -465,7 +465,21 @@ Un revisor que no hizo el trabajo comparó las capturas con las del Paso 4 y mid
 - La plaza llena sube 33 llamadas (las sombras de la gente que se mueve y las manos), lejos del límite de 450. Se vuelve a medir en el proyecto al cerrar el paso.
 
 ### Revisión independiente
-- **Ronda 1**: en curso.
+- **Ronda 1: no pasa** (1 hallazgo alto y 11 medios). Se corrigió:
+  - el agua de Noruega salía oscura y sin brillo: la normal de las olas quedaba hacia abajo (ahora hacia arriba, con más contraste en las crestas);
+  - las manos sacaban la herramienta equivocada en la renovación (nombres de tareas distintos): ahora con los de verdad y una prueba; la llave se quitó (tubos y cables son minijuegos);
+  - la bolsa de la compra se montaba sobre la de fique: va en la mano libre, o la compra entra en la bolsa de fique;
+  - mirar el reloj, la brava y el pago no se leían: reloj delante del pecho con la cabeza hacia la muñeca, manotazo al aire y un billete en la mano;
+  - el aseador y el ayudante trabajaban sin herramienta: trapero con el balde en el piso y cuchillo; la tabla del inspector queda delante para anotar;
+  - el contorno casi no se veía y no era de la paleta: dorado moneda; ahora crece desde el centro (cerrado en las esquinas de las cajas) y la copia del material se hace al mirar;
+  - faltaban capturas: manos en la tabla, contorno en la carretilla y el pescado, regateo y palomas volando (`tests/capture_juego_p6.tscn`);
+  - las palomas atravesaban las fachadas: suben en vertical y se van a lo largo de la calle, con alas plegadas y sombrita;
+  - las manos eran de cajas y la macheta tapaba el centro: brazos redondos, mano izquierda abierta, macheta de canto y más abajo; con una pared cerca se acercan;
+  - los vendedores quietos se animaban en cada cuadro: quietas y cerca, 10 veces por segundo; lejos, 5;
+  - partículas: moscas sin parpadeo, salpicaduras al nivel de la calle (y más), pétalos que se desvanecen antes del piso, gotas del hielo más visibles y espuma al fregar;
+  - copas y toldos vuelven a ir en trozos de 24 m (lo que no se ve no se dibuja) y la medición fija la semilla antes de crear la gente.
+  - Queda pendiente (baja): el viento mueve cada copa entera (no se dobla desde el tronco) y las lonas de los puestos de la plaza no se mecen; las partículas lejanas se dejan de dibujar pero se siguen simulando.
+- **Ronda 2**: en curso.
 
 ---
 

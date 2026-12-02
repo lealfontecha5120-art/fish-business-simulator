@@ -145,6 +145,17 @@ func add_capsule(radius: float, height: float, pos: Vector3, color: Color, scale
 	add(capsule, Transform3D(Basis.from_scale(scale), pos), color, kind)
 
 
+## Cápsula girada (por defecto la cápsula va de pie, a lo largo de Y).
+func add_capsule_rotated(radius: float, height: float, pos: Vector3, color: Color, rotation := Vector3.ZERO,
+		scale := Vector3.ONE, kind := ArtMaterials.Kind.MATTE) -> void:
+	var capsule := CapsuleMesh.new()
+	capsule.radius = radius
+	capsule.height = maxf(height, radius * 2.0 + 0.01)
+	capsule.radial_segments = 12
+	capsule.rings = 4
+	add(capsule, Transform3D(Basis.from_euler(rotation).scaled(scale), pos), color, kind)
+
+
 func add_cylinder(radius: float, height: float, pos: Vector3, color: Color, rotation := Vector3.ZERO, scale := Vector3.ONE,
 		kind := ArtMaterials.Kind.MATTE) -> void:
 	var cyl := CylinderMesh.new()

@@ -123,7 +123,7 @@ func apply_weather() -> void:
 	rain.amount = 600 if int(Settings.get_value("quality")) == Settings.Quality.LOW else 1400
 	rain.emitting = w == GameState.Weather.RAIN
 	rain_splash.emitting = rain.emitting
-	rain_splash.amount = 35 if int(Settings.get_value("quality")) == Settings.Quality.LOW else 70
+	rain_splash.amount = 50 if int(Settings.get_value("quality")) == Settings.Quality.LOW else 110
 	# Con lluvia hay más viento: los árboles, toldos y banderines se mueven más (Paso 6).
 	ArtMaterials.set_wind(1.8 if w == GameState.Weather.RAIN else 1.0)
 	_night = false
@@ -173,7 +173,8 @@ func _process(_delta: float) -> void:
 	_update_sun()
 	if rain.emitting and follow:
 		rain.global_position = follow.global_position + Vector3(0, 9, 0)
-		rain_splash.global_position = Vector3(follow.global_position.x, follow.global_position.y + 0.03, follow.global_position.z)
+		# Al nivel de la calzada (no a la altura de los pies: en el andén quedaban flotando).
+		rain_splash.global_position = Vector3(follow.global_position.x, 0.045, follow.global_position.z)
 
 
 func _update_sun() -> void:

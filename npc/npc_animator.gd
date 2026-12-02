@@ -13,10 +13,10 @@ extends Node
 ## pack que traigan nodos "LegL", "LegR", "ArmL" y "ArmR" también funcionan (solo el vaivén).
 ## Es solo dibujo: no cambia por dónde camina nadie ni cuánto tarda.
 
-const SWING := 0.6
+const SWING := 0.45
 const STEP_RATE := 9.0
 ## Cuánto sube y baja la cadera al caminar (metros de la persona de 1,70 m).
-const BOB := 0.025
+const BOB := 0.035
 const BONES: Array[String] = ["Hips", "Chest", "Head", "LegL", "LegR", "ArmL", "ArmR", "ForearmL", "ForearmR"]
 
 ## Si es true, la persona gira hacia donde camina (los NPC). El jugador gira con el ratón.
@@ -37,14 +37,25 @@ var _glance_timer := 2.0
 var _mood: StringName = &""
 var _mood_time := 0.0
 var _rng := RandomNumberGenerator.new()
-## Bolsa de la compra (aparece cuando la persona paga y se va contenta).
-var _bag: Node3D
+## Objetos que saca según lo que hace (bolsa de la compra, billete, cuchillo, trapero, balde):
+## nombre → nodo (null si no le cabe en las manos).
+var _props := {}
+## Lo que lleva desde que se armó la persona (NpcVisuals: bolsa de fique, celular, ramo...).
+var _extras: Array = []
+## Balde en el piso mientras trapea (el aseador).
+var _floor_bucket: Node3D
 ## Pose de este cuadro (hueso → ángulos de Euler).
 var _pose := {}
 ## Lejos de la cámara se anima menos seguido (segundos que faltan para la próxima vez).
 var _far_wait := 0.0
 const FAR_DISTANCE := 30.0
 const FAR_STEP := 0.2
+## Quieta, cerca de la cámara se anima 10 veces por segundo (respirar no necesita más) y lejos, 5.
+const STILL_NEAR := 15.0
+const STILL_STEP := 0.1
+## Dónde quedan las manos en la pose de reposo (en el espacio del modelo, como en NpcVisuals).
+const HAND_R := Vector3(0.26, 0.8, -0.02)
+const HAND_L := Vector3(-0.26, 0.8, -0.02)
 
 
 func _ready() -> void:
@@ -58,6 +69,9 @@ func _ready() -> void:
 	if _skeleton and _bones.get("Hips", -1) >= 0:
 		_hips_rest = _skeleton.get_bone_rest(_bones["Hips"]).origin
 	_last = _body.global_position
+	var model := _body.get_node_or_null("Model")
+	if model:
+		_extras = model.get_meta(&"extras", [])
 	_rng.seed = hash(_body.get_instance_id())
 	_time = _rng.randf() * 10.0
 
@@ -65,14 +79,25 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _body == null or delta <= 0.0:
 		return
-	# Lejos de la cámara, unas pocas veces por segundo (con el tiempo que pasó desde la última).
+	# Lejos de la cámara, o quieta, unas pocas veces por segundo (con el tiempo que pasó desde la
+	# última): los vendedores de fondo no mueven sus huesos en cada cuadro.
 	var cam := _body.get_viewport().get_camera_3d() if _body.is_inside_tree() else null
-	if cam and cam.global_position.distance_squared_to(_body.global_position) > FAR_DISTANCE * FAR_DISTANCE:
+	var step := 0.0
+	if cam:
+		var dist2 := cam.global_position.distance_squared_to(_body.global_position)
+		var still := _body.global_position.distance_squared_to(_last) < 0.000001 and _mood == &""
+		if dist2 > FAR_DISTANCE * FAR_DISTANCE or (still and dist2 > STILL_NEAR * STILL_NEAR):
+			step = FAR_STEP
+		elif still:
+			step = STILL_STEP
+	if step > 0.0:
 		_far_wait -= delta
 		if _far_wait > 0.0:
 			return
-		delta = FAR_STEP - _far_wait
-		_far_wait = FAR_STEP
+		delta = step - _far_wait
+		_far_wait = step
+	else:
+		_far_wait = 0.0
 	_time += delta
 	var moved := _body.global_position - _last
 	_last = _body.global_position
@@ -139,21 +164,30 @@ func _base_pose(walking: bool, delta: float) -> void:
 ## antebrazo hacia el frente; en Z, positivo sube el brazo derecho por el lado (el izquierdo, con
 ## negativo); en Y, positivo gira la cabeza hacia la izquierda de la persona.
 func _mood_pose(walking: bool) -> void:
+	if _mood != &"work_knife" and _props.get("knife"):
+		_set_prop("knife", false)
+	if _mood != &"work_mop" and "bucket" in _extras:
+		# El aseador lleva su balde en la mano cuando no está trapeando.
+		_set_prop("mop", false)
+		_set_prop("bucket", true)
+		_show_floor_bucket(false)
 	match _mood:
 		&"impatient":
 			if fmod(_mood_time, 8.0) < 4.0:
-				# Brazos cruzados y niega con la cabeza cada tanto.
+				# Brazos cruzados (el derecho un poco más abajo, para que no se atraviesen) y niega
+				# con la cabeza cada tanto.
 				_put("ArmL", Vector3(0.35, 0, 0.12))
-				_put("ArmR", Vector3(0.35, 0, -0.12))
-				_put("ForearmL", Vector3(1.45, -0.9, 0))
-				_put("ForearmR", Vector3(1.45, 0.9, 0))
+				_put("ArmR", Vector3(0.28, 0, -0.12))
+				_put("ForearmL", Vector3(1.5, -0.9, 0))
+				_put("ForearmR", Vector3(1.3, 0.85, 0))
 				var shake := sin(_time * 9.0) * 0.18 if fmod(_time, 4.0) < 1.0 else 0.0
 				_plus("Head", Vector3(0, shake, 0))
 			else:
-				# Mira el reloj de la muñeca izquierda.
-				_put("ArmL", Vector3(0.6, 0, 0.1))
-				_put("ForearmL", Vector3(1.6, -0.5, 0))
-				_put("Head", Vector3(0.35, 0.3, 0))
+				# Mira el reloj: el antebrazo izquierdo de lado delante del pecho y la cabeza hacia la
+				# muñeca.
+				_put("ArmL", Vector3(0.35, 0, -0.12))
+				_put("ForearmL", Vector3(1.4, -0.25, 0))
+				_put("Head", Vector3(0.4, 0.15, 0))
 		&"haggle":
 			# Explica con la mano derecha mientras regatea.
 			var talk := sin(_time * 5.0)
@@ -162,10 +196,13 @@ func _mood_pose(walking: bool) -> void:
 			_plus("Head", Vector3(sin(_time * 3.0) * 0.06, 0, 0))
 		&"happy", &"paid", &"grumble":
 			if _mood_time < 0.7:
-				# Paga: estira la mano derecha con la plata.
-				_put("ArmR", Vector3(0.9, 0, 0))
-				_put("ForearmR", Vector3(0.3, 0, 0))
+				# Paga: estira el brazo derecho con un billete en la mano.
+				_put("ArmR", Vector3(1.1, 0, 0.05))
+				_put("ForearmR", Vector3(0.15, 0, 0))
+				_plus("Chest", Vector3(0.08, 0, 0))
+				_set_prop("bill", true)
 			else:
+				_set_prop("bill", false)
 				# Se va con su bolsa en la mano derecha; contenta, se despide con la izquierda;
 				# de mala gana, niega con la cabeza.
 				_show_bag()
@@ -177,12 +214,18 @@ func _mood_pose(walking: bool) -> void:
 			if _mood == &"happy":
 				_plus("Head", Vector3(-0.08, 0, 0))
 		&"angry":
-			# Niega con la cabeza al irse.
+			# Se va brava: un manotazo al aire con la mano derecha y niega con la cabeza (se ve
+			# también de espaldas).
+			if _mood_time < 0.9:
+				var flick := sin(minf(_mood_time / 0.9, 1.0) * PI)
+				_put("ArmR", Vector3(0.4 * flick, 0, 0.15 + 1.0 * flick))
+				_put("ForearmR", Vector3(0.9 * flick, 0, 0))
 			if _mood_time < 1.8:
 				_plus("Head", Vector3(0.1, sin(_mood_time * 12.0) * 0.3, 0))
 			_plus("Chest", Vector3(0.06, 0, 0))
 		&"work_knife":
-			# Ayudante cortando en la tabla: la mano derecha sube y baja.
+			# Ayudante cortando en la tabla con su cuchillo: la mano derecha sube y baja.
+			_set_prop("knife", not walking)
 			if not walking:
 				var chop := maxf(0.0, sin(_time * 8.0))
 				_put("ArmR", Vector3(0.7 + chop * 0.25, 0, 0))
@@ -192,7 +235,10 @@ func _mood_pose(walking: bool) -> void:
 				_plus("Head", Vector3(0.35, 0, 0))
 				_plus("Chest", Vector3(0.12, 0, 0))
 		&"work_mop":
-			# Aseador trapeando: los dos brazos van y vienen.
+			# Aseador trapeando con las dos manos en el trapero y el balde en el piso.
+			_set_prop("mop", not walking)
+			_set_prop("bucket", walking)
+			_show_floor_bucket(not walking)
 			if not walking:
 				var mop := sin(_time * 3.5)
 				_put("ArmR", Vector3(0.6 + mop * 0.3, 0, 0))
@@ -214,23 +260,121 @@ func _mood_pose(walking: bool) -> void:
 			_plus("Head", Vector3(-0.15, 0, 0))
 
 
-## Bolsa con el pescado comprado, colgando de la mano derecha (aparece al pagar).
+## Bolsa con el pescado comprado (aparece al pagar): en la mano que esté libre. Quien trae su
+## bolsa de fique guarda ahí la compra (asoman el papel y la cola del pescado); quien tiene las dos
+## manos ocupadas no saca bolsa.
 func _show_bag() -> void:
-	if _bag or _skeleton == null or _bones.get("ForearmR", -1) < 0:
+	if _props.has("bag"):
 		return
+	if "market_bag" in _extras:
+		_props["bag"] = _attach("BagAttachment", "ForearmR", Vector3(0.26, 0.83, 0.0), _build_bag_fill)
+	elif not _hand_busy(true):
+		_props["bag"] = _attach("BagAttachment", "ForearmR", HAND_R + Vector3(0, -0.15, 0.01), _build_bag)
+	elif not _hand_busy(false):
+		_props["bag"] = _attach("BagAttachment", "ForearmL", HAND_L + Vector3(0, -0.15, 0.01), _build_bag)
+	else:
+		_props["bag"] = null
+
+
+## ¿Esa mano ya lleva algo desde que se armó la persona?
+func _hand_busy(right: bool) -> bool:
+	var busy := ["market_bag", "phone", "bouquet", "bucket"] if right else ["folder", "clipboard"]
+	for e in busy:
+		if e in _extras:
+			return true
+	return false
+
+
+## Muestra u oculta un objeto de la mano (lo arma la primera vez que se muestra).
+func _set_prop(key: String, show: bool) -> void:
+	if not _props.has(key):
+		if not show:
+			return
+		match key:
+			"bill":
+				_props[key] = _attach("BillAttachment", "ForearmR", HAND_R + Vector3(0, -0.03, -0.05), _build_bill)
+			"knife":
+				_props[key] = _attach("KnifeAttachment", "ForearmR", HAND_R + Vector3(0, -0.02, -0.03), _build_knife)
+			"mop":
+				# El palo baja hacia el piso delante de la persona mientras trapea.
+				_props[key] = _attach("MopAttachment", "ForearmR", HAND_R + Vector3(0, -0.02, -0.03), _build_mop, Vector3(-0.73, 0, 0))
+			"bucket":
+				_props[key] = _attach("BucketAttachment", "ForearmR", Vector3(0.27, 0.72, 0.0), _build_bucket)
+			_:
+				return
+	var node := _props[key] as Node3D
+	if node:
+		node.visible = show
+
+
+func _show_floor_bucket(show: bool) -> void:
+	if _floor_bucket == null:
+		if not show:
+			return
+		_floor_bucket = Node3D.new()
+		_floor_bucket.name = "FloorBucket"
+		_body.add_child(_floor_bucket)
+		_floor_bucket.position = Vector3(0.5, 0.0, -0.15)
+		var mb := MeshBuilder.new()
+		_build_bucket(mb)
+		var mi := mb.commit_to(_floor_bucket, "Mesh")
+		mi.position.y = 0.1
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_floor_bucket.visible = show
+
+
+## Pega un objeto a un hueso. `at` es dónde queda en la pose de reposo, en el espacio del modelo
+## (como las piezas de NpcVisuals); `build` arma la malla alrededor de (0, 0, 0).
+func _attach(node_name: String, bone_name: String, at: Vector3, build: Callable, rot := Vector3.ZERO) -> Node3D:
+	var bone: int = _bones.get(bone_name, -1)
+	if _skeleton == null or bone < 0:
+		return null
 	var attach := BoneAttachment3D.new()
-	attach.name = "BagAttachment"
-	attach.bone_name = "ForearmR"
+	attach.name = node_name
+	attach.bone_name = bone_name
 	_skeleton.add_child(attach)
+	var holder := Node3D.new()
+	attach.add_child(holder)
+	holder.transform = _skeleton.get_bone_global_rest(bone).affine_inverse() * Transform3D(Basis.from_euler(rot), at)
 	var mb := MeshBuilder.new()
-	var plastic := Palette.color("cal_blanca")
-	mb.add_box(Vector3(0.17, 0.2, 0.09), Vector3(0, -0.4, -0.02), plastic)
-	mb.add_box(Vector3(0.12, 0.05, 0.02), Vector3(0, -0.4, -0.07), Palette.color("azul_anil"))
-	for side: float in [-1.0, 1.0]:
-		mb.add_box(Vector3(0.015, 0.1, 0.015), Vector3(side * 0.05, -0.27, -0.02), plastic)
-	var mi := mb.commit_to(attach, "Bag")
+	build.call(mb)
+	var mi := mb.commit_to(holder, "Mesh")
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_bag = attach
+	return attach
+
+
+static func _build_bag(mb: MeshBuilder) -> void:
+	var plastic := Palette.color("cal_blanca")
+	mb.add_box(Vector3(0.17, 0.2, 0.09), Vector3.ZERO, plastic)
+	mb.add_box(Vector3(0.12, 0.05, 0.02), Vector3(0, 0, -0.05), Palette.color("azul_anil"))
+	for side: float in [-1.0, 1.0]:
+		mb.add_box(Vector3(0.015, 0.1, 0.015), Vector3(side * 0.05, 0.13, 0), plastic)
+
+
+## La compra dentro de la bolsa de fique: el paquete de papel y la cola del pescado asomando.
+static func _build_bag_fill(mb: MeshBuilder) -> void:
+	mb.add_box(Vector3(0.13, 0.07, 0.1), Vector3.ZERO, Color(0.93, 0.89, 0.8))
+	mb.add_prism(Vector3(0.08, 0.07, 0.012), Vector3(0.03, 0.07, 0.0), Palette.color("zinc"), Vector3(0, 0, -0.3))
+
+
+static func _build_bill(mb: MeshBuilder) -> void:
+	mb.add_box(Vector3(0.08, 0.04, 0.004), Vector3.ZERO, Color(0.55, 0.75, 0.5))
+
+
+## Cuchillo a lo largo del antebrazo (en la pose de cortar queda hacia adelante, con el filo abajo).
+static func _build_knife(mb: MeshBuilder) -> void:
+	mb.add_box(Vector3(0.025, 0.1, 0.025), Vector3(0, -0.03, 0), Palette.color("azul_noche"))
+	mb.add_box(Vector3(0.006, 0.17, 0.035), Vector3(0, -0.16, 0), Palette.color("zinc").lightened(0.35), Vector3.ZERO,
+		ArtMaterials.Kind.STEEL)
+
+
+static func _build_mop(mb: MeshBuilder) -> void:
+	mb.add_cylinder(0.014, 1.25, Vector3(0, -0.55, 0), Palette.color("madera_oscura"))
+	mb.add_box(Vector3(0.32, 0.05, 0.12), Vector3(0, -1.17, 0), Palette.color("blanco_hueso"))
+
+
+static func _build_bucket(mb: MeshBuilder) -> void:
+	mb.add_cone(0.11, 0.085, 0.2, Vector3.ZERO, Color(0.1176, 0.6157, 0.7098))
 
 
 func _put(part: String, euler: Vector3) -> void:

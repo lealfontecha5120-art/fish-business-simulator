@@ -16,6 +16,10 @@ const SPOTS := {
 }
 ## Distancia a la que el jugador las espanta.
 const SCARE_DISTANCE := 2.6
+## Al espantarse suben primero en vertical (metros) y luego se van a lo largo de la calle: así no
+## atraviesan las fachadas. En la plaza suben poco (hay techo) y se van por el pasillo.
+const CLIMB := {"plaza": 2.2}
+const CLIMB_DEFAULT := 5.5
 ## Segundos que pasan lejos antes de volver.
 const AWAY_TIME := 9.0
 ## A partir de esta distancia de la cámara no se dibujan.
@@ -31,6 +35,7 @@ const NPC_SCARE_DISTANCE := 1.3
 var count := 0
 var _birds: Array[Dictionary] = []
 var _gull := false
+var _climb := CLIMB_DEFAULT
 var _rng := RandomNumberGenerator.new()
 var _mesh_ground: ArrayMesh
 var _mesh_up: ArrayMesh
@@ -45,6 +50,7 @@ static func build(site: Node3D, zone: String, scarer: Node3D = null) -> Birds:
 	b.name = "Birds"
 	b.follow = scarer
 	b._gull = zone == "noruega"
+	b._climb = CLIMB.get(zone, CLIMB_DEFAULT)
 	site.add_child(b)
 	b._spawn(SPOTS[zone])
 	return b
@@ -69,7 +75,7 @@ func _spawn(spots: Array) -> void:
 			mi.rotation.y = _rng.randf() * TAU
 			_birds.append({"node": mi, "center": center, "radius": radius, "home": home, "state": State.GROUND,
 				"timer": _rng.randf_range(0.5, 3.0), "target": home, "peck": 0.0, "flap": 0.0,
-				"away": Vector3.ZERO})
+				"away": Vector3.ZERO, "leg": 0})
 			count += 1
 
 
@@ -131,6 +137,11 @@ func _update_bird(b: Dictionary, delta: float, player: Variant) -> void:
 			var to: Vector3 = b.target - mi.position
 			var speed := 6.0 if b.state == State.FLY_AWAY else 4.0
 			if to.length() < 0.15:
+				if b.leg == 0:
+					# Llegó arriba (al irse) o encima de su rincón (al volver): sigue el segundo tramo.
+					b.leg = 1
+					b.target = b.away if b.state == State.FLY_AWAY else b.home
+					return
 				if b.state == State.FLY_AWAY:
 					b.state = State.AWAY
 					b.timer = AWAY_TIME + _rng.randf_range(0.0, 4.0)
@@ -142,14 +153,16 @@ func _update_bird(b: Dictionary, delta: float, player: Variant) -> void:
 					mi.rotation.x = 0.0
 				return
 			mi.position += to.normalized() * minf(to.length(), delta * speed)
-			mi.rotation.y = lerp_angle(mi.rotation.y, atan2(-to.x, -to.z), clampf(delta * 6.0, 0.0, 1.0))
+			if Vector2(to.x, to.z).length() > 0.05:
+				mi.rotation.y = lerp_angle(mi.rotation.y, atan2(-to.x, -to.z), clampf(delta * 6.0, 0.0, 1.0))
 			mi.rotation.x = clampf(to.normalized().y, -0.5, 0.5) * 0.6
 		State.AWAY:
 			b.timer -= delta
 			# Vuelven cuando se cumple el tiempo y el jugador ya no está cerca.
 			if b.timer <= 0.0 and (not player is Vector3 or Vector2((b.home as Vector3).x - player.x, (b.home as Vector3).z - player.z).length() > SCARE_DISTANCE * 2.0):
 				b.state = State.FLY_BACK
-				b.target = b.home
+				b.leg = 0
+				b.target = (b.home as Vector3) + Vector3(0, _climb, 0)
 				mi.position = b.away
 				mi.visible = true
 
@@ -157,13 +170,12 @@ func _update_bird(b: Dictionary, delta: float, player: Variant) -> void:
 func _take_off(b: Dictionary, player: Vector3) -> void:
 	var mi := b.node as MeshInstance3D
 	var away := mi.position - (player - global_position)
-	away.y = 0.0
-	if away.length() < 0.01:
-		away = Vector3(1, 0, 0)
-	away = away.normalized()
+	# Se van a lo largo de la calle (en X), hacia el lado contrario de quien las espantó.
+	var dir := Vector3(signf(away.x) if absf(away.x) > 0.01 else 1.0, 0, 0)
 	b.state = State.FLY_AWAY
-	b.target = mi.position + away * 14.0 + Vector3(_rng.randf_range(-3.0, 3.0), 9.0 + _rng.randf_range(0.0, 3.0), 0)
-	b.away = b.target
+	b.leg = 0
+	b.target = mi.position + Vector3(_rng.randf_range(-0.3, 0.3), _climb + _rng.randf_range(0.0, 1.0), _rng.randf_range(-0.3, 0.3))
+	b.away = (b.target as Vector3) + dir * 14.0 + Vector3(0, _rng.randf_range(0.5, 2.0), _rng.randf_range(-1.0, 1.0))
 	b.flap = _rng.randf() * TAU
 	b.peck = 0.0
 
@@ -191,10 +203,13 @@ func _bird_mesh(wings: int) -> ArrayMesh:
 			-1:
 				angle = -side * 0.35
 		if wings == 0:
-			# Alas recogidas a los lados del cuerpo.
-			mb.add_box(Vector3(0.02, 0.05, 0.15) * s, Vector3(side * 0.055 * s, 0.11 * s, 0.01), wing)
+			# Alas plegadas sobre el lomo.
+			mb.add_sphere(0.05 * s, Vector3(side * 0.034 * s, 0.13 * s, 0.03 * s), wing, Vector3(0.65, 0.4, 1.55), 8, 4)
 		else:
 			mb.add_box(Vector3(0.17, 0.012, 0.09) * s, Vector3(side * 0.1 * s, 0.11 * s, 0.0), wing, Vector3(0, 0, angle))
 		# Patas.
 		mb.add_box(Vector3(0.008, 0.05, 0.008) * s, Vector3(side * 0.02 * s, 0.025 * s, 0.01), Palette.color("coral"))
+	if wings == 0:
+		# Sombrita en el piso (las aves no proyectan sombra): así no parecen flotar.
+		mb.add_cylinder(0.075 * s, 0.002, Vector3(0, 0.002, 0.01), Color(0.22, 0.22, 0.24), Vector3.ZERO, Vector3(1.0, 1.0, 1.4))
 	return mb.commit()

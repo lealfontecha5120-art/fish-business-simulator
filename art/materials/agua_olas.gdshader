@@ -28,10 +28,11 @@ void vertex() {
 }
 
 void fragment() {
-	// Normal de la cara: cada triángulo se ve plano (facetas).
-	NORMAL = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
+	// Normal de la cara: cada triángulo se ve plano (facetas). El orden del producto deja la normal
+	// hacia arriba (al revés quedaba hacia abajo y el agua salía oscura, sin brillo de sol).
+	NORMAL = normalize(cross(dFdy(VERTEX), dFdx(VERTEX)));
 	float crest = smoothstep(0.35, 1.0, wave * 0.5 + 0.5);
-	ALBEDO = mix(deep_color.rgb, crest_color.rgb, crest * 0.7);
+	ALBEDO = mix(deep_color.rgb, crest_color.rgb, crest * 0.9);
 	ROUGHNESS = roughness_value;
 	SPECULAR = specular_value;
 }

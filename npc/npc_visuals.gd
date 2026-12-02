@@ -237,6 +237,8 @@ static func build_person(parent: Node3D, look: Look, turn_with_movement := true)
 	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	model.add_child(shadow)
 	model.set_meta(&"top", top * s)
+	# Lo que lleva en las manos (el animador lo usa para no ponerle la bolsa encima de otra cosa).
+	model.set_meta(&"extras", look.extras.duplicate())
 	var animator := NpcAnimator.new()
 	animator.name = "Animator"
 	animator.turn_with_movement = turn_with_movement
@@ -411,9 +413,11 @@ static func _add_extras(mb: MeshBuilder, l: Look) -> void:
 				mb.bone = Bone.CHEST
 				mb.add_capsule(0.2, 0.5, Vector3(0, 1.16, 0), Color(0.9608, 0.7725, 0.2588), Vector3(1.04, 1.0, 0.76))
 			"clipboard":
+				# Tabla con la hoja mirando al frente: al subir el antebrazo para anotar queda acostada
+				# delante del pecho, con la hoja hacia arriba.
 				mb.bone = Bone.FOREARM_L
-				mb.add_box(Vector3(0.025, 0.3, 0.22), Vector3(-0.27, 0.88, -0.05), Color(0.6588, 0.4549, 0.2471))
-				mb.add_box(Vector3(0.03, 0.24, 0.17), Vector3(-0.27, 0.87, -0.05), WHITE)
+				mb.add_box(Vector3(0.18, 0.26, 0.02), Vector3(-0.29, 0.86, -0.07), Color(0.6588, 0.4549, 0.2471))
+				mb.add_box(Vector3(0.14, 0.2, 0.024), Vector3(-0.29, 0.85, -0.072), WHITE)
 			"helmet":
 				mb.bone = Bone.HEAD
 				mb.add_sphere(1.0, Vector3(0, 1.67, 0.01), Color(0.9490, 0.5490, 0.1569), Vector3(0.145, 0.12, 0.15), 12, 6)
@@ -435,8 +439,8 @@ static func _add_extras(mb: MeshBuilder, l: Look) -> void:
 				mb.bone = Bone.HEAD
 				mb.add_sphere(0.03, Vector3(0.1, 1.66, 0.02), flowers[0], Vector3.ONE, 6, 3)
 			"bucket":
-				mb.bone = Bone.FOREARM_R
-				mb.add_cone(0.11, 0.085, 0.2, Vector3(0.27, 0.72, 0), Color(0.1176, 0.6157, 0.7098))
+				# El balde lo pone el animador: en la mano al caminar y en el piso al trapear.
+				pass
 
 
 ## Vendedor de fondo (quieto): persona con camisa de color al azar.
