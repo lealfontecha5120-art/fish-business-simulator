@@ -64,6 +64,8 @@ height = 1.7
 [node name="WorkSite" type="Node3D"]
 script = ExtResource("1_site")
 zone_id = "plaza"
+decor_span = Vector2(-6, 12)
+decor_height = 4.6
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." groups=["world_environment"]]
 environment = SubResource("Environment_main")

@@ -21,3 +21,4 @@ species_demand = {
 species_wholesale = {
 "bacalao": 0.7
 }
+decor = "fish_racks"

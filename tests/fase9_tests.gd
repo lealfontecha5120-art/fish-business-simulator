@@ -23,6 +23,7 @@ func run() -> void:
 	await _test_cleaner()
 	await _test_ledger()
 	await _test_seasons()
+	await _test_season_decor()
 	_test_new_species()
 	await _test_influencer()
 	GameState.day_running = false
@@ -1269,6 +1270,65 @@ func _test_ledger() -> void:
 	empty_page.visible = true
 	check(empty_page.summary_label.text == tr("LEDGER_EMPTY") and empty_page.chart.values.is_empty(), "sin días anotados explica qué va a aparecer")
 	empty_page.queue_free()
+	await get_tree().process_frame
+	GameState.new_game()
+
+
+# --- Decoración de temporada -----------------------------------------------------------
+
+func _decor_site(zone: String, day: int) -> WorkSite:
+	GameState.new_game()
+	GameState.zone_id = zone
+	if not GameState.unlocked_zones.has(zone):
+		GameState.unlocked_zones.append(zone)
+	GameState.day = day
+	var site: WorkSite = load(GameState.get_zone(zone).scene_path).instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	await get_tree().process_frame
+	site.spawner.auto_spawn = false
+	return site
+
+
+func _test_season_decor() -> void:
+	print("-- Fase 9: decoración de temporada")
+	var expected := {"feria_bucaramanga": ["barrio", "bunting"], "semana_santa": ["giron", "bunting"], "skrei": ["noruega", "fish_racks"]}
+	for season: SeasonData in GameState.seasons:
+		if not expected.has(season.id):
+			continue
+		check(season.decor == expected[season.id][1], "%s tiene decoración (%s)" % [season.id, season.decor])
+		var site := await _decor_site(expected[season.id][0], season.start_day)
+		var decor := site.season_decor
+		var meshes := decor.get_children().filter(func(n: Node) -> bool: return n is MeshInstance3D and not n.is_queued_for_deletion())
+		check(decor.current == season.id and decor.pieces > 50 and meshes.size() == 1,
+			"en %s la calle se decora (%d piezas en una sola malla)" % [season.id, decor.pieces])
+		site.queue_free()
+		await get_tree().process_frame
+	# Sin temporada no hay decoración, y se quita cuando la temporada termina
+	var plain := await _decor_site("barrio", 2)
+	check(plain.season_decor.current == "" and plain.season_decor.get_child_count() == 0, "sin temporada la calle queda normal")
+	var feria: SeasonData = null
+	for season: SeasonData in GameState.seasons:
+		if season.id == "feria_bucaramanga":
+			feria = season
+	GameState.day = feria.start_day
+	plain.season_decor.refresh()
+	check(plain.season_decor.current == "feria_bucaramanga", "al empezar la Feria aparecen los banderines")
+	GameState.day = feria.start_day + feria.duration_days
+	plain.season_decor.refresh()
+	await get_tree().process_frame
+	check(plain.season_decor.current == "" and plain.season_decor.get_child_count() == 0, "cuando termina la temporada se quitan")
+	# En el modo foto se ocultan los letreros de estado (no los letreros pintados)
+	plain.hud.set_photo_mode(true)
+	var status := plain.cart.get_node("StatusLabel") as Label3D
+	var trash_label: Label3D = null
+	for t in plain.find_children("*", "TrashCan", true, false):
+		trash_label = t.get_node_or_null("Label")
+	check(not status.visible and (trash_label == null or not trash_label.visible), "en el modo foto se ocultan los letreros de la carretilla y la caneca")
+	plain.hud.set_photo_mode(false)
+	check(status.visible, "al salir del modo foto vuelven")
+	plain.queue_free()
 	await get_tree().process_frame
 	GameState.new_game()
 

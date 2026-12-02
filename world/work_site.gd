@@ -13,11 +13,34 @@ extends DaySite
 @onready var day_cycle: DayCycle = $DayCycle
 @onready var stress_test: StressTest = get_node_or_null("StressTest")
 
+## Decoración de temporada: de dónde a dónde cruzan los banderines (z de las fachadas norte
+## y sur), a qué altura se amarran y dónde van los secaderos de pescado (z).
+@export var decor_span := Vector2(-7.0, 7.0)
+@export var decor_height := 3.8
+@export var decor_racks_z := 11.0
+var season_decor: SeasonDecor
+
 
 func _ready() -> void:
+	# La decoración va antes que super._ready(): ahí empieza el día y se pone la de la temporada.
+	season_decor = SeasonDecor.new()
+	season_decor.span = decor_span
+	season_decor.height = decor_height
+	season_decor.racks_z = decor_racks_z
+	add_child(season_decor)
 	super._ready()
 	_replace_background_vendors()
 	StaticMerger.merge_greybox(self)
+	_mark_photo_hidden_labels()
+
+
+## Los letreros de estado e indicaciones (no los letreros pintados de la calle) se ocultan
+## en el modo foto, como los globos de las personas.
+func _mark_photo_hidden_labels() -> void:
+	for node in find_children("*", "Label3D", true, false):
+		var parent := node.get_parent()
+		if node.name in [&"StatusLabel", &"Hint", &"Status"] or parent is CuttingBoard or parent is TrashCan:
+			node.add_to_group(NpcVisuals.BUBBLE_GROUP)
 
 
 ## Los vendedores de fondo de la escena (cápsulas "...Vendor") se cambian por personas.
@@ -65,6 +88,7 @@ func _prepare_day() -> void:
 
 func _on_day_started() -> void:
 	day_cycle.apply_weather()
+	season_decor.refresh()
 
 
 func _collect_day_end(summary: Dictionary) -> void:

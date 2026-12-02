@@ -23,6 +23,11 @@ extends Resource
 ## Multiplicadores por especie: cuánto la piden (id → multiplicador) y su precio en el mayorista.
 @export var species_demand := {}
 @export var species_wholesale := {}
+## Decoración de la calle mientras dura: "" (ninguna), "bunting" (banderines) o
+## "fish_racks" (secaderos de pescado). Ver world/season_decor.gd.
+@export var decor := ""
+## Colores de los banderines (se repiten en orden).
+@export var decor_colors: Array[Color] = []
 
 
 ## ¿Está activa ese día?

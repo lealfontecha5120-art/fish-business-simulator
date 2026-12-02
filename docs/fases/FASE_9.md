@@ -148,6 +148,14 @@ Una tercera revisión del código probó los menús con teclado y mando, y las o
 - Abajo: la lista día por día, con dónde trabajó, ingresos, gastos, ganancia y clientes atendidos.
 - Se guarda con la partida (los últimos 60 días). Las partidas viejas empiezan con el libro vacío.
 
+## Las temporadas se ven en la calle (duodécima entrega)
+- **Feria de Bucaramanga**: banderines de colores cruzan la calle de fachada a fachada.
+- **Semana Santa**: banderines morados y blancos.
+- **Temporada del bacalao (skrei) en Noruega**: secaderos de madera con bacalao colgando, junto al muelle.
+- La decoración se pone el primer día de la temporada y se quita cuando termina. Todo es una sola malla, así que casi no cuesta FPS.
+- Para verla rápido: `tests/capture_seasons.tscn` toma una captura de cada una.
+- En el modo foto ahora también se ocultan los letreros de la carretilla, la caneca y las indicaciones del mayorista y la ferretería (los letreros pintados se quedan).
+
 ## Qué NO se pudo hacer desde aquí
 - **Descargar packs CC0** (Kenney y otros): el sistema de permisos de este entorno bloqueó la descarga, porque había que simular un navegador. Ustedes los pueden bajar en un minuto desde su navegador y agregarlos siguiendo [MODELOS_3D.md](../MODELOS_3D.md). Si los suben a GitHub, yo los conecto.
 - **Crear el `.exe`**: las plantillas de exportación de Godot no se pueden descargar desde aquí. Desde su editor es una sola vez: **Editor → Administrar plantillas de exportación → Descargar** (ver [EXPORTAR.md](../EXPORTAR.md)).
@@ -193,6 +201,7 @@ ACCESIBILIDAD
     [ ] Con el tamaño de la interfaz al 140 %, Opciones y el resumen del día se pueden usar (se desplazan)
     [ ] En la pescadería contrato al aseador: va solo a las manchas del piso y las limpia
     [ ] Después de unos días, Esc → Cuentas muestra la gráfica y la lista de cada día
+    [ ] En la Feria (día 15) la calle tiene banderines de colores; en Semana Santa (día 36), morados y blancos
 10. [ ] Apago "Mantener clic para trabajar" y con un clic escamo sin mantener
 11. [ ] Cambio una tecla (por ejemplo, saltar) y funciona; "Teclas de fábrica" la devuelve
 

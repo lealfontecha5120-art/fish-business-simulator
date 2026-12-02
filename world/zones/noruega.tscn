@@ -39,6 +39,9 @@ size = Vector3(3.6, 1.1, 1.4)
 [node name="WorkSite" type="Node3D"]
 script = ExtResource("1_site")
 zone_id = "noruega"
+decor_span = Vector2(-5, 14)
+decor_height = 4.0
+decor_racks_z = 10.5
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." groups=["world_environment"]]
 environment = SubResource("Environment_main")

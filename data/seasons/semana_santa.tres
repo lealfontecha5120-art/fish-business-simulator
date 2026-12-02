@@ -22,3 +22,5 @@ species_demand = {
 species_wholesale = {
 
 }
+decor = "bunting"
+decor_colors = Array[Color]([Color(0.42, 0.2, 0.55, 1), Color(0.95, 0.95, 0.95, 1)])
