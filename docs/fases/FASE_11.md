@@ -435,6 +435,40 @@ Un revisor que no hizo el trabajo comparó las capturas con las del Paso 4 y mid
 
 ---
 
+## Paso 6: animación y partículas 🚧
+
+### Qué se hizo
+- **Personas** (`npc/npc_animator.gd`, D-161): al caminar se mueven la cadera, el pecho y la cabeza; quietas respiran, cambian el peso de pierna y a ratos miran a un lado. Gestos por su ánimo (solo dibujo, leen lo que el juego ya sabe): impaciente cruza los brazos y mira el reloj, al regatear explica con la mano, al pagar estira la mano y se va con su **bolsa**; contenta se despide y enojada niega con la cabeza. El ayudante corta, el aseador trapea y el inspector anota. Lejos de la cámara (más de 30 m) se animan 5 veces por segundo.
+- **Manos de primera persona** (`player/fp_hands.gd`, D-160): aparecen mientras se trabaja, con la herramienta de ese trabajo (escamador, cuchillo, macheta, papel, esponja, rodillo, llana, llave), al ritmo del trabajo.
+- **Contorno de lo que se mira** (`art/focus_outline.gd`, D-159): borde claro alrededor de lo que se puede usar mientras se mira.
+- **Viento, olas y botes** (`art/materials/viento.gdshader`, `agua_olas.gdshader`, `bote.gdshader`, D-162): se mecen las copas, las palmas, los toldos, la sombrilla de la carretilla y los banderines (más con lluvia); el agua de Noruega tiene olas y los botes suben y bajan.
+- **Partículas** (`world/art/ambient_fx.gd`, D-163): escamas que brillan al escamar, vapor frío y gotas del hielo de la carretilla, salpicaduras de lluvia alrededor del jugador, pétalos que caen de los guayacanes, humo en las chimeneas de Noruega, moscas y polvo en el local sucio, y polvo o espuma al limpiar.
+- **Aves** (`world/art/birds.gd`, D-164): palomas en el andén del barrio y en la plaza, gaviotas en el muelle; salen volando cuando el jugador se acerca.
+
+### Pruebas nuevas (`tests/fase11_tests.gd`)
+- El contorno sale en lo que se mira y no en el pescado de adentro ni en el vidrio; vuelve el material de siempre al mirar otra cosa.
+- Las manos solo se ven al trabajar y con la herramienta del trabajo.
+- El ánimo de los clientes sale de su estado (tranquilo, impaciente, regateando, contento, enojado) y los gestos cambian la pose; al pagar se van con la bolsa.
+- El barrio tiene palomas que huyen, viento en copas, toldos y sombrilla, pétalos, vapor y gotas del hielo, y salpicaduras con lluvia; Noruega tiene olas, botes que se mecen, gaviotas y humo; el local sucio tiene moscas y polvo, y al limpiar sale polvo.
+
+### Rendimiento (después del Paso 6, copia de integración)
+| Escena | Renderizador | Calidad | Llamadas de dibujo (sombras) | Paso 5 | Cambio | Triángulos |
+|---|---|---|---|---|---|---|
+| Plaza "calle" | Forward+ | Media | **237** (121) | 235 (121) | +1 % | 220 mil |
+| Plaza "calle" | Forward+ | Baja | 158 (41) | 155 (41) | +2 % | 187 mil |
+| Plaza "llena" | Forward+ | Media | **325** (190) | 292 (168) | +11 % | 310 mil |
+| Barrio "calle" | Forward+ | Media | 224 (116) | 209 (107) | +7 % | 228 mil |
+| Barrio "calle" | Forward+ | Baja | 146 (37) | 137 (35) | +7 % | 136 mil |
+| Plaza "calle" | OpenGL | Media | **241** | 239 | +1 % | 220 mil |
+| Plaza "calle" | OpenGL | Baja | 160 | 157 | +2 % | 187 mil |
+
+- La plaza llena sube 33 llamadas (las sombras de la gente que se mueve y las manos), lejos del límite de 450. Se vuelve a medir en el proyecto al cerrar el paso.
+
+### Revisión independiente
+- **Ronda 1**: en curso.
+
+---
+
 ## Descargas pendientes (packs que mejorarían lo hecho en el proyecto)
 
 Desde el servidor de trabajo no se pudo bajar nada de kenney.nl (responde 403) ni de otros sitios de assets; solo de GitHub (los Starter Kits de Kenney). Lo que hacía falta se hizo en el proyecto con la paleta. Estos packs lo mejorarían. Todos son **CC0** (se pueden usar en un juego comercial sin pedir permiso; se agradecen en los créditos). Para usarlos: bajarlos a `assets/descargas/<autor>/<pack>/` (Godot no los importa: la carpeta tiene `.gdignore`), pasar cada modelo a la paleta con `tools/arte/convertir_kenney.gd` y anotarlo en `docs/CREDITOS.md` antes de usarlo.

@@ -37,6 +37,8 @@ var decor_counts := {}
 ## Piezas que agregaron el kit y la calle (las usan las pruebas).
 var facade_counts := {}
 var prop_counts := {}
+## Palomas o gaviotas de la zona (Paso 6), o null.
+var birds: Birds
 
 
 func _ready() -> void:
@@ -55,6 +57,10 @@ func _ready() -> void:
 	_build_zone_kit()
 	StaticMerger.merge_greybox(self)
 	_mark_photo_hidden_labels()
+	# Ambiente (Paso 6): palomas (gaviotas en Noruega) que se espantan con la gente.
+	birds = Birds.build(self, zone_id, player)
+	if birds:
+		birds.spawner = spawner
 
 
 func _build_art_kit() -> void:

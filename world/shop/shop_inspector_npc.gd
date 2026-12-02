@@ -59,3 +59,8 @@ func show_result(score: int, passed: bool) -> void:
 
 func get_interaction_text() -> String:
 	return _label.text if _label else ""
+
+
+## Ánimo para las animaciones (solo dibujo, Paso 6): anota en su tabla mientras revisa (quieto).
+func get_mood() -> StringName:
+	return &"inspect" if path.is_empty() and not _leaving else &""

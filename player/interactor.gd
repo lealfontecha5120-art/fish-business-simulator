@@ -27,6 +27,11 @@ var player: Player
 var auto_work_target: Object = null
 var held_item: PickableItem = null
 var focused: Object = null
+## En qué se está trabajando en este cuadro (null si no se trabaja). Solo lo leen las manos de
+## primera persona para mostrar la herramienta (Paso 6).
+var work_target: Object = null
+## Contorno de lo que se mira (Paso 6): solo dibujo.
+var outline := FocusOutline.new()
 
 var _last_prompt := ""
 
@@ -40,11 +45,25 @@ func _physics_process(delta: float) -> void:
 	if auto_work_target and (not is_instance_valid(auto_work_target) or focused != auto_work_target
 			or not auto_work_target.needs_work() or held_item):
 		auto_work_target = null
+	work_target = null
 	if held_item:
 		_move_held_item()
 	elif (_is_working_input() or auto_work_target) and focused and focused.has_method("needs_work") and focused.needs_work():
+		work_target = focused
 		focused.work(delta)
 	_update_prompt()
+	_update_outline()
+
+
+## El contorno va en lo que se mira mientras el jugador puede usarlo (no en menús ni en el modo foto).
+func _update_outline() -> void:
+	var show := focused is Node and player.input_enabled \
+		and player.get_tree().get_nodes_in_group("photo_mode_on").is_empty()
+	outline.set_target(focused as Node if show else null)
+
+
+func _exit_tree() -> void:
+	outline.clear()
 
 
 func _is_working_input() -> bool:

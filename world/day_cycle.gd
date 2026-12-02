@@ -22,6 +22,8 @@ const CLOUD_GLOW := Color(0.42, 0.46, 0.52)
 @export var look: ZoneLook
 
 var rain: CPUParticles3D
+## Salpicaduras de la lluvia en el piso alrededor del jugador (Paso 6).
+var rain_splash: CPUParticles3D
 var clouds: MeshInstance3D
 var _sky: ProceduralSkyMaterial
 var _night := false
@@ -60,6 +62,8 @@ func _build_rain() -> void:
 	drop.material = mat
 	rain.mesh = drop
 	add_child(rain)
+	rain_splash = AmbientFx.rain_splash()
+	add_child(rain_splash)
 
 
 ## Nubes bajas alrededor de la zona: cúmulos de esferas blancas (estilo bajo en polígonos),
@@ -114,6 +118,10 @@ func apply_weather() -> void:
 		env.fog_density = 0.012
 	rain.amount = 600 if int(Settings.get_value("quality")) == Settings.Quality.LOW else 1400
 	rain.emitting = w == GameState.Weather.RAIN
+	rain_splash.emitting = rain.emitting
+	rain_splash.amount = 35 if int(Settings.get_value("quality")) == Settings.Quality.LOW else 70
+	# Con lluvia hay más viento: los árboles, toldos y banderines se mueven más (Paso 6).
+	ArtMaterials.set_wind(1.8 if w == GameState.Weather.RAIN else 1.0)
 	_night = false
 	_update_sun()
 	tint_backdrop()
@@ -161,6 +169,7 @@ func _process(_delta: float) -> void:
 	_update_sun()
 	if rain.emitting and follow:
 		rain.global_position = follow.global_position + Vector3(0, 9, 0)
+		rain_splash.global_position = Vector3(follow.global_position.x, follow.global_position.y + 0.03, follow.global_position.z)
 
 
 func _update_sun() -> void:

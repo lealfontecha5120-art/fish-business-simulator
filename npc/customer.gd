@@ -118,6 +118,33 @@ func is_waiting() -> bool:
 	return state == State.TO_QUEUE or state == State.WAITING
 
 
+## Lo que dice al irse después de comprar (contento, normal o de mala gana) y sin comprar.
+const BOUGHT_HAPPY: Array[String] = ["CUSTOMER_HAPPY", "CUSTOMER_NAPA_HAPPY"]
+const BOUGHT_GRUMBLE: Array[String] = ["CUSTOMER_GRUMBLE"]
+const LEFT_ANGRY: Array[String] = ["CUSTOMER_GAVE_UP", "CUSTOMER_TOO_EXPENSIVE", "CUSTOMER_BAD_FISH", "CUSTOMER_HAGGLE_NO"]
+
+
+## Ánimo para las animaciones (solo dibujo, Paso 6): "impatient" con poca paciencia, "haggle"
+## mientras regatea, y al irse "happy", "paid" o "grumble" (compró) o "angry" (no compró).
+func get_mood() -> StringName:
+	match state:
+		State.TO_QUEUE, State.WAITING:
+			if max_patience > 0.0 and patience / max_patience < 0.35:
+				return &"impatient"
+		State.HAGGLING:
+			return &"haggle"
+		State.LEAVING:
+			if _say_key in BOUGHT_HAPPY:
+				return &"happy"
+			if _say_key == "CUSTOMER_OK":
+				return &"paid"
+			if _say_key in BOUGHT_GRUMBLE:
+				return &"grumble"
+			if _say_key in LEFT_ANGRY:
+				return &"angry"
+	return &""
+
+
 func start_haggle(fish: FishItem, full_price: float, offer: float, tip: float) -> void:
 	pending_fish = fish
 	pending_tip = tip

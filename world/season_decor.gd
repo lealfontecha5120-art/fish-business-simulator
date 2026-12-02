@@ -60,7 +60,8 @@ func refresh() -> void:
 		"fish_racks":
 			_build_racks(mb)
 	if pieces > 0:
-		var mi := mb.commit_to(self, "Decor")
+		# Los banderines y sus cuerdas se mecen con el viento (Paso 6); los secaderos no.
+		var mi := mb.commit_to(self, "Decor", ArtMaterials.canvas() if season.decor == "bunting" else null)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 

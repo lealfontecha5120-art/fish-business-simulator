@@ -41,6 +41,8 @@ var _builders := {}
 ## Altura de la acera: las medidas de la fachada (puertas de 2,1 m, antepechos de 0,9 m) se toman
 ## desde ahí, no desde el pie de la casa.
 var base_y := 0.0
+## Lona de los toldos (con el material que se mece con el viento).
+var _awnings := MeshBuilder.new()
 var _collision_root: StaticBody3D
 var _rng := RandomNumberGenerator.new()
 ## Orden de los nombres de las tiendas (barajado con semilla fija) y cuántas van: cada tienda de la
@@ -86,6 +88,9 @@ func decorate(site: Node3D, street_z := 0.0) -> void:
 	for key: Vector2i in _builders:
 		var mi := (_builders[key] as MeshBuilder).commit_to(holder, "Facades_%d_%d" % [key.x, key.y])
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	# Toldos de lona aparte: se mecen con el viento (Paso 6).
+	if not _awnings.is_empty():
+		_awnings.commit_to(holder, "Awnings", ArtMaterials.canvas()).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 
 func _mb(at: Vector3) -> MeshBuilder:
@@ -411,14 +416,14 @@ func _shop_front(house: GreyboxBlock, mb: MeshBuilder, origin: Vector3, basis: B
 		var stripe := BoxMesh.new()
 		stripe.size = Vector3(aw / stripes, 0.03, depth)
 		var sx := -aw * 0.5 + aw * (i + 0.5) / stripes
-		mb.add(stripe, Transform3D(basis * tilt, origin + basis * (Vector3(sx, top, 0) + tilt * Vector3(0, 0, depth * 0.5))),
+		_awnings.add(stripe, Transform3D(basis * tilt, origin + basis * (Vector3(sx, top, 0) + tilt * Vector3(0, 0, depth * 0.5))),
 			a if i % 2 == 0 else b)
 	# Faldón del toldo
 	for i in stripes:
 		var flap := BoxMesh.new()
 		flap.size = Vector3(aw / stripes, 0.22, 0.02)
 		var sx := -aw * 0.5 + aw * (i + 0.5) / stripes
-		mb.add(flap, Transform3D(basis, origin + basis * Vector3(sx, top - sin(slope) * depth - 0.11, cos(slope) * depth)),
+		_awnings.add(flap, Transform3D(basis, origin + basis * Vector3(sx, top - sin(slope) * depth - 0.11, cos(slope) * depth)),
 			a if i % 2 == 0 else b)
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()

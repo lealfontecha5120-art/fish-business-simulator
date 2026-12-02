@@ -13,6 +13,12 @@ const PATHS: Array[String] = [
 ]
 const ICE_PATH := "res://art/materials/hielo.tres"
 const WATER_PATH := "res://art/materials/agua.tres"
+## Paso 6: follaje y telas que se mecen con el viento, y agua con olas (sombreadores propios).
+const FOLIAGE_PATH := "res://art/materials/viento_follaje.tres"
+const CANVAS_PATH := "res://art/materials/viento_lona.tres"
+const WAVES_PATH := "res://art/materials/agua_olas.tres"
+## Fuerza del viento de cada material con tiempo seco (metros); con lluvia se multiplica.
+const WIND_STRENGTH := {FOLIAGE_PATH: 0.05, CANVAS_PATH: 0.02}
 
 static var _vertex := {}
 static var _colored := {}
@@ -58,3 +64,24 @@ static func ice() -> StandardMaterial3D:
 
 static func water() -> StandardMaterial3D:
 	return load(WATER_PATH) as StandardMaterial3D
+
+
+## Material de follaje con viento (copas de los árboles): color en los vértices, como vertex().
+static func foliage() -> ShaderMaterial:
+	return load(FOLIAGE_PATH) as ShaderMaterial
+
+
+## Material de tela con viento (toldos, sombrillas, banderines): se mueve menos y más rápido.
+static func canvas() -> ShaderMaterial:
+	return load(CANVAS_PATH) as ShaderMaterial
+
+
+static func waves() -> ShaderMaterial:
+	return load(WAVES_PATH) as ShaderMaterial
+
+
+## Cambia la fuerza del viento de todo (1 = día seco; la lluvia trae más viento).
+static func set_wind(factor: float) -> void:
+	for path: String in WIND_STRENGTH:
+		(load(path) as ShaderMaterial).set_shader_parameter("strength", float(WIND_STRENGTH[path]) * factor)
+

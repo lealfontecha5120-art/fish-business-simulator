@@ -13,6 +13,10 @@ var counts := {"poles": 0, "cables": 0, "motorbikes": 0, "plants": 0, "crates": 
 var _builders := {}
 ## Los cables van aparte: no proyectan sombra (su sombra en la calle parecía una raya pintada).
 var _cables := MeshBuilder.new()
+## Copas de los árboles: con el material que se mece con el viento (Paso 6).
+var _foliage := MeshBuilder.new()
+## Flores que caen de los guayacanes (Paso 6).
+var _petals: Array[Vector3] = []
 var _collision: StaticBody3D
 var _rng := RandomNumberGenerator.new()
 
@@ -67,6 +71,12 @@ func build(site: Node3D, layout: Dictionary) -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	if not _cables.is_empty():
 		_cables.commit_to(holder, "Cables").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if not _foliage.is_empty():
+		_foliage.commit_to(holder, "Foliage", ArtMaterials.foliage()).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	for i in _petals.size():
+		var petals := AmbientFx.petals(_petals[i], 1.1)
+		petals.name = "Petals%d" % i
+		holder.add_child(petals)
 
 
 func _mb(at: Vector3) -> MeshBuilder:
@@ -207,7 +217,7 @@ func _tree(pos: Vector3) -> void:
 	var leaf := Palette.color("follaje")
 	# Hojas por dentro (tapadas) y alrededor muchas esferas pequeñas de flor en una cúpula baja y
 	# ancha, también por debajo del borde (el guayacán florecido casi no tiene hojas).
-	mb.add_sphere(1.0, pos + Vector3(0, 3.45, 0), leaf, Vector3(0.75, 0.18, 0.5), 10, 4)
+	_foliage.add_sphere(1.0, pos + Vector3(0, 3.45, 0), leaf, Vector3(0.75, 0.18, 0.5), 10, 4)
 	var shades: Array[Color] = [bloom.lightened(0.1), bloom, bloom.darkened(0.08), bloom.lightened(0.03)]
 	for i in 90:
 		var a := rng.randf() * TAU
@@ -216,5 +226,6 @@ func _tree(pos: Vector3) -> void:
 		var shade := shades[i % 4]
 		if i % 11 == 5:
 			shade = leaf.lightened(0.1)
-		mb.add_sphere(rng.randf_range(0.12, 0.2), pos + at, shade, Vector3.ONE, 6, 3)
+		_foliage.add_sphere(rng.randf_range(0.12, 0.2), pos + at, shade, Vector3.ONE, 6, 3)
+	_petals.append(pos + Vector3(0, 2.9, 0))
 	_solid(Vector3(0.3, 2.4, 0.3), pos + Vector3(0, 1.2, 0))

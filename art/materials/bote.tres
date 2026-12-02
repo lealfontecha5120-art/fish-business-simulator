@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://art/materials/bote.gdshader" id="1"]
+
+[resource]
+resource_name = "Bote"
+shader = ExtResource("1")
+shader_parameter/amplitude = 0.05
+shader_parameter/roll = 0.03
+shader_parameter/speed = 1.1
+shader_parameter/sink = 0.25
+shader_parameter/roughness_value = 0.85
+shader_parameter/specular_value = 0.2

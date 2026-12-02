@@ -1,0 +1,217 @@
+class_name FpHands
+extends Node3D
+## Manos del pescadero en primera persona (Paso 6, docs/ESTILO.md): aparecen mientras se trabaja
+## (mantener clic) y llevan la herramienta de ese trabajo: el escamador al escamar, el cuchillo al
+## eviscerar o filetear, la macheta al cortar postas, papel al empacar, la esponja al limpiar, el
+## rodillo al pintar, la llana al resanar y la llave al arreglar tubos. Se mueven al ritmo del
+## trabajo. Van pegadas a la cámara de primera persona; en tercera persona y en el modo foto no se
+## ven. Es solo dibujo: no cambian el juego.
+
+enum Tool { NONE, SCALER, KNIFE, CLEAVER, PAPER, SPONGE, ROLLER, TROWEL, WRENCH }
+
+## Dónde descansan las manos frente a la cámara (metros, mirando hacia -Z).
+## (A 0,45 m y 0,17 m por debajo de la mirada se ven con campos de visión desde 55°.)
+const RIGHT_REST := Vector3(0.16, -0.16, -0.45)
+const LEFT_REST := Vector3(-0.19, -0.18, -0.47)
+## Qué tan rápido aparecen y se van (por segundo).
+const FADE_SPEED := 6.0
+
+var player: Player
+var tool := Tool.NONE
+## 0 = escondidas, 1 = en su sitio (sube desde abajo de la pantalla).
+var _shown := 0.0
+var _phase := 0.0
+var _right: Node3D
+var _left: Node3D
+var _tools := {}
+
+
+func _ready() -> void:
+	_right = _build_hand(true)
+	_left = _build_hand(false)
+	for t in [Tool.SCALER, Tool.KNIFE, Tool.CLEAVER, Tool.PAPER, Tool.SPONGE, Tool.ROLLER, Tool.TROWEL, Tool.WRENCH]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = _tool_mesh(t)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visible = false
+		_right.add_child(mi)
+		_tools[t] = mi
+	visible = false
+
+
+## Herramienta que corresponde al objeto en el que se trabaja (NONE si no hay trabajo).
+static func tool_for(target: Object) -> Tool:
+	if target == null:
+		return Tool.NONE
+	if target is CuttingBoard:
+		match (target as CuttingBoard).get_current_step():
+			FishOrder.Step.SCALE:
+				return Tool.SCALER
+			FishOrder.Step.STEAKS:
+				return Tool.CLEAVER
+			FishOrder.Step.PACK:
+				return Tool.PAPER
+			_:
+				return Tool.KNIFE
+	if target is RenoPaintPanel:
+		return Tool.ROLLER
+	if target is RenoObject:
+		match (target as RenoObject).task:
+			"cracks", "tiles":
+				return Tool.TROWEL
+			"pipe", "electric":
+				return Tool.WRENCH
+			_:
+				return Tool.SPONGE
+	return Tool.SPONGE
+
+
+func _process(delta: float) -> void:
+	if player == null:
+		return
+	var working: Object = player.interactor.work_target if player.interactor else null
+	var hidden := player.third_person or not get_tree().get_nodes_in_group("photo_mode_on").is_empty()
+	var want := tool_for(working) if not hidden else Tool.NONE
+	if want != Tool.NONE:
+		if want != tool:
+			_set_tool(want)
+		_shown = minf(1.0, _shown + delta * FADE_SPEED)
+		_phase += delta * _rate(tool)
+	else:
+		_shown = maxf(0.0, _shown - delta * FADE_SPEED)
+	visible = _shown > 0.0
+	if visible:
+		_pose()
+
+
+func _set_tool(t: Tool) -> void:
+	tool = t
+	for key in _tools:
+		(_tools[key] as Node3D).visible = key == t
+
+
+## Golpes por segundo de cada trabajo (en radianes de la fase).
+static func _rate(t: Tool) -> float:
+	match t:
+		Tool.SCALER:
+			return TAU * 3.0
+		Tool.CLEAVER:
+			return TAU * 1.6
+		Tool.KNIFE:
+			return TAU * 1.2
+		Tool.SPONGE, Tool.TROWEL:
+			return TAU * 2.0
+		Tool.ROLLER:
+			return TAU * 1.0
+		Tool.WRENCH:
+			return TAU * 0.8
+	return TAU * 1.0
+
+
+## Mueve las manos según la herramienta (y las baja fuera de la pantalla al esconderlas).
+func _pose() -> void:
+	var drop := Vector3(0, -0.35 * (1.0 - _shown) * (1.0 - _shown), 0)
+	var s := sin(_phase)
+	var c := cos(_phase)
+	var r_pos := RIGHT_REST
+	# La herramienta apunta hacia adelante, al centro y un poco arriba: así se ve entera.
+	var r_rot := Vector3(0.3, 0.55, 0)
+	var l_pos := LEFT_REST
+	var l_rot := Vector3(0.25, -0.5, 0.2)
+	match tool:
+		Tool.SCALER:
+			# Pasadas cortas y rápidas de la cola a la cabeza.
+			r_pos += Vector3(0.0, 0.01 * absf(c), s * 0.07)
+			r_rot += Vector3(0.15 * s, 0, 0)
+		Tool.KNIFE:
+			# Cortes largos y parejos.
+			r_pos += Vector3(s * 0.05, -0.01 * absf(s), c * 0.03)
+			r_rot += Vector3(0, 0.15 * s, 0)
+		Tool.CLEAVER:
+			# Golpes de arriba abajo, más rápidos al bajar.
+			var chop := pow(maxf(0.0, s), 0.5)
+			r_pos += Vector3(0, 0.08 * chop - 0.02, 0)
+			r_rot += Vector3(0.5 * chop - 0.2, 0, 0)
+		Tool.PAPER:
+			# Las dos manos doblan el papel.
+			r_pos += Vector3(-0.04 * absf(s), 0.01 * s, 0)
+			l_pos += Vector3(0.04 * absf(s), 0.01 * s, 0)
+		Tool.SPONGE, Tool.TROWEL:
+			# Círculos para fregar o pasar la llana.
+			r_pos += Vector3(c * 0.05, s * 0.03, 0)
+		Tool.ROLLER:
+			# Rodillo de arriba abajo.
+			r_pos += Vector3(0, s * 0.1, 0)
+		Tool.WRENCH:
+			# Medio giro de muñeca.
+			r_rot += Vector3(0, 0, 0.5 * s)
+	_right.position = r_pos + drop
+	_right.rotation = r_rot
+	_left.position = l_pos + drop
+	_left.rotation = l_rot
+	# La mano izquierda solo sale cuando ayuda (sostener el pescado o doblar el papel).
+	_left.visible = tool in [Tool.SCALER, Tool.KNIFE, Tool.CLEAVER, Tool.PAPER]
+
+
+## Mano: puño con pulgar y nudillos, y el antebrazo (el pescadero va de manga corta) que baja
+## hacia atrás y sale por el borde de abajo de la pantalla.
+func _build_hand(right: bool) -> Node3D:
+	var hand := Node3D.new()
+	hand.name = "HandR" if right else "HandL"
+	add_child(hand)
+	var mb := MeshBuilder.new()
+	var skin := NpcVisuals.SKIN_TONES[2]
+	var side := 1.0 if right else -1.0
+	# Antebrazo: de la muñeca hacia abajo y atrás (se sale de la pantalla).
+	mb.add_box(Vector3(0.07, 0.065, 0.32), Vector3(0, -0.09, 0.15), skin, Vector3(0.585, 0, 0))
+	# Puño, nudillos y pulgar.
+	mb.add_box(Vector3(0.095, 0.08, 0.1), Vector3(0, 0, -0.03), skin)
+	mb.add_box(Vector3(0.095, 0.02, 0.02), Vector3(0, 0.035, -0.08), skin.darkened(0.12))
+	mb.add_box(Vector3(0.032, 0.032, 0.07), Vector3(-side * 0.055, 0.02, -0.05), skin, Vector3(0, side * 0.35, 0))
+	var mi := mb.commit_to(hand, "Mesh")
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return hand
+
+
+## Malla de cada herramienta, en la mano derecha: el mango sale del puño hacia adelante (-Z) y lo
+## que trabaja queda con su cara ancha hacia arriba, para que se vea desde los ojos del pescadero.
+static func _tool_mesh(t: Tool) -> ArrayMesh:
+	var mb := MeshBuilder.new()
+	var steel := Palette.color("zinc").lightened(0.35)
+	var wood := Palette.color("madera_oscura")
+	var grip := Palette.color("azul_noche")
+	match t:
+		Tool.SCALER:
+			# Escamador: mango de madera y cabeza de acero con dientes.
+			mb.add_box(Vector3(0.035, 0.035, 0.13), Vector3(0, 0.005, -0.12), wood)
+			mb.add_box(Vector3(0.085, 0.014, 0.1), Vector3(0, 0.0, -0.23), steel, Vector3.ZERO, ArtMaterials.Kind.STEEL)
+			for i in 5:
+				mb.add_box(Vector3(0.085, 0.01, 0.008), Vector3(0, 0.01, -0.19 - i * 0.02), Palette.color("hierro"))
+		Tool.KNIFE:
+			# Cuchillo: mango oscuro y hoja larga con punta.
+			mb.add_box(Vector3(0.034, 0.034, 0.12), Vector3(0, 0.005, -0.11), grip)
+			mb.add_box(Vector3(0.04, 0.006, 0.2), Vector3(0.004, 0.0, -0.27), steel, Vector3(0, 0, 0.35), ArtMaterials.Kind.STEEL)
+			mb.add_prism(Vector3(0.04, 0.05, 0.006), Vector3(0.004, 0.0, -0.395), steel, Vector3(-PI * 0.5, 0, 0.35))
+		Tool.CLEAVER:
+			# Macheta: hoja ancha un poco inclinada para que se vea de lado.
+			mb.add_box(Vector3(0.036, 0.036, 0.12), Vector3(0, 0.005, -0.11), wood)
+			mb.add_box(Vector3(0.11, 0.008, 0.17), Vector3(0.03, -0.01, -0.25), steel, Vector3(0, 0, 0.6), ArtMaterials.Kind.STEEL)
+		Tool.PAPER:
+			# Papel de envolver entre las dos manos.
+			mb.add_box(Vector3(0.36, 0.004, 0.26), Vector3(-0.17, -0.03, -0.1), Color(0.93, 0.89, 0.8))
+		Tool.SPONGE:
+			mb.add_box(Vector3(0.13, 0.06, 0.09), Vector3(0, -0.05, -0.08), Palette.color("ocre"))
+			mb.add_box(Vector3(0.13, 0.018, 0.09), Vector3(0, -0.088, -0.08), Palette.color("verde_colonial"))
+		Tool.ROLLER:
+			mb.add_box(Vector3(0.034, 0.034, 0.11), Vector3(0, 0, -0.08), wood)
+			mb.add_box(Vector3(0.014, 0.17, 0.014), Vector3(0, 0.09, -0.14), steel)
+			mb.add_cylinder(0.04, 0.22, Vector3(0, 0.18, -0.14), Palette.color("cal_blanca"), Vector3(0, 0, PI * 0.5))
+		Tool.TROWEL:
+			# Llana: plancha de acero plana.
+			mb.add_box(Vector3(0.034, 0.034, 0.1), Vector3(0, 0.005, -0.1), wood)
+			mb.add_box(Vector3(0.13, 0.006, 0.17), Vector3(0, -0.01, -0.23), steel, Vector3.ZERO, ArtMaterials.Kind.STEEL)
+		Tool.WRENCH:
+			mb.add_box(Vector3(0.035, 0.016, 0.24), Vector3(0, 0, -0.17), steel, Vector3.ZERO, ArtMaterials.Kind.STEEL)
+			mb.add_box(Vector3(0.07, 0.016, 0.05), Vector3(0, 0, -0.3), steel.darkened(0.1), Vector3.ZERO, ArtMaterials.Kind.STEEL)
+	return mb.commit()
+

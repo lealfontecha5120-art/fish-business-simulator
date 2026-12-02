@@ -33,6 +33,14 @@ func run() -> void:
 	await _test_zone_light()
 	await _test_interior_light()
 	await _test_depth()
+	await _test_focus_outline()
+	_test_fp_hands_tools()
+	await _test_fp_hands_player()
+	_test_customer_moods()
+	await _test_mood_poses()
+	await _test_ambience_barrio()
+	await _test_ambience_noruega()
+	await _test_ambience_local()
 	GameState.day_running = false
 	get_tree().paused = false
 
@@ -896,13 +904,14 @@ func _test_depth() -> void:
 			and Color(haze.get_shader_parameter("haze_color")).is_equal_approx(site.day_cycle.world_environment.environment.fog_light_color),
 			"%s: los cerros se aclaran con la distancia hacia el color de la neblina" % zone)
 		# Sin niveles de detalle generales (D-156): nada grande se desvanece; solo el empedrado de Girón
-		# y las tablas del muelle tienen distancia.
+		# y las tablas del muelle tienen distancia (y cosas chicas como los pájaros).
 		var faded := []
 		for node in site.find_children("*", "MeshInstance3D", true, false):
 			var mi := node as MeshInstance3D
-			if mi.visibility_range_end > 0.0 and not (String(mi.name).begins_with("Cobbles") or String(mi.name).begins_with("Planks")):
+			var small := mi.mesh != null and mi.mesh.get_aabb().size.length() < 2.0
+			if mi.visibility_range_end > 0.0 and not small and not (String(mi.name).begins_with("Cobbles") or String(mi.name).begins_with("Planks")):
 				faded.append(mi.name)
-		check(faded.is_empty(), "%s: nada se desvanece con la distancia salvo empedrado y tablas %s" % [zone, faded.slice(0, 4)])
+		check(faded.is_empty(), "%s: nada grande se desvanece con la distancia salvo empedrado y tablas %s" % [zone, faded.slice(0, 4)])
 		if zone == "noruega":
 			check(site.get_node_or_null("Backdrop/FarWater") != null, "noruega: el agua del fiordo llega hasta la otra orilla")
 			var mountains := 0
@@ -917,4 +926,211 @@ func _test_depth() -> void:
 			check(int(site.decor_counts.get("palms", 0)) >= min_palms, "%s tiene palmas entre los árboles %s" % [zone, site.decor_counts])
 		site.queue_free()
 		await get_tree().process_frame
+
+
+# --- Paso 6: animación y partículas ------------------------------------------------------------
+
+## Persona de prueba que dice su ánimo (para ver los gestos del animador).
+class MoodBody extends CharacterBody3D:
+	var mood: StringName = &""
+
+	func get_mood() -> StringName:
+		return mood
+
+
+func _test_focus_outline() -> void:
+	print("-- Fase 11: contorno de lo que se mira")
+	var board := CuttingBoard.create_standalone()
+	add_child(board)
+	var fish := FishItem.create(GameState.species[0], 1.0, 100.0)
+	board.add_child(fish)
+	var outline := FocusOutline.new()
+	outline.set_target(board)
+	var mesh := board.find_children("*", "MeshInstance3D", false, false)[0] as MeshInstance3D
+	var mat := mesh.get_active_material(0) as BaseMaterial3D
+	check(mat != null and mat.stencil_mode == BaseMaterial3D.STENCIL_MODE_OUTLINE,
+		"lo que se mira lleva contorno")
+	var fish_outlined := false
+	for m in fish.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		for i in (mi.mesh.get_surface_count() if mi.mesh else 0):
+			var fm := mi.get_active_material(i) as BaseMaterial3D
+			fish_outlined = fish_outlined or (fm != null and fm.stencil_mode == BaseMaterial3D.STENCIL_MODE_OUTLINE)
+	check(not fish_outlined, "lo de adentro que se usa por separado (el pescado en la tabla) no lleva el contorno")
+	outline.set_target(null)
+	var back := mesh.get_active_material(0) as BaseMaterial3D
+	check(back != null and back.stencil_mode == BaseMaterial3D.STENCIL_MODE_DISABLED and mesh.get_surface_override_material(0) == null,
+		"al dejar de mirarlo vuelve su material de siempre")
+	board.queue_free()
+	await get_tree().process_frame
+
+
+func _test_fp_hands_tools() -> void:
+	print("-- Fase 11: manos de primera persona")
+	check(FpHands.tool_for(null) == FpHands.Tool.NONE, "sin trabajo no hay herramienta")
+	var dirt := RenoObject.new()
+	dirt.task = "dirt"
+	var crack := RenoObject.new()
+	crack.task = "cracks"
+	var pipe := RenoObject.new()
+	pipe.task = "pipe"
+	check(FpHands.tool_for(dirt) == FpHands.Tool.SPONGE and FpHands.tool_for(crack) == FpHands.Tool.TROWEL
+		and FpHands.tool_for(pipe) == FpHands.Tool.WRENCH, "la esponja limpia, la llana resana y la llave arregla tubos")
+	dirt.free()
+	crack.free()
+	pipe.free()
+
+
+func _test_fp_hands_player() -> void:
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.zone_id = "barrio"
+	var site: WorkSite = load(GameState.get_zone("barrio").scene_path).instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	await get_tree().process_frame
+	site.spawner.auto_spawn = false
+	var hands := site.player.fp_camera.get_node_or_null("Hands") as FpHands
+	check(hands != null, "el jugador tiene manos en la cámara de primera persona")
+	for i in 3:
+		await get_tree().process_frame
+	check(hands != null and not hands.visible, "las manos no se ven si no se está trabajando")
+	# Trabajar en la tabla de la carretilla: escamar saca el escamador.
+	var fish := FishItem.create(GameState.species[0], 1.0, 100.0)
+	site.add_child(fish)
+	site.board.receive(fish)
+	site.player.interactor.work_target = site.board
+	hands._process(0.5)
+	check(hands.visible and hands.tool == FpHands.tool_for(site.board) and hands.tool != FpHands.Tool.NONE,
+		"al trabajar en la tabla salen las manos con la herramienta del paso (%d)" % hands.tool)
+	site.queue_free()
+	await get_tree().process_frame
+
+
+func _test_customer_moods() -> void:
+	print("-- Fase 11: ánimo de los clientes (solo dibujo)")
+	var c := Customer.new()
+	c.state = Customer.State.WAITING
+	c.max_patience = 100.0
+	c.patience = 90.0
+	var calm := c.get_mood()
+	c.patience = 20.0
+	var impatient := c.get_mood()
+	c.state = Customer.State.HAGGLING
+	var haggle := c.get_mood()
+	c.leave("CUSTOMER_HAPPY")
+	var happy := c.get_mood()
+	c.leave("CUSTOMER_GAVE_UP")
+	var angry := c.get_mood()
+	check(calm == &"" and impatient == &"impatient" and haggle == &"haggle" and happy == &"happy" and angry == &"angry",
+		"el cliente está tranquilo, impaciente, regateando, contento o bravo según lo que pasa")
+	c.free()
+
+
+func _test_mood_poses() -> void:
+	print("-- Fase 11: gestos de las personas")
+	var body := MoodBody.new()
+	add_child(body)
+	NpcVisuals.build(body, Color.WHITE, CustomerType.Hat.NONE, Color.BLACK, null, "exigente")
+	var animator := body.get_node("Animator") as NpcAnimator
+	for i in 3:
+		await get_tree().process_frame
+	var calm := animator.get_angle("ForearmL")
+	body.mood = &"impatient"
+	for i in 3:
+		await get_tree().process_frame
+	var crossed := animator.get_angle("ForearmL")
+	check(calm < 0.5 and crossed > 1.0, "impaciente cruza los brazos (antebrazo %.2f → %.2f)" % [calm, crossed])
+	body.mood = &"happy"
+	await get_tree().create_timer(1.0).timeout
+	check(body.find_child("BagAttachment", true, false) != null, "al pagar se va con su bolsa en la mano")
+	body.queue_free()
+	await get_tree().process_frame
+
+
+func _open_zone(zone: String) -> WorkSite:
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.zone_id = zone
+	var site: WorkSite = load(GameState.get_zone(zone).scene_path).instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	await get_tree().process_frame
+	site.spawner.auto_spawn = false
+	return site
+
+
+static func _uses_shader(mi: MeshInstance3D, shader_file: String) -> bool:
+	if mi == null or mi.mesh == null:
+		return false
+	var m: Material = mi.material_override if mi.material_override else mi.mesh.surface_get_material(0)
+	return m is ShaderMaterial and (m as ShaderMaterial).shader.resource_path.get_file() == shader_file
+
+
+func _test_ambience_barrio() -> void:
+	print("-- Fase 11: ambiente del barrio (palomas, viento, flores, vapor del hielo, lluvia)")
+	var site := await _open_zone("barrio")
+	check(site.birds != null and site.birds.count >= 5, "hay palomas en el andén del barrio")
+	# Al acercarse el jugador, las palomas vuelan.
+	var bird: Dictionary = site.birds._birds[0]
+	site.player.global_position = (bird.node as Node3D).global_position + Vector3(0.5, 0, 0)
+	for i in 3:
+		await get_tree().physics_frame
+	site.birds._process(0.1)
+	check(bird.state != Birds.State.GROUND, "las palomas salen volando cuando el jugador se acerca")
+	check(_uses_shader(site.get_node_or_null("StreetProps/Foliage") as MeshInstance3D, "viento.gdshader"),
+		"las copas de los guayacanes se mecen con el viento")
+	check(_uses_shader(site.get_node_or_null("FacadeKit/Awnings") as MeshInstance3D, "viento.gdshader"),
+		"los toldos de lona se mecen con el viento")
+	check(_uses_shader(site.cart.get_node_or_null("VehicleCart/Canvas") as MeshInstance3D, "viento.gdshader"),
+		"la sombrilla de la carretilla se mece con el viento")
+	check(not site.find_children("Petals*", "CPUParticles3D", true, false).is_empty(), "caen flores de los guayacanes")
+	check(site.cart.get_node_or_null("IceVapor") != null and site.cart.get_node_or_null("IceDrips") != null,
+		"el hielo de la carretilla echa vapor y gotea")
+	GameState.weather = GameState.Weather.RAIN
+	site.day_cycle.apply_weather()
+	var wind := float(ArtMaterials.foliage().get_shader_parameter("strength"))
+	check(site.day_cycle.rain_splash.emitting and wind > 0.06, "con lluvia salpica el piso y sopla más viento (%.3f)" % wind)
+	GameState.weather = GameState.Weather.SUNNY
+	site.day_cycle.apply_weather()
+	site.queue_free()
+	await get_tree().process_frame
+
+
+func _test_ambience_noruega() -> void:
+	print("-- Fase 11: ambiente de Noruega (olas, botes, gaviotas, humo)")
+	var site := await _open_zone("noruega")
+	check(_uses_shader(site.get_node_or_null("Waves") as MeshInstance3D, "agua_olas.gdshader"), "el agua del fiordo tiene olas")
+	var water := site.get_node_or_null("Ground/Water") as GreyboxBlock
+	check(water != null and water.get_mesh_instance() == null and not water.find_children("*", "CollisionShape3D", false, false).is_empty(),
+		"la caja del agua ya no se dibuja pero conserva su choque")
+	check(_uses_shader(site.get_node_or_null("DecorKit/Boats") as MeshInstance3D, "bote.gdshader"), "los botes flotan y se mecen")
+	check(site.birds != null and site.birds._gull and site.birds.count >= 4, "hay gaviotas en el muelle")
+	var smoke := site.find_children("Smoke*", "CPUParticles3D", true, false).size()
+	check(smoke >= 3, "sale humo de las chimeneas (%d)" % smoke)
+	site.queue_free()
+	await get_tree().process_frame
+
+
+func _test_ambience_local() -> void:
+	print("-- Fase 11: ambiente del local abandonado (moscas y polvo)")
+	var site := await _open_interior("res://world/renovation/local_esperanza.tscn")
+	var flies := 0
+	for o in site.objects:
+		if o.task == "trash" and o.find_child("Flies", false, false) != null:
+			flies += 1
+	check(flies >= 1, "hay moscas sobre la basura (%d)" % flies)
+	check(site.get_node_or_null("Cobwebs/Dust") != null, "flota polvo en el local sucio")
+	var dirt: RenoObject = null
+	for o in site.objects:
+		if o.task == "dirt" and not o.done:
+			dirt = o
+			break
+	if dirt:
+		dirt.work(0.01)
+	check(dirt != null and dirt._puffs != null and dirt._puffs.emitting, "al limpiar una mancha sale polvo")
+	site.queue_free()
+	await get_tree().process_frame
 

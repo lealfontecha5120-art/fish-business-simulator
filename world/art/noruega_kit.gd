@@ -18,6 +18,8 @@ var _flat := {}
 var _planks := {}
 ## Color de cada casa (por su x), para pintar el frontón del mismo color.
 var _house_colors := {}
+## Punta de las chimeneas (de ahí sale humo, Paso 6).
+var _chimneys: Array[Vector3] = []
 
 
 func decorate(site: Node3D) -> void:
@@ -49,9 +51,16 @@ func decorate(site: Node3D) -> void:
 		var boardwalk := ground.get_node_or_null("Boardwalk") as GreyboxBlock
 		if boardwalk:
 			_boardwalk(boardwalk)
+		var water := ground.get_node_or_null("Water") as GreyboxBlock
+		if water:
+			_water(water, site)
 	var holder := Node3D.new()
 	holder.name = "NoruegaKit"
 	site.add_child(holder)
+	for i in _chimneys.size():
+		var smoke := AmbientFx.smoke(_chimneys[i] + Vector3(0, 0.25, 0))
+		smoke.name = "Smoke%d" % i
+		holder.add_child(smoke)
 	for key: Vector2i in _cast:
 		(_cast[key] as MeshBuilder).commit_to(holder, "Houses_%d_%d" % [key.x, key.y]).cast_shadow = \
 			GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -133,6 +142,9 @@ func _roofs(roofs: Array) -> void:
 			top_y = maxf(top_y, p.position.y + p.size.y)
 		counts.roofs += 1
 		_gable(base.position, base.size, top_y)
+		# Una casa de cada dos tiene chimenea (de piedra, con humo).
+		if counts.roofs % 2 == 1:
+			_chimney(base.position, base.size, top_y)
 
 
 func _gable(pos: Vector3, size: Vector3, top_y: float) -> void:
@@ -156,6 +168,21 @@ func _gable(pos: Vector3, size: Vector3, top_y: float) -> void:
 	var w := Vector3(pos.x, pos.y + rise * 0.35, pos.z + f * (size.z * 0.5 - 0.08))
 	mb.add_box(Vector3(0.6, 0.6, 0.04), w, white)
 	mb.add_box(Vector3(0.48, 0.48, 0.05), w + Vector3(0, 0, f * 0.01), Palette.color("azul_noche"))
+
+
+## Chimenea de piedra sobre una de las aguas del techo, hacia atrás (lejos del muelle).
+func _chimney(pos: Vector3, size: Vector3, top_y: float) -> void:
+	var f := _facing(pos.z)
+	var half := size.x * 0.5
+	var rise := top_y - pos.y
+	var dx := half * 0.45
+	# Altura del techo en ese punto (la pendiente baja del caballete al alero).
+	var roof_y := pos.y + rise * (1.0 - dx / half)
+	var c := Vector3(pos.x + dx, roof_y + 0.45, pos.z - f * size.z * 0.2)
+	var mb := _mb(c, true)
+	mb.add_box(Vector3(0.5, 1.3, 0.5), c, Palette.color("roca"))
+	mb.add_box(Vector3(0.62, 0.1, 0.62), c + Vector3(0, 0.67, 0), Palette.color("roca").darkened(0.2))
+	_chimneys.append(c + Vector3(0, 0.72, 0))
 
 
 func _house_color_below(pos: Vector3) -> Color:
@@ -232,3 +259,21 @@ func _boardwalk(b: GreyboxBlock) -> void:
 			_planks[key] = MeshBuilder.new()
 		(_planks[key] as MeshBuilder).add_box(Vector3(0.3, 0.006, b.size.z), c, b.color.darkened(0.045 if i % 4 == 0 else 0.025))
 		counts.planks += 1
+
+
+## Agua del fiordo con olas (Paso 6): una superficie con un vértice cada 2 m y el sombreador de
+## olas, en vez de la caja plana (el choque de la caja se queda).
+func _water(b: GreyboxBlock, site: Node3D) -> void:
+	b.detach_visual()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(b.size.x, b.size.z)
+	plane.subdivide_width = int(b.size.x / 2.0)
+	plane.subdivide_depth = int(b.size.z / 2.0)
+	var mi := MeshInstance3D.new()
+	mi.name = "Waves"
+	mi.mesh = plane
+	mi.material_override = ArtMaterials.waves()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = b.position + Vector3(0, b.size.y, 0)
+	site.add_child(mi)
+

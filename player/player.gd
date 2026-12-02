@@ -45,6 +45,11 @@ func _ready() -> void:
 	_set_visual_layer(person, BODY_VISUAL_LAYER)
 	body_mesh.visible = false
 	fp_camera.cull_mask &= ~BODY_VISUAL_LAYER
+	# Manos con la herramienta al trabajar, solo en primera persona (Paso 6).
+	var hands := FpHands.new()
+	hands.name = "Hands"
+	hands.player = self
+	fp_camera.add_child(hands)
 	Settings.settings_changed.connect(_on_settings_changed)
 	_on_settings_changed()
 	set_third_person(false)

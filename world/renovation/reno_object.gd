@@ -26,6 +26,8 @@ var site: RenovationSite
 var _material := ArtMaterials.base(ArtMaterials.Kind.MATTE).duplicate() as StandardMaterial3D
 var _mesh: MeshInstance3D
 var _particles: CPUParticles3D
+## Polvo que sale mientras se limpia una mancha (Paso 6).
+var _puffs: AmbientFx.WorkPuffs
 
 
 func _ready() -> void:
@@ -33,6 +35,10 @@ func _ready() -> void:
 	collision_layer = 16
 	collision_mask = 0
 	_build()
+	# Moscas sobre una de cada cuatro bolsas de basura mientras no se recoja (Paso 6; se
+	# esconden con el objeto).
+	if task == "trash" and not done and absi(get_object_id().hash()) % 4 == 0:
+		add_child(AmbientFx.flies(Vector3(0, 0.35, 0)))
 
 
 func _build() -> void:
@@ -304,6 +310,11 @@ func work(delta: float) -> void:
 		return
 	progress = minf(progress + delta / work_seconds(), 1.0)
 	_show_progress()
+	if task == "dirt":
+		if _puffs == null:
+			_puffs = AmbientFx.work_puffs(Palette.color("acera").darkened(0.1))
+			add_child(_puffs)
+		_puffs.poke()
 	Audio.play("scrub" if task in ["dirt", "paint"] else "hammer", -10.0, 0.08, 0.3)
 	if progress >= 1.0:
 		finish()

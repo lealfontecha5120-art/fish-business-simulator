@@ -73,3 +73,7 @@ func inspect() -> String:
 
 func get_interaction_text() -> String:
 	return tr("INSPECTOR_NAME")
+
+## Ánimo para las animaciones (solo dibujo, Paso 6): anota en su tabla mientras inspecciona.
+func get_mood() -> StringName:
+	return &"inspect" if state == State.INSPECTING else &""

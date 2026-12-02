@@ -20,6 +20,12 @@ var avoid: Array[AABB] = []
 var _crown_shift := {}
 var _cast := {}
 var _flat := {}
+## Copas de los árboles: con el material que se mece con el viento (Paso 6).
+var _foliage := {}
+## Botes y sus cabinas: flotan con el material de los botes (Paso 6). Cada bote lleva su fase en
+## el alfa del color y su centro en UV2.
+var _boats := MeshBuilder.new()
+var _boat_blocks: Array[GreyboxBlock] = []
 var _rng := RandomNumberGenerator.new()
 
 
@@ -38,6 +44,9 @@ func decorate(site: Node3D) -> void:
 			if palm_every > 0 and tree_index % palm_every == 0 and shift == Vector3.ZERO:
 				_palms[_tree_key(crown.position)] = true
 			tree_index += 1
+	for child in decor.get_children():
+		if child is GreyboxBlock and String(child.name).begins_with("Boat"):
+			_boat_blocks.append(child)
 	for child in decor.get_children():
 		var b := child as GreyboxBlock
 		if b == null:
@@ -74,6 +83,12 @@ func decorate(site: Node3D) -> void:
 	for key: Vector2i in _flat:
 		(_flat[key] as MeshBuilder).commit_to(holder, "DecorFlat_%d_%d" % [key.x, key.y]).cast_shadow = \
 			GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if not _boats.is_empty():
+		_boats.commit_to(holder, "Boats", load("res://art/materials/bote.tres")).cast_shadow = \
+			GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	for key: Vector2i in _foliage:
+		(_foliage[key] as MeshBuilder).commit_to(holder, "Foliage_%d_%d" % [key.x, key.y], ArtMaterials.foliage()).cast_shadow = \
+			GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 
 func _mb(at: Vector3, casts := true) -> MeshBuilder:
@@ -82,6 +97,14 @@ func _mb(at: Vector3, casts := true) -> MeshBuilder:
 	if not builders.has(key):
 		builders[key] = MeshBuilder.new()
 	return builders[key]
+
+
+## Malla de las hojas del trozo (con el material que se mece con el viento, Paso 6).
+func _foliage_mb(at: Vector3) -> MeshBuilder:
+	var key := Vector2i(floori(at.x / CHUNK), floori(at.z / CHUNK))
+	if not _foliage.has(key):
+		_foliage[key] = MeshBuilder.new()
+	return _foliage[key]
 
 
 static func _tree_key(p: Vector3) -> Vector2i:
@@ -112,7 +135,7 @@ func _crown(b: GreyboxBlock) -> void:
 	counts.trees += 1
 	var shift: Vector3 = _crown_shift.get(_tree_key(b.position), Vector3.ZERO)
 	var c := b.position + Vector3(0, b.size.y * 0.5, 0) + shift
-	var mb := _mb(c)
+	var mb := _foliage_mb(c)
 	var dark := Palette.color("follaje")
 	var light := Palette.color("follaje_claro")
 	var r := b.size.x * 0.42
@@ -174,7 +197,8 @@ func _palm_trunk(b: GreyboxBlock) -> void:
 func _palm_crown(b: GreyboxBlock) -> void:
 	counts.palms += 1
 	var head := Vector3(b.position.x, 0, b.position.z) + Vector3(0.18, PALM_HEAD, 0.06)
-	var mb := _mb(head)
+	# Las hojas se mecen con el viento (Paso 6); los cocos van con el tronco.
+	var mb := _foliage_mb(head)
 	var greens := [Palette.color("follaje"), Palette.color("follaje_claro"), Palette.color("follaje").lightened(0.06)]
 	var pitches := [0.45, -0.05, -0.6]
 	var lengths := [0.8, 0.75, 0.6]
@@ -194,10 +218,11 @@ func _palm_crown(b: GreyboxBlock) -> void:
 			leaf.size = Vector3(widths[j], 0.025, length)
 			mb.add(leaf, Transform3D(Basis(side, up, dir), p + dir * length * 0.5), color)
 			p += dir * length
-	mb.add_sphere(0.2, head, Palette.color("tierra").darkened(0.1), Vector3(1.0, 0.8, 1.0), 8, 4)
+	var nuts := _mb(head)
+	nuts.add_sphere(0.2, head, Palette.color("tierra").darkened(0.1), Vector3(1.0, 0.8, 1.0), 8, 4)
 	for i in 3:
 		var a := TAU * i / 3.0 + 0.4
-		mb.add_sphere(0.1, head + Vector3(cos(a) * 0.18, -0.18, sin(a) * 0.18), Palette.color("madera_clara"), Vector3.ONE, 6, 3)
+		nuts.add_sphere(0.1, head + Vector3(cos(a) * 0.18, -0.18, sin(a) * 0.18), Palette.color("madera_clara"), Vector3.ONE, 6, 3)
 
 
 ## Banca de tablas con patas de hierro y espaldar.
@@ -241,28 +266,62 @@ func _lamp_head(b: GreyboxBlock) -> void:
 
 
 ## Bote: casco con proa en punta, borda de madera y franja.
+## Pone el constructor de botes listo para el bote `boat` (fase y centro) y lo devuelve.
+func _boat_mb(boat: GreyboxBlock) -> MeshBuilder:
+	_boats.uv2 = Vector2(boat.position.x, boat.position.z)
+	return _boats
+
+
+## Fase del bote (0 a 1) que va en el alfa del color.
+static func _phase(boat: GreyboxBlock) -> float:
+	return fposmod(boat.position.x * 0.137 + boat.position.z * 0.071, 1.0)
+
+
 func _boat(b: GreyboxBlock) -> void:
 	b.detach_visual()
 	counts.boats += 1
 	var c := b.position + Vector3(0, b.size.y * 0.5, 0)
-	var mb := _mb(c)
-	var hull := b.color
+	var mb := _boat_mb(b)
+	var a := _phase(b)
+	var hull := _with_alpha(b.color, a)
 	var body := b.size.x * 0.72
 	mb.add_box(Vector3(body, b.size.y, b.size.z), c + Vector3(-b.size.x * 0.14, 0, 0), hull)
 	mb.add_prism(Vector3(b.size.z, b.size.x * 0.28, b.size.y), c + Vector3(b.size.x * 0.36, 0, 0), hull, Vector3(PI * 0.5, 0, -PI * 0.5))
-	mb.add_box(Vector3(body + 0.04, 0.12, b.size.z + 0.04), c + Vector3(-b.size.x * 0.14, b.size.y * 0.5, 0), Palette.color("madera_clara"))
-	mb.add_box(Vector3(body + 0.02, 0.14, b.size.z + 0.02), c + Vector3(-b.size.x * 0.14, b.size.y * 0.1, 0), Palette.color("blanco_nordico"))
+	mb.add_box(Vector3(body + 0.04, 0.12, b.size.z + 0.04), c + Vector3(-b.size.x * 0.14, b.size.y * 0.5, 0),
+		_with_alpha(Palette.color("madera_clara"), a))
+	mb.add_box(Vector3(body + 0.02, 0.14, b.size.z + 0.02), c + Vector3(-b.size.x * 0.14, b.size.y * 0.1, 0),
+		_with_alpha(Palette.color("blanco_nordico"), a))
 
 
-## Cabina del bote: ventanas oscuras, techo y mástil.
+## Cabina del bote: caja, ventanas oscuras, techo y mástil. Flota con su bote (el más cercano).
 func _cabin(b: GreyboxBlock) -> void:
 	var c := b.position + Vector3(0, b.size.y * 0.5, 0)
+	var boat := _nearest_boat(b.position)
 	var mb := _mb(c, false)
-	var dark := Palette.color("azul_noche")
+	var a := 1.0
+	if boat:
+		b.detach_visual()
+		mb = _boat_mb(boat)
+		a = _phase(boat)
+		mb.add_box(b.size, c, _with_alpha(b.color, a))
+	var dark := _with_alpha(Palette.color("azul_noche"), a)
 	for side: float in [-1.0, 1.0]:
 		mb.add_box(Vector3(b.size.x * 0.7, b.size.y * 0.3, 0.02), c + Vector3(0, b.size.y * 0.15, side * (b.size.z * 0.5 + 0.01)), dark)
-	mb.add_box(Vector3(b.size.x + 0.12, 0.08, b.size.z + 0.12), c + Vector3(0, b.size.y * 0.5 + 0.04, 0), Palette.color("rojo_falu"))
-	mb.add_cylinder(0.04, 2.2, c + Vector3(0, b.size.y * 0.5 + 1.1, 0), Palette.color("madera_clara"))
+	mb.add_box(Vector3(b.size.x + 0.12, 0.08, b.size.z + 0.12), c + Vector3(0, b.size.y * 0.5 + 0.04, 0), _with_alpha(Palette.color("rojo_falu"), a))
+	mb.add_cylinder(0.04, 2.2, c + Vector3(0, b.size.y * 0.5 + 1.1, 0), _with_alpha(Palette.color("madera_clara"), a))
+
+
+func _nearest_boat(at: Vector3) -> GreyboxBlock:
+	var best: GreyboxBlock = null
+	for boat in _boat_blocks:
+		if absf(boat.position.z - at.z) < boat.size.z and absf(boat.position.x - at.x) < boat.size.x * 0.5:
+			if best == null or boat.position.distance_to(at) < best.position.distance_to(at):
+				best = boat
+	return best
+
+
+static func _with_alpha(color: Color, a: float) -> Color:
+	return Color(color.r, color.g, color.b, a)
 
 
 ## Bolardo del muelle: cilindro con cabeza ancha.

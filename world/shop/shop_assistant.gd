@@ -178,3 +178,7 @@ func _update_label() -> void:
 	if _label:
 		_label.text = get_status_text()
 		_label.modulate = Color(0.75, 0.9, 1.0)
+
+## Ánimo para las animaciones (solo dibujo, Paso 6): corta en la tabla mientras prepara un pedido.
+func get_mood() -> StringName:
+	return &"work_knife" if state == State.WORKING else &""

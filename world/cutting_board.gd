@@ -35,6 +35,9 @@ var progress := 0.0
 var speed_multiplier := 1.0
 
 var _worked_this_frame := false
+## Paso 6: al escamar saltan escamas que giran y brillan; en los demás pasos, la pieza de siempre.
+static var _scale_mesh: QuadMesh
+var _default_particle_mesh: Mesh
 
 
 ## Crea una tabla de cortar con su modelo, etiqueta y partículas (para la pescadería propia).
@@ -86,6 +89,30 @@ func _process(_delta: float) -> void:
 	particles.emitting = _worked_this_frame
 	_worked_this_frame = false
 	_update_label()
+
+
+## Escamas brillantes al escamar (cuadritos de metal que giran y destellan al caer); el resto de
+## los pasos usa la pieza de siempre.
+func _particle_look(step: int) -> void:
+	if _default_particle_mesh == null:
+		_default_particle_mesh = particles.mesh
+	if _scale_mesh == null:
+		_scale_mesh = QuadMesh.new()
+		_scale_mesh.size = Vector2(0.02, 0.016)
+		var m := StandardMaterial3D.new()
+		m.vertex_color_use_as_albedo = true
+		m.vertex_color_is_srgb = true
+		m.metallic = 0.85
+		m.roughness = 0.12
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_scale_mesh.material = m
+	var scaling := step == FishOrder.Step.SCALE
+	var mesh: Mesh = _scale_mesh if scaling else _default_particle_mesh
+	if particles.mesh != mesh:
+		particles.mesh = mesh
+		particles.particle_flag_rotate_y = scaling
+		particles.angular_velocity_min = -900.0 if scaling else 0.0
+		particles.angular_velocity_max = 900.0 if scaling else 0.0
 
 
 func get_front_order() -> FishOrder:
@@ -174,6 +201,7 @@ func work(delta: float) -> void:
 		_progress_step = step
 	_worked_this_frame = true
 	particles.color = STEP_COLORS.get(step, Color.WHITE)
+	_particle_look(step)
 	_sound_timer -= delta
 	if _sound_timer <= 0.0:
 		_sound_timer = 0.35

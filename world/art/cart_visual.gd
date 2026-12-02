@@ -5,8 +5,9 @@ extends RefCounted
 ## y el puesto fijo de la plaza con frente de baldosa. Se dibujan como una malla por vehículo
 ## (pocas llamadas de dibujo). Los bloques viejos dejan de dibujarse pero conservan su choque,
 ## y el tamaño y la altura de la bandeja no cambian (ahí están los puntos de interacción).
-## La lona de la sombrilla y del toldo va en otra malla que no proyecta sombra: con sombra dejaba
-## el hielo y el pescado en penumbra y no se leían (revisión del Paso 2).
+## La lona de la sombrilla y del toldo va en otra malla, con el material que se mece con el viento
+## (Paso 6), y no proyecta sombra: con sombra dejaba el hielo y el pescado en penumbra y no se
+## leían (revisión del Paso 2, D-133).
 
 ## Malla de las lonas del vehículo que se está armando (la llenan _umbrella y _tricycle).
 static var _canvas: MeshBuilder
@@ -24,6 +25,13 @@ static func apply(cart: Node3D) -> void:
 	_vehicle(cart, "VehicleCart", _cart)
 	_vehicle(cart, "VehicleTricycle", _tricycle)
 	_vehicle(cart, "VehicleStall", _stall)
+	# Vapor frío sobre el hielo y gotas que caen bajo la bandeja, mientras haya hielo (Paso 6).
+	var ice := cart.get_node_or_null("IceBed") as GreyboxBlock
+	if ice and tray:
+		cart.add_child(AmbientFx.ice_vapor(cart, ice.position + Vector3(0, ice.size.y + 0.05, 0),
+			Vector3(ice.size.x * 0.4, 0.01, ice.size.z * 0.4)))
+		cart.add_child(AmbientFx.ice_drips(cart, Vector3(ice.position.x, tray.position.y - 0.01, tray.position.z),
+			Vector3(ice.size.x * 0.4, 0.0, tray.size.z * 0.45)))
 
 
 static func _vehicle(cart: Node3D, node_name: String, builder: Callable) -> void:
@@ -38,11 +46,11 @@ static func _vehicle(cart: Node3D, node_name: String, builder: Callable) -> void
 	builder.call(mb)
 	mb.commit_to(node, "Model")
 	if not _canvas.is_empty():
-		_canvas.commit_to(node, "Canvas").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_canvas.commit_to(node, "Canvas", ArtMaterials.canvas()).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_canvas = null
 
 
-## Dónde va la lona: en su malla aparte si se está armando un vehículo; si no, con el resto.
+## Dónde va la lona: en su malla con viento si se está armando un vehículo; si no, con el resto.
 static func _cloth(mb: MeshBuilder) -> MeshBuilder:
 	return _canvas if _canvas != null else mb
 

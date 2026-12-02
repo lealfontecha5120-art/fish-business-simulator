@@ -17,6 +17,9 @@ var _count := 0
 ## Hueso al que se pegan las figuras que se agregan (personas con esqueleto: una sola malla que se
 ## mueve con huesos). -1 = sin huesos. En una misma malla, o todas las figuras tienen hueso o ninguna.
 var bone := -1
+## Dato extra para las figuras que se agregan, en UV2 (por ejemplo, el centro de un bote que se
+## mece). null = sin UV2. En una misma malla, o todas las figuras lo llevan o ninguna.
+var uv2: Variant = null
 static var _one_weight := PackedFloat32Array([1.0, 0.0, 0.0, 0.0])
 
 
@@ -75,6 +78,8 @@ func add(mesh: PrimitiveMesh, xform: Transform3D, color: Color, kind := ArtMater
 	for i in verts.size():
 		st.set_color(color)
 		st.set_normal((normal_basis * normals[i]).normalized())
+		if uv2 != null:
+			st.set_uv2(uv2)
 		if bone >= 0:
 			st.set_bones(bones)
 			st.set_weights(_one_weight)

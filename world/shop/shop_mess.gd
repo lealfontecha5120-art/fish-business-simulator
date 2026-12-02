@@ -7,6 +7,7 @@ const COLLISION_LAYER := 16
 var progress := 0.0
 var cleaned := false
 var _material: StandardMaterial3D
+var _puffs: AmbientFx.WorkPuffs
 
 
 static func create() -> ShopMess:
@@ -57,6 +58,11 @@ func add_progress(amount: float) -> void:
 		return
 	progress = minf(progress + amount, 1.0)
 	_material.albedo_color.a = 0.85 * (1.0 - progress)
+	# Espuma mientras se friega (Paso 6; solo dibujo).
+	if _puffs == null:
+		_puffs = AmbientFx.work_puffs(Color(0.9, 0.95, 1.0))
+		add_child(_puffs)
+	_puffs.poke()
 	if progress >= 1.0:
 		cleaned = true
 		GameState.stats["messes_cleaned"] = int(GameState.stats.get("messes_cleaned", 0)) + 1

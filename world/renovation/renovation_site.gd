@@ -509,6 +509,9 @@ func _build_cobwebs() -> MeshInstance3D:
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var mi := mb.commit_to(self, "Cobwebs", mat)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Polvo que flota en el aire del local sucio (se va con las telarañas, Paso 6).
+	mi.add_child(AmbientFx.dust(Vector3(ceiling.position.x, ceiling.position.y * 0.5, ceiling.position.z),
+		Vector3(hx, ceiling.position.y * 0.4, hz)))
 	return mi
 
 

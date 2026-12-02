@@ -86,3 +86,7 @@ func interact(_player: Node) -> void:
 	GameState.report(tr("THIEF_CAUGHT"))
 	_label.text = tr("THIEF_CAUGHT_SHORT")
 	state = State.LEAVING
+
+## Ánimo para las animaciones (solo dibujo, Paso 6): corre inclinado cuando huye.
+func get_mood() -> StringName:
+	return &"run" if state == State.FLEEING else &""

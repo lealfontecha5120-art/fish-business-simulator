@@ -156,3 +156,7 @@ func _update_label() -> void:
 	if _label:
 		_label.text = get_status_text()
 		_label.modulate = Color(0.75, 1.0, 0.8)
+
+## Ánimo para las animaciones (solo dibujo, Paso 6): trapea mientras limpia.
+func get_mood() -> StringName:
+	return &"work_mop" if state == State.CLEANING else &""
