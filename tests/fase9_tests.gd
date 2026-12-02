@@ -25,6 +25,7 @@ func run() -> void:
 	await _test_audit4_fixes()
 	await _test_save_slots()
 	_test_records()
+	await _test_audit5_fixes()
 	await _test_seasons()
 	await _test_season_decor()
 	_test_new_species()
@@ -1580,6 +1581,140 @@ func _test_records() -> void:
 	summary.close()
 	summary.queue_free()
 	get_tree().paused = false
+	GameState.new_game()
+
+
+# --- Errores de la quinta revisión -------------------------------------------------------
+
+func _test_audit5_fixes() -> void:
+	print("-- Fase 9: errores de la quinta revisión")
+	# Teclas: intercambiar dos teclas da lo mismo durante la partida y al volver a abrir
+	Settings.reset_bindings()
+	check(Settings.rebind("offer_extra", _key_event(KEY_T)) and Settings.rebind("interact", _key_event(KEY_R))
+		and Settings.rebind("offer_extra", _key_event(KEY_E)), "(prueba) intercambiar E y R entre usar y ñapa")
+	var live := Settings.get_bindings_text("interact")
+	check(live.contains("R") and live.contains(tr("KEY_MOUSE_LEFT")) and Settings.get_bindings_text("offer_extra") == "E",
+		"usar queda con R y el clic izquierdo; la ñapa con E (%s)" % live)
+	var real_settings: String = Settings.save_path
+	Settings.save_path = "user://test_intercambio.cfg"
+	Settings.save_now()
+	Settings.reset_bindings()
+	Settings.load_settings()
+	check(Settings.get_bindings_text("interact") == live and Settings.get_bindings_text("offer_extra") == "E",
+		"al volver a abrir el juego las teclas son las mismas (usar sigue con el clic)")
+	Settings.reset_bindings()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.save_path))
+	Settings.save_path = real_settings
+	Settings.save_now()
+
+	# Libro de cuentas y récords: incluyen los domicilios que se cobran al cerrar el día
+	GameState.new_game()
+	GameState.missions_done.assign(GameState.missions.map(func(m: GoalData) -> String: return m.id))  # sin premios de misiones
+	var shop := await _open_esperanza_shop(true)
+	shop.delivery_desk.orders.append({"species": "mojarra", "prep": 0, "delivered": 1, "paid": 25.0, "restaurant": true,
+		"quantity": 3, "minutes_left": 60.0})
+	var ended := {}
+	var catch := func(s: Dictionary) -> void: ended.merge(s, true)
+	GameState.day_ended.connect(catch)
+	GameState.advance_minutes(24 * 60)
+	GameState.day_ended.disconnect(catch)
+	check(float(ended.get("delivery_revenue", 0.0)) >= 25.0 and is_equal_approx(float(GameState.history[-1]["profit"]), float(ended["profit"])),
+		"el libro de cuentas anota lo mismo que el resumen (con los domicilios a medio entregar)")
+	var summary: DaySummary = shop.menus["summary"]
+	summary.close()
+	shop.queue_free()
+	await get_tree().process_frame
+	get_tree().paused = false
+
+	# El resumen del día: dos toques rápidos de Espacio o A no pasan el día; el mapa encima conserva el foco
+	GameState.new_game()
+	var site: WorkSite = load("res://world/zones/barrio.tscn").instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	await get_tree().process_frame
+	site.spawner.auto_spawn = false
+	var day_before := GameState.day
+	GameState.advance_minutes(24 * 60)
+	summary = site.menus["summary"]
+	await get_tree().process_frame
+	_push(_key_event(KEY_SPACE))
+	_push(_key_event(KEY_SPACE))
+	_push(_pad(JOY_BUTTON_A))
+	await get_tree().process_frame
+	check(summary.visible and GameState.day == day_before, "tocar Espacio o A varias veces al aparecer el resumen no pasa el día")
+	site.open_menu("map")
+	await get_tree().create_timer(summary.focus_delay + 0.15, true).timeout
+	check(not _focus_in(summary), "si se abre el mapa encima, el resumen no le quita el foco")
+	site.menus["map"].close()
+	await get_tree().process_frame
+	check(_focus_in(summary), "al cerrar el mapa, el resumen recupera el foco")
+	summary.close()
+	site.queue_free()
+	await get_tree().process_frame
+	get_tree().paused = false
+
+	# Ranuras de partida: reemplazar no deja copia; migración completa; Continuar salta las dañadas
+	var suite_path := SaveGame.path
+	for n in range(1, SaveGame.SLOTS + 1):
+		SaveGame.delete_slot(n)
+	GameState.new_game()
+	GameState.day = 41
+	SaveGame.select_slot(1)
+	SaveGame.save()
+	SaveGame.save()
+	check(FileAccess.file_exists(SaveGame.backup_path()), "(prueba) la ranura 1 tiene copia de respaldo")
+	var menu: Control = load("res://ui/main_menu.tscn").instantiate()
+	add_child(menu)
+	await get_tree().process_frame
+	SaveGame.delete_slot(1)  # lo mismo que hace _start_new_game antes de guardar
+	check(not FileAccess.file_exists(SaveGame.path_for_slot(1) + ".bak"), "al reemplazar una partida no queda ni su copia")
+	var legacy := SaveGame.base + ".json"
+	GameState.new_game()
+	GameState.day = 9
+	SaveGame.path = legacy + ".bak"
+	SaveGame.save()
+	check(SaveGame.migrate_legacy() and int(SaveGame.read_slot(1).get("day", 0)) == 9, "si de la partida vieja solo queda la copia, también pasa")
+	GameState.day = 12
+	SaveGame.path = legacy
+	SaveGame.save()
+	check(SaveGame.migrate_legacy() and int(SaveGame.read_slot(2).get("day", 0)) == 12, "si la ranura 1 está ocupada, la partida vieja va a la siguiente libre")
+	GameState.new_game()
+	GameState.day = 30
+	SaveGame.select_slot(3)
+	SaveGame.save()
+	var broken := FileAccess.open(SaveGame.path_for_slot(3), FileAccess.WRITE)
+	broken.store_string("dañada")
+	broken.close()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(SaveGame.path_for_slot(3) + ".bak"))
+	check(SaveGame.latest_slot() == 2, "Continuar salta una partida dañada (abre la última que sí sirve)")
+	SaveGame.select_slot(1)
+	SaveGame.save()
+	check(SaveGame.latest_slot() == 1, "Continuar abre la que se guardó por última vez (aunque sea en el mismo segundo)")
+	menu.queue_free()
+	await get_tree().process_frame
+	for n in range(1, SaveGame.SLOTS + 1):
+		SaveGame.delete_slot(n)
+	# Solo partidas dañadas: "Cargar partida" sigue visible para poder borrarlas
+	broken = FileAccess.open(SaveGame.path_for_slot(2), FileAccess.WRITE)
+	broken.store_string("dañada")
+	broken.close()
+	menu = load("res://ui/main_menu.tscn").instantiate()
+	add_child(menu)
+	await get_tree().process_frame
+	check(not menu._continue_button.visible and menu._load_button.visible, "con solo partidas dañadas se puede entrar a Cargar partida para borrarlas")
+	menu.queue_free()
+	await get_tree().process_frame
+	for n in range(1, SaveGame.SLOTS + 1):
+		SaveGame.delete_slot(n)
+	SaveGame.select_slot(1)
+	SaveGame.path = suite_path
+
+	# El ayudante no tapa la tabla
+	var helper := ShopAssistant.new()
+	add_child(helper)
+	check(helper.collision_layer == 0, "el rayo de la mirada atraviesa al ayudante (no tapa la tabla)")
+	helper.queue_free()
 	GameState.new_game()
 
 

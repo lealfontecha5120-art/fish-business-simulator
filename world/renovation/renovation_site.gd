@@ -34,6 +34,8 @@ var _completion_announced := false
 
 
 func _ready() -> void:
+	# Los domicilios a medio entregar se cobran antes del resumen (así el libro de cuentas los incluye).
+	GameState.day_closing.connect(_on_day_closing)
 	add_to_group(GROUP)
 	super._ready()
 
@@ -283,16 +285,14 @@ func _on_day_started() -> void:
 		capture_photo.call_deferred("before")
 
 
+func _on_day_closing() -> void:
+	if delivery_desk and is_current_location():
+		delivery_desk.settle_day_end()
+
+
 func _collect_day_end(summary: Dictionary) -> void:
 	summary["renovation"] = GameState.renovation_progress(local_id)
 	if shop_stock:
-		if delivery_desk:
-			var partial := delivery_desk.settle_day_end()
-			if partial > 0.0:
-				summary["delivery_revenue"] = float(summary.get("delivery_revenue", 0.0)) + partial
-				summary["income"] = float(summary.get("income", 0.0)) + partial
-				summary["profit"] = float(summary.get("profit", 0.0)) + partial
-				summary["money"] = GameState.money
 		if assistant:
 			assistant.put_away()
 		var held := player.interactor.held_item

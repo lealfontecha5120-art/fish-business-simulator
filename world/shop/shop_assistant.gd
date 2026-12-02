@@ -29,7 +29,8 @@ var _think := 0.0
 
 func _ready() -> void:
 	sync_to_physics = false
-	collision_layer = 8
+	# Sin capa de choque: se para junto a la mesa de preparación y no debe tapar la mirada del jugador.
+	collision_layer = 0
 	collision_mask = 0
 	var color := data.color if data else Color(0.2, 0.55, 0.85)
 	_label = NpcVisuals.build(self, color, CustomerType.Hat.CAP, Color(0.95, 0.95, 0.95))

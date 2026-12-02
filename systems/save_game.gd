@@ -39,16 +39,18 @@ static func slot_exists(n: int) -> bool:
 	return FileAccess.file_exists(p) or FileAccess.file_exists(p + ".bak")
 
 
-## La ranura que se guardó por última vez (-1 si no hay ninguna).
+## La ranura que se guardó por última vez y se puede abrir (-1 si no hay ninguna).
+## Usa la hora exacta guardada en la partida; las partidas viejas, la hora del archivo.
 static func latest_slot() -> int:
 	var best := -1
-	var best_time := -1
+	var best_time := -1.0
 	for n in range(1, SLOTS + 1):
-		if not slot_exists(n):
+		var data := read_slot(n)
+		if data.is_empty():
 			continue
 		var p := path_for_slot(n)
-		var t := FileAccess.get_modified_time(p if FileAccess.file_exists(p) else p + ".bak")
-		if t >= best_time:
+		var t := float(data.get("saved_at", FileAccess.get_modified_time(p if FileAccess.file_exists(p) else p + ".bak")))
+		if t > best_time:
 			best_time = t
 			best = n
 	return best
@@ -69,16 +71,24 @@ static func delete_slot(n: int) -> void:
 	path = previous
 
 
-## Las versiones anteriores guardaban una sola partida en partida.json: pasa a la ranura 1.
+## Las versiones anteriores guardaban una sola partida en partida.json (y su copia .bak):
+## pasa a la ranura 1, o a la primera libre si la 1 ya está usada.
 static func migrate_legacy() -> bool:
 	var legacy := base + ".json"
-	if not FileAccess.file_exists(legacy) or slot_exists(1):
+	var has_main := FileAccess.file_exists(legacy)
+	var has_backup := FileAccess.file_exists(legacy + ".bak")
+	if not has_main and not has_backup:
 		return false
-	var target := path_for_slot(1)
-	var err := DirAccess.rename_absolute(ProjectSettings.globalize_path(legacy), ProjectSettings.globalize_path(target))
-	if FileAccess.file_exists(legacy + ".bak"):
+	var n := 1 if not slot_exists(1) else first_free_slot()
+	if n == -1:
+		return false  # Todas las ranuras ocupadas: se deja el archivo viejo como está.
+	var target := path_for_slot(n)
+	if has_main:
+		if DirAccess.rename_absolute(ProjectSettings.globalize_path(legacy), ProjectSettings.globalize_path(target)) != OK:
+			return false  # Si no se pudo mover la principal, no se mueve la copia (se intenta otra vez).
+	if has_backup:
 		DirAccess.rename_absolute(ProjectSettings.globalize_path(legacy + ".bak"), ProjectSettings.globalize_path(target + ".bak"))
-	return err == OK
+	return true
 
 
 ## Copia de la partida anterior (por si el archivo principal se daña).

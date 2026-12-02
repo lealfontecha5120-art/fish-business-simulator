@@ -276,7 +276,8 @@ func _refresh() -> void:
 	var data := SaveGame.read_slot(_latest) if _latest != -1 else {}
 	_continue_button.visible = not data.is_empty()
 	_continue_button.disabled = false
-	_load_button.visible = _latest != -1
+	# Visible si hay alguna partida, aunque esté dañada (así se puede borrar).
+	_load_button.visible = _any_slot_used()
 	if not data.is_empty():
 		_continue_button.text = tr("MENU_CONTINUE_DAY") % int(data.get("day", 1))
 		_grab_later(_continue_button)
@@ -295,15 +296,24 @@ func _on_continue() -> void:
 		_continue_button.disabled = true
 
 
+func _any_slot_used() -> bool:
+	for n in range(1, SaveGame.SLOTS + 1):
+		if SaveGame.slot_exists(n):
+			return true
+	return false
+
+
 ## Sin partidas guardadas empieza en la ranura 1; si hay, se elige dónde.
 func _on_new_game() -> void:
-	if SaveGame.latest_slot() == -1:
+	if not _any_slot_used():
 		_start_new_game(1)
 	else:
 		open_slots("new")
 
 
 func _start_new_game(n: int) -> void:
+	# Al reemplazar, la partida vieja no queda ni como copia de respaldo.
+	SaveGame.delete_slot(n)
 	SaveGame.select_slot(n)
 	GameState.new_game()
 	SaveGame.save()

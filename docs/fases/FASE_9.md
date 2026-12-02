@@ -191,6 +191,18 @@ Una cuarta revisión probó lo agregado después de las primeras (temporadas, in
   - **Fiestero**: vender 30 pescados durante la Feria de Bucaramanga.
 - En Steamworks hay que crear también estos tres (nombres en [STEAM.md](../STEAM.md)).
 
+## Quinta revisión del código (decimosexta entrega)
+Una quinta revisión probó lo último (partidas, libro de cuentas, decoración y los arreglos anteriores). Se corrigió:
+- **Teclas guardadas**: si intercambiaban dos teclas (por ejemplo, la E y la R entre "usar" y "ñapa"), al volver a abrir el juego "usar" perdía el clic izquierdo. Ahora las teclas quedan iguales siempre.
+- **Libro de cuentas con domicilios**: los domicilios a medio entregar se cobran antes del resumen, así el libro y los récords anotan lo mismo que el resumen.
+- **Resumen del día**: tocar Espacio o A varias veces al aparecer ya no pasa el día. Si abren el mapa encima, el resumen no le quita el foco.
+- **Partidas**:
+  - Al reemplazar una partida no queda ni su copia de respaldo.
+  - La partida vieja pasa a una ranura libre aunque la 1 esté ocupada, o aunque solo quede su copia.
+  - "Continuar" salta las partidas dañadas.
+  - Con solo partidas dañadas, "Cargar partida" sigue a mano para borrarlas.
+- **El ayudante ya no tapa la tabla** (igual que el aseador).
+
 ## Qué NO se pudo hacer desde aquí
 - **Descargar packs CC0** (Kenney y otros): el sistema de permisos de este entorno bloqueó la descarga, porque había que simular un navegador. Ustedes los pueden bajar en un minuto desde su navegador y agregarlos siguiendo [MODELOS_3D.md](../MODELOS_3D.md). Si los suben a GitHub, yo los conecto.
 - **Crear el `.exe`**: las plantillas de exportación de Godot no se pueden descargar desde aquí. Desde su editor es una sola vez: **Editor → Administrar plantillas de exportación → Descargar** (ver [EXPORTAR.md](../EXPORTAR.md)).

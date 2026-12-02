@@ -417,7 +417,7 @@ func rebind(action: String, ev: InputEvent) -> bool:
 	if not REBINDABLE_ACTIONS.has(action) or event_to_dict(ev).is_empty() or binding_conflict(action, ev) != "":
 		return false
 	bindings[action] = event_to_dict(ev)
-	_apply_binding(action)
+	_apply_bindings()
 	_request_save()
 	settings_changed.emit()
 	return true
@@ -434,14 +434,23 @@ func reset_bindings() -> void:
 	settings_changed.emit()
 
 
+## Arma las teclas siempre desde las de fábrica: primero cambia la tecla principal de cada
+## acción reasignada y después le quita esas teclas a las demás. Así el resultado es el mismo
+## durante la partida y al volver a abrir el juego, sin importar en qué orden se cambiaron.
 func _apply_bindings() -> void:
+	for action in REBINDABLE_ACTIONS:
+		if InputMap.has_action(action):
+			InputMap.erase_action(action)
+	ensure_input_actions()
 	for action: String in bindings:
-		_apply_binding(action)
+		_replace_primary(action)
+	for action: String in bindings:
+		_take_from_others(action)
 
 
-## Cambia la tecla principal de la acción. Las demás se mantienen (por ejemplo, "usar" sigue
-## funcionando con el clic izquierdo aunque se cambie la E), igual que el mando.
-func _apply_binding(action: String) -> void:
+## Cambia la tecla principal (la de fábrica) de la acción. Las demás se mantienen (por
+## ejemplo, "usar" sigue funcionando con el clic izquierdo aunque se cambie la E), igual que el mando.
+func _replace_primary(action: String) -> void:
 	var ev := dict_to_event(bindings[action])
 	if ev == null or not InputMap.has_action(action):
 		return
@@ -457,8 +466,11 @@ func _apply_binding(action: String) -> void:
 	InputMap.action_add_event(action, ev)
 	for k in keep:
 		InputMap.action_add_event(action, k)
-	# Si era una tecla extra de otra acción, ahora es solo de esta.
-	var wanted := event_to_dict(ev)
+
+
+## Si la tecla de la acción era una tecla extra de otra acción, ahora es solo de esta.
+func _take_from_others(action: String) -> void:
+	var wanted := bindings[action] as Dictionary
 	for other in REBINDABLE_ACTIONS:
 		if other == action or not InputMap.has_action(other):
 			continue

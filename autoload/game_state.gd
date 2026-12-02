@@ -7,6 +7,9 @@ signal money_changed(money: float)
 signal clock_minute(minutes: int)
 signal day_started(day: int)
 signal day_ended(summary: Dictionary)
+## Justo antes de calcular el resumen del día: la escena cobra lo pendiente (por ejemplo,
+## los domicilios a medio entregar) para que el resumen y el libro de cuentas lo incluyan.
+signal day_closing
 signal reputation_changed(reputation: float)
 signal zone_unlocked(zone_id: String)
 signal tool_bought(tool: ToolData)
@@ -228,6 +231,7 @@ func end_day() -> void:
 	day_running = false
 	tutorial["day_done"] = true
 	next_market_news = _roll_market_news()
+	day_closing.emit()
 	_merge_day_into_lifetime()
 	check_goals()
 	var summary := get_summary()
@@ -1217,6 +1221,8 @@ func to_save_dict() -> Dictionary:
 		"energy": energy, "mood": mood, "tutorial": tutorial.duplicate(),
 		"employees": employees.duplicate(), "lifetime": lifetime.duplicate(), "missions_done": missions_done.duplicate(),
 		"history": history.duplicate(true),
+		# Hora exacta de guardado: "Continuar" abre la ranura que se guardó por última vez.
+		"saved_at": Time.get_unix_time_from_system(),
 	}
 
 

@@ -14,6 +14,8 @@ var _first_focus: Control
 ## Segundos antes de dar el foco al abrir (el resumen del día aparece solo, mientras el
 ## jugador puede estar pulsando A o Espacio para saltar).
 var focus_delay := 0.0
+## Hasta cuándo (Time.get_ticks_msec) se ignoran aceptar y las flechas, después de abrir.
+var _focus_blocked_until := 0
 
 
 const GROUP := "game_menu"
@@ -53,7 +55,8 @@ func open() -> void:
 		var owner := get_viewport().gui_get_focus_owner()
 		if owner:
 			owner.release_focus()
-		get_tree().create_timer(focus_delay, true).timeout.connect(focus_first)
+		_focus_blocked_until = Time.get_ticks_msec() + int(focus_delay * 1000.0)
+		get_tree().create_timer(focus_delay, true).timeout.connect(_on_focus_delay_done)
 	else:
 		focus_first.call_deferred()
 
@@ -72,6 +75,14 @@ func close() -> void:
 	else:
 		below.focus_first.call_deferred()
 	closed.emit()
+
+
+func _on_focus_delay_done() -> void:
+	# Si mientras tanto se abrió otro menú encima (por ejemplo, el mapa), el foco es de ese.
+	var top := _top_other_menu()
+	if top and top.is_greater_than(self):
+		return
+	focus_first()
 
 
 ## El menú visible que queda más arriba, sin contar este (o null).
@@ -108,6 +119,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			close()
 		get_viewport().set_input_as_handled()
 		return
+	# Recién abierto (el resumen del día): aceptar y las flechas no hacen nada un momento,
+	# así un salto con A o Espacio no pasa el día.
+	if Time.get_ticks_msec() < _focus_blocked_until:
+		for action in NAV_ACTIONS:
+			if event.is_action_pressed(action):
+				get_viewport().set_input_as_handled()
+				return
 	# Si ningún botón tiene el foco (por ejemplo, se rehízo una lista), la primera flecha
 	# o botón del mando lo devuelve al menú de más arriba (los menús de encima reciben esto primero).
 	if get_viewport().gui_get_focus_owner() == null:
