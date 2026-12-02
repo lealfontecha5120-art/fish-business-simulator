@@ -53,6 +53,8 @@ func _run_all() -> void:
 	_remove_test_files()
 	Settings.save_path = TEST_SETTINGS_PATH
 	Settings.load_settings()
+	# Las pruebas se escriben en español (la primera vez el idioma sale del sistema).
+	Settings.values["language"] = "es"
 	Settings.reset_bindings()
 	Settings.apply_all()
 	print("== Pruebas automáticas — Fase 1 ==")

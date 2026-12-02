@@ -1,10 +1,13 @@
 extends Node
 ## Herramienta: captura de la calle con las ayudas del mando (botones en vez de teclas).
-## Uso (necesita pantalla o Xvfb): godot --path . res://tests/capture_pad.tscn -- <carpeta>
+## Uso (necesita pantalla o Xvfb): godot --path . res://tests/capture_pad.tscn -- <carpeta> [tamaño de la interfaz]
+## También captura el resumen del día (la pantalla con más texto).
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	var out: String = args[0] if args.size() > 0 else OS.get_user_data_dir()
+	if args.size() > 1:
+		get_tree().root.content_scale_factor = float(args[1])
 	GameState.new_game()
 	var site: WorkSite = load("res://world/zones/barrio.tscn").instantiate()
 	site.change_scene_on_zone_change = false
@@ -20,5 +23,10 @@ func _ready() -> void:
 		await get_tree().process_frame
 	get_viewport().get_texture().get_image().save_png(out.path_join("mando.png"))
 	print("Captura: mando")
+	GameState.advance_minutes(24 * 60)
+	for i in 20:
+		await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png(out.path_join("resumen.png"))
+	print("Captura: resumen")
 	Settings.set_using_pad(false)
 	get_tree().quit()

@@ -43,3 +43,8 @@ El juego ya tiene todo lo necesario **dentro del código** para Steam. Falta lo 
 ## En la página de Steam
 - Requisitos mínimos (GTX 1050 / R9 270X): escribir **"Vulkan, DirectX 12 u OpenGL 3.3"** en vez de "DirectX 11". Godot 4 no usa DirectX 11. Si la tarjeta no soporta Vulkan ni DirectX 12, el juego cambia solo a OpenGL.
 - Idiomas: español e inglés (interfaz y textos). Sin voces.
+
+## Steam Deck
+- El juego se puede jugar completo con los controles de la Deck. Las ayudas muestran los botones del mando (A, B, X, Y, LB, RB…) al usarlos.
+- La primera vez, en la pantalla de la Deck (1280×800) empieza en pantalla completa y con el texto al 120 %.
+- Para la revisión de Valve ("Steam Deck Verified"): en Steamworks se pide desde la página de la aplicación, después de publicar. Prueben antes en una Deck si pueden.

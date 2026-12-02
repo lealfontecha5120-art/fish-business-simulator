@@ -10,6 +10,7 @@ func check(condition: bool, description: String) -> void:
 
 func run() -> void:
 	await _test_pad_prompts()
+	_test_first_run_defaults()
 	Settings.set_using_pad(false)
 	GameState.day_running = false
 	get_tree().paused = false
@@ -106,3 +107,24 @@ func _test_pad_prompts() -> void:
 	await get_tree().process_frame
 	get_tree().paused = false
 	GameState.new_game()
+
+
+# --- Steam Deck y primera vez ---------------------------------------------------------
+
+func _test_first_run_defaults() -> void:
+	print("-- Fase 10: primera vez (Steam Deck e idioma)")
+	var saved: Dictionary = Settings.values.duplicate()
+	check(not Settings.DEFAULTS["show_fps"], "el contador de FPS empieza apagado (F3 lo muestra)")
+	Settings.values = Settings.DEFAULTS.duplicate()
+	Settings.apply_first_run_defaults(1280, "es")
+	check(is_equal_approx(Settings.values["ui_scale"], 1.2) and Settings.values["window_mode"] == Settings.WindowMode.BORDERLESS
+		and Settings.values["language"] == "es", "en la Steam Deck (1280×800): pantalla completa y texto al 120 %")
+	Settings.values = Settings.DEFAULTS.duplicate()
+	Settings.apply_first_run_defaults(1920, "pt")
+	check(is_equal_approx(Settings.values["ui_scale"], 1.0) and Settings.values["window_mode"] == Settings.WindowMode.WINDOWED
+		and Settings.values["language"] == "en", "en un monitor normal todo queda igual; con el sistema en otro idioma, inglés")
+	Settings.values = Settings.DEFAULTS.duplicate()
+	Settings.apply_first_run_defaults(2560, "es")
+	check(Settings.values["language"] == "es", "con el sistema en español, español")
+	Settings.values = saved
+	Settings.apply_all()

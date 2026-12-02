@@ -37,13 +37,16 @@ const DEFAULTS := {
 	"mouse_sensitivity": 1.0,
 	"invert_y": false,
 	"language": "es",
-	"show_fps": true,
+	"show_fps": false,
 	"volume_master": 0.8,
 	"volume_music": 0.5,
 	"volume_sfx": 0.8,
 	"ui_scale": 1.0,
 	"hold_to_work": true,
 }
+
+## Pantallas de este ancho o menos (Steam Deck, portátiles pequeños) empiezan con el texto más grande.
+const SMALL_SCREEN_WIDTH := 1440
 
 ## Límites válidos para las opciones numéricas: [mínimo, máximo].
 const RANGES := {
@@ -161,7 +164,11 @@ func load_settings() -> void:
 	values = DEFAULTS.duplicate()
 	var cfg := ConfigFile.new()
 	if cfg.load(save_path) != OK:
-		return  # Primera vez: se usan los valores por defecto.
+		# Primera vez: los valores por defecto, ajustados a la pantalla y al idioma del sistema
+		# (sin pantalla, como en las pruebas automáticas, se quedan los de fábrica).
+		if DisplayServer.get_name() != "headless":
+			apply_first_run_defaults(DisplayServer.screen_get_size().x, OS.get_locale_language())
+		return
 	bindings.clear()
 	if cfg.has_section(CONTROLS_SECTION):
 		for action in cfg.get_section_keys(CONTROLS_SECTION):
@@ -172,6 +179,15 @@ func load_settings() -> void:
 	for key: String in DEFAULTS:
 		if cfg.has_section_key(SECTION, key):
 			values[key] = _sanitize(key, cfg.get_value(SECTION, key))
+
+
+## Valores de la primera vez: el idioma del sistema (español o inglés) y, en pantallas
+## pequeñas como la de la Steam Deck (1280×800), pantalla completa y el texto al 120 %.
+func apply_first_run_defaults(screen_width: int, os_language: String) -> void:
+	values["language"] = "es" if os_language == "es" else "en"
+	if screen_width > 0 and screen_width <= SMALL_SCREEN_WIDTH:
+		values["ui_scale"] = 1.2
+		values["window_mode"] = WindowMode.BORDERLESS
 
 
 # --- Aplicar opciones al motor --------------------------------------------
