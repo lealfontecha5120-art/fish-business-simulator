@@ -15,10 +15,10 @@ Simulador de pescadería en primera y tercera persona para PC (Steam), hecho con
 | 7. Pescadería funcionando, casa y guía | ✅ Aprobada |
 | 8. Expansión: empleados, domicilios, nuevas zonas, Noruega, misiones y logros | ✅ Aprobada |
 | 9. Pulido y lanzamiento: sonido, arte, accesibilidad, Steam, demo y exportación | ✅ Aprobada |
-| 10. Acceso Anticipado: botones del mando en pantalla, Steam Deck, contenido y calidad | 🔨 En curso ([plan](docs/fases/FASE_10.md)) |
+| 10. Acceso Anticipado: botones del mando en pantalla, Steam Deck, contenido y calidad | 🧪 Entregada, en pruebas ([lista de pruebas](docs/fases/FASE_10.md)) |
 
 ## Cómo jugar la versión actual
-**Sin Godot:** abra el `.exe` de Windows que viene en `FishBusinessSimulator_Fase9_Windows.zip` (ver su `LEEME.txt`).
+**Sin Godot:** abra el `.exe` de Windows que viene en `FishBusinessSimulator_Fase10_Windows.zip` (ver su `LEEME.txt`).
 
 **Con Godot (para revisar el proyecto):**
 1. Instale **Godot 4.7.2** estándar (no .NET).

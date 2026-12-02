@@ -1,6 +1,6 @@
 # Fase 10: Acceso Anticipado
 
-**Estado**: 🔨 en curso
+**Estado**: 🧪 entregada. El equipo debe probarla.
 **Rama**: `fase-10`
 **Versión de Godot**: 4.7.2 (la misma)
 
@@ -82,4 +82,22 @@ EVENTOS
 
 MUEBLES
 7. [ ] En el modo construir de la casa están la hamaca y el sillón; en Decoración, la bandera y la matera grande
+8. [ ] La bandera no atraviesa las paredes ni otros muebles
+
+MANDO (más)
+9. [ ] Con mando, la cruceta abajo muestra u oculta la ayuda
+10. [ ] En el resumen del día, Back (o Tab) abre el mapa
 ```
+
+## Cómo probarlo
+- **Sin Godot**: abran el `.exe` de `FishBusinessSimulator_Fase10_Windows.zip` (ver su `LEEME.txt`).
+- **Con Godot**: rama `fase-10`, F5.
+- Los eventos llegan solos: el matrimonio desde el día 4 (8 % de los días, 16 % viernes y sábado) y la competencia desde el día 5 (7 %). Para verlos sin esperar, las capturas `tests/capture_events.tscn` los muestran.
+- Pruebas automáticas: 1858 OK, 0 fallos (`godot --headless --path . res://tests/test_runner.tscn`).
+
+## Siguiente paso
+Con esta fase el juego queda listo para el **Acceso Anticipado** desde el código. Lo que falta depende de ustedes:
+1. Probar con la lista de arriba y aprobar la Fase 10.
+2. Medir los FPS (F3) en el PC más débil.
+3. Steamworks: cuenta, App ID, página de la tienda (textos en `docs/TIENDA_STEAM.md`, capturas e íconos en `marketing/`), los 16 logros y la nube.
+4. Pruebas con jugadores. Con sus comentarios, Claude corrige y ajusta el balance antes de publicar.
