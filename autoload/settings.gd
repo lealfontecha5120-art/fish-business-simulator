@@ -33,6 +33,7 @@ const DEFAULTS := {
 	"vsync": true,
 	"fps_limit_index": 4,
 	"render_scale": 1.0,
+	"upscaler": 2,
 	"fov": 75.0,
 	"mouse_sensitivity": 1.0,
 	"invert_y": false,
@@ -55,6 +56,12 @@ const SOFT_SHADOWS_BY_QUALITY: Array[RenderingServer.ShadowQuality] = [Rendering
 	RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM,
 	RenderingServer.SHADOW_QUALITY_SOFT_HIGH]
 
+## Cómo se agranda la imagen 3D cuando la escala de resolución es menor que 100 % (Paso 8): básico,
+## AMD FSR 1 o AMD FSR 2 (el más nítido; solo en Forward+, el renderizador normal del juego). Con la
+## escala al 100 % no se agranda nada.
+enum Upscaler { BILINEAR, FSR1, FSR2 }
+const UPSCALER_KEYS: Array[String] = ["OPT_UPSCALER_BILINEAR", "OPT_UPSCALER_FSR1", "OPT_UPSCALER_FSR2"]
+
 ## Pantallas de este ancho o menos (Steam Deck, portátiles pequeños) empiezan con el texto más grande.
 const SMALL_SCREEN_WIDTH := 1440
 
@@ -64,6 +71,7 @@ const RANGES := {
 	"window_mode": [0, 2],
 	"fps_limit_index": [0, 4],
 	"render_scale": [0.5, 1.0],
+	"upscaler": [0, 2],
 	"fov": [60.0, 100.0],
 	"mouse_sensitivity": [0.1, 3.0],
 	"volume_master": [0.0, 1.0],
@@ -258,12 +266,18 @@ func apply_world_quality() -> void:
 		return
 	var q := int(get_value("quality"))
 	var vp := get_viewport()
-	vp.scaling_3d_scale = float(get_value("render_scale"))
+	var method := RenderingServer.get_current_rendering_method()
+	var render_scale := float(get_value("render_scale"))
+	vp.scaling_3d_scale = render_scale
+	vp.scaling_3d_mode = scaling_mode(render_scale, int(get_value("upscaler")), method)
+	vp.fsr_sharpness = 0.25
+	var fsr2 := vp.scaling_3d_mode == Viewport.SCALING_3D_MODE_FSR2
 	# Bordes: FXAA en Baja (casi gratis); MSAA desde Media (más nítido que TAA y sin estelas
-	# en lo que se mueve). FXAA no existe en el renderizador "Compatibility".
-	vp.msaa_3d = MSAA_BY_QUALITY[q]
-	if RenderingServer.get_current_rendering_method() != "gl_compatibility":
-		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q == Quality.LOW \
+	# en lo que se mueve). FXAA no existe en el renderizador "Compatibility". Con FSR 2 no hace
+	# falta ninguno (FSR 2 suaviza los bordes él mismo).
+	vp.msaa_3d = Viewport.MSAA_DISABLED if fsr2 else MSAA_BY_QUALITY[q]
+	if method != "gl_compatibility":
+		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q == Quality.LOW and not fsr2 \
 			else Viewport.SCREEN_SPACE_AA_DISABLED
 	# Sombras sin escalones: más resolución, bordes suaves y 4 cortes desde Media, con menos
 	# distancia (lo lejano casi no se nota y así cada píxel de sombra cubre menos).
@@ -295,6 +309,18 @@ func apply_world_quality() -> void:
 	# Sondas de reflejo de los interiores (vidrio y acero de la pescadería): desde Media.
 	for node in get_tree().get_nodes_in_group("reflection_probe"):
 		(node as ReflectionProbe).visible = q >= Quality.MEDIUM
+
+
+## Modo de escalado de la imagen 3D: nada al 100 %; si no, el elegido (FSR 2 solo en Forward+,
+## FSR 1 también en Mobile; el renderizador "Compatibility" solo tiene el básico).
+static func scaling_mode(render_scale: float, upscaler: int, method: String) -> Viewport.Scaling3DMode:
+	if render_scale >= 0.999 or method == "gl_compatibility":
+		return Viewport.SCALING_3D_MODE_BILINEAR
+	if upscaler == Upscaler.FSR2 and method == "forward_plus":
+		return Viewport.SCALING_3D_MODE_FSR2
+	if upscaler >= Upscaler.FSR1:
+		return Viewport.SCALING_3D_MODE_FSR
+	return Viewport.SCALING_3D_MODE_BILINEAR
 
 
 # --- Acciones de entrada ---------------------------------------------------

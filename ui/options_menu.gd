@@ -46,6 +46,9 @@ func _ready() -> void:
 	_add_option(grid, "OPT_FPS_LIMIT", "fps_limit_index",
 		["30", "60", "120", "144", "OPT_UNLIMITED"])
 	_add_slider(grid, "OPT_RENDER_SCALE", "render_scale", 0.5, 1.0, 0.05, "%d %%", 100.0)
+	var upscalers: Array[String] = []
+	upscalers.assign(Settings.UPSCALER_KEYS)
+	_add_option(grid, "OPT_UPSCALER", "upscaler", upscalers)
 	_add_slider(grid, "OPT_FOV", "fov", 60.0, 100.0, 1.0, "%d°")
 	_add_slider(grid, "OPT_SENSITIVITY", "mouse_sensitivity", 0.1, 3.0, 0.1, "%.1f")
 	_add_check(grid, "OPT_INVERT_Y", "invert_y")

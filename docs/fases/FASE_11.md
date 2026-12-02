@@ -489,6 +489,24 @@ La interfaz no cambia las llamadas de dibujo del mundo; se mide junto con el Pas
 
 ---
 
+## Paso 8: rendimiento y opciones 🚧
+
+### Qué se hizo
+- **Escalado de la imagen** (Opciones, D-168): con la escala de resolución 3D por debajo de 100 %, la imagen se agranda con el método elegido: básico, AMD FSR 1 o **AMD FSR 2** (con FSR 2 se apaga el MSAA: él suaviza los bordes). En OpenGL queda el básico.
+- **Cómo medir los FPS en el PC** (`docs/arte/medir_fps.md`, D-170): pantalla completa a 1080p, calidad Media, F3, cuatro lugares (barrio, plaza, Noruega y pescadería) y qué probar si no llega a 60.
+- Calidades: Baja sin oclusión ambiental, sin luz rebotada, sin brillo, sin reflejos de interiores y con una sola sombra simple; Media con SSAO, brillo, reflejos de interiores y 4 cortes de sombra; Alta y Ultra con SSIL y sombras más lejos.
+
+### Pruebas nuevas (`tests/fase11_tests.gd`)
+- El método de escalado se elige bien según la escala, el método y el renderizador (FSR 2 solo en Forward+ y por debajo de 100 %); la opción existe con sus 3 valores.
+
+### Rendimiento
+Se mide en el proyecto al cerrar la revisión (en la copia de integración, el Paso 6 dejó la plaza llena en 325 de 450).
+
+### Revisión independiente
+- **Ronda 1** (junto con el Paso 7): en curso.
+
+---
+
 ## Descargas pendientes (packs que mejorarían lo hecho en el proyecto)
 
 Desde el servidor de trabajo no se pudo bajar nada de kenney.nl (responde 403) ni de otros sitios de assets; solo de GitHub (los Starter Kits de Kenney). Lo que hacía falta se hizo en el proyecto con la paleta. Estos packs lo mejorarían. Todos son **CC0** (se pueden usar en un juego comercial sin pedir permiso; se agradecen en los créditos). Para usarlos: bajarlos a `assets/descargas/<autor>/<pack>/` (Godot no los importa: la carpeta tiene `.gdignore`), pasar cada modelo a la paleta con `tools/arte/convertir_kenney.gd` y anotarlo en `docs/CREDITOS.md` antes de usarlo.

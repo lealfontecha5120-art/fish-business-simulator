@@ -21,6 +21,10 @@ OPT_VSYNC,Sincronización vertical (VSync),Vertical sync (VSync)
 OPT_FPS_LIMIT,Límite de FPS,FPS limit
 OPT_UNLIMITED,Sin límite,Unlimited
 OPT_RENDER_SCALE,Escala de resolución 3D,3D resolution scale
+OPT_UPSCALER,Agrandar la imagen con,Upscale the image with
+OPT_UPSCALER_BILINEAR,Básico,Basic
+OPT_UPSCALER_FSR1,AMD FSR 1,AMD FSR 1
+OPT_UPSCALER_FSR2,AMD FSR 2 (más nítido),AMD FSR 2 (sharper)
 OPT_FOV,Campo de visión,Field of view
 OPT_SENSITIVITY,Sensibilidad del ratón,Mouse sensitivity
 OPT_INVERT_Y,Invertir eje vertical,Invert vertical axis

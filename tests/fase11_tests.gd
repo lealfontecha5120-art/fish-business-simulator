@@ -42,6 +42,7 @@ func run() -> void:
 	await _test_ambience_noruega()
 	await _test_ambience_local()
 	await _test_final_ui()
+	_test_upscaling()
 	GameState.day_running = false
 	get_tree().paused = false
 
@@ -1134,6 +1135,22 @@ func _test_ambience_local() -> void:
 	check(dirt != null and dirt._puffs != null and dirt._puffs.emitting, "al limpiar una mancha sale polvo")
 	site.queue_free()
 	await get_tree().process_frame
+
+
+# --- Paso 8: rendimiento y opciones --------------------------------------------------------------
+
+func _test_upscaling() -> void:
+	print("-- Fase 11: escalado de la imagen (FSR)")
+	check(Settings.scaling_mode(1.0, Settings.Upscaler.FSR2, "forward_plus") == Viewport.SCALING_3D_MODE_BILINEAR,
+		"con la escala al 100 % no se agranda nada")
+	check(Settings.scaling_mode(0.75, Settings.Upscaler.FSR2, "forward_plus") == Viewport.SCALING_3D_MODE_FSR2,
+		"con escala menor y FSR 2 se usa FSR 2 (Forward+)")
+	check(Settings.scaling_mode(0.75, Settings.Upscaler.FSR2, "gl_compatibility") == Viewport.SCALING_3D_MODE_BILINEAR,
+		"el renderizador de respaldo usa el escalado básico")
+	check(Settings.scaling_mode(0.75, Settings.Upscaler.FSR1, "mobile") == Viewport.SCALING_3D_MODE_FSR,
+		"FSR 1 también sirve en Mobile")
+	check(Settings.DEFAULTS.has("upscaler") and Settings.RANGES.has("upscaler") and Settings.UPSCALER_KEYS.size() == 3,
+		"la opción de escalado tiene valor por defecto, límites y textos")
 
 
 # --- Paso 7: interfaz final ---------------------------------------------------------------------
