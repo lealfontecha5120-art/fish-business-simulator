@@ -271,7 +271,7 @@ Un revisor que no hizo el trabajo comparó las capturas de antes y después con 
   - **Girón** (`world/art/giron_kit.gd`): casas blancas de cal con **tejas de barro** de media caña, aleros con canecillos, ventanas de madera con barrotes torneados, balcones, portones con tableros, la **iglesia** con campanario, arcos y cruz, y la **calle empedrada**: piedras planas de dos tonos en hiladas trabadas que se apagan a 40 m (D-148);
   - **Floridablanca** (`world/art/floridablanca_kit.gd`): torres con **ventanas en cada piso** (marcos de aluminio), placas de entrepiso, balcones con baranda, avisos de los locales del primer piso, remates en las terrazas y el centro comercial con fachada de vidrio;
   - **Noruega** (`world/art/noruega_kit.gd`): **casas de tablas** rojo falu, ocre y blanco con esquineros y base de piedra, techos a dos aguas con frontón, ventanas blancas con cruz, puertas de madera, el **muelle de tablas** de dos tonos que se apagan a 30 m (D-144, D-148) y la lonja, con FISKEHALLEN en letrero grande (D-149).
-- **Puesto del mayorista** (`world/art/stall_visual.gd`, D-146) en la plaza, Girón, Floridablanca y Noruega: mostrador de tablas con borde de zinc, cajas de icopor con hielo y pescados, báscula con reloj, toldo de rayas con faldón y flecos, y el nombre en un tablero (antes flotaba). El choque y el punto de uso no cambian.
+- **Puesto del mayorista y de la ferretería** (`world/art/stall_visual.gd`, D-146) en la plaza, Girón, Floridablanca y Noruega: mostrador de tablas con borde de zinc, cajas de icopor con hielo y pescados (en la ferretería, tabla de cuchillos y nevera de icopor), báscula con reloj, toldo de rayas con faldón y flecos sobre sus parales, y el nombre en un tablero (antes flotaba). El choque y el punto de uso no cambian.
 - **Adornos** (`world/art/decor_kit.gd`, D-141): árboles con copa de esferas (la copa se corre si choca con un toldo o un letrero), bancas con tablas y espaldar, faroles con brazo, **botes** con proa, borda y cabina, bolardos y montones de nieve.
 - **Local abandonado** (D-142): bolsas de basura amarradas, cajas de cartón rotas, manchas de un solo polígono irregular (también en la pescadería), grietas en zigzag, **baldosas partidas** con grietas, **vidrios rotos** con grietas en estrella y **telarañas** en las esquinas mientras quede suciedad (se van al terminar la limpieza). La baldosa nueva queda como el resto del piso.
 - **Muebles con detalle** (`world/build/furniture_visual.gd`, D-143), dentro de su espacio en la rejilla; con rotación 0 el frente mira hacia el cuarto, y los de más de 16 piezas se unen en una malla por material (D-145): vitrinas con perfiles, nevera de exhibición con repisas y productos que se ven por el vidrio, cuarto frío con el motor encima, congelador, mesa de acero con entrepaño, caja registradora con teclado, lavaplatos con grifo; en la casa, cama con almohadas, sofá con cojines, comedor con cuatro sillas, estufa con fogones y horno, nevera de dos puertas y biblioteca con libros.
@@ -282,7 +282,8 @@ Un revisor que no hizo el trabajo comparó las capturas de antes y después con 
 - Cada zona tiene su kit; los bloques que se dibujan de nuevo conservan su choque.
 - En el local abandonado la suciedad tiene forma propia (baldosas partidas, vidrios rotos, manchas de un polígono) y hay telarañas hasta que se limpia todo.
 - Los muebles tienen su detalle (biblioteca con libros, comedor con sillas, nevera con productos, estufa con fogones), el frente mira hacia el cuarto y los grandes se unen en pocas mallas.
-- El puesto del mayorista de las 4 zonas tiene su dibujo y conserva el choque.
+- El puesto del mayorista de las 4 zonas tiene su dibujo, se apoya en parales y conserva el choque; la ferretería tiene su puesto.
+- Los pedazos de las baldosas rotas se ven desde arriba (ninguna cara al revés).
 
 ### Rendimiento (después del Paso 3, versión final)
 | Escena | Renderizador | Calidad | Llamadas de dibujo (sombras) | Paso 2 | Cambio | Triángulos |
@@ -317,7 +318,18 @@ Un revisor que no hizo el trabajo comparó las capturas de antes y después con 
   - Noruega: las tablas del muelle se apagan a 30 m (D-148) y FISKEHALLEN tiene su decisión de letrero grande (D-149);
   - la gente usaba el azar del juego (cambiaba dónde salía cada persona): azar propio con semilla fija (D-150);
   - documentación: la lista de descargas pendientes quedó al final de este archivo, la moto del domiciliario quedó anotada y se corrigió el comentario de las sombras de las personas.
-- **Ronda 2**: en curso (el revisor mira el paso integrado; si pide arreglos, van en otro commit).
+- **Ronda 2: no pasa** (10 hallazgos, ninguno alto). Se corrigió:
+  - las baldosas rotas no se dibujaban (las caras estaban al revés y solo se veía el fondo oscuro): ahora se ven los pedazos, y una prueba revisa las caras;
+  - el puesto del mayorista de la plaza flotaba (la escena no tiene parales): salen de las esquinas del mostrador, y una prueba revisa que los 4 puestos se apoyen y conserven su choque;
+  - la nevera de la tienda no mostraba repisas ni productos: ahora es hueca por delante y se ven por el vidrio;
+  - "Catedral de San Juan" flotaba encima de la iglesia y lo cortaban las torres: va en una placa pintada en la fachada, entre los campanarios, en dos líneas;
+  - 15 lonas de la plaza usaban el turquesa y el dorado de la interfaz: pasan a azul cielo y ocre (D-137);
+  - el muelle de Noruega seguía haciendo ondas: las tablas van en trozos de 6 m que se apagan a 18 m, con dos tonos casi iguales;
+  - colores nórdicos en la plaza y en la báscula: terracota, coral y ocre (D-110);
+  - faltaban dos pruebas anunciadas: el aspecto de las personas no gasta el azar del juego, y el puesto del mayorista conserva su choque;
+  - el portón de la iglesia asomaba por una rendija entre dos casas: una puerta que queda dentro de otra casa ya no se dibuja;
+  - además: las baldosas ya cambiadas quedan como el resto del piso, y la ferretería de las 4 zonas tiene el mismo puesto (mostrador, toldo con parales, tablero, tabla de cuchillos y nevera de icopor, D-146).
+- **Ronda 3**: en curso (última ronda).
 
 ### Pendiente
 - **Moto del domiciliario**: no hay modelo (el Car Kit de Kenney no se pudo bajar); el domiciliario sale a pie, con casco y caja.
@@ -325,12 +337,11 @@ Un revisor que no hizo el trabajo comparó las capturas de antes y después con 
 - Personas encimadas en la fila de la tienda y en Floridablanca: viene de antes de la fase (lógica de la fila, no del arte).
 - Los globos de las personas muy cerca de la cámara se cortan en el borde de la pantalla (Paso 7).
 - Lo que lleva el pescadero flota a su lado, sin manos (Paso 6).
+- La ferretería del barrio (un frente de tienda, no un puesto) y el local en venta siguen como bloques; en el local abandonado, la fuga de la tubería y el tablero eléctrico siguen siendo cajas (no estaban en el plan del paso).
 - La "noche" de las zonas se ve como el día y los interiores tienen fondo oscuro (Paso 4).
 
 ### Problemas
 - No se pudo bajar ningún pack (kenney.nl responde 403): las personas, los muebles, los botes y las frutas se hicieron en el proyecto con la paleta (ver "Descargas pendientes", al final).
-
----
 
 ## Descargas pendientes (packs que mejorarían lo hecho en el proyecto)
 

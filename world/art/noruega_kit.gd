@@ -7,6 +7,8 @@ extends RefCounted
 ## color, y cambia su dibujo: el choque de cada bloque se queda igual.
 
 const CHUNK := 24.0
+## Largo de los trozos de tablas del muelle (se apagan uno por uno a lo lejos).
+const PLANK_CHUNK := 6.0
 const STREET_Z := 3.0
 
 var counts := {"houses": 0, "roofs": 0, "windows": 0, "doors": 0, "planks": 0}
@@ -59,8 +61,8 @@ func decorate(site: Node3D) -> void:
 	for key: int in _planks:
 		var mi := (_planks[key] as MeshBuilder).commit_to(holder, "Planks_%d" % key)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.visibility_range_end = 30.0
-		mi.visibility_range_end_margin = 8.0
+		mi.visibility_range_end = 18.0
+		mi.visibility_range_end_margin = 6.0
 		mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 
 
@@ -223,8 +225,10 @@ func _boardwalk(b: GreyboxBlock) -> void:
 			continue
 		var x := x0 + 0.3 * i + 0.15
 		var c := Vector3(x, y, b.position.z)
-		var key := floori(x / CHUNK)
+		# Trozos de 6 m que se apagan a 18 m (con trozos de 24 m el cercano dibujaba tablas hasta
+		# unos 40 m y hacían ondas), y dos tonos casi iguales.
+		var key := floori(x / PLANK_CHUNK)
 		if not _planks.has(key):
 			_planks[key] = MeshBuilder.new()
-		(_planks[key] as MeshBuilder).add_box(Vector3(0.3, 0.006, b.size.z), c, b.color.darkened(0.07 if i % 4 == 0 else 0.04))
+		(_planks[key] as MeshBuilder).add_box(Vector3(0.3, 0.006, b.size.z), c, b.color.darkened(0.045 if i % 4 == 0 else 0.025))
 		counts.planks += 1

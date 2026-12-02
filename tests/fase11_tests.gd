@@ -599,6 +599,14 @@ func _test_fish_models() -> void:
 
 func _test_people() -> void:
 	print("-- Fase 11: personas con esqueleto")
+	# El aspecto de las personas sale de su propio azar: no cambia el azar del juego (dónde y
+	# cuándo llega la gente sigue igual, D-150).
+	seed(4242)
+	var expected := randi()
+	seed(4242)
+	NpcVisuals.Look.random("habitual")
+	NpcVisuals.Look.random("turista")
+	check(randi() == expected, "el aspecto de las personas no gasta el azar del juego")
 	var heights: Array[float] = []
 	var bad: Array[String] = []
 	var styles := ["habitual", "restaurantero", "turista", "regateador", "exigente", "boda", "influencer",
@@ -666,6 +674,16 @@ func _test_zone_kits() -> void:
 				if b.find_children("*", "CollisionShape3D", false, false).is_empty():
 					without_collision += 1
 		check(detached > 0 and without_collision == 0, "%s: los %d bloques dibujados de nuevo conservan su choque" % [zone, detached])
+		# Puesto propio del mayorista, apoyado en sus parales y con el mismo choque de la escena.
+		var stall := site.get_node_or_null("Wholesaler") as Node3D
+		var fresh := (load(GameState.get_zone(zone).scene_path) as PackedScene).instantiate()
+		var shape_now := (stall.get_node("Collision") as CollisionShape3D).shape as BoxShape3D
+		var shape_scene := (fresh.get_node("Wholesaler/Collision") as CollisionShape3D).shape as BoxShape3D
+		check(stall.get_node_or_null("StallModel") != null and int(stall.get_meta(&"stall_posts", 0)) >= 2
+			and shape_now.size == shape_scene.size,
+			"%s: el puesto del mayorista tiene su dibujo, se apoya en parales y conserva el choque" % zone)
+		check(site.get_node_or_null("ToolShop/StallModel") != null, "%s: la ferretería tiene su puesto" % zone)
+		fresh.free()
 		site.queue_free()
 		await get_tree().process_frame
 
@@ -683,6 +701,28 @@ func _test_abandoned_local() -> void:
 		if o.task in ["tile", "window"] and o._mesh and not o._mesh.mesh is BoxMesh:
 			broken += 1
 	check(broken >= 10, "las baldosas y los vidrios rotos se ven rotos (%d)" % broken)
+	# Las caras de arriba de las baldosas rotas se ven desde arriba (Godot dibuja las caras en el
+	# sentido del reloj; al revés quedaban invisibles y solo se veía el fondo oscuro).
+	var hidden_faces := 0
+	var up_faces := 0
+	for o in site.objects:
+		if o.task != "tile" or o._mesh == null or o._mesh.mesh is BoxMesh:
+			continue
+		var mesh := o._mesh.mesh as ArrayMesh
+		for surface in mesh.get_surface_count():
+			var arrays := mesh.surface_get_arrays(surface)
+			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			for t in range(0, indices.size(), 3):
+				var a := verts[indices[t]]
+				if normals[indices[t]].y < 0.9:
+					continue
+				up_faces += 1
+				var cross := (verts[indices[t + 1]] - a).cross(verts[indices[t + 2]] - a)
+				if cross.y > 0.0:
+					hidden_faces += 1
+	check(up_faces > 0 and hidden_faces == 0, "los pedazos de las baldosas rotas se ven desde arriba (%d de %d caras al revés)" % [hidden_faces, up_faces])
 	# Al arreglarlos quedan lisos (baldosa o vidrio nuevo).
 	var fixed_ok := true
 	for o in site.objects:

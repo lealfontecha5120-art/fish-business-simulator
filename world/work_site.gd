@@ -76,11 +76,16 @@ func _build_zone_kit() -> void:
 	var stall := get_node_or_null("Wholesaler") as Node3D
 	if stall:
 		StallVisual.apply(stall)
+	# La ferretería, con el mismo puesto (tabla de cuchillos y nevera de icopor en vez del pescado).
+	var tool_shop := get_node_or_null("ToolShop") as Node3D
+	if tool_shop and tool_shop.get_node_or_null("Counter"):
+		StallVisual.apply(tool_shop)
 	var decor := DecorKit.new()
-	if stall and stall.get_node_or_null("Awning"):
-		var awning := stall.get_node("Awning") as GreyboxBlock
-		decor.avoid.append(AABB(awning.global_position - Vector3(awning.size.x * 0.5 + 0.4, 0.4, awning.size.z * 0.5 + 0.4),
-			awning.size + Vector3(0.8, 1.2, 0.8)))
+	for booth: Node3D in [stall, tool_shop]:
+		if booth and booth.get_node_or_null("Awning"):
+			var awning := booth.get_node("Awning") as GreyboxBlock
+			decor.avoid.append(AABB(awning.global_position - Vector3(awning.size.x * 0.5 + 0.4, 0.4, awning.size.z * 0.5 + 0.4),
+				awning.size + Vector3(0.8, 1.2, 0.8)))
 	decor.decorate(self)
 	match zone_kit:
 		"plaza":

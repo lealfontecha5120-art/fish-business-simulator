@@ -15,6 +15,7 @@ var counts := {"roofs": 0, "windows": 0, "balconies": 0, "doors": 0, "towers": 0
 var _cast := {}
 var _flat := {}
 var _rng := RandomNumberGenerator.new()
+var _big: Array[GreyboxBlock] = []
 
 
 func decorate(site: Node3D) -> void:
@@ -24,6 +25,13 @@ func decorate(site: Node3D) -> void:
 		return
 	var wood := Palette.color("madera_oscura")
 	var teja := Palette.color("teja")
+	# Bloques grandes (casas, iglesia): una puerta que queda dentro de otro no se dibuja (el portón
+	# de la iglesia, tapado por las casas, asomaba por una rendija de 20 cm).
+	_big.clear()
+	for child in buildings.get_children():
+		var big := child as GreyboxBlock
+		if big and big.size.y >= 4.0 and big.size.x >= 4.0 and big.size.z >= 3.0:
+			_big.append(big)
 	for child in buildings.get_children():
 		var b := child as GreyboxBlock
 		if b == null:
@@ -43,6 +51,15 @@ func decorate(site: Node3D) -> void:
 			_door(b)
 		elif s.y > 9.0 and s.x < 3.0:
 			_tower(b)
+	# Placa pintada en la fachada de la iglesia, entre los campanarios, detrás del nombre (antes el
+	# nombre flotaba encima del techo y las torres lo cortaban).
+	var church_sign := site.get_node_or_null("Decor/ZoneSign") as Label3D
+	if church_sign:
+		var at := church_sign.position
+		var plaque := _mb(at, false)
+		plaque.add_box(Vector3(3.5, 1.1, 0.03), at + Vector3(0, 0, -0.035), Palette.color("crema"))
+		for dy: float in [-0.58, 0.58]:
+			plaque.add_box(Vector3(3.6, 0.07, 0.05), at + Vector3(0, dy, -0.03), Palette.color("ocre"))
 	var holder := Node3D.new()
 	holder.name = "GironKit"
 	site.add_child(holder)
@@ -55,6 +72,17 @@ func decorate(site: Node3D) -> void:
 	for key: Vector2i in _flat:
 		var mi := (_flat[key] as MeshBuilder).commit_to(holder, "Details_%d_%d" % [key.x, key.y])
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## ¿El bloque `b` queda dentro de otro bloque grande que no es su pared (tapado por otra casa)?
+func _hidden_inside(b: GreyboxBlock) -> bool:
+	var c := b.position + Vector3(0, b.size.y * 0.5, 0)
+	for big in _big:
+		var box := AABB(big.position - Vector3(big.size.x * 0.5, 0, big.size.z * 0.5), big.size)
+		# La pared propia de la puerta queda justo detrás: se mira un poco más adentro del frente.
+		if box.grow(-0.15).has_point(c):
+			return true
+	return false
 
 
 static func _same(a: Color, b: Color) -> bool:
@@ -164,6 +192,8 @@ func _balcony(b: GreyboxBlock) -> void:
 ## Portón de madera de dos hojas con tableros, marco y umbral de piedra.
 func _door(b: GreyboxBlock) -> void:
 	b.detach_visual()
+	if _hidden_inside(b):
+		return
 	counts.doors += 1
 	var f := _facing(b.position.z)
 	var c := b.position + Vector3(0, b.size.y * 0.5, 0)

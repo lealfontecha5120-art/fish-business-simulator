@@ -163,7 +163,8 @@ func _broken_tile(mb: MeshBuilder, rng: RandomNumberGenerator) -> void:
 		# Pedazo: triángulo entre el centro y un lado, un poco separado de los demás.
 		var shrink := 0.92
 		var c := (center + a + b) / 3.0
-		for v in [center, b, a]:
+		# Orden del reloj visto desde arriba (al revés Godot descartaba la cara y no se veía).
+		for v in [center, a, b]:
 			var p: Vector3 = c + (v - c) * shrink
 			shard.set_color(tint)
 			shard.set_normal(Vector3.UP)

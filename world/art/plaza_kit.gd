@@ -17,8 +17,8 @@ const PRODUCE := {
 	"madera_clara": ["papa", "madera_clara", "adoquin"],
 	"lila": ["cebolla", "lila", "rosa_colonial"],
 	"dorado_moneda": ["platano", "ocre", "verde_limon"],
-	"naranja_pez": ["naranja", "terracota", "ocre_nordico"],
-	"teja": ["tomate", "teja", "rojo_falu"],
+	"naranja_pez": ["naranja", "terracota", "ocre"],
+	"teja": ["tomate", "teja", "coral"],
 	"cal_blanca": ["yuca", "tierra", "madera_clara"],
 }
 
@@ -305,11 +305,22 @@ func _produce_of(c: Color) -> String:
 
 ## Lona del puesto: inclinada, a rayas (su color y cal blanca), con flecos al frente y dos
 ## parales de madera.
+## Color de la lona: el de la escena, salvo los de la interfaz (turquesa, dorado y naranja se
+## guardan para lo que se puede usar, D-137), que pasan a uno parecido de la decoración.
+static func _awning_color(c: Color) -> Color:
+	var swaps := {"turquesa": "azul_cielo", "dorado_moneda": "ocre", "naranja_pez": "terracota"}
+	for id: String in swaps:
+		var pc := Palette.color(id)
+		if absf(pc.r - c.r) + absf(pc.g - c.g) + absf(pc.b - c.b) < 0.03:
+			return Palette.color(swaps[id])
+	return c
+
+
 func _awning(b: GreyboxBlock) -> void:
 	b.detach_visual()
 	var c := b.position + Vector3(0, b.size.y * 0.5, 0)
 	var mb := _mb(c, false)
-	var color := b.color
+	var color := _awning_color(b.color)
 	var white := Palette.color("cal_blanca")
 	# El frente (lado del pasillo) es el que queda más cerca de la mitad de la plaza (z = 3).
 	var front := 1.0 if c.z < 3.0 else -1.0
