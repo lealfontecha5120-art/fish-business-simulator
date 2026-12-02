@@ -72,7 +72,8 @@ func spawn_rival_stall() -> Node3D:
 	fish.radius = 0.08
 	fish.height = 0.45
 	for i in 5:
-		mb.add(fish, Transform3D(Basis(Vector3.FORWARD, PI * 0.5), Vector3(-0.55 + i * 0.27, 1.3, 0.0)), Color(0.6, 0.66, 0.7))
+		# Acostados a lo ancho del puesto, uno al lado del otro.
+		mb.add(fish, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(-0.56 + i * 0.28, 1.3, 0.0)), Color(0.6, 0.66, 0.7))
 	mb.commit_to(stall, "Stall")
 	var sign_label := Label3D.new()
 	sign_label.text = tr("RIVAL_SIGN")
@@ -91,7 +92,7 @@ func spawn_rival_stall() -> Node3D:
 	NpcVisuals.build_vendor(vendor)
 	# Más allá de la carretilla, del lado que tenga más calle.
 	var side := 1.0 if _cart_x() < 0.0 else -1.0
-	stall.position = Vector3(_cart_x() + side * 14.0, 0.0, cart.global_position.z)
+	stall.position = Vector3(_cart_x() + side * 14.0, cart.global_position.y, cart.global_position.z)
 	return _add(stall)
 
 

@@ -190,6 +190,21 @@ func apply_first_run_defaults(screen_width: int, os_language: String) -> void:
 		values["window_mode"] = WindowMode.BORDERLESS
 
 
+## Para las herramientas (capturas, robot, medición de rendimiento): español, interfaz al
+## 100 % y en ventana, sin tocar los archivos del jugador (opciones, partidas y logros aparte).
+func use_tool_defaults() -> void:
+	save_path = "user://herramientas_opciones.cfg"
+	values = DEFAULTS.duplicate()
+	values["language"] = "es"
+	bindings.clear()
+	SaveGame.base = "user://herramientas_partida"
+	SaveGame.select_slot(1)
+	GameState.achievements_path = "user://herramientas_logros.json"
+	GameState._load_achievements()
+	_apply_bindings()
+	apply_all()
+
+
 # --- Aplicar opciones al motor --------------------------------------------
 
 func apply_all() -> void:
@@ -296,7 +311,7 @@ func ensure_input_actions() -> void:
 	_action("build_next_category", [_joy(JOY_BUTTON_DPAD_DOWN)])
 	_action("toggle_camera", [_key(KEY_V), _joy(JOY_BUTTON_Y)])
 	_action("pause", [_key(KEY_ESCAPE), _joy(JOY_BUTTON_START)])
-	_action("toggle_help", [_key(KEY_F1)])
+	_action("toggle_help", [_key(KEY_F1), _joy(JOY_BUTTON_DPAD_DOWN)])
 	_action("toggle_fps", [_key(KEY_F3)])
 	_action("stress_test", [_key(KEY_F4)])
 	_action("photo_mode", [_key(KEY_F10)])
@@ -527,15 +542,28 @@ func key_text(text: String, force_keyboard := false) -> String:
 			"{hold_lc}": tr("TOKEN_HOLD_PAD_LC") % work if pad else tr("TOKEN_HOLD_LC"),
 			"{tap}": tr("TOKEN_TAP_PAD") % work if pad else tr("TOKEN_TAP"),
 			"{tap_lc}": tr("TOKEN_TAP_PAD_LC") % work if pad else tr("TOKEN_TAP_LC"),
-			"{right_click}": right if pad else tr("KEY_MOUSE_RIGHT"),
-			"{right_click_lc}": right if pad else tr("TOKEN_RIGHT_CLICK_LC"),
+			"{right_click}": right if pad else _throw_text(false),
+			"{right_click_lc}": right if pad else _throw_text(true),
 		}
 		for token: String in words:
 			text = text.replace(token, words[token])
 	return text
 
 
+## Tecla de "lanzar / no" para los textos: "Clic derecho" (o "clic derecho" en medio de
+## una frase) si es la de fábrica, o la tecla que haya puesto el jugador.
+func _throw_text(lowercase: bool) -> String:
+	var text := get_binding_text("throw", false)
+	if text == tr("KEY_MOUSE_RIGHT") and lowercase:
+		return tr("TOKEN_RIGHT_CLICK_LC")
+	return text
+
+
 # --- Mando o teclado -------------------------------------------------------------
+
+## Movimiento del ratón (en píxeles de la pantalla) que cambia las ayudas al teclado.
+## Un roce del panel táctil de la Steam Deck no las cambia.
+const MOUSE_SWITCH_PIXELS := 14.0
 
 ## Nombre de cada botón del mando (como en un mando de Xbox o la Steam Deck).
 const PAD_BUTTON_KEYS := {
@@ -585,7 +613,7 @@ func _input(event: InputEvent) -> void:
 		set_using_pad(true)
 	elif (event is InputEventKey or event is InputEventMouseButton) and event.is_pressed():
 		set_using_pad(false)
-	elif event is InputEventMouseMotion and (event as InputEventMouseMotion).relative.length() > 6.0:
+	elif event is InputEventMouseMotion and (event as InputEventMouseMotion).screen_relative.length() > MOUSE_SWITCH_PIXELS:
 		set_using_pad(false)
 
 

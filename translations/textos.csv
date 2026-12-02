@@ -619,11 +619,11 @@ MISSION_REPUTATION_3_DESC,Llegue a 3 estrellas de reputación.,Reach a 3-star re
 MISSION_FIRST_TOOL,Mejores herramientas,Better tools
 MISSION_FIRST_TOOL_DESC,Compre una mejora en la ferretería.,Buy an upgrade at the hardware store.
 MISSION_NAPAS,Con ñapa,With a little extra
-MISSION_NAPAS_DESC,Dé 10 ñapas al regatear (tecla R).,Give 10 extras when haggling (R key).
+MISSION_NAPAS_DESC,Dé 10 ñapas al regatear ({offer_extra}).,Give 10 extras when haggling ({offer_extra}).
 MISSION_PLAZA,A la plaza de mercado,To the market hall
 MISSION_PLAZA_DESC,Compre el permiso para vender en la plaza de mercado.,Buy the permit to sell at the market hall.
 MISSION_FIRST_LOCAL,Su propio local,Your own premises
-MISSION_FIRST_LOCAL_DESC,Compre un local en el mapa (tecla {tablet}).,Buy premises on the map ({tablet} key).
+MISSION_FIRST_LOCAL_DESC,Compre un local en el mapa ({tablet}).,Buy premises on the map ({tablet}).
 MISSION_RENOVATED,Como nuevo,Good as new
 MISSION_RENOVATED_DESC,Tenga un local renovado o listo para amoblar.,Have premises renovated or ready to furnish.
 MISSION_SHOP_DAYS,Pescadería abierta,Open for business
@@ -684,7 +684,7 @@ OPT_VOLUME_MASTER,Volumen general,Master volume
 OPT_VOLUME_MUSIC,Música,Music
 OPT_VOLUME_SFX,Efectos y ambiente,Effects and ambience
 OPT_UI_SCALE,Tamaño del texto y los menús,Text and menu size
-OPT_HOLD_TO_WORK,"Mantener clic para trabajar (si lo apaga, basta un clic)",Hold click to work (turn off to use a single click)
+OPT_HOLD_TO_WORK,"Mantener pulsado para trabajar (si lo apaga, basta un toque)",Hold to work (turn off to use a single press)
 OPT_CONTROLS,Cambiar teclas,Change keys
 CONTROLS_TITLE,Cambiar teclas,Change keys
 CONTROLS_HELP,"Pulse ""Cambiar"" y luego la tecla o el botón del ratón nuevo. El mando no cambia.","Press ""Change"" and then the new key or mouse button. The gamepad does not change."
@@ -837,10 +837,10 @@ PAD_DPAD_RIGHT,Cruceta →,D-pad →
 PAD_LEFT_STICK,Stick izquierdo,Left stick
 PAD_RIGHT_STICK,Stick derecho,Right stick
 HELP_PAD,"Stick izquierdo: moverse    Stick derecho: mirar    L3: correr    A: saltar    Y: cambiar cámara
-X: usar (manténgalo para trabajar)    RB: lanzar / no    B: ñapa
-Start: pausa    Back: mapa    Cruceta ↑: construir (en su local)","Left stick: move    Right stick: look    L3: run    A: jump    Y: switch camera
-X: use (hold it to work)    RB: throw / no    B: ñapa
-Start: pause    Back: map    D-pad ↑: build (in your shop)"
+X: usar    {hold}: trabajar    RB: lanzar / no    B: ñapa
+Start: pausa    Back: mapa    Cruceta ↑: construir (en su local)    Cruceta ↓: ayuda","Left stick: move    Right stick: look    L3: run    A: jump    Y: switch camera
+X: use    {hold}: work    RB: throw / no    B: ñapa
+Start: pause    Back: map    D-pad ↑: build (in your shop)    D-pad ↓: help"
 CTYPE_BODA,Organizadora de un matrimonio,Wedding planner
 EVENT_WEDDING,¡Viene la organizadora de un matrimonio! Va a encargar varios pescados para el almuerzo de la boda,A wedding planner is coming! She'll order several fish for the wedding lunch
 WEDDING_ORDER,"Pedido del matrimonio: %d × %s (%s). Tiene paciencia: si le falta pescado, cómprelo al mayorista","Wedding order: %d × %s (%s). She's patient: if you're short of fish, buy more from the wholesaler"
@@ -855,3 +855,4 @@ FURN_FLAG_COLOMBIA,Bandera de Colombia,Colombian flag
 FURN_HAMMOCK,Hamaca,Hammock
 FURN_ARMCHAIR,Sillón,Armchair
 FURN_PALM,Matera grande,Large potted plant
+WEDDING_TOO_EXPENSIVE,La organizadora del matrimonio vio los precios de la pizarra y se fue: muy caros para el matrimonio,The wedding planner saw your prices on the board and left: too expensive for the wedding

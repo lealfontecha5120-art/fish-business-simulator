@@ -91,6 +91,8 @@ func enter() -> bool:
 	if active or not can_build():
 		return false
 	active = true
+	# Empieza con el control que se estaba usando (mando o ratón).
+	using_pad = Settings.using_pad
 	camera.current = true
 	_grid.visible = true
 	_set_ceiling_visible(false)
@@ -370,7 +372,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var was_pad := using_pad
 	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.3):
 		using_pad = true
-	elif event is InputEventMouseMotion:
+	elif event is InputEventMouseMotion and (event as InputEventMouseMotion).screen_relative.length() > Settings.MOUSE_SWITCH_PIXELS:
 		using_pad = false
 	if was_pad != using_pad:
 		ui.refresh()

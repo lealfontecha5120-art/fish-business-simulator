@@ -6,6 +6,7 @@ var _out := ""
 
 
 func _ready() -> void:
+	Settings.use_tool_defaults()  # español, interfaz al 100 %, sin tocar los archivos del jugador
 	var args := OS.get_cmdline_user_args()
 	_out = args[0] if args.size() > 0 else OS.get_user_data_dir()
 	await _shot("barrio", "feria_bucaramanga", "temporada_feria", Vector3(-14.0, 0.2, 5.6), -95.0, 14.0)

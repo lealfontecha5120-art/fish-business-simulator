@@ -161,7 +161,9 @@ extends Resource
 @export_group("Pedido para un matrimonio (evento)")
 ## Probabilidad diaria (desde esta reputación). Los viernes y sábados es el doble.
 @export var wedding_chance := 0.08
-@export var wedding_min_reputation := 2.5
+@export var wedding_min_reputation := 3.0
+## No llega en los primeros días (la carretilla todavía es pequeña y se está aprendiendo).
+@export var wedding_min_day := 4
 ## Al entregarlo todo: reputación extra. Si la organizadora se cansa de esperar: menos reputación.
 @export var wedding_rep_bonus := 0.2
 @export var wedding_rep_penalty := -0.15

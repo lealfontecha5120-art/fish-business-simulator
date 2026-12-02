@@ -85,5 +85,5 @@ func get_interaction_text() -> String:
 	var cost := material_cost()
 	if not GameState.can_afford(cost):
 		return tr("RENO_NEEDS_MONEY") % GameState.format_money(cost)
-	return Settings.key_text(tr("RENO_ACTION_PAINT")) % [color_name, int(progress * 100)] + "    " \
+	return tr("RENO_ACTION_PAINT") % [color_name, int(progress * 100)] + "    " \
 		+ tr("RENO_COST") % GameState.format_money(cost)

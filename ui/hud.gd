@@ -174,7 +174,7 @@ func set_objective(text: String) -> void:
 func get_help_text() -> String:
 	# Con mando, la ayuda muestra sus botones (los del mando no se reasignan).
 	if Settings.using_pad:
-		return tr("HELP_PAD")
+		return Settings.key_text(Settings.adapt_hold_text(tr("HELP_PAD")))
 	var b := func(action: String) -> String: return Settings.get_binding_text(action, false)
 	var move: Array[String] = [b.call("move_forward"), b.call("move_left"), b.call("move_back"), b.call("move_right")]
 	var move_text := "".join(move) if move.all(func(k: String) -> bool: return k.length() == 1) else "/".join(move)

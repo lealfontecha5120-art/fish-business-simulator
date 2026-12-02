@@ -3,6 +3,7 @@ extends Node
 ## Uso (necesita pantalla o Xvfb): godot --path . res://tests/capture_events.tscn -- <carpeta>
 
 func _ready() -> void:
+	Settings.use_tool_defaults()  # español, interfaz al 100 %, sin tocar los archivos del jugador
 	var args := OS.get_cmdline_user_args()
 	var out: String = args[0] if args.size() > 0 else OS.get_user_data_dir()
 	GameState.new_game()

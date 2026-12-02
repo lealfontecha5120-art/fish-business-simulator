@@ -44,6 +44,28 @@ La hoja de ruta original terminaba en la Fase 9 (aprobada). Esta fase prepara el
 - **Sillón** ($90, sala) y **matera grande** ($30, decoración).
 - Formas nuevas del modelo provisional: bandera en asta (amarillo, azul y rojo) y hamaca colgada entre dos postes.
 
+### 5. Revisión del código de la Fase 10
+Se corrigió:
+- **Bandera de Colombia**: se salía de su espacio (atravesaba paredes). Ahora ocupa 1 × 0,5 m y todo queda adentro. Una prueba nueva revisa que **ningún mueble** se dibuje fuera de su espacio.
+- **Matas altas**: el follaje flotaba sobre la matera; ahora tienen tronco. La matera grande ocupa 1 × 1 m.
+- **Matrimonio**:
+  - Ya no llega el primer día: llega desde el día 4 y con reputación 3.
+  - Si los precios están muy altos, ni encarga, y un aviso dice por qué.
+  - Si se va sin su pedido por cualquier motivo, el resumen lo cuenta.
+- **El robot de pruebas** ya no se queda atascado detrás de la organizadora: atiende a los demás y compra lo que falta.
+- **Mando**:
+  - Un roce del ratón o del panel táctil de la Steam Deck ya no cambia las ayudas a teclado.
+  - El modo construir empieza con la ayuda del mando si se venía usando el mando.
+  - La cruceta abajo muestra u oculta la ayuda (F1).
+- **Textos**:
+  - Si cambian la tecla de "Lanzar", los textos de "clic derecho" muestran la tecla nueva.
+  - Pintar con "un toque" dice "Pulse X".
+  - Tab o Back abren el mapa desde el resumen del día, como dice su botón.
+  - Se corrigieron varios textos que decían "clic" o "tecla R".
+- **Puesto de la competencia**: ya no queda hundido en la acera, y sus pescados no se montan unos sobre otros.
+- **Herramientas de capturas y el robot**: usan sus propios archivos y siempre español al 100 %. No tocan las partidas, los logros ni las opciones del jugador.
+- Se midió el rendimiento: la Fase 10 dibuja lo mismo que la Fase 9 (plaza llena: 380 llamadas de dibujo contra 378).
+
 ## Lista de pruebas (marque ✅ o ❌)
 ```
 MANDO

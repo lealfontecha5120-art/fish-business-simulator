@@ -13,6 +13,7 @@ func run() -> void:
 	_test_first_run_defaults()
 	await _test_new_events()
 	_test_new_furniture()
+	await _test_phase10_audit()
 	Settings.set_using_pad(false)
 	GameState.day_running = false
 	get_tree().paused = false
@@ -91,7 +92,8 @@ func _test_pad_prompts() -> void:
 	add_child(site)
 	await get_tree().process_frame
 	site.spawner.auto_spawn = false
-	check(site.hud.get_help_text() == tr("HELP_PAD"), "la ayuda F1 explica el mando")
+	check(site.hud.get_help_text() == Settings.key_text(Settings.adapt_hold_text(tr("HELP_PAD")))
+		and site.hud.get_help_text().contains(tr("TOKEN_HOLD_PAD") % tr("PAD_X")), "la ayuda F1 explica el mando (Mantenga X: trabajar)")
 	var target: Node = null
 	for n in site.find_children("*", "", true, false):
 		if n.has_method("get_interaction_text") and n.has_method("interact") and str(n.get_interaction_text()).contains("{interact}"):
@@ -267,3 +269,169 @@ func _test_new_furniture() -> void:
 		"la hamaca da comodidad en la casa y la bandera decora la pescadería")
 	check(FurnitureData.HOME_CATEGORIES.has(FurnitureData.Category.DECOR) and FurnitureData.SHOP_CATEGORIES.has(FurnitureData.Category.DECOR),
 		"la bandera y la matera se pueden poner en la casa y en la pescadería")
+
+
+# --- Errores de la revisión de la Fase 10 -----------------------------------------------------
+
+## Caja que ocupan todas las piezas del modelo de un mueble (sin rotar).
+func _visual_bounds(node: Node3D) -> AABB:
+	var box := AABB()
+	var first := true
+	for mi in node.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		var b := m.transform * m.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	return box
+
+
+func _test_phase10_audit() -> void:
+	print("-- Fase 10: errores de la revisión")
+	# Ningún mueble se sale de su espacio en la rejilla (se permiten 8 cm: manijas y hojas de las
+	# matas; la puerta abierta sí sale a propósito)
+	var outside: Array[String] = []
+	for f: FurnitureData in GameState.furniture:
+		if f.is_floor() or f.model_scene or f.shape == FurnitureData.Shape.DOOR:
+			continue
+		var v := FurnitureVisual.build(f)
+		var fp := f.footprint(0)
+		var b := _visual_bounds(v)
+		if b.position.x < -fp.x * 0.5 - 0.08 or b.end.x > fp.x * 0.5 + 0.08 or b.position.z < -fp.y * 0.5 - 0.08 or b.end.z > fp.y * 0.5 + 0.08:
+			outside.append("%s %s" % [f.id, b])
+		v.free()
+	check(outside.is_empty(), "ningún mueble se dibuja fuera de su espacio %s" % [outside])
+	var palm := FurnitureVisual.build(GameState.get_furniture("palm_large"))
+	var pb := _visual_bounds(palm)
+	check(palm.get_child_count() >= 3 and pb.position.y <= 0.01 and pb.end.y <= GameState.get_furniture("palm_large").height + 0.05,
+		"la matera grande tiene tronco (el follaje no flota)")
+	palm.free()
+
+	# El matrimonio no llega al comienzo; precios muy altos o pescado malo: se sabe que se fue
+	GameState.new_game()
+	var wedding_early := false
+	for d in range(1, GameState.balance.wedding_min_day):
+		GameState.day = d
+		GameState.reputation = 5.0
+		for i in 200:
+			for ev: Dictionary in GameState._roll_street_events():
+				wedding_early = wedding_early or ev.type == "wedding"
+	GameState.new_game()
+	GameState.day = 10
+	var wedding_start_rep := false
+	for i in 400:
+		for ev: Dictionary in GameState._roll_street_events():
+			wedding_start_rep = wedding_start_rep or ev.type == "wedding"
+	check(not wedding_early and not wedding_start_rep, "el matrimonio no llega los primeros días ni con la reputación del comienzo")
+	GameState.reputation = 3.5
+	var site := await _street_site()
+	var messages: Array[String] = []
+	var catch := func(t: String) -> void: messages.append(t)
+	GameState.notify.connect(catch)
+	for sp in GameState.get_zone_species():
+		GameState.set_sell_price(sp.id, GameState.get_reference_price(sp.id) * 3.0)
+	var planner := site.events.fire("wedding") as Customer
+	site.spawner.on_customer_decide(planner)
+	check(not site.spawner.queue.has(planner) and int(GameState.stats["wedding"]) == -1 and messages.has(tr("WEDDING_TOO_EXPENSIVE")),
+		"con precios muy altos la organizadora ni encarga y se sabe por qué")
+	GameState.notify.disconnect(catch)
+	site.queue_free()
+	await get_tree().process_frame
+	GameState.new_game()
+	GameState.reputation = 3.5
+	site = await _street_site()
+	planner = site.events.fire("wedding") as Customer
+	site.spawner.on_customer_decide(planner)
+	var spoiled := FishItem.create(GameState.get_species(planner.order.species_id), 0.6, 0.0)
+	for step in planner.order.required_steps():
+		spoiled.add_step(step)
+	site.add_child(spoiled)
+	site.spawner.serve(planner, spoiled)
+	check(int(GameState.stats["wedding"]) == -1, "si le entregan pescado malo y se va, también cuenta como pedido perdido")
+
+	# Rival al nivel de la acera
+	var stall := site.events.spawn_rival_stall()
+	check(is_equal_approx(stall.global_position.y, site.cart.global_position.y), "el puesto de la competencia está a la altura de la acera")
+
+	# Mando: el ratón solo cambia las ayudas si se mueve de verdad; modo construir; clic derecho reasignado
+	Settings.set_using_pad(true)
+	var small := InputEventMouseMotion.new()
+	small.screen_relative = Vector2(4, 3)
+	small.relative = Vector2(120, 90)
+	Settings._input(small)
+	check(Settings.using_pad, "un roce del ratón o del panel táctil no cambia las ayudas")
+	var big := InputEventMouseMotion.new()
+	big.screen_relative = Vector2(30, 0)
+	Settings._input(big)
+	check(not Settings.using_pad, "mover el ratón de verdad vuelve a las teclas")
+	Settings.reset_bindings()
+	Settings.rebind("throw", _key(KEY_G))
+	check(Settings.key_text("{right_click}: x") == "G: x" and Settings.key_text("{right_click_lc}") == "G",
+		"si cambian la tecla de lanzar, los textos de 'clic derecho' muestran la nueva")
+	Settings.reset_bindings()
+	check(Settings.key_text("{right_click_lc}") == tr("TOKEN_RIGHT_CLICK_LC"), "con la de fábrica dice 'clic derecho'")
+	Settings.set_using_pad(true)
+	Settings.set_value("hold_to_work", false)
+	var paint := Settings.key_text(Settings.adapt_hold_text(tr("RENO_ACTION_PAINT")))
+	check(paint.begins_with(tr("TOKEN_TAP_PAD") % tr("PAD_X")), "pintar con un toque y mando dice 'Pulse X' (%s)" % paint.left(30))
+	Settings.set_value("hold_to_work", true)
+	check(InputMap.action_get_events("toggle_help").any(func(e: InputEvent) -> bool: return e is InputEventJoypadButton),
+		"la ayuda F1 también se muestra u oculta con el mando (cruceta abajo)")
+	Settings.set_using_pad(false)
+	site.queue_free()
+	await get_tree().process_frame
+
+	# Modo construir empieza con el control que se estaba usando
+	GameState.new_game()
+	GameState.money = 2000.0
+	var p := GameState.get_property("local_plaza")
+	p["owned"] = true
+	p["completed"] = true
+	GameState.advance_day(GameState.LOCAL_CHOICE_PREFIX + "local_plaza")
+	var local_site: RenovationSite = load(GameState.get_local("local_plaza").scene_path).instantiate()
+	local_site.change_scene_on_zone_change = false
+	local_site.autosave = false
+	add_child(local_site)
+	for i in 3:
+		await get_tree().process_frame
+	Settings.set_using_pad(true)
+	local_site.build_mode.enter()
+	check(local_site.build_mode.using_pad and local_site.build_mode.ui._top.text.contains(tr("BUILD_HELP_PAD").left(10)),
+		"con mando, el modo construir explica los botones desde el principio")
+	local_site.build_mode.exit()
+	Settings.set_using_pad(false)
+	local_site.build_mode.enter()
+	check(not local_site.build_mode.ui._top.text.contains("{") and local_site.build_mode.ui._top.text.contains(Settings.get_binding_text("build_mode", false) + ":"),
+		"con teclado, la ayuda del modo construir muestra las teclas")
+	local_site.build_mode.exit()
+	local_site.queue_free()
+	await get_tree().process_frame
+	get_tree().paused = false
+
+	# Resumen del día: la tecla del mapa lo abre
+	GameState.new_game()
+	site = await _street_site()
+	GameState.advance_minutes(24 * 60)
+	var summary: DaySummary = site.menus["summary"]
+	await get_tree().create_timer(summary.focus_delay + 0.1, true).timeout
+	var tab := _key(KEY_TAB)
+	get_viewport().push_input(tab)
+	get_viewport().push_input(_key(KEY_TAB, false))
+	check(site.menus["map"].visible, "en el resumen del día, Tab (o Back) abre el mapa como dice su botón")
+	site.menus["map"].close()
+	summary.close()
+	site.queue_free()
+	await get_tree().process_frame
+	get_tree().paused = false
+
+	# Herramientas: no tocan los archivos del jugador
+	var saved := [Settings.save_path, SaveGame.base, SaveGame.path, GameState.achievements_path]
+	Settings.use_tool_defaults()
+	check(Settings.save_path != Settings.DEFAULT_SAVE_PATH and not SaveGame.base.ends_with("/partida") and not GameState.achievements_path.ends_with("/logros.json")
+		and Settings.values["language"] == "es" and is_equal_approx(Settings.values["ui_scale"], 1.0),
+		"las herramientas de capturas y el robot usan sus propios archivos, en español y al 100 %")
+	Settings.save_path = saved[0]
+	SaveGame.base = saved[1]
+	SaveGame.path = saved[2]
+	GameState.achievements_path = saved[3]
+	GameState._load_achievements()
+	GameState.new_game()

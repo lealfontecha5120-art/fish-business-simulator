@@ -13,6 +13,7 @@ var _out := ""
 
 
 func _ready() -> void:
+	Settings.use_tool_defaults()  # español, interfaz al 100 %, sin tocar los archivos del jugador
 	var args := OS.get_cmdline_user_args()
 	_out = args[0] if args.size() > 0 else OS.get_user_data_dir()
 	GameState.new_game()

@@ -69,6 +69,9 @@ func _build(column: VBoxContainer) -> void:
 	var map_button := make_small_button("SUMMARY_OPEN_MAP")
 	map_button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	_map_button = map_button
+	Settings.input_device_changed.connect(func(_pad: bool) -> void:
+		if is_instance_valid(_map_button):
+			_map_button.text = Settings.key_text(tr("SUMMARY_OPEN_MAP")))
 	map_button.custom_minimum_size.x = 300
 	map_button.pressed.connect(func() -> void: get_tree().call_group("menu_host", "open_menu", "map"))
 	right.add_child(map_button)
@@ -79,6 +82,18 @@ func _build(column: VBoxContainer) -> void:
 	_next_button.pressed.connect(_on_next_day)
 	column.add_child(_next_button)
 	_first_focus = _next_button
+
+
+## La tecla del mapa (Tab o Back) también abre el mapa desde el resumen, como dice su botón.
+## Va en _input porque Tab también sirve para pasar de botón y la interfaz se lo quedaría.
+func _input(event: InputEvent) -> void:
+	if not visible or not event.is_action_pressed("tablet") or Time.get_ticks_msec() < _focus_blocked_until:
+		return
+	var top := _top_other_menu()
+	if top and top.is_greater_than(self):
+		return  # Ya hay otro menú encima (por ejemplo, el mapa).
+	get_tree().call_group("menu_host", "open_menu", "map")
+	get_viewport().set_input_as_handled()
 
 
 func _on_next_day() -> void:

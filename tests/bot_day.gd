@@ -22,6 +22,7 @@ var _results: Array = []
 
 
 func _ready() -> void:
+	Settings.use_tool_defaults()  # español, interfaz al 100 %, sin tocar los archivos del jugador
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0:
 		days = int(args[0])
@@ -159,8 +160,22 @@ func _process(delta: float) -> void:
 func _target_customer() -> Customer:
 	for c in spawner.queue:
 		if c.state == Customer.State.WAITING and not c.staff_claimed:
+			# Un encargo grande (el matrimonio) espera a que haya pescado; mientras, atiende a los demás.
+			if c.order and c.remaining() > _stock_of(c.order.species_id):
+				continue
 			return c
 	return null
+
+
+## Pescado de esa especie en la carretilla y en la tabla (que no esté dañado).
+func _stock_of(species_id: String) -> int:
+	var n := 0
+	for f in cart.get_fish():
+		if f.species.id == species_id and f.get_quality() != Economy.Quality.BAD:
+			n += 1
+	if board.fish and board.fish.species.id == species_id:
+		n += 1
+	return n
 
 
 ## Bota lo dañado y compra cuando queda poco pescado, según la demanda de la zona.
@@ -173,6 +188,14 @@ func _restock() -> void:
 		cart.buy_ice()
 	if cart.lemons == 0:
 		cart.buy_lemons()
+	# Encargos grandes: compra lo que falta de esa especie.
+	for c in spawner.queue:
+		if c.order and c.remaining() > _stock_of(c.order.species_id):
+			var missing := c.remaining() - _stock_of(c.order.species_id)
+			for i in mini(missing, cart.free_slots()):
+				if cart.buy_fish(GameState.get_species(c.order.species_id)) != FishCart.BuyResult.OK:
+					break
+			_busy = handling_seconds * 3.0
 	if cart.get_fish().size() > 3 or GameState.get_hour() > 12.5:
 		return
 	var zone_demand: Dictionary = GameState.get_zone().species_demand

@@ -1313,7 +1313,7 @@ func _roll_street_events() -> Array:
 		result.append({"type": "thief", "minute": randi_range(start + 45, end - 45), "fired": false})
 	# Matrimonio: temprano, para que alcance el tiempo de comprar y preparar; más los viernes y sábados.
 	var wedding_chance := balance.wedding_chance * (2.0 if get_weekday() in [4, 5] else 1.0)
-	if reputation + 0.0001 >= balance.wedding_min_reputation and randf() < wedding_chance:
+	if day >= balance.wedding_min_day and reputation + 0.0001 >= balance.wedding_min_reputation and randf() < wedding_chance:
 		result.append({"type": "wedding", "minute": randi_range(start + 30, start + 180), "fired": false})
 	if day >= balance.rival_min_day and randf() < balance.rival_chance:
 		result.append({"type": "rival", "minute": randi_range(start + 60, start + 240), "fired": false})

@@ -9,6 +9,7 @@ const SAMPLE_FRAMES := 120
 
 
 func _ready() -> void:
+	Settings.use_tool_defaults()  # español, interfaz al 100 %, sin tocar los archivos del jugador
 	var args := OS.get_cmdline_user_args()
 	var zone: String = args[0] if args.size() > 0 else "plaza"
 	var people: int = int(args[1]) if args.size() > 1 else PEOPLE

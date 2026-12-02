@@ -36,7 +36,15 @@ static func build(data: FurnitureData) -> Node3D:
 			_box(root, Vector3(w * 0.96, 0.05, d * 0.96), Vector3(0, h + 0.025, 0), accent)
 		FurnitureData.Shape.PLANT:
 			_cylinder(root, 0.18, 0.35, Vector3(0, 0.175, 0), main)
-			_sphere(root, 0.32, Vector3(0, h * 0.72, 0), accent)
+			# Las matas altas tienen tronco hasta el follaje (si no, flotaría sobre la matera).
+			var crown := 0.32 if h < 1.5 else 0.42
+			var crown_y := h - crown
+			if crown_y - crown > 0.35:
+				_cylinder(root, 0.05, crown_y - crown * 0.5 - 0.3, Vector3(0, 0.3 + (crown_y - crown * 0.5 - 0.3) * 0.5, 0),
+					_mat(Color(0.45, 0.32, 0.2)))
+			else:
+				crown_y = h * 0.72
+			_sphere(root, crown, Vector3(0, crown_y, 0), accent)
 		FurnitureData.Shape.SIGN:
 			_box(root, Vector3(0.06, h, 0.06), Vector3(-w * 0.4, h * 0.5, 0), _mat(Color(0.3, 0.3, 0.32)))
 			_box(root, Vector3(0.06, h, 0.06), Vector3(w * 0.4, h * 0.5, 0), _mat(Color(0.3, 0.3, 0.32)))
@@ -93,16 +101,18 @@ static func build(data: FurnitureData) -> Node3D:
 			_box(root, Vector3(w * 0.74, (h - 0.6) * 0.85, 0.02), Vector3(0, 0.55 + (h - 0.6) * 0.5, -0.04), screen)
 		FurnitureData.Shape.FLAG:
 			# Bandera de Colombia en un asta: amarillo (la mitad), azul y rojo.
-			_box(root, Vector3(0.3, 0.06, 0.3), Vector3(0, 0.03, 0), main)
-			_cylinder(root, 0.025, h, Vector3(0, h * 0.5, 0), main)
-			var fw := 0.9
-			var fh := 0.6
+			# Todo dentro de su espacio en la rejilla: el asta en un borde y la tela hasta el otro.
+			var pole_x := -w * 0.5 + 0.06
+			_box(root, Vector3(0.24, 0.06, minf(0.3, d)), Vector3(pole_x + 0.06, 0.03, 0), main)
+			_cylinder(root, 0.025, h, Vector3(pole_x, h * 0.5, 0), main)
+			var fw := w - 0.14
+			var fh := fw * 0.62
 			var top := h - 0.05
 			var stripes := [[0.5, Color(0.99, 0.82, 0.09)], [0.25, Color(0.0, 0.22, 0.58)], [0.25, Color(0.81, 0.07, 0.15)]]
 			var y := top
 			for stripe in stripes:
 				var sh: float = fh * float(stripe[0])
-				_box(root, Vector3(fw, sh, 0.02), Vector3(fw * 0.5 + 0.03, y - sh * 0.5, 0), _mat(stripe[1]))
+				_box(root, Vector3(fw, sh, 0.02), Vector3(pole_x + 0.03 + fw * 0.5, y - sh * 0.5, 0), _mat(stripe[1]))
 				y -= sh
 		FurnitureData.Shape.HAMMOCK:
 			# Hamaca de rayas entre dos postes, colgando en el centro.
@@ -115,7 +125,11 @@ static func build(data: FurnitureData) -> Node3D:
 			for i in segments:
 				var t := (float(i) + 0.5) / float(segments)
 				var seg_y := hang - 0.55 * 4.0 * t * (1.0 - t)
-				_box(root, Vector3(span / segments + 0.01, 0.05, d * 0.7), Vector3(-span * 0.5 + span * t, seg_y, 0), _mat(colors[i % colors.size()]))
+				# Cada franja sigue la curva de la tela y se toca con la siguiente.
+				var slope := atan2(-0.55 * 4.0 * (1.0 - 2.0 * t), span)
+				var seg := _box(root, Vector3(span / segments / cos(slope) + 0.03, 0.04, d * 0.7), Vector3(-span * 0.5 + span * t, seg_y, 0),
+					_mat(colors[i % colors.size()]))
+				seg.rotation.z = slope
 			# Cuerdas desde los postes hasta la tela
 			for x in [-1.0, 1.0]:
 				_box(root, Vector3(0.22, 0.03, 0.03), Vector3(x * (w * 0.5 - 0.17), hang + 0.02, 0), _mat(Color(0.9, 0.85, 0.7)))
@@ -170,11 +184,11 @@ static func _glass(c: Color) -> StandardMaterial3D:
 	return m
 
 
-static func _box(parent: Node3D, size: Vector3, pos: Vector3, mat: Material) -> void:
+static func _box(parent: Node3D, size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	mesh.material = mat
-	_add(parent, mesh, pos)
+	return _add(parent, mesh, pos)
 
 
 static func _cylinder(parent: Node3D, radius: float, height: float, pos: Vector3, mat: Material) -> void:
@@ -194,11 +208,12 @@ static func _sphere(parent: Node3D, radius: float, pos: Vector3, mat: Material) 
 	_add(parent, mesh, pos)
 
 
-static func _add(parent: Node3D, mesh: Mesh, pos: Vector3) -> void:
+static func _add(parent: Node3D, mesh: Mesh, pos: Vector3) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.position = pos
 	parent.add_child(mi)
+	return mi
 
 
 static func _shape(body: CollisionObject3D, size: Vector3, pos: Vector3) -> void:

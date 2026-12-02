@@ -211,6 +211,7 @@ func serve(c: Customer, fish: FishItem) -> bool:
 	if not sale.accepted:
 		GameState.change_reputation(sale.reputation)
 		_influencer_review(c, -1)
+		_wedding_lost(c, "WEDDING_LOST")
 		if sale.reason == "bad_fish":
 			GameState.stats["bad_fish"] += 1
 			_leave_queue(c, "CUSTOMER_BAD_FISH")
@@ -309,10 +310,7 @@ func resolve_haggle_with_napa(c: Customer) -> bool:
 
 func on_customer_gave_up(c: Customer) -> void:
 	_influencer_review(c, -1)
-	if is_wedding(c):
-		GameState.stats["wedding"] = -1
-		GameState.change_reputation(GameState.balance.wedding_rep_penalty)
-		GameState.report(tr("WEDDING_LOST"))
+	_wedding_lost(c, "WEDDING_LOST")
 	c.give_back_pending_fish()
 	GameState.stats["lost"] += 1
 	GameState.change_reputation(GameState.balance.rep_lost_customer)
@@ -320,6 +318,15 @@ func on_customer_gave_up(c: Customer) -> void:
 
 
 # --- Pedido para un matrimonio (evento) ------------------------------------------
+
+## La organizadora se fue sin completar el pedido: menos reputación, aviso y línea en el resumen.
+func _wedding_lost(c: Customer, message_key: String) -> void:
+	if not is_wedding(c) or int(GameState.stats.get("wedding", 0)) != 0:
+		return
+	GameState.stats["wedding"] = -1
+	GameState.change_reputation(GameState.balance.wedding_rep_penalty)
+	GameState.report(tr(message_key))
+
 
 static func is_wedding(c: Customer) -> bool:
 	return c != null and c.ctype != null and c.ctype.id == "boda"
@@ -338,6 +345,12 @@ func _start_wedding_order(c: Customer) -> void:
 	var prep: int = Economy.weighted_index(c.ctype.prep_weights)
 	c.max_price_per_kg = GameState.get_reference_price(best.id) * GameState.balance.price_tolerance_max \
 		* c.ctype.price_tolerance_multiplier * GameState.day_price_factor
+	# Si el precio de la pizarra es muy alto, ni encarga (y se sabe por qué).
+	if GameState.get_sell_price(best.id) > c.max_price_per_kg:
+		c.say("CUSTOMER_TOO_EXPENSIVE")
+		GameState.stats["too_expensive"] += 1
+		_wedding_lost(c, "WEDDING_TOO_EXPENSIVE")
+		return
 	add_to_queue(c, FishOrder.new(best.id, prep as FishOrder.Prep), quantity)
 	GameState.report(tr("WEDDING_ORDER") % [quantity, tr(best.name_key), tr(FishOrder.PREP_KEYS[prep])])
 
