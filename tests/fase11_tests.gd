@@ -41,6 +41,7 @@ func run() -> void:
 	await _test_ambience_barrio()
 	await _test_ambience_noruega()
 	await _test_ambience_local()
+	await _test_final_ui()
 	GameState.day_running = false
 	get_tree().paused = false
 
@@ -1134,3 +1135,53 @@ func _test_ambience_local() -> void:
 	site.queue_free()
 	await get_tree().process_frame
 
+
+# --- Paso 7: interfaz final ---------------------------------------------------------------------
+
+func _test_final_ui() -> void:
+	print("-- Fase 11: interfaz final (HUD con íconos, aviso abajo al centro y menú principal)")
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.zone_id = "barrio"
+	var site: WorkSite = load("res://world/zones/barrio.tscn").instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	await get_tree().process_frame
+	site.spawner.auto_spawn = false
+	var hud: Node = site.hud
+	var icons := 0
+	for node in hud.find_children("*", "Control", true, false):
+		if node is HudIcon:
+			icons += 1
+	check(icons >= 8, "el HUD lleva sus íconos dibujados (%d)" % icons)
+	var prompt_anchor := (hud.get("_prompt_card") as Control).get_parent() as Control
+	check(is_equal_approx(prompt_anchor.anchor_left, 0.5) and is_equal_approx(prompt_anchor.anchor_top, 1.0),
+		"el aviso de lo que se mira va abajo al centro")
+	var status := hud.get("_status_card") as Control
+	var top_right := status.get_parent() as Control
+	while top_right and not is_equal_approx(top_right.anchor_left, 1.0) and top_right != hud:
+		top_right = top_right.get_parent() as Control
+	check(top_right != null and is_equal_approx(top_right.anchor_left, 1.0) and is_zero_approx(top_right.anchor_top),
+		"el estado (plata, día, hora, reputación) va en una tarjeta arriba a la derecha")
+	site.queue_free()
+	await get_tree().process_frame
+	# Fondo del menú principal: la calle del barrio de verdad, con cámara y gente (en las pruebas el
+	# menú usa un color: aquí se arma el fondo aparte).
+	var backdrop := MenuBackdrop.new()
+	add_child(backdrop)
+	await get_tree().process_frame
+	check(backdrop.camera != null and backdrop.get_node_or_null("FacadeKit") != null and backdrop.walkers.size() >= 5,
+		"el fondo del menú es la calle del barrio, con gente caminando")
+	backdrop.queue_free()
+	await get_tree().process_frame
+	var menu: Control = (load("res://ui/main_menu.tscn") as PackedScene).instantiate()
+	add_child(menu)
+	await get_tree().process_frame
+	var logos := 0
+	for node in menu.find_children("*", "Control", true, false):
+		if node is GameLogo:
+			logos += 1
+	check(logos == 1, "el menú principal tiene el logo dibujado")
+	menu.queue_free()
+	await get_tree().process_frame

@@ -51,6 +51,7 @@ func open() -> void:
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	refresh()
+	_animate_in()
 	if focus_delay > 0.0:
 		var owner := get_viewport().gui_get_focus_owner()
 		if owner:
@@ -59,6 +60,22 @@ func open() -> void:
 		get_tree().create_timer(focus_delay, true).timeout.connect(_on_focus_delay_done)
 	else:
 		focus_first.call_deferred()
+
+
+## Entrada del menú (Paso 7): un fundido corto y el panel que crece un poco. Solo dibujo: el
+## menú ya está abierto y responde desde el primer cuadro.
+func _animate_in() -> void:
+	if DisplayServer.get_name() == "headless" or _column == null:
+		return
+	var panel := _column.get_parent() as Control
+	if panel == null:
+		return
+	modulate.a = 0.0
+	panel.pivot_offset = panel.size * 0.5
+	panel.scale = Vector2(0.96, 0.96)
+	var t := create_tween().set_parallel(true)
+	t.tween_property(self, "modulate:a", 1.0, 0.14)
+	t.tween_property(panel, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func close() -> void:

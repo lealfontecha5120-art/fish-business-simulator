@@ -1,21 +1,73 @@
 extends CanvasLayer
-## Interfaz en pantalla durante el juego: mira, mensajes de interacción,
-## contador de FPS, avisos temporales y ayuda de controles.
+## Interfaz en pantalla durante el juego (Paso 7, docs/ESTILO.md 4.5):
+## - arriba a la derecha, una tarjeta con íconos: plata, día y hora; lugar, clima y temporada;
+##   reputación, energía y ánimo. Debajo, el objetivo en su propia tarjeta;
+## - abajo al centro, el aviso de lo que se mira, con cada tecla dibujada como una tecla (o como un
+##   botón redondo si se juega con mando);
+## - abajo a la derecha, la carretilla (o el avance de la renovación); abajo a la izquierda, la guía
+##   del primer día y la ayuda de teclas; arriba al centro, los avisos; arriba a la izquierda, FPS;
+## - la mira del centro se vuelve un anillo cuando hay algo que usar.
+## Los textos son los mismos de antes (mismas claves de traducción).
 
 const FPS_REFRESH_SECONDS := 0.25
+## Fondo de las tarjetas: azul noche de la paleta, un poco transparente.
+const CARD_COLOR := Color(0.071, 0.129, 0.184, 0.8)
+const KEY_COLOR := Color(0.9569, 0.9373, 0.902)
 
-var _crosshair: Label
+var _crosshair: Crosshair
 var _prompt: Label
+var _prompt_card: PanelContainer
+var _prompt_box: VBoxContainer
 var _fps: Label
+var _fps_card: PanelContainer
 var _toast: Label
+var _toast_card: PanelContainer
 var _help: Label
+var _help_card: PanelContainer
+## Texto completo del estado (lo usan las pruebas y el modo foto); en pantalla va con íconos.
 var _status: Label
+var _status_card: PanelContainer
+var _money: Label
+var _day: Label
+var _time: Label
+var _place: Label
+var _weather: Label
+var _weather_icon: HudIcon
+var _season: Label
+var _season_icon: HudIcon
+var _reputation: Label
+var _energy: Label
+var _mood: Label
+var _tired: Label
 var _objective: Label
+var _objective_card: PanelContainer
 var _cart_label: Label
+var _cart_icon: HudIcon
+var _cart_card: PanelContainer
 var _tutorial: Label
+var _tutorial_card: PanelContainer
 var _fps_timer := 0.0
 var _status_timer := 0.0
 var _toast_time_left := 0.0
+
+
+## Mira del centro: un punto, o un anillo cuando lo que se mira se puede usar.
+class Crosshair extends Control:
+	var active := false:
+		set(value):
+			if value != active:
+				active = value
+				queue_redraw()
+
+	func _draw() -> void:
+		var c := size * 0.5
+		var dark := Color(0.071, 0.129, 0.184, 0.75)
+		if active:
+			draw_arc(c, 11.0, 0.0, TAU, 28, dark, 5.0, true)
+			draw_arc(c, 11.0, 0.0, TAU, 28, Color(1.0, 0.9, 0.55), 2.5, true)
+		else:
+			draw_circle(c, 4.5, dark)
+			draw_circle(c, 3.0, Color(0.96, 0.97, 0.98))
 
 
 func _ready() -> void:
@@ -24,31 +76,54 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 
-	_crosshair = _make_label(root, "•", UIStyle.SIZE_SECTION)
+	_crosshair = Crosshair.new()
+	_crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_crosshair.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	_crosshair.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_crosshair.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_crosshair.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_crosshair.custom_minimum_size = Vector2(32, 32)
+	_crosshair.offset_left = -16
+	_crosshair.offset_top = -16
+	_crosshair.offset_right = 16
+	_crosshair.offset_bottom = 16
+	root.add_child(_crosshair)
 
+	# Aviso de lo que se mira: abajo al centro, en una píldora con las teclas dibujadas.
+	# Texto completo del aviso (oculto: en pantalla va en la píldora de abajo).
 	_prompt = _make_label(root, "", UIStyle.SIZE_SECTION)
-	_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_prompt.offset_top = -220
-	_prompt.offset_bottom = -170
-	_prompt.offset_left = -600
-	_prompt.offset_right = 600
-	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_prompt.visible = false
+	var prompt_anchor := CenterContainer.new()
+	prompt_anchor.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	prompt_anchor.offset_left = -700
+	prompt_anchor.offset_right = 700
+	prompt_anchor.offset_top = -250
+	prompt_anchor.offset_bottom = -150
+	prompt_anchor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(prompt_anchor)
+	_prompt_card = _card(prompt_anchor, 22)
+	_prompt_box = VBoxContainer.new()
+	_prompt_box.add_theme_constant_override("separation", 6)
+	_prompt_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_prompt_card.add_child(_prompt_box)
+	_prompt_card.visible = false
 
-	_toast = _make_label(root, "", UIStyle.SIZE_SECTION)
-	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_toast.offset_top = 40
-	_toast.offset_bottom = 90
-	_toast.offset_left = -700
-	_toast.offset_right = 700
+	# Avisos: arriba al centro.
+	var toast_anchor := CenterContainer.new()
+	toast_anchor.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	toast_anchor.offset_left = -760
+	toast_anchor.offset_right = 760
+	toast_anchor.offset_top = 28
+	toast_anchor.offset_bottom = 120
+	toast_anchor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(toast_anchor)
+	_toast_card = _card(toast_anchor, 20)
+	_toast = _make_label(_toast_card, "", UIStyle.SIZE_SECTION)
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast.modulate = UIStyle.COLOR_HIGHLIGHT
+	_toast_card.visible = false
 
-	_fps = _make_label(root, "", UIStyle.SIZE_DETAIL)
-	_fps.position = Vector2(20, 16)
+	# FPS: arriba a la izquierda.
+	_fps_card = _card(root, 10)
+	_fps_card.position = Vector2(16, 14)
+	_fps = _make_label(_fps_card, "", UIStyle.SIZE_DETAIL)
 	_fps.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 
 	# Abajo a la izquierda, de arriba abajo: la guía del primer día y la ayuda de teclas. Arriba de
@@ -59,50 +134,142 @@ func _ready() -> void:
 	bottom_left.offset_bottom = -16
 	bottom_left.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	bottom_left.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bottom_left.add_theme_constant_override("separation", 14)
+	bottom_left.add_theme_constant_override("separation", 10)
 	root.add_child(bottom_left)
-	_tutorial = _make_label(bottom_left, "", UIStyle.SIZE_TEXT)
+	_tutorial_card = _card(bottom_left, 12, UIStyle.COLOR_HIGHLIGHT)
+	_tutorial = _make_label(_tutorial_card, "", UIStyle.SIZE_TEXT)
 	_tutorial.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_tutorial.modulate = UIStyle.COLOR_HIGHLIGHT
-	_help = _make_label(bottom_left, "", UIStyle.SIZE_DETAIL)
+	_help_card = _card(bottom_left, 12)
+	(_help_card.get_theme_stylebox("panel") as StyleBoxFlat).bg_color.a = 0.6
+	_help = _make_label(_help_card, "", UIStyle.SIZE_DETAIL)
 	_help.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 
-	# Estado y objetivo van apilados arriba a la derecha: el objetivo siempre queda
-	# debajo del estado (aunque este tenga más líneas) y crecen hacia la izquierda.
+	# Estado y objetivo apilados arriba a la derecha: el objetivo siempre queda debajo del estado.
 	var top_right := VBoxContainer.new()
 	top_right.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	top_right.offset_left = -640
-	top_right.offset_right = -24
+	top_right.offset_left = -660
+	top_right.offset_right = -20
 	top_right.offset_top = 16
 	top_right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	top_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_right.alignment = BoxContainer.ALIGNMENT_BEGIN
 	top_right.add_theme_constant_override("separation", 10)
 	root.add_child(top_right)
-
-	_status = _make_label(top_right, "", UIStyle.SIZE_SECTION)
-	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_status = _make_label(top_right, "", UIStyle.SIZE_TEXT)
+	_status.visible = false
 	_status.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_status_card = _card(top_right, 14)
+	_status_card.size_flags_horizontal = Control.SIZE_SHRINK_END
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 6)
+	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_status_card.add_child(rows)
+	var row1 := _row(rows)
+	_money = _chip(row1, HudIcon.Kind.MONEY, UIStyle.SIZE_SECTION, true)
+	_day = _chip(row1, HudIcon.Kind.DAY, UIStyle.SIZE_TEXT)
+	_time = _chip(row1, HudIcon.Kind.CLOCK, UIStyle.SIZE_TEXT)
+	var row2 := _row(rows)
+	_place = _chip(row2, HudIcon.Kind.PLACE, UIStyle.SIZE_TEXT)
+	_weather = _chip(row2, HudIcon.Kind.SUN, UIStyle.SIZE_TEXT)
+	_weather_icon = _weather.get_parent().get_child(0) as HudIcon
+	_season = _chip(row2, HudIcon.Kind.SEASON, UIStyle.SIZE_TEXT)
+	_season_icon = _season.get_parent().get_child(0) as HudIcon
+	var row3 := _row(rows)
+	_reputation = _chip(row3, HudIcon.Kind.STAR, UIStyle.SIZE_TEXT)
+	_energy = _chip(row3, HudIcon.Kind.ENERGY, UIStyle.SIZE_TEXT)
+	_mood = _chip(row3, HudIcon.Kind.MOOD, UIStyle.SIZE_TEXT)
+	_tired = _make_label(row3, "", UIStyle.SIZE_TEXT)
+	_tired.modulate = Palette.color("coral").lightened(0.2)
+	_tired.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 
-	_objective = _make_label(top_right, "", UIStyle.SIZE_TEXT)
-	_objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_objective_card = _card(top_right, 12, UIStyle.COLOR_HIGHLIGHT)
+	_objective_card.size_flags_horizontal = Control.SIZE_SHRINK_END
+	var goal_row := HBoxContainer.new()
+	goal_row.add_theme_constant_override("separation", 10)
+	goal_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_objective_card.add_child(goal_row)
+	goal_row.add_child(HudIcon.make(HudIcon.Kind.GOAL, 28))
+	_objective = _make_label(goal_row, "", UIStyle.SIZE_TEXT)
+	# Ancho fijo: con salto de línea automático, una etiqueta sin ancho parte cada letra.
+	_objective.custom_minimum_size.x = 460
 	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_objective.modulate = UIStyle.COLOR_HIGHLIGHT
 	_objective.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_objective_card.visible = false
 
-	_cart_label = _make_label(root, "", UIStyle.SIZE_TEXT)
-	_cart_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	_cart_label.offset_left = -620
-	_cart_label.offset_right = -24
-	_cart_label.offset_top = -60
-	_cart_label.offset_bottom = -20
-	_cart_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_cart_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	# Carretilla (o renovación): abajo a la derecha.
+	var bottom_right := HBoxContainer.new()
+	bottom_right.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	bottom_right.offset_left = -640
+	bottom_right.offset_right = -20
+	bottom_right.offset_top = -70
+	bottom_right.offset_bottom = -16
+	bottom_right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	bottom_right.alignment = BoxContainer.ALIGNMENT_END
+	bottom_right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(bottom_right)
+	_cart_card = _card(bottom_right, 12)
+	var cart_row := HBoxContainer.new()
+	cart_row.add_theme_constant_override("separation", 10)
+	cart_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cart_card.add_child(cart_row)
+	_cart_icon = HudIcon.make(HudIcon.Kind.FISH, 30)
+	cart_row.add_child(_cart_icon)
+	_cart_label = _make_label(cart_row, "", UIStyle.SIZE_TEXT)
 	_cart_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-
+	_cart_card.visible = false
 
 	GameState.notify.connect(func(text: String) -> void: show_toast(text, 2.5))
 	Settings.settings_changed.connect(_refresh)
 	_refresh()
+
+
+## Tarjeta con fondo azul noche y esquinas redondeadas. Con `accent`, una franja de ese color a
+## la izquierda (objetivo y guía).
+func _card(parent: Control, radius: int, accent := Color(0, 0, 0, 0)) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box := StyleBoxFlat.new()
+	box.bg_color = CARD_COLOR
+	box.set_corner_radius_all(radius)
+	box.content_margin_left = 16
+	box.content_margin_right = 16
+	box.content_margin_top = 8
+	box.content_margin_bottom = 8
+	box.shadow_color = Color(0, 0, 0, 0.22)
+	box.shadow_size = 6
+	box.shadow_offset = Vector2(0, 3)
+	if accent.a > 0.0:
+		box.border_width_left = 6
+		box.border_color = accent
+		box.content_margin_left = 18
+	card.add_theme_stylebox_override("panel", box)
+	parent.add_child(card)
+	return card
+
+
+func _row(parent: Control) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_END
+	row.add_theme_constant_override("separation", 18)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(row)
+	return row
+
+
+## Ícono y texto juntos. Devuelve el texto.
+func _chip(parent: Control, kind: HudIcon.Kind, font_size: int, title := false) -> Label:
+	var chip := HBoxContainer.new()
+	chip.add_theme_constant_override("separation", 7)
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(chip)
+	chip.add_child(HudIcon.make(kind, 30 if title else 26))
+	var label := _make_label(chip, "", font_size)
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	if title:
+		label.add_theme_font_override("font", UIStyle.font_title(700))
+	return label
 
 
 func _make_label(parent: Control, text: String, font_size: int) -> Label:
@@ -110,8 +277,8 @@ func _make_label(parent: Control, text: String, font_size: int) -> Label:
 	l.text = text
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
-	l.add_theme_constant_override("outline_size", 6)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
+	l.add_theme_constant_override("outline_size", 4)
 	parent.add_child(l)
 	return l
 
@@ -123,6 +290,65 @@ func bind_player(player: Player) -> void:
 
 func _on_prompt_changed(text: String) -> void:
 	_prompt.text = text
+	_crosshair.active = text != ""
+	_build_prompt(text)
+
+
+## Arma el aviso: cada parte "TECLA: acción" lleva la tecla dibujada como una tecla; las partes
+## van separadas por cuatro espacios y las líneas por saltos de línea (como en los textos).
+func _build_prompt(text: String) -> void:
+	for child in _prompt_box.get_children():
+		child.queue_free()
+	_prompt_card.visible = text != ""
+	if text == "":
+		return
+	for line in text.split("\n"):
+		var row := HBoxContainer.new()
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 10)
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_prompt_box.add_child(row)
+		var parts := line.split("    ", false)
+		for i in parts.size():
+			var part := parts[i].strip_edges()
+			if i > 0:
+				var gap := Control.new()
+				gap.custom_minimum_size.x = 16
+				gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				row.add_child(gap)
+			var colon := part.find(": ")
+			if colon > 0 and colon <= 26:
+				row.add_child(_key_glyph(part.substr(0, colon)))
+				_make_label(row, part.substr(colon + 2), UIStyle.SIZE_SECTION)
+			else:
+				_make_label(row, part, UIStyle.SIZE_SECTION)
+
+
+## Tecla dibujada: tapa clara con borde de abajo más oscuro (o botón redondo con mando).
+func _key_glyph(key: String) -> PanelContainer:
+	var glyph := PanelContainer.new()
+	glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	glyph.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var box := StyleBoxFlat.new()
+	box.bg_color = KEY_COLOR
+	var round_button := Settings.using_pad and key.length() <= 2
+	box.set_corner_radius_all(20 if round_button else 7)
+	box.border_width_bottom = 4
+	box.border_color = KEY_COLOR.darkened(0.35)
+	box.content_margin_left = 10 if not round_button else 12
+	box.content_margin_right = 10 if not round_button else 12
+	box.content_margin_top = 1
+	box.content_margin_bottom = 1
+	glyph.add_theme_stylebox_override("panel", box)
+	var l := Label.new()
+	l.text = key
+	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_theme_font_override("font", UIStyle.font_text(900))
+	l.add_theme_font_size_override("font_size", UIStyle.SIZE_TEXT)
+	l.add_theme_color_override("font_color", Color(0.071, 0.129, 0.184))
+	glyph.add_child(l)
+	return glyph
 
 
 func _on_camera_mode_changed(third_person: bool) -> void:
@@ -131,6 +357,7 @@ func _on_camera_mode_changed(third_person: bool) -> void:
 
 func show_toast(text: String, seconds := 2.0) -> void:
 	_toast.text = Settings.key_text(text)
+	_toast_card.visible = true
 	_toast.visible = true
 	_toast_time_left = seconds
 
@@ -140,7 +367,8 @@ func is_help_visible() -> bool:
 
 
 func _refresh() -> void:
-	_fps.visible = bool(Settings.get_value("show_fps"))
+	_fps_card.visible = bool(Settings.get_value("show_fps"))
+	_fps.visible = _fps_card.visible
 	_help.text = get_help_text()
 	_update_fps_text()
 
@@ -152,6 +380,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		Settings.set_value("show_fps", not Settings.get_value("show_fps"))
 	elif event.is_action_pressed("toggle_help"):
 		_help.visible = not _help.visible
+		_help_card.visible = _help.visible
 
 
 ## Modo foto (F10): oculta toda la interfaz para tomar capturas limpias (F12 las guarda).
@@ -174,6 +403,7 @@ func set_photo_mode(enabled: bool) -> void:
 ## Texto de "qué hacer ahora" (lo calcula la calle).
 func set_objective(text: String) -> void:
 	_objective.text = Settings.key_text(Settings.adapt_hold_text(text))
+	_objective_card.visible = _objective.text != ""
 
 
 ## Ayuda en pantalla con las teclas que el jugador tiene ahora (cambian en Opciones).
@@ -211,6 +441,7 @@ func _update_tutorial() -> void:
 		elif next == "":
 			next = tr("TUTORIAL_" + step.to_upper())
 	_tutorial.visible = done < TUTORIAL_STEPS.size() and not GameState.is_at_property()
+	_tutorial_card.visible = _tutorial.visible
 	_tutorial.text = "%s (%d/%d)\n○ %s" % [tr("TUTORIAL_TITLE"), done, TUTORIAL_STEPS.size(), next]
 
 
@@ -227,14 +458,34 @@ func _update_status() -> void:
 	var season := GameState.active_season()
 	if season:
 		_status.text = _status.text.replace(GameState.get_weather_name(), GameState.get_weather_name() + " · " + tr(season.name_key))
-	_status.text += "\n" + tr("HUD_ENERGY_MOOD") % [int(GameState.energy), int(GameState.mood)]
+	var energy_mood := tr("HUD_ENERGY_MOOD") % [int(GameState.energy), int(GameState.mood)]
+	_status.text += "\n" + energy_mood
 	if GameState.is_tired():
 		_status.text += "  " + tr("HUD_TIRED")
+	# En pantalla: cada dato con su ícono.
+	_money.text = GameState.format_money(GameState.money)
+	_day.text = "%s %d · %s" % [tr("HUD_DAY"), GameState.day, GameState.get_weekday_name()]
+	_time.text = GameState.format_time()
+	_place.text = GameState.get_location_name()
+	_weather.text = GameState.get_weather_name()
+	_weather_icon.kind = [HudIcon.Kind.SUN, HudIcon.Kind.CLOUD, HudIcon.Kind.RAIN][clampi(int(GameState.weather), 0, 2)]
+	_season.get_parent().visible = season != null
+	_season.text = tr(season.name_key) if season else ""
+	_reputation.text = "%s %.1f / 5" % [tr("HUD_REPUTATION"), GameState.reputation]
+	var halves := energy_mood.split(" · ")
+	_energy.text = halves[0] if halves.size() == 2 else energy_mood
+	_mood.text = halves[1] if halves.size() == 2 else ""
+	_mood.get_parent().visible = halves.size() == 2
+	_tired.text = tr("HUD_TIRED") if GameState.is_tired() else ""
+	_tired.visible = GameState.is_tired()
 	var cart := get_tree().get_first_node_in_group(FishCart.GROUP) as FishCart
 	if cart:
 		_cart_label.text = cart.get_status_text()
+		_cart_icon.kind = HudIcon.Kind.FISH
 	elif GameState.activity_mode == "renovate":
 		_cart_label.text = tr("HUD_RENOVATION") % int(GameState.renovation_progress(GameState.activity) * 100)
+		_cart_icon.kind = HudIcon.Kind.RENOVATION
+	_cart_card.visible = _cart_label.text != ""
 
 
 func _process(delta: float) -> void:
@@ -246,6 +497,7 @@ func _process(delta: float) -> void:
 		_toast_time_left -= delta
 		if _toast_time_left <= 0.0:
 			_toast.visible = false
+			_toast_card.visible = false
 	if _fps.visible:
 		_fps_timer -= delta
 		if _fps_timer <= 0.0:

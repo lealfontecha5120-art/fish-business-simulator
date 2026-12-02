@@ -22,13 +22,6 @@ const PEOPLE := [
 ]
 
 
-## Color de la ropa de cada tipo (el mismo de tests/capture_gente.gd, como en el juego).
-const COLORS := {"habitual": Color(0.95, 0.55, 0.45), "restaurantero": Color(0.9, 0.9, 0.92), "turista": Color(0.3, 0.7, 0.9),
-	"regateador": Color(0.45, 0.6, 0.35), "exigente": Color(0.6, 0.35, 0.7), "boda": Color(0.62, 0.45, 0.85),
-	"influencer": Color(0.95, 0.45, 0.72), "asistente": Color(0.1176, 0.6157, 0.7098), "aseador": Color(0.5176, 0.7529, 0.3843),
-	"inspector": Color(0.95, 0.95, 0.97), "domiciliario": Color(0.95, 0.6, 0.1), "ladron": Color(0.16, 0.16, 0.2)}
-
-
 func _ready() -> void:
 	var out: String = OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() > 0 else "user://"
 	seed(7)
@@ -58,7 +51,7 @@ func _ready() -> void:
 		body.position = Vector3(i * 0.85 - 4.25, 0, 0)
 		body.rotation.y = PI * 0.9
 		add_child(body)
-		var lab := NpcVisuals.build(body, COLORS.get(p[0], Color(0.95, 0.55, 0.45)), CustomerType.Hat.NONE, Color.BLACK, null, p[0])
+		var lab := NpcVisuals.build(body, Color(0.95, 0.55, 0.45), CustomerType.Hat.NONE, Color.BLACK, null, p[0])
 		lab.text = String(p[1]) if p[1] != &"" else "calma"
 		lab.visibility_range_begin = 0.0
 		bodies.append(body)

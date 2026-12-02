@@ -469,6 +469,26 @@ Un revisor que no hizo el trabajo comparó las capturas con las del Paso 4 y mid
 
 ---
 
+## Paso 7: interfaz final 🚧
+
+### Qué se hizo
+- **Íconos propios** (`ui/hud_icon.gd`, D-165): dinero, día, reloj, lugar, clima, reputación, energía, ánimo, pescado, hielo, temporada, objetivo y renovación, dibujados con la paleta y borde azul noche.
+- **HUD en tarjetas** (`ui/hud.gd`, D-166): arriba a la derecha la tarjeta de estado con íconos y debajo la del objetivo; abajo al centro el aviso de lo que se mira, con las teclas dibujadas como teclas (o botones redondos con mando); abajo a la derecha la carretilla o el avance de la renovación; abajo a la izquierda la guía del primer día y la ayuda de teclas; la mira se vuelve un anillo cuando hay algo que usar. Los textos son los mismos (mismas claves de traducción).
+- **Menú principal** (`ui/main_menu.gd`, `ui/menu_backdrop.gd`, `ui/game_logo.gd`, D-167): de fondo, la calle del barrio de verdad a media mañana, con gente caminando, palomas y la cámara avanzando despacio; el logo dibujado (pescado dorado sobre azul y el nombre en Baloo 2 con la cinta naranja de "SIMULATOR"); los menús entran con un fundido suave.
+
+### Pruebas nuevas (`tests/fase11_tests.gd`)
+- El HUD lleva sus íconos dibujados (al menos 8).
+- El aviso de lo que se mira va abajo al centro y el estado, en una tarjeta arriba a la derecha.
+- El fondo del menú principal es la calle del barrio, con gente caminando, y el menú tiene el logo dibujado.
+
+### Rendimiento
+La interfaz no cambia las llamadas de dibujo del mundo; se mide junto con el Paso 8.
+
+### Revisión independiente
+- **Ronda 1** (junto con el Paso 8): en curso.
+
+---
+
 ## Descargas pendientes (packs que mejorarían lo hecho en el proyecto)
 
 Desde el servidor de trabajo no se pudo bajar nada de kenney.nl (responde 403) ni de otros sitios de assets; solo de GitHub (los Starter Kits de Kenney). Lo que hacía falta se hizo en el proyecto con la paleta. Estos packs lo mejorarían. Todos son **CC0** (se pueden usar en un juego comercial sin pedir permiso; se agradecen en los créditos). Para usarlos: bajarlos a `assets/descargas/<autor>/<pack>/` (Godot no los importa: la carpeta tiene `.gdignore`), pasar cada modelo a la paleta con `tools/arte/convertir_kenney.gd` y anotarlo en `docs/CREDITOS.md` antes de usarlo.

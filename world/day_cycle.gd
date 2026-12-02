@@ -21,6 +21,10 @@ const CLOUD_GLOW := Color(0.42, 0.46, 0.52)
 ## Ambiente de la zona (sin él, la luz de antes).
 @export var look: ZoneLook
 
+## Hora y clima fijos (el fondo del menú principal, que no tiene jornada): -1 = los del juego.
+var fixed_hour := -1.0
+var fixed_weather := -1
+
 var rain: CPUParticles3D
 ## Salpicaduras de la lluvia en el piso alrededor del jugador (Paso 6).
 var rain_splash: CPUParticles3D
@@ -104,7 +108,7 @@ func _build_clouds() -> void:
 
 ## Aplica el clima de hoy (se llama al empezar cada día).
 func apply_weather() -> void:
-	var w := int(GameState.weather)
+	var w := _weather()
 	var env := world_environment.environment
 	if look:
 		_apply_look(w)
@@ -175,7 +179,7 @@ func _process(_delta: float) -> void:
 func _update_sun() -> void:
 	if sun == null:
 		return
-	var hour := GameState.get_hour()
+	var hour := _hour()
 	if look and ZoneLook.is_night(hour):
 		_set_night(true)
 		# Luna: luz fría y baja desde el este.
@@ -189,11 +193,11 @@ func _update_sun() -> void:
 	var height := clampf(to_sun.y / sin(deg_to_rad(MAX_ELEVATION_DEGREES)), 0.0, 1.0)
 	if look:
 		sun.light_color = look.sun_color_at(hour)
-		sun.light_energy = look.sun_energy[int(GameState.weather)] * lerpf(0.8, 1.0, height)
+		sun.light_energy = look.sun_energy[_weather()] * lerpf(0.8, 1.0, height)
 		_update_warmth(hour)
 	else:
 		sun.light_color = WARM_LIGHT.lerp(NOON_LIGHT, height)
-		sun.light_energy = SUN_ENERGY[int(GameState.weather)] * lerpf(0.75, 1.0, height)
+		sun.light_energy = SUN_ENERGY[_weather()] * lerpf(0.75, 1.0, height)
 
 
 ## Mañana dorada y tarde cálida (revisión del Paso 2): el cielo y la luz ambiente cambian con la
@@ -202,7 +206,7 @@ var _warmth := Vector2(-1, -1)
 
 
 func _update_warmth(hour: float) -> void:
-	var w := int(GameState.weather)
+	var w := _weather()
 	var strength := [1.0, 0.5, 0.0][clampi(w, 0, 2)] as float
 	var warmth := (look.warmth_at(hour) * strength).snapped(Vector2(0.02, 0.02))
 	if warmth == _warmth:
@@ -224,7 +228,7 @@ func _set_night(night: bool) -> void:
 		return
 	_night = night
 	if not night:
-		_apply_look(int(GameState.weather))
+		_apply_look(_weather())
 		return
 	var env := world_environment.environment
 	if _sky:
@@ -261,3 +265,12 @@ static func sun_vector_for_hour(hour: float) -> Vector3:
 	var elevation := deg_to_rad(maxf(8.0, MAX_ELEVATION_DEGREES * sin(PI * t)))
 	var horizontal := Vector3(cos(PI * t), 0.0, 0.35).normalized()
 	return (horizontal * cos(elevation) + Vector3.UP * sin(elevation)).normalized()
+
+
+func _hour() -> float:
+	return fixed_hour if fixed_hour >= 0.0 else GameState.get_hour()
+
+
+func _weather() -> int:
+	return fixed_weather if fixed_weather >= 0 else int(GameState.weather)
+

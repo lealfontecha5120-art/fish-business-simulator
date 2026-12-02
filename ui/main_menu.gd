@@ -2,6 +2,8 @@ extends Control
 ## Menú principal: Continuar (la partida guardada más reciente), Cargar partida, Nueva
 ## partida, Opciones, Créditos y Salir. Hay SaveGame.SLOTS ranuras de partida.
 
+## Fondo 3D (la calle del barrio); null sin pantalla.
+var backdrop: MenuBackdrop
 var _continue_button: Button
 var _load_button: Button
 var _new_button: Button
@@ -32,19 +34,29 @@ func _ready() -> void:
 	# Las versiones anteriores tenían una sola partida: pasa a la ranura 1.
 	SaveGame.migrate_legacy()
 
-	var background := ColorRect.new()
-	background.color = Color(0.11, 0.37, 0.48)
-	background.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	add_child(background)
+	# Fondo: la calle del barrio en 3D (Paso 7). Sin pantalla (pruebas) queda el color de antes.
+	if DisplayServer.get_name() != "headless":
+		backdrop = MenuBackdrop.new()
+		add_child(backdrop)
+		var shade := ColorRect.new()
+		shade.color = Color(0.071, 0.129, 0.184, 0.28)
+		shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		shade.mouse_filter = MOUSE_FILTER_IGNORE
+		add_child(shade)
+	else:
+		var background := ColorRect.new()
+		background.color = Color(0.11, 0.37, 0.48)
+		background.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		add_child(background)
 
 	_menu_root = Control.new()
 	_menu_root.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(_menu_root)
 
-	var column := UIStyle.make_centered_panel(_menu_root, 560.0)
-	var title := UIStyle.make_title("Fish Business Simulator", UIStyle.SIZE_TITLE)
-	title.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
-	column.add_child(title)
+	var column := UIStyle.make_centered_panel(_menu_root, 620.0)
+	var logo := GameLogo.new()
+	logo.size_flags_horizontal = SIZE_SHRINK_CENTER
+	column.add_child(logo)
 	var subtitle := UIStyle.make_title("MENU_SUBTITLE", UIStyle.SIZE_TEXT)
 	subtitle.modulate = UIStyle.COLOR_HIGHLIGHT
 	column.add_child(subtitle)
@@ -74,6 +86,15 @@ func _ready() -> void:
 
 	_build_slots()
 	_build_confirm()
+	# Entrada (Paso 7): fundido desde el negro y los botones apareciendo uno tras otro.
+	if DisplayServer.get_name() != "headless":
+		ScreenFade.fade_in(0.7)
+		var i := 0
+		for b in column.get_children():
+			if b is Button:
+				(b as Control).modulate.a = 0.0
+				create_tween().tween_property(b, "modulate:a", 1.0, 0.25).set_delay(0.25 + i * 0.06)
+				i += 1
 
 	_options = OptionsMenu.new()
 	_options.visible = false
