@@ -115,6 +115,8 @@ var achievements_unlocked: Array[String] = []
 var achievements_path := "user://logros.json"
 ## Más gente por el resto del día (por ejemplo, después de una buena reseña). Vuelve a 1 cada día.
 var day_flow_bonus := 1.0
+## Multiplica lo que aceptan pagar los clientes hoy (la competencia lo baja).
+var day_price_factor := 1.0
 ## Avisos de la noche (préstamo de un vecino, venta del pescado al viajar): se muestran al
 ## empezar el día siguiente, porque durante la noche se cambia de escena.
 var overnight_notes: Array[String] = []
@@ -209,6 +211,7 @@ func start_day() -> void:
 	time_minutes = balance.day_start_hour * 60.0
 	stats = _empty_stats()
 	day_flow_bonus = 1.0
+	day_price_factor = 1.0
 	_apply_wholesale_prices()
 	if is_at_property():
 		street_events = []
@@ -343,7 +346,7 @@ func _empty_stats() -> Dictionary:
 		"wages": 0.0, "staff_hiring": 0.0, "assistant_served": 0, "cleaner_cleaned": 0,
 		"deliveries": 0, "deliveries_lost": 0, "delivery_revenue": 0.0,
 		"shop_inspection": -1, "inspections_passed": 0, "messes_cleaned": 0,
-		"fish_sold": 0, "mission_rewards": 0.0, "influencer_review": 0,
+		"fish_sold": 0, "mission_rewards": 0.0, "influencer_review": 0, "wedding": 0, "rival": 0,
 	}
 
 
@@ -1308,6 +1311,12 @@ func _roll_street_events() -> Array:
 		result.append({"type": "influencer", "minute": randi_range(start + 60, end - 150), "fired": false})
 	if randf() < balance.thief_chance:
 		result.append({"type": "thief", "minute": randi_range(start + 45, end - 45), "fired": false})
+	# Matrimonio: temprano, para que alcance el tiempo de comprar y preparar; más los viernes y sábados.
+	var wedding_chance := balance.wedding_chance * (2.0 if get_weekday() in [4, 5] else 1.0)
+	if reputation + 0.0001 >= balance.wedding_min_reputation and randf() < wedding_chance:
+		result.append({"type": "wedding", "minute": randi_range(start + 30, start + 180), "fired": false})
+	if day >= balance.rival_min_day and randf() < balance.rival_chance:
+		result.append({"type": "rival", "minute": randi_range(start + 60, start + 240), "fired": false})
 	var season := active_season()
 	if randf() < get_zone().tourist_bus_chance * (season.tourist_bus_multiplier if season else 1.0):
 		result.append({"type": "tourist_bus", "minute": randi_range(start + 90, end - 120), "fired": false})

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CustomerType" format=3]
+
+[ext_resource type="Script" path="res://data/customer_type.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "boda"
+name_key = "CTYPE_BODA"
+color = Color(0.62, 0.45, 0.85, 1)
+hat = 4
+hat_color = Color(0.98, 0.9, 0.95, 1)
+patience_multiplier = 3.2
+price_tolerance_multiplier = 1.25
+tip_multiplier = 1.5
+min_quality = 1
+prep_weights = Array[float]([0.0, 0.7, 0.3, 0.0])
+species_preference = {}
+quantity_min = 4
+quantity_max = 6

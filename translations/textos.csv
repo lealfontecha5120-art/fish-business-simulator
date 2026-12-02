@@ -841,3 +841,13 @@ X: usar (manténgalo para trabajar)    RB: lanzar / no    B: ñapa
 Start: pausa    Back: mapa    Cruceta ↑: construir (en su local)","Left stick: move    Right stick: look    L3: run    A: jump    Y: switch camera
 X: use (hold it to work)    RB: throw / no    B: ñapa
 Start: pause    Back: map    D-pad ↑: build (in your shop)"
+CTYPE_BODA,Organizadora de un matrimonio,Wedding planner
+EVENT_WEDDING,¡Viene la organizadora de un matrimonio! Va a encargar varios pescados para el almuerzo de la boda,A wedding planner is coming! She'll order several fish for the wedding lunch
+WEDDING_ORDER,"Pedido del matrimonio: %d × %s (%s). Tiene paciencia: si le falta pescado, cómprelo al mayorista","Wedding order: %d × %s (%s). She's patient: if you're short of fish, buy more from the wholesaler"
+WEDDING_DONE,¡Pedido del matrimonio entregado! La organizadora lo recomendará: sube su reputación,Wedding order delivered! The planner will recommend you: your reputation goes up
+WEDDING_LOST,La organizadora del matrimonio se fue sin su pedido: baja su reputación,The wedding planner left without her order: your reputation drops
+EVENT_RIVAL,Llegó otro vendedor de pescado a la cuadra con precios bajos: hoy los clientes aceptan pagar menos. Revise sus precios en la pizarra,Another fish seller set up on your street with low prices: today customers will pay less. Check your prices on the board
+RIVAL_SIGN,¡PESCADO BARATO!,CHEAP FISH!
+SUMMARY_WEDDING_DONE,Entregó el pedido del matrimonio (+ reputación),You delivered the wedding order (+ reputation)
+SUMMARY_WEDDING_LOST,La organizadora del matrimonio se fue sin su pedido,The wedding planner left without her order
+SUMMARY_RIVAL,Hubo otro vendedor en la cuadra: los clientes pagaron menos,Another seller was on your street: customers paid less

@@ -281,7 +281,11 @@ Tabla completa en [PARTIDA_COMPLETA.md](PARTIDA_COMPLETA.md) (`tools/campaign_re
 
 El simulador de la partida completa las tiene en cuenta (más gente y precios algo más altos esos días): adelantan la partida cerca de 1 h.
 
-## 16. Cómo volver a medir
+## 16. Eventos de la Fase 10
+- **Pedido para un matrimonio**: 8 % de los días desde reputación 2,5 (16 % los viernes y sábados). Encarga 4–6 pescados iguales (limpios o en postas), con 3,2 veces la paciencia normal y 25 % más de tolerancia al precio. Al entregarlo: reputación +0,2. Si se va: −0,15.
+- **La competencia**: 7 % de los días desde el día 5. Lo que aceptan pagar los clientes ese día baja al 88 %.
+
+## 17. Cómo volver a medir
 ```bash
 # Simulador rápido (segundos): escribe docs/balance/SIMULACION.md
 godot --headless --path . res://tools/economy_report.tscn -- 150

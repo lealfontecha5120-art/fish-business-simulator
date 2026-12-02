@@ -1,7 +1,7 @@
 class_name EventDirector
 extends Node3D
 ## Dispara los eventos de la calle a la hora programada (GameState.street_events):
-## inspector sanitario, ladrón y bus de turistas.
+## inspector sanitario, ladrón, bus de turistas, influenciadora, matrimonio y competencia.
 
 @export var cart: FishCart
 @export var spawner: CustomerSpawner
@@ -33,11 +33,66 @@ func fire(event_type: String) -> Node3D:
 			GameState.report(tr("EVENT_INFLUENCER"))
 			Audio.play("phone", -4.0, 0.0)
 			return spawner.spawn_passerby(true, "influencer")
+		"wedding":
+			GameState.report(tr("EVENT_WEDDING"))
+			Audio.play("phone", -4.0, 0.0)
+			return spawner.spawn_passerby(true, "boda")
+		"rival":
+			GameState.day_price_factor = GameState.balance.rival_price_factor
+			GameState.stats["rival"] = 1
+			GameState.report(tr("EVENT_RIVAL"))
+			return spawn_rival_stall()
 	return null
 
 
 func _cart_x() -> float:
 	return cart.global_position.x
+
+
+## Puesto de otro vendedor de pescado, un poco más allá en la misma acera (se va al terminar el día).
+func spawn_rival_stall() -> Node3D:
+	var stall := Node3D.new()
+	stall.name = "RivalStall"
+	var mb := MeshBuilder.new()
+	var body := BoxMesh.new()
+	body.size = Vector3(1.6, 0.8, 0.9)
+	mb.add(body, Transform3D(Basis(), Vector3(0, 0.75, 0)), Color(0.85, 0.2, 0.2))
+	var ice := BoxMesh.new()
+	ice.size = Vector3(1.5, 0.08, 0.8)
+	mb.add(ice, Transform3D(Basis(), Vector3(0, 1.19, 0)), Color(0.85, 0.93, 0.98))
+	var leg := BoxMesh.new()
+	leg.size = Vector3(0.08, 2.2, 0.08)
+	for x in [-0.75, 0.75]:
+		for z in [-0.4, 0.4]:
+			mb.add(leg, Transform3D(Basis(), Vector3(x, 1.1, z)), Color(0.3, 0.3, 0.32))
+	var roof := BoxMesh.new()
+	roof.size = Vector3(1.9, 0.08, 1.2)
+	mb.add(roof, Transform3D(Basis(), Vector3(0, 2.2, 0)), Color(0.95, 0.95, 0.9))
+	var fish := CapsuleMesh.new()
+	fish.radius = 0.08
+	fish.height = 0.45
+	for i in 5:
+		mb.add(fish, Transform3D(Basis(Vector3.FORWARD, PI * 0.5), Vector3(-0.55 + i * 0.27, 1.3, 0.0)), Color(0.6, 0.66, 0.7))
+	mb.commit_to(stall, "Stall")
+	var sign_label := Label3D.new()
+	sign_label.text = tr("RIVAL_SIGN")
+	sign_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	sign_label.position = Vector3(0, 2.6, 0)
+	sign_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sign_label.font_size = 64
+	sign_label.outline_size = 12
+	sign_label.pixel_size = 0.005
+	sign_label.modulate = Color(1.0, 0.85, 0.3)
+	stall.add_child(sign_label)
+	var vendor := Node3D.new()
+	vendor.position = Vector3(0, 0, -0.9)
+	vendor.rotation.y = PI  # mirando hacia la acera, como el jugador en su carretilla
+	stall.add_child(vendor)
+	NpcVisuals.build_vendor(vendor)
+	# Más allá de la carretilla, del lado que tenga más calle.
+	var side := 1.0 if _cart_x() < 0.0 else -1.0
+	stall.position = Vector3(_cart_x() + side * 14.0, 0.0, cart.global_position.z)
+	return _add(stall)
 
 
 func spawn_inspector() -> Inspector:

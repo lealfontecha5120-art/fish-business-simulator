@@ -27,6 +27,17 @@ La hoja de ruta original terminaba en la Fase 9 (aprobada). Esta fase prepara el
 - El **contador de FPS** empieza apagado (F3 lo muestra). Para medir en el PC mínimo, pulsen F3.
 - Todo se puede cambiar después en Opciones.
 
+### 3. Eventos nuevos en la calle
+- **Pedido para un matrimonio** (desde reputación 2,5; más los viernes y sábados):
+  - Llega la organizadora de una boda y encarga de 4 a 6 pescados iguales, limpios o en postas.
+  - Hace la fila aunque esté llena y aunque no haya pescado: tiene mucha paciencia, así que da tiempo de ir al mayorista.
+  - Paga bien. Al entregarlo todo, sube la reputación (+0,2); si se cansa de esperar, baja (−0,15).
+- **La competencia** (desde el día 5):
+  - Otro vendedor pone un puesto rojo con el letrero "¡PESCADO BARATO!" en la misma cuadra.
+  - El resto del día los clientes aceptan pagar un 12 % menos: conviene bajar un poco los precios en la pizarra.
+  - Al día siguiente todo vuelve a lo normal.
+- El resumen del día cuenta cómo le fue con cada uno. Los números están en `data/balance.tres` (grupos "Pedido para un matrimonio" y "La competencia").
+
 ## Lista de pruebas (marque ✅ o ❌)
 ```
 MANDO
@@ -36,4 +47,8 @@ MANDO
 PRIMERA VEZ
 3. [ ] (Si tienen Steam Deck o un portátil pequeño) La primera vez el juego abre en pantalla completa y con el texto más grande
 4. [ ] F3 muestra y oculta los FPS (empiezan ocultos)
+
+EVENTOS
+5. [ ] Llega la organizadora del matrimonio (vestido lila): encarga varios pescados y espera mucho
+6. [ ] Aparece la competencia ("¡PESCADO BARATO!"): ese día los clientes dicen "caro" más fácil
 ```

@@ -82,6 +82,9 @@ func on_customer_decide(c: Customer) -> void:
 	if not c.wants_to_buy or not GameState.day_running:
 		return
 	var is_influencer := c.ctype != null and c.ctype.id == "influencer"
+	if is_wedding(c):
+		_start_wedding_order(c)
+		return
 	if queue.size() >= GameState.balance.max_queue:
 		# La influenciadora llegó con aviso: si se va, el jugador se entera de por qué.
 		if is_influencer:
@@ -101,7 +104,8 @@ func on_customer_decide(c: Customer) -> void:
 	var tolerance := randf_range(b.price_tolerance_min, b.price_tolerance_max)
 	if c.ctype:
 		tolerance *= c.ctype.price_tolerance_multiplier
-	tolerance *= GameState.tool_effect("price_tolerance") * price_tolerance_bonus() * GameState.season_price_tolerance()
+	tolerance *= GameState.tool_effect("price_tolerance") * price_tolerance_bonus() * GameState.season_price_tolerance() \
+		* GameState.day_price_factor
 	c.max_price_per_kg = GameState.get_reference_price(order.species_id) * tolerance
 	if GameState.get_sell_price(order.species_id) > c.max_price_per_kg:
 		c.say("CUSTOMER_TOO_EXPENSIVE")
@@ -253,6 +257,11 @@ func _after_delivery(c: Customer, satisfaction: float, reputation: float) -> voi
 	GameState.stats["served"] += 1
 	GameState.change_reputation(reputation)
 	_influencer_review(c, 1 if satisfaction >= 0.85 else 0)
+	if is_wedding(c):
+		GameState.stats["wedding"] = 1
+		GameState.change_reputation(GameState.balance.wedding_rep_bonus)
+		GameState.report(tr("WEDDING_DONE"))
+		Audio.play("fanfare", -4.0, 0.0)
 	_leave_queue(c, "CUSTOMER_HAPPY" if satisfaction >= 0.85 else "CUSTOMER_OK")
 
 
@@ -300,10 +309,37 @@ func resolve_haggle_with_napa(c: Customer) -> bool:
 
 func on_customer_gave_up(c: Customer) -> void:
 	_influencer_review(c, -1)
+	if is_wedding(c):
+		GameState.stats["wedding"] = -1
+		GameState.change_reputation(GameState.balance.wedding_rep_penalty)
+		GameState.report(tr("WEDDING_LOST"))
 	c.give_back_pending_fish()
 	GameState.stats["lost"] += 1
 	GameState.change_reputation(GameState.balance.rep_lost_customer)
 	_leave_queue(c, "CUSTOMER_GAVE_UP")
+
+
+# --- Pedido para un matrimonio (evento) ------------------------------------------
+
+static func is_wedding(c: Customer) -> bool:
+	return c != null and c.ctype != null and c.ctype.id == "boda"
+
+
+## La organizadora del matrimonio encarga varios pescados del mismo tipo, limpios o en postas.
+## Hace la fila aunque esté llena y aunque no haya suficiente pescado: hay tiempo de comprar
+## más al mayorista (tiene mucha paciencia).
+func _start_wedding_order(c: Customer) -> void:
+	var quantity := randi_range(c.ctype.quantity_min, c.ctype.quantity_max)
+	var species := GameState.get_zone_species()
+	var best: FishSpecies = species[0]
+	for s in species:
+		if available_stock(s.id, c.ctype.min_quality) > available_stock(best.id, c.ctype.min_quality):
+			best = s
+	var prep: int = Economy.weighted_index(c.ctype.prep_weights)
+	c.max_price_per_kg = GameState.get_reference_price(best.id) * GameState.balance.price_tolerance_max \
+		* c.ctype.price_tolerance_multiplier * GameState.day_price_factor
+	add_to_queue(c, FishOrder.new(best.id, prep as FishOrder.Prep), quantity)
+	GameState.report(tr("WEDDING_ORDER") % [quantity, tr(best.name_key), tr(FishOrder.PREP_KEYS[prep])])
 
 
 ## La influenciadora publica su reseña: buena (1), normal (0) o mala (-1).

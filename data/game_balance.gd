@@ -158,6 +158,21 @@ extends Resource
 ## Mala reseña (la hace esperar, pescado no fresco o muy caro).
 @export var influencer_rep_bad := -0.3
 
+@export_group("Pedido para un matrimonio (evento)")
+## Probabilidad diaria (desde esta reputación). Los viernes y sábados es el doble.
+@export var wedding_chance := 0.08
+@export var wedding_min_reputation := 2.5
+## Al entregarlo todo: reputación extra. Si la organizadora se cansa de esperar: menos reputación.
+@export var wedding_rep_bonus := 0.2
+@export var wedding_rep_penalty := -0.15
+
+@export_group("La competencia (evento)")
+## Probabilidad diaria (desde este día de la partida).
+@export var rival_chance := 0.07
+@export var rival_min_day := 5
+## Lo que aceptan pagar los clientes el resto del día (0.88 = 12 % menos).
+@export var rival_price_factor := 0.88
+
 @export_group("Higiene e inspección del local")
 ## Probabilidad de que escamar o eviscerar en el local deje una mancha en el piso.
 @export var shop_mess_chance := 0.12

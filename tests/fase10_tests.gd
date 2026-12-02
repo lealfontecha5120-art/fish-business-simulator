@@ -11,6 +11,7 @@ func check(condition: bool, description: String) -> void:
 func run() -> void:
 	await _test_pad_prompts()
 	_test_first_run_defaults()
+	await _test_new_events()
 	Settings.set_using_pad(false)
 	GameState.day_running = false
 	get_tree().paused = false
@@ -128,3 +129,119 @@ func _test_first_run_defaults() -> void:
 	check(Settings.values["language"] == "es", "con el sistema en español, español")
 	Settings.values = saved
 	Settings.apply_all()
+
+
+# --- Eventos nuevos: matrimonio y competencia ----------------------------------------------
+
+func _street_site() -> WorkSite:
+	var site: WorkSite = load("res://world/zones/barrio.tscn").instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	await get_tree().process_frame
+	site.spawner.auto_spawn = false
+	return site
+
+
+func _ready_fish(order: FishOrder) -> FishItem:
+	var f := FishItem.create(GameState.get_species(order.species_id), 0.6, 99.0)
+	for step in order.required_steps():
+		f.add_step(step)
+	return f
+
+
+func _test_new_events() -> void:
+	print("-- Fase 10: eventos nuevos (matrimonio y competencia)")
+	GameState.new_game()
+	GameState.missions_done.assign(GameState.missions.map(func(m: GoalData) -> String: return m.id))  # sin premios de misiones
+	GameState.reputation = 3.0
+	GameState.day = 6
+	var types := {}
+	for i in 400:
+		for ev: Dictionary in GameState._roll_street_events():
+			types[ev.type] = true
+	check(types.has("wedding") and types.has("rival"), "a veces llegan el pedido del matrimonio y la competencia")
+	GameState.reputation = 1.0
+	GameState.day = 2
+	types = {}
+	for i in 400:
+		for ev: Dictionary in GameState._roll_street_events():
+			types[ev.type] = true
+	check(not types.has("wedding") and not types.has("rival"), "al comienzo (poca reputación, primeros días) no llegan")
+	check(not GameState.get_zone("barrio").customer_weights.has("boda"), "la organizadora solo llega como evento")
+
+	# Matrimonio: encarga varios pescados aunque la fila esté llena y no haya pescado
+	GameState.new_game()
+	GameState.missions_done.assign(GameState.missions.map(func(m: GoalData) -> String: return m.id))
+	GameState.reputation = 3.0
+	var site := await _street_site()
+	for i in GameState.balance.max_queue:
+		var filler := site.spawner.spawn_passerby(true, "habitual")
+		site.spawner.add_to_queue(filler, FishOrder.new("mojarra", FishOrder.Prep.WHOLE))
+	var planner := site.events.fire("wedding") as Customer
+	check(planner != null and planner.ctype.id == "boda", "llega la organizadora del matrimonio")
+	site.spawner.on_customer_decide(planner)
+	check(site.spawner.queue.has(planner) and planner.quantity >= 4 and planner.order != null
+		and planner.order.prep in [FishOrder.Prep.CLEAN, FishOrder.Prep.STEAKS], "encarga de 4 a 6 pescados limpios o en postas (aunque no haya pescado y la fila esté llena)")
+	var most_patient := 0.0
+	for t: CustomerType in GameState.customer_types:
+		if t.id != "boda":
+			most_patient = maxf(most_patient, t.patience_multiplier)
+	check(planner.ctype.patience_multiplier >= most_patient * 1.5 and planner.max_patience >= GameState.balance.customer_patience_seconds * 3.0,
+		"tiene mucha más paciencia que cualquier otro cliente")
+	var rep := GameState.reputation
+	var money := GameState.money
+	for i in planner.quantity:
+		var f := _ready_fish(planner.order)
+		site.add_child(f)
+		site.spawner.serve(planner, f)
+	check(int(GameState.stats["wedding"]) == 1 and GameState.reputation > rep + GameState.balance.wedding_rep_bonus * 0.9 and GameState.money > money,
+		"al entregarlo todo cobra y sube la reputación")
+	GameState.advance_minutes(24 * 60)
+	check(site.menus["summary"]._body.text.contains(tr("SUMMARY_WEDDING_DONE")), "el resumen cuenta el pedido del matrimonio")
+	site.menus["summary"].close()
+	site.queue_free()
+	await get_tree().process_frame
+	get_tree().paused = false
+
+	GameState.new_game()
+	GameState.reputation = 3.0
+	site = await _street_site()
+	planner = site.events.fire("wedding") as Customer
+	site.spawner.on_customer_decide(planner)
+	rep = GameState.reputation
+	site.spawner.on_customer_gave_up(planner)
+	check(int(GameState.stats["wedding"]) == -1 and GameState.reputation < rep, "si se cansa de esperar, baja la reputación")
+
+	# Competencia: los clientes pagan menos el resto del día y hay un puesto más allá
+	var stall := site.events.fire("rival") as Node3D
+	check(is_equal_approx(GameState.day_price_factor, GameState.balance.rival_price_factor) and int(GameState.stats["rival"]) == 1,
+		"con la competencia los clientes aceptan pagar menos")
+	check(stall != null and stall.is_inside_tree() and absf(stall.global_position.x - site.cart.global_position.x) > 10.0
+		and not stall.find_children("*", "Label3D", true, false).is_empty(), "aparece el puesto de la competencia con su letrero, más allá de la carretilla")
+	check(stall.find_children("*", "CollisionObject3D", true, false).is_empty(), "el puesto no estorba el paso (sin choques)")
+	for i in 4:
+		site.cart.buy_fish(GameState.get_species("mojarra"))
+	var c := site.spawner.spawn_passerby(true, "habitual")
+	seed(7)
+	GameState.day_price_factor = 1.0
+	site.spawner.on_customer_decide(c)
+	var full_price := c.max_price_per_kg
+	var c2 := site.spawner.spawn_passerby(true, "habitual")
+	seed(7)
+	GameState.day_price_factor = GameState.balance.rival_price_factor
+	site.spawner.on_customer_decide(c2)
+	check(c2.max_price_per_kg > 0.0 and c2.max_price_per_kg < full_price, "un cliente igual paga menos con la competencia ($%.2f contra $%.2f por kilo)" % [c2.max_price_per_kg, full_price])
+	GameState.advance_minutes(24 * 60)
+	check(site.menus["summary"]._body.text.contains(tr("SUMMARY_RIVAL")), "el resumen avisa que hubo competencia")
+	site.menus["summary"].close()
+	site.events.clear_all()
+	await get_tree().process_frame
+	check(not is_instance_valid(stall), "al terminar el día el puesto se va")
+	GameState.start_day()
+	check(is_equal_approx(GameState.day_price_factor, 1.0), "al día siguiente los precios vuelven a lo normal")
+	GameState.day_running = false
+	site.queue_free()
+	await get_tree().process_frame
+	get_tree().paused = false
+	GameState.new_game()
