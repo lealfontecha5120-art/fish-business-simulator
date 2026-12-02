@@ -1,5 +1,7 @@
 """Íconos de los logros para Steam (borradores): uno por logro, a color (desbloqueado) y en
-gris (bloqueado), de 256x256 px. Se dibujan con figuras simples.
+gris (bloqueado), de 256x256 px. Se dibujan con figuras simples, con los colores de la paleta del
+juego (cada color se lleva al más cercano de art/palette.tres), letras Baloo 2 con borde azul
+noche y un marco crema redondeado, como el logo (docs/ESTILO.md).
 
 Uso (desde la carpeta del proyecto):
     python3 tools/marketing/iconos_logros.py
@@ -16,17 +18,41 @@ S = 4  # se dibuja 4 veces más grande y se reduce (bordes suaves)
 W = SIZE * S
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "marketing", "logros")
-FONT_PATHS = ["/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf",
+FONT_PATHS = [os.path.join(ROOT, "assets", "fonts", "Baloo2[wght].ttf"),
               "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]
 
-WHITE = (255, 255, 255)
-DARK = (28, 38, 52)
+
+def read_palette():
+    """Colores de la paleta del juego (art/palette.tres) en 0-255."""
+    txt = open(os.path.join(ROOT, "art", "palette.tres"), encoding="utf-8").read()
+    nums = [float(v) for v in re.search(r"colors = PackedColorArray\(([^)]*)\)", txt).group(1).split(",")]
+    return [tuple(int(round(nums[i + k] * 255)) for k in range(3)) for i in range(0, len(nums), 4)]
+
+
+PALETTE = read_palette()
+WHITE = (244, 239, 230)  # cal blanca
+DARK = (18, 33, 47)  # azul noche
+CREAM = (241, 221, 178)
+
+
+def snap(color):
+    """El color de la paleta más cercano (los dibujos usan colores sueltos)."""
+    if color is None:
+        return None
+    c = color[:3]
+    best = min(PALETTE, key=lambda p: (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 + (p[2] - c[2]) ** 2)
+    return best + tuple(color[3:])
 
 
 def font(px):
     for p in FONT_PATHS:
         if os.path.exists(p):
-            return ImageFont.truetype(p, px * S)
+            f = ImageFont.truetype(p, px * S)
+            try:
+                f.set_variation_by_axes([800])
+            except (OSError, AttributeError):
+                pass
+            return f
     return ImageFont.load_default()
 
 
@@ -36,20 +62,20 @@ def P(x, y):
 
 
 def poly(d, pts, fill, outline=None, width=0):
-    d.polygon([P(x, y) for x, y in pts], fill=fill, outline=outline, width=width * S)
+    d.polygon([P(x, y) for x, y in pts], fill=snap(fill), outline=snap(outline), width=width * S)
 
 
 def ellipse(d, x0, y0, x1, y1, fill, outline=None, width=0):
-    d.ellipse([P(x0, y0), P(x1, y1)], fill=fill, outline=outline, width=width * S)
+    d.ellipse([P(x0, y0), P(x1, y1)], fill=snap(fill), outline=snap(outline), width=width * S)
 
 
 def rect(d, x0, y0, x1, y1, fill, radius=0):
-    d.rounded_rectangle([P(x0, y0), P(x1, y1)], radius=radius * S, fill=fill)
+    d.rounded_rectangle([P(x0, y0), P(x1, y1)], radius=radius * S, fill=snap(fill))
 
 
 def text(d, cx, cy, s, px, fill=WHITE):
     f = font(px)
-    d.text(P(cx, cy), s, font=f, fill=fill, anchor="mm", stroke_width=3 * S, stroke_fill=DARK)
+    d.text(P(cx, cy), s, font=f, fill=snap(fill), anchor="mm", stroke_width=4 * S, stroke_fill=DARK)
 
 
 def star_points(cx, cy, r_out, r_in, n=5, rot=-90):
@@ -210,16 +236,26 @@ DRAWINGS = {
 
 
 def background(color):
-    img = Image.new("RGBA", (W, W), (0, 0, 0, 0))
+    """Cuadro del color del logro (de la paleta), más claro arriba, con marco crema redondeado y
+    borde azul noche, como el emblema del logo."""
+    color = snap(color)
+    img = Image.new("RGBA", (W, W), DARK + (255,))
     d = ImageDraw.Draw(img)
-    # Círculo con un degradado simple (más claro arriba) y borde blanco.
-    for i in range(40):
-        t = i / 39
-        c = tuple(int(color[k] + (255 - color[k]) * 0.35 * (1 - t)) for k in range(3))
-        inset = 10 + i * 0.5
-        ellipse(d, inset, inset + t * 6, SIZE - inset, SIZE - inset, c)
-    ellipse(d, 8, 8, SIZE - 8, SIZE - 8, None, outline=WHITE, width=8)
-    return img, d
+    # Degradado suave: arriba un poco más claro (sin pasar por snap: es la luz del fondo).
+    for i in range(48):
+        t = i / 47
+        c = tuple(int(color[k] + (255 - color[k]) * 0.22 * (1 - t)) for k in range(3))
+        y0 = 12 + (SIZE - 24) * i / 48
+        d.rounded_rectangle([P(12, 12), P(SIZE - 12, SIZE - 12)], radius=34 * S, fill=None)
+        d.rectangle([P(12, y0), P(SIZE - 12, y0 + (SIZE - 24) / 48 + 1)], fill=c)
+    # Esquinas redondeadas: se recorta con una máscara.
+    mask = Image.new("L", (W, W), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([P(10, 10), P(SIZE - 10, SIZE - 10)], radius=36 * S, fill=255)
+    tile = Image.new("RGBA", (W, W), DARK + (255,))
+    tile.paste(img, mask=mask)
+    d = ImageDraw.Draw(tile)
+    d.rounded_rectangle([P(18, 18), P(SIZE - 18, SIZE - 18)], radius=28 * S, outline=CREAM, width=5 * S)
+    return tile, d
 
 
 def read_achievements():
@@ -247,7 +283,7 @@ def main():
         img, d = background(color)
         draw(d)
         icon = img.resize((SIZE, SIZE), Image.LANCZOS)
-        flat = Image.new("RGB", (SIZE, SIZE), (24, 30, 40))
+        flat = Image.new("RGB", (SIZE, SIZE), DARK)
         flat.paste(icon, mask=icon.split()[3])
         flat.save(os.path.join(OUT, api + ".png"))
         locked = ImageOps.grayscale(flat).point(lambda v: int(v * 0.55))
