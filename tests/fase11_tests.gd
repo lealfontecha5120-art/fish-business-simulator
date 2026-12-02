@@ -1038,6 +1038,18 @@ func _test_fp_hands_player() -> void:
 
 func _test_customer_moods() -> void:
 	print("-- Fase 11: ánimo de los clientes (solo dibujo)")
+	# En la cabeza y el pecho, un ángulo X negativo mira abajo o se inclina adelante.
+	var anim := NpcAnimator.new()
+	anim._mood = &"impatient"
+	anim._mood_time = 5.0
+	anim._mood_pose(false)
+	var watch_down := (anim._pose.get("Head", Vector3.ZERO) as Vector3).x < 0.0
+	anim._pose.clear()
+	anim._mood = &"inspect"
+	anim._mood_pose(false)
+	var inspect_down := (anim._pose.get("Head", Vector3.ZERO) as Vector3).x < 0.0
+	anim.free()
+	check(watch_down and inspect_down, "al mirar el reloj o la tabla la persona baja la cabeza (no mira al cielo)")
 	var c := Customer.new()
 	c.state = Customer.State.WAITING
 	c.max_patience = 100.0

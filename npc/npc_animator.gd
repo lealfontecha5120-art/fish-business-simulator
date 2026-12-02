@@ -48,9 +48,14 @@ var _floor_bucket: Node3D
 var _pose := {}
 ## Lejos de la cámara se anima menos seguido (segundos que faltan para la próxima vez).
 var _far_wait := 0.0
+## Posición del cuadro anterior, para girar el cuerpo en cada cuadro.
+var _turn_last := Vector3.ZERO
 const FAR_DISTANCE := 30.0
 const FAR_STEP := 0.2
-## Quieta, cerca de la cámara se anima 10 veces por segundo (respirar no necesita más) y lejos, 5.
+## Quieta: a menos de STILL_FULL de la cámara se anima en cada cuadro (es la gente que se mira de
+## cerca: la fila), hasta STILL_NEAR 10 veces por segundo y más lejos, 5. El cuerpo gira siempre en
+## cada cuadro (es barato): así nadie gira a saltos.
+const STILL_FULL := 6.0
 const STILL_NEAR := 15.0
 const STILL_STEP := 0.1
 ## Dónde quedan las manos en la pose de reposo (en el espacio del modelo, como en NpcVisuals).
@@ -69,6 +74,7 @@ func _ready() -> void:
 	if _skeleton and _bones.get("Hips", -1) >= 0:
 		_hips_rest = _skeleton.get_bone_rest(_bones["Hips"]).origin
 	_last = _body.global_position
+	_turn_last = _last
 	var model := _body.get_node_or_null("Model")
 	if model:
 		_extras = model.get_meta(&"extras", [])
@@ -81,6 +87,7 @@ func _process(delta: float) -> void:
 		return
 	# Lejos de la cámara, o quieta, unas pocas veces por segundo (con el tiempo que pasó desde la
 	# última): los vendedores de fondo no mueven sus huesos en cada cuadro.
+	_turn(delta)
 	var cam := _body.get_viewport().get_camera_3d() if _body.is_inside_tree() else null
 	var step := 0.0
 	if cam:
@@ -88,7 +95,7 @@ func _process(delta: float) -> void:
 		var still := _body.global_position.distance_squared_to(_last) < 0.000001 and _mood == &""
 		if dist2 > FAR_DISTANCE * FAR_DISTANCE or (still and dist2 > STILL_NEAR * STILL_NEAR):
 			step = FAR_STEP
-		elif still:
+		elif still and dist2 > STILL_FULL * STILL_FULL:
 			step = STILL_STEP
 	if step > 0.0:
 		_far_wait -= delta
@@ -112,20 +119,29 @@ func _process(delta: float) -> void:
 		_mood_time += delta
 	if walking:
 		_phase += delta * STEP_RATE * clampf(speed / 1.2, 0.6, 1.6)
-		if turn_with_movement:
-			var target_yaw := atan2(-moved.x, -moved.z)
-			_body.rotation.y = lerp_angle(_body.rotation.y, target_yaw, clampf(delta * 10.0, 0.0, 1.0))
 	else:
 		_phase = lerpf(_phase, roundf(_phase / PI) * PI, clampf(delta * 8.0, 0.0, 1.0))
-		var look: Variant = _body.call("get_look_target") if _body.has_method("get_look_target") else null
-		if look is Vector3:
-			var to := (look as Vector3) - _body.global_position
-			if Vector2(to.x, to.z).length() > 0.3:
-				_body.rotation.y = lerp_angle(_body.rotation.y, atan2(-to.x, -to.z), clampf(delta * 6.0, 0.0, 1.0))
 	_pose.clear()
 	_base_pose(walking, delta)
 	_mood_pose(walking)
 	_apply()
+
+
+## Gira el cuerpo hacia donde camina o, quieta, hacia lo que mira (en cada cuadro).
+func _turn(delta: float) -> void:
+	var moved := _body.global_position - _turn_last
+	_turn_last = _body.global_position
+	moved.y = 0.0
+	var speed := moved.length() / delta
+	if speed > 0.2 and speed < 20.0:
+		if turn_with_movement:
+			_body.rotation.y = lerp_angle(_body.rotation.y, atan2(-moved.x, -moved.z), clampf(delta * 10.0, 0.0, 1.0))
+		return
+	var look: Variant = _body.call("get_look_target") if _body.has_method("get_look_target") else null
+	if look is Vector3:
+		var to := (look as Vector3) - _body.global_position
+		if Vector2(to.x, to.z).length() > 0.3:
+			_body.rotation.y = lerp_angle(_body.rotation.y, atan2(-to.x, -to.z), clampf(delta * 6.0, 0.0, 1.0))
 
 
 ## Caminar o estar quieta.
@@ -143,8 +159,8 @@ func _base_pose(walking: bool, delta: float) -> void:
 	if walking:
 		# La cadera gira con las piernas y el pecho al revés; la cabeza mira al frente.
 		_put("Hips", Vector3(0, swing * 0.12, 0))
-		_put("Chest", Vector3(0.04, -swing * 0.2, 0))
-		_put("Head", Vector3(-0.03, swing * 0.08, 0))
+		_put("Chest", Vector3(-0.04, -swing * 0.2, 0))
+		_put("Head", Vector3(0.03, swing * 0.08, 0))
 		_glance = lerpf(_glance, 0.0, clampf(delta * 4.0, 0.0, 1.0))
 	else:
 		# Respira, cambia el peso de pierna y a ratos mira a un lado.
@@ -161,8 +177,9 @@ func _base_pose(walking: bool, delta: float) -> void:
 
 
 ## Gestos según el ánimo (encima de la pose de base). Ángulos: en X, positivo lleva el brazo o el
-## antebrazo hacia el frente; en Z, positivo sube el brazo derecho por el lado (el izquierdo, con
-## negativo); en Y, positivo gira la cabeza hacia la izquierda de la persona.
+## antebrazo hacia el frente, pero en la cabeza y el pecho positivo los echa hacia atrás (negativo
+## mira abajo o se inclina adelante); en Z, positivo sube el brazo derecho por el lado (el izquierdo,
+## con negativo); en Y, positivo gira la cabeza hacia la izquierda de la persona.
 func _mood_pose(walking: bool) -> void:
 	if _mood != &"work_knife" and _props.get("knife"):
 		_set_prop("knife", false)
@@ -187,7 +204,7 @@ func _mood_pose(walking: bool) -> void:
 				# muñeca.
 				_put("ArmL", Vector3(0.35, 0, -0.12))
 				_put("ForearmL", Vector3(1.4, -0.25, 0))
-				_put("Head", Vector3(0.4, 0.15, 0))
+				_put("Head", Vector3(-0.4, 0.15, 0))
 		&"haggle":
 			# Explica con la mano derecha mientras regatea.
 			var talk := sin(_time * 5.0)
@@ -196,10 +213,11 @@ func _mood_pose(walking: bool) -> void:
 			_plus("Head", Vector3(sin(_time * 3.0) * 0.06, 0, 0))
 		&"happy", &"paid", &"grumble":
 			if _mood_time < 0.7:
-				# Paga: estira el brazo derecho con un billete en la mano.
-				_put("ArmR", Vector3(1.1, 0, 0.05))
-				_put("ForearmR", Vector3(0.15, 0, 0))
-				_plus("Chest", Vector3(0.08, 0, 0))
+				# Paga: estira el brazo libre con un billete en la mano.
+				var pay := "R" if not _hand_busy(true) else "L"
+				_put("Arm" + pay, Vector3(1.1, 0, 0.05 if pay == "R" else -0.05))
+				_put("Forearm" + pay, Vector3(0.15, 0, 0))
+				_plus("Chest", Vector3(-0.08, 0, 0))
 				_set_prop("bill", true)
 			else:
 				_set_prop("bill", false)
@@ -207,12 +225,16 @@ func _mood_pose(walking: bool) -> void:
 				# de mala gana, niega con la cabeza.
 				_show_bag()
 				if _mood == &"happy" and _mood_time < 2.0:
-					_put("ArmL", Vector3(0.2, 0, -2.5))
-					_put("ForearmL", Vector3(0, 0, -sin(_mood_time * 14.0) * 0.4))
+					# Se despide con la mano que no lleva la bolsa; si las dos están ocupadas, no.
+					var wave := _free_hand_for_wave()
+					if wave != "":
+						var sgn := 1.0 if wave == "R" else -1.0
+						_put("Arm" + wave, Vector3(0.2, 0, sgn * 2.5))
+						_put("Forearm" + wave, Vector3(0, 0, -sgn * sin(_mood_time * 14.0) * 0.4))
 				elif _mood == &"grumble" and _mood_time < 2.2:
-					_plus("Head", Vector3(0.1, sin(_mood_time * 10.0) * 0.25, 0))
+					_plus("Head", Vector3(-0.1, sin(_mood_time * 10.0) * 0.25, 0))
 			if _mood == &"happy":
-				_plus("Head", Vector3(-0.08, 0, 0))
+				_plus("Head", Vector3(0.08, 0, 0))
 		&"angry":
 			# Se va brava: un manotazo al aire con la mano derecha y niega con la cabeza (se ve
 			# también de espaldas).
@@ -221,8 +243,8 @@ func _mood_pose(walking: bool) -> void:
 				_put("ArmR", Vector3(0.4 * flick, 0, 0.15 + 1.0 * flick))
 				_put("ForearmR", Vector3(0.9 * flick, 0, 0))
 			if _mood_time < 1.8:
-				_plus("Head", Vector3(0.1, sin(_mood_time * 12.0) * 0.3, 0))
-			_plus("Chest", Vector3(0.06, 0, 0))
+				_plus("Head", Vector3(-0.1, sin(_mood_time * 12.0) * 0.3, 0))
+			_plus("Chest", Vector3(-0.06, 0, 0))
 		&"work_knife":
 			# Ayudante cortando en la tabla con su cuchillo: la mano derecha sube y baja.
 			_set_prop("knife", not walking)
@@ -232,8 +254,8 @@ func _mood_pose(walking: bool) -> void:
 				_put("ForearmR", Vector3(0.6 - chop * 0.3, 0, 0))
 				_put("ArmL", Vector3(0.6, 0, 0.1))
 				_put("ForearmL", Vector3(0.7, 0, 0))
-				_plus("Head", Vector3(0.35, 0, 0))
-				_plus("Chest", Vector3(0.12, 0, 0))
+				_plus("Head", Vector3(-0.35, 0, 0))
+				_plus("Chest", Vector3(-0.12, 0, 0))
 		&"work_mop":
 			# Aseador trapeando con las dos manos en el trapero y el balde en el piso.
 			_set_prop("mop", not walking)
@@ -245,19 +267,19 @@ func _mood_pose(walking: bool) -> void:
 				_put("ArmL", Vector3(0.5 + mop * 0.3, 0, 0))
 				_put("ForearmR", Vector3(0.5, 0, 0))
 				_put("ForearmL", Vector3(0.6, 0, 0))
-				_plus("Chest", Vector3(0.18, mop * 0.12, 0))
-				_plus("Head", Vector3(0.2, 0, 0))
+				_plus("Chest", Vector3(-0.18, mop * 0.12, 0))
+				_plus("Head", Vector3(-0.2, 0, 0))
 		&"inspect":
 			# Inspector anotando en su tabla.
 			_put("ArmL", Vector3(0.5, 0, 0.1))
 			_put("ForearmL", Vector3(1.2, -0.3, 0))
 			_put("ArmR", Vector3(0.45, 0, -0.05))
 			_put("ForearmR", Vector3(1.1 + sin(_time * 6.0) * 0.08, 0.3, 0))
-			_plus("Head", Vector3(0.3, 0, 0))
+			_plus("Head", Vector3(-0.3, 0, 0))
 		&"run":
 			# Ladrón huyendo: inclinado hacia adelante.
-			_plus("Chest", Vector3(0.25, 0, 0))
-			_plus("Head", Vector3(-0.15, 0, 0))
+			_plus("Chest", Vector3(-0.25, 0, 0))
+			_plus("Head", Vector3(0.15, 0, 0))
 
 
 ## Bolsa con el pescado comprado (aparece al pagar): en la mano que esté libre. Quien trae su
@@ -276,6 +298,17 @@ func _show_bag() -> void:
 		_props["bag"] = null
 
 
+## Mano libre para despedirse ("L", "R" o "" si las dos están ocupadas): no la que lleva la bolsa.
+func _free_hand_for_wave() -> String:
+	var bag := _props.get("bag") as BoneAttachment3D
+	var bag_left := bag != null and String(bag.bone_name) == "ForearmL"
+	if not bag_left and not _hand_busy(false):
+		return "L"
+	if bag_left and not _hand_busy(true):
+		return "R"
+	return ""
+
+
 ## ¿Esa mano ya lleva algo desde que se armó la persona?
 func _hand_busy(right: bool) -> bool:
 	var busy := ["market_bag", "phone", "bouquet", "bucket"] if right else ["folder", "clipboard"]
@@ -292,7 +325,10 @@ func _set_prop(key: String, show: bool) -> void:
 			return
 		match key:
 			"bill":
-				_props[key] = _attach("BillAttachment", "ForearmR", HAND_R + Vector3(0, -0.03, -0.05), _build_bill)
+				# Girado para que al estirar el brazo quede mirando al frente (no de canto).
+				var right := not _hand_busy(true)
+				_props[key] = _attach("BillAttachment", "ForearmR" if right else "ForearmL",
+					(HAND_R if right else HAND_L) + Vector3(0, -0.03, -0.05), _build_bill, Vector3(-1.25, 0, 0))
 			"knife":
 				_props[key] = _attach("KnifeAttachment", "ForearmR", HAND_R + Vector3(0, -0.02, -0.03), _build_knife)
 			"mop":
@@ -369,8 +405,8 @@ static func _build_knife(mb: MeshBuilder) -> void:
 
 
 static func _build_mop(mb: MeshBuilder) -> void:
-	mb.add_cylinder(0.014, 1.25, Vector3(0, -0.55, 0), Palette.color("madera_oscura"))
-	mb.add_box(Vector3(0.32, 0.05, 0.12), Vector3(0, -1.17, 0), Palette.color("blanco_hueso"))
+	mb.add_cylinder(0.014, 1.0, Vector3(0, -0.45, 0), Palette.color("madera_oscura"))
+	mb.add_box(Vector3(0.32, 0.05, 0.12), Vector3(0, -0.95, 0), Palette.color("blanco_hueso"))
 
 
 static func _build_bucket(mb: MeshBuilder) -> void:

@@ -9,7 +9,7 @@ extends Node3D
 ## Rincones de cada zona: [centro, radio, cuántas aves]. Lejos del carril de los clientes (z 6,4).
 const SPOTS := {
 	"barrio": [[Vector3(-18.0, 0.15, -5.4), 1.2, 4], [Vector3(17.0, 0.15, -5.6), 1.0, 3]],
-	"plaza": [[Vector3(-13.0, 0.0, 1.2), 1.2, 4], [Vector3(15.0, 0.0, 1.0), 1.0, 3]],
+	"plaza": [[Vector3(-13.0, 0.012, 1.2), 1.2, 4], [Vector3(15.0, 0.012, 1.0), 1.0, 3]],
 	"giron": [[Vector3(-14.0, 0.0, -1.0), 1.5, 4], [Vector3(20.0, 0.0, 0.0), 1.2, 3]],
 	"floridablanca": [[Vector3(-16.0, 0.04, -1.0), 1.4, 4], [Vector3(18.0, 0.04, 0.5), 1.0, 3]],
 	"noruega": [[Vector3(-14.0, 0.06, 12.5), 1.2, 3], [Vector3(16.0, 0.06, 12.0), 1.0, 2]],

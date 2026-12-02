@@ -28,6 +28,9 @@ var fixed_weather := -1
 var rain: CPUParticles3D
 ## Salpicaduras de la lluvia en el piso alrededor del jugador (Paso 6).
 var rain_splash: CPUParticles3D
+## Salpicaduras cerca del jugador, sobre el piso donde está parado (el andén o las tablas del muelle
+## quedan más altos que la calzada).
+var rain_splash_near: CPUParticles3D
 var clouds: MeshInstance3D
 var _sky: ProceduralSkyMaterial
 var _night := false
@@ -68,6 +71,10 @@ func _build_rain() -> void:
 	add_child(rain)
 	rain_splash = AmbientFx.rain_splash()
 	add_child(rain_splash)
+	rain_splash_near = AmbientFx.rain_splash()
+	rain_splash_near.name = "RainSplashNear"
+	rain_splash_near.emission_box_extents = Vector3(1.6, 0.0, 1.6)
+	add_child(rain_splash_near)
 
 
 ## Nubes bajas alrededor de la zona: cúmulos de esferas blancas (estilo bajo en polígonos),
@@ -124,6 +131,8 @@ func apply_weather() -> void:
 	rain.emitting = w == GameState.Weather.RAIN
 	rain_splash.emitting = rain.emitting
 	rain_splash.amount = 50 if int(Settings.get_value("quality")) == Settings.Quality.LOW else 110
+	rain_splash_near.amount = 10 if int(Settings.get_value("quality")) == Settings.Quality.LOW else 20
+	rain_splash_near.emitting = false
 	# Con lluvia hay más viento: los árboles, toldos y banderines se mueven más (Paso 6).
 	ArtMaterials.set_wind(1.8 if w == GameState.Weather.RAIN else 1.0)
 	_night = false
@@ -175,6 +184,21 @@ func _process(_delta: float) -> void:
 		rain.global_position = follow.global_position + Vector3(0, 9, 0)
 		# Al nivel de la calzada (no a la altura de los pies: en el andén quedaban flotando).
 		rain_splash.global_position = Vector3(follow.global_position.x, 0.045, follow.global_position.z)
+		# Y unas pocas alrededor del jugador, sobre el piso donde está parado (si no es la calzada).
+		var floor_y := _floor_under(follow)
+		rain_splash_near.emitting = floor_y > 0.09
+		if rain_splash_near.emitting:
+			rain_splash_near.global_position = Vector3(follow.global_position.x, floor_y + 0.02, follow.global_position.z)
+
+
+## Altura del piso bajo un nodo (rayo hacia abajo), o -1 si no hay piso.
+func _floor_under(node: Node3D) -> float:
+	var from := node.global_position + Vector3(0, 0.4, 0)
+	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3(0, -2.0, 0))
+	if node is CollisionObject3D:
+		query.exclude = [(node as CollisionObject3D).get_rid()]
+	var hit := node.get_world_3d().direct_space_state.intersect_ray(query)
+	return (hit.position as Vector3).y if not hit.is_empty() else -1.0
 
 
 func _update_sun() -> void:

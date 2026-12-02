@@ -62,6 +62,9 @@ func _ready() -> void:
 		for i in 12:
 			hands._phase += 0.35
 			hands._pose()
+			# Al escamar saltan las escamas de verdad (la tabla trabaja mientras se captura).
+			if t == FpHands.Tool.SCALER and site.board.fish and site.board.needs_work():
+				site.board.work(0.05)
 			await get_tree().process_frame
 		_save("juego_manos_%s" % FpHands.Tool.keys()[t].to_lower())
 	hands.visible = false

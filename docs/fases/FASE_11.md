@@ -495,7 +495,15 @@ Un revisor que no hizo el trabajo comparó las capturas con las del Paso 4 y mid
   - partículas: moscas sin parpadeo, salpicaduras al nivel de la calle (y más), pétalos que se desvanecen antes del piso, gotas del hielo más visibles y espuma al fregar;
   - copas y toldos vuelven a ir en trozos de 24 m (lo que no se ve no se dibuja) y la medición fija la semilla antes de crear la gente.
   - Queda pendiente (baja): el viento mueve cada copa entera (no se dobla desde el tronco) y las lonas de los puestos de la plaza no se mecen; las partículas lejanas se dejan de dibujar pero se siguen simulando.
-- **Ronda 2**: en curso.
+- **Ronda 2: no pasa** (2 hallazgos medios). Casi todo lo de la ronda 1 quedó resuelto. Se corrigió:
+  - la cabeza y el pecho se inclinaban al revés (al mirar el reloj la persona miraba al cielo; el inspector, el ayudante y el aseador se echaban atrás; el ladrón huía inclinado hacia atrás): en esos huesos un ángulo X negativo mira abajo; quedó anotado en el código y hay prueba;
+  - los clientes quietos giraban a saltos (el ahorro de animarlos 10 veces por segundo también frenaba su giro): el cuerpo gira en cada cuadro y a menos de 6 m de la cámara se anima en cada cuadro;
+  - salpicaduras también sobre el andén y las tablas (unas pocas alrededor del jugador, a la altura del piso donde está);
+  - se paga y se despide con la mano libre (la bolsa ya no sube por encima de la cabeza) y el billete queda mirando al frente;
+  - la sombrita de las palomas de la plaza queda encima de las baldosas;
+  - el palo del trapero ya no se mete bajo el piso y la captura del juego muestra las escamas al escamar.
+  - Quedan pendientes (bajos): el contorno de piezas lejos del centro de su malla (el palo de la sombrilla) sale de un lado; el viento mueve copas y toldos enteros; las partículas lejanas se siguen simulando; el pescado del regateo flota a la altura de la cadera; los botes casi no se mueven.
+- **Ronda 3**: en curso.
 
 ---
 
