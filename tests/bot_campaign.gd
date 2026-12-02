@@ -11,7 +11,8 @@ extends "res://tests/bot_day.gd"
 ##   godot --headless --fixed-fps 60 --path . res://tests/bot_campaign.tscn -- [días máximos] [segundos por pescado] [semilla] [informe] [velocidad] [estres] [plata inicial]
 ## La velocidad (por defecto 4) acelera el tiempo del juego, como la medición de rendimiento: el robot
 ## y los clientes hacen lo mismo, solo que la simulación termina antes.
-## Con "estres" (Fase 12, Paso 1) no para al comprar la casa: sigue hasta los días máximos rotando por
+## Con "seguir" no para al comprar la casa (sigue en la pescadería hasta los días máximos).
+## Con "estres" (Fase 12, Paso 1) tampoco para al comprar la casa: sigue hasta los días máximos rotando por
 ## la pescadería, las zonas que vaya desbloqueando y la casa; cada noche guarda la partida, la vuelve a
 ## abrir (como el menú principal), compara que quedó igual y arma la escena de cero; y anota cada día la
 ## memoria, los objetos, los nodos, los nodos huérfanos y el tiempo de cada cuadro (para ver fugas o
@@ -43,6 +44,8 @@ var _stuck: Array = []
 var _start_usec := 0
 ## Modo estrés (ver arriba).
 var stress := false
+## Seguir jugando después de comprar la casa ("seguir" o "estres").
+var keep_going := false
 var _frame_ms_sum := 0.0
 var _frame_count := 0
 var _frame_ms_max := 0.0
@@ -77,6 +80,7 @@ func _ready() -> void:
 		report_path = args[3]
 	Engine.time_scale = float(args[4]) if args.size() > 4 else 4.0
 	stress = args.size() > 5 and args[5] == "estres"
+	keep_going = args.size() > 5 and args[5] in ["estres", "seguir"]
 	_start_usec = Time.get_ticks_usec()
 	GameState.game_active = false
 	GameState.new_game()
@@ -199,14 +203,21 @@ func _on_day_ended(summary: Dictionary) -> void:
 	_frame_count = 0
 	_frame_ms_max = 0.0
 	_last_frame_usec = 0
-	print("Día %d %s: ganancia %s, atendidos %d, perdidos %d, reputación %.2f, dinero %s" % [summary.day, place,
+	print("Día %d %s: ganancia %s, atendidos %d, perdidos %d, reputación %.2f, dinero %s, memoria %.1f MB" % [summary.day, place,
 		GameState.format_money(summary.get("profit", 0.0)), summary.get("served", 0), summary.get("lost", 0),
-		GameState.reputation, GameState.format_money(GameState.money)])
+		GameState.reputation, GameState.format_money(GameState.money), Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
+	if OS.has_environment("BOT_DEBUG"):
+		var cache: Dictionary = MeshBuilder._arrays_cache
+		var bytes := 0
+		for k in cache:
+			bytes += var_to_bytes(cache[k]).size()
+		print("    caché de formas: %d entradas, %.1f MB; materiales de color: %d; íconos: %d" % [cache.size(), bytes / 1048576.0,
+			ArtMaterials._colored.size(), HudIcon._baked.size()])
 	var choice := _plan_next_day()
 	if stress and stages.has("shop_open"):
 		choice = _stress_choice()
 	# El informe se reescribe cada día: si la corrida se corta, queda hasta el último día jugado.
-	var last_day := (stages.has("home_bought") and not stress) or _results.size() >= max_days
+	var last_day := (stages.has("home_bought") and not keep_going) or _results.size() >= max_days
 	_write_report(last_day)
 	if last_day:
 		get_tree().quit()
@@ -221,7 +232,9 @@ func _on_day_ended(summary: Dictionary) -> void:
 			# Como al cerrar el juego y abrirlo otra vez desde el menú.
 			_save_roundtrip()
 			_load_site()
-		elif GameState.get_location_scene_path() != before:
+		elif GameState.get_location_scene_path() != before or not site.is_current_location():
+			# Como el juego: también se rearma al pasar del local en renovación a la pescadería abierta
+			# (es la misma escena, pero con vitrinas y clientes).
 			_load_site()
 		else:
 			site._begin_day()).call_deferred()

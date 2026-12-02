@@ -64,7 +64,7 @@ func _run_all() -> void:
 	if only.is_empty():
 		await _test_main_menu()
 		await _test_street()
-	for suite_path: String in ["res://tests/fase2_tests.gd", "res://tests/fase3_tests.gd", "res://tests/fase4_tests.gd", "res://tests/fase5_tests.gd", "res://tests/fase6_tests.gd", "res://tests/fase7_tests.gd", "res://tests/fase8_tests.gd", "res://tests/fase9_tests.gd", "res://tests/fase10_tests.gd", "res://tests/fase11_tests.gd"]:
+	for suite_path: String in ["res://tests/fase2_tests.gd", "res://tests/fase3_tests.gd", "res://tests/fase4_tests.gd", "res://tests/fase5_tests.gd", "res://tests/fase6_tests.gd", "res://tests/fase7_tests.gd", "res://tests/fase8_tests.gd", "res://tests/fase9_tests.gd", "res://tests/fase10_tests.gd", "res://tests/fase11_tests.gd", "res://tests/fase12_tests.gd"]:
 		if only.is_empty() or Array(only).any(func(o: String) -> bool: return suite_path.contains(o)):
 			await _run_suite(suite_path)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.achievements_path))
@@ -75,11 +75,12 @@ func _run_all() -> void:
 
 
 func _remove_test_files() -> void:
-	var files: Array[String] = [TEST_SAVE_PATH, TEST_SAVE_PATH + ".bak", SaveGame.backup_path(), TEST_SETTINGS_PATH,
-		TEST_SAVE_BASE + ".json", TEST_SAVE_BASE + ".json.bak"]
+	var files: Array[String] = [TEST_SAVE_PATH, TEST_SAVE_PATH + ".bak", TEST_SAVE_PATH + ".tmp", SaveGame.backup_path(),
+		SaveGame.temp_path(), TEST_SETTINGS_PATH, TEST_SAVE_BASE + ".json", TEST_SAVE_BASE + ".json.bak"]
 	for n in range(1, SaveGame.SLOTS + 1):
 		files.append(SaveGame.path_for_slot(n))
 		files.append(SaveGame.path_for_slot(n) + ".bak")
+		files.append(SaveGame.path_for_slot(n) + ".tmp")
 	for p: String in files:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 

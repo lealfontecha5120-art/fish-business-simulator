@@ -214,6 +214,11 @@ func use_tool_defaults() -> void:
 	save_path = "user://herramientas_opciones.cfg"
 	values = DEFAULTS.duplicate()
 	values["language"] = "es"
+	# Para revisar otras pantallas: captura_interfaz=1.2 (texto al 120 %) y captura_idioma=en (en minúsculas: en mayúsculas parecerían claves de traducción).
+	if OS.has_environment("captura_interfaz"):
+		values["ui_scale"] = _sanitize("ui_scale", float(OS.get_environment("captura_interfaz")))
+	if OS.get_environment("captura_idioma") in ["es", "en"]:
+		values["language"] = OS.get_environment("captura_idioma")
 	bindings.clear()
 	SaveGame.base = "user://herramientas_partida"
 	SaveGame.select_slot(1)

@@ -7,7 +7,11 @@ signal closed
 
 ## Si es false, Esc no lo cierra (por ejemplo, el resumen del día).
 var closable := true
+## Ancho mínimo del panel; nunca pasa del ancho visible (pantallas pequeñas o texto grande, como en la
+## Steam Deck al 120 %: ahí el contenido se acomoda en vez de salirse por los lados).
 var panel_width := 900.0
+## Espacio libre a cada lado del panel cuando no cabe a lo ancho.
+const SCREEN_MARGIN := 24.0
 
 var _column: VBoxContainer
 var _first_focus: Control
@@ -36,6 +40,12 @@ func _ready() -> void:
 	visible = false
 
 
+func _fit_width() -> void:
+	var panel := _column.get_parent() as Control
+	if panel:
+		panel.custom_minimum_size.x = minf(panel_width, get_viewport_rect().size.x - 2.0 * SCREEN_MARGIN)
+
+
 ## Las subclases arman su contenido aquí.
 func _build(_column_node: VBoxContainer) -> void:
 	pass
@@ -51,6 +61,8 @@ func open() -> void:
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	refresh()
+	# Después de refresh: un menú puede pedir otro ancho según lo que muestra (el tablero del local).
+	_fit_width()
 	_animate_in()
 	if focus_delay > 0.0:
 		var owner := get_viewport().gui_get_focus_owner()

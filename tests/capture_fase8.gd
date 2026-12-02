@@ -74,6 +74,9 @@ func _ready() -> void:
 	site.menus["staff"].close()
 	var pause := site.get_node("PauseMenu")
 	pause.open()
+	for i in 10:
+		await get_tree().process_frame
+	_save("pausa")
 	pause._open_goals()
 	for i in 10:
 		await get_tree().process_frame

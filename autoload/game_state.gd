@@ -483,6 +483,9 @@ func spend(amount: float, category: String) -> bool:
 
 ## Cobra aunque no alcance (permisos y multas): el dinero puede quedar negativo.
 func _charge(amount: float, category: String) -> void:
+	if not is_finite(amount):
+		push_warning("Cobro imposible ignorado (%s): %s" % [category, amount])
+		return
 	money -= amount
 	stats[category] = stats.get(category, 0.0) + amount
 	money_changed.emit(money)
@@ -494,6 +497,10 @@ func charge_fine(amount: float) -> void:
 
 
 func earn(amount: float, category: String) -> void:
+	# Un número imposible (por un error) no entra al dinero: se perdería la plata y no se podría guardar.
+	if not is_finite(amount):
+		push_warning("Ingreso imposible ignorado (%s): %s" % [category, amount])
+		return
 	money += amount
 	stats[category] = stats.get(category, 0.0) + amount
 	money_changed.emit(money)
@@ -1088,21 +1095,32 @@ func check_goals() -> void:
 			goal_completed.emit(a, true)
 
 
+## Lee los logros: los del archivo y los del temporal (si el juego se cerró justo al guardarlos), juntos
+## (los logros solo se suman). Si el archivo está dañado y no hay temporal que sirva, se aparta (no se
+## sobrescribe) por si se puede rescatar.
 func _load_achievements() -> void:
 	achievements_unlocked.clear()
-	if not FileAccess.file_exists(achievements_path):
+	var read_any := false
+	for p: String in [achievements_path, achievements_path + ".tmp"]:
+		if not FileAccess.file_exists(p):
+			continue
+		var json := JSON.new()
+		if json.parse(FileAccess.get_file_as_string(p)) != OK or not json.data is Dictionary:
+			continue
+		read_any = true
+		var ids: Variant = (json.data as Dictionary).get("unlocked", [])
+		for id in (ids if ids is Array else []):
+			if not achievements_unlocked.has(str(id)):
+				achievements_unlocked.append(str(id))
+	if read_any:
 		return
-	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(achievements_path)) != OK or not json.data is Dictionary:
-		return
-	for id in (json.data as Dictionary).get("unlocked", []):
-		achievements_unlocked.append(str(id))
+	if FileAccess.file_exists(achievements_path):
+		push_warning("Los logros guardados están dañados: se apartan en %s" % SaveGame.DAMAGED_DIR)
+		SaveGame.set_aside_damaged(achievements_path)
 
 
 func _save_achievements() -> void:
-	var file := FileAccess.open(achievements_path, FileAccess.WRITE)
-	if file:
-		file.store_string(JSON.stringify({"version": 1, "unlocked": achievements_unlocked}, "\t"))
+	SaveGame.write_safely(achievements_path, JSON.stringify({"version": 1, "unlocked": achievements_unlocked}, "\t"))
 
 
 func spend_materials(amount: float) -> bool:
@@ -1229,34 +1247,40 @@ func to_save_dict() -> Dictionary:
 	}
 
 
+## Un número de la partida: si no es un número (vacío, texto) o es NaN o infinito, el de respaldo.
+static func _num(value: Variant, fallback: float) -> float:
+	return float(value) if (value is int or value is float) and is_finite(float(value)) else fallback
+
+
 ## Carga una partida guardada. Devuelve false si los datos no sirven.
 func from_save_dict(data: Dictionary) -> bool:
 	if not data.has("day") or not data.has("money"):
 		return false
 	new_game()
-	money = float(data.get("money", balance.starting_money))
-	day = maxi(int(data.get("day", 1)), 1)
-	reputation = clampf(float(data.get("reputation", balance.starting_reputation)), 0.0, 5.0)
+	# Números raros (NaN o infinito, por ejemplo de un archivo dañado) vuelven a su valor de partida nueva.
+	money = _num(data.get("money"), balance.starting_money)
+	day = maxi(int(_num(data.get("day"), 1.0)), 1)
+	reputation = clampf(_num(data.get("reputation"), balance.starting_reputation), 0.0, 5.0)
 	unlocked_zones.assign(data.get("unlocked_zones", ["barrio"]))
 	if not unlocked_zones.has("barrio"):
 		unlocked_zones.append("barrio")
 	var saved_zone := str(data.get("zone_id", "barrio"))
 	zone_id = saved_zone if unlocked_zones.has(saved_zone) and get_zone(saved_zone).id == saved_zone else "barrio"
-	weather = clampi(int(data.get("weather", 0)), 0, 2) as Weather
-	forecast = clampi(int(data.get("forecast", 0)), 0, 2) as Weather
+	weather = clampi(int(_num(data.get("weather"), 0.0)), 0, 2) as Weather
+	forecast = clampi(int(_num(data.get("forecast"), 0.0)), 0, 2) as Weather
 	market_news = data.get("market_news", [])
 	for id in data.get("sell_prices", {}):
 		if get_species(id):
-			set_sell_price(id, float(data["sell_prices"][id]))
+			set_sell_price(id, _num(data["sell_prices"][id], get_species(id).reference_price_per_kg))
 	prices_reviewed = bool(data.get("prices_reviewed", false))
 	var cart: Dictionary = data.get("cart_state", {})
-	cart_state = {"ice": float(cart.get("ice", 0.0)), "fish": cart.get("fish", []), "lemons": int(cart.get("lemons", 0))}
+	cart_state = {"ice": _num(cart.get("ice"), 0.0), "fish": cart.get("fish", []), "lemons": int(_num(cart.get("lemons"), 0.0))}
 	properties = data.get("properties", {})
 	var saved_activity := str(data.get("activity", ""))
 	activity = saved_activity if owns_local(saved_activity) else ""
 	activity_mode = str(data.get("activity_mode", "renovate" if activity != "" else "")) if activity != "" else ""
-	energy = clampf(float(data.get("energy", 100.0)), 0.0, 100.0)
-	mood = clampf(float(data.get("mood", balance.mood_base)), 0.0, 100.0)
+	energy = clampf(_num(data.get("energy"), 100.0), 0.0, 100.0)
+	mood = clampf(_num(data.get("mood"), balance.mood_base), 0.0, 100.0)
 	lifetime = (data.get("lifetime", {}) as Dictionary).duplicate()
 	# Libro de cuentas (las partidas viejas no lo tienen: empieza vacío).
 	history.clear()
@@ -1269,7 +1293,7 @@ func from_save_dict(data: Dictionary) -> bool:
 		# Partida de antes de las misiones: las mejoras ya compradas también cuentan.
 		var bought := 0
 		for key in data.get("tool_levels", {}):
-			bought += maxi(int(data["tool_levels"][key]) - 1, 0)
+			bought += maxi(int(_num(data["tool_levels"][key], 1.0)) - 1, 0)
 		lifetime["tools_count"] = bought
 	for id in data.get("missions_done", []):
 		if not missions_done.has(str(id)):
@@ -1282,7 +1306,7 @@ func from_save_dict(data: Dictionary) -> bool:
 		tutorial[step] = bool(saved_tutorial.get(step, true))
 	for key in data.get("tool_levels", {}):
 		var c := int(key)
-		var level := int(data["tool_levels"][key])
+		var level := int(_num(data["tool_levels"][key], 1.0))
 		if get_tool(c, level):
 			tool_levels[c] = level
 	return true
@@ -1340,6 +1364,9 @@ func get_news_texts(news: Array = market_news) -> PackedStringArray:
 # --- Reputación y afluencia ------------------------------------------
 
 func change_reputation(amount: float) -> void:
+	if not is_finite(amount):
+		push_warning("Cambio de reputación imposible ignorado: %s" % amount)
+		return
 	reputation = clampf(reputation + amount, 0.0, 5.0)
 	reputation_changed.emit(reputation)
 

@@ -11,6 +11,11 @@ var _title: Label
 var _body: Label
 var _tomorrow: Label
 var _zones_box: VBoxContainer
+var _zones_scroll: ScrollContainer
+## Alto de la lista "¿Dónde trabajar mañana?"; con un plan largo y el texto grande se achica (se
+## desplaza) hasta ZONES_MIN_HEIGHT para que el resumen quepa entero en la pantalla.
+const ZONES_HEIGHT := 300.0
+const ZONES_MIN_HEIGHT := 140.0
 var _next_button: Button
 var _map_button: Button
 var _message: Label
@@ -55,9 +60,11 @@ func _build(column: VBoxContainer) -> void:
 	var zones_title := make_label("SUMMARY_WHERE")
 	zones_title.modulate = UIStyle.COLOR_HIGHLIGHT
 	right.add_child(zones_title)
-	# Con muchas zonas y propiedades la lista se desplaza (rueda del ratón o mando).
+	# Con muchas zonas y propiedades la lista se desplaza (rueda del ratón o mando). 300 de alto: con el
+	# texto al 120 % en la Steam Deck el resumen cabe entero en la pantalla.
 	var zones_scroll := ScrollContainer.new()
-	zones_scroll.custom_minimum_size = Vector2(0, 360)
+	zones_scroll.custom_minimum_size = Vector2(0, ZONES_HEIGHT)
+	_zones_scroll = zones_scroll
 	zones_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	zones_scroll.follow_focus = true
 	right.add_child(zones_scroll)
@@ -115,6 +122,7 @@ func show_summary(s: Dictionary) -> void:
 	elif GameState.is_shop_open() and GameState.shop_readiness(GameState.activity).ready:
 		selected_zone = GameState.SHOP_CHOICE_PREFIX + GameState.activity
 	_message.text = ""
+	_body.add_theme_font_size_override("font_size", UIStyle.SIZE_TEXT)
 	_title.text = tr("SUMMARY_TITLE") % [s["day"], GameState.get_weekday_name(s["day"]),
 		s.get("location_name", tr(GameState.get_zone(s["zone"]).name_key))]
 	if s.get("activity_mode", "") in ["renovate", "home"]:
@@ -246,6 +254,7 @@ func _refresh_plan() -> void:
 	_next_button.text = "DEMO_END_BUTTON" if GameState.is_demo_over() else "SUMMARY_NEXT_DAY"
 	_map_button.text = Settings.key_text(tr("SUMMARY_OPEN_MAP"))
 	_tomorrow.text = "\n".join(plan)
+	_fit_height.call_deferred()
 
 	# Si el foco estaba en un botón de la lista, pasa a "Siguiente día" (los botones se rehacen).
 	var focus := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
@@ -336,3 +345,36 @@ func _unlock_zone(zone_id: String) -> void:
 
 func _money(amount: float) -> String:
 	return GameState.format_money(amount)
+
+
+## Con un plan largo (noticias, temporada, consejo del clima) o un día con muchas cifras (la pescadería
+## con empleados) y el texto grande (Steam Deck al 120 %), el resumen se ajusta para caber entero (el
+## botón de dormir siempre se ve): primero se achica la lista de lugares y, si no basta, las cifras del
+## día van con la letra de detalle.
+func _fit_height() -> void:
+	if not is_inside_tree():
+		return
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	# Desde como está ahora (al elegir otro lugar no se vuelve a armar alto por un cuadro): si se pasa,
+	# se achica la lista; si sobra espacio, la lista vuelve a crecer hasta su alto normal.
+	var over := _over_height()
+	var h := _zones_scroll.custom_minimum_size.y
+	if over > 0.0:
+		h = maxf(ZONES_MIN_HEIGHT, h - over)
+	elif h < ZONES_HEIGHT:
+		h = minf(ZONES_HEIGHT, h - over)
+	_zones_scroll.custom_minimum_size.y = h
+	if over > 0.0 and h <= ZONES_MIN_HEIGHT and _over_height() > 0.0:
+		_body.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
+
+
+## Margen arriba y abajo del resumen (en la Steam Deck cada línea cuenta).
+const HEIGHT_MARGIN := 8.0
+
+
+## Cuánto se pasa el resumen del alto que se ve (negativo si cabe).
+func _over_height() -> float:
+	var panel := _column.get_parent() as Control
+	return panel.get_combined_minimum_size().y - (get_viewport_rect().size.y - 2.0 * HEIGHT_MARGIN)

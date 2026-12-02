@@ -51,7 +51,7 @@ func _ready() -> void:
 		if visible:
 			refresh()
 			_scroll.scroll_vertical = 0
-			_back.grab_focus.call_deferred())
+			UIStyle.focus_later(_back))
 
 
 func refresh() -> void:

@@ -158,8 +158,9 @@ func _on_day_ended(summary: Dictionary) -> void:
 ## Cambia de escena si hoy toca otra ubicación.
 func start_next_day(next_choice := "") -> void:
 	GameState.advance_day(next_choice)
-	if autosave and not GameState.quick_test:
-		SaveGame.save()
+	if autosave and not GameState.quick_test and not SaveGame.save():
+		# La partida de ayer sigue guardada; se le avisa al jugador y se intenta otra vez esta noche.
+		GameState.overnight_notes.append(tr("SAVE_FAILED"))
 	if not is_current_location() and change_scene_on_zone_change:
 		get_tree().change_scene_to_file(GameState.get_location_scene_path())
 		return

@@ -90,7 +90,7 @@ func _ready() -> void:
 	_controls.visible = false
 	_controls.closed.connect(func() -> void:
 		_controls.visible = false
-		_controls_button.grab_focus.call_deferred())
+		UIStyle.focus_later(_controls_button))
 	add_child(_controls)
 
 
@@ -102,7 +102,7 @@ func _on_visibility_changed() -> void:
 		_fit_layout()
 		UIStyle.appear(self)
 	if visible and _first_control:
-		_first_control.grab_focus.call_deferred()
+		UIStyle.focus_later(_first_control)
 
 
 ## Dos pares de opciones por fila si caben; si no (por ejemplo, con la interfaz al 140 %),

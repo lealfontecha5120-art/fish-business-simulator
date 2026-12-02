@@ -149,6 +149,14 @@ static func make_centered_panel(parent: Control, min_width := 480.0) -> VBoxCont
 	return column
 
 
+## Le da el foco a `control` un instante después (cuando ya está armado el menú), solo si sigue en
+## pantalla: si en ese tiempo se cerró el menú o cambió la escena, no hace nada (antes era un error).
+static func focus_later(control: Control) -> void:
+	(func() -> void:
+		if is_instance_valid(control) and control.is_inside_tree() and control.is_visible_in_tree():
+			control.grab_focus()).call_deferred()
+
+
 ## El primer control visible que puede recibir el foco dentro de `root` (o null).
 static func first_focusable(root: Node) -> Control:
 	for child in root.get_children():

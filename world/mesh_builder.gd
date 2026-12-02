@@ -9,6 +9,10 @@ extends RefCounted
 
 ## Datos de figuras ya calculadas (la misma figura no se recalcula).
 static var _arrays_cache := {}
+## Tope del caché de formas: cada pescado tiene medidas al azar (sus cortes y espinas son cajitas de esas
+## medidas) y las mallas hechas en el momento se guardan por su número; sin tope crecía todo el día
+## (unos 30 formas y casi 1 MB por día de juego). Al llegar al tope se vacía: es solo para ir más rápido.
+const ARRAYS_CACHE_MAX := 2000
 
 ## Una lista de vértices por material: tipo (ArtMaterials.Kind) → SurfaceTool.
 var _surfaces := {}
@@ -40,8 +44,14 @@ func _surface(kind: int) -> SurfaceTool:
 static func _arrays_of(mesh: PrimitiveMesh) -> Array:
 	var key := "%s:%s" % [mesh.get_class(), _shape_key(mesh)]
 	if not _arrays_cache.has(key):
-		_arrays_cache[key] = mesh.get_mesh_arrays()
+		_remember(key, mesh.get_mesh_arrays())
 	return _arrays_cache[key]
+
+
+static func _remember(key: String, arrays: Array) -> void:
+	if _arrays_cache.size() >= ARRAYS_CACHE_MAX:
+		_arrays_cache.clear()
+	_arrays_cache[key] = arrays
 
 
 static func _shape_key(mesh: PrimitiveMesh) -> String:
@@ -98,7 +108,7 @@ func add_mesh(mesh: ArrayMesh, xform: Transform3D, kind := ArtMaterials.Kind.MAT
 	for s in mesh.get_surface_count():
 		var key := "%d:%d" % [mesh.get_instance_id(), s]
 		if not _arrays_cache.has(key):
-			_arrays_cache[key] = mesh.surface_get_arrays(s)
+			_remember(key, mesh.surface_get_arrays(s))
 		var arrays: Array = _arrays_cache[key]
 		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]

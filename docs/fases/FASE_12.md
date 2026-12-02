@@ -16,7 +16,11 @@
 ## Cómo se mide
 - **Pruebas**: `godot --headless --path . res://tests/test_runner.tscn` (una batería a la vez: dos baterías en paralelo en copias del proyecto comparten la carpeta del usuario y se pisan los archivos de prueba).
 - **Rendimiento**: `tools/arte/medir.sh` (la misma medición de la Fase 11: plaza "calle" y "llena", barrio; Forward+ y OpenGL; Media y Baja). Los FPS de verdad se miden en el PC del jugador con F3 (`docs/arte/medir_fps.md`).
-- **Partida completa con el robot** (nuevo, `tests/bot_campaign.tscn`): juega desde la carretilla hasta la casa en las escenas de verdad, día por día, como un jugador normal (4 s por pescado), y escribe `docs/balance/PARTIDA_ROBOT.md` con el día y el dinero de cada etapa y dónde se atasca. Corre con el tiempo del juego acelerado ×4 (el robot y los clientes hacen lo mismo; solo termina antes).
+- **Partida completa con el robot** (nuevo, `tests/bot_campaign.tscn`): juega desde la carretilla hasta la casa en las escenas de verdad, día por día, como un jugador normal (4 s por pescado), y escribe `docs/balance/PARTIDA_ROBOT.md` con el día y el dinero de cada etapa y dónde se atasca. Corre con el tiempo del juego acelerado ×4 (el robot y los clientes hacen lo mismo; solo termina antes):
+  `godot --headless --fixed-fps 60 --path . res://tests/bot_campaign.tscn -- 150 4.0 12 res://docs/balance/PARTIDA_ROBOT.md 4`
+- **Prueba de estrés** (Paso 1, D-179): el mismo robot con `estres` sigue después de la casa rotando por todos los lugares, cada noche guarda la partida, la abre en un juego "nuevo", compara que quedó igual y arma la escena de cero, y anota memoria, objetos, nodos, nodos huérfanos y tiempo por cuadro de cada día (con `seguir`, solo sigue después de la casa):
+  `godot --headless --fixed-fps 60 --path . res://tests/bot_campaign.tscn -- 60 4.0 7 user://estres.md 4 estres [plata inicial]`
+- **Pantalla de la Steam Deck**: las herramientas de captura aceptan `captura_interfaz=1.2` (texto al 120 %) y `captura_idioma=en`; la prueba automática de la Fase 12 abre todos los menús a 1280×800 con el texto al 120 % y revisa que quepan.
 
 ## Paso 0: preparar ✅
 
@@ -73,3 +77,70 @@
 
 ### Pendiente
 - Nada del Paso 0.
+
+## Paso 1: estabilidad y guardado seguro ✅
+
+### Qué se hizo
+- **Guardado seguro** (`systems/save_game.gd`, D-172): la partida se escribe en un temporal que se vuelve a leer antes de reemplazar a la anterior (que pasa a ser la copia de respaldo). Al abrir se usa el temporal si está entero y es más nuevo (el juego se cerró justo antes de reemplazar la partida); si no, la partida; si no, la copia; y si ninguna está entera, se rescata lo que se pueda. Una partida dañada no se borra ni se sobrescribe: se aparta en `partidas_danadas`. Si la partida es de una versión más nueva del juego, se abre igual y antes de sobrescribirla se guarda una copia con su versión en el nombre.
+- **Versión del formato y migración**: `SaveGame.migrate()` pasa cualquier partida vieja al formato de hoy (cada cambio de formato agrega ahí su paso); las partidas sin versión (Fases 4 a 6) siguen abriendo.
+- **Logros seguros** (D-173): se guardan igual (temporal comprobado y reemplazo); si el archivo está dañado se usa el temporal, y si no sirve se aparta en vez de sobrescribirlo.
+- **Avisos al jugador** (D-174): al empezar el día dice si se abrió la copia de respaldo porque la partida estaba dañada, si se rescató una partida con datos dañados, o si no se pudo guardar (sigue guardado el día anterior y se intenta otra vez esa noche). En la pausa, "Salir del juego (se pierde el día de hoy)" como ya decía "Menú principal" (D-175).
+- **Números imposibles** (infinito o NaN, D-176): no entran al dinero ni a la reputación; si igual llegan, al guardar se escriben como un número (antes quedaban vacíos y la partida no volvía a abrir) y al abrir uno vacío vuelve al de partida nueva.
+- **Errores del registro corregidos**:
+  - el contorno dorado (Fase 11) fallaba al quitarse si una de sus piezas ya no existía (pescado de la vitrina vendido mientras se miraba): 1.348 errores en la partida del robot, y el borde podía quedarse pegado. Ahora salta esas piezas (prueba nueva);
+  - pasar el foco a un botón un instante después de abrir un menú daba error si en ese tiempo se cerraba el menú o cambiaba la escena: una sola función segura (`UIStyle.focus_later`) en todos los menús.
+- **Fuga de memoria** (D-177): el caché de formas de las mallas crecía todo el día (cada pescado tiene medidas al azar y sus cortes y espinas son cajitas de esas medidas): casi 1 MB por día, +45 MB en 60 días. Ahora tiene tope.
+- **Nada cortado en la Steam Deck** (D-178): con 1280×800 y el texto al 120 % (así arranca el juego en la Deck) el tablero del local terminado se salía por los lados, la ferretería escondía "Cerrar" (sobre todo desde la segunda semana) y el resumen del día no cabía en días con noticias, temporada o muchas cifras. Ahora el panel de cada menú nunca pide más ancho del que se ve; el tablero pide 1.830 solo con sus cinco botones (que pasan a dos filas si no caben); la ferretería usa lo más ancho que cabe, lleva lo que falta para comprar en el botón ("Rep. 3.5") y el mensaje junto al dinero; y el resumen achica la lista de lugares (y si hace falta, la letra de las cifras) para caber.
+- **Versión 0.12.0** (D-180).
+- **Partidas de la Fase 10 reales**: además de las 5 hechas a mano, dos que jugó el robot de la Fase 10 (calle con pescado en la carretilla y pescadería con ayudante, domiciliario y pescado en las vitrinas).
+- **Robot**: modo de estrés (D-179) y `seguir`; además rearma la escena como el juego al pasar del local en renovación a la pescadería abierta (antes la pescadería quedaba sin clientes en esa corrida; la partida de referencia del Paso 0 no pasó por ahí: llegó a la pescadería desde la plaza).
+
+### Pruebas nuevas (`tests/fase12_tests.gd`)
+- Guardar deja la partida y su copia y no deja el temporal; la partida lleva la versión del formato.
+- Partida dañada → se abre el temporal (sin aviso: es la más reciente); partida y temporal dañados → la copia, y se le avisa al jugador; temporal entero y más nuevo que la partida → el temporal.
+- Una partida de un juego más nuevo abre igual y se aparta una copia antes de sobrescribirla.
+- Una partida dañada se aparta (no se borra) al reemplazarla, al borrarla y al guardar encima.
+- Dinero, reputación, energía y ánimo infinitos, NaN o vacíos vuelven a valores normales; ganar, cobrar o cambiar la reputación con un número imposible no los daña; **pasando por el archivo**: con la plata en NaN se guarda un número y la partida abre; si el archivo ya tiene la plata vacía, abre la copia; si tampoco la copia sirve, se rescata la partida y se avisa.
+- Cambiar de ranura olvida que la anterior era de un juego más nuevo; borrar una ranura borra sus copias; los logros del archivo y del temporal se juntan.
+- Los logros se guardan sin dejar temporal, se recuperan del temporal y un archivo dañado se aparta.
+- El contorno se quita bien aunque una de sus piezas ya no exista (sin el arreglo, la prueba falla).
+- **Las 7 partidas guardadas con el código de la Fase 10** (`tests/datos/partidas_fase10`: día 1, plaza en el día 12, local a medio renovar, pescadería con casa, Noruega, calle con pescado y pescadería con empleados) abren con su día, su plata y su lugar, y el día empieza en su escena.
+- Guardar y abrir deja todo igual en las 5 zonas, el local en renovación, la pescadería y la casa (la hora no se guarda: el juego guarda al empezar el día).
+- A 1280×800 con el texto al 120 % caben el resumen (también con el plan más largo: viernes, temporada, lluvia y dos noticias), la ferretería (también con mejoras de nivel 2), el mapa, el mayorista, los precios, la compra de un local, la pausa y sus páginas (opciones, cómo jugar, misiones, cuentas), el tablero (en renovación y terminado) y los empleados del local, el menú principal, las ranuras, las opciones y los créditos.
+
+Pruebas completas: 2132 OK, 0 fallos; el registro solo tiene los avisos esperados de las pruebas que dañan partidas o meten números imposibles a propósito.
+
+### Prueba de estrés (D-179)
+| Corrida | Días | Guardar y abrir | Errores en el registro | Objetos y nodos | Huérfanos | Memoria | ms por cuadro (sin ventana) |
+|---|---|---|---|---|---|---|---|
+| Semilla 7, desde cero | 60 (barrio, plaza, local, pescadería, Girón) | 60 de 60 iguales | 0 | estables | 0 | 117 → 183 MB (fuga) | 1,1–3,0 |
+| Semilla 21, con $3.000 | 60 (las 4 zonas de Colombia, local, pescadería y casa) | 60 de 60 iguales | 0 | estables | 0 | 116 → 177 MB (fuga) | 1,0–2,9 |
+| Semilla 7 con el arreglo | 60 | 60 de 60 iguales | 0 | estables | 0 | sube hasta 157 MB y vuelve a ~127 MB al vaciarse el caché; termina en 132 MB: acotada | 1,1–3,0 |
+| Semilla 21 con el arreglo (la corrió el revisor) | 60 | 60 de 60 iguales | 0 | estables | 0 | máximo 148 MB (antes 177); baja los días 12, 32 y 53; termina en 122 MB (antes 162) | — |
+
+- Tiempo por cuadro: en la pescadería no sube; en las calles sube entre 10 y 25 % de la primera a la segunda mitad de la corrida, en las dos semillas. Los objetos y nodos no crecen, así que no es una fuga: hay más clientes (más reputación y temporadas) y más trabajo. Queda anotado para medirlo en el PC del jugador.
+
+- Noruega no entró en las corridas de estrés: con la plata del robot no alcanzó el permiso de $3.000 en 60 días; sus partidas de la Fase 10 sí se prueban (abren y empiezan el día) y su escena está en la medición de rendimiento de la Fase 11.
+
+### Capturas (`docs/fases/fase12/paso1/`)
+- Antes y después del tablero del local y de la ferretería a 1280×800 con el texto al 120 % (y la ferretería en inglés); la pausa con el botón nuevo. Se revisaron 50 capturas de esa pantalla (menús, avisos, calle, local, pescadería y casa) de una partida nueva: ahí los cortes eran esos dos; el revisor encontró los de partidas más avanzadas (ferretería de la segunda semana y resúmenes largos).
+
+### Rendimiento
+Igual que la línea base (`tools/arte/medir.sh`, mismas escenas): plaza llena **310 de 450** llamadas de dibujo (155 de sombras), plaza calle 259 (Baja 182), barrio 253 (Baja 175); OpenGL 263, 314 y 258 (Baja 184). Objetos, triángulos y nodos idénticos. Los FPS del servidor (2 a 12, sin tarjeta de video) cambian solo por la carga del servidor.
+
+### Revisión independiente
+- **Ronda 1: no pasa** (2 hallazgos medios). Se corrigió:
+  - un NaN en la plata se escribía vacío, el guardado lo daba por bueno y en dos noches se perdían la partida y la copia (D-176);
+  - en la Deck la ferretería de la segunda semana y los resúmenes con noticias o temporada se seguían cortando, y la prueba solo miraba una partida nueva (D-178; la prueba ahora tiene esos casos y el tablero terminado);
+  - bajos: copia `.v2` falsa al cambiar de ranura y "Borrar" que no borraba esas copias; aviso de "dañada" cuando se abría el temporal más nuevo; el temporal más nuevo perdía contra la partida; una partida dañada se sobrescribía al guardar encima; el tablero en renovación quedaba muy ancho en PC; la ferretería se salía a lo ancho con el texto al 130–140 %; textos de los avisos y del informe.
+- **Ronda 2: pasa.** Los dos medios y los bajos quedaron resueltos (lo comprobó con sus mismos experimentos: dos noches con la plata en NaN, cierres a mitad de guardado, las 7 partidas de la Fase 10, 12 días de estrés con 0 diferencias y todos los menús en la Deck en español e inglés). Bajos nuevos, ya corregidos:
+  - el tablero del local de la plaza terminado (4 botones) pasaba a dos filas en PC: ahora el ancho se calcula según cuántos botones se ven;
+  - con mando, en la ferretería no se leía completo qué faltaba (el globo de ayuda solo sale con el ratón): ahora sale junto al dinero al enfocar el botón;
+  - el resumen se armaba un cuadro más alto al elegir otro lugar y achicaba la letra aunque ya cabía: ahora se ajusta desde como está y con un margen de 8;
+  - un valor vacío por dentro de una partida (un pescado, una línea del libro) se limpia al abrir cualquier partida, no solo al rescatarla;
+  - si al guardar hay que corregir un número imposible, se avisa, y un precio imposible vuelve al de referencia (no al mínimo).
+
+### Pendiente
+- Con el texto al 130–140 % en la Deck, los menús más largos (ferretería, resumen, tablero) ya no se salen a lo ancho pero se desplazan hacia abajo (rueda o mando).
+- Con el mando, en el tablero terminado de la Deck (botones en dos filas), izquierda y derecha saltan de una fila a otra; se llega a todos los botones.
+- Para otros pasos: el robot compra cada mejora apenas le alcanza y la compra del local se demora (Paso 5).

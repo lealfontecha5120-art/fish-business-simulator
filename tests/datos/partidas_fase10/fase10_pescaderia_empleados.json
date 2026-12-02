@@ -1,0 +1,233 @@
+{
+	"activity": "local_esperanza",
+	"activity_mode": "shop",
+	"cart_state": {
+		"fish": [],
+		"ice": 0.0,
+		"lemons": 0
+	},
+	"day": 3,
+	"employees": [
+		"ayudante",
+		"repartidor"
+	],
+	"energy": 75.0,
+	"forecast": 0,
+	"history": [
+		{
+			"day": 1,
+			"expenses": 143.9,
+			"income": 228.09,
+			"mode": "shop",
+			"place": "local_esperanza",
+			"profit": 84.19,
+			"reputation": 5.0,
+			"served": 44,
+			"weekday": 0
+		},
+		{
+			"day": 2,
+			"expenses": 128.02,
+			"income": 166.5,
+			"mode": "shop",
+			"place": "local_esperanza",
+			"profit": 38.48,
+			"reputation": 5.0,
+			"served": 34,
+			"weekday": 1
+		}
+	],
+	"lifetime": {
+		"assistant_served": 41,
+		"best_day_profit": 84.1900000000001,
+		"days": 2,
+		"deliveries": 8,
+		"fish_sold": 102,
+		"haggles": 0,
+		"inspections_passed": 0,
+		"kg_sold": 67.12,
+		"messes_cleaned": 17,
+		"napas": 17,
+		"profit_streak": 2,
+		"profit_streak_best": 2,
+		"served": 78,
+		"shop_days": 2,
+		"tools_count": 2
+	},
+	"market_news": [
+		{
+			"species": "mojarra",
+			"type": "deal"
+		},
+		{
+			"species": "cachama",
+			"type": "shortage"
+		}
+	],
+	"missions_done": [
+		"reputation_3",
+		"first_local",
+		"renovated",
+		"first_hire",
+		"first_sales",
+		"napas",
+		"first_tool"
+	],
+	"money": 737.670000000001,
+	"mood": 40.0,
+	"prices_reviewed": false,
+	"properties": {
+		"casa_esperanza": {
+			"completed": false,
+			"done": {},
+			"floor": "",
+			"furniture": [],
+			"owned": false,
+			"paint": {},
+			"rewarded": [],
+			"sold": false
+		},
+		"local_esperanza": {
+			"completed": true,
+			"done": {},
+			"floor": "",
+			"furniture": [
+				{
+					"id": "fridge",
+					"rot": 0,
+					"x": 4.0,
+					"z": -2.0
+				},
+				{
+					"id": "display_small",
+					"rot": 0,
+					"x": 2.0,
+					"z": -0.5
+				},
+				{
+					"id": "display_small",
+					"rot": 0,
+					"x": -0.5,
+					"z": -0.5
+				},
+				{
+					"id": "steel_table",
+					"rot": 0,
+					"x": 1.0,
+					"z": -3.0
+				},
+				{
+					"id": "register",
+					"rot": 0,
+					"x": -1.5,
+					"z": 1.5
+				},
+				{
+					"id": "plant",
+					"rot": 0,
+					"x": 4.25,
+					"z": 3.25
+				},
+				{
+					"id": "aquarium",
+					"rot": 0,
+					"x": 3.5,
+					"z": 2.0
+				}
+			],
+			"messes": [],
+			"owned": true,
+			"paint": {},
+			"rewarded": [],
+			"sold": false,
+			"stock": {
+				"fish": [
+					{
+						"freshness": 79.2799298037728,
+						"species": "mojarra",
+						"steps": [],
+						"weight": 0.37
+					},
+					{
+						"freshness": 78.3647805452741,
+						"species": "mojarra",
+						"steps": [],
+						"weight": 0.43
+					},
+					{
+						"freshness": 84.5760928721015,
+						"species": "bagre",
+						"steps": [],
+						"weight": 1.44
+					},
+					{
+						"freshness": 78.6333500333189,
+						"species": "mojarra",
+						"steps": [],
+						"weight": 0.61
+					},
+					{
+						"freshness": 77.4817263813774,
+						"species": "mojarra",
+						"steps": [],
+						"weight": 0.61
+					},
+					{
+						"freshness": 78.1700269430368,
+						"species": "mojarra",
+						"steps": [],
+						"weight": 0.58
+					}
+				],
+				"ice": 100.0,
+				"lemons": 3
+			}
+		},
+		"local_plaza": {
+			"completed": false,
+			"done": {},
+			"floor": "",
+			"furniture": [],
+			"owned": false,
+			"paint": {},
+			"rewarded": [],
+			"sold": false
+		}
+	},
+	"reputation": 5.0,
+	"saved_at": 1796239982.9388,
+	"sell_prices": {
+		"bacalao": 10.0,
+		"bagre": 8.0,
+		"bocachico": 4.4,
+		"caballa": 6.0,
+		"cachama": 4.6,
+		"corvina": 9.5,
+		"mojarra": 5.0,
+		"pargo": 13.0,
+		"salmon": 14.0
+	},
+	"tool_levels": {
+		"0": 2,
+		"1": 1,
+		"2": 1,
+		"3": 1,
+		"4": 2,
+		"5": 1,
+		"6": 1,
+		"7": 1
+	},
+	"tutorial": {
+		"bought": true,
+		"day_done": true,
+		"prepared": true,
+		"prices": false,
+		"sold": true
+	},
+	"unlocked_zones": [
+		"barrio"
+	],
+	"version": 1,
+	"weather": 1,
+	"zone_id": "barrio"
+}

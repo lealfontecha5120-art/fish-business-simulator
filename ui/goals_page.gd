@@ -35,7 +35,7 @@ func _ready() -> void:
 	visibility_changed.connect(func() -> void:
 		if visible:
 			refresh()
-			back.grab_focus.call_deferred())
+			UIStyle.focus_later(back))
 
 
 func _process(delta: float) -> void:

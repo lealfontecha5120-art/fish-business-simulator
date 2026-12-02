@@ -1,0 +1,57 @@
+{
+	"activity": "",
+	"activity_mode": "",
+	"cart_state": {
+		"fish": [],
+		"ice": 0.0,
+		"lemons": 0
+	},
+	"day": 1,
+	"employees": [],
+	"energy": 100.0,
+	"forecast": 0,
+	"history": [],
+	"lifetime": {},
+	"market_news": [],
+	"missions_done": [],
+	"money": 35.0,
+	"mood": 40.0,
+	"prices_reviewed": false,
+	"properties": {},
+	"reputation": 2.5,
+	"saved_at": 1796233334.78646,
+	"sell_prices": {
+		"bacalao": 10.0,
+		"bagre": 8.0,
+		"bocachico": 4.4,
+		"caballa": 6.0,
+		"cachama": 4.6,
+		"corvina": 9.5,
+		"mojarra": 5.0,
+		"pargo": 13.0,
+		"salmon": 14.0
+	},
+	"tool_levels": {
+		"0": 1,
+		"1": 1,
+		"2": 1,
+		"3": 1,
+		"4": 1,
+		"5": 1,
+		"6": 1,
+		"7": 1
+	},
+	"tutorial": {
+		"bought": false,
+		"day_done": false,
+		"prepared": false,
+		"prices": false,
+		"sold": false
+	},
+	"unlocked_zones": [
+		"barrio"
+	],
+	"version": 1,
+	"weather": 0,
+	"zone_id": "barrio"
+}

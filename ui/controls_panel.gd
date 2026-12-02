@@ -53,8 +53,9 @@ func _ready() -> void:
 
 
 func _focus_first_change() -> void:
+	# Se llama un instante después de abrir: si en ese tiempo se cerró o cambió la escena, no hace nada.
 	var c := UIStyle.first_focusable(_grid)
-	if c and visible:
+	if c and is_visible_in_tree():
 		c.grab_focus()
 
 
@@ -89,10 +90,10 @@ func refresh() -> void:
 			first = change
 		if action == focused_action:
 			refocus = change
-	if refocus:
+	if refocus and refocus.is_inside_tree():
 		refocus.grab_focus()
 	elif visible and is_inside_tree() and get_viewport().gui_get_focus_owner() == null and first:
-		first.grab_focus.call_deferred()
+		UIStyle.focus_later(first)
 
 
 func start_listening(action: String) -> void:

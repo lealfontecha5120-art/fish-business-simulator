@@ -25,7 +25,7 @@ OPT_UPSCALER,"Al bajar la escala, usar","When lowering the scale, use"
 OPT_UPSCALER_BILINEAR,Básico,Basic
 OPT_UPSCALER_FSR1,AMD FSR 1 (rápido),AMD FSR 1 (fast)
 OPT_UPSCALER_FSR2,AMD FSR 2 (mejor calidad),AMD FSR 2 (best quality)
-OPT_UPSCALER_HINT,"Solo funciona con la escala de resolución 3D por debajo de 100 % (y no con el renderizador de respaldo). FSR 1 es rápido; FSR 2 se ve mejor pero es más pesado.","Only works with the 3D resolution scale below 100% (and not with the fallback renderer). FSR 1 is fast; FSR 2 looks better but is heavier."
+OPT_UPSCALER_HINT,Solo funciona con la escala de resolución 3D por debajo de 100 % (y no con el renderizador de respaldo). FSR 1 es rápido; FSR 2 se ve mejor pero es más pesado.,Only works with the 3D resolution scale below 100% (and not with the fallback renderer). FSR 1 is fast; FSR 2 looks better but is heavier.
 OPT_FOV,Campo de visión,Field of view
 OPT_SENSITIVITY,Sensibilidad del ratón,Mouse sensitivity
 OPT_INVERT_Y,Invertir eje vertical,Invert vertical axis
@@ -258,6 +258,7 @@ MENU_CONFIRM_YES,"Sí, empezar de nuevo","Yes, start over"
 MENU_CONFIRM_NO,"No, volver","No, go back"
 MENU_SAVE_BROKEN,La partida guardada está dañada,The saved game is damaged
 MENU_MAIN_MENU_LOSE_DAY,Menú principal (se pierde el día de hoy),Main menu (today's progress is lost)
+MENU_QUIT_LOSE_DAY,Salir del juego (se pierde el día de hoy),Quit game (today's progress is lost)
 PROMPT_TOOL_SHOP,{interact}: entrar a la ferretería,{interact}: enter the hardware store
 SHOP_SIGN,FERRETERÍA,HARDWARE STORE
 SHOP_HINT,{interact}: herramientas y mejoras,{interact}: tools and upgrades
@@ -302,6 +303,8 @@ TOOL_VEHICLE_3,Puesto fijo en la plaza,Fixed stall at the market hall
 TOOL_MAX_LEVEL,Ya tiene el mejor nivel,You already have the best level
 TOOL_NEEDS_REPUTATION,Necesita reputación %.1f,Needs reputation %.1f
 TOOL_NEEDS_ZONE,Necesita el permiso de %s,Needs the permit for %s
+TOOL_NEEDS_REPUTATION_SHORT,Rep. %.1f,Rep. %.1f
+TOOL_NEEDS_ZONE_SHORT,Sin permiso,No permit
 WHOLESALE_BUY_LEMONS,Comprar limones,Buy limes
 WHOLESALE_LEMON_ROW,Limones para la ñapa: %s por %d. En la carretilla: %d,Limes for ñapas: %s for %d. In the cart: %d
 WHOLESALE_LEMONS_BOUGHT,Limones guardados en la carretilla,Limes stored in the cart
@@ -863,3 +866,6 @@ FURN_HAMMOCK,Hamaca,Hammock
 FURN_ARMCHAIR,Sillón,Armchair
 FURN_PALM,Matera grande,Large potted plant
 WEDDING_TOO_EXPENSIVE,La organizadora del matrimonio vio los precios de la pizarra y se fue: muy caros para el matrimonio,The wedding planner saw your prices on the board and left: too expensive for the wedding
+SAVE_RESTORED_BACKUP,Su partida guardada estaba dañada: se abrió la copia de seguridad más reciente,Your saved game was damaged: the most recent backup was loaded
+SAVE_FAILED,No se pudo guardar la partida (¿disco lleno o archivo bloqueado?). Sigue guardado el día anterior; se intentará otra vez esta noche,The game could not be saved (disk full or file locked?). The previous day is still saved; it will try again tonight
+SAVE_REPAIRED,Su partida tenía datos dañados: se recuperó todo lo que se pudo,Your saved game had damaged data: everything that could be recovered was loaded

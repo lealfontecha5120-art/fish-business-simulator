@@ -43,7 +43,7 @@ func _ready() -> void:
 		if visible:
 			_scroll.scroll_vertical = 0
 			UIStyle.appear(self)
-			_back.grab_focus.call_deferred())
+			UIStyle.focus_later(_back))
 
 
 func _notification(what: int) -> void:

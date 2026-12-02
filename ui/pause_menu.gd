@@ -46,7 +46,9 @@ func _ready() -> void:
 	main_menu_button.custom_minimum_size.x = 520
 	main_menu_button.pressed.connect(_go_to_main_menu)
 	column.add_child(main_menu_button)
-	var quit_button := UIStyle.make_button("MENU_QUIT")
+	# Se guarda al empezar cada día: si sale ahora, el día de hoy se pierde (se avisa igual que en el menú principal).
+	var quit_button := UIStyle.make_button("MENU_QUIT_LOSE_DAY")
+	quit_button.custom_minimum_size.x = 520
 	quit_button.pressed.connect(func() -> void:
 		Settings.flush()
 		get_tree().quit())
@@ -99,7 +101,7 @@ func open() -> void:
 	UIStyle.appear(_root)
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_resume_button.grab_focus.call_deferred()
+	UIStyle.focus_later(_resume_button)
 
 
 func resume() -> void:
@@ -139,7 +141,7 @@ func _close_options() -> void:
 	_goals.visible = false
 	ledger.visible = false
 	_root.visible = true
-	_resume_button.grab_focus.call_deferred()
+	UIStyle.focus_later(_resume_button)
 
 
 func _go_to_main_menu() -> void:

@@ -1,0 +1,174 @@
+{
+	"activity": "local_esperanza",
+	"activity_mode": "renovate",
+	"cart_state": {
+		"fish": [
+			{
+				"freshness": 80.0,
+				"species": "mojarra",
+				"steps": [],
+				"weight": 1.2
+			}
+		],
+		"ice": 55.0,
+		"lemons": 3
+	},
+	"day": 12,
+	"employees": [],
+	"energy": 100.0,
+	"forecast": 1,
+	"history": [
+		{
+			"day": 1,
+			"expenses": 40.0,
+			"income": 91.0,
+			"mode": "",
+			"profit": 51.0,
+			"zone": "barrio"
+		},
+		{
+			"day": 2,
+			"expenses": 40.0,
+			"income": 92.0,
+			"mode": "",
+			"profit": 52.0,
+			"zone": "barrio"
+		},
+		{
+			"day": 3,
+			"expenses": 40.0,
+			"income": 93.0,
+			"mode": "",
+			"profit": 53.0,
+			"zone": "barrio"
+		},
+		{
+			"day": 4,
+			"expenses": 40.0,
+			"income": 94.0,
+			"mode": "",
+			"profit": 54.0,
+			"zone": "barrio"
+		},
+		{
+			"day": 5,
+			"expenses": 40.0,
+			"income": 95.0,
+			"mode": "",
+			"profit": 55.0,
+			"zone": "barrio"
+		},
+		{
+			"day": 6,
+			"expenses": 40.0,
+			"income": 96.0,
+			"mode": "",
+			"profit": 56.0,
+			"zone": "barrio"
+		},
+		{
+			"day": 7,
+			"expenses": 40.0,
+			"income": 97.0,
+			"mode": "",
+			"profit": 57.0,
+			"zone": "barrio"
+		},
+		{
+			"day": 8,
+			"expenses": 40.0,
+			"income": 98.0,
+			"mode": "",
+			"profit": 58.0,
+			"zone": "barrio"
+		},
+		{
+			"day": 9,
+			"expenses": 40.0,
+			"income": 99.0,
+			"mode": "",
+			"profit": 59.0,
+			"zone": "barrio"
+		},
+		{
+			"day": 10,
+			"expenses": 40.0,
+			"income": 100.0,
+			"mode": "",
+			"profit": 60.0,
+			"zone": "barrio"
+		},
+		{
+			"day": 11,
+			"expenses": 40.0,
+			"income": 101.0,
+			"mode": "",
+			"profit": 61.0,
+			"zone": "barrio"
+		}
+	],
+	"lifetime": {},
+	"market_news": [],
+	"missions_done": [
+		"first_tool"
+	],
+	"money": 380.0,
+	"mood": 40.0,
+	"prices_reviewed": false,
+	"properties": {
+		"local_esperanza": {
+			"completed": false,
+			"done": {
+				"dirt": [
+					"Dirt1"
+				],
+				"trash": [
+					"Trash1"
+				]
+			},
+			"floor": "",
+			"furniture": [],
+			"owned": true,
+			"paint": {},
+			"rewarded": [],
+			"sold": false
+		}
+	},
+	"reputation": 3.9,
+	"saved_at": 1796233334.78697,
+	"sell_prices": {
+		"bacalao": 10.0,
+		"bagre": 8.0,
+		"bocachico": 4.4,
+		"caballa": 6.0,
+		"cachama": 4.6,
+		"corvina": 9.5,
+		"mojarra": 5.0,
+		"pargo": 13.0,
+		"salmon": 14.0
+	},
+	"tool_levels": {
+		"0": 2,
+		"1": 2,
+		"2": 2,
+		"3": 2,
+		"4": 2,
+		"5": 2,
+		"6": 2,
+		"7": 2
+	},
+	"tutorial": {
+		"bought": false,
+		"day_done": false,
+		"prepared": false,
+		"prices": false,
+		"sold": false
+	},
+	"unlocked_zones": [
+		"barrio",
+		"plaza"
+	],
+	"version": 1,
+	"weather": 2,
+	"zone_id": "barrio"
+}

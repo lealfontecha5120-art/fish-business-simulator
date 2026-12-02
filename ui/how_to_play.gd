@@ -61,7 +61,7 @@ func refresh() -> void:
 		# Esta página explica el teclado y el mando: las teclas se muestran siempre.
 		label.text = Settings.key_text(tr(_texts[label]), true)
 	if visible and is_inside_tree():
-		_back.grab_focus.call_deferred()
+		UIStyle.focus_later(_back)
 
 
 func _process(delta: float) -> void:

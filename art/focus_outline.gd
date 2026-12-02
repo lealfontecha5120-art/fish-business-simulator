@@ -38,9 +38,11 @@ func get_target() -> Node:
 
 func clear() -> void:
 	for entry: Array in _changed:
-		var gi := entry[0] as GeometryInstance3D
-		if not is_instance_valid(gi):
+		# Una pieza que ya no existe (por ejemplo, pescado de la vitrina que se vendió mientras se miraba)
+		# se salta antes de convertirla: convertir un objeto liberado es un error y cortaba la limpieza.
+		if not is_instance_valid(entry[0]):
 			continue
+		var gi := entry[0] as GeometryInstance3D
 		if entry[1] < 0:
 			gi.material_override = entry[2]
 		else:

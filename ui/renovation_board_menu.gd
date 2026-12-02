@@ -15,8 +15,14 @@ var _staff: Button
 var _sell: Button
 
 
+## Ancho del tablero: al menos 1.400, y lo justo para tener todos sus botones en una fila (terminado
+## tiene cuatro o cinco); si no cabe, como en la Steam Deck al 120 %, pasan a dos filas.
+const WIDTH := 1400.0
+var _row: HFlowContainer
+
+
 func _init() -> void:
-	panel_width = 1400.0
+	panel_width = WIDTH
 
 
 func _site() -> RenovationSite:
@@ -58,9 +64,11 @@ func _build(column: VBoxContainer) -> void:
 	_message.modulate = UIStyle.COLOR_HIGHLIGHT
 	column.add_child(_message)
 
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 16)
+	var row := HFlowContainer.new()
+	_row = row
+	row.alignment = FlowContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("h_separation", 16)
+	row.add_theme_constant_override("v_separation", 12)
 	column.add_child(row)
 	_keep = UIStyle.make_button("RENO_KEEP")
 	_keep.pressed.connect(func() -> void: _message.text = Settings.key_text(tr("RENO_KEPT")))
@@ -131,6 +139,10 @@ func refresh() -> void:
 	_keep.visible = p.completed and p.owned and local.total_objects() > 0
 	_sell.visible = p.completed and p.owned
 	_staff.visible = p.completed and p.owned and local.kind == "shop"
+	var buttons := _row.get_children().filter(func(b: Control) -> bool: return b.visible).size()
+	panel_width = maxf(WIDTH, buttons * 340.0 + (buttons - 1) * 16.0 + 70.0)
+	if visible:
+		_fit_width()
 	_sell.text = tr("RENO_SELL") % GameState.format_money(GameState.sale_value(local.id))
 
 
