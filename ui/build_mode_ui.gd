@@ -13,6 +13,7 @@ var _message: Label
 var _checklist: Label
 var _tabs: HBoxContainer
 var _cards: HBoxContainer
+var _cards_scroll: ScrollContainer
 var _info: Label
 
 
@@ -74,13 +75,13 @@ func _ready() -> void:
 		tab.add_theme_font_size_override("font_size", 18)
 		tab.pressed.connect(_set_category.bind(c))
 		_tabs.add_child(tab)
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(0, 120)
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	bottom_box.add_child(scroll)
+	_cards_scroll = ScrollContainer.new()
+	_cards_scroll.custom_minimum_size = Vector2(0, 120)
+	_cards_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	bottom_box.add_child(_cards_scroll)
 	_cards = HBoxContainer.new()
 	_cards.add_theme_constant_override("separation", 10)
-	scroll.add_child(_cards)
+	_cards_scroll.add_child(_cards)
 	_info = Label.new()
 	_info.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -101,7 +102,10 @@ func refresh() -> void:
 	for i in _tabs.get_child_count():
 		(_tabs.get_child(i) as Button).modulate = UIStyle.COLOR_HIGHLIGHT if categories[i] == category else Color.WHITE
 	for child in _cards.get_children():
+		# Se ocultan ya (no se acomodan con las nuevas) y se borran al final del cuadro.
+		(child as Control).visible = false
 		child.queue_free()
+	var selected_card: Button = null
 	for f in GameState.furniture:
 		if f.category != category:
 			continue
@@ -116,9 +120,13 @@ func refresh() -> void:
 			card.disabled = true
 		if build.selected == f:
 			card.modulate = UIStyle.COLOR_HIGHLIGHT
+			selected_card = card
 		card.pressed.connect(_on_card.bind(f))
 		card.mouse_entered.connect(_show_info.bind(f))
 		_cards.add_child(card)
+	# Con el mando, la lista se desplaza hasta el mueble elegido (después de acomodar las tarjetas).
+	if selected_card:
+		_cards_scroll.ensure_control_visible.call_deferred(selected_card)
 	_update_checklist()
 
 

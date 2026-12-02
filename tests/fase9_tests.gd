@@ -1059,6 +1059,38 @@ func _test_audit_fixes_ui() -> void:
 		await get_tree().process_frame
 	var camera_notices := [0]
 	local_site.player.camera_mode_changed.connect(func(_tp: bool) -> void: camera_notices[0] += 1)
+	# Modo construir con mando: la lista de muebles sigue al elegido con la cruceta
+	Settings.set_value("ui_scale", 1.4)
+	var build_ui: BuildModeUI = local_site.build_mode.ui
+	local_site.build_mode.enter()
+	# Hoy caben todos; con más muebles (por ejemplo, packs CC0) la lista se desborda: se simulan 10 más.
+	var biggest: int = build_ui.categories[0]
+	var base: FurnitureData = null
+	for f in GameState.furniture:
+		if f.category == biggest and not f.is_floor() and f.required_reputation <= GameState.reputation:
+			base = f
+	var extra: Array[FurnitureData] = []
+	for i in 10:
+		var copy := base.duplicate() as FurnitureData
+		copy.id = "%s_prueba_%d" % [base.id, i]
+		extra.append(copy)
+		GameState.furniture.append(copy)
+	var most := build_ui.items_in_category().size() if build_ui.category == biggest else 0
+	build_ui._set_category(biggest)
+	most = build_ui.items_in_category().size()
+	build_ui.cycle_item(-1)
+	for i in 3:
+		await get_tree().process_frame
+	var picked: Button = null
+	for card in build_ui._cards.get_children():
+		if (card as Control).visible and (card as Control).modulate == UIStyle.COLOR_HIGHLIGHT:
+			picked = card
+	check(picked != null and build_ui._cards_scroll.get_global_rect().grow(1.0).encloses(picked.get_global_rect()),
+		"con la cruceta, la lista de muebles se desplaza hasta el elegido (%d muebles, lista de %.0f px)" % [most, build_ui._cards_scroll.size.x])
+	local_site.build_mode.exit()
+	for copy in extra:
+		GameState.furniture.erase(copy)
+	Settings.set_value("ui_scale", 1.0)
 	local_site.hud.set_photo_mode(true)
 	local_site.build_mode.enter()
 	local_site.build_mode.exit()
