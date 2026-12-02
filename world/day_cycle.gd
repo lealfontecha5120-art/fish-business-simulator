@@ -184,20 +184,22 @@ func _process(_delta: float) -> void:
 		rain.global_position = follow.global_position + Vector3(0, 9, 0)
 		# Al nivel de la calzada (no a la altura de los pies: en el andén quedaban flotando).
 		rain_splash.global_position = Vector3(follow.global_position.x, 0.045, follow.global_position.z)
-		# Y unas pocas alrededor del jugador, sobre el piso donde está parado (si no es la calzada).
-		var floor_y := _floor_under(follow)
-		rain_splash_near.emitting = floor_y > 0.09
+		# Y unas pocas delante del jugador (donde mira: el andén con la carretilla, las tablas del
+		# muelle), sobre ese piso si queda más alto que la calzada.
+		var ahead := follow.global_position - follow.global_basis.z * 2.0
+		var floor_y := _floor_at(ahead, follow)
+		rain_splash_near.emitting = floor_y > 0.05 and floor_y < 0.3  # pisos bajos (no la carretilla ni la gente)
 		if rain_splash_near.emitting:
-			rain_splash_near.global_position = Vector3(follow.global_position.x, floor_y + 0.02, follow.global_position.z)
+			rain_splash_near.global_position = Vector3(ahead.x, floor_y + 0.02, ahead.z)
 
 
-## Altura del piso bajo un nodo (rayo hacia abajo), o -1 si no hay piso.
-func _floor_under(node: Node3D) -> float:
-	var from := node.global_position + Vector3(0, 0.4, 0)
+## Altura del piso en un punto (rayo hacia abajo), o -1 si no hay piso. `ignore` no cuenta (el jugador).
+func _floor_at(point: Vector3, ignore: Node3D) -> float:
+	var from := point + Vector3(0, 0.6, 0)
 	var query := PhysicsRayQueryParameters3D.create(from, from + Vector3(0, -2.0, 0))
-	if node is CollisionObject3D:
-		query.exclude = [(node as CollisionObject3D).get_rid()]
-	var hit := node.get_world_3d().direct_space_state.intersect_ray(query)
+	if ignore is CollisionObject3D:
+		query.exclude = [(ignore as CollisionObject3D).get_rid()]
+	var hit := ignore.get_world_3d().direct_space_state.intersect_ray(query)
 	return (hit.position as Vector3).y if not hit.is_empty() else -1.0
 
 

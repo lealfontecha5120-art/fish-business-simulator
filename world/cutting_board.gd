@@ -102,8 +102,12 @@ func _particle_look(step: int) -> void:
 		var m := StandardMaterial3D.new()
 		m.vertex_color_use_as_albedo = true
 		m.vertex_color_is_srgb = true
-		m.metallic = 0.85
-		m.roughness = 0.12
+		# Plateadas y con un poco de luz propia: brillan sobre la tabla (muy metálicas salían grises).
+		m.metallic = 0.3
+		m.roughness = 0.3
+		m.emission_enabled = true
+		m.emission = Color(0.55, 0.6, 0.68)
+		m.emission_energy_multiplier = 0.35
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		_scale_mesh.material = m
 	var scaling := step == FishOrder.Step.SCALE

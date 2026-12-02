@@ -503,7 +503,8 @@ Un revisor que no hizo el trabajo comparó las capturas con las del Paso 4 y mid
   - la sombrita de las palomas de la plaza queda encima de las baldosas;
   - el palo del trapero ya no se mete bajo el piso y la captura del juego muestra las escamas al escamar.
   - Quedan pendientes (bajos): el contorno de piezas lejos del centro de su malla (el palo de la sombrilla) sale de un lado; el viento mueve copas y toldos enteros; las partículas lejanas se siguen simulando; el pescado del regateo flota a la altura de la cadera; los botes casi no se mueven.
-- **Ronda 3**: en curso.
+- **Ronda 3: no pasa** por el trapero: iba fijo al antebrazo, que subía y bajaba, así que la cabeza se clavaba en el piso y después flotaba. Se corrigió: los brazos del aseador quedan casi fijos, el vaivén va de lado y el palo se orienta en cada cuadro desde la mano hacia un punto del piso que va y viene (la cabeza se desliza por el piso). También: salpicaduras delante del jugador sobre el andén y las tablas del muelle; escamas plateadas con un poco de luz propia; quien tiene las dos manos ocupadas (la organizadora de bodas) paga sin billete. Pruebas completas: 2082 OK, 0 fallos.
+- **Ronda 4** (confirmación): en curso.
 
 ---
 

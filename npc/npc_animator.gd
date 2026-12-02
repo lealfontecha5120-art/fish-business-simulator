@@ -44,6 +44,11 @@ var _props := {}
 var _extras: Array = []
 ## Balde en el piso mientras trapea (el aseador).
 var _floor_bucket: Node3D
+## Trapero: el palo sale de la mano derecha hacia un punto del piso que va y viene (se orienta en cada
+## cuadro, así la cabeza del trapero se desliza por el piso sin clavarse ni flotar).
+var _mop_stick: MeshInstance3D
+var _mop_head: MeshInstance3D
+var _mop_hand_local := Vector3.ZERO
 ## Pose de este cuadro (hueso → ángulos de Euler).
 var _pose := {}
 ## Lejos de la cámara se anima menos seguido (segundos que faltan para la próxima vez).
@@ -125,6 +130,7 @@ func _process(delta: float) -> void:
 	_base_pose(walking, delta)
 	_mood_pose(walking)
 	_apply()
+	_update_mop()
 
 
 ## Gira el cuerpo hacia donde camina o, quieta, hacia lo que mira (en cada cuadro).
@@ -185,7 +191,7 @@ func _mood_pose(walking: bool) -> void:
 		_set_prop("knife", false)
 	if _mood != &"work_mop" and "bucket" in _extras:
 		# El aseador lleva su balde en la mano cuando no está trapeando.
-		_set_prop("mop", false)
+		_show_mop(false)
 		_set_prop("bucket", true)
 		_show_floor_bucket(false)
 	match _mood:
@@ -213,12 +219,14 @@ func _mood_pose(walking: bool) -> void:
 			_plus("Head", Vector3(sin(_time * 3.0) * 0.06, 0, 0))
 		&"happy", &"paid", &"grumble":
 			if _mood_time < 0.7:
-				# Paga: estira el brazo libre con un billete en la mano.
-				var pay := "R" if not _hand_busy(true) else "L"
-				_put("Arm" + pay, Vector3(1.1, 0, 0.05 if pay == "R" else -0.05))
-				_put("Forearm" + pay, Vector3(0.15, 0, 0))
+				# Paga: estira el brazo libre con un billete en la mano (con las dos manos ocupadas,
+				# como la organizadora con su carpeta y su ramo, solo se inclina un poco).
+				var pay := "R" if not _hand_busy(true) else ("L" if not _hand_busy(false) else "")
+				if pay != "":
+					_put("Arm" + pay, Vector3(1.1, 0, 0.05 if pay == "R" else -0.05))
+					_put("Forearm" + pay, Vector3(0.15, 0, 0))
+					_set_prop("bill", true)
 				_plus("Chest", Vector3(-0.08, 0, 0))
-				_set_prop("bill", true)
 			else:
 				_set_prop("bill", false)
 				# Se va con su bolsa en la mano derecha; contenta, se despide con la izquierda;
@@ -258,16 +266,18 @@ func _mood_pose(walking: bool) -> void:
 				_plus("Chest", Vector3(-0.12, 0, 0))
 		&"work_mop":
 			# Aseador trapeando con las dos manos en el trapero y el balde en el piso.
-			_set_prop("mop", not walking)
+			_show_mop(not walking)
 			_set_prop("bucket", walking)
 			_show_floor_bucket(not walking)
 			if not walking:
-				var mop := sin(_time * 3.5)
-				_put("ArmR", Vector3(0.6 + mop * 0.3, 0, 0))
-				_put("ArmL", Vector3(0.5 + mop * 0.3, 0, 0))
-				_put("ForearmR", Vector3(0.5, 0, 0))
-				_put("ForearmL", Vector3(0.6, 0, 0))
-				_plus("Chest", Vector3(-0.18, mop * 0.12, 0))
+				# Brazos casi fijos, con las manos a la altura de la cintura; el vaivén va de lado (gira
+				# el pecho) y el palo sigue a la cabeza del trapero por el piso.
+				var sway := sin(_time * MOP_SWAY_RATE)
+				_put("ArmR", Vector3(0.45, 0, 0.05))
+				_put("ArmL", Vector3(0.5, 0, 0.12))
+				_put("ForearmR", Vector3(0.55, 0, 0))
+				_put("ForearmL", Vector3(0.8, -0.35, 0))
+				_plus("Chest", Vector3(-0.18, sway * 0.22, 0))
 				_plus("Head", Vector3(-0.2, 0, 0))
 		&"inspect":
 			# Inspector anotando en su tabla.
@@ -331,9 +341,6 @@ func _set_prop(key: String, show: bool) -> void:
 					(HAND_R if right else HAND_L) + Vector3(0, -0.03, -0.05), _build_bill, Vector3(-1.25, 0, 0))
 			"knife":
 				_props[key] = _attach("KnifeAttachment", "ForearmR", HAND_R + Vector3(0, -0.02, -0.03), _build_knife)
-			"mop":
-				# El palo baja hacia el piso delante de la persona mientras trapea.
-				_props[key] = _attach("MopAttachment", "ForearmR", HAND_R + Vector3(0, -0.02, -0.03), _build_mop, Vector3(-0.73, 0, 0))
 			"bucket":
 				_props[key] = _attach("BucketAttachment", "ForearmR", Vector3(0.27, 0.72, 0.0), _build_bucket)
 			_:
@@ -341,6 +348,56 @@ func _set_prop(key: String, show: bool) -> void:
 	var node := _props[key] as Node3D
 	if node:
 		node.visible = show
+
+
+## Muestra u oculta el trapero (lo arma la primera vez).
+func _show_mop(show: bool) -> void:
+	if _mop_stick == null:
+		var bone: int = _bones.get("ForearmR", -1)
+		if not show or _skeleton == null or bone < 0:
+			return
+		_mop_hand_local = _skeleton.get_bone_global_rest(bone).affine_inverse() * (HAND_R + Vector3(0, -0.02, -0.03))
+		var stick := MeshBuilder.new()
+		stick.add_cylinder(0.014, 1.0, Vector3(0, -0.5, 0), Palette.color("madera_oscura"))
+		_mop_stick = stick.commit_to(_body, "MopStick")
+		_mop_stick.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var head := MeshBuilder.new()
+		head.add_box(Vector3(0.32, 0.05, 0.12), Vector3(0, 0.025, 0), Palette.color("blanco_hueso"))
+		_mop_head = head.commit_to(_body, "MopHead")
+		_mop_head.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_mop_stick.visible = show
+	_mop_head.visible = show
+
+
+## El palo va de la mano derecha a un punto del piso delante de la persona que va de un lado al otro.
+func _update_mop() -> void:
+	if _mop_stick == null or not _mop_stick.visible:
+		return
+	var bone: int = _bones.get("ForearmR", -1)
+	var hand := _skeleton.global_transform * (_skeleton.get_bone_global_pose(bone) * _mop_hand_local)
+	var forward := -_body.global_basis.z
+	forward.y = 0.0
+	forward = forward.normalized()
+	var side := _body.global_basis.x
+	side.y = 0.0
+	side = side.normalized()
+	var target := _body.global_position + forward * 0.7 + side * sin(_time * MOP_SWAY_RATE) * 0.35
+	target.y = _body.global_position.y + 0.005
+	var dir := target - hand
+	var length := dir.length()
+	if length < 0.1:
+		return
+	var y_axis := -dir / length
+	var x_axis := y_axis.cross(forward)
+	x_axis = x_axis.normalized() if x_axis.length() > 0.01 else side
+	var z_axis := x_axis.cross(y_axis).normalized()
+	_mop_stick.global_transform = Transform3D(Basis(x_axis, y_axis * length, z_axis), hand)
+	_mop_head.global_position = target
+	_mop_head.global_rotation = Vector3(0, _body.global_rotation.y, 0)
+
+
+## El trapeo va y viene de lado (vueltas por segundo en radianes).
+const MOP_SWAY_RATE := 1.8
 
 
 func _show_floor_bucket(show: bool) -> void:
@@ -402,11 +459,6 @@ static func _build_knife(mb: MeshBuilder) -> void:
 	mb.add_box(Vector3(0.025, 0.1, 0.025), Vector3(0, -0.03, 0), Palette.color("azul_noche"))
 	mb.add_box(Vector3(0.006, 0.17, 0.035), Vector3(0, -0.16, 0), Palette.color("zinc").lightened(0.35), Vector3.ZERO,
 		ArtMaterials.Kind.STEEL)
-
-
-static func _build_mop(mb: MeshBuilder) -> void:
-	mb.add_cylinder(0.014, 1.0, Vector3(0, -0.45, 0), Palette.color("madera_oscura"))
-	mb.add_box(Vector3(0.32, 0.05, 0.12), Vector3(0, -0.95, 0), Palette.color("blanco_hueso"))
 
 
 static func _build_bucket(mb: MeshBuilder) -> void:
