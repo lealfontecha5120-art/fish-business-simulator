@@ -134,6 +134,13 @@ Una tercera revisión del código probó los menús con teclado y mando, y las o
 - **Exportar**: `export_presets.cfg` no estaba en GitHub (solo existía en esta máquina). Ya está subido, con las dos versiones (juego completo y demo).
 - Otros: la ventana maximizada ya no se restaura al mover una opción, y los créditos cambian de idioma sin reiniciar.
 
+## Empleado nuevo: el aseador (décima entrega)
+- En **Empleados** (tablero de la pescadería) aparece el **aseador**: $25 al contratar, $8 por día abierto, desde reputación 3.
+- Mantiene limpio el piso: camina hasta la mancha de escamas más cercana, se para al lado y la limpia. Luego sigue con la siguiente.
+- Es más lento que usted (2,5 s por mancha más lo que camina). Si usted limpia la mancha primero, vuelve a esperar cerca de la puerta.
+- Su letrero dice qué hace ("todo limpio", "limpiando 45 %"). El resumen del día cuenta cuántas manchas limpió.
+- Sirve para no dejar a los clientes cuando el local está lleno y el inspector puede llegar.
+
 ## Qué NO se pudo hacer desde aquí
 - **Descargar packs CC0** (Kenney y otros): el sistema de permisos de este entorno bloqueó la descarga, porque había que simular un navegador. Ustedes los pueden bajar en un minuto desde su navegador y agregarlos siguiendo [MODELOS_3D.md](../MODELOS_3D.md). Si los suben a GitHub, yo los conecto.
 - **Crear el `.exe`**: las plantillas de exportación de Godot no se pueden descargar desde aquí. Desde su editor es una sola vez: **Editor → Administrar plantillas de exportación → Descargar** (ver [EXPORTAR.md](../EXPORTAR.md)).
@@ -177,6 +184,7 @@ ACCESIBILIDAD
     [ ] (Si tienen mando) Juego y modo construir funcionan con el mando
     [ ] (Si tienen mando) En los menús A acepta y B vuelve; puedo empezar una partida solo con el mando
     [ ] Con el tamaño de la interfaz al 140 %, Opciones y el resumen del día se pueden usar (se desplazan)
+    [ ] En la pescadería contrato al aseador: va solo a las manchas del piso y las limpia
 10. [ ] Apago "Mantener clic para trabajar" y con un clic escamo sin mantener
 11. [ ] Cambio una tecla (por ejemplo, saltar) y funciona; "Teclas de fábrica" la devuelve
 

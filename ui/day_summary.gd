@@ -116,6 +116,8 @@ func show_summary(s: Dictionary) -> void:
 		lines.append(tr("SUMMARY_WAGES") % _money(s.get("wages", 0.0) + s.get("staff_hiring", 0.0)))
 	if s.get("assistant_served", 0) > 0:
 		lines.append(tr("SUMMARY_ASSISTANT") % s["assistant_served"])
+	if s.get("cleaner_cleaned", 0) > 0:
+		lines.append(tr("SUMMARY_CLEANER") % s["cleaner_cleaned"])
 	var review := int(s.get("influencer_review", 0))
 	if review != 0:
 		lines.append(tr(["SUMMARY_INFLUENCER_BAD", "", "SUMMARY_INFLUENCER_OK", "SUMMARY_INFLUENCER_GOOD"][review + 1]))

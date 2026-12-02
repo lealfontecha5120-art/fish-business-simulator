@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EmployeeData" format=3]
+
+[ext_resource type="Script" path="res://data/employee_data.gd" id="1_emp"]
+
+[resource]
+script = ExtResource("1_emp")
+id = "aseador"
+name_key = "EMPLOYEE_CLEANER"
+description_key = "EMPLOYEE_CLEANER_DESC"
+role = 2
+wage_per_day = 8.0
+hire_cost = 25.0
+required_reputation = 3.0
+work_speed = 0.6
+color = Color(0.3, 0.62, 0.38, 1)

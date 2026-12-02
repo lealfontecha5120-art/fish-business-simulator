@@ -231,6 +231,9 @@ Simulador (jugador normal, reputación 3, sin mejoras), ganancia por día: barri
 |---|---|---|---|
 | Ayudante de mostrador (velocidad 70 % del jugador) | $14 | $30 | 3.5 |
 | Domiciliario con moto | $10 | $120 | 4.0 |
+| Aseador (limpia al 60 % de la velocidad del jugador: 2,5 s por mancha más lo que camina) | $8 | $25 | 3.0 |
+
+Por qué el aseador cuesta $8: un día con mucho trabajo deja unas 8 manchas. El inspector llega el 30 % de los días y con 4 manchas ya se reprueba (multa de $30 y −0,2 de reputación). En promedio el aseador se paga solo en la multa evitada y además le ahorra tiempo al jugador.
 
 **Domicilios**:
 - Pedidos: 0.6 por hora con reputación 3, más con más reputación. Como máximo 3 pendientes; el 75 % pide algo que hay en el local.

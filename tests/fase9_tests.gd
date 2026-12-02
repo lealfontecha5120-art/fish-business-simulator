@@ -20,6 +20,7 @@ func run() -> void:
 	await _test_audit_fixes()
 	await _test_audit_fixes_shop()
 	await _test_audit_fixes_ui()
+	await _test_cleaner()
 	await _test_seasons()
 	_test_new_species()
 	await _test_influencer()
@@ -1083,6 +1084,90 @@ func _test_audit_fixes_ui() -> void:
 		"Steam se inicia bien con GodotSteam viejo y nuevo")
 	check(not FileAccess.get_file_as_string("res://.gitignore").contains("export_presets.cfg"),
 		"la configuración de exportación se sube a GitHub")
+	GameState.new_game()
+
+
+# --- Aseador -------------------------------------------------------------------------
+
+## Mueve al aseador paso a paso (sin esperar el tiempo real) hasta que se cumpla la condición.
+func _step_cleaner(cleaner: ShopCleaner, until: Callable, max_steps := 600) -> int:
+	var steps := 0
+	while not until.call() and steps < max_steps:
+		cleaner._physics_process(0.1)
+		steps += 1
+	return steps
+
+
+func _test_cleaner() -> void:
+	print("-- Fase 9: aseador")
+	GameState.new_game()
+	var data := GameState.get_employee("aseador")
+	check(data != null and data.role == EmployeeData.Role.CLEANER, "existe el aseador para contratar")
+	var site := await _open_esperanza_shop(false)
+	check(site.cleaner == null, "sin contratar no hay aseador")
+	GameState.reputation = 4.0
+	GameState.money = 500.0
+	GameState.missions_done.assign(GameState.missions.map(func(m: GoalData) -> String: return m.id))  # sin premios de misiones
+	check(GameState.hire_employee("aseador") and is_equal_approx(GameState.money, 500.0 - data.hire_cost),
+		"se contrata al aseador (con su pago único)")
+	check(is_equal_approx(GameState.total_wages(), data.wage_per_day), "su sueldo se suma a los del día")
+	site.refresh_staff()
+	var cleaner := site.cleaner
+	check(cleaner != null and cleaner.is_inside_tree(), "el aseador aparece en la pescadería")
+	check(not site.shop.grid.is_point_solid(site.shop.cell_of(cleaner.home)), "espera en un lugar libre cerca de la puerta")
+	cleaner.set_physics_process(false)
+	GameState.day_running = true
+	cleaner._physics_process(0.6)
+	check(cleaner.state == ShopCleaner.State.IDLE, "con el piso limpio no hace nada")
+
+	# Una mancha: camina hasta ella, se para al lado y la limpia
+	site.shop_stock.buy_fish(GameState.get_species("mojarra"))
+	var insp := site.inspection
+	var mess := insp.on_prep_step(FishOrder.Step.SCALE, Vector3(1.0, 0.0, -1.6), 0.0)
+	var cleaned_before := int(GameState.stats.get("cleaner_cleaned", 0))
+	_step_cleaner(cleaner, func() -> bool: return cleaner.state == ShopCleaner.State.WALKING)
+	check(cleaner.target == mess, "ve la mancha y va hacia ella")
+	check(site.get_objective_text() == tr("GOAL_SHOP_CLEANER") % 1, "el objetivo dice que el aseador se encarga de las manchas")
+	var start_dist := cleaner.global_position.distance_to(mess.global_position)
+	_step_cleaner(cleaner, func() -> bool: return cleaner.state == ShopCleaner.State.CLEANING)
+	var flat := Vector2(cleaner.global_position.x - mess.global_position.x, cleaner.global_position.z - mess.global_position.z)
+	check(cleaner.state == ShopCleaner.State.CLEANING and flat.length() <= ShopCleaner.STAND_OFF + 0.05,
+		"camina hasta la mancha (estaba a %.1f m) y se para al lado" % start_dist)
+	check(cleaner.get_look_target() is Vector3, "mira la mancha mientras limpia")
+	var steps := _step_cleaner(cleaner, func() -> bool: return mess.cleaned)
+	check(mess.cleaned, "limpia la mancha")
+	check(steps * 0.1 >= cleaner.work_seconds() - 0.15 and cleaner.work_seconds() > GameState.balance.shop_mess_clean_seconds,
+		"limpia más lento que el jugador (%.1f s por mancha)" % cleaner.work_seconds())
+	check(cleaner.cleaned == 1 and int(GameState.stats["cleaner_cleaned"]) == cleaned_before + 1, "cuenta las manchas que limpia")
+	check(tr("SUMMARY_CLEANER") != "SUMMARY_CLEANER" and tr("STAFF_CLEANER_WORKING") != "STAFF_CLEANER_WORKING",
+		"el resumen y el letrero dicen lo que hizo")
+
+	# Dos manchas: primero la más cercana, luego la otra
+	await get_tree().process_frame
+	var near := insp.on_prep_step(FishOrder.Step.GUT, cleaner.global_position + Vector3(0.6, 0, 0), 0.0)
+	var far := insp.on_prep_step(FishOrder.Step.GUT, cleaner.global_position + Vector3(-3.0, 0, 1.5), 0.0)
+	_step_cleaner(cleaner, func() -> bool: return cleaner.state != ShopCleaner.State.IDLE)
+	check(cleaner.target == near, "va primero a la mancha más cercana")
+	_step_cleaner(cleaner, func() -> bool: return near.cleaned and far.cleaned, 1200)
+	check(near.cleaned and far.cleaned and insp.get_messes().is_empty(), "sigue con la siguiente hasta dejar todo limpio")
+
+	# Si el jugador limpia la mancha antes, vuelve a esperar
+	await get_tree().process_frame
+	var other := insp.on_prep_step(FishOrder.Step.SCALE, cleaner.global_position + Vector3(2.0, 0, 0), 0.0)
+	_step_cleaner(cleaner, func() -> bool: return cleaner.state == ShopCleaner.State.WALKING)
+	other.add_progress(1.0)
+	cleaner._physics_process(0.1)
+	check(cleaner.state == ShopCleaner.State.IDLE and cleaner.target == null, "si el jugador la limpia primero, el aseador vuelve a esperar")
+	_step_cleaner(cleaner, func() -> bool: return cleaner.path.is_empty())
+	check(cleaner.global_position.distance_to(cleaner.home) < 0.4, "vuelve a su lugar cerca de la puerta")
+
+	# Despedirlo lo quita de la pescadería
+	GameState.fire_employee("aseador")
+	site.refresh_staff()
+	check(site.cleaner == null, "al despedirlo ya no aparece")
+	site.queue_free()
+	await get_tree().process_frame
+	get_tree().paused = false
 	GameState.new_game()
 
 

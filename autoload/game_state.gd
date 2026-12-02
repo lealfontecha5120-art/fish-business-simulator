@@ -282,7 +282,7 @@ func _empty_stats() -> Dictionary:
 		"served": 0, "lost": 0, "too_expensive": 0, "bad_fish": 0, "kg_sold": 0.0,
 		"stolen": 0, "discarded": 0, "haggles": 0, "napas": 0, "materials": 0.0, "reno_rewards": 0.0,
 		"reno_start": renovation_progress(activity) if activity_mode == "renovate" else 0.0, "reputation_start": reputation,
-		"wages": 0.0, "staff_hiring": 0.0, "assistant_served": 0,
+		"wages": 0.0, "staff_hiring": 0.0, "assistant_served": 0, "cleaner_cleaned": 0,
 		"deliveries": 0, "deliveries_lost": 0, "delivery_revenue": 0.0,
 		"shop_inspection": -1, "inspections_passed": 0, "messes_cleaned": 0,
 		"fish_sold": 0, "mission_rewards": 0.0, "influencer_review": 0,

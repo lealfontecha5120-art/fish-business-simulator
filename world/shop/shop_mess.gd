@@ -46,9 +46,16 @@ func needs_work() -> bool:
 func work(delta: float) -> void:
 	if cleaned:
 		return
-	progress = minf(progress + delta / work_seconds(), 1.0)
-	_material.albedo_color.a = 0.85 * (1.0 - progress)
 	Audio.play("scrub", -10.0, 0.08, 0.3)
+	add_progress(delta / work_seconds())
+
+
+## Avanza la limpieza (de 0 a 1). La usan el jugador y el aseador.
+func add_progress(amount: float) -> void:
+	if cleaned:
+		return
+	progress = minf(progress + amount, 1.0)
+	_material.albedo_color.a = 0.85 * (1.0 - progress)
 	if progress >= 1.0:
 		cleaned = true
 		GameState.stats["messes_cleaned"] = int(GameState.stats.get("messes_cleaned", 0)) + 1

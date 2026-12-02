@@ -23,6 +23,7 @@ var shop_stock: ShopStock
 var shop: ShopManager
 var assistant: ShopAssistant
 var delivery_desk: DeliveryDesk
+var cleaner: ShopCleaner
 var inspection: ShopInspection
 ## Celda junto a la mesa de preparación (donde se trabaja), o null.
 var prep_spot: Variant = null
@@ -99,13 +100,14 @@ func _prepare_day() -> void:
 ## clientes, inventario, teléfono, empleados, domicilios e inspección (el inventario ya quedó
 ## guardado al cerrar el día anterior).
 func _teardown_shop() -> void:
-	for node: Node in [shop, shop_stock, assistant, delivery_desk, inspection, get_node_or_null("Phone")]:
+	for node: Node in [shop, shop_stock, assistant, delivery_desk, cleaner, inspection, get_node_or_null("Phone")]:
 		if node and is_instance_valid(node):
 			node.queue_free()
 	shop = null
 	shop_stock = null
 	assistant = null
 	delivery_desk = null
+	cleaner = null
 	inspection = null
 	_prep_furniture = null
 	prep_spot = null
@@ -176,6 +178,8 @@ func _refresh_shop_layout(stock_state: Dictionary) -> void:
 	shop.rebuild_grid()
 	prep_spot = shop._spot_next_to(_prep_furniture) if _prep_furniture else null
 	_place_assistant()
+	if cleaner:
+		cleaner.home = _cleaner_home()
 
 
 ## Crea o quita a los empleados según quién está contratado (pescadería abierta).
@@ -217,6 +221,35 @@ func refresh_staff() -> void:
 	elif not wants_courier and delivery_desk:
 		delivery_desk.queue_free()
 		delivery_desk = null
+	var wants_cleaner := GameState.has_employee_role(EmployeeData.Role.CLEANER)
+	if wants_cleaner and cleaner == null:
+		cleaner = ShopCleaner.new()
+		cleaner.name = "Cleaner"
+		for id in GameState.employees:
+			var e := GameState.get_employee(id)
+			if e.role == EmployeeData.Role.CLEANER:
+				cleaner.data = e
+		cleaner.manager = shop
+		cleaner.inspection = inspection
+		add_child(cleaner)
+		cleaner.home = _cleaner_home()
+		cleaner.global_position = cleaner.home
+	elif not wants_cleaner and cleaner:
+		cleaner.queue_free()
+		cleaner = null
+
+
+## Donde espera el aseador: una casilla libre un poco hacia adentro desde la puerta.
+func _cleaner_home() -> Vector3:
+	var room_center := Vector3((local.room_min.x + local.room_max.x) * 0.5, 0.0, (local.room_min.y + local.room_max.y) * 0.5)
+	var inward := room_center - Vector3(shop.entrance.x, 0.0, shop.entrance.z)
+	for dist in [1.4, 1.0, 1.8, 2.4, 0.6]:
+		var spot: Vector3 = Vector3(shop.entrance.x, 0.0, shop.entrance.z) + inward.normalized() * dist
+		for side in [0.0, 0.8, -0.8, 1.6, -1.6]:
+			var p: Vector3 = spot + inward.normalized().cross(Vector3.UP) * side
+			if not shop.grid.is_point_solid(shop.cell_of(p)):
+				return shop.world_of(shop.cell_of(p))
+	return Vector3(shop.entrance.x, 0.0, shop.entrance.z)
 
 
 ## El ayudante se para junto a la mesa de preparación (en una celda por donde se puede caminar).
@@ -361,6 +394,9 @@ func _shop_objective() -> String:
 	if delivery_desk and not delivery_desk.orders.is_empty():
 		return tr("GOAL_SHOP_DELIVERY") % delivery_desk.order_text(delivery_desk.most_urgent())
 	if inspection and not inspection.get_messes().is_empty():
+		# Con aseador no hace falta que el jugador limpie.
+		if cleaner:
+			return tr("GOAL_SHOP_CLEANER") % inspection.get_messes().size()
 		return tr("GOAL_SHOP_CLEAN") % inspection.get_messes().size()
 	return tr("GOAL_SHOP_WAIT")
 

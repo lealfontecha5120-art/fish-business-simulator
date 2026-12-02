@@ -31,7 +31,7 @@ Son borradores en español e inglés. Revísenlos y cámbienlos a su gusto. Los 
 >
 > **Renueva y construye.** Compra un local abandonado y déjalo como nuevo: recoge la basura, limpia, cambia baldosas, arregla tuberías y pinta. Luego amóblalo con neveras, vitrinas y mesas en el modo construir, y abre tu propia pescadería.
 >
-> **Dirige tu negocio.** Contrata un ayudante que atienda la fila, un domiciliario para los pedidos por teléfono y atiende pedidos grandes de restaurantes. Mantén el piso limpio, porque el inspector sanitario puede llegar cualquier día.
+> **Dirige tu negocio.** Contrata un ayudante que atienda la fila, un domiciliario para los pedidos por teléfono y un aseador que mantenga el piso limpio, porque el inspector sanitario puede llegar cualquier día. Y atiende pedidos grandes de restaurantes.
 >
 > **Vive tu vida.** Compra tu casa, decórala y descansa: una buena cama recupera tu energía y una casa cómoda te sube el ánimo (y las propinas).
 
@@ -61,7 +61,7 @@ Son borradores en español e inglés. Revísenlos y cámbienlos a su gusto. Los 
 >
 > **Renovate and build.** Buy an abandoned shop and make it shine: pick up the trash, clean, replace tiles, fix the pipes and paint. Then furnish it with fridges, display cases and tables in build mode, and open your own fish shop.
 >
-> **Run your business.** Hire an assistant to serve the line, a delivery rider for phone orders, and take on big restaurant orders. Keep the floor clean, because the health inspector can show up any day.
+> **Run your business.** Hire an assistant to serve the line, a delivery rider for phone orders and a cleaner to keep the floor spotless, because the health inspector can show up any day. And take on big restaurant orders.
 >
 > **Live your life.** Buy your house, decorate it and rest: a good bed restores your energy and a cozy home lifts your mood (and your tips).
 
