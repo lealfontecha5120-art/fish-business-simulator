@@ -33,7 +33,7 @@ El juego ya tiene todo lo necesario **dentro del código** para Steam. Falta lo 
 | ACH_RECORD_DAY | Día de récord |
 | ACH_FERIA | Fiestero |
 
-   Los textos en español e inglés están en `translations/textos.csv` (claves `ACH_...` y `ACH_..._DESC`). Los íconos de los logros (64×64) hay que diseñarlos.
+   Los textos en español e inglés están en `translations/textos.csv` (claves `ACH_...` y `ACH_..._DESC`). Hay **íconos borrador** de cada logro en `marketing/logros/` (256×256: `NOMBRE.png` desbloqueado y `NOMBRE_bloqueado.png` en gris), hechos con `tools/marketing/iconos_logros.py`. Confirmen el tamaño en Steamworks al subirlos; para el lanzamiento se pueden reemplazar por unos dibujados a mano.
 5. **Instalar GodotSteam** (complemento gratuito que conecta Godot con Steam): en Godot, pestaña **AssetLib**, buscar "GodotSteam GDExtension" (la versión para Godot 4.7) e instalarlo. Me avisan cuando esté, porque hay que revisar que su versión coincida con el código.
 6. **Poner el App ID**: Proyecto → Configuración del proyecto → active "Configuración avanzada" → sección **fish_business** → `steam_app_id` = su número. Para probar, Steam debe estar abierto.
 7. **Nube de Steam** (Steam Cloud): en Steamworks, *Steam Cloud* → *Auto-Cloud*, ruta raíz `WinAppDataRoaming`, subcarpeta `Godot/app_userdata/Fish Business Simulator`, archivos `partida_*.json` (las tres ranuras de partida, con sus copias `partida_*.json.bak`), `logros.json` y `settings.cfg`.
