@@ -13,7 +13,7 @@ La carpeta `builds/` no se sube a GitHub (es muy pesada). Si quieren compartir e
 4. Pulsen **Exportar proyecto**, quiten la marca de **"Exportar con depuración"** y guarden. Sale un solo archivo `.exe`, con el juego dentro.
 5. Copien el `.exe` a otra computadora y ábranlo. No necesita instalar nada.
 
-Si el `.exe` no muestra el ícono del pez: **Editor → Configuración del editor → Exportar → Windows → rcedit**. Ahí se indica dónde está `rcedit.exe` (programa gratuito de Electron en GitHub). Esto no afecta al juego, solo al ícono del archivo.
+El ícono del pez queda dentro del `.exe` sin hacer nada más: Godot 4.7 lo pone solo (ya no hace falta `rcedit`).
 
 ## Prueba en el PC mínimo (pendiente desde la Fase 1)
 Requisito mínimo: i5-3550 / Ryzen 5 2500X, 8 GB, GTX 1050 / R9 270X.
