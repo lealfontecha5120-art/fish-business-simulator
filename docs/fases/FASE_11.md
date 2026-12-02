@@ -451,7 +451,7 @@ Un revisor que no hizo el trabajo comparó las capturas con las del Paso 4 y mid
 
 ---
 
-## Paso 6: animación y partículas 🚧
+## Paso 6: animación y partículas ✅
 
 ### Qué se hizo
 - **Personas** (`npc/npc_animator.gd`, D-161): al caminar se mueven la cadera, el pecho y la cabeza; quietas respiran, cambian el peso de pierna y a ratos miran a un lado. Gestos por su ánimo (solo dibujo, leen lo que el juego ya sabe): impaciente cruza los brazos y mira el reloj, al regatear explica con la mano, al pagar estira la mano y se va con su **bolsa**; contenta se despide y enojada niega con la cabeza. El ayudante corta, el aseador trapea y el inspector anota. Lejos de la cámara (más de 30 m) se animan 5 veces por segundo.
@@ -504,7 +504,9 @@ Un revisor que no hizo el trabajo comparó las capturas con las del Paso 4 y mid
   - el palo del trapero ya no se mete bajo el piso y la captura del juego muestra las escamas al escamar.
   - Quedan pendientes (bajos): el contorno de piezas lejos del centro de su malla (el palo de la sombrilla) sale de un lado; el viento mueve copas y toldos enteros; las partículas lejanas se siguen simulando; el pescado del regateo flota a la altura de la cadera; los botes casi no se mueven.
 - **Ronda 3: no pasa** por el trapero: iba fijo al antebrazo, que subía y bajaba, así que la cabeza se clavaba en el piso y después flotaba. Se corrigió: los brazos del aseador quedan casi fijos, el vaivén va de lado y el palo se orienta en cada cuadro desde la mano hacia un punto del piso que va y viene (la cabeza se desliza por el piso). También: salpicaduras delante del jugador sobre el andén y las tablas del muelle; escamas plateadas con un poco de luz propia; quien tiene las dos manos ocupadas (la organizadora de bodas) paga sin billete. Pruebas completas: 2082 OK, 0 fallos.
-- **Ronda 4** (confirmación): en curso.
+- **Ronda 4 (confirmación): pasa.** El trapero queda siempre apoyado en el piso (medido con 6 aseadores de distinta estatura mirando a distintos lados: la cabeza a 5 mm del piso y el palo nunca atraviesa piernas ni barriga); las salpicaduras se ven en el andén junto a la carretilla y en el muelle de Noruega; las escamas salen plateadas; la organizadora de bodas paga sin billete. Plaza llena: 294 llamadas de dibujo.
+  - Quedan pendientes (bajos), para la Fase 12: algunos anillos de lluvia pueden quedar en el aire si el jugador está en la calzada a 1–2 m del andén (la caja de las salpicaduras también llega hacia atrás); falta una captura donde se vea al aseador trapeando (en la de la tienda lo tapan los clientes); la mano izquierda no va en el palo del trapero; y los de la ronda 2.
+- Capturas del paso: `docs/arte/antes_despues/paso6/` (gestos de la gente, manos con herramienta, contorno, palomas, regateo, salpicaduras de lluvia y la pescadería con clientes).
 
 ---
 
