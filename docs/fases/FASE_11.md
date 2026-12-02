@@ -439,7 +439,8 @@ Un revisor que no hizo el trabajo comparó las capturas con las del Paso 4 y mid
   - costura entre el agua cercana (con olas, Paso 6) y la lejana: el agua lejana usa el mismo material de olas;
   - de día los cerros quedaban grises: la primera capa es más verde y la bruma llega un poco más lejos;
   - la cebra de x=24 quedaba bajo la rampa de pruebas: pasa a x=32 (otro hueco del eje).
-- **Ronda 3**: en curso.
+- **Ronda 3: no pasa, por poco.** La noche, la nieve, las juntas y el agua quedaron resueltas; de día los cerros seguían grises y más claros que el cielo (la bruma iba hacia el color de la neblina, más claro que el cielo detrás de las crestas). Se corrigió: la bruma va hacia el color del cielo a la altura de las crestas (horizonte mezclado a la mitad con el cenit), la primera capa es más verde (verde colonial al 85 %) y la bruma máxima baja a 0,78. Medido en Girón: cerro 172 de luminancia y 27 % de saturación contra 180 y 27 % del cielo; con lluvia 154 contra 151 (casi se pierde); de noche, siluetas oscuras. La cebra pasa a x=8 (frente a la ferretería, lejos de la zona de pruebas).
+- **Ronda 4** (confirmación): en curso.
 
 ---
 

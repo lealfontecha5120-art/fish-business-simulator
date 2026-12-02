@@ -909,9 +909,12 @@ func _test_depth() -> void:
 			and city_ok and int(counts.get("marks", 0)) >= 1, "%s tiene cerros o montañas, siluetas y marcas en el piso %s" % [zone, counts])
 		# Los cerros usan el material de bruma (sin luz ni neblina propia) y el ciclo del día lo tiñe.
 		var haze := far.material_override as ShaderMaterial if far else null
+		var sky := site.day_cycle._sky
+		var sky_color: Color = sky.sky_horizon_color.lerp(sky.sky_top_color, DayCycle.BACKDROP_SKY_MIX) if sky \
+			else site.day_cycle.world_environment.environment.fog_light_color
 		check(haze != null and haze.shader.resource_path.ends_with("cerros.gdshader")
-			and Color(haze.get_shader_parameter("haze_color")).is_equal_approx(site.day_cycle.world_environment.environment.fog_light_color),
-			"%s: los cerros se aclaran con la distancia hacia el color de la neblina" % zone)
+			and Color(haze.get_shader_parameter("haze_color")).is_equal_approx(sky_color),
+			"%s: los cerros se aclaran con la distancia hacia el color del cielo detrás de las crestas" % zone)
 		# De noche los cerros quedan como siluetas oscuras (el material no recibe la luz de la luna).
 		if haze:
 			site.day_cycle._set_night(true)

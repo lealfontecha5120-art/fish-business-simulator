@@ -249,6 +249,8 @@ func _set_night(night: bool) -> void:
 
 ## Brillo del color propio de los cerros de noche (el material no recibe la luz de la luna).
 const NIGHT_BACKDROP_LIGHT := 0.1
+## Cuánto del color del cenit lleva la bruma de los cerros (el cielo detrás de las crestas).
+const BACKDROP_SKY_MIX := 0.5
 
 
 ## Los cerros del fondo (BackdropKit) toman el color de la neblina de esta hora y clima: con lluvia
@@ -260,10 +262,11 @@ func tint_backdrop() -> void:
 	var mat := far.material_override as ShaderMaterial
 	var rain := int(GameState.weather) == GameState.Weather.RAIN
 	var haze := world_environment.environment.fog_light_color
-	if rain and _sky:
-		# Con lluvia, hacia el horizonte del cielo (más oscuro que la neblina): los cerros se funden
-		# con el cielo en vez de quedar como una banda clara.
-		haze = haze.lerp(_sky.sky_horizon_color, 0.7)
+	if _sky:
+		# Hacia el color del cielo a la altura de las crestas (el horizonte con algo del cenit): así
+		# los cerros se funden con el cielo que tienen detrás, de día, con lluvia y de noche (la
+		# neblina es más clara que ese cielo y los dejaba como una franja blanquecina).
+		haze = _sky.sky_horizon_color.lerp(_sky.sky_top_color, BACKDROP_SKY_MIX)
 	mat.set_shader_parameter("haze_color", haze)
 	# De noche apenas se ven: siluetas un poco más oscuras que el horizonte (no brillan).
 	mat.set_shader_parameter("light", NIGHT_BACKDROP_LIGHT if _night else 1.0)

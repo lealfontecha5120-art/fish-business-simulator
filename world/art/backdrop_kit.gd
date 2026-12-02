@@ -14,7 +14,7 @@ const HAZE_SHADER := preload("res://art/materials/cerros.gdshader")
 ## Capas de cerros, de la más cercana a la más lejana: color, mezcla hacia el siguiente color,
 ## distancia al centro de la zona (m) y altura máxima (m).
 const HILL_LAYERS := [
-	["follaje", "verde_colonial", 0.35, 150.0, 30.0],
+	["follaje", "verde_colonial", 0.85, 150.0, 30.0],
 	["follaje", "roca", 0.45, 215.0, 48.0],
 	["roca", "azul_cielo", 0.25, 300.0, 72.0],
 ]
@@ -171,7 +171,7 @@ func _floor_marks(mb: MeshBuilder, site: Node3D, zone: String) -> void:
 				# lejos del camión y de las motos. En Floridablanca la línea amarilla es continua y no
 				# hay andén al sur, así que no van.
 				if zone == "barrio":
-					for cx: float in [-24.0, 32.0]:
+					for cx: float in [-24.0, 8.0]:
 						for i in 8:
 							var z := road.position.z - road.size.z * 0.5 + 0.5 + i * (road.size.z - 1.0) / 7.0
 							mb.add_flat_rect(Vector3(cx, top, z), Vector2(2.6, 0.38), white)
