@@ -11,10 +11,32 @@ func _ready() -> void:
 	# Tamaño de la interfaz (por ejemplo 1.4), sin cambiar las opciones guardadas.
 	if args.size() > 1:
 		get_tree().root.content_scale_factor = float(args[1])
+	# Partidas de ejemplo en archivos aparte (no toca las del jugador)
+	var real_base := SaveGame.base
+	SaveGame.base = "user://captura_ranura"
+	GameState.new_game()
+	GameState.day = 23
+	GameState.money = 1240.5
+	GameState.zone_id = "plaza"
+	SaveGame.select_slot(1)
+	SaveGame.save()
+	GameState.new_game()
+	GameState.day = 4
+	GameState.money = 86.0
+	SaveGame.select_slot(3)
+	SaveGame.save()
 	var menu: Control = load("res://ui/main_menu.tscn").instantiate()
 	add_child(menu)
 	await _frames(20)
 	_save("menu_principal")
+	menu.open_slots("load")
+	await _frames(10)
+	_save("partidas")
+	menu.close_slots()
+	for n in range(1, SaveGame.SLOTS + 1):
+		SaveGame.delete_slot(n)
+	SaveGame.base = real_base
+	SaveGame.select_slot(1)
 	menu._open_options()
 	await _frames(10)
 	_save("opciones")

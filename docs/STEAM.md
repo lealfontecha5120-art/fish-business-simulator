@@ -33,7 +33,7 @@ El juego ya tiene todo lo necesario **dentro del código** para Steam. Falta lo 
    Los textos en español e inglés están en `translations/textos.csv` (claves `ACH_...` y `ACH_..._DESC`). Los íconos de los logros (64×64) hay que diseñarlos.
 5. **Instalar GodotSteam** (complemento gratuito que conecta Godot con Steam): en Godot, pestaña **AssetLib**, buscar "GodotSteam GDExtension" (la versión para Godot 4.7) e instalarlo. Me avisan cuando esté, porque hay que revisar que su versión coincida con el código.
 6. **Poner el App ID**: Proyecto → Configuración del proyecto → active "Configuración avanzada" → sección **fish_business** → `steam_app_id` = su número. Para probar, Steam debe estar abierto.
-7. **Nube de Steam** (Steam Cloud): en Steamworks, *Steam Cloud* → *Auto-Cloud*, ruta raíz `WinAppDataRoaming`, subcarpeta `Godot/app_userdata/Fish Business Simulator`, archivos `partida.json`, `logros.json` y `settings.cfg`.
+7. **Nube de Steam** (Steam Cloud): en Steamworks, *Steam Cloud* → *Auto-Cloud*, ruta raíz `WinAppDataRoaming`, subcarpeta `Godot/app_userdata/Fish Business Simulator`, archivos `partida_*.json` (las tres ranuras de partida, con sus copias `partida_*.json.bak`), `logros.json` y `settings.cfg`.
 8. **Subir el juego**: exportar (ver [EXPORTAR.md](EXPORTAR.md)) y subirlo con SteamPipe (la herramienta de Steamworks). Primero a una rama privada para probar.
 9. **Steam Next Fest**: con la demo lista, inscribirse al siguiente Next Fest (se hace con meses de anticipación desde Steamworks).
 

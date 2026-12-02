@@ -175,6 +175,14 @@ Una cuarta revisión probó lo agregado después de las primeras (temporadas, in
   - Una tecla extra de fábrica (por ejemplo, la flecha arriba de "Avanzar") se puede usar en otra acción; se le quita a la primera.
   - La estimación de la duración de la partida cuenta los precios del mayorista en cada temporada (casa a las 15,2 h, Noruega a las 22 h).
 
+## Tres partidas guardadas (decimocuarta entrega)
+- El menú principal tiene **Cargar partida**: muestra las tres ranuras con el día, el dinero y el lugar de cada partida.
+- **Continuar** abre la partida que se jugó por última vez.
+- **Nueva partida**: si ya hay partidas, se elige dónde empezar. Reemplazar una partida pide confirmación ("No" está marcado).
+- Desde **Cargar partida** también se puede **borrar** una partida, con confirmación.
+- La partida que ya tenían pasa sola a la ranura 1 la primera vez que abren el juego.
+- Para la nube de Steam: los archivos ahora son `partida_1.json`, `partida_2.json` y `partida_3.json` (ver [STEAM.md](../STEAM.md)).
+
 ## Qué NO se pudo hacer desde aquí
 - **Descargar packs CC0** (Kenney y otros): el sistema de permisos de este entorno bloqueó la descarga, porque había que simular un navegador. Ustedes los pueden bajar en un minuto desde su navegador y agregarlos siguiendo [MODELOS_3D.md](../MODELOS_3D.md). Si los suben a GitHub, yo los conecto.
 - **Crear el `.exe`**: las plantillas de exportación de Godot no se pueden descargar desde aquí. Desde su editor es una sola vez: **Editor → Administrar plantillas de exportación → Descargar** (ver [EXPORTAR.md](../EXPORTAR.md)).
@@ -221,6 +229,7 @@ ACCESIBILIDAD
     [ ] En la pescadería contrato al aseador: va solo a las manchas del piso y las limpia
     [ ] Después de unos días, Esc → Cuentas muestra la gráfica y la lista de cada día
     [ ] En la Feria (día 15) la calle tiene banderines de colores; en Semana Santa (día 36), morados y blancos
+    [ ] Mi partida de antes aparece en "Cargar partida" (ranura 1); empiezo otra en la ranura 2 y Continuar abre la última que jugué
 10. [ ] Apago "Mantener clic para trabajar" y con un clic escamo sin mantener
 11. [ ] Cambio una tecla (por ejemplo, saltar) y funciona; "Teclas de fábrica" la devuelve
 

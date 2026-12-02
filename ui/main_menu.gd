@@ -1,13 +1,26 @@
 extends Control
-## Menú principal: Continuar (si hay partida guardada), Nueva partida, Opciones, Salir.
+## Menú principal: Continuar (la partida guardada más reciente), Cargar partida, Nueva
+## partida, Opciones, Créditos y Salir. Hay SaveGame.SLOTS ranuras de partida.
 
 var _continue_button: Button
+var _load_button: Button
 var _new_button: Button
 var _menu_root: Control
 var _confirm_root: Control
+var _confirm_text: Label
 var _confirm_no: Button
+## Qué hacer si se responde "Sí" en la pregunta de confirmación.
+var _confirm_action := Callable()
+var _slots_root: Control
+var _slots_title: Label
+var _slots_box: VBoxContainer
+var _slots_back: Button
+## "load" (cargar una partida) o "new" (elegir dónde empezar una nueva).
+var slots_mode := "load"
 var _options: OptionsMenu
 var credits: CreditsPage
+## Ranura de la partida que abre "Continuar" (-1 si no hay).
+var _latest := -1
 
 
 func _ready() -> void:
@@ -16,6 +29,8 @@ func _ready() -> void:
 	Audio.play_ambience("")
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	theme = UIStyle.get_theme()
+	# Las versiones anteriores tenían una sola partida: pasa a la ranura 1.
+	SaveGame.migrate_legacy()
 
 	var background := ColorRect.new()
 	background.color = Color(0.11, 0.37, 0.48)
@@ -36,6 +51,7 @@ func _ready() -> void:
 
 	_continue_button = _add_button(column, "MENU_CONTINUE", _on_continue)
 	_continue_button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+	_load_button = _add_button(column, "MENU_LOAD_GAME", func() -> void: open_slots("load"))
 	_new_button = _add_button(column, "MENU_NEW_GAME", _on_new_game)
 	_add_button(column, "MENU_OPTIONS", _open_options)
 	_add_button(column, "MENU_CREDITS", _open_credits)
@@ -56,6 +72,7 @@ func _ready() -> void:
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(version)
 
+	_build_slots()
 	_build_confirm()
 
 	_options = OptionsMenu.new()
@@ -80,67 +97,214 @@ func _add_button(column: VBoxContainer, key: String, action: Callable) -> Button
 	return b
 
 
-func _build_confirm() -> void:
-	_confirm_root = Control.new()
-	_confirm_root.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	_confirm_root.visible = false
-	add_child(_confirm_root)
+## Da el foco al final del cuadro, si el botón sigue en pantalla (la lista se rehace a veces).
+func _grab_later(c: Control) -> void:
+	(func() -> void:
+		if is_instance_valid(c) and c.is_inside_tree() and c.is_visible_in_tree():
+			c.grab_focus()).call_deferred()
+
+
+func _dimmed_page() -> Control:
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	root.visible = false
+	add_child(root)
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.5)
 	dim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	_confirm_root.add_child(dim)
-	var column := UIStyle.make_centered_panel(_confirm_root, 620.0)
-	var text := UIStyle.make_title("MENU_CONFIRM_NEW", 24)
-	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(text)
-	_add_button(column, "MENU_CONFIRM_YES", _start_new_game)
-	_confirm_no = _add_button(column, "MENU_CONFIRM_NO", _cancel_new_game)
+	root.add_child(dim)
+	return root
 
 
-func _cancel_new_game() -> void:
+# --- Ranuras de partida ------------------------------------------------------
+
+func _build_slots() -> void:
+	_slots_root = _dimmed_page()
+	var column := UIStyle.make_centered_panel(_slots_root, 980.0)
+	_slots_title = UIStyle.make_title("", 30)
+	_slots_title.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+	column.add_child(_slots_title)
+	_slots_box = VBoxContainer.new()
+	_slots_box.add_theme_constant_override("separation", 12)
+	column.add_child(_slots_box)
+	_slots_back = _add_button(column, "MENU_BACK", close_slots)
+
+
+## Abre la lista de partidas para cargar una ("load") o para elegir dónde empezar ("new").
+func open_slots(mode: String) -> void:
+	slots_mode = mode
+	_menu_root.visible = false
 	_confirm_root.visible = false
+	_slots_root.visible = true
+	_refresh_slots()
+
+
+func close_slots() -> void:
+	_slots_root.visible = false
 	_menu_root.visible = true
 	_refresh()
 
 
+func _refresh_slots() -> void:
+	_slots_title.text = tr("SLOTS_TITLE_LOAD" if slots_mode == "load" else "SLOTS_TITLE_NEW")
+	for child in _slots_box.get_children():
+		_slots_box.remove_child(child)
+		child.queue_free()
+	var first: Button = null
+	for n in range(1, SaveGame.SLOTS + 1):
+		var data := SaveGame.read_slot(n)
+		var used := SaveGame.slot_exists(n)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 14)
+		var info := Label.new()
+		info.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+		info.custom_minimum_size.x = 560
+		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		info.text = slot_text(n, data, used)
+		row.add_child(info)
+		var main := Button.new()
+		main.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+		main.custom_minimum_size = Vector2(200, 50)
+		if slots_mode == "load":
+			main.text = tr("SLOT_LOAD")
+			main.disabled = data.is_empty()
+			main.pressed.connect(load_slot.bind(n))
+		else:
+			main.text = tr("SLOT_REPLACE") if used else tr("SLOT_START")
+			main.pressed.connect(choose_new_slot.bind(n))
+		main.set_meta("slot", n)
+		row.add_child(main)
+		if slots_mode == "load" and used:
+			var delete := Button.new()
+			delete.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+			delete.text = tr("SLOT_DELETE")
+			delete.custom_minimum_size = Vector2(140, 50)
+			delete.pressed.connect(ask_delete_slot.bind(n))
+			row.add_child(delete)
+		_slots_box.add_child(row)
+		if first == null and not main.disabled:
+			first = main
+	_grab_later(first if first else _slots_back)
+
+
+## Texto de una ranura: "Partida 1 — Día 12 · $450.00 · Plaza de mercado", vacía o dañada.
+static func slot_text(n: int, data: Dictionary, used: bool) -> String:
+	if data.is_empty():
+		return TranslationServer.translate("SLOT_BROKEN" if used else "SLOT_EMPTY") % n
+	var place := str(data.get("activity", ""))
+	var entry := {"place": place if place != "" else str(data.get("zone_id", "barrio")), "mode": str(data.get("activity_mode", ""))}
+	return TranslationServer.translate("SLOT_INFO") % [n, int(data.get("day", 1)),
+		GameState.format_money(float(data.get("money", 0.0))), GameState.history_place_name(entry)]
+
+
+func load_slot(n: int) -> void:
+	SaveGame.select_slot(n)
+	if SaveGame.load_into_game():
+		# Al lugar de hoy: la zona, o el local / la pescadería / la casa si eso se eligió al dormir.
+		get_tree().change_scene_to_file(GameState.get_location_scene_path())
+	else:
+		_refresh_slots()
+
+
+func choose_new_slot(n: int) -> void:
+	if SaveGame.slot_exists(n):
+		var day := int(SaveGame.read_slot(n).get("day", 1))
+		_ask(tr("SLOT_CONFIRM_REPLACE") % [n, day], _start_new_game.bind(n))
+	else:
+		_start_new_game(n)
+
+
+func ask_delete_slot(n: int) -> void:
+	var day := int(SaveGame.read_slot(n).get("day", 1))
+	_ask(tr("SLOT_CONFIRM_DELETE") % [n, day], func() -> void:
+		SaveGame.delete_slot(n)
+		open_slots("load"))
+
+
+# --- Pregunta de confirmación --------------------------------------------------
+
+func _build_confirm() -> void:
+	_confirm_root = _dimmed_page()
+	var column := UIStyle.make_centered_panel(_confirm_root, 620.0)
+	_confirm_text = UIStyle.make_title("", 24)
+	_confirm_text.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+	_confirm_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(_confirm_text)
+	_add_button(column, "MENU_CONFIRM_YES", func() -> void:
+		var action := _confirm_action
+		_confirm_action = Callable()
+		_confirm_root.visible = false
+		if action.is_valid():
+			action.call())
+	_confirm_no = _add_button(column, "MENU_CONFIRM_NO", _cancel_confirm)
+
+
+func _ask(text: String, action: Callable) -> void:
+	_confirm_text.text = text
+	_confirm_action = action
+	_slots_root.visible = false
+	_menu_root.visible = false
+	_confirm_root.visible = true
+	# "No" tiene el foco para no borrar una partida por accidente.
+	_grab_later(_confirm_no)
+
+
+## "No": vuelve a la lista de partidas.
+func _cancel_confirm() -> void:
+	_confirm_action = Callable()
+	_confirm_root.visible = false
+	open_slots(slots_mode)
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	# Esc o B en la pregunta de "Nueva partida" es "No".
-	if _confirm_root.visible and event.is_action_pressed("ui_cancel"):
-		_cancel_new_game()
+	if not event.is_action_pressed("ui_cancel"):
+		return
+	# Esc o B: en la pregunta es "No"; en la lista de partidas, volver.
+	if _confirm_root.visible:
+		_cancel_confirm()
+		get_viewport().set_input_as_handled()
+	elif _slots_root.visible:
+		close_slots()
 		get_viewport().set_input_as_handled()
 
 
-## Actualiza el botón Continuar según la partida guardada.
+# --- Menú ----------------------------------------------------------------------
+
+## Actualiza Continuar (la partida más reciente) y Cargar partida.
 func _refresh() -> void:
-	var data := SaveGame.read()
+	_latest = SaveGame.latest_slot()
+	var data := SaveGame.read_slot(_latest) if _latest != -1 else {}
 	_continue_button.visible = not data.is_empty()
+	_continue_button.disabled = false
+	_load_button.visible = _latest != -1
 	if not data.is_empty():
 		_continue_button.text = tr("MENU_CONTINUE_DAY") % int(data.get("day", 1))
-		_continue_button.grab_focus.call_deferred()
+		_grab_later(_continue_button)
 	else:
-		_new_button.grab_focus.call_deferred()
+		_grab_later(_new_button)
 
 
 func _on_continue() -> void:
+	if _latest == -1:
+		return
+	SaveGame.select_slot(_latest)
 	if SaveGame.load_into_game():
-		# Al lugar de hoy: la zona, o el local / la pescadería / la casa si eso se eligió al dormir.
 		get_tree().change_scene_to_file(GameState.get_location_scene_path())
 	else:
 		_continue_button.text = tr("MENU_SAVE_BROKEN")
 		_continue_button.disabled = true
 
 
+## Sin partidas guardadas empieza en la ranura 1; si hay, se elige dónde.
 func _on_new_game() -> void:
-	if SaveGame.exists():
-		_menu_root.visible = false
-		_confirm_root.visible = true
-		# "No" tiene el foco para no borrar la partida por accidente.
-		_confirm_no.grab_focus.call_deferred()
+	if SaveGame.latest_slot() == -1:
+		_start_new_game(1)
 	else:
-		_start_new_game()
+		open_slots("new")
 
 
-func _start_new_game() -> void:
+func _start_new_game(n: int) -> void:
+	SaveGame.select_slot(n)
 	GameState.new_game()
 	SaveGame.save()
 	get_tree().change_scene_to_file(GameState.get_zone().scene_path)

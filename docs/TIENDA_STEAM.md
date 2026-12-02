@@ -45,7 +45,7 @@ Son borradores en español e inglés. Revísenlos y cámbienlos a su gusto. Los 
 - Empleados, domicilios, pedidos de restaurantes e inspecciones sanitarias.
 - Clima, días de la semana, noticias del mercado y eventos en la calle.
 - Temporadas y fiestas: la Semana Santa, la Feria de Bucaramanga y la temporada del bacalao en Noruega.
-- Misiones, logros y guardado automático.
+- Misiones, logros, libro de cuentas, tres partidas guardadas y guardado automático.
 - Juego completo con mando (también en Steam Deck) y modo foto.
 - Opciones de accesibilidad: tamaño del texto, cambiar teclas y trabajar con un clic.
 
@@ -75,7 +75,7 @@ Son borradores en español e inglés. Revísenlos y cámbienlos a su gusto. Los 
 - Staff, home deliveries, restaurant orders and health inspections.
 - Weather, weekdays, market news and street events.
 - Seasons and festivals: Holy Week, the Bucaramanga Fair and cod season in Norway.
-- Missions, achievements and autosave.
+- Missions, achievements, a ledger, three save slots and autosave.
 - Full gamepad support (Steam Deck friendly) and photo mode.
 - Accessibility options: text size, key remapping and one-click work.
 

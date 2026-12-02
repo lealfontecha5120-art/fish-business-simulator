@@ -127,7 +127,10 @@ func _test_simulator_campaign() -> void:
 
 func _test_main_menu() -> void:
 	print("-- Fase 4: menú principal")
-	SaveGame.delete()
+	var suite_path := SaveGame.path
+	for n in range(1, SaveGame.SLOTS + 1):
+		SaveGame.delete_slot(n)
+	SaveGame.select_slot(1)
 	var menu: Control = load("res://ui/main_menu.tscn").instantiate()
 	add_child(menu)
 	await get_tree().process_frame
@@ -141,10 +144,13 @@ func _test_main_menu() -> void:
 	await get_tree().process_frame
 	check(menu._continue_button.visible and menu._continue_button.text.contains("4"), "con partida guardada aparece Continuar (día 4)")
 	menu._on_new_game()
-	check(menu._confirm_root.visible, "Nueva partida pide confirmación si ya hay una guardada")
+	check(menu._slots_root.visible and menu.slots_mode == "new", "con una partida guardada, Nueva partida deja elegir dónde")
+	menu.choose_new_slot(1)
+	check(menu._confirm_root.visible, "reemplazar una partida guardada pide confirmación")
 	menu.queue_free()
 	await get_tree().process_frame
 	SaveGame.delete()
+	SaveGame.path = suite_path
 
 
 func _test_site() -> void:

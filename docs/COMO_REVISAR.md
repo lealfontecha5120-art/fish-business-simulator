@@ -31,7 +31,7 @@ No hace falta saber programar. Su trabajo es **jugar, observar y contarme**.
 ## B2. La partida guardada
 - El juego se guarda solo **cada noche** (al pulsar "Dormir").
 - Para empezar de cero: menú principal → **Nueva partida** → confirmar.
-- Archivo en Windows: `%APPDATA%\Godot\app_userdata\Fish Business Simulator\partida.json`. Si algo falla al cargar, envíeme ese archivo.
+- Archivo en Windows: `%APPDATA%\Godot\app_userdata\Fish Business Simulator\partida_1.json` (y `partida_2.json`, `partida_3.json` para las otras ranuras). Si algo falla al cargar, envíeme ese archivo.
 
 ## C. Cómo reportarme (copie y llene esta plantilla)
 

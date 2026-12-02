@@ -23,6 +23,7 @@ func run() -> void:
 	await _test_cleaner()
 	await _test_ledger()
 	await _test_audit4_fixes()
+	await _test_save_slots()
 	await _test_seasons()
 	await _test_season_decor()
 	_test_new_species()
@@ -946,6 +947,8 @@ func _test_audit_fixes_ui() -> void:
 
 	# Menú principal: el foco no se pierde y la pregunta de nueva partida se responde con teclado o mando
 	GameState.new_game()
+	var suite_path := SaveGame.path
+	SaveGame.select_slot(1)
 	SaveGame.save()
 	var menu: Control = load("res://ui/main_menu.tscn").instantiate()
 	add_child(menu)
@@ -958,12 +961,18 @@ func _test_audit_fixes_ui() -> void:
 	check(not menu.credits.visible and _focus_in(menu._menu_root), "al cerrar los créditos un botón del menú tiene el foco")
 	menu._on_new_game()
 	await get_tree().process_frame
-	check(get_viewport().gui_get_focus_owner() == menu._confirm_no, "al preguntar por nueva partida, 'No' tiene el foco")
+	check(_focus_in(menu._slots_root), "al elegir dónde empezar, un botón de la lista tiene el foco")
+	menu.choose_new_slot(1)
+	await get_tree().process_frame
+	check(get_viewport().gui_get_focus_owner() == menu._confirm_no, "al preguntar si reemplaza la partida, 'No' tiene el foco")
 	_push(_pad(JOY_BUTTON_B))
-	check(not menu._confirm_root.visible and menu._menu_root.visible, "B (o Esc) responde que no")
+	check(not menu._confirm_root.visible and menu._slots_root.visible, "B (o Esc) responde que no y vuelve a la lista")
+	_push(_pad(JOY_BUTTON_B))
+	check(not menu._slots_root.visible and menu._menu_root.visible, "otra vez B vuelve al menú")
 	menu.queue_free()
 	await get_tree().process_frame
 	SaveGame.delete()
+	SaveGame.path = suite_path
 
 	# Créditos en el idioma nuevo sin reiniciar
 	var credits := CreditsPage.new()
@@ -1440,6 +1449,67 @@ func _test_audit4_fixes() -> void:
 	shop.queue_free()
 	await get_tree().process_frame
 	get_tree().paused = false
+	GameState.new_game()
+
+
+# --- Ranuras de partida ----------------------------------------------------------------
+
+func _test_save_slots() -> void:
+	print("-- Fase 9: ranuras de partida")
+	var suite_path := SaveGame.path
+	check(SaveGame.SLOTS >= 3 and SaveGame.path_for_slot(2) != SaveGame.path_for_slot(1), "hay %d ranuras de partida" % SaveGame.SLOTS)
+	for n in range(1, SaveGame.SLOTS + 1):
+		SaveGame.delete_slot(n)
+	# La partida de antes (un solo archivo) pasa a la ranura 1
+	var legacy := SaveGame.base + ".json"
+	GameState.new_game()
+	GameState.day = 7
+	SaveGame.path = legacy
+	SaveGame.save()
+	check(SaveGame.migrate_legacy() and SaveGame.slot_exists(1) and not FileAccess.file_exists(legacy)
+		and int(SaveGame.read_slot(1).get("day", 0)) == 7, "la partida guardada de antes pasa a la ranura 1")
+	check(not SaveGame.migrate_legacy(), "solo se pasa una vez")
+	# Dos partidas: Continuar abre la más reciente
+	SaveGame.select_slot(3)
+	GameState.new_game()
+	GameState.day = 21
+	GameState.money = 345.0
+	SaveGame.save()
+	check(SaveGame.latest_slot() == 3 and SaveGame.first_free_slot() == 2, "la más reciente es la 3 y la 2 está libre")
+	var menu: Control = load("res://ui/main_menu.tscn").instantiate()
+	add_child(menu)
+	await get_tree().process_frame
+	check(menu._continue_button.visible and menu._continue_button.text.contains("21") and menu._load_button.visible,
+		"Continuar abre la partida más reciente (día 21) y aparece Cargar partida")
+	menu.open_slots("load")
+	await get_tree().process_frame
+	var rows: Array = menu._slots_box.get_children().filter(func(r: Node) -> bool: return not r.is_queued_for_deletion())
+	var texts: Array[String] = []
+	for r in rows:
+		texts.append(((r as Node).get_child(0) as Label).text)
+	check(rows.size() == SaveGame.SLOTS and texts[0].contains("7") and texts[1] == tr("SLOT_EMPTY") % 2
+		and texts[2].contains("21") and texts[2].contains("$345.00"), "la lista muestra el día, el dinero y las vacías")
+	var load_buttons: Array = rows.map(func(r: Node) -> Button: return (r as Node).get_child(1) as Button)
+	check(not (load_buttons[0] as Button).disabled and (load_buttons[1] as Button).disabled, "una ranura vacía no se puede cargar")
+	# Borrar con confirmación
+	menu.ask_delete_slot(1)
+	check(menu._confirm_root.visible and SaveGame.slot_exists(1), "borrar pide confirmación")
+	menu._cancel_confirm()
+	check(SaveGame.slot_exists(1) and menu._slots_root.visible, "con 'No' no se borra")
+	menu.ask_delete_slot(1)
+	menu._confirm_action.call()
+	check(not SaveGame.slot_exists(1), "con 'Sí' se borra")
+	# Datos dañados
+	var broken := FileAccess.open(SaveGame.path_for_slot(2), FileAccess.WRITE)
+	broken.store_string("{ no es json")
+	broken.close()
+	check(menu.slot_text(2, SaveGame.read_slot(2), SaveGame.slot_exists(2)) == tr("SLOT_BROKEN") % 2, "una partida dañada se muestra como dañada")
+	menu.queue_free()
+	await get_tree().process_frame
+	for n in range(1, SaveGame.SLOTS + 1):
+		SaveGame.delete_slot(n)
+	SaveGame.select_slot(1)
+	SaveGame.path = suite_path
 	GameState.new_game()
 
 

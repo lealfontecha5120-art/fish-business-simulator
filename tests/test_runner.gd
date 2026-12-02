@@ -9,6 +9,7 @@ const STREET_SCENE := "res://world/zones/barrio.tscn"
 const FISH_SCENE := "res://props/fish_placeholder.tscn"
 const TRANSLATIONS_CSV := "res://translations/textos.csv"
 const TEST_SAVE_PATH := "user://test_partida.json"
+const TEST_SAVE_BASE := "user://test_ranura"
 const TEST_SETTINGS_PATH := "user://test_settings_runner.cfg"
 
 var _passed := 0
@@ -46,6 +47,8 @@ func _run_all() -> void:
 	GameState._load_achievements()
 	# La partida y las opciones de las pruebas también van aparte: correr las pruebas no
 	# borra la partida del jugador ni cambia sus opciones. Las pruebas empiezan con las de fábrica.
+	SaveGame.base = TEST_SAVE_BASE
+	SaveGame.select_slot(1)
 	SaveGame.path = TEST_SAVE_PATH
 	_remove_test_files()
 	Settings.save_path = TEST_SETTINGS_PATH
@@ -70,7 +73,12 @@ func _run_all() -> void:
 
 
 func _remove_test_files() -> void:
-	for p: String in [TEST_SAVE_PATH, TEST_SAVE_PATH + ".bak", SaveGame.backup_path(), TEST_SETTINGS_PATH]:
+	var files: Array[String] = [TEST_SAVE_PATH, TEST_SAVE_PATH + ".bak", SaveGame.backup_path(), TEST_SETTINGS_PATH,
+		TEST_SAVE_BASE + ".json", TEST_SAVE_BASE + ".json.bak"]
+	for n in range(1, SaveGame.SLOTS + 1):
+		files.append(SaveGame.path_for_slot(n))
+		files.append(SaveGame.path_for_slot(n) + ".bak")
+	for p: String in files:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 
 

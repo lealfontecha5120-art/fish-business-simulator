@@ -1,10 +1,84 @@
 class_name SaveGame
 extends RefCounted
-## Guarda y carga la partida en un archivo JSON (user://partida.json).
-## Se guarda automáticamente cada noche, al pasar al día siguiente.
-## En Windows queda en %APPDATA%/Godot/app_userdata/Fish Business Simulator/.
+## Guarda y carga la partida en un archivo JSON. Hay SLOTS ranuras (partida_1.json,
+## partida_2.json...): se juega en una a la vez y se guarda automáticamente cada noche.
+## En Windows quedan en %APPDATA%/Godot/app_userdata/Fish Business Simulator/.
 
-static var path := "user://partida.json"
+## Cuántas partidas se pueden tener guardadas a la vez.
+const SLOTS := 3
+
+## Comienzo del nombre de los archivos (las pruebas usan otro para no tocar los del jugador).
+static var base := "user://partida"
+## Ranura en la que se juega ahora.
+static var slot := 1
+## Archivo de la ranura actual.
+static var path := "user://partida_1.json"
+
+
+static func path_for_slot(n: int) -> String:
+	return "%s_%d.json" % [base, n]
+
+
+## Elige la ranura donde se carga y se guarda la partida.
+static func select_slot(n: int) -> void:
+	slot = clampi(n, 1, SLOTS)
+	path = path_for_slot(slot)
+
+
+## Datos guardados de una ranura ({} si está vacía o dañada sin copia).
+static func read_slot(n: int) -> Dictionary:
+	var previous := path
+	path = path_for_slot(n)
+	var data := read()
+	path = previous
+	return data
+
+
+static func slot_exists(n: int) -> bool:
+	var p := path_for_slot(n)
+	return FileAccess.file_exists(p) or FileAccess.file_exists(p + ".bak")
+
+
+## La ranura que se guardó por última vez (-1 si no hay ninguna).
+static func latest_slot() -> int:
+	var best := -1
+	var best_time := -1
+	for n in range(1, SLOTS + 1):
+		if not slot_exists(n):
+			continue
+		var p := path_for_slot(n)
+		var t := FileAccess.get_modified_time(p if FileAccess.file_exists(p) else p + ".bak")
+		if t >= best_time:
+			best_time = t
+			best = n
+	return best
+
+
+## La primera ranura vacía (-1 si están todas ocupadas).
+static func first_free_slot() -> int:
+	for n in range(1, SLOTS + 1):
+		if not slot_exists(n):
+			return n
+	return -1
+
+
+static func delete_slot(n: int) -> void:
+	var previous := path
+	path = path_for_slot(n)
+	delete()
+	path = previous
+
+
+## Las versiones anteriores guardaban una sola partida en partida.json: pasa a la ranura 1.
+static func migrate_legacy() -> bool:
+	var legacy := base + ".json"
+	if not FileAccess.file_exists(legacy) or slot_exists(1):
+		return false
+	var target := path_for_slot(1)
+	var err := DirAccess.rename_absolute(ProjectSettings.globalize_path(legacy), ProjectSettings.globalize_path(target))
+	if FileAccess.file_exists(legacy + ".bak"):
+		DirAccess.rename_absolute(ProjectSettings.globalize_path(legacy + ".bak"), ProjectSettings.globalize_path(target + ".bak"))
+	return err == OK
 
 
 ## Copia de la partida anterior (por si el archivo principal se daña).

@@ -791,3 +791,15 @@ ACTION_CAMERA_LEFT,Girar la cámara (modo construir),Turn camera (build mode)
 ACTION_CAMERA_RIGHT,Girar la cámara (modo construir),Turn camera (build mode)
 INFLUENCER_LEFT_QUEUE,La influenciadora se fue sin probar: la fila estaba llena,The influencer left without trying anything: the line was full
 INFLUENCER_LEFT_NOTHING,La influenciadora se fue sin probar: no había el pescado fresco que buscaba,The influencer left without trying anything: you didn't have the fresh fish she wanted
+MENU_LOAD_GAME,Cargar partida,Load game
+SLOTS_TITLE_LOAD,Elija una partida,Choose a saved game
+SLOTS_TITLE_NEW,¿Dónde empieza la partida nueva?,Where should the new game go?
+SLOT_INFO,Partida %d — Día %d · %s · %s,Game %d — Day %d · %s · %s
+SLOT_EMPTY,Partida %d — vacía,Game %d — empty
+SLOT_BROKEN,Partida %d — dañada (no se puede abrir),Game %d — damaged (can't be opened)
+SLOT_LOAD,Cargar,Load
+SLOT_START,Empezar aquí,Start here
+SLOT_REPLACE,Reemplazar,Replace
+SLOT_DELETE,Borrar,Delete
+SLOT_CONFIRM_REPLACE,¿Reemplazar la partida %d (día %d) por una nueva? La partida anterior se pierde.,Replace game %d (day %d) with a new one? The old game will be lost.
+SLOT_CONFIRM_DELETE,¿Borrar la partida %d (día %d)? No se puede deshacer.,Delete game %d (day %d)? This can't be undone.
