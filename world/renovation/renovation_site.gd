@@ -39,6 +39,7 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	super._ready()
 	_match_door_to_wall()
+	_apply_interior_look()
 
 
 ## El dintel y las jambas de la puerta llevan el material de la pared del frente (S1): se ven
@@ -70,6 +71,112 @@ func _match_door_to_wall() -> void:
 				best = panel
 		if best:
 			post.get_mesh_instance().material_override = best._material
+
+
+## Luz de los interiores (Paso 4): fondo de día detrás de las ventanas (no negro), tono AgX, luz de
+## día que entra por cada ventana, lámparas con bombillo y pantalla, y una sonda de reflejos para
+## el vidrio y el acero (desde la calidad Media).
+func _apply_interior_look() -> void:
+	var world_env := get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if world_env and world_env.environment:
+		var env := world_env.environment.duplicate() as Environment
+		env.background_mode = Environment.BG_COLOR
+		env.background_color = Color(0.7, 0.8, 0.9)
+		env.tonemap_mode = Environment.TONE_MAPPER_AGX
+		env.tonemap_exposure = 1.1
+		env.tonemap_white = 4.0
+		env.adjustment_enabled = true
+		env.adjustment_saturation = 1.12
+		env.adjustment_contrast = 1.05
+		env.glow_hdr_threshold = 1.2
+		env.glow_intensity = 0.5
+		env.set_meta(&"zone_look", true)
+		world_env.environment = env
+	var ceiling := get_node_or_null("Room/Ceiling") as GreyboxBlock
+	# Luz de día que entra por las ventanas.
+	var windows: Array[Node3D] = []
+	for node in find_children("Window*", "", true, false):
+		if node is Node3D and (node is GreyboxBlock or node is RenoObject):
+			windows.append(node as Node3D)
+	# El vidrio de las ventanas brilla un poco con el color del cielo: es lo más claro del cuarto y
+	# se lee como luz de día (sin brillo parecían paneles azules pintados).
+	for w in windows:
+		var glass: StandardMaterial3D = null
+		if w is RenoObject:
+			glass = (w as RenoObject)._material
+		elif w is GreyboxBlock and (w as GreyboxBlock).get_mesh_instance():
+			var mi := (w as GreyboxBlock).get_mesh_instance()
+			glass = StandardMaterial3D.new()
+			glass.albedo_color = (w as GreyboxBlock).color
+			mi.material_override = glass
+		if glass:
+			glass.emission_enabled = true
+			glass.emission = Color(0.78, 0.88, 1.0)
+			glass.emission_energy_multiplier = 0.6
+	for w in windows:
+		var light := OmniLight3D.new()
+		light.name = "Daylight"
+		var inward := Vector3.ZERO
+		if ceiling:
+			inward = (Vector3(ceiling.position.x, w.position.y, ceiling.position.z) - w.position).normalized()
+		light.position = w.position + inward * 0.9 + Vector3(0, 0.2, 0)
+		light.light_color = Color(0.86, 0.92, 1.0)
+		light.light_energy = 0.55
+		light.omni_range = 4.0
+		light.shadow_enabled = false
+		w.get_parent().add_child(light)
+	# Lámparas: cable, pantalla y bombillo que brilla, colgando del techo. Van dentro del techo:
+	# en el modo construir se esconden con él (si no, flotaban en el aire).
+	var top := ceiling.position.y if ceiling else 3.0
+	var lamp_parent: Node3D = ceiling if ceiling else self
+	var mb := MeshBuilder.new()
+	var bulbs := MeshBuilder.new()
+	for node in get_children():
+		var lamp := node as OmniLight3D
+		if lamp == null or not String(lamp.name).begins_with("Lamp"):
+			continue
+		var p := lamp.position
+		mb.add_cylinder(0.008, top - p.y - 0.12, Vector3(p.x, (top + p.y + 0.12) * 0.5, p.z), Palette.color("hierro"))
+		mb.add_cone(0.05, 0.22, 0.16, p + Vector3(0, 0.1, 0), Palette.color("verde_colonial"))
+		bulbs.add_sphere(0.06, p, Color(1.0, 0.95, 0.85), Vector3.ONE, 10, 5)
+	if not mb.is_empty():
+		var fixtures := mb.commit_to(lamp_parent, "LampFixtures")
+		fixtures.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		fixtures.global_transform = global_transform
+		var glow := StandardMaterial3D.new()
+		glow.vertex_color_use_as_albedo = true
+		glow.emission_enabled = true
+		glow.emission = Color(1.0, 0.9, 0.7)
+		glow.emission_energy_multiplier = 2.5
+		var lit := bulbs.commit_to(lamp_parent, "LampBulbs", glow)
+		lit.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		lit.global_transform = global_transform
+	# Luz suave bajo el techo: el techo y lo alto de las paredes no quedan grises.
+	if ceiling:
+		var fill := OmniLight3D.new()
+		fill.name = "CeilingFill"
+		fill.light_color = Color(1.0, 0.96, 0.9)
+		fill.light_energy = 0.35
+		fill.omni_range = maxf(ceiling.size.x, ceiling.size.z) * 0.75
+		fill.shadow_enabled = false
+		lamp_parent.add_child(fill)
+		fill.global_position = to_global(Vector3(ceiling.position.x, top - 0.35, ceiling.position.z))
+	# Sonda de reflejos del cuarto (vidrio de las vitrinas, acero de las mesas).
+	if ceiling:
+		var probe := ReflectionProbe.new()
+		probe.name = "RoomReflections"
+		probe.size = Vector3(ceiling.size.x, top, ceiling.size.z)
+		probe.position = Vector3(ceiling.position.x, top * 0.5, ceiling.position.z)
+		probe.box_projection = true
+		probe.interior = true
+		probe.intensity = 0.7
+		probe.update_mode = ReflectionProbe.UPDATE_ONCE
+		probe.add_to_group("reflection_probe")
+		probe.visible = int(Settings.get_value("quality")) >= Settings.Quality.MEDIUM
+		add_child(probe)
+	# El ambiente del interior se arma después de aplicar la calidad del día: se vuelve a aplicar
+	# para que tenga su oclusión (Media) y su luz rebotada (Alta) desde que se abre.
+	Settings.apply_world_quality()
 
 
 func _claim_location() -> void:

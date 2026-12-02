@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://world/wholesaler.gd" id="17_wholesaler_script"]
 [ext_resource type="Script" path="res://world/tool_shop.gd" id="18_toolshop"]
 [ext_resource type="Script" path="res://world/for_sale_sign.gd" id="19_forsale"]
+[ext_resource type="Resource" path="res://art/looks/plaza.tres" id="look_plaza"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_main"]
 sky_top_color = Color(0.32, 0.58, 0.92, 1)
@@ -88,7 +89,7 @@ shadow_enabled = true
 [node name="Floor" parent="Ground" instance=ExtResource("2_block")]
 position = Vector3(0, -0.2, 3)
 size = Vector3(92, 0.2, 34)
-color = Color(0.8784, 0.5412, 0.3686, 1)
+color = Color(0.6275, 0.549, 0.4549, 1)
 
 [node name="AisleTiles" parent="Ground" instance=ExtResource("2_block")]
 position = Vector3(0, 0, 3.5)
@@ -1175,6 +1176,7 @@ script = ExtResource("15_daycycle")
 sun = NodePath("../Sun")
 world_environment = NodePath("../WorldEnvironment")
 follow = NodePath("../Player")
+look = ExtResource("look_plaza")
 
 [node name="StressTest" type="Node3D" parent="."]
 script = ExtResource("8_stress")

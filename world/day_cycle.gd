@@ -66,7 +66,7 @@ func _build_rain() -> void:
 ## en una sola malla que no proyecta sombra y no se empaña con la neblina.
 func _build_clouds() -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 404
+	rng.seed = 404 + look.cloud_seed * 7919
 	var mb := MeshBuilder.new()
 	var white := Palette.color("cal_blanca")
 	for i in look.clouds:
@@ -150,8 +150,9 @@ func _apply_look(w: int) -> void:
 	env.glow_bloom = 0.0
 	if _cloud_material:
 		# Un poco del color del horizonte: las nubes se ven lejos y no recortadas.
-		_cloud_material.albedo_color = ([Color(1.0, 1.0, 1.0), Color(0.86, 0.88, 0.9), Color(0.7, 0.72, 0.76)][w] as Color).lerp(look.sky_horizon[w], 0.15)
-		_cloud_material.emission = CLOUD_GLOW
+		_cloud_material.albedo_color = ([Color(1.0, 1.0, 1.0), Color(0.86, 0.88, 0.9), Color(0.56, 0.59, 0.64)][w] as Color).lerp(look.sky_horizon[w], 0.15)
+		# Con lluvia las nubes son grises y no brillan (se veían más claras que el cielo).
+		_cloud_material.emission = CLOUD_GLOW if w != GameState.Weather.RAIN else CLOUD_GLOW * 0.35
 
 
 func _process(_delta: float) -> void:

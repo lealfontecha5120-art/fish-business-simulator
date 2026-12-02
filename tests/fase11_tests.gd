@@ -30,6 +30,8 @@ func run() -> void:
 	await _test_zone_kits()
 	await _test_abandoned_local()
 	_test_furniture_details()
+	await _test_zone_light()
+	await _test_interior_light()
 	GameState.day_running = false
 	get_tree().paused = false
 
@@ -778,3 +780,92 @@ func _test_furniture_details() -> void:
 			wrong.append("%s adelante %.3f, atrás %.3f" % [id, front, back])
 		v.free()
 	check(wrong.is_empty(), "los muebles miran hacia el cuarto con rotación 0 %s" % [wrong])
+
+
+# --- Paso 4: luz y ambiente ---------------------------------------------------------------------
+
+func _test_zone_light() -> void:
+	print("-- Fase 11: luz de cada zona")
+	var noon := {}
+	var ambient := {}
+	for zone in ZONES:
+		var look_path := "res://art/looks/%s.tres" % zone
+		var look := load(look_path) as ZoneLook
+		check(look != null, "%s tiene su ambiente (%s)" % [zone, look_path])
+		if look:
+			noon[zone] = look.sun_color_at(11.0)
+			ambient[zone] = look.ambient_color
+	check(noon["noruega"].b - noon["noruega"].r > noon["barrio"].b - noon["barrio"].r
+		and ambient["noruega"].b - ambient["noruega"].r >= ambient["barrio"].b - ambient["barrio"].r,
+		"la luz de Noruega es más fría que la de Bucaramanga")
+	# Cada escena usa su ambiente; SSIL solo en Alta y Ultra.
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.zone_id = "giron"
+	var site: WorkSite = load(GameState.get_zone("giron").scene_path).instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	await get_tree().process_frame
+	site.spawner.auto_spawn = false
+	var env := (site.get_node("WorldEnvironment") as WorldEnvironment).environment
+	check(site.day_cycle.look != null and site.day_cycle.clouds != null and env.tonemap_mode == Environment.TONE_MAPPER_AGX,
+		"Girón tiene ambiente, nubes y tono AgX")
+	var saved := int(Settings.get_value("quality"))
+	Settings.set_value("quality", Settings.Quality.MEDIUM)
+	Settings.apply_all()
+	var medium_ok := env.ssao_enabled and not env.ssil_enabled
+	Settings.set_value("quality", Settings.Quality.HIGH)
+	Settings.apply_all()
+	var high_ok := env.ssao_enabled and env.ssil_enabled
+	Settings.set_value("quality", Settings.Quality.LOW)
+	Settings.apply_all()
+	var low_ok := not env.ssao_enabled and not env.ssil_enabled and not env.glow_enabled
+	Settings.set_value("quality", saved)
+	Settings.apply_all()
+	check(medium_ok and high_ok and low_ok, "oclusión desde Media, luz rebotada (SSIL) en Alta y nada caro en Baja")
+	site.queue_free()
+	await get_tree().process_frame
+
+
+func _test_interior_light() -> void:
+	print("-- Fase 11: luz de los interiores")
+	var site := await _open_interior("res://world/renovation/local_esperanza.tscn")
+	var env := (site.get_node("WorldEnvironment") as WorldEnvironment).environment
+	check(env.background_color.get_luminance() > 0.5 and env.tonemap_mode == Environment.TONE_MAPPER_AGX,
+		"detrás de las ventanas hay luz de día (no fondo negro)")
+	var ceiling := site.get_node_or_null("Room/Ceiling") as Node3D
+	var bulbs := site.find_child("LampBulbs", true, false) as Node3D
+	check(bulbs != null and site.find_child("LampFixtures", true, false) != null,
+		"las lámparas tienen pantalla y bombillo")
+	# Las lámparas van dentro del techo: en el modo construir se esconden con él.
+	check(ceiling != null and bulbs != null and ceiling.is_ancestor_of(bulbs), "las lámparas se esconden con el techo")
+	var glowing := 0
+	for node in site.find_children("Window*", "", true, false):
+		if node is RenoObject and (node as RenoObject)._material.emission_enabled:
+			glowing += 1
+	check(glowing >= 1, "el vidrio de las ventanas brilla con la luz del día (%d)" % glowing)
+	check(not site.find_children("Daylight", "OmniLight3D", true, false).is_empty(), "entra luz de día por las ventanas")
+	var probe := site.get_node_or_null("RoomReflections") as ReflectionProbe
+	var saved := int(Settings.get_value("quality"))
+	Settings.set_value("quality", Settings.Quality.LOW)
+	Settings.apply_all()
+	var hidden_low := probe != null and not probe.visible
+	Settings.set_value("quality", Settings.Quality.MEDIUM)
+	Settings.apply_all()
+	check(hidden_low and probe.visible, "la sonda de reflejos va desde Media (en Baja no)")
+	Settings.set_value("quality", saved)
+	Settings.apply_all()
+	site.queue_free()
+	await get_tree().process_frame
+	# Al abrir un interior ya tiene la oclusión y la luz rebotada de la calidad elegida (sin
+	# volver a aplicar las opciones).
+	Settings.set_value("quality", Settings.Quality.HIGH)
+	var high := await _open_interior("res://world/renovation/local_esperanza.tscn")
+	var high_env := (high.get_node("WorldEnvironment") as WorldEnvironment).environment
+	check(high_env.ssao_enabled and high_env.ssil_enabled, "al abrir un interior en Alta ya tiene oclusión y luz rebotada")
+	high.queue_free()
+	await get_tree().process_frame
+	Settings.set_value("quality", saved)
+	Settings.apply_all()
+

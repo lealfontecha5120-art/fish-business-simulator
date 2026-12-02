@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://world/trash_can.tscn" id="16_trash"]
 [ext_resource type="Script" path="res://world/wholesaler.gd" id="17_wholesaler_script"]
 [ext_resource type="Script" path="res://world/tool_shop.gd" id="18_toolshop"]
+[ext_resource type="Resource" path="res://art/looks/giron.tres" id="look_giron"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_main"]
 sky_top_color = Color(0.3, 0.55, 0.9, 1)
@@ -1389,6 +1390,7 @@ script = ExtResource("15_daycycle")
 sun = NodePath("../Sun")
 world_environment = NodePath("../WorldEnvironment")
 follow = NodePath("../Player")
+look = ExtResource("look_giron")
 
 [node name="StressTest" type="Node3D" parent="."]
 script = ExtResource("8_stress")

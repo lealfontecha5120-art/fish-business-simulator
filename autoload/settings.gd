@@ -288,8 +288,13 @@ func apply_world_quality() -> void:
 		# Oclusión ambiental desde Alta; en las zonas con ambiente nuevo (ZoneLook), desde Media.
 		var look := world_env.environment.has_meta(&"zone_look")
 		world_env.environment.ssao_enabled = q >= Quality.HIGH or (look and q >= Quality.MEDIUM)
+		# Luz rebotada de pantalla (SSIL) solo en Alta y Ultra: cuesta más que la oclusión.
+		world_env.environment.ssil_enabled = look and q >= Quality.HIGH
 		world_env.environment.glow_enabled = q >= Quality.MEDIUM
 		world_env.environment.sdfgi_enabled = false
+	# Sondas de reflejo de los interiores (vidrio y acero de la pescadería): desde Media.
+	for node in get_tree().get_nodes_in_group("reflection_probe"):
+		(node as ReflectionProbe).visible = q >= Quality.MEDIUM
 
 
 # --- Acciones de entrada ---------------------------------------------------

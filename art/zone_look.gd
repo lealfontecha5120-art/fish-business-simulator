@@ -58,6 +58,9 @@ extends Resource
 @export_group("Nubes")
 ## Nubes bajas en el cielo (modelo de Kenney convertido): cuántas, a qué distancia y altura.
 @export var clouds := 14
+## Semilla de las nubes: cada zona tiene su cielo (con la misma, las mismas nubes salían en el
+## mismo sitio en todas las zonas).
+@export var cloud_seed := 0
 @export var cloud_distance := Vector2(140.0, 230.0)
 @export var cloud_height := Vector2(45.0, 85.0)
 @export var cloud_scale := Vector2(14.0, 30.0)

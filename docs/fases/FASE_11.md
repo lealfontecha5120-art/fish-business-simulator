@@ -345,6 +345,61 @@ Un revisor que no hizo el trabajo comparó las capturas de antes y después con 
 - No se pudo bajar ningún pack (kenney.nl responde 403): las personas, los muebles, los botes y las frutas se hicieron en el proyecto con la paleta (ver "Descargas pendientes", al final).
 - Capturas finales del paso: `docs/arte/antes_despues/paso3/` (antes y después de las 4 zonas de día y de los interiores, la gente y la iglesia de Girón).
 
+---
+
+## Paso 4: luz y postproceso en todas las zonas 🚧
+
+### Qué se hizo
+- **Ambiente propio por zona** (`art/looks/<zona>.tres`, D-151), todas a partir de la luz aprobada del barrio (D-135: sol fuerte, luz ambiente casi neutra, 35 % del cielo, exposición 1,2):
+  - el sol cambia de color y de fuerza con la hora (mañana dorada, mediodía neutro, tarde cálida), y el cielo y la luz ambiente también (horizonte dorado al amanecer, cálido al final de la jornada);
+  - plaza y Girón cálidas como el barrio (Girón con el sol más dorado); Floridablanca algo más neutra, con un poco de neblina de ciudad;
+  - **Noruega más fría**: cielo pálido, sol blanco azulado y un poco más débil, luz ambiente azul, más neblina de mar y menos saturación;
+  - neblina de distancia suave (más espesa con lluvia); con lluvia el sol casi no da sombra y sube la luz ambiente;
+  - nubes de cúmulos altas y redondas en todas las zonas;
+  - tono AgX; brillo (glow) solo en lo que brilla.
+- **Calidades** (D-152): oclusión ambiental (SSAO) desde Media; luz rebotada (SSIL) solo en Alta y Ultra; en Baja nada de esto.
+- **Interiores** (`world/renovation/renovation_site.gd`, D-153): detrás de las ventanas hay luz de día (no fondo negro), el vidrio de las ventanas brilla un poco con el color del cielo, tono AgX con exposición 1,1, una luz de día suave junto a cada ventana y otra bajo el techo, lámparas con cable, pantalla y bombillo que brilla (cuelgan del techo) y una sonda de reflejos para el vidrio (desde Media).
+
+### Pruebas nuevas (`tests/fase11_tests.gd`)
+- Cada zona tiene su ambiente; la luz de Noruega es más fría que la de Bucaramanga.
+- Girón tiene ambiente, nubes y tono AgX; oclusión desde Media, SSIL en Alta y Ultra, y nada caro en Baja.
+- En los interiores hay luz de día detrás de las ventanas, el vidrio brilla, hay lámparas con bombillo que se esconden con el techo, luz que entra por las ventanas y la sonda de reflejos solo desde Media; al abrir un interior en Alta ya tiene oclusión y luz rebotada.
+
+### Rendimiento (después del Paso 4)
+| Escena | Renderizador | Calidad | Llamadas de dibujo (sombras) | Paso 3 | Cambio | Triángulos |
+|---|---|---|---|---|---|---|
+| Plaza "calle" | Forward+ | Media | **233** (121) | 232 (121) | 0 % | 216 mil |
+| Plaza "calle" | Forward+ | Baja | 153 (41) | 152 (41) | +1 % | 183 mil |
+| Plaza "llena" | Forward+ | Media | **290** (168) | 289 (168) | 0 % | 277 mil |
+| Barrio "calle" | Forward+ | Media | 207 (107) | 207 (107) | 0 % | 188 mil |
+| Barrio "calle" | Forward+ | Baja | 135 (35) | 135 (35) | 0 % | 120 mil |
+| Plaza "calle" | OpenGL | Media | **237** | 236 | 0 % | 216 mil |
+| Plaza "calle" | OpenGL | Baja | 155 | 154 | +1 % | 183 mil |
+| Plaza "llena" | OpenGL | Media | **294** | 293 | 0 % | 277 mil |
+| Barrio "calle" | OpenGL | Media | 212 | 212 | 0 % | 188 mil |
+
+- Una llamada de dibujo más (las nubes de las zonas que no las tenían) y unos 11 mil triángulos más. Todo queda lejos del límite de 450.
+- Interiores: unas 95 a 99 llamadas por vista en la pescadería, con o sin oclusión.
+- Las calidades se comprobaron al cargar: en Baja no hay SSAO, SSIL ni brillo; en Media hay SSAO y brillo; en Alta, además, SSIL.
+
+### Revisión independiente
+Un revisor que no hizo el trabajo comparó cada captura con la del final del Paso 3 (mismos assets) y midió brillo y saturación.
+- **Ronda 1: no pasa** (12 hallazgos, ninguno alto). Se corrigió:
+  - las lámparas de los interiores flotaban en el modo construir: cuelgan del techo y se esconden con él;
+  - al abrir un interior no había oclusión (Media) ni luz rebotada (Alta) hasta cambiar una opción: la calidad se vuelve a aplicar al armar su ambiente, con una prueba;
+  - bajo el techo de la plaza todo quedaba gris: más luz ambiente (0,78), un poco más cálida;
+  - en Girón la cal en sombra se veía gris lila: ambiente casi neutro y exposición 1,25;
+  - Noruega quedaba lavada: menos neblina (0,006) y saturación 1,1;
+  - en los interiores no se leía la luz de día: el vidrio de las ventanas brilla un poco con el color del cielo, exposición 1,1 y una luz suave bajo el techo;
+  - el piso terracota de la plaza se quemaba por la tarde: es de adoquín, como el pasillo;
+  - Noruega tiene su propio amanecer y atardecer (horizonte rosado pálido, ambiente frío);
+  - al amanecer las sombras quedaban café: ambiente de amanecer más neutro en la plaza, Girón y Floridablanca;
+  - las mismas nubes salían en el mismo sitio en todas las zonas: semilla propia por zona; con lluvia son grises; en Noruega, más altas y lejanas;
+  - quedan como decisión (D-151, D-153): no hay ventanas encendidas de noche (no hay noche jugable) y las vitrinas siguen en barniz.
+- **Ronda 2**: en curso.
+
+---
+
 ## Descargas pendientes (packs que mejorarían lo hecho en el proyecto)
 
 Desde el servidor de trabajo no se pudo bajar nada de kenney.nl (responde 403) ni de otros sitios de assets; solo de GitHub (los Starter Kits de Kenney). Lo que hacía falta se hizo en el proyecto con la paleta. Estos packs lo mejorarían. Todos son **CC0** (se pueden usar en un juego comercial sin pedir permiso; se agradecen en los créditos). Para usarlos: bajarlos a `assets/descargas/<autor>/<pack>/` (Godot no los importa: la carpeta tiene `.gdignore`), pasar cada modelo a la paleta con `tools/arte/convertir_kenney.gd` y anotarlo en `docs/CREDITOS.md` antes de usarlo.

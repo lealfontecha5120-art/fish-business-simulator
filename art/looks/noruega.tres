@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ZoneLook" format=3]
+
+[ext_resource type="Script" path="res://art/zone_look.gd" id="1_look"]
+
+[resource]
+script = ExtResource("1_look")
+sky_top = Array[Color]([Color(0.42, 0.6, 0.82, 1), Color(0.58, 0.64, 0.7, 1), Color(0.44, 0.48, 0.54, 1)])
+sky_horizon = Array[Color]([Color(0.82, 0.88, 0.93, 1), Color(0.76, 0.79, 0.83, 1), Color(0.62, 0.65, 0.69, 1)])
+ground_bottom = Color(0.36, 0.33, 0.3, 1)
+sun_angle = 1.6
+sun_curve = 0.08
+sun_colors = Array[Color]([Color(1, 0.78, 0.62, 1), Color(0.98, 0.9, 0.82, 1), Color(0.95, 0.96, 1, 1), Color(0.98, 0.88, 0.78, 1)])
+sun_hours = Array[float]([6.0, 8.5, 11.0, 14.0])
+sun_energy = Array[float]([1.25, 0.72, 0.12])
+ambient_color = Color(0.7, 0.76, 0.88, 1)
+ambient_energy = 0.66
+ambient_sky_contribution = 0.45
+tonemap_mode = 4
+exposure = 1.15
+white = 4.0
+saturation = 1.1
+contrast = 1.05
+fog_color = Color(0.72, 0.8, 0.88, 1)
+fog_density = 0.006
+fog_rain_density = 0.022
+fog_sun_scatter = 0.15
+clouds = 18
+ambient_rain_boost = 1.4
+cloud_height = Vector2(95, 150)
+cloud_distance = Vector2(240, 360)
+dawn_horizon = Color(0.92, 0.82, 0.84, 1)
+dawn_top = Color(0.5, 0.62, 0.8, 1)
+dawn_ambient = Color(0.8, 0.8, 0.88, 1)
+dusk_horizon = Color(0.9, 0.82, 0.84, 1)
+dusk_ambient = Color(0.82, 0.8, 0.86, 1)
+cloud_seed = 4
