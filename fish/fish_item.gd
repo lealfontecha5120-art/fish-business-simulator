@@ -1,7 +1,7 @@
 class_name FishItem
 extends PickableItem
 ## Un pescado: especie, peso, frescura y pasos de preparación hechos.
-## El modelo es provisional y se arma desde código según su estado.
+## El modelo se arma desde código según la especie y su estado (fish/fish_visual.gd).
 
 const SCENE_PATH := "res://fish/fish_item.tscn"
 const SPOILED_COLOR := Color(0.42, 0.48, 0.32)
@@ -21,6 +21,15 @@ var cooled := false
 
 var _body_material := StandardMaterial3D.new()
 var _visual_root: Node3D
+## Distancia del centro del pescado a la superficie donde descansa. -1 = la de su forma de choque
+## (en el piso o en la tabla); la carretilla y las vitrinas ponen la suya. Solo mueve el dibujo.
+var rest_height := -1.0
+## Giro del dibujo sobre la superficie (la carretilla alterna cabezas y colas). Solo dibujo.
+var rest_yaw := 0.0
+## Corrimiento del dibujo sobre la superficie (la capa de arriba de la carretilla). Solo dibujo.
+var rest_offset := Vector3.ZERO
+## Del centro del dibujo a su cara de abajo (cambia con el estado: entero, postas o filetes).
+var _visual_bottom := 0.0
 var _last_quality := -1
 
 
@@ -174,58 +183,84 @@ func _rebuild_visual() -> void:
 	var scaled := has_step(FishOrder.Step.SCALE)
 	_body_material.vertex_color_use_as_albedo = true
 	_body_material.vertex_color_is_srgb = true
-	_body_material.roughness = 0.3 if scaled else 0.75
-	_body_material.metallic = 0.35 if scaled else 0.1
+	# Piel mojada que brilla (docs/ESTILO.md, paso 2). Con escamas brilla con destellos (un poco de
+	# metal); ya escamado queda liso y más lustroso. Con más metal reflejaba el cielo y los
+	# pescados plateados parecían de cromo, todos iguales (revisión del Paso 2).
+	_body_material.roughness = 0.22 if scaled else 0.32
+	_body_material.metallic = 0.05 if scaled else 0.1
+	_body_material.metallic_specular = 0.5
+	_body_material.rim_enabled = true
+	_body_material.rim = 0.15
+	_body_material.rim_tint = 0.4
 	_last_quality = -1
 	_update_tint()
 
+	_visual_root.rotation = Vector3.ZERO
+	var mesh: Mesh = null
 	if species.model_scene and not has_step(FishOrder.Step.FILLET) and not has_step(FishOrder.Step.STEAKS):
 		var model := species.model_scene.instantiate()
 		_visual_root.add_child(model)
 		if model is Node3D:
 			(model as Node3D).scale = Vector3.ONE * length
+		_visual_bottom = radius
 	else:
 		# Todo el pescado es una sola malla (se dibuja de una vez); el color va en los vértices
 		# y el material solo oscurece cuando se daña.
 		var mb := MeshBuilder.new()
-		var skin := species.color
+		var cut := has_step(FishOrder.Step.FILLET) or has_step(FishOrder.Step.STEAKS)
 		if has_step(FishOrder.Step.FILLET):
-			for i in 2:
-				var z := (i - 0.5) * radius * 1.7
-				mb.add_sphere(1.0, Vector3(0, 0.0, z), FLESH_COLOR, Vector3(length * 0.4, 0.018, radius * 0.75), 16, 8)
-				mb.add_sphere(1.0, Vector3(0, -0.008, z), skin, Vector3(length * 0.41, 0.012, radius * 0.77), 16, 8)
+			FishVisual.build_fillets(mb, species)
+			_visual_bottom = 0.02
 		elif has_step(FishOrder.Step.STEAKS):
-			for i in 3:
-				var x := (i - 1) * length * 0.3
-				mb.add_cylinder(radius, length * 0.2, Vector3(x, 0, 0), skin, Vector3(0, 0, PI * 0.5), Vector3(1.0, 1.0, 0.65))
-				mb.add_cylinder(radius * 0.86, length * 0.2 + 0.006, Vector3(x, 0, 0), FLESH_COLOR, Vector3(0, 0, PI * 0.5), Vector3(1.0, 1.0, 0.65))
+			FishVisual.build_steaks(mb, species)
+			_visual_bottom = FishVisual.steak_thickness(species) * 0.5
 		else:
-			_build_whole_fish(mb, length, radius, skin)
-			if has_step(FishOrder.Step.GUT):
-				mb.add_box(Vector3(length * 0.45, 0.012, 0.02), Vector3(-length * 0.05, -radius * 0.9, 0), Color(0.6, 0.15, 0.15))
+			FishVisual.build_whole(mb, species, has_step(FishOrder.Step.GUT))
+			# Acostado de lado, como en el hielo de una pesquería: desde arriba se ve la silueta.
+			_visual_root.rotation.x = -PI * 0.5
+			_visual_bottom = FishVisual.half_width(species)
+		if cut:
+			# La carne cortada no brilla como metal: es mate y algo húmeda.
+			_body_material.metallic = 0.0
+			_body_material.roughness = 0.42
+			_body_material.rim = 0.12
 		# Los pescados son pequeños: no proyectan sombra (ahorra una llamada por corte de sombra).
-		mb.commit_to(_visual_root, "FishMesh", _body_material).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mi := mb.commit_to(_visual_root, "FishMesh", _body_material)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mesh = mi.mesh
+	_place_visual()
 
 	if is_packed():
 		var bag := StandardMaterial3D.new()
 		bag.albedo_color = BAG_COLOR
 		bag.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_add_box(Vector3(length + 0.08, radius * 2.0 + 0.08, radius * 2.0 + 0.1), Vector3.ZERO, bag)
+		# La bolsa envuelve lo que se ve (pescado acostado, postas o filetes).
+		var box := AABB(Vector3(-length * 0.5, -radius, -radius), Vector3(length, radius * 2.0, radius * 2.0))
+		if mesh:
+			box = mesh.get_aabb()
+		box = box.grow(0.03)
+		_add_box(box.size, box.get_center(), bag)
 
 
-## Pescado entero de figuras: cuerpo ovalado y aplanado, cola, aletas y ojos (la cabeza mira a -X).
-func _build_whole_fish(mb: MeshBuilder, length: float, radius: float, skin: Color) -> void:
-	mb.add_sphere(1.0, Vector3.ZERO, skin, Vector3(length * 0.46, radius, radius * 0.6), 16, 8)
-	mb.add_sphere(1.0, Vector3(-length * 0.03, -radius * 0.4, 0), skin.lightened(0.35), Vector3(length * 0.38, radius * 0.55, radius * 0.52), 16, 8)
-	var fin_color := skin.darkened(0.12)
-	for side in [-1, 1]:
-		mb.add_prism(Vector3(radius * 1.1, length * 0.22, 0.012), Vector3(length * 0.52, side * radius * 0.42, 0),
-			fin_color, Vector3(0, 0, PI * 0.5 + side * 0.55))
-	mb.add_prism(Vector3(length * 0.3, radius * 0.7, 0.01), Vector3(-length * 0.02, radius * 1.15, 0), fin_color, Vector3.ZERO, 0.2)
-	for side in [-1, 1]:
-		var eye_pos := Vector3(-length * 0.33, radius * 0.25, side * radius * 0.42)
-		mb.add_sphere(radius * 0.17, eye_pos, Color(0.95, 0.95, 0.92), Vector3.ONE, 8, 4)
-		mb.add_sphere(radius * 0.09, eye_pos + Vector3(-0.004, 0, side * radius * 0.11), Color(0.05, 0.05, 0.06), Vector3.ONE, 6, 3)
+## Pone el dibujo sobre la superficie donde descansa el pescado (rest_height), con un giro.
+func set_rest_height(value: float, yaw := 0.0, offset := Vector3.ZERO) -> void:
+	rest_height = value
+	rest_yaw = yaw
+	rest_offset = offset
+	_place_visual()
+
+
+## Grueso del dibujo tal como está apoyado (entero de lado, postas o filetes).
+func visual_thickness() -> float:
+	return _visual_bottom * 2.0
+
+
+func _place_visual() -> void:
+	if _visual_root == null:
+		return
+	var rest := rest_height if rest_height >= 0.0 else species.length_m * 0.2
+	_visual_root.position = Vector3(0, -rest + _visual_bottom, 0) + rest_offset
+	_visual_root.rotation.y = rest_yaw
 
 
 func _add_box(size: Vector3, pos: Vector3, material: Material) -> void:

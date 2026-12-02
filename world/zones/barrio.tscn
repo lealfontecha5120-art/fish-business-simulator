@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://world/wholesaler.gd" id="17_wholesaler_script"]
 [ext_resource type="Script" path="res://world/tool_shop.gd" id="18_toolshop"]
 [ext_resource type="Script" path="res://world/for_sale_sign.gd" id="19_forsale"]
+[ext_resource type="Resource" path="res://art/looks/barrio.tres" id="look_barrio"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_main"]
 sky_top_color = Color(0.32, 0.58, 0.92, 1)
@@ -64,6 +65,16 @@ height = 1.7
 [node name="WorkSite" type="Node3D"]
 script = ExtResource("1_site")
 zone_id = "barrio"
+art_kit = true
+street_layout = {
+"bikes": [[12.0, 3.0, 0.9], [13.8, 3.0, 0.8], [28.0, 3.0, 1.0], [-30.0, -3.0, -2.3], [-5.5, -3.0, -2.2], [20.0, -3.0, -2.4]],
+"curb_z": 4.3,
+"poles_north": [-38.0, -26.0, -14.0, -2.0, 12.0, 26.0, 38.0],
+"poles_south": [-35.0, -21.0, -12.0, 8.0, 22.0, 35.0],
+"trees": [[-20.0, -4.7], [30.0, -4.7]],
+"crates": [[6.2, -6.2, 0.0], [10.0, -6.2, 0.3]]
+}
+facade_exclude = Array[Rect2]([Rect2(-26.3, -7.5, 4.6, 1.6), Rect2(6.4, -7.5, 3.2, 1.6)])
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." groups=["world_environment"]]
 environment = SubResource("Environment_main")
@@ -617,6 +628,7 @@ script = ExtResource("15_daycycle")
 sun = NodePath("../Sun")
 world_environment = NodePath("../WorldEnvironment")
 follow = NodePath("../Player")
+look = ExtResource("look_barrio")
 
 [node name="StressTest" type="Node3D" parent="."]
 script = ExtResource("8_stress")

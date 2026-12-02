@@ -52,6 +52,9 @@ static func _shape_key(mesh: PrimitiveMesh) -> String:
 	if mesh is PrismMesh:
 		var p := mesh as PrismMesh
 		return "%s,%s" % [p.size, p.left_to_right]
+	if mesh is TorusMesh:
+		var t := mesh as TorusMesh
+		return "%s,%s,%d,%d" % [t.inner_radius, t.outer_radius, t.rings, t.ring_segments]
 	return str(mesh.get_instance_id())
 
 
@@ -72,6 +75,35 @@ func add(mesh: PrimitiveMesh, xform: Transform3D, color: Color, kind := ArtMater
 		st.add_index(base + index)
 	_counts[kind] = base + verts.size()
 	_count += verts.size()
+
+
+## Agrega una malla ya hecha con el color en los vértices (por ejemplo, un modelo de Kenney
+## convertido a la paleta con tools/arte/convertir_kenney.gd). `tint` multiplica el color.
+func add_mesh(mesh: ArrayMesh, xform: Transform3D, kind := ArtMaterials.Kind.MATTE, tint := Color.WHITE) -> void:
+	var st := _surface(kind)
+	var normal_basis := xform.basis.inverse().transposed()
+	for s in mesh.get_surface_count():
+		var key := "%d:%d" % [mesh.get_instance_id(), s]
+		if not _arrays_cache.has(key):
+			_arrays_cache[key] = mesh.surface_get_arrays(s)
+		var arrays: Array = _arrays_cache[key]
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR] if arrays[Mesh.ARRAY_COLOR] != null else PackedColorArray()
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+		var base: int = _counts[kind]
+		for i in verts.size():
+			st.set_color((colors[i] if i < colors.size() else Color.WHITE) * tint)
+			st.set_normal((normal_basis * normals[i]).normalized())
+			st.add_vertex(xform * verts[i])
+		if indices.is_empty():
+			for i in verts.size():
+				st.add_index(base + i)
+		else:
+			for index in indices:
+				st.add_index(base + index)
+		_counts[kind] = base + verts.size()
+		_count += verts.size()
 
 
 func add_box(size: Vector3, pos: Vector3, color: Color, rotation := Vector3.ZERO, kind := ArtMaterials.Kind.MATTE) -> void:

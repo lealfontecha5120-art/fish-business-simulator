@@ -9,6 +9,8 @@ const SLOT_X := [0.22, 0.58]
 const SLOT_Z := [-0.28, 0.0, 0.28]
 const SLOT_BASE_Y := 0.95
 const SLOT_LAYER_HEIGHT := 0.1
+## Altura de la cama de hielo (fish_cart.tscn, IceBed): ahí se acuestan los pescados (solo dibujo).
+const ICE_TOP_Y := 0.88
 ## Nodos con el modelo de cada vehículo (nivel 1, 2 y 3).
 const VEHICLE_NODES := ["VehicleCart", "VehicleTricycle", "VehicleStall"]
 
@@ -92,7 +94,9 @@ func store_fish(fish: FishItem) -> bool:
 	fish.angular_velocity = Vector3.ZERO
 	fish.position = _slot_position(index)
 	fish.rotation = Vector3.ZERO
+	fish.set_rest_height(_rest_height(index), _rest_yaw(index), _rest_offset(index))
 	fish.cooled = ice_level > 0.0
+	_refresh_rest(_above_index(index))
 	if not fish.grabbed.is_connected(_on_fish_grabbed):
 		fish.grabbed.connect(_on_fish_grabbed.bind(fish))
 	_update_label()
@@ -105,6 +109,70 @@ func _slot_position(index: int) -> Vector3:
 	var layer := index / per_layer
 	return Vector3(SLOT_X[in_layer % SLOT_X.size()], SLOT_BASE_Y + layer * SLOT_LAYER_HEIGHT,
 		SLOT_Z[in_layer / SLOT_X.size()])
+
+
+## Distancia del centro de un espacio a la superficie donde se acuesta el pescado: el hielo o,
+## en la capa de arriba, la cara de arriba del pescado de abajo (su grueso real: con una altura
+## fija se atravesaban). Solo mueve el dibujo, no el choque.
+func _rest_height(index: int) -> float:
+	var below := _below_index(index)
+	if below < 0:
+		return _base_rest(index)
+	var slot_y := _slot_position(index).y
+	var below_y := _slot_position(below).y
+	var under := _slots[below] as FishItem if below < _slots.size() else null
+	if under == null or not is_instance_valid(under):
+		# Sin pescado debajo, baja hasta donde estaría el de abajo.
+		return slot_y - below_y + _base_rest(below)
+	return slot_y - (below_y - under.rest_height + under.visual_thickness() + 0.004)
+
+
+## Distancia al hielo de un espacio de la capa de abajo. La segunda columna queda un poco más
+## alta: sus colas se montan sobre las de la primera (no se cruzan).
+func _base_rest(index: int) -> float:
+	var per_layer := SLOT_X.size() * SLOT_Z.size()
+	var lift := 0.025 if (index % per_layer) % SLOT_X.size() == 1 else 0.0
+	return SLOT_BASE_Y - ICE_TOP_Y - lift
+
+
+## Espacio que queda justo debajo (-1 si va sobre el hielo) y justo encima (-1 si no hay).
+func _below_index(index: int) -> int:
+	var per_layer := SLOT_X.size() * SLOT_Z.size()
+	return index - per_layer if index >= per_layer else -1
+
+
+func _above_index(index: int) -> int:
+	var per_layer := SLOT_X.size() * SLOT_Z.size()
+	return index + per_layer if index + per_layer < _slots.size() else -1
+
+
+## La capa de arriba se corre unos centímetros para que se vea el pescado de abajo. Solo dibujo.
+func _rest_offset(index: int) -> Vector3:
+	var per_layer := SLOT_X.size() * SLOT_Z.size()
+	if index < per_layer:
+		return Vector3.ZERO
+	var row := (index % per_layer) / SLOT_X.size()
+	return Vector3(0, 0, -0.07 if row == SLOT_Z.size() - 1 else 0.07)
+
+
+## Vuelve a apoyar el dibujo del pescado de un espacio (cuando cambia el de abajo).
+func _refresh_rest(index: int) -> void:
+	if index < 0 or index >= _slots.size():
+		return
+	var f := _slots[index] as FishItem
+	if f and is_instance_valid(f):
+		f.set_rest_height(_rest_height(index), _rest_yaw(index), _rest_offset(index))
+
+
+## Giro del dibujo en la carretilla: cada columna mira a un lado (las colas quedan al centro) y
+## cada pescado un poco torcido, como en un puesto de verdad.
+func _rest_yaw(index: int) -> float:
+	var per_layer := SLOT_X.size() * SLOT_Z.size()
+	var in_layer := index % per_layer
+	var tilt := [0.12, -0.08, 0.1][(in_layer / SLOT_X.size()) % 3] as float
+	if index >= per_layer:
+		tilt = -tilt
+	return (PI if in_layer % SLOT_X.size() == 1 else 0.0) + tilt
 
 
 func _on_fish_grabbed(fish: FishItem) -> void:
@@ -120,6 +188,9 @@ func remove_fish(fish: FishItem) -> void:
 	if index != -1:
 		_slots[index] = null
 	fish.cooled = false
+	fish.set_rest_height(-1.0)
+	if index != -1:
+		_refresh_rest(_above_index(index))
 	if fish.grabbed.is_connected(_on_fish_grabbed):
 		fish.grabbed.disconnect(_on_fish_grabbed)
 	_update_label()

@@ -20,6 +20,16 @@ extends DaySite
 @export var decor_racks_z := 11.0
 var season_decor: SeasonDecor
 
+## Fase 11 (arte): las zonas ya terminadas usan el kit de fachadas y los objetos de la calle.
+@export var art_kit := false
+## Postes, motos y árboles de la calle (ver StreetProps.build).
+@export var street_layout := {}
+## Zonas (x, z, ancho, fondo) tapadas por otras fachadas: el kit no pone nada ahí.
+@export var facade_exclude: Array[Rect2] = []
+## Piezas que agregaron el kit y la calle (las usan las pruebas).
+var facade_counts := {}
+var prop_counts := {}
+
 
 func _ready() -> void:
 	# La decoración va antes que super._ready(): ahí empieza el día y se pone la de la temporada.
@@ -30,8 +40,48 @@ func _ready() -> void:
 	add_child(season_decor)
 	super._ready()
 	_replace_background_vendors()
+	# Modelos nuevos (Fase 11): la carretilla en todas las zonas; el kit del barrio donde ya está.
+	CartVisual.apply(cart)
+	if art_kit:
+		_build_art_kit()
 	StaticMerger.merge_greybox(self)
 	_mark_photo_hidden_labels()
+
+
+func _build_art_kit() -> void:
+	var kit := FacadeKit.new()
+	kit.exclude = facade_exclude
+	kit.decorate(self)
+	facade_counts = kit.counts
+	var props := StreetProps.new()
+	var layout := street_layout.duplicate(true)
+	layout["plants"] = layout.get("plants", []) + _door_plants()
+	props.build(self, layout)
+	prop_counts = props.counts
+	var truck := get_node_or_null("Wholesaler")
+	if truck and truck.get_node_or_null("Cargo"):
+		TruckVisual.apply(truck)
+
+
+## Matas al lado de las puertas de la acera norte (en la sur camina la gente).
+func _door_plants() -> Array:
+	var out := []
+	var buildings := get_node_or_null("Buildings")
+	if buildings == null:
+		return out
+	var i := 0
+	for child in buildings.get_children():
+		var door := child as GreyboxBlock
+		if door == null or not String(door.name).begins_with("DoorN"):
+			continue
+		var spot := Vector2(door.position.x + 0.85, door.position.z + 0.3)
+		var hidden := false
+		for r in facade_exclude:
+			hidden = hidden or r.grow(0.4).has_point(spot)
+		if not hidden and i % 2 == 0:
+			out.append([spot.x, spot.y, i / 2])
+		i += 1
+	return out
 
 
 ## Los letreros de estado e indicaciones (no los letreros pintados de la calle) se ocultan

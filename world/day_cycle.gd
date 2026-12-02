@@ -2,6 +2,8 @@ class_name DayCycle
 extends Node
 ## Mueve el sol según la hora y cambia el cielo según el clima (soleado, nublado,
 ## lluvia con gotas que siguen al jugador).
+## Con un ambiente de zona (ZoneLook, art/looks/) la luz cambia con la hora: mañana dorada,
+## mediodía neutro y tarde cálida; neblina de distancia, nubes y, fuera de la jornada, noche.
 
 const SKY_TOP: Array[Color] = [Color(0.32, 0.58, 0.92), Color(0.55, 0.62, 0.7), Color(0.4, 0.45, 0.52)]
 const SKY_HORIZON: Array[Color] = [Color(0.78, 0.87, 0.95), Color(0.76, 0.79, 0.83), Color(0.6, 0.63, 0.67)]
@@ -9,14 +11,21 @@ const SUN_ENERGY: Array[float] = [1.2, 0.7, 0.45]
 const WARM_LIGHT := Color(1.0, 0.78, 0.55)
 const NOON_LIGHT := Color(1.0, 0.97, 0.92)
 const MAX_ELEVATION_DEGREES := 78.0
+## Luz propia de las nubes de día (no se ven grises del lado de la sombra).
+const CLOUD_GLOW := Color(0.42, 0.46, 0.52)
 
 @export var sun: DirectionalLight3D
 @export var world_environment: WorldEnvironment
 ## Nodo que sigue la lluvia (el jugador).
 @export var follow: Node3D
+## Ambiente de la zona (sin él, la luz de antes).
+@export var look: ZoneLook
 
 var rain: CPUParticles3D
+var clouds: MeshInstance3D
 var _sky: ProceduralSkyMaterial
+var _night := false
+var _cloud_material: StandardMaterial3D
 
 
 func _ready() -> void:
@@ -24,6 +33,10 @@ func _ready() -> void:
 	world_environment.environment = world_environment.environment.duplicate(true)
 	_sky = world_environment.environment.sky.sky_material as ProceduralSkyMaterial
 	_build_rain()
+	if look:
+		# Settings lee esta marca: con ambiente de zona hay oclusión ambiental desde Media.
+		world_environment.environment.set_meta(&"zone_look", true)
+		_build_clouds()
 	apply_weather()
 
 
@@ -49,20 +62,96 @@ func _build_rain() -> void:
 	add_child(rain)
 
 
+## Nubes bajas alrededor de la zona: cúmulos de esferas blancas (estilo bajo en polígonos),
+## en una sola malla que no proyecta sombra y no se empaña con la neblina.
+func _build_clouds() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 404
+	var mb := MeshBuilder.new()
+	var white := Palette.color("cal_blanca")
+	for i in look.clouds:
+		var ang := TAU * (float(i) + rng.randf_range(-0.3, 0.3)) / float(look.clouds)
+		var dist := rng.randf_range(look.cloud_distance.x, look.cloud_distance.y)
+		var size := rng.randf_range(look.cloud_scale.x, look.cloud_scale.y)
+		var center := Vector3(cos(ang) * dist, rng.randf_range(look.cloud_height.x, look.cloud_height.y), sin(ang) * dist)
+		var along := Vector3(-sin(ang), 0, cos(ang))
+		var puffs := rng.randi_range(4, 7)
+		for k in puffs:
+			var t := (float(k) / float(puffs - 1) - 0.5) * 2.0
+			var r := size * rng.randf_range(0.35, 0.55) * (1.0 - absf(t) * 0.45)
+			var pos := center + along * t * size * 0.9 + Vector3(0, r * 0.35 + rng.randf_range(0.0, size * 0.12), rng.randf_range(-0.2, 0.2) * size)
+			mb.add_sphere(r, pos, white, Vector3(1.0, 0.85, 1.0), 10, 5)
+		# Base de la nube (más redonda: aplanada se veía como un platillo).
+		mb.add_sphere(size * 0.7, center, white.darkened(0.05), Vector3(1.25, 0.45, 0.75), 12, 5)
+	var holder := Node3D.new()
+	holder.name = "Sky"
+	add_child(holder)
+	clouds = mb.commit_to(holder, "Clouds")
+	clouds.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_cloud_material = ArtMaterials.vertex(ArtMaterials.Kind.MATTE).duplicate() as StandardMaterial3D
+	_cloud_material.disable_fog = true
+	_cloud_material.roughness = 1.0
+	_cloud_material.metallic_specular = 0.0
+	# Un poco de luz propia: las nubes no se ven grises del lado de la sombra.
+	_cloud_material.emission_enabled = true
+	_cloud_material.emission = Color(0.42, 0.46, 0.52)
+	clouds.material_override = _cloud_material
+
+
 ## Aplica el clima de hoy (se llama al empezar cada día).
 func apply_weather() -> void:
 	var w := int(GameState.weather)
-	if _sky:
-		_sky.sky_top_color = SKY_TOP[w]
-		_sky.sky_horizon_color = SKY_HORIZON[w]
-		_sky.ground_horizon_color = SKY_HORIZON[w]
 	var env := world_environment.environment
-	env.fog_enabled = w == GameState.Weather.RAIN
-	env.fog_light_color = Color(0.6, 0.63, 0.68)
-	env.fog_density = 0.012
+	if look:
+		_apply_look(w)
+	else:
+		if _sky:
+			_sky.sky_top_color = SKY_TOP[w]
+			_sky.sky_horizon_color = SKY_HORIZON[w]
+			_sky.ground_horizon_color = SKY_HORIZON[w]
+		env.fog_enabled = w == GameState.Weather.RAIN
+		env.fog_light_color = Color(0.6, 0.63, 0.68)
+		env.fog_density = 0.012
 	rain.amount = 600 if int(Settings.get_value("quality")) == Settings.Quality.LOW else 1400
 	rain.emitting = w == GameState.Weather.RAIN
+	_night = false
 	_update_sun()
+
+
+func _apply_look(w: int) -> void:
+	var env := world_environment.environment
+	if _sky:
+		_sky.sky_top_color = look.sky_top[w]
+		_sky.sky_horizon_color = look.sky_horizon[w]
+		_sky.ground_horizon_color = look.sky_horizon[w]
+		_sky.ground_bottom_color = look.ground_bottom
+		_sky.sun_angle_max = look.sun_angle * 10.0
+		_sky.sun_curve = look.sun_curve
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	env.ambient_light_color = look.ambient_color
+	env.ambient_light_energy = look.ambient_energy * (look.ambient_rain_boost if w == GameState.Weather.RAIN else 1.0)
+	env.ambient_light_sky_contribution = look.ambient_sky_contribution
+	_warmth = Vector2(-1, -1)
+	env.tonemap_mode = look.tonemap_mode
+	env.tonemap_exposure = look.exposure
+	env.tonemap_white = look.white
+	env.adjustment_enabled = true
+	env.adjustment_saturation = look.saturation * (0.85 if w == GameState.Weather.RAIN else 1.0)
+	env.adjustment_contrast = look.contrast
+	# Neblina de distancia siempre (suave); más espesa con lluvia. El cielo no se empaña.
+	env.fog_enabled = true
+	env.fog_light_color = look.fog_color.lerp(look.sky_horizon[w], 0.5)
+	env.fog_density = look.fog_rain_density if w == GameState.Weather.RAIN else look.fog_density
+	env.fog_sun_scatter = look.fog_sun_scatter
+	env.fog_sky_affect = 0.0
+	# Brillo solo en lo que de verdad brilla (lámparas, pantallas).
+	env.glow_hdr_threshold = 1.2
+	env.glow_intensity = 0.5
+	env.glow_bloom = 0.0
+	if _cloud_material:
+		# Un poco del color del horizonte: las nubes se ven lejos y no recortadas.
+		_cloud_material.albedo_color = ([Color(1.0, 1.0, 1.0), Color(0.86, 0.88, 0.9), Color(0.7, 0.72, 0.76)][w] as Color).lerp(look.sky_horizon[w], 0.15)
+		_cloud_material.emission = CLOUD_GLOW
 
 
 func _process(_delta: float) -> void:
@@ -75,11 +164,68 @@ func _update_sun() -> void:
 	if sun == null:
 		return
 	var hour := GameState.get_hour()
+	if look and ZoneLook.is_night(hour):
+		_set_night(true)
+		# Luna: luz fría y baja desde el este.
+		sun.global_basis = Basis.looking_at(-Vector3(0.4, 0.75, 0.35).normalized(), Vector3.UP)
+		sun.light_color = look.moon_color
+		sun.light_energy = look.moon_energy
+		return
+	_set_night(false)
 	var to_sun := sun_vector_for_hour(hour)
 	sun.global_basis = Basis.looking_at(-to_sun, Vector3.UP)
 	var height := clampf(to_sun.y / sin(deg_to_rad(MAX_ELEVATION_DEGREES)), 0.0, 1.0)
-	sun.light_color = WARM_LIGHT.lerp(NOON_LIGHT, height)
-	sun.light_energy = SUN_ENERGY[int(GameState.weather)] * lerpf(0.75, 1.0, height)
+	if look:
+		sun.light_color = look.sun_color_at(hour)
+		sun.light_energy = look.sun_energy[int(GameState.weather)] * lerpf(0.8, 1.0, height)
+		_update_warmth(hour)
+	else:
+		sun.light_color = WARM_LIGHT.lerp(NOON_LIGHT, height)
+		sun.light_energy = SUN_ENERGY[int(GameState.weather)] * lerpf(0.75, 1.0, height)
+
+
+## Mañana dorada y tarde cálida (revisión del Paso 2): el cielo y la luz ambiente cambian con la
+## hora, no solo con el clima. Solo se toca el ambiente cuando cambia (no cada cuadro).
+var _warmth := Vector2(-1, -1)
+
+
+func _update_warmth(hour: float) -> void:
+	var w := int(GameState.weather)
+	var strength := [1.0, 0.5, 0.0][clampi(w, 0, 2)] as float
+	var warmth := (look.warmth_at(hour) * strength).snapped(Vector2(0.02, 0.02))
+	if warmth == _warmth:
+		return
+	_warmth = warmth
+	var env := world_environment.environment
+	if _sky:
+		_sky.sky_horizon_color = look.sky_horizon[w].lerp(look.dawn_horizon, warmth.x).lerp(look.dusk_horizon, warmth.y)
+		_sky.ground_horizon_color = _sky.sky_horizon_color
+		_sky.sky_top_color = look.sky_top[w].lerp(look.dawn_top, warmth.x)
+	env.ambient_light_color = look.ambient_color.lerp(look.dawn_ambient, warmth.x).lerp(look.dusk_ambient, warmth.y)
+	env.fog_light_color = look.fog_color.lerp(_sky.sky_horizon_color if _sky else look.sky_horizon[w], 0.5)
+
+
+## Cielo y ambiente de noche (solo fuera de la jornada: menú y tráileres).
+func _set_night(night: bool) -> void:
+	if night == _night or look == null:
+		return
+	_night = night
+	if not night:
+		_apply_look(int(GameState.weather))
+		return
+	var env := world_environment.environment
+	if _sky:
+		_sky.sky_top_color = look.night_sky_top
+		_sky.sky_horizon_color = look.night_sky_horizon
+		_sky.ground_horizon_color = look.night_sky_horizon
+	env.ambient_light_color = look.night_ambient
+	env.ambient_light_energy = look.ambient_energy * 0.5
+	env.ambient_light_sky_contribution = 0.2
+	env.fog_light_color = look.night_sky_horizon
+	if _cloud_material:
+		# De noche las nubes no brillan: quedan oscuras contra el cielo.
+		_cloud_material.albedo_color = Color(0.25, 0.28, 0.38)
+		_cloud_material.emission = CLOUD_GLOW * 0.12
 
 
 ## Dirección hacia el sol: sale por el este (+X) a las 6:00, alto al mediodía

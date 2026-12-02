@@ -158,3 +158,98 @@ Un revisor que no hizo el trabajo comparó las capturas de antes y después con 
 ### Problemas
 - **No se pudo instalar** la herramienta para quitar los contornos cruzados de las fuentes variables (para volver a las letras MSDF): se usan letras rasterizadas (D-117).
 - Las capturas de la ronda 2 se tomaron con versiones mezcladas del código; en la ronda 3 todo se volvió a capturar al final.
+
+---
+
+## Paso 2: corte vertical, el barrio terminado ✅
+
+### Qué se hizo
+- **Kit de fachadas propio** (`world/art/facade_kit.gd`) sobre las 24 casas del barrio, en la cara que da a la calle (D-124):
+  - zócalo de color, cornisa o **alero de teja** con canecillos;
+  - **ventanas con reja** de hierro (o postigos de madera), con marco y alféizar, en cada piso (3 m por piso);
+  - **puertas de madera** con tableros y marco (las de las tiendas, con cortina metálica);
+  - **balcones** con baranda y puerta-ventana en los pisos de arriba (en las tiendas, nunca sobre el letrero); los pisos se cuentan con el alto de cada casa;
+  - **tanques de agua** y **varillas** en las terrazas;
+  - **letreros pintados a mano** con el oficio y, debajo, el nombre propio de la tienda (PANADERÍA La Espiga, DROGUERÍA San Francisco, TIENDA Don Pacho…), en letras azul noche sobre tableros claros (D-137), y **toldos de lona** a rayas;
+  - nada detrás del local en venta ni de la ferretería; lo que sale de la fachada a la altura de la gente tiene choque;
+  - las medidas se toman desde la acera (puertas de 2,1 m, antepecho de 0,9 m) y todo va en una malla por trozo de 24 m, con sombra y en material mate (D-136).
+- **Objetos de la calle** (`world/art/street_props.gd`): postes de concreto con cruceta, transformadores y cables de luz (los cables no proyectan sombra, D-129), **motos estacionadas** (Kenney, convertidas a la paleta, D-125), materas con matas junto a las puertas, cajas de fruta y dos guayacanes amarillos de copa ancha. Nada en el carril por donde caminan los clientes.
+- **Carretilla nueva** (`world/art/cart_visual.gd`) en todas las zonas: bandeja de acero con borde de madera, **ruedas redondas con radios**, patas y manijas de tubo, sombrilla de gajos naranja y blanco con el palo derecho al frente, fuera de la bandeja; la lona no da sombra sobre el pescado (D-133). El triciclo y el puesto fijo también se rehicieron. La bandeja no cambia de tamaño ni de altura (D-130).
+- **Camión nuevo del mayorista** (`world/art/truck_visual.gd`, D-126): cabina con capó, parabrisas, farolas y espejos; furgón con franja y puertas traseras; seis ruedas redondas; guacales de madera con hielo y pescados. Mismo choque.
+- **Pescados nuevos de las 9 especies** (`fish/fish_visual.gd`), hechos en el proyecto:
+  - silueta propia por especie: la cachama alta y redonda con aletas negras, el bagre largo con bigotes y puntos, la caballa con rayas onduladas y pínulas, el salmón con manchas y aleta adiposa, el bacalao con su bigote y tres dorsales, la mojarra y el pargo con aleta de espinas en serrucho, el bocachico con las puntas de la cola oscuras;
+  - piel mojada que brilla sin parecer metal (D-133); la carne cortada es mate; las aletas de los lados van pegadas al cuerpo, y las manchas, las rayas y la línea lateral, pegadas a la piel;
+  - **acostados de lado**, como en el hielo de una pesquería: desde arriba se ve la silueta de cada especie. Se apoyan en el hielo de la carretilla y de las vitrinas, o sobre su forma de choque en la tabla y en el piso; en la carretilla cada columna mira a un lado (D-131);
+  - **postas acostadas con el corte hacia arriba** (piel, carne, espina en cruz, vetas en anillos y la carne oscura junto a la piel) y **filetes** que se afinan de la cabeza a la cola, con una franja de piel del color de la especie y vetas (el de salmón, coral con líneas blancas) (D-132).
+- **Luz y cielo del Paso 4, solo en el barrio** (`art/zone_look.gd`, `art/looks/barrio.tres`):
+  - sol dorado en la mañana, neutro al mediodía y cálido en la tarde; el cielo y la luz ambiente también cambian con la hora; con lluvia el sol casi no da sombra (D-135);
+  - tono AgX con más saturación (D-128); neblina de distancia suave (más espesa con lluvia);
+  - oclusión ambiental desde Media; brillo solo en lo que brilla;
+  - **nubes** de cúmulos (propias, D-127);
+  - fuera de la jornada (la "noche" de las capturas), cielo de noche y luz de luna.
+
+### Pruebas nuevas (`tests/fase11_tests.gd`)
+- El barrio tiene el kit de fachadas (ventanas, puertas, letreros y toldos) y los objetos de la calle (postes, motos, matas); nada de la calle queda en el carril de los clientes; las puertas viejas ya no se dibujan pero siguen chocando.
+- Cada piso de arriba tiene su fila de ventanas, hay balcones y cada letrero lleva el nombre propio de la tienda.
+- La carretilla y el camión nuevos conservan su choque y la bandeja sigue a la misma altura.
+- El barrio tiene su ambiente y nubes; la mañana es más dorada que el mediodía; a las 20:00 es de noche; hay neblina y el tono AgX.
+- Cada especie mide su largo real; la cachama es alta y el bagre bajo y con bigotes; el pescado brilla y no proyecta sombra; el entero va acostado y se apoya en su choque; las postas van con el corte hacia arriba y no brillan como metal; en la carretilla los pescados se acuestan sobre el hielo y al sacarlos vuelven a apoyarse en su choque.
+
+### Rendimiento (después del Paso 2, versión final)
+| Escena | Renderizador | Calidad | Llamadas de dibujo (sombras) | Paso 1 | Cambio |
+|---|---|---|---|---|---|
+| Plaza "calle" | Forward+ | Media | **272** (105) | 279 (110) | −3 % |
+| Plaza "calle" | Forward+ | Baja | 204 (36) | 209 (39) | −2 % |
+| Plaza "llena" | Forward+ | Media | **418** (165) | 425 (170) | −2 % |
+| Barrio "calle" | Forward+ | Media | 224 (109) | 158 (65) | +42 % |
+| Barrio "calle" | Forward+ | Baja | 151 (36) | — | — |
+| Plaza "calle" | OpenGL | Media | **276** | 283 | −2 % |
+| Plaza "calle" | OpenGL | Baja | 206 | 211 | −2 % |
+| Plaza "llena" | OpenGL | Media | **422** | 429 | −2 % |
+| Barrio "calle" | OpenGL | Media | 229 | — | — |
+
+- El barrio sube por el kit de fachadas y los objetos de la calle. La primera versión llegó a 262 llamadas (141 de sombras); con el kit en un solo material y una malla por trozo con sombra (D-136) quedó en 224 llamadas (109 de sombras), con los triángulos de 33 mil a 186 mil (los detalles del kit también dan sombra).
+- La plaza sigue dentro del límite de 450 (272 en "calle" y 418 en "llena"). Le quedan 32 llamadas de margen en la escena "llena": el kit de cada zona se mide (llamadas y triángulos) antes de guardarlo.
+- Baja sigue más liviana que antes (barrio 151, plaza 204).
+- El servidor no tiene tarjeta de video: los FPS que da la medición (de 2 a 20, según cuántas cosas corrían a la vez) no dicen nada del PC del jugador. Los FPS de verdad se miden en el PC (Paso 8).
+
+### Revisión independiente (3 rondas)
+Un revisor que no hizo el trabajo comparó las capturas de antes y después con ESTILO.md. Como es la muestra del estilo para las otras zonas, la revisión fue más estricta.
+- **Ronda 1: no pasa** (17 hallazgos). Se corrigió:
+  - el pescado de la carretilla no se contaba (un montón gris azulado): la lona de la sombrilla ya no da sombra, el hielo es más blanco y menos transparente (D-133), y la capa de arriba se apoya en el grueso real del pescado de abajo, corrida 7 cm para que se vea el de abajo (D-134); en las vitrinas igual;
+  - el pescado de la tabla de picar se veía de punta: ahora queda atravesado frente al jugador (solo gira el dibujo);
+  - el palo de la sombrilla atravesaba la lona: ahora va inclinado hasta el remate;
+  - el balcón tapaba el letrero de la PANADERÍA: las tiendas ya no llevan balcón en el segundo piso;
+  - DROGUERÍA casi no se leía (letras blancas sobre azul cielo): los tableros claros llevan letras oscuras, con contraste de 4,5 a 1 o más, y el naranja, el dorado y el turquesa de la interfaz ya no van en toldos, tableros, flores ni placas (D-137);
+  - las motos eran 1,5 veces más grandes que una real y dos se atravesaban: ahora miden 0,82 × 1,09 × 2,0 m y están separadas; la medida se corrigió en CREDITOS.md (D-138);
+  - la luz nueva oscurecía y enfriaba el barrio: sol más fuerte, ambiente casi neutro y exposición 1,2; las fachadas al sol pasan de 63–66 % a 74–76 % de brillo (D-135);
+  - el amanecer se veía como "hora azul": el cielo y el ambiente cambian con la hora (horizonte dorado hasta las 8:30, cálido desde las 12:30); el asfalto del amanecer pasa de 67 % a 22 % de saturación. Se capturan también las 8:30 y las 14:00 (D-135);
+  - con lluvia había sombras duras de sol: el sol baja a 0,12 y la luz ambiente sube (D-135);
+  - las llamadas de dibujo del barrio subieron 66 %: el kit va en dos mallas por trozo (D-136), de 262 a 222;
+  - el guayacán parecía un hongo: copa de varias esferas ocre con poco verde;
+  - las nubes parecían pastillas: más altas, más redondas y con un poco del color del horizonte;
+  - cajas de fruta: la de arriba se apoya en las dos de abajo y la fruta gira con su caja;
+  - medidas del kit desde el nivel de la acera (puertas de 2,1 m, antepecho de 0,9 m); las casas angostas solo llevan zócalo y cornisa; cada balcón tiene su puerta-ventana;
+  - la comparación de AgX y ACES quedó en `docs/arte/antes_despues/paso2/agx_vs_aces.jpg`, y el barrio se mide también en Baja y en OpenGL.
+- **Ronda 2: no pasa** (9 hallazgos). Lo de la ronda 1 quedó resuelto (pescado sobre hielo blanco, tabla, luz y horas del día, lluvia, letreros, motos). Se corrigió:
+  - al medir las fachadas desde la acera, 11 casas perdieron el piso de arriba y quedó 1 balcón: los pisos se cuentan con el alto de la casa, y una prueba pide una fila de ventanas en cada piso de arriba y balcones (76 ventanas y 8 balcones);
+  - las ventanas sin sombra parecían calcomanías: el kit va en una malla por trozo, con sombra; cuesta lo mismo que dos mallas (224 llamadas contra 225) (D-136);
+  - el pescado parecía de cromo y las aletas de arriba quedaban paradas: menos metal (0,1), aletas pegadas al cuerpo, y manchas, rayas y línea lateral sobre la piel (D-133);
+  - letreros: letras azul noche en todos los tableros y, debajo, el nombre propio de la tienda (D-137);
+  - el palo de la sombrilla parecía clavado en el pescado: va derecho al frente de la carretilla, fuera de la bandeja (D-133);
+  - el guayacán parecía un racimo de panes: copa baja y ancha de muchas esferas pequeñas;
+  - en las casas angostas quedaba la puerta vieja: ya no se dibuja (si cabe, va la de madera);
+  - además: filetes que se afinan de la cabeza a la cola, con su franja de piel; pescados en los guacales del mayorista; hojas de pescados capturadas de nuevo (las de la ronda 2 eran viejas).
+- **Ronda 3: pasa**, con dos cosas que se hicieron antes de guardar el paso: los nombres de las tiendas se repetían y solo salían 4 de los 8 (ahora cada tienda toma un nombre distinto de la lista, barajada con semilla fija, y una prueba lo revisa), y todo se volvió a capturar con el código final. También se arregló: en las vitrinas la capa de arriba se corre 6 cm hacia el fondo (asoma el lomo del pescado de abajo, D-134), los aisladores de los postes dejan el turquesa de la interfaz y el disco de hojas del guayacán ya no asoma como un plato. Quedan anotados: los triángulos del barrio pasaron de 136 mil a 186 mil con las sombras de los detalles (no es un límite de la fase, pero hay que medirlos en cada zona), y desde la vista del puesto el palo de la sombrilla parece entrar en el montón de pescado (es la perspectiva: está fuera de la bandeja).
+
+### Pendiente
+- La ferretería y el local en venta siguen siendo bloques: el local abandonado y los adornos se rehacen en el Paso 3.
+- Ventanas encendidas de noche (Paso 4) y el fondo de la calle (cerros, Paso 5).
+- El farol negro viejo junto a los postes nuevos de concreto: los faroles se rehacen con los adornos del Paso 3.
+- Para copiar el kit a otras zonas: nombres de tienda propios de cada zona y sin repetir, pisos por zona (Floridablanca tiene de 5 a 7), una malla por trozo con sombra, letras azul noche y colores de la interfaz fuera de la decoración, y medir llamadas de dibujo y triángulos antes de guardar.
+- Capturas finales del paso: `docs/arte/antes_despues/paso2/` (antes y después del barrio en las 4 condiciones y por hora, las otras zonas con la carretilla y los pescados nuevos, la pescadería, las hojas de pescados y la comparación de AgX con ACES).
+
+### Problemas
+- Medir las fachadas desde la acera le quitó el piso de arriba a 11 casas (ronda 2): faltaba una prueba de pisos; ahora la hay.
+- Algunas capturas de las rondas 2 y 3 eran anteriores al último cambio del código; al final se volvió a capturar todo.
+- El servidor no tiene tarjeta de video: los FPS se miden en el PC del jugador (Paso 8).

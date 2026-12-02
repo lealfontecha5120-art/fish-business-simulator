@@ -722,7 +722,7 @@ CREDITS_TITLE,Créditos,Credits
 CREDITS_TEAM,"Fish Business Simulator: un juego hecho en Colombia por un equipo de dos personas, con ayuda de Claude (Anthropic) para el código, el diseño y la documentación.","Fish Business Simulator: a game made in Colombia by a team of two, with help from Claude (Anthropic) for code, design and documentation."
 CREDITS_CODE,Hecho con Godot Engine 4.7 (licencia MIT).,Made with Godot Engine 4.7 (MIT license).
 CREDITS_SOUND,"Sonidos y música: originales del proyecto, generados con tools/audio/generar_sonidos.py.","Sounds and music: original to the project, generated with tools/audio/generar_sonidos.py."
-CREDITS_ART,Modelos 3D: hechos con figuras dentro del proyecto. Los packs gratuitos que se agreguen se listan en CREDITOS.md.,3D models: built from shapes inside the project. Any free packs added are listed in CREDITOS.md.
+CREDITS_ART,"Modelos 3D: hechos dentro del proyecto, más modelos gratuitos (CC0) de Kenney (kenney.nl), pasados a la paleta del juego.","3D models: made inside the project, plus free (CC0) models by Kenney (kenney.nl), adapted to the game's palette."
 CREDITS_THANKS,Gracias a quienes prueban el juego y a las pescaderías de Santander.,Thanks to everyone who playtests the game and to the fish shops of Santander.
 CREDITS_FONTS_TITLE,Fuentes,Fonts
 CREDITS_FONTS,"Baloo 2, de Ek Type, y Nunito, de Vernon Adams, Cyreal y Jacques Le Bailly. Las dos tienen la licencia SIL Open Font License 1.1, que se copia abajo.","Baloo 2, by Ek Type, and Nunito, by Vernon Adams, Cyreal and Jacques Le Bailly. Both are licensed under the SIL Open Font License 1.1, copied below."

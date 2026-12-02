@@ -18,6 +18,8 @@
 | Asset | Pack | Autor | Enlace | Licencia | Fecha | Escala | Dónde se usa |
 |---|---|---|---|---|---|---|---|
 | Personas, pescados, muebles, edificios, carretilla y mayorista hechos con figuras dentro del proyecto | Propio | Equipo del proyecto | — | Propio | — | 1 unidad = 1 m | Todo el juego |
+| Moto (`vehicle-motorcycle.glb`), convertida a la paleta: `assets/kenney/vehicle-motorcycle.res` | Starter Kit Racing | Kenney | https://github.com/KenneyNL/Starter-Kit-Racing | CC0 | 2026-12-02 | x0,75 · 0,86 · 0,82 (0,82 × 1,09 × 2,0 m con ruedas y manubrio, como una moto de barrio) | Motos estacionadas en el barrio (Paso 2) |
+
 
 Los modelos de Kenney se agregan a esta tabla al usarlos (Fase 11). Se bajan de los "Starter Kits" oficiales de Kenney en GitHub, porque kenney.nl está bloqueado desde el servidor de trabajo:
 

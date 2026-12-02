@@ -24,6 +24,8 @@ func run() -> void:
 	await _test_ui_fonts()
 	_test_quality_settings()
 	await _test_credits_fonts()
+	await _test_barrio_kit()
+	await _test_fish_models()
 	GameState.day_running = false
 	get_tree().paused = false
 
@@ -439,3 +441,151 @@ func _test_credits_fonts() -> void:
 		"los créditos están en docs/CREDITOS.md")
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
 	check(presets.contains("assets/fonts/*.txt"), "el juego exportado incluye el texto de las licencias de las fuentes")
+
+
+# --- Paso 2: el barrio terminado ---------------------------------------------------------------
+
+func _test_barrio_kit() -> void:
+	print("-- Fase 11: barrio terminado (fachadas, calle, carretilla, camión)")
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.zone_id = "barrio"
+	var site: WorkSite = load("res://world/zones/barrio.tscn").instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	await get_tree().process_frame
+	site.spawner.auto_spawn = false
+	var kit := site.get_node_or_null("FacadeKit")
+	check(kit != null and kit.get_child_count() > 0, "el barrio tiene el kit de fachadas")
+	check(site.facade_counts.get("windows", 0) >= 20 and site.facade_counts.get("doors", 0) >= 20
+		and site.facade_counts.get("signs", 0) >= 3 and site.facade_counts.get("awnings", 0) >= 3,
+		"fachadas con ventanas, puertas, letreros pintados y toldos %s" % [site.facade_counts])
+	# Cada piso tiene su fila de ventanas (los pisos se cuentan con el alto de la casa) y hay
+	# balcones en los segundos y terceros pisos.
+	check(site.facade_counts.get("upper_rows_missing", -1) == 0 and site.facade_counts.get("windows", 0) >= 70
+		and site.facade_counts.get("balconies", 0) >= 6,
+		"una fila de ventanas por piso y balcones arriba %s" % [site.facade_counts])
+	var owners := site.find_children("ShopOwner*", "Label3D", true, false)
+	check(owners.size() == site.facade_counts.get("signs", -1),
+		"cada letrero pintado lleva debajo el nombre propio de la tienda")
+	var names: Array[String] = []
+	for shop_sign in site.find_children("ShopSign*", "Label3D", true, false):
+		names.append((shop_sign as Label3D).text)
+	var unique := {}
+	for n in names:
+		unique[n] = true
+	check(names.size() >= 3 and unique.size() == names.size(), "ninguna tienda repite nombre en la zona %s" % [names])
+	var props := site.get_node_or_null("StreetProps")
+	check(props != null and site.prop_counts.get("poles", 0) >= 8 and site.prop_counts.get("motorbikes", 0) >= 3
+		and site.prop_counts.get("plants", 0) >= 4, "postes, cables, motos y matas en la calle %s" % [site.prop_counts])
+	# Nada de la calle queda en el carril de los clientes ni frente a la carretilla.
+	var lane_min: float = site.spawner.sidewalk_z - 0.6
+	var lane_max: float = site.spawner.sidewalk_z + 0.6
+	var in_lane: Array[String] = []
+	for shape in site.get_node("StreetPropsCollision").get_children():
+		var p := (shape as Node3D).global_position
+		if p.z > lane_min and p.z < lane_max:
+			in_lane.append(str(p))
+	check(in_lane.is_empty(), "ningún objeto de la calle estorba el carril de los clientes %s" % [in_lane])
+	# Las puertas viejas ya no se dibujan pero siguen chocando.
+	var door := site.get_node("Buildings/DoorN0") as GreyboxBlock
+	check(door.get_mesh_instance() == null and door.get_child_count() >= 1, "las puertas del kit conservan su choque")
+	# Carretilla y camión nuevos con el mismo choque.
+	check(site.cart.get_node_or_null("VehicleCart/Model") != null and site.cart.get_node_or_null("TrayModel") != null,
+		"la carretilla nueva se dibuja con su modelo")
+	var tray := site.cart.get_node("Tray") as GreyboxBlock
+	check(tray.get_mesh_instance() == null and is_equal_approx(tray.position.y + tray.size.y, 0.85),
+		"la bandeja de la carretilla sigue a la misma altura (puntos de interacción iguales)")
+	var truck := site.get_node("Wholesaler")
+	var truck_shape := (truck.get_node("Collision") as CollisionShape3D).shape as BoxShape3D
+	check(truck.get_node_or_null("TruckModel") != null and truck_shape.size == Vector3(5.6, 2.6, 2.0),
+		"el camión nuevo del mayorista conserva su choque")
+	# Luz del barrio: mañana dorada, mediodía neutro; nubes; noche fuera de la jornada.
+	var cycle := site.day_cycle
+	check(cycle.look != null and cycle.clouds != null, "el barrio tiene su ambiente y nubes")
+	GameState.day_running = false
+	GameState.time_minutes = 6.3 * 60.0
+	cycle._update_sun()
+	var morning := cycle.sun.light_color
+	GameState.time_minutes = 11.0 * 60.0
+	cycle._update_sun()
+	var noon := cycle.sun.light_color
+	check(morning.b < noon.b - 0.1, "el sol de la mañana es más dorado que el del mediodía")
+	GameState.time_minutes = 20.0 * 60.0
+	cycle._update_sun()
+	check(cycle.sun.light_energy < 0.3, "a las 20:00 (fuera de la jornada) es de noche")
+	GameState.time_minutes = 10.0 * 60.0
+	cycle._update_sun()
+	var env := site.get_node("WorldEnvironment") as WorldEnvironment
+	check(env.environment.fog_enabled and env.environment.tonemap_mode == cycle.look.tonemap_mode,
+		"neblina de distancia y tono del ambiente del barrio")
+	site.queue_free()
+	await get_tree().process_frame
+
+
+func _test_fish_models() -> void:
+	print("-- Fase 11: pescados nuevos")
+	var sizes := {}
+	for s: FishSpecies in GameState.species:
+		var mb := MeshBuilder.new()
+		FishVisual.build_whole(mb, s, false)
+		var mesh := mb.commit()
+		var aabb := mesh.get_aabb()
+		sizes[s.id] = aabb.size
+		check(aabb.size.x > s.length_m * 0.9 and aabb.size.x < s.length_m * 1.35, "%s mide su largo real (%.2f m)" % [s.id, aabb.size.x])
+	check(sizes["cachama"].y / sizes["cachama"].x > sizes["bagre"].y / sizes["bagre"].x + 0.15,
+		"la cachama es alta y redonda; el bagre, largo y bajo")
+	var bagre := MeshBuilder.new()
+	FishVisual.build_whole(bagre, GameState.get_species("bagre"), false)
+	var mojarra := MeshBuilder.new()
+	FishVisual.build_whole(mojarra, GameState.get_species("mojarra"), false)
+	check(bagre.commit().get_aabb().size.z > mojarra.commit().get_aabb().size.z, "el bagre tiene bigotes a los lados")
+	var fish := FishItem.create(GameState.get_species("salmon"), 2.0, 100.0)
+	add_child(fish)
+	await get_tree().process_frame
+	var mi := fish.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	check(mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and fish._body_material.roughness < 0.4,
+		"el pescado brilla (piel mojada) y no proyecta sombra")
+	# Acostado de lado (como en el hielo de una pesquería): desde arriba se ve la silueta.
+	check(is_equal_approx(fish._visual_root.rotation.x, -PI * 0.5), "el pescado entero se acuesta de lado")
+	# En el piso (o en la tabla) el dibujo descansa sobre la forma de choque, no flota.
+	var bottom := fish._visual_root.position.y - fish._visual_bottom
+	check(absf(bottom + fish.species.length_m * 0.2) < 0.001, "suelto, el pescado se apoya donde se apoya su choque")
+	fish.add_step(FishOrder.Step.STEAKS)
+	await get_tree().process_frame
+	check(is_zero_approx(fish._visual_root.rotation.x) and fish._body_material.metallic == 0.0,
+		"las postas van acostadas con el corte hacia arriba y la carne no brilla como metal")
+	fish.add_step(FishOrder.Step.FILLET)
+	await get_tree().process_frame
+	check(fish.find_children("*", "MeshInstance3D", true, false).size() >= 1, "el filete se dibuja con vetas")
+	fish.queue_free()
+	# En la carretilla y en las vitrinas, los pescados se acuestan sobre el hielo (ni flotan ni se
+	# hunden), y al sacarlos vuelven a apoyarse en su choque.
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.zone_id = "barrio"
+	var site: WorkSite = load("res://world/zones/barrio.tscn").instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	await get_tree().process_frame
+	site.spawner.auto_spawn = false
+	GameState.money = 2000.0
+	var off: Array[String] = []
+	for s: FishSpecies in GameState.get_zone_species():
+		site.cart.buy_fish(s)
+	for f: FishItem in site.cart.get_fish():
+		var index := site.cart._slots.find(f)
+		if index >= FishCart.SLOT_X.size() * FishCart.SLOT_Z.size():
+			continue
+		var lift := 0.025 if index % FishCart.SLOT_X.size() == 1 else 0.0
+		var low := f.position.y + f._visual_root.position.y - f._visual_bottom
+		if absf(low - FishCart.ICE_TOP_Y - lift) > 0.002:
+			off.append("%s %.3f" % [f.species.id, low])
+	check(not site.cart.get_fish().is_empty() and off.is_empty(), "los pescados se acuestan sobre el hielo de la carretilla %s" % [off])
+	var grabbed: FishItem = site.cart.get_fish()[0]
+	site.player.interactor.grab(grabbed)
+	check(grabbed.rest_height < 0.0, "al sacarlo de la carretilla vuelve a apoyarse en su choque")
+	site.queue_free()
+	await get_tree().process_frame

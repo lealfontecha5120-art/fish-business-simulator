@@ -219,6 +219,9 @@ func receive(item: PickableItem) -> bool:
 	fish.reparent(self)
 	fish.position = Vector3(0, 0.05 + fish.species.length_m * 0.2, 0)
 	fish.rotation = Vector3(0, PI * 0.5, 0)
+	# El dibujo va atravesado frente al jugador (de punta casi no se veía, Paso 2): solo se gira el
+	# dibujo, no el pescado.
+	fish.set_rest_height(-1.0, -PI * 0.5)
 	# Mientras está en la tabla el rayo debe tocar la tabla, no el pescado.
 	fish.collision_layer = 0
 	return true
@@ -248,6 +251,7 @@ func take_fish() -> FishItem:
 	fish = null
 	progress = 0.0
 	taken.collision_layer = 4
+	taken.set_rest_height(-1.0)
 	taken.reparent(get_tree().current_scene if get_tree().current_scene else get_parent())
 	return taken
 

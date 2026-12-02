@@ -5,8 +5,8 @@ extends Node
 ##   godot --path . --resolution 1280x720 res://tests/capture_estilo.tscn -- <carpeta> <lugar> [condiciones] [vistas]
 ## lugar: barrio, plaza, giron, floridablanca, noruega (zonas) o local, pescaderia, casa,
 ##        local_plaza (interiores).
-## condiciones (separadas por comas): dia, amanecer, lluvia, noche. Por defecto: las cuatro en
-## las zonas y dia,noche en los interiores.
+## condiciones (separadas por comas): dia, amanecer, lluvia, noche, manana (8:30) y tarde (13:45).
+## Por defecto: dia, amanecer, lluvia y noche en las zonas, y dia,noche en los interiores.
 ## El juego no tiene noche jugable (la jornada va de 6:00 a 14:00); "noche" pone el reloj a las
 ## 20:00 para ver cómo se vería la escena fuera de la jornada (menú principal, tráileres).
 ## Guarda <lugar>_<vista>_<condición>.jpg en la carpeta.
@@ -19,6 +19,9 @@ const CONDITIONS := {
 	"amanecer": [6.25, GameState.Weather.SUNNY],
 	"lluvia": [10.0, GameState.Weather.RAIN],
 	"noche": [20.0, GameState.Weather.SUNNY],
+	# Media mañana y final de la jornada (la tarde cálida); no van por defecto.
+	"manana": [8.5, GameState.Weather.SUNNY],
+	"tarde": [13.75, GameState.Weather.SUNNY],
 }
 ## Vistas de las zonas: [nombre, posición, giro Y, inclinación de la cabeza, tercera persona, con interfaz].
 const ZONE_VIEWS := [
@@ -203,7 +206,10 @@ func _shoot(view: Array, condition: String) -> void:
 	await _settle(3)
 	var path := _out.path_join("%s_%s_%s.jpg" % [_place, view[0], condition])
 	get_viewport().get_texture().get_image().save_jpg(path, 0.85)
-	print("Captura: ", path)
+	# Llamadas de dibujo de la vista (sirven para medir lugares que no tienen benchmark, como
+	# los interiores amoblados).
+	print("Captura: %s (llamadas de dibujo %d)" % [path,
+		int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))])
 
 
 func _settle(frames: int) -> void:

@@ -11,11 +11,17 @@ const PER_COLD := 8
 ## Posiciones (globales) de cada espacio y cuántos son de vitrina (el resto, nevera).
 var points: Array[Vector3] = []
 var display_slots := 0
+## Distancia de cada espacio a su superficie (solo dibujo; ver FishCart._rest_height).
+var _rests: Array[float] = []
+## Espacio de debajo de cada espacio en las vitrinas de dos capas (-1 si va sobre el hielo).
+var _below: Array[int] = []
 
 
 ## Calcula los espacios según los muebles colocados en el local.
 func setup_from(placed: Array[PlacedFurniture]) -> void:
 	points.clear()
+	_rests.clear()
+	_below.clear()
 	var cold_points: Array[Vector3] = []
 	for p in placed:
 		var display := int(p.data.functions.get("display", 0))
@@ -26,12 +32,19 @@ func setup_from(placed: Array[PlacedFurniture]) -> void:
 			var col := i % 3
 			var row := (i / 3) % 2
 			var local := Vector3((col - 1) * fp.x * 0.3, p.data.height * 0.55 + 0.08 + (i / 6) * 0.1, (row - 0.5) * fp.y * 0.4)
+			# La segunda capa (de 6 en 6) va encima de la primera (se apoya en sus pescados).
+			_below.append(points.size() - PER_DISPLAY if i >= PER_DISPLAY else -1)
 			points.append(Vector3(p.center.x, 0, p.center.y) + basis * local)
+			# La bandeja de hielo de la vitrina queda a 0.595 del alto (FurnitureVisual, GLASS_CASE).
+			_rests.append(0.08 - p.data.height * 0.045)
 		for i in cold * PER_COLD:
 			var local := Vector3(((i % 4) - 1.5) * fp.x * 0.18, 0.3 + (i / 4) * 0.25, 0.0)
 			cold_points.append(Vector3(p.center.x, 0, p.center.y) + basis * local)
 	display_slots = points.size()
 	points.append_array(cold_points)
+	for i in cold_points.size():
+		_rests.append(0.06)
+		_below.append(-1)
 	refresh_vehicle()
 
 
@@ -56,6 +69,29 @@ func _slot_position(index: int) -> Vector3:
 		return points[index] - global_position
 	# Por si acaso (no debería pasar): encima del último espacio, nunca en el piso del centro.
 	return points[index % points.size()] - global_position + Vector3(0, 0.12 * (index / points.size()), 0)
+
+
+func _base_rest(index: int) -> float:
+	return _rests[index] if index < _rests.size() else 0.06
+
+
+func _below_index(index: int) -> int:
+	return _below[index] if index < _below.size() else -1
+
+
+func _above_index(index: int) -> int:
+	return _below.find(index) if index >= 0 else -1
+
+
+## En las vitrinas la capa de arriba se corre 6 cm hacia el fondo: así asoma el lomo del pescado de
+## abajo (sin correrse lo tapaba entero; revisión del Paso 2).
+func _rest_offset(index: int) -> Vector3:
+	return Vector3(0, 0, -0.06) if _below_index(index) >= 0 else Vector3.ZERO
+
+
+## En las vitrinas todos miran al mismo lado (ordenados).
+func _rest_yaw(_index: int) -> float:
+	return 0.0
 
 
 ## Espacios para pescado que da un mueble (vitrinas y neveras).

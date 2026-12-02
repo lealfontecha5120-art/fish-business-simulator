@@ -3,7 +3,7 @@
 [resource]
 resource_name = "Hielo"
 transparency = 1
-albedo_color = Color(0.8, 0.93, 1, 0.78)
+albedo_color = Color(0.9, 0.95, 1, 0.9)
 roughness = 0.15
 metallic_specular = 0.7
 rim_enabled = true

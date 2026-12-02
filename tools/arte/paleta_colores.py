@@ -46,6 +46,7 @@ OVERRIDES = {
 
 KEEP_FILES = {
     "fish/fish_item.gd": "juego: especies y frescura del pescado",
+    "fish/fish_visual.gd": "juego: piel de cada especie; la carne y las vetas ya son de la paleta",
     "world/day_cycle.gd": "luz y cielo (Paso 4)",
     "world/money_popup.gd": "estado: dinero ganado",
     "world/stress_test.gd": "herramienta de prueba",

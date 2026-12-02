@@ -285,7 +285,9 @@ func apply_world_quality() -> void:
 		var world_env := node as WorldEnvironment
 		if world_env == null or world_env.environment == null:
 			continue
-		world_env.environment.ssao_enabled = q >= Quality.HIGH
+		# Oclusión ambiental desde Alta; en las zonas con ambiente nuevo (ZoneLook), desde Media.
+		var look := world_env.environment.has_meta(&"zone_look")
+		world_env.environment.ssao_enabled = q >= Quality.HIGH or (look and q >= Quality.MEDIUM)
 		world_env.environment.glow_enabled = q >= Quality.MEDIUM
 		world_env.environment.sdfgi_enabled = false
 

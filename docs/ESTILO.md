@@ -105,7 +105,7 @@ Todo se dibuja con figuras hechas en el código. El proyecto tiene **0 modelos 3
 ## 4. Propuesta de dirección de arte: "barrio alegre low-poly"
 
 **Principios**
-1. **Legible primero**: el pescado, el cliente y lo que se puede usar se reconocen al instante. Los colores fuertes se reservan para lo importante.
+1. **Legible primero**: el pescado, el cliente y lo que se puede usar se reconocen al instante. Los colores fuertes se reservan para lo importante. Lo que tapa el producto cede: la lona de la sombrilla no da sombra sobre el pescado y la piel del pescado casi no es metálica (D-133).
 2. **Colombia reconocible**:
    - Fachadas pintadas, rejas, aleros de teja, letreros pintados a mano, toldos de lona y banderines.
    - Girón de cal blanca y madera.
@@ -127,9 +127,10 @@ Ver [`docs/arte/paleta_y_fuentes.png`](arte/paleta_y_fuentes.png). Es un archivo
 
 **Reglas**
 - Fachadas con saturación de 25 a 55 % y brillo de 85 a 97 %. Excepción: la paleta aprobada trae Ocre (61 %) y Terracota (58 %) un poco más saturados, y Lila y Menta un poco por debajo del brillo mínimo; se dejan así porque la paleta se aprobó tal cual (D-116).
-- Colores fuertes (saturación de 60 % o más) solo en letreros, toldos, productos, la interfaz y lo que se puede usar.
+- Colores fuertes (saturación de 60 % o más) solo en letreros, toldos, productos, la interfaz y lo que se puede usar. El naranja pez, el dorado moneda y el turquesa de la interfaz solo van en lo que se puede usar (no en toldos, tableros, flores ni placas; D-137).
+- Letreros pintados: letras azul noche sobre tablero claro, con contraste de 4,5 a 1 o más, y debajo el nombre propio del negocio (D-137).
 - Nada negro puro ni blanco puro: brillo entre 12 y 96 %.
-- Sol cálido y sombras frías (luz ambiente azulada).
+- Sol cálido y sombras apenas frías: la luz ambiente es casi neutra (con un ambiente muy azul el barrio se veía oscuro y frío; fachadas al sol en 74–76 % de brillo, D-135).
 - Noruega usa su propio grupo, con la misma luz pero más fría.
 - Los estados (bien o alerta) siempre llevan ícono además del color, por el daltonismo.
 
@@ -145,7 +146,7 @@ Ver [`docs/arte/paleta_y_fuentes.png`](arte/paleta_y_fuentes.png). Es un archivo
 | Mostrador / mesa de preparación | 0,95 m |
 | Vitrina | 1,1 a 1,2 m |
 | Nevera | 1,9 a 2,0 m |
-| Carretilla | Superficie de 1,0 × 0,8 m a 0,95 m de alto |
+| Carretilla | Superficie de 1,0 × 0,8 m a 0,95 m de alto (la del juego conserva su bandeja de 1,6 × 0,9 m a 0,88 m: ahí están los puntos de interacción, D-130) |
 | Pescados | Tamaño real (0,30 a 0,70 m), sin agrandar |
 | Rejilla de construcción | 0,5 m (no cambia) |
 
@@ -213,6 +214,7 @@ No se copia nada; las referencias sirven solo para la forma, el color y la luz.
   - una silueta propia por especie (aletas, bigotes del bagre, rayas);
   - escamas con brillo;
   - postas y filetes con vetas.
+  - Hechos en el Paso 2 (`fish/fish_visual.gd`). Se dibujan acostados de lado, como en el hielo de una pesquería, para que desde arriba se vea la silueta (D-131); las postas, con el corte hacia arriba (D-132).
 - **Muebles**: Kenney Furniture Kit para la casa. Los equipos de la pescadería (neveras, vitrinas, mesa de acero) se hacen propios, con la paleta.
 - **Zonas**:
   - Plaza: techo de estructura metálica y puestos de lona.
@@ -223,7 +225,7 @@ No se copia nada; las referencias sirven solo para la forma, el color y la luz.
 - **Vehículos**: Kenney Car Kit (camión del mayorista, moto del domiciliario).
 
 **Paso 4: luz y postproceso**
-- **Ambiente por zona y por hora**: mañana dorada, mediodía neutro y tarde cálida; Noruega más fría.
+- **Ambiente por zona y por hora**: mañana dorada, mediodía neutro y tarde cálida; Noruega más fría. Cambian el sol, el cielo (horizonte dorado al amanecer y cálido al final de la jornada) y la luz ambiente; con lluvia el sol casi no da sombra (D-135).
 - **Efectos**:
   - oclusión ambiental desde la calidad Media;
   - neblina de distancia suave;
@@ -231,6 +233,7 @@ No se copia nada; las referencias sirven solo para la forma, el color y la luz.
   - cielo con nubes (propio o un HDRI CC0 de Poly Haven reducido).
 - **Interiores**: ventanas con luz de día, luces de techo y reflejos en vidrio y acero; se acaba el fondo negro.
 - **La calidad Baja** sigue sin los efectos caros.
+- El ambiente de cada zona es un recurso `ZoneLook` (`art/looks/<zona>.tres`): cielo, sol por hora, luz ambiente, tono (AgX, D-128), neblina, nubes propias (D-127) y noche. El barrio lo tiene desde el Paso 2.
 
 **Paso 5: profundidad**
 - **Fondos**: cerros de Bucaramanga en capas; montañas y fiordo en Noruega.

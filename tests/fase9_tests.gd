@@ -378,8 +378,12 @@ func _test_polish_and_performance() -> void:
 		"los bloques fijos de la zona se dibujan en pocas mallas (%d)" % (merged.get_child_count() if merged else 0))
 	var wall := site.get_node("Buildings").get_child(0) as GreyboxBlock
 	check(wall.get_mesh_instance() == null and wall.get_child_count() >= 1, "cada bloque unido conserva su colisión")
-	var cart_blocks := site.cart.find_children("*", "StaticBody3D", true, false).filter(func(n: Node) -> bool: return n is GreyboxBlock)
-	check(cart_blocks.all(func(b: GreyboxBlock) -> bool: return b.get_mesh_instance() != null), "la carretilla no se une (sus partes cambian con las mejoras)")
+	# Fase 11: la carretilla se dibuja con modelos propios por vehículo (sus bloques solo chocan),
+	# y no se une a las mallas fijas: sus partes cambian con las mejoras.
+	var merged_meshes := merged.find_children("*", "MeshInstance3D", true, false)
+	check(site.cart.get_node_or_null("VehicleCart/Model") != null and site.cart.get_node_or_null("VehicleTricycle/Model") != null
+		and merged_meshes.all(func(m: MeshInstance3D) -> bool: return not site.cart.is_ancestor_of(m)),
+		"la carretilla no se une (sus partes cambian con las mejoras)")
 	var person := site.find_children("*VendorPerson", "", true, false)[0] as Node3D
 	# Fase 11: además de las 5 piezas, una figura simple que solo proyecta la sombra (D-109).
 	var pieces := person.find_children("*", "MeshInstance3D", true, false).filter(func(m: MeshInstance3D) -> bool:
