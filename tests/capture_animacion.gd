@@ -89,7 +89,7 @@ func _ready() -> void:
 	board.position = Vector3(0, 1.0, -0.75)
 	add_child(board)
 	for tool in [FpHands.Tool.SCALER, FpHands.Tool.KNIFE, FpHands.Tool.CLEAVER, FpHands.Tool.PAPER,
-			FpHands.Tool.SPONGE, FpHands.Tool.ROLLER, FpHands.Tool.TROWEL, FpHands.Tool.WRENCH]:
+			FpHands.Tool.SPONGE, FpHands.Tool.ROLLER, FpHands.Tool.TROWEL]:
 		hands._set_tool(tool)
 		hands._shown = 1.0
 		hands._phase = 1.0
