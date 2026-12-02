@@ -47,7 +47,8 @@ func effects(zone: ZoneData, state: Dictionary) -> Dictionary:
 
 ## Simula un día. `state` lleva lo que pasa de un día a otro:
 ## {money, reputation, stock: {species_id: cantidad}, tools: {categoría: nivel}}. Devuelve el resumen.
-func simulate_day(zone: ZoneData, weather: int, weekday: int, state: Dictionary) -> Dictionary:
+## `season` (opcional): la temporada de ese día, que cambia los precios del mayorista.
+func simulate_day(zone: ZoneData, weather: int, weekday: int, state: Dictionary, season: SeasonData = null) -> Dictionary:
 	var b := balance
 	var fx := effects(zone, state)
 	var r := {"revenue": 0.0, "tips": 0.0, "fish_cost": 0.0, "ice_cost": 0.0, "permit": zone.daily_cost,
@@ -59,6 +60,8 @@ func simulate_day(zone: ZoneData, weather: int, weekday: int, state: Dictionary)
 	var wholesale := {}
 	for s in GameState.get_zone_species(zone):
 		wholesale[s.id] = s.wholesale_price_per_kg * randf_range(1.0 - b.wholesale_daily_variation, 1.0 + b.wholesale_daily_variation)
+		if season:
+			wholesale[s.id] *= season.wholesale_multiplier * float(season.species_wholesale.get(s.id, 1.0))
 	var day_seconds := (b.day_end_hour - b.day_start_hour) * b.real_seconds_per_game_hour
 	var pending_decisions: Array[float] = []
 	var queue: Array = []   # [{type, species, prep, remaining, quantity, patience, max_patience, max_price}]

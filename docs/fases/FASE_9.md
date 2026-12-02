@@ -170,6 +170,10 @@ Una cuarta revisión probó lo agregado después de las primeras (temporadas, in
 - **Modo construir**: las tarjetas y pestañas ya no toman el foco, así la cruceta y A siguen funcionando después de usar el ratón.
 - **Influenciadora**: si se va sin probar (fila llena o sin pescado fresco), un aviso dice por qué. Con precios muy altos publica una mala reseña.
 - **Pruebas automáticas**: ya no tocan la partida guardada ni las opciones del jugador.
+- Detalles menores:
+  - Una mancha a medio limpiar sigue igual al día siguiente.
+  - Una tecla extra de fábrica (por ejemplo, la flecha arriba de "Avanzar") se puede usar en otra acción; se le quita a la primera.
+  - La estimación de la duración de la partida cuenta los precios del mayorista en cada temporada (casa a las 15,2 h, Noruega a las 22 h).
 
 ## Qué NO se pudo hacer desde aquí
 - **Descargar packs CC0** (Kenney y otros): el sistema de permisos de este entorno bloqueó la descarga, porque había que simular un navegador. Ustedes los pueden bajar en un minuto desde su navegador y agregarlos siguiendo [MODELOS_3D.md](../MODELOS_3D.md). Si los suben a GitHub, yo los conecto.

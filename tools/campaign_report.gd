@@ -12,7 +12,8 @@ extends Node
 ##   ventajas del local (más interés por la decoración, precio tolerado más alto) y sus costos
 ##   (servicios y sueldos). El ayudante equivale a atender el doble de rápido; los domicilios
 ##   suman lo medido con el robot.
-## - Temporadas (Semana Santa, Feria): más gente y precios algo más altos esos días.
+## - Temporadas (Semana Santa, Feria): más gente, precios algo más altos esos días y los
+##   precios del mayorista de cada temporada (por ejemplo, Semana Santa los sube).
 ## - Compras en orden: mejoras básicas (nivel 2), plaza, local, muebles, el resto de mejoras,
 ##   empleados, casa, Girón, Floridablanca y Noruega (cada una cuando alcanza el dinero y la
 ##   reputación, dejando una reserva).
@@ -75,14 +76,15 @@ func simulate_campaign() -> Dictionary:
 				state.money += _renovation_rewards(local)
 				reached["renovated"] = day
 		elif shop_ready:
-			var shop_zone := _with_season(_shop_zone(assistant, courier), day)
+			var base_shop := _shop_zone(assistant, courier)
+			var shop_zone := _with_season(base_shop, day)
 			var shop_sim := EconomySim.new(PLAYER_SECONDS * (0.5 if assistant else 1.0))
-			shop_sim.simulate_day(shop_zone, weather, weekday, state)
+			shop_sim.simulate_day(shop_zone, weather, weekday, state, _season_on(base_shop, day))
 			if courier:
 				state.money += DELIVERY_PROFIT
 		else:
-			var zone := _with_season(GameState.get_zone(_best_street_zone(zones)), day)
-			sim.simulate_day(zone, weather, weekday, state)
+			var street := GameState.get_zone(_best_street_zone(zones))
+			sim.simulate_day(_with_season(street, day), weather, weekday, state, _season_on(street, day))
 		_buy_things(day, state, reached, zones, local)
 		if reached.has("local") and not reached.has("renovated") and renovation_days_left == 0 and not reached.has("renovation_started"):
 			if state.money >= _material_cost(local) + EconomySim.RESERVE:
@@ -159,6 +161,14 @@ func _best_street_zone(zones: Array) -> String:
 		if zones.has(id):
 			return id
 	return "barrio"
+
+
+## La temporada de ese día en la región de la zona (o null).
+func _season_on(zone: ZoneData, day: int) -> SeasonData:
+	for season in GameState.seasons:
+		if season.region == zone.region and season.is_active_on(day):
+			return season
+	return null
 
 
 ## La zona con los efectos de la temporada de ese día (más gente y precios algo más altos).

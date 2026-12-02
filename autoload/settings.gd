@@ -385,18 +385,31 @@ const BUILD_MODE_ACTIONS: Array[String] = ["build_mode", "move_forward", "move_b
 
 
 ## Otra acción reasignable (o una tecla fija) que ya usa esa tecla, o "".
+## Las teclas extra de fábrica de otra acción (por ejemplo, la flecha arriba de "avanzar")
+## no cuentan: se le quitan a esa acción al reasignar.
 func binding_conflict(action: String, ev: InputEvent) -> String:
 	var wanted := event_to_dict(ev)
-	var others: Array = REBINDABLE_ACTIONS + RESERVED_ACTIONS
+	for other in REBINDABLE_ACTIONS:
+		if other != action and _primary_dict(other) == wanted:
+			return other
+	var fixed: Array = RESERVED_ACTIONS.duplicate()
 	if BUILD_MODE_ACTIONS.has(action):
-		others += BUILD_FIXED_ACTIONS
-	for other in others:
-		if other == action:
-			continue
+		fixed += BUILD_FIXED_ACTIONS
+	for other in fixed:
 		for existing in InputMap.action_get_events(other):
 			if event_to_dict(existing) == wanted:
 				return other
 	return ""
+
+
+## La tecla principal (teclado o ratón) de una acción, como datos ({} si no tiene).
+func _primary_dict(action: String) -> Dictionary:
+	if not InputMap.has_action(action):
+		return {}
+	for existing in InputMap.action_get_events(action):
+		if existing is InputEventKey or existing is InputEventMouseButton:
+			return event_to_dict(existing)
+	return {}
 
 
 ## Cambia la tecla o botón del ratón de una acción (el mando se mantiene). Devuelve false si no se pudo.
@@ -444,6 +457,14 @@ func _apply_binding(action: String) -> void:
 	InputMap.action_add_event(action, ev)
 	for k in keep:
 		InputMap.action_add_event(action, k)
+	# Si era una tecla extra de otra acción, ahora es solo de esta.
+	var wanted := event_to_dict(ev)
+	for other in REBINDABLE_ACTIONS:
+		if other == action or not InputMap.has_action(other):
+			continue
+		for existing in InputMap.action_get_events(other):
+			if (existing is InputEventKey or existing is InputEventMouseButton) and event_to_dict(existing) == wanted:
+				InputMap.action_erase_event(other, existing)
 
 
 ## Cambia las marcas {acción} de un texto por su tecla actual, por ejemplo "{interact}: soltar" → "E: soltar".

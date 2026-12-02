@@ -1402,6 +1402,44 @@ func _test_audit4_fixes() -> void:
 	site.queue_free()
 	await get_tree().process_frame
 	get_tree().paused = false
+
+	# Teclas extra de fábrica: se pueden usar en otra acción (se le quitan a la primera)
+	var up := _key_event(KEY_UP)
+	check(Settings.binding_conflict("jump", up) == "" and Settings.rebind("jump", up), "la flecha arriba (extra de 'avanzar') se puede usar para saltar")
+	var forward_has_up := InputMap.action_get_events("move_forward").any(func(e: InputEvent) -> bool:
+		return e is InputEventKey and (e as InputEventKey).physical_keycode == KEY_UP)
+	check(not forward_has_up and Settings.get_bindings_text("move_forward") == "W", "'avanzar' queda solo con la W")
+	var real_settings: String = Settings.save_path
+	Settings.save_path = "user://test_teclas_extra.cfg"
+	Settings.save_now()
+	Settings.reset_bindings()
+	Settings.load_settings()
+	check(Settings.get_binding_text("jump") == tr("KEYNAME_UP") or Settings.get_binding_text("jump").to_lower().contains("up")
+		or Settings.get_binding_text("jump").contains("arriba"), "se guarda y se carga igual (%s)" % Settings.get_binding_text("jump"))
+	check(Settings.get_bindings_text("move_forward") == "W", "al cargar, 'avanzar' sigue sin la flecha")
+	check(Settings.binding_conflict("move_forward", _key_event(KEY_W)) == "" and Settings.binding_conflict("jump", _key_event(KEY_W)) == "move_forward",
+		"la tecla principal de otra acción sigue protegida")
+	Settings.reset_bindings()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.save_path))
+	Settings.save_path = real_settings
+	Settings.save_now()
+
+	# Una mancha a medio limpiar sigue igual al día siguiente
+	GameState.new_game()
+	var shop := await _open_esperanza_shop(false)
+	var half := shop.inspection.on_prep_step(FishOrder.Step.SCALE, Vector3(1.0, 0, -1.5), 0.0)
+	half.add_progress(0.5)
+	var saved := shop.inspection.export_messes()
+	shop.inspection.start_day(saved)
+	await get_tree().process_frame
+	var again := shop.inspection.get_messes()
+	check(again.size() == 1 and is_equal_approx(again[0].progress, 0.5), "una mancha a medio limpiar sigue a medio limpiar al día siguiente")
+	shop.inspection.start_day([[0.5, -1.0]])
+	await get_tree().process_frame
+	check(shop.inspection.get_messes().size() == 1 and shop.inspection.get_messes()[0].progress == 0.0, "las manchas de partidas viejas (sin avance) cargan bien")
+	shop.queue_free()
+	await get_tree().process_frame
+	get_tree().paused = false
 	GameState.new_game()
 
 

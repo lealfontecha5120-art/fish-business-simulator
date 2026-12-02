@@ -40,9 +40,12 @@ func start_day(saved_messes: Array) -> void:
 		if randf() < b.shop_inspection_chance else -1.0
 	for m in get_messes():
 		m.queue_free()
+	# Cada mancha: [x, z] o [x, z, avance de la limpieza] (las partidas viejas no tienen el avance).
 	for pos in saved_messes:
-		if pos is Array and (pos as Array).size() == 2:
-			_add_mess(Vector3(float(pos[0]), 0.0, float(pos[1])))
+		if pos is Array and (pos as Array).size() >= 2:
+			var mess := _add_mess(Vector3(float(pos[0]), 0.0, float(pos[1])))
+			if (pos as Array).size() >= 3:
+				mess.add_progress(clampf(float(pos[2]), 0.0, 0.99))
 
 
 func _process(_delta: float) -> void:
@@ -87,7 +90,7 @@ func _add_mess(pos: Vector3) -> ShopMess:
 func export_messes() -> Array:
 	var result := []
 	for m in get_messes():
-		result.append([snappedf(m.position.x, 0.01), snappedf(m.position.z, 0.01)])
+		result.append([snappedf(m.position.x, 0.01), snappedf(m.position.z, 0.01), snappedf(m.progress, 0.01)])
 	return result
 
 
