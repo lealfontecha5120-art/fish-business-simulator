@@ -14,12 +14,19 @@ func _ready() -> void:
 	await _street("plaza", "steam_plaza", Vector3(4.2, 0.2, 1.4), 142.0, -9.0, true)
 	await _street("giron", "steam_giron", Vector3(7.5, 0.2, 2.2), 122.0, 0.0, false)
 	await _street("noruega", "steam_noruega", Vector3(7.5, 0.2, 2.2), 122.0, 2.0, false)
+	# Con temporada (la calle decorada): pasar solo estas con "-- <carpeta> temporadas".
+	await _street("barrio", "steam_feria", Vector3(-4.2, 0.2, 1.2), 214.0, 13.0, false, "feria_bucaramanga")
 	get_tree().quit()
 
 
-func _street(zone: String, shot: String, pos: Vector3, yaw: float, pitch: float, third_person: bool) -> void:
+func _street(zone: String, shot: String, pos: Vector3, yaw: float, pitch: float, third_person: bool, season_id := "") -> void:
+	if OS.get_cmdline_user_args().has("temporadas") and season_id == "":
+		return
 	GameState.game_active = false
 	GameState.new_game()
+	for season in GameState.seasons:
+		if season.id == season_id:
+			GameState.day = season.start_day
 	GameState.zone_id = zone
 	GameState.weather = GameState.Weather.SUNNY
 	GameState.unlocked_zones = ["barrio", "plaza", zone] as Array[String]

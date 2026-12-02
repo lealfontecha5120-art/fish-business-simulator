@@ -11,7 +11,7 @@ Generado con `tools/marketing/capture_marketing.tscn` (capturas sin interfaz) y 
 | `steam/biblioteca_600x900.png` | Cápsula de la biblioteca | 600×900 |
 | `steam/biblioteca_fondo_3840x1240.png` | Fondo de la biblioteca (sin texto) | 3840×1240 |
 | `steam/biblioteca_logo_1280x720.png` | Logo de la biblioteca (fondo transparente) | 1280×720 |
-| `capturas/*.png` | Capturas del juego sin interfaz (1920×1080) | 1920×1080 |
+| `capturas/*.png` | Capturas del juego sin interfaz, incluida la calle en la Feria (`steam_feria.png`; se rehace con `-- <carpeta> temporadas`) | 1920×1080 |
 | `logros/*.png` | Íconos de los 16 logros: a color (desbloqueado) y `_bloqueado` en gris. Se rehacen con `python3 tools/marketing/iconos_logros.py` | 256×256 |
 
 - **Confirmen los tamaños en Steamworks** al subirlas: Steam los cambia a veces.

@@ -104,6 +104,7 @@ Tómenlas con calidad **Alta**, sin la ayuda en pantalla (F1) y sin el contador 
 8. El puerto de Noruega con las casas de colores.
 9. La casa amoblada.
 10. El mapa de la ciudad o el resumen del día.
+11. La calle en la Feria de Bucaramanga, con banderines (ya está en `marketing/capturas/steam_feria.png`).
 
 ## Guion del tráiler (60 a 75 segundos)
 | Tiempo | Imagen | Texto en pantalla |
