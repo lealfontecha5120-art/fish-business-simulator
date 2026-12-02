@@ -39,6 +39,7 @@ size = Vector3(3.6, 1.1, 1.4)
 [node name="WorkSite" type="Node3D"]
 script = ExtResource("1_site")
 zone_id = "giron"
+zone_kit = "giron"
 decor_span = Vector2(-5, 12.5)
 decor_height = 4.0
 

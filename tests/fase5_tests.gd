@@ -126,8 +126,9 @@ func _test_renovation_work() -> void:
 	var money := GameState.money
 	var tile := _first(site, "tile")
 	_hold(tile)
-	check(tile.done and is_equal_approx(GameState.money, money - 3.0) and tile.visible,
-		"cambiar una baldosa cuesta $3 y queda como nueva")
+	# La baldosa nueva queda como el resto del piso: la pieza aparte se deja de dibujar (Fase 11).
+	check(tile.done and is_equal_approx(GameState.money, money - 3.0) and not tile.visible,
+		"cambiar una baldosa cuesta $3 y queda como el resto del piso")
 
 	var panel: RenoPaintPanel = site.get_node("Walls/N2")
 	check(panel.is_blocked() and not panel.needs_work(), "una pared con manchas o grietas no se puede pintar")

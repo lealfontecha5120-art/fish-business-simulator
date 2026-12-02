@@ -20,15 +20,16 @@ static func create() -> ShopMess:
 	shape.shape = box
 	shape.position.y = 0.06
 	mess.add_child(shape)
+	# Mancha de escamas y sangre: un polígono irregular (la caja plana se veía como una baldosa).
 	var mesh_instance := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(0.5, 0.012, 0.4)
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
 	mess._material = StandardMaterial3D.new()
 	mess._material.albedo_color = Color(0.55, 0.32, 0.3, 0.85)
 	mess._material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mess._material.roughness = 0.3
-	mesh.material = mess._material
-	mesh_instance.mesh = mesh
+	mesh_instance.mesh = RenoObject.stain_mesh(rng, 0.25, 0.2, Color.WHITE)
+	mesh_instance.material_override = mess._material
 	mesh_instance.position.y = 0.012
 	mess.add_child(mesh_instance)
 	mess.rotation.y = randf() * TAU

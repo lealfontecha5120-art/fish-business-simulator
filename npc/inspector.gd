@@ -23,7 +23,7 @@ func _ready() -> void:
 	sync_to_physics = false
 	collision_layer = 8
 	collision_mask = 0
-	_label = NpcVisuals.build(self, Color(0.2, 0.32, 0.6), CustomerType.Hat.CAP, Color(0.12, 0.16, 0.35))
+	_label = NpcVisuals.build(self, Color(0.2, 0.32, 0.6), CustomerType.Hat.CAP, Color(0.12, 0.16, 0.35), null, "inspector")
 	_label.text = tr("INSPECTOR_NAME")
 
 

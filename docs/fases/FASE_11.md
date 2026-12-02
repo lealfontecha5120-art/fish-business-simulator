@@ -253,3 +253,98 @@ Un revisor que no hizo el trabajo comparó las capturas de antes y después con 
 - Medir las fachadas desde la acera le quitó el piso de arriba a 11 casas (ronda 2): faltaba una prueba de pisos; ahora la hay.
 - Algunas capturas de las rondas 2 y 3 eran anteriores al último cambio del código; al final se volvió a capturar todo.
 - El servidor no tiene tarjeta de video: los FPS se miden en el PC del jugador (Paso 8).
+
+---
+
+## Paso 3: reemplazo de assets 🚧
+
+### Qué se hizo
+- **Personas nuevas** (`npc/npc_visuals.gd`, D-139), hechas en el proyecto:
+  - cada persona es **una sola malla con esqueleto** (cadera, pecho, cabeza, piernas, brazos y antebrazos): una llamada de dibujo por persona en vez de cinco, y los huesos sirven para las animaciones del Paso 6;
+  - estatura al azar de **1,58 a 1,82 m** (dentro de la tabla de escala, 1,55 a 1,85; se escala el modelo y la cápsula de choque no cambia), con piel, pelo, peinado, falda, pantalón o bermuda y colores al azar; el aspecto sale de un azar propio con semilla fija, así que la gente del juego aparece donde y cuando aparecía antes (D-150);
+  - **ropa y cosas por tipo**: la vecina o el vecino habitual con bolsa de mercado, el restaurantero con chaqueta de chef y delantal blanco, el turista con bermuda, morral, cámara y gafas de sol, el regateador con bigote y barriga, el exigente con gafas y manga larga, la organizadora de bodas con falda, carpeta y ramo de flores, la influenciadora con celular y gafas de sol, el ayudante con delantal verde y botas oscuras, el aseador con delantal, botas y balde, el inspector con chaleco, tabla y gafas, el domiciliario con casco y caja, y el ladrón con capucha; el pescadero del jugador con delantal y botas (el sombrero de cada tipo sigue igual);
+  - la sombra la proyecta una cápsula sencilla (la malla con huesos no proyecta: costaba demasiados triángulos en la plaza llena);
+  - las personas quietas no mueven sus huesos, y las que están a más de 30 m se animan 5 veces por segundo (D-147);
+  - el globo de texto sigue anclado encima de lo más alto de cada persona.
+- **Kit propio por zona** (D-140), sobre los bloques de cada escena (el choque y el lugar de todo se quedan iguales; mallas por trozos de 24 m; solo techos, aleros y balcones proyectan sombra):
+  - **Plaza** (`world/art/plaza_kit.gd`): techo de láminas de zinc con cerchas de hierro y canales, columnas con capitel que terminan bajo la cercha, **puestos de madera con lona a rayas** y flecos, cajas con **montones de frutas y verduras** de pocas caras que sobresalen del borde (D-147), zócalo de baldosa azul cielo, ventanas altas y el letrero de la plaza;
+  - **Girón** (`world/art/giron_kit.gd`): casas blancas de cal con **tejas de barro** de media caña, aleros con canecillos, ventanas de madera con barrotes torneados, balcones, portones con tableros, la **iglesia** con campanario, arcos y cruz, y la **calle empedrada**: piedras planas de dos tonos en hiladas trabadas que se apagan a 40 m (D-148);
+  - **Floridablanca** (`world/art/floridablanca_kit.gd`): torres con **ventanas en cada piso** (marcos de aluminio), placas de entrepiso, balcones con baranda, avisos de los locales del primer piso, remates en las terrazas y el centro comercial con fachada de vidrio;
+  - **Noruega** (`world/art/noruega_kit.gd`): **casas de tablas** rojo falu, ocre y blanco con esquineros y base de piedra, techos a dos aguas con frontón, ventanas blancas con cruz, puertas de madera, el **muelle de tablas** de dos tonos que se apagan a 30 m (D-144, D-148) y la lonja, con FISKEHALLEN en letrero grande (D-149).
+- **Puesto del mayorista** (`world/art/stall_visual.gd`, D-146) en la plaza, Girón, Floridablanca y Noruega: mostrador de tablas con borde de zinc, cajas de icopor con hielo y pescados, báscula con reloj, toldo de rayas con faldón y flecos, y el nombre en un tablero (antes flotaba). El choque y el punto de uso no cambian.
+- **Adornos** (`world/art/decor_kit.gd`, D-141): árboles con copa de esferas (la copa se corre si choca con un toldo o un letrero), bancas con tablas y espaldar, faroles con brazo, **botes** con proa, borda y cabina, bolardos y montones de nieve.
+- **Local abandonado** (D-142): bolsas de basura amarradas, cajas de cartón rotas, manchas de un solo polígono irregular (también en la pescadería), grietas en zigzag, **baldosas partidas** con grietas, **vidrios rotos** con grietas en estrella y **telarañas** en las esquinas mientras quede suciedad (se van al terminar la limpieza). La baldosa nueva queda como el resto del piso.
+- **Muebles con detalle** (`world/build/furniture_visual.gd`, D-143), dentro de su espacio en la rejilla; con rotación 0 el frente mira hacia el cuarto, y los de más de 16 piezas se unen en una malla por material (D-145): vitrinas con perfiles, nevera de exhibición con repisas y productos que se ven por el vidrio, cuarto frío con el motor encima, congelador, mesa de acero con entrepaño, caja registradora con teclado, lavaplatos con grifo; en la casa, cama con almohadas, sofá con cojines, comedor con cuatro sillas, estufa con fogones y horno, nevera de dos puertas y biblioteca con libros.
+- **Herramienta de captura de personas** (`tests/capture_gente.tscn`): un cliente de cada tipo, los empleados, el inspector, el domiciliario, el ladrón y el pescadero.
+
+### Pruebas nuevas (`tests/fase11_tests.gd`)
+- Cada persona es una malla con esqueleto, la cápsula de choque no cambia y el globo va encima; las estaturas quedan entre 1,55 y 1,85 m; cada tipo lleva sus cosas (morral del turista, chaqueta del chef, casco del domiciliario); el aspecto no gasta el azar del juego.
+- Cada zona tiene su kit; los bloques que se dibujan de nuevo conservan su choque.
+- En el local abandonado la suciedad tiene forma propia (baldosas partidas, vidrios rotos, manchas de un polígono) y hay telarañas hasta que se limpia todo.
+- Los muebles tienen su detalle (biblioteca con libros, comedor con sillas, nevera con productos, estufa con fogones), el frente mira hacia el cuarto y los grandes se unen en pocas mallas.
+- El puesto del mayorista de las 4 zonas tiene su dibujo y conserva el choque.
+
+### Rendimiento (después del Paso 3, versión final)
+| Escena | Renderizador | Calidad | Llamadas de dibujo (sombras) | Paso 2 | Cambio | Triángulos |
+|---|---|---|---|---|---|---|
+| Plaza "calle" | Forward+ | Media | **232** (121) | 272 (105) | −15 % | 205 mil |
+| Plaza "calle" | Forward+ | Baja | 152 (41) | 204 (36) | −25 % | 172 mil |
+| Plaza "llena" | Forward+ | Media | **289** (168) | 418 (165) | −31 % | 265 mil |
+| Barrio "calle" | Forward+ | Media | 207 (107) | 224 (109) | −8 % | 188 mil |
+| Barrio "calle" | Forward+ | Baja | 135 (35) | 151 (36) | −11 % | 120 mil |
+| Plaza "calle" | OpenGL | Media | **236** | 276 | −14 % | 205 mil |
+| Plaza "calle" | OpenGL | Baja | 154 | 206 | −25 % | 172 mil |
+| Plaza "llena" | OpenGL | Media | **293** | 422 | −31 % | 265 mil |
+| Barrio "calle" | OpenGL | Media | 212 | 229 | −7 % | 188 mil |
+
+- Las llamadas de dibujo bajan en todas las escenas: cada persona es una sola malla (antes cinco piezas, D-139) y los kits unen los bloques de cada zona en trozos de 24 m. La plaza "llena" queda en 289, muy por debajo del límite de 450.
+- Los triángulos de la plaza suben por el techo de zinc, las cerchas, los puestos y la fruta (en la ronda 1 la fruta sola sumaba unos 200 mil; con montones de pocas caras, D-147, quedan 265 mil en la escena "llena").
+- Interiores (llamadas de dibujo de cada vista, con la herramienta de capturas): casa amoblada, sala 81 y cocina 88; pescadería con muebles, clientes y pescado, 95; local abandonado, 66 y 81.
+- Baja sigue más liviana que antes (plaza 152, barrio 135).
+
+### Revisión independiente
+Un revisor que no hizo el trabajo comparó las capturas de antes y después con ESTILO.md.
+- **Ronda 1: no pasa** (12 hallazgos, uno alto). Se corrigió:
+  - los muebles nuevos quedaban de espaldas contra la pared (estufa, neveras, biblioteca, lavaplatos, TV): con rotación 0 el frente mira hacia el cuarto, y una prueba lo revisa (D-145);
+  - el mayorista de la plaza, Girón, Floridablanca y Noruega seguía hecho de bloques y su nombre flotaba: puesto propio, con el nombre en un tablero (D-146);
+  - la fruta de la plaza sumaba unos 200 mil triángulos y los 59 esqueletos movían sus huesos en cada cuadro: montones de pocas caras, y las personas quietas o lejanas se animan menos (D-147);
+  - las baldosas y los vidrios rotos eran cajas y las manchas parecían monedas: baldosas partidas, vidrios con grietas en estrella y manchas de un solo polígono, también en la pescadería;
+  - cada pieza de un mueble era un objeto (la biblioteca costaba unas 127 llamadas de dibujo): los de más de 16 piezas se unen en una malla por material (D-145), y la casa y la pescadería amobladas se miden;
+  - Girón no tenía empedrado y la iglesia no salía en las capturas: empedrado de dos tonos (D-148), la copa del árbol se corre del toldo y del letrero, y hay una vista nueva de la iglesia;
+  - la columna de la plaza asomaba por el techo con una cruz negra: termina bajo la cercha, con capitel;
+  - la fruta casi no se veía y el zócalo era muy fuerte: montones que sobresalen de la caja, colores de la paleta y zócalo azul cielo;
+  - personas: ramo para la organizadora de bodas, delantal verde para el ayudante, botas oscuras, cinturón delgado, pelo bajo los gorros y el calvo sin la mancha;
+  - Noruega: las tablas del muelle se apagan a 30 m (D-148) y FISKEHALLEN tiene su decisión de letrero grande (D-149);
+  - la gente usaba el azar del juego (cambiaba dónde salía cada persona): azar propio con semilla fija (D-150);
+  - documentación: la lista de descargas pendientes quedó al final de este archivo, la moto del domiciliario quedó anotada y se corrigió el comentario de las sombras de las personas.
+- **Ronda 2**: en curso (el revisor mira el paso integrado; si pide arreglos, van en otro commit).
+
+### Pendiente
+- **Moto del domiciliario**: no hay modelo (el Car Kit de Kenney no se pudo bajar); el domiciliario sale a pie, con casco y caja.
+- Los balcones de Girón a 2,6 m y el alféizar de las ventanas de Noruega a 1,6 m vienen de los bloques de las escenas (son el choque: no se tocan).
+- Personas encimadas en la fila de la tienda y en Floridablanca: viene de antes de la fase (lógica de la fila, no del arte).
+- Los globos de las personas muy cerca de la cámara se cortan en el borde de la pantalla (Paso 7).
+- Lo que lleva el pescadero flota a su lado, sin manos (Paso 6).
+- La "noche" de las zonas se ve como el día y los interiores tienen fondo oscuro (Paso 4).
+
+### Problemas
+- No se pudo bajar ningún pack (kenney.nl responde 403): las personas, los muebles, los botes y las frutas se hicieron en el proyecto con la paleta (ver "Descargas pendientes", al final).
+
+---
+
+## Descargas pendientes (packs que mejorarían lo hecho en el proyecto)
+
+Desde el servidor de trabajo no se pudo bajar nada de kenney.nl (responde 403) ni de otros sitios de assets; solo de GitHub (los Starter Kits de Kenney). Lo que hacía falta se hizo en el proyecto con la paleta. Estos packs lo mejorarían. Todos son **CC0** (se pueden usar en un juego comercial sin pedir permiso; se agradecen en los créditos). Para usarlos: bajarlos a `assets/descargas/<autor>/<pack>/` (Godot no los importa: la carpeta tiene `.gdignore`), pasar cada modelo a la paleta con `tools/arte/convertir_kenney.gd` y anotarlo en `docs/CREDITOS.md` antes de usarlo.
+
+| Pack | Autor y enlace | Qué reemplazaría o mejoraría | Paso |
+|---|---|---|---|
+| Mini Characters | Kenney — https://kenney.nl/assets/mini-characters | Personas con más forma (hoy son figuras hechas en el proyecto, `npc/npc_visuals.gd`) | 3 |
+| Ultimate Modular Men / Women | Quaternius — https://quaternius.com | Otra opción para las personas, con más variedad de ropa | 3 |
+| Furniture Kit | Kenney — https://kenney.nl/assets/furniture-kit | Muebles de la casa (cama, sofá, comedor, biblioteca) | 3 |
+| Car Kit | Kenney — https://kenney.nl/assets/car-kit | La moto del domiciliario y carros parqueados en la calle | 3 |
+| Watercraft Kit | Kenney — https://kenney.nl/assets/watercraft-kit | Botes de pesca del muelle de Noruega | 3 |
+| Food Kit | Kenney — https://kenney.nl/assets/food-kit | Frutas y verduras de los puestos de la plaza | 3 |
+| Nature Kit | Kenney — https://kenney.nl/assets/nature-kit | Árboles, palmas y matas de las zonas | 5 |
+| Game Icons | Kenney — https://kenney.nl/assets/game-icons | Íconos del HUD (hoy dibujados en el proyecto, `ui/hud_icon.gd`) | 7 |
+| UI Pack | Kenney — https://kenney.nl/assets/ui-pack | Paneles y botones de los menús | 7 |
+| Input Prompts | Kenney — https://kenney.nl/assets/input-prompts | Teclas y botones del mando en los avisos (hoy son teclas dibujadas) | 7 |

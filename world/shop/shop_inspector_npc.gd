@@ -16,7 +16,7 @@ func _ready() -> void:
 	sync_to_physics = false
 	collision_layer = 8
 	collision_mask = 0
-	_label = NpcVisuals.build(self, Color(0.95, 0.95, 0.97), CustomerType.Hat.CAP, Color(0.15, 0.3, 0.6))
+	_label = NpcVisuals.build(self, Color(0.95, 0.95, 0.97), CustomerType.Hat.CAP, Color(0.15, 0.3, 0.6), null, "inspector")
 	_label.text = tr("SHOP_INSPECTOR_NAME")
 	_label.modulate = Color(0.7, 0.85, 1.0)
 

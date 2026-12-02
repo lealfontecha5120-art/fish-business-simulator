@@ -24,7 +24,7 @@ func _ready() -> void:
 	sync_to_physics = false
 	collision_layer = 8
 	collision_mask = 0
-	_label = NpcVisuals.build(self, Color(0.16, 0.16, 0.2), CustomerType.Hat.CAP, Color(0.05, 0.05, 0.05))
+	_label = NpcVisuals.build(self, Color(0.16, 0.16, 0.2), CustomerType.Hat.NONE, Color(0.05, 0.05, 0.05), null, "ladron")
 
 
 func _physics_process(delta: float) -> void:

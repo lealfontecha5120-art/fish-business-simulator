@@ -14,6 +14,10 @@ static var _arrays_cache := {}
 var _surfaces := {}
 var _counts := {}
 var _count := 0
+## Hueso al que se pegan las figuras que se agregan (personas con esqueleto: una sola malla que se
+## mueve con huesos). -1 = sin huesos. En una misma malla, o todas las figuras tienen hueso o ninguna.
+var bone := -1
+static var _one_weight := PackedFloat32Array([1.0, 0.0, 0.0, 0.0])
 
 
 ## Material compartido de color por vértice (mate). Lo usan las piezas que no se unen.
@@ -67,9 +71,13 @@ func add(mesh: PrimitiveMesh, xform: Transform3D, color: Color, kind := ArtMater
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	var normal_basis := xform.basis.inverse().transposed()
+	var bones := PackedInt32Array([bone, 0, 0, 0])
 	for i in verts.size():
 		st.set_color(color)
 		st.set_normal((normal_basis * normals[i]).normalized())
+		if bone >= 0:
+			st.set_bones(bones)
+			st.set_weights(_one_weight)
 		st.add_vertex(xform * verts[i])
 	for index in indices:
 		st.add_index(base + index)
@@ -139,6 +147,18 @@ func add_cylinder(radius: float, height: float, pos: Vector3, color: Color, rota
 	cyl.bottom_radius = radius
 	cyl.height = height
 	cyl.radial_segments = 16
+	add(cyl, Transform3D(Basis.from_euler(rotation).scaled(scale), pos), color, kind)
+
+
+## Cono truncado (falda, maceta, embudo): radio de arriba y de abajo distintos.
+func add_cone(top_radius: float, bottom_radius: float, height: float, pos: Vector3, color: Color,
+		rotation := Vector3.ZERO, scale := Vector3.ONE, kind := ArtMaterials.Kind.MATTE) -> void:
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = top_radius
+	cyl.bottom_radius = bottom_radius
+	cyl.height = height
+	cyl.radial_segments = 12
+	cyl.rings = 1
 	add(cyl, Transform3D(Basis.from_euler(rotation).scaled(scale), pos), color, kind)
 
 

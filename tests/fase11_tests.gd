@@ -26,6 +26,10 @@ func run() -> void:
 	await _test_credits_fonts()
 	await _test_barrio_kit()
 	await _test_fish_models()
+	await _test_people()
+	await _test_zone_kits()
+	await _test_abandoned_local()
+	_test_furniture_details()
 	GameState.day_running = false
 	get_tree().paused = false
 
@@ -134,7 +138,7 @@ func _test_materials() -> void:
 		"el vidrio es transparente")
 	check(ArtMaterials.ice() != null and ArtMaterials.water() != null and ArtMaterials.ice() != ArtMaterials.water(),
 		"hielo y agua tienen material propio")
-	# Sombras: cada persona proyecta una sola figura simple; sus piezas no (D-109).
+	# Sombras: cada persona (una sola malla con esqueleto) proyecta la sombra de una cápsula sencilla.
 	var person := CharacterBody3D.new()
 	add_child(person)
 	NpcVisuals.build(person, Color.WHITE, CustomerType.Hat.NONE, Color.WHITE)
@@ -589,3 +593,148 @@ func _test_fish_models() -> void:
 	check(grabbed.rest_height < 0.0, "al sacarlo de la carretilla vuelve a apoyarse en su choque")
 	site.queue_free()
 	await get_tree().process_frame
+
+
+# --- Paso 3: personas, zonas, local abandonado y muebles ------------------------------------------
+
+func _test_people() -> void:
+	print("-- Fase 11: personas con esqueleto")
+	var heights: Array[float] = []
+	var bad: Array[String] = []
+	var styles := ["habitual", "restaurantero", "turista", "regateador", "exigente", "boda", "influencer",
+		"asistente", "aseador", "inspector", "domiciliario", "ladron"]
+	for i in 24:
+		var body := CharacterBody3D.new()
+		add_child(body)
+		NpcVisuals.build(body, Color.WHITE, CustomerType.Hat.CAP, Color.BLACK, null, styles[i % styles.size()])
+		var model := body.get_node_or_null("Model") as Node3D
+		var skel := body.get_node_or_null("Model/Skeleton") as Skeleton3D
+		var meshes := body.find_children("*", "MeshInstance3D", true, false).filter(func(m: MeshInstance3D) -> bool:
+			return m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+		var shape := (body.get_child(0) as CollisionShape3D).shape as CapsuleShape3D
+		if model == null or skel == null or skel.get_bone_count() != NpcVisuals.BONE_NAMES.size() or meshes.size() != 1 \
+				or (meshes[0] as MeshInstance3D).skin == null or shape == null or not is_equal_approx(shape.radius, 0.3) \
+				or not is_equal_approx(shape.height, 1.7):
+			bad.append(styles[i % styles.size()])
+		else:
+			heights.append(NpcVisuals.BASE_HEIGHT * model.scale.y)
+			var top: float = model.get_meta(&"top", 0.0)
+			if float(body.get_meta(NpcVisuals.META_BUBBLE_Y)) < top:
+				bad.append("%s globo" % styles[i % styles.size()])
+		body.free()
+	heights.sort()
+	check(bad.is_empty(), "cada persona es una malla con esqueleto, la cápsula de choque no cambia y el globo va encima %s" % [bad])
+	check(not heights.is_empty() and heights[0] >= 1.55 and heights[-1] <= 1.85 and heights[-1] - heights[0] > 0.1,
+		"las personas miden entre 1,55 y 1,85 m (%.2f a %.2f)" % [heights[0] if heights.size() > 0 else 0.0, heights[-1] if heights.size() > 0 else 0.0])
+	var looks := {}
+	for st in ["turista", "restaurantero", "domiciliario"]:
+		looks[st] = NpcVisuals.Look.random(st).extras
+	check("backpack" in looks["turista"] and "chef_jacket" in looks["restaurantero"] and "helmet" in looks["domiciliario"],
+		"cada tipo de persona tiene sus cosas (morral del turista, chaqueta de chef, casco del domiciliario)")
+
+
+func _test_zone_kits() -> void:
+	print("-- Fase 11: kits de las zonas")
+	var expect := {
+		"plaza": {"roofs": 2, "trusses": 8, "stalls": 20, "crates": 60, "windows": 8},
+		"giron": {"roofs": 20, "windows": 50, "balconies": 50, "doors": 20, "towers": 2},
+		"floridablanca": {"towers": 10, "windows": 70, "balconies": 1, "shops": 3},
+		"noruega": {"houses": 10, "roofs": 10, "windows": 50, "doors": 10, "planks": 100},
+	}
+	for zone: String in expect:
+		GameState.game_active = false
+		GameState.new_game()
+		GameState.zone_id = zone
+		var site: WorkSite = load(GameState.get_zone(zone).scene_path).instantiate()
+		site.change_scene_on_zone_change = false
+		site.autosave = false
+		add_child(site)
+		await get_tree().process_frame
+		site.spawner.auto_spawn = false
+		var short: Array[String] = []
+		for key: String in expect[zone]:
+			if int(site.zone_kit_counts.get(key, 0)) < int(expect[zone][key]):
+				short.append("%s %d" % [key, int(site.zone_kit_counts.get(key, 0))])
+		check(short.is_empty(), "%s tiene su kit propio %s %s" % [zone, site.zone_kit_counts, short])
+		# Los bloques que el kit dibuja de nuevo conservan su choque.
+		var detached := 0
+		var without_collision := 0
+		for node in site.find_children("*", "StaticBody3D", true, false):
+			var b := node as GreyboxBlock
+			if b and b.get_mesh_instance() == null:
+				detached += 1
+				if b.find_children("*", "CollisionShape3D", false, false).is_empty():
+					without_collision += 1
+		check(detached > 0 and without_collision == 0, "%s: los %d bloques dibujados de nuevo conservan su choque" % [zone, detached])
+		site.queue_free()
+		await get_tree().process_frame
+
+
+func _test_abandoned_local() -> void:
+	print("-- Fase 11: local abandonado")
+	var site := await _open_interior("res://world/renovation/local_esperanza.tscn")
+	var shaped := 0
+	for o in site.objects:
+		if o.task in ["dirt", "crack", "trash"] and o._mesh and not o._mesh.mesh is BoxMesh:
+			shaped += 1
+	check(shaped >= 30, "manchas, grietas y basura tienen forma propia (%d)" % shaped)
+	var broken := 0
+	for o in site.objects:
+		if o.task in ["tile", "window"] and o._mesh and not o._mesh.mesh is BoxMesh:
+			broken += 1
+	check(broken >= 10, "las baldosas y los vidrios rotos se ven rotos (%d)" % broken)
+	# Al arreglarlos quedan lisos (baldosa o vidrio nuevo).
+	var fixed_ok := true
+	for o in site.objects:
+		if o.task in ["tile", "window"]:
+			o.apply_done()
+			fixed_ok = fixed_ok and o._mesh.mesh is BoxMesh
+	check(fixed_ok, "al cambiar la baldosa o el vidrio quedan lisos")
+	var cobwebs := site.get_node_or_null("Cobwebs") as MeshInstance3D
+	check(cobwebs != null and cobwebs.visible, "hay telarañas mientras el local está sucio")
+	for o in site.objects:
+		if o.task == "dirt":
+			o.apply_done()
+	site._update_cobwebs()
+	check(not cobwebs.visible, "al limpiar toda la suciedad se van las telarañas")
+	site.queue_free()
+	await get_tree().process_frame
+
+
+func _test_furniture_details() -> void:
+	print("-- Fase 11: muebles propios")
+	var parts := func(id: String) -> int:
+		var v := FurnitureVisual.build(GameState.get_furniture(id))
+		var n := int(v.get_meta(&"parts", v.get_child_count()))
+		var meshes := v.get_child_count()
+		v.free()
+		return n if meshes <= n else -1
+	check(parts.call("bookshelf") > 30, "la biblioteca tiene repisas y libros")
+	check(parts.call("dining_table") >= 25, "la mesa del comedor tiene patas y cuatro sillas")
+	check(parts.call("fridge") >= 20, "la nevera de la tienda tiene repisas con productos y puerta de vidrio")
+	check(parts.call("stove") >= 12, "la estufa tiene fogones, horno y perillas")
+	# Los muebles de muchas piezas se dibujan con una malla por material (no una por pieza).
+	var shelf := FurnitureVisual.build(GameState.get_furniture("bookshelf"))
+	check(shelf.get_child_count() <= 8, "la biblioteca se une en pocas mallas (%d)" % shelf.get_child_count())
+	shelf.free()
+	# Con rotación 0 el frente (horno, puertas, manijas, tablas) mira a +Z: sobresale más adelante
+	# que atrás (la espalda queda casi plana contra la pared).
+	var wrong: Array[String] = []
+	for id in ["stove", "fridge", "home_fridge", "cold_room", "freezer", "sink", "kitchen_counter", "register"]:
+		var f := GameState.get_furniture(id)
+		if f == null:
+			continue
+		var v := FurnitureVisual.build(f)
+		var box := AABB()
+		var first := true
+		for mi in v.find_children("*", "MeshInstance3D", true, false):
+			var b := (mi as MeshInstance3D).transform * (mi as MeshInstance3D).get_aabb()
+			box = b if first else box.merge(b)
+			first = false
+		var half := f.footprint(0).y * 0.5
+		var front := box.end.z - half
+		var back := -half - box.position.z
+		if not (front > back + 0.004):
+			wrong.append("%s adelante %.3f, atrás %.3f" % [id, front, back])
+		v.free()
+	check(wrong.is_empty(), "los muebles miran hacia el cuarto con rotación 0 %s" % [wrong])

@@ -47,7 +47,7 @@ func _ready() -> void:
 	collision_mask = 0
 	if ctype:
 		var model: PackedScene = ctype.model_scenes.pick_random() if not ctype.model_scenes.is_empty() else null
-		_label = NpcVisuals.build(self, ctype.color, ctype.hat, ctype.hat_color, model)
+		_label = NpcVisuals.build(self, ctype.color, ctype.hat, ctype.hat_color, model, ctype.id)
 	else:
 		_label = NpcVisuals.build(self, Color(0.6, 0.6, 0.6), CustomerType.Hat.NONE, Color.WHITE)
 

@@ -118,6 +118,7 @@ func _prepare_day() -> void:
 		if o is RenoPaintPanel and paint.has(o.get_object_id()):
 			(o as RenoPaintPanel).set_paint(int(paint[o.get_object_id()]))
 	_completion_announced = GameState.get_property(local_id).completed
+	_update_cobwebs()
 	# Los muebles y el piso van al final, para que el piso nuevo también pinte las baldosas.
 	build_mode.load_saved()
 	for p in build_mode.placed:
@@ -345,6 +346,7 @@ func _collect_day_end(summary: Dictionary) -> void:
 # --- Objetos -----------------------------------------------------------
 
 func on_object_done(o: RenoObject) -> void:
+	_update_cobwebs()
 	var reward := GameState.mark_task_object_done(local_id, o.task, o.get_object_id())
 	if reward > 0.0:
 		GameState.report(tr("RENO_TASK_DONE") % [tr(LocalData.TASK_KEYS[o.task]), GameState.format_money(reward)])
@@ -359,6 +361,56 @@ func on_panel_painted(panel: RenoPaintPanel, first_time: bool) -> void:
 	if first_time:
 		panel.apply_done()
 		on_object_done(panel)
+
+
+var _cobwebs: MeshInstance3D
+
+
+## Telarañas en las esquinas altas del local mientras quede suciedad por limpiar (Paso 3).
+func _update_cobwebs() -> void:
+	var dirty := not bool(GameState.get_property(local_id).get("completed", false)) \
+		and objects.any(func(o: RenoObject) -> bool: return o.task == "dirt" and not o.done)
+	if dirty and _cobwebs == null:
+		_cobwebs = _build_cobwebs()
+	if _cobwebs:
+		_cobwebs.visible = dirty
+
+
+func _build_cobwebs() -> MeshInstance3D:
+	var ceiling := get_node_or_null("Room/Ceiling") as GreyboxBlock
+	if ceiling == null:
+		return null
+	var mb := MeshBuilder.new()
+	var hx := ceiling.size.x * 0.5 - 0.25
+	var hz := ceiling.size.z * 0.5 - 0.25
+	var y := ceiling.position.y - 0.03
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			var corner := Vector3(ceiling.position.x + sx * hx, y, ceiling.position.z + sz * hz)
+			var a := corner + Vector3(-sx * 0.7, -0.12, 0)
+			var b := corner + Vector3(0, -0.12, -sz * 0.7)
+			var low := corner + Vector3(-sx * 0.12, -0.6, -sz * 0.12)
+			var ends: Array[Vector3] = [a, a.lerp(low, 0.5), low, b.lerp(low, 0.5), b]
+			for e in ends:
+				_thread(mb, corner, e)
+			for t: float in [0.4, 0.75]:
+				for i in ends.size() - 1:
+					_thread(mb, corner.lerp(ends[i], t), corner.lerp(ends[i + 1], t))
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.93, 0.93, 0.9, 0.55)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var mi := mb.commit_to(self, "Cobwebs", mat)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
+static func _thread(mb: MeshBuilder, from: Vector3, to: Vector3) -> void:
+	var d := to - from
+	var box := BoxMesh.new()
+	box.size = Vector3(0.006, 0.006, d.length())
+	var up := Vector3.UP if absf(d.normalized().dot(Vector3.UP)) < 0.95 else Vector3.RIGHT
+	mb.add(box, Transform3D(Basis.looking_at(d.normalized(), up), (from + to) * 0.5), Color.WHITE)
 
 
 func _check_completion() -> void:

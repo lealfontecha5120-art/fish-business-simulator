@@ -30,6 +30,10 @@ const ZONE_VIEWS := [
 	["calle", Vector3(-30, 0.2, 2.5), -90.0, 0.0, false, false],
 	["tercera", Vector3(-0.5, 0.2, 2.6), 160.0, -12.0, true, false],
 ]
+## Vistas de más de una zona en particular (mismo formato): la iglesia de Girón.
+const ZONE_EXTRA_VIEWS := {
+	"giron": [["iglesia", Vector3(-21, 0.2, 8.0), 0.0, 9.0, false, false]],
+}
 ## Vistas de los interiores (mismo formato).
 const INTERIOR_VIEWS := {
 	"local": [
@@ -87,7 +91,7 @@ func _ready() -> void:
 		await _setup_zone()
 	else:
 		await _setup_interior()
-	var views: Array = ZONE_VIEWS if _place in ZONES else INTERIOR_VIEWS.get(_place, [])
+	var views: Array = (ZONE_VIEWS + ZONE_EXTRA_VIEWS.get(_place, [])) if _place in ZONES else INTERIOR_VIEWS.get(_place, [])
 	# Solo algunas vistas (por ejemplo "mayorista,calle"), para repetir lo que cambió.
 	if args.size() > 3 and args[3] != "":
 		var only := args[3].split(",")

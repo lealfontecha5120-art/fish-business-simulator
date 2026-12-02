@@ -1,8 +1,17 @@
 class_name NpcVisuals
 extends RefCounted
-## Modelo provisional de una persona: cápsula de color, sombrero según el tipo
-## y un globo de texto encima. Lo usan clientes, inspector y ladrón.
-
+## Personas del juego (clientes, empleados, inspector, ladrón, vendedores y el pescadero del
+## jugador), hechas en el proyecto con figuras simples en estilo bajo en polígonos.
+## Cada persona es **una sola malla con esqueleto** (piernas, brazos, antebrazos, pecho y cabeza
+## se mueven con huesos): cuesta una llamada de dibujo. La sombra la proyecta una cápsula sencilla
+## (la malla con huesos costaba demasiados triángulos en la sombra).
+## Cada tipo de cliente tiene su ropa y sus cosas (el turista con morral y cámara, el
+## restaurantero con chaqueta de chef, la vecina con bolsa de mercado...), y cada persona sale
+## con piel, pelo, peinado, ropa y estatura (1,55 a 1,85 m) al azar. La cápsula de choque no cambia.
+## El azar del aspecto es propio (no el del juego): así la gente aparece en los mismos lugares que
+## antes con la misma semilla, y las capturas y la medición se pueden comparar.
+## (Kenney Mini Characters o los personajes de Quaternius no se pudieron bajar desde el servidor:
+## ver la lista de descargas pendientes en docs/fases/FASE_11.md.)
 
 ## Grupo de los globos de texto de las personas (el modo foto los oculta).
 const BUBBLE_GROUP := "npc_bubble"
@@ -18,13 +27,10 @@ const BUBBLE_LINE := 0.1
 ## Contorno de los globos de las personas, en píxeles de una letra de 64 (más grueso que el de los
 ## nombres de objetos: se leen sobre cualquier fondo, D-123).
 const BUBBLE_OUTLINE := 20
-## Metadato del cuerpo con la altura de la base de su globo.
-const META_BUBBLE_Y := &"bubble_y"
-## Lo más alto de la persona según su sombrero (metros).
-const HAT_TOP := {CustomerType.Hat.NONE: 1.7, CustomerType.Hat.CAP: 1.74, CustomerType.Hat.CHEF: 1.95,
-	CustomerType.Hat.SUN_HAT: 1.8, CustomerType.Hat.SCARF: 1.7}
 ## A menos de esta distancia de la cámara el globo se desvanece (no tapa media pantalla).
 const BUBBLE_NEAR := 1.6
+## Metadato del cuerpo con la altura de la base de su globo.
+const META_BUBBLE_Y := &"bubble_y"
 
 const SKIN_TONES: Array[Color] = [Color(0.96, 0.8, 0.69), Color(0.87, 0.67, 0.52), Color(0.74, 0.55, 0.4),
 	Color(0.56, 0.39, 0.27), Color(0.42, 0.29, 0.2)]
@@ -32,12 +38,45 @@ const HAIR_COLORS: Array[Color] = [Color(0.1, 0.08, 0.07), Color(0.25, 0.16, 0.1
 	Color(0.6588, 0.4549, 0.2471), Color(0.549, 0.5804, 0.6118)]
 const PANTS_COLORS: Array[Color] = [Color(0.1804, 0.3059, 0.5608), Color(0.2, 0.2196, 0.2471), Color(0.4824, 0.3529, 0.2353),
 	Color(0.2902, 0.3137, 0.3451)]
+## Telas de faldas y vestidos (de la paleta: coral, lila, azul añil, verde colonial, teja).
+const SKIRT_COLORS: Array[Color] = [Color(0.9333, 0.5569, 0.5255), Color(0.7255, 0.6392, 0.8392),
+	Color(0.1804, 0.3059, 0.5608), Color(0.1843, 0.4196, 0.3098), Color(0.7098, 0.3294, 0.2275)]
+const SHOES := Color(0.2, 0.2196, 0.2471)
+const DARK := Color(0.071, 0.129, 0.184)  # azul noche: ojos, gafas, celular
+const WHITE := Color(0.9569, 0.9373, 0.902)  # cal blanca
+
+## Azar del aspecto de las personas (separado del azar del juego, con semilla fija).
+static var look_rng := _seeded_rng()
+
+
+static func _seeded_rng() -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new()
+	r.seed = 20261
+	return r
+
+
+static func _pick(options: Array) -> Variant:
+	return options[look_rng.randi() % options.size()]
+
+
+## Huesos del esqueleto: nombre, posición de reposo (persona de 1,70 m) y padre.
+enum Bone { ROOT, HIPS, CHEST, HEAD, LEG_L, LEG_R, ARM_L, ARM_R, FOREARM_L, FOREARM_R }
+const BONE_NAMES: Array[String] = ["Root", "Hips", "Chest", "Head", "LegL", "LegR", "ArmL", "ArmR", "ForearmL", "ForearmR"]
+const BONE_POS: Array[Vector3] = [Vector3.ZERO, Vector3(0, 0.82, 0), Vector3(0, 1.1, 0), Vector3(0, 1.45, 0),
+	Vector3(-0.09, 0.82, 0), Vector3(0.09, 0.82, 0), Vector3(-0.235, 1.37, 0), Vector3(0.235, 1.37, 0),
+	Vector3(-0.235, 1.11, 0), Vector3(0.235, 1.11, 0)]
+const BONE_PARENT: Array[int] = [-1, 0, 1, 2, 1, 1, 2, 2, 6, 7]
+## Estatura de la persona de base (los modelos se escalan para variar entre 1,55 y 1,85 m).
+const BASE_HEIGHT := 1.7
 
 
 ## Agrega cuerpo, colisión, sombrero y globo a `body`. Devuelve el globo (Label3D).
+## `style` es el tipo de persona (id del tipo de cliente o "asistente", "aseador", "inspector",
+## "domiciliario", "ladron") y decide su ropa y sus cosas.
 ## Si se da `model` (una escena .glb/.tscn, por ejemplo de un pack CC0), se usa en lugar
 ## de la persona hecha con figuras; el modelo debe medir unos 1.7 m y mirar hacia -Z.
-static func build(body: CollisionObject3D, color: Color, hat: int, hat_color: Color, model: PackedScene = null) -> Label3D:
+static func build(body: CollisionObject3D, color: Color, hat: int, hat_color: Color, model: PackedScene = null,
+		style := "") -> Label3D:
 	var shape := CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = 0.3
@@ -46,31 +85,25 @@ static func build(body: CollisionObject3D, color: Color, hat: int, hat_color: Co
 	shape.position.y = 0.85
 	body.add_child(shape)
 
+	var top := 1.8
 	if model:
 		var instance := model.instantiate()
 		instance.name = "Model"
 		body.add_child(instance)
 	else:
-		var mb := _build_person(body, color)
-		match hat:
-			CustomerType.Hat.CAP:
-				mb.add_cylinder(0.15, 0.07, Vector3(0, 1.69, 0), hat_color)
-				mb.add_box(Vector3(0.2, 0.025, 0.14), Vector3(0, 1.66, -0.17), hat_color)
-			CustomerType.Hat.CHEF:
-				mb.add_cylinder(0.15, 0.3, Vector3(0, 1.8, 0), hat_color)
-			CustomerType.Hat.SUN_HAT:
-				mb.add_cylinder(0.32, 0.025, Vector3(0, 1.67, 0), hat_color)
-				mb.add_cylinder(0.15, 0.12, Vector3(0, 1.73, 0), hat_color)
-			CustomerType.Hat.SCARF:
-				mb.add_cylinder(0.16, 0.08, Vector3(0, 1.4, 0), hat_color)
-		mb.commit_to(body, "BodyMesh").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-
-	var top: float = HAT_TOP.get(hat, 1.7) if model == null else 1.8
+		var look := Look.random(style)
+		look.shirt = color
+		look.hat = hat
+		look.hat_color = hat_color
+		var person := build_person(body, look)
+		top = person.get_meta(&"top", BASE_HEIGHT)
+	# El globo va justo encima de lo más alto de la persona (cabeza, gorra o gorro de chef).
 	body.set_meta(META_BUBBLE_Y, top + BUBBLE_GAP)
+
 	var label := Label3D.new()
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	label.position.y = top + BUBBLE_GAP
+	label.position.y = body.get_meta(META_BUBBLE_Y)
 	ArtText.apply(label, ArtText.Size.BUBBLE)
 	label.outline_size = roundi(BUBBLE_OUTLINE * label.font_size / 64.0)
 	label.visibility_range_begin = BUBBLE_NEAR
@@ -84,10 +117,113 @@ static func build(body: CollisionObject3D, color: Color, hat: int, hat_color: Co
 	return label
 
 
-## Sombra de la persona: una sola figura simple que solo proyecta sombra. Las piezas que se ven
-## (cuerpo, brazos y piernas) no proyectan: así una persona cuesta 1 llamada de dibujo por corte
-## de sombra en vez de 5 (con 4 cortes en calidad Media, D-109).
-static func _add_shadow(body: Node3D) -> void:
+## Cómo se ve una persona: colores, ropa, peinado, estatura y las cosas que lleva.
+class Look:
+	var shirt := Color(0.9333, 0.5569, 0.5255)
+	var skin: Color = SKIN_TONES[0]
+	var hair: Color = HAIR_COLORS[0]
+	var pants: Color = PANTS_COLORS[0]
+	var hat := CustomerType.Hat.NONE
+	var hat_color := Color.WHITE
+	## "short", "long", "bun", "bald" o "ponytail".
+	var hairstyle := "short"
+	## "pants", "shorts" o "skirt".
+	var lower := "pants"
+	var skirt_color: Color = SKIRT_COLORS[0]
+	var long_sleeves := false
+	## Estatura en metros (1,55 a 1,85).
+	var height := BASE_HEIGHT
+	## Cosas: "apron", "chef_jacket", "backpack", "camera", "sunglasses", "glasses", "mustache",
+	## "market_bag", "folder", "phone", "vest", "clipboard", "helmet", "delivery_box", "hood", "bucket",
+	## "boots", "belly".
+	var extras: Array = []
+	var apron_color := Color(0.1804, 0.3059, 0.5608)
+	var boots_color := Color(0.9608, 0.7725, 0.2588)
+
+	## Persona al azar del tipo `style`.
+	static func random(style: String) -> Look:
+		var l := Look.new()
+		l.skin = NpcVisuals._pick(SKIN_TONES)
+		l.hair = NpcVisuals._pick(HAIR_COLORS)
+		l.pants = NpcVisuals._pick(PANTS_COLORS)
+		l.skirt_color = NpcVisuals._pick(SKIRT_COLORS)
+		l.hairstyle = NpcVisuals._pick(["short", "short", "long", "bun", "bald", "ponytail"])
+		l.long_sleeves = NpcVisuals.look_rng.randf() < 0.3
+		l.height = NpcVisuals.look_rng.randf_range(1.58, 1.82)
+		match style:
+			"habitual":
+				# Vecina o vecino del barrio que viene por su pescado: bolsa de mercado.
+				l.lower = "skirt" if NpcVisuals.look_rng.randf() < 0.6 else "pants"
+				if l.lower == "skirt":
+					l.hairstyle = NpcVisuals._pick(["long", "bun", "ponytail"])
+				l.extras = ["market_bag"]
+			"restaurantero":
+				l.extras = ["chef_jacket", "apron"]
+				l.apron_color = WHITE
+				l.pants = Color(0.2, 0.2196, 0.2471)
+				l.long_sleeves = true
+				l.hairstyle = "short"
+			"turista":
+				l.lower = "shorts"
+				l.extras = ["backpack", "camera", "sunglasses"]
+			"regateador":
+				l.extras = ["mustache", "belly"] if NpcVisuals.look_rng.randf() < 0.7 else ["belly"]
+				l.hairstyle = NpcVisuals._pick(["short", "bald"])
+			"exigente":
+				l.extras = ["glasses"]
+				l.long_sleeves = true
+			"boda":
+				l.lower = "skirt"
+				l.hairstyle = NpcVisuals._pick(["bun", "long"])
+				l.extras = ["folder", "bouquet"]
+			"influencer":
+				l.lower = NpcVisuals._pick(["shorts", "skirt", "pants"])
+				l.hairstyle = NpcVisuals._pick(["long", "ponytail"])
+				l.extras = ["phone", "sunglasses"]
+			"asistente":
+				# Delantal verde y botas negras (el del pescadero es azul y el del aseador, turquesa).
+				l.extras = ["apron", "boots"]
+				l.apron_color = Color(0.1843, 0.4196, 0.3098)
+				l.boots_color = Color(0.2, 0.2196, 0.2471)
+			"aseador":
+				l.extras = ["apron", "boots", "bucket"]
+				l.apron_color = Color(0.1176, 0.6157, 0.7098)
+			"inspector":
+				l.extras = ["vest", "clipboard", "glasses"]
+				l.long_sleeves = true
+			"domiciliario":
+				l.extras = ["helmet", "delivery_box"]
+				l.long_sleeves = true
+			"ladron":
+				l.extras = ["hood"]
+				l.long_sleeves = true
+				l.pants = Color(0.2, 0.2196, 0.2471)
+		return l
+
+
+## Arma la persona dentro de `parent`: un nodo "Model" (escalado a su estatura) con el esqueleto y
+## la malla. Devuelve el nodo Model (con el metadato "top": altura de la cabeza o del gorro).
+static func build_person(parent: Node3D, look: Look, turn_with_movement := true) -> Node3D:
+	var model := Node3D.new()
+	model.name = "Model"
+	var s := look.height / BASE_HEIGHT
+	model.scale = Vector3.ONE * s
+	parent.add_child(model)
+	var skel := _skeleton()
+	model.add_child(skel)
+	var mb := MeshBuilder.new()
+	var top := _add_body(mb, look)
+	top = maxf(top, _add_hat(mb, look))
+	_add_extras(mb, look)
+	var mi := MeshInstance3D.new()
+	mi.name = "BodyMesh"
+	mi.mesh = mb.commit()
+	skel.add_child(mi)
+	mi.skeleton = NodePath("..")
+	mi.skin = skel.create_skin_from_rest_transforms()
+	# La sombra la proyecta una cápsula sencilla que no se ve (D-109): cuesta una llamada por corte
+	# de sombra, igual que la malla, pero con muchos menos triángulos.
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var shadow := MeshInstance3D.new()
 	shadow.name = "Shadow"
 	var capsule := CapsuleMesh.new()
@@ -99,67 +235,234 @@ static func _add_shadow(body: Node3D) -> void:
 	shadow.position.y = 0.85
 	shadow.scale = Vector3(1.0, 1.0, 0.7)
 	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-	body.add_child(shadow)
-
-
-## Persona de figuras simples (estilo bajo en polígonos): piernas, cuerpo, brazos y cabeza.
-## Cada una sale con piel, pelo y pantalón al azar. Brazos y piernas se mueven al caminar.
-## Para dibujar rápido, cada parte es una sola malla: cuerpo, 2 brazos y 2 piernas.
-## Devuelve la malla del cuerpo sin terminar, para agregarle sombrero o delantal.
-static func _build_person(body: Node3D, shirt: Color, turn_with_movement := true, boots := Color(0, 0, 0, 0)) -> MeshBuilder:
-	var skin: Color = SKIN_TONES.pick_random()
-	var hair: Color = HAIR_COLORS.pick_random()
-	var pants: Color = PANTS_COLORS.pick_random()
-	var shoes := Color(0.2, 0.2196, 0.2471)
-	for side in [-1, 1]:
-		var hip := Node3D.new()
-		hip.name = "LegL" if side < 0 else "LegR"
-		hip.position = Vector3(0.09 * side, 0.8, 0)
-		body.add_child(hip)
-		var leg := MeshBuilder.new()
-		leg.add_capsule(0.075, 0.78, Vector3(0, -0.39, 0), pants)
-		leg.add_box(Vector3(0.12, 0.07, 0.22), Vector3(0, -0.77, -0.04), shoes)
-		if boots.a > 0.0:
-			leg.add_box(Vector3(0.14, 0.26, 0.2), Vector3(0, -0.66, -0.02), boots)
-		leg.commit_to(hip).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var shoulder := Node3D.new()
-		shoulder.name = "ArmL" if side < 0 else "ArmR"
-		shoulder.position = Vector3(0.24 * side, 1.36, 0)
-		body.add_child(shoulder)
-		var arm := MeshBuilder.new()
-		arm.add_capsule(0.055, 0.5, Vector3(0, -0.24, 0), shirt)
-		arm.add_sphere(0.055, Vector3(0, -0.5, 0), skin)
-		arm.commit_to(shoulder).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var mb := MeshBuilder.new()
-	mb.add_capsule(0.2, 0.68, Vector3(0, 1.1, 0), shirt, Vector3(1.0, 1.0, 0.75))
-	mb.add_sphere(0.13, Vector3(0, 1.56, 0), skin)
-	mb.add_sphere(0.135, Vector3(0, 1.6, 0.02), hair, Vector3(1.0, 0.7, 1.0))
-	for side in [-1, 1]:
-		mb.add_sphere(0.018, Vector3(0.045 * side, 1.58, -0.12), Color(0.08, 0.08, 0.1), Vector3.ONE, 6, 3)
-	_add_shadow(body)
+	model.add_child(shadow)
+	model.set_meta(&"top", top * s)
 	var animator := NpcAnimator.new()
 	animator.name = "Animator"
 	animator.turn_with_movement = turn_with_movement
-	body.add_child(animator)
-	return mb
+	parent.add_child(animator)
+	return model
+
+
+static func _skeleton() -> Skeleton3D:
+	var skel := Skeleton3D.new()
+	skel.name = "Skeleton"
+	for i in BONE_NAMES.size():
+		skel.add_bone(BONE_NAMES[i])
+	for i in BONE_NAMES.size():
+		skel.set_bone_parent(i, BONE_PARENT[i])
+		var parent_pos := BONE_POS[BONE_PARENT[i]] if BONE_PARENT[i] >= 0 else Vector3.ZERO
+		skel.set_bone_rest(i, Transform3D(Basis.IDENTITY, BONE_POS[i] - parent_pos))
+	skel.reset_bone_poses()
+	return skel
+
+
+## Cuerpo: piernas (o falda), cadera, tronco, brazos, cuello, cabeza, pelo y cara.
+## Devuelve la altura de la cabeza (o del pelo recogido).
+static func _add_body(mb: MeshBuilder, l: Look) -> float:
+	var belly := "belly" in l.extras
+	var boots := "boots" in l.extras
+	for side: float in [-1.0, 1.0]:
+		var x := 0.09 * side
+		mb.bone = Bone.LEG_L if side < 0 else Bone.LEG_R
+		match l.lower:
+			"shorts":
+				mb.add_capsule(0.075, 0.34, Vector3(x, 0.66, 0), l.pants)
+				mb.add_capsule(0.06, 0.5, Vector3(x, 0.3, 0), l.skin)
+			"skirt":
+				mb.add_capsule(0.058, 0.56, Vector3(x, 0.3, 0), l.skin)
+			_:
+				mb.add_capsule(0.072, 0.8, Vector3(x, 0.42, 0), l.pants)
+		if boots:
+			mb.add_cone(0.075, 0.085, 0.3, Vector3(x, 0.17, 0), l.boots_color)
+		mb.add_box(Vector3(0.11, 0.07, 0.23), Vector3(x, 0.035, -0.04), SHOES)
+	mb.bone = Bone.HIPS
+	if l.lower == "skirt":
+		mb.add_cone(0.17, 0.27, 0.48, Vector3(0, 0.6, 0), l.skirt_color)
+	else:
+		mb.add_sphere(1.0, Vector3(0, 0.84, 0), l.pants, Vector3(0.19, 0.11, 0.13), 10, 5)
+	# Tronco: pecho y barriga (más grande en el regateador).
+	mb.bone = Bone.CHEST
+	var waist := 1.12 if belly else 1.0
+	mb.add_capsule(0.195, 0.6, Vector3(0, 1.12, 0), l.shirt, Vector3(waist, 1.0, 0.72 * waist))
+	if belly:
+		mb.add_sphere(1.0, Vector3(0, 1.0, -0.04), l.shirt, Vector3(0.21, 0.19, 0.18), 10, 5)
+	# Cuello del vestido o de la camisa.
+	mb.add_cylinder(0.075, 0.06, Vector3(0, 1.42, 0), l.shirt)
+	for side: float in [-1.0, 1.0]:
+		var x := 0.235 * side
+		mb.bone = Bone.ARM_L if side < 0 else Bone.ARM_R
+		mb.add_sphere(0.065, Vector3(x * 0.93, 1.37, 0), l.shirt, Vector3.ONE, 8, 4)
+		mb.add_capsule(0.052, 0.3, Vector3(x, 1.24, 0), l.shirt)
+		mb.bone = Bone.FOREARM_L if side < 0 else Bone.FOREARM_R
+		mb.add_capsule(0.046, 0.27, Vector3(x, 0.99, 0), l.shirt if l.long_sleeves else l.skin)
+		mb.add_sphere(0.05, Vector3(x, 0.84, -0.01), l.skin, Vector3(0.9, 1.1, 0.9), 8, 4)
+	# Cabeza: cuello, cara, nariz, ojos y pelo.
+	mb.bone = Bone.HEAD
+	mb.add_cylinder(0.048, 0.1, Vector3(0, 1.47, 0), l.skin)
+	mb.add_sphere(1.0, Vector3(0, 1.585, 0), l.skin, Vector3(0.118, 0.132, 0.12), 12, 6)
+	mb.add_sphere(0.022, Vector3(0, 1.57, -0.12), l.skin.darkened(0.08), Vector3(0.9, 1.0, 1.0), 6, 3)
+	for side: float in [-1.0, 1.0]:
+		mb.add_sphere(0.017, Vector3(0.043 * side, 1.6, -0.108), DARK, Vector3.ONE, 6, 3)
+	var top := 1.72
+	# Con gorra, gorro o sombrero el pelo queda debajo (antes lo atravesaba): solo se ve atrás.
+	if l.hat in [CustomerType.Hat.CAP, CustomerType.Hat.CHEF, CustomerType.Hat.SUN_HAT] and l.hairstyle != "bald":
+		mb.add_sphere(1.0, Vector3(0, 1.6, 0.03), l.hair, Vector3(0.124, 0.07, 0.11), 10, 5)
+		if l.hairstyle == "long":
+			mb.add_box(Vector3(0.23, 0.3, 0.07), Vector3(0, 1.48, 0.085), l.hair)
+		elif l.hairstyle == "ponytail":
+			mb.add_capsule(0.04, 0.26, Vector3(0, 1.53, 0.14), l.hair, Vector3(1.0, 1.0, 1.0))
+		return top
+	match l.hairstyle:
+		"bald":
+			# Calvo: solo la franja de pelo de atrás (de lado parecía una mancha).
+			mb.add_sphere(1.0, Vector3(0, 1.575, 0.035), l.hair, Vector3(0.121, 0.045, 0.1), 10, 5)
+			top = 1.71
+		"long":
+			mb.add_sphere(1.0, Vector3(0, 1.635, 0.012), l.hair, Vector3(0.126, 0.095, 0.126), 12, 6)
+			mb.add_box(Vector3(0.23, 0.3, 0.07), Vector3(0, 1.48, 0.085), l.hair)
+		"bun":
+			mb.add_sphere(1.0, Vector3(0, 1.635, 0.012), l.hair, Vector3(0.126, 0.095, 0.126), 12, 6)
+			mb.add_sphere(0.06, Vector3(0, 1.7, 0.08), l.hair, Vector3.ONE, 8, 4)
+			top = 1.76
+		"ponytail":
+			mb.add_sphere(1.0, Vector3(0, 1.635, 0.012), l.hair, Vector3(0.126, 0.095, 0.126), 12, 6)
+			mb.add_capsule(0.04, 0.26, Vector3(0, 1.53, 0.14), l.hair, Vector3(1.0, 1.0, 1.0))
+		_:
+			mb.add_sphere(1.0, Vector3(0, 1.64, 0.015), l.hair, Vector3(0.125, 0.085, 0.125), 12, 6)
+	return top
+
+
+## Gorra, gorro de chef, sombrero o pañoleta. Devuelve la altura de lo más alto.
+static func _add_hat(mb: MeshBuilder, l: Look) -> float:
+	mb.bone = Bone.HEAD
+	match l.hat:
+		CustomerType.Hat.CAP:
+			mb.add_sphere(1.0, Vector3(0, 1.665, 0.005), l.hat_color, Vector3(0.13, 0.075, 0.13), 10, 5)
+			mb.add_box(Vector3(0.19, 0.02, 0.13), Vector3(0, 1.655, -0.165), l.hat_color)
+			return 1.74
+		CustomerType.Hat.CHEF:
+			mb.add_cylinder(0.12, 0.08, Vector3(0, 1.68, 0), l.hat_color)
+			mb.add_sphere(1.0, Vector3(0, 1.82, 0), l.hat_color, Vector3(0.15, 0.13, 0.15), 10, 5)
+			return 1.95
+		CustomerType.Hat.SUN_HAT:
+			mb.add_cylinder(0.3, 0.02, Vector3(0, 1.67, 0), l.hat_color)
+			mb.add_cylinder(0.13, 0.11, Vector3(0, 1.73, 0), l.hat_color)
+			mb.add_cylinder(0.135, 0.025, Vector3(0, 1.69, 0), l.hat_color.darkened(0.35))
+			return 1.79
+		CustomerType.Hat.SCARF:
+			# Pañoleta al cuello.
+			mb.bone = Bone.CHEST
+			mb.add_cylinder(0.11, 0.07, Vector3(0, 1.41, 0), l.hat_color)
+			mb.add_prism(Vector3(0.14, 0.12, 0.02), Vector3(0, 1.33, -0.13), l.hat_color, Vector3(PI, 0, 0))
+	return 0.0
+
+
+## Ropa y cosas que distinguen a cada tipo de persona.
+static func _add_extras(mb: MeshBuilder, l: Look) -> void:
+	for e in l.extras:
+		match e:
+			"apron":
+				# Peto pegado al pecho (no en el chef: lleva el delantal solo de la cintura abajo)
+				# y la falda del delantal por delante de las piernas.
+				if not "chef_jacket" in l.extras:
+					mb.bone = Bone.CHEST
+					mb.add_box(Vector3(0.2, 0.3, 0.015), Vector3(0, 1.17, -0.143), l.apron_color)
+					for side: float in [-1.0, 1.0]:
+						mb.add_box(Vector3(0.025, 0.14, 0.012), Vector3(0.085 * side, 1.37, -0.115), l.apron_color, Vector3(0.5, 0, 0))
+				mb.bone = Bone.HIPS
+				# Cinta delgada a la cintura (al frente) y la falda un poco abierta abajo.
+				mb.add_box(Vector3(0.34, 0.025, 0.015), Vector3(0, 0.86, -0.142), l.apron_color.darkened(0.15))
+				mb.add_box(Vector3(0.33, 0.44, 0.012), Vector3(0, 0.64, -0.15), l.apron_color, Vector3(-0.08, 0, 0))
+			"chef_jacket":
+				mb.bone = Bone.CHEST
+				for k in 3:
+					for side: float in [-1.0, 1.0]:
+						mb.add_sphere(0.012, Vector3(0.05 * side, 1.3 - k * 0.09, -0.145), Color(0.2, 0.2196, 0.2471), Vector3.ONE, 6, 3)
+			"backpack":
+				mb.bone = Bone.CHEST
+				mb.add_box(Vector3(0.28, 0.36, 0.14), Vector3(0, 1.17, 0.19), Color(0.7098, 0.3294, 0.2275))
+				mb.add_box(Vector3(0.22, 0.12, 0.05), Vector3(0, 1.06, 0.27), Color(0.6588, 0.4549, 0.2471))
+			"camera":
+				mb.bone = Bone.CHEST
+				mb.add_box(Vector3(0.12, 0.08, 0.06), Vector3(0, 1.2, -0.17), DARK)
+				mb.add_cylinder(0.025, 0.04, Vector3(0, 1.2, -0.21), Color(0.549, 0.5804, 0.6118), Vector3(PI * 0.5, 0, 0))
+			"sunglasses", "glasses":
+				mb.bone = Bone.HEAD
+				var lens := DARK if e == "sunglasses" else Color(0.5569, 0.7725, 0.902)
+				for side: float in [-1.0, 1.0]:
+					mb.add_box(Vector3(0.055, 0.035, 0.012), Vector3(0.045 * side, 1.6, -0.132), lens)
+				mb.add_box(Vector3(0.16, 0.012, 0.012), Vector3(0, 1.612, -0.134), DARK)
+			"mustache":
+				mb.bone = Bone.HEAD
+				mb.add_box(Vector3(0.07, 0.018, 0.02), Vector3(0, 1.545, -0.118), l.hair.darkened(0.2))
+			"market_bag":
+				# Bolsa de mercado (de fique) colgada de la mano derecha.
+				mb.bone = Bone.FOREARM_R
+				mb.add_cone(0.11, 0.09, 0.22, Vector3(0.26, 0.7, 0), Color(0.6588, 0.4549, 0.2471))
+				mb.add_box(Vector3(0.012, 0.12, 0.012), Vector3(0.26, 0.85, 0), Color(0.4196, 0.2667, 0.1608))
+			"folder":
+				mb.bone = Bone.FOREARM_L
+				mb.add_box(Vector3(0.03, 0.26, 0.2), Vector3(-0.27, 0.86, -0.04), Color(0.9333, 0.5569, 0.5255))
+			"phone":
+				mb.bone = Bone.FOREARM_R
+				mb.add_box(Vector3(0.02, 0.13, 0.07), Vector3(0.26, 0.86, -0.06), DARK)
+			"vest":
+				mb.bone = Bone.CHEST
+				mb.add_capsule(0.2, 0.5, Vector3(0, 1.16, 0), Color(0.9608, 0.7725, 0.2588), Vector3(1.04, 1.0, 0.76))
+			"clipboard":
+				mb.bone = Bone.FOREARM_L
+				mb.add_box(Vector3(0.025, 0.3, 0.22), Vector3(-0.27, 0.88, -0.05), Color(0.6588, 0.4549, 0.2471))
+				mb.add_box(Vector3(0.03, 0.24, 0.17), Vector3(-0.27, 0.87, -0.05), WHITE)
+			"helmet":
+				mb.bone = Bone.HEAD
+				mb.add_sphere(1.0, Vector3(0, 1.67, 0.01), Color(0.9490, 0.5490, 0.1569), Vector3(0.145, 0.12, 0.15), 12, 6)
+			"delivery_box":
+				mb.bone = Bone.CHEST
+				mb.add_box(Vector3(0.38, 0.38, 0.3), Vector3(0, 1.2, 0.27), Color(0.9490, 0.5490, 0.1569))
+				mb.add_box(Vector3(0.39, 0.06, 0.31), Vector3(0, 1.28, 0.27), WHITE)
+			"hood":
+				mb.bone = Bone.HEAD
+				mb.add_sphere(1.0, Vector3(0, 1.62, 0.05), l.shirt, Vector3(0.145, 0.145, 0.15), 12, 6)
+			"bouquet":
+				# Ramo de flores en la mano y una flor en el pelo (organizadora de bodas).
+				mb.bone = Bone.FOREARM_R
+				var flowers: Array[Color] = [Color(0.9333, 0.5569, 0.5255), Color(0.9059, 0.6471, 0.7216), WHITE]
+				for i in 5:
+					var a := TAU * i / 5.0
+					mb.add_sphere(0.035, Vector3(0.27 + cos(a) * 0.04, 0.88 + sin(a) * 0.03, -0.06), flowers[i % 3], Vector3.ONE, 6, 3)
+				mb.add_cylinder(0.012, 0.16, Vector3(0.27, 0.8, -0.06), Color(0.3098, 0.6039, 0.2902))
+				mb.bone = Bone.HEAD
+				mb.add_sphere(0.03, Vector3(0.1, 1.66, 0.02), flowers[0], Vector3.ONE, 6, 3)
+			"bucket":
+				mb.bone = Bone.FOREARM_R
+				mb.add_cone(0.11, 0.085, 0.2, Vector3(0.27, 0.72, 0), Color(0.1176, 0.6157, 0.7098))
 
 
 ## Vendedor de fondo (quieto): persona con camisa de color al azar.
 static func build_vendor(parent: Node3D) -> void:
 	var shirts: Array[Color] = [Color(0.7098, 0.3294, 0.2275), Color(0.1176, 0.6157, 0.7098), Color(0.9608, 0.7725, 0.2588), Color(0.5176, 0.7529, 0.3843)]
-	_build_person(parent, shirts.pick_random(), false).commit_to(parent, "BodyMesh").cast_shadow = \
-		GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var look := Look.random("")
+	look.shirt = _pick(shirts)
+	if look_rng.randf() < 0.5:
+		look.extras = ["apron"]
+		look.apron_color = WHITE
+	build_person(parent, look, false)
 
 
 ## Modelo del jugador: pescadero con camisa blanca, delantal azul, botas y gorra.
 ## No gira solo (el jugador gira con el ratón); brazos y piernas se mueven al caminar.
 static func build_fishmonger(parent: Node3D) -> void:
-	var blue := Color(0.1804, 0.3059, 0.5608)
-	var mb := _build_person(parent, Color(0.9569, 0.9373, 0.902), false, Color(0.9608, 0.7725, 0.2588))
-	mb.add_box(Vector3(0.36, 0.62, 0.04), Vector3(0, 1.02, -0.17), blue)
-	mb.add_cylinder(0.15, 0.07, Vector3(0, 1.69, 0), blue)
-	mb.add_box(Vector3(0.2, 0.025, 0.14), Vector3(0, 1.66, -0.17), blue)
-	mb.commit_to(parent, "BodyMesh").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var look := Look.new()
+	look.shirt = WHITE
+	look.skin = SKIN_TONES[2]
+	look.hair = HAIR_COLORS[0]
+	look.pants = PANTS_COLORS[1]
+	look.hat = CustomerType.Hat.CAP
+	look.hat_color = Color(0.1804, 0.3059, 0.5608)
+	look.extras = ["apron", "boots"]
+	look.apron_color = Color(0.1804, 0.3059, 0.5608)
+	build_person(parent, look, false)
 
 
 ## Hace que un objeto quede "en las manos" de una persona (sin física ni colisión).

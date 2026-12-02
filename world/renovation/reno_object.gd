@@ -37,13 +37,23 @@ func _ready() -> void:
 
 func _build() -> void:
 	_mesh = MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = size
 	_material.albedo_color = color
 	if color.a < 1.0:
 		_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	box.material = _material
-	_mesh.mesh = box
+	var shaped := _shaped_mesh()
+	if shaped:
+		# Las formas traen sus colores en los vértices (grietas más claras u oscuras); el material
+		# solo pone la transparencia (la mancha se va borrando al limpiarla).
+		_mesh.mesh = shaped
+		_material.albedo_color = Color(1, 1, 1, color.a)
+		_material.vertex_color_use_as_albedo = true
+		_material.vertex_color_is_srgb = true
+		_mesh.material_override = _material
+	else:
+		var box := BoxMesh.new()
+		box.size = size
+		box.material = _material
+		_mesh.mesh = box
 	add_child(_mesh)
 	var shape := CollisionShape3D.new()
 	var box_shape := BoxShape3D.new()
@@ -70,6 +80,163 @@ func _build() -> void:
 		add_child(_particles)
 
 
+## Forma de la suciedad del local abandonado (Paso 3): manchas irregulares, grietas en zigzag,
+## bolsas de basura y cajas rotas, dentro del mismo espacio que ocupaba la caja de antes (el choque
+## no cambia). Lo demás sigue siendo una caja.
+func _shaped_mesh() -> Mesh:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(String(name))
+	var mb := MeshBuilder.new()
+	match task:
+		"dirt":
+			_stain(mb, rng)
+		"crack":
+			_crack(mb, rng)
+		"trash":
+			_trash(mb, rng)
+		"tile":
+			_broken_tile(mb, rng)
+		"window":
+			_broken_glass(mb, rng)
+		_:
+			return null
+	return mb.commit()
+
+
+## Ejes de la mancha o la grieta: el más delgado es el de la pared (o el piso).
+func _plane_axes() -> Array[Vector3]:
+	if size.y <= size.x and size.y <= size.z:
+		return [Vector3.RIGHT, Vector3.BACK, Vector3.UP]
+	if size.x <= size.z:
+		return [Vector3.BACK, Vector3.UP, Vector3.RIGHT]
+	return [Vector3.RIGHT, Vector3.UP, Vector3.BACK]
+
+
+func _span(axis: Vector3) -> float:
+	return absf(axis.dot(size))
+
+
+## Mancha: un solo polígono irregular (con discos encimados salían anillos, como monedas).
+func _stain(mb: MeshBuilder, rng: RandomNumberGenerator) -> void:
+	var ax := _plane_axes()
+	var basis := Basis(ax[0], ax[2], ax[1])
+	mb.add_mesh(stain_mesh(rng, _span(ax[0]) * 0.5, _span(ax[1]) * 0.5, color), Transform3D(basis, Vector3.ZERO))
+
+
+## Polígono irregular plano (en X/Z, cara hacia arriba y hacia abajo) que cabe en rx x rz. Lo usa
+## también la mancha del piso de la pescadería.
+static func stain_mesh(rng: RandomNumberGenerator, rx: float, rz: float, tint: Color) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := 14
+	var rim: Array[Vector3] = []
+	for i in n:
+		var ang := TAU * i / n
+		var r := rng.randf_range(0.6, 1.0)
+		rim.append(Vector3(cos(ang) * rx * r, 0, sin(ang) * rz * r))
+	for face: float in [1.0, -1.0]:
+		for i in n:
+			var a := rim[i]
+			var b := rim[(i + 1) % n]
+			for v in ([Vector3.ZERO, b, a] if face > 0.0 else [Vector3.ZERO, a, b]):
+				st.set_color(tint)
+				st.set_normal(Vector3.UP * face)
+				st.add_vertex(v + Vector3(0, 0.001 * face, 0))
+	return st.commit()
+
+
+## Baldosa rota: cuatro pedazos partidos desde un punto, uno hundido y otro levantado, con las
+## grietas oscuras entre ellos.
+func _broken_tile(mb: MeshBuilder, rng: RandomNumberGenerator) -> void:
+	var hx := size.x * 0.5
+	var hz := size.z * 0.5
+	var center := Vector3(rng.randf_range(-hx, hx) * 0.3, 0, rng.randf_range(-hz, hz) * 0.3)
+	var corners: Array[Vector3] = [Vector3(-hx, 0, -hz), Vector3(hx, 0, -hz), Vector3(hx, 0, hz), Vector3(-hx, 0, hz)]
+	var tilts: Array[float] = [0.0, -0.04, 0.0, 0.05]
+	var heights: Array[float] = [0.0, -0.004, 0.0, 0.006]
+	for i in 4:
+		var a := corners[i]
+		var b := corners[(i + 1) % 4]
+		var shard := SurfaceTool.new()
+		shard.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var tint := color.lightened(0.06 * (i % 2))
+		# Pedazo: triángulo entre el centro y un lado, un poco separado de los demás.
+		var shrink := 0.92
+		var c := (center + a + b) / 3.0
+		for v in [center, b, a]:
+			var p: Vector3 = c + (v - c) * shrink
+			shard.set_color(tint)
+			shard.set_normal(Vector3.UP)
+			shard.add_vertex(p + Vector3(0, size.y * 0.5 + 0.002, 0))
+		var piece := shard.commit()
+		var tilt := Basis(((b - a).normalized()), tilts[i])
+		mb.add_mesh(piece, Transform3D(tilt, Vector3(0, heights[i], 0)))
+	# Fondo oscuro que se ve por las grietas.
+	mb.add_box(Vector3(size.x * 0.98, 0.004, size.z * 0.98), Vector3(0, -0.001, 0), color.darkened(0.55))
+
+
+## Vidrio roto: el vidrio oscuro con grietas claras en estrella desde el golpe y un pedazo que falta.
+func _broken_glass(mb: MeshBuilder, rng: RandomNumberGenerator) -> void:
+	var ax := _plane_axes()
+	var w := _span(ax[0])
+	var h := _span(ax[1])
+	var thick := _span(ax[2])
+	var normal := ax[2]
+	mb.add_box(size - normal.abs() * thick * 0.5, Vector3.ZERO, color)
+	var hit := ax[0] * rng.randf_range(-w, w) * 0.2 + ax[1] * rng.randf_range(-h, h) * 0.2
+	var crack := color.lightened(0.55)
+	var out := ax[2] * (thick * 0.25 + 0.003)
+	for i in 9:
+		var ang := TAU * (i + rng.randf_range(-0.3, 0.3)) / 9.0
+		var dir := ax[0] * cos(ang) + ax[1] * sin(ang)
+		var length := rng.randf_range(0.25, 0.5) * minf(w, h)
+		var seg := BoxMesh.new()
+		seg.size = Vector3(0.01, 0.01, length)
+		var look := Basis.looking_at(dir, ax[2])
+		for side: float in [1.0, -1.0]:
+			mb.add(seg, Transform3D(look, hit + dir * length * 0.5 + out * side), crack)
+	# Pedazo que falta junto al golpe (se ve el hueco oscuro).
+	var hole := PrismMesh.new()
+	hole.size = Vector3(minf(w, h) * 0.22, minf(w, h) * 0.18, thick * 0.6)
+	mb.add(hole, Transform3D(Basis.looking_at(normal, ax[1]), hit), Palette.color("azul_noche"))
+
+
+## Grieta: tramos finos en zigzag a lo largo del lado más largo.
+func _crack(mb: MeshBuilder, rng: RandomNumberGenerator) -> void:
+	var ax := _plane_axes()
+	var long_axis := ax[0] if _span(ax[0]) >= _span(ax[1]) else ax[1]
+	var side_axis := ax[1] if long_axis == ax[0] else ax[0]
+	var length := _span(long_axis)
+	var n := 5
+	var prev := long_axis * (-length * 0.5)
+	for i in n:
+		var t := float(i + 1) / n
+		var next := long_axis * (-length * 0.5 + length * t) + side_axis * rng.randf_range(-0.05, 0.05)
+		var mid := (prev + next) * 0.5
+		var dir := next - prev
+		var seg := BoxMesh.new()
+		seg.size = Vector3(0.012, 0.012, dir.length() + 0.01)
+		var basis := Basis.looking_at(dir.normalized(), ax[2] if absf(dir.normalized().dot(ax[2])) < 0.9 else ax[0])
+		mb.add(seg, Transform3D(basis, mid), color)
+		prev = next
+
+
+## Basura: bolsa negra amarrada (si es oscura) o caja de cartón rota con las tapas abiertas.
+func _trash(mb: MeshBuilder, rng: RandomNumberGenerator) -> void:
+	var dark := color.get_luminance() < 0.3
+	if dark:
+		mb.add_sphere(1.0, Vector3(0, -size.y * 0.1, 0), color, Vector3(size.x * 0.5, size.y * 0.42, size.z * 0.5), 10, 5)
+		mb.add_sphere(1.0, Vector3(0, size.y * 0.3, 0), color, Vector3(size.x * 0.18, size.y * 0.2, size.z * 0.18), 8, 4)
+		mb.add_cylinder(size.x * 0.06, size.y * 0.16, Vector3(0, size.y * 0.42, 0), color)
+		return
+	var body := Vector3(size.x * 0.9, size.y * 0.75, size.z * 0.9)
+	var tilt := rng.randf_range(-0.12, 0.12)
+	mb.add_box(body, Vector3(0, -size.y * 0.125, 0), color, Vector3(0, 0, tilt))
+	for side: float in [-1.0, 1.0]:
+		mb.add_box(Vector3(size.x * 0.45, 0.01, size.z * 0.85), Vector3(side * size.x * 0.4, size.y * 0.3, 0), color.darkened(0.1),
+			Vector3(0, 0, side * rng.randf_range(0.5, 0.9)))
+
+
 func get_object_id() -> String:
 	return name
 
@@ -92,9 +259,20 @@ func apply_done() -> void:
 		visible = false
 		collision_layer = 0
 	else:
+		# Arreglado: vuelve a ser una pieza lisa del color nuevo (baldosa o vidrio nuevo, resane).
+		if _material.vertex_color_use_as_albedo and _mesh:
+			var box := BoxMesh.new()
+			box.size = size
+			_mesh.mesh = box
+			_material.vertex_color_use_as_albedo = false
 		_material.albedo_color = done_color
 		_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if done_color.a < 1.0 \
 			else BaseMaterial3D.TRANSPARENCY_DISABLED
+		# La baldosa nueva queda como el resto del piso (el piso de abajo ya es de ese color): como
+		# pieza aparte se veía como un cuadro de otro tono (revisión del Paso 3 de la Fase 11).
+		if task == "tile":
+			visible = false
+			collision_layer = 0
 	if _particles:
 		_particles.emitting = false
 

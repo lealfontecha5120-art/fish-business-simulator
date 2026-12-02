@@ -22,6 +22,11 @@ var season_decor: SeasonDecor
 
 ## Fase 11 (arte): las zonas ya terminadas usan el kit de fachadas y los objetos de la calle.
 @export var art_kit := false
+## Kit de arte propio de la zona (Paso 3): "plaza" (techo de zinc y puestos de lona), "giron",
+## "floridablanca" o "noruega". Vacío = ninguno.
+@export var zone_kit := ""
+## Piezas del kit de la zona (para las pruebas).
+var zone_kit_counts := {}
 ## Postes, motos y árboles de la calle (ver StreetProps.build).
 @export var street_layout := {}
 ## Zonas (x, z, ancho, fondo) tapadas por otras fachadas: el kit no pone nada ahí.
@@ -44,6 +49,7 @@ func _ready() -> void:
 	CartVisual.apply(cart)
 	if art_kit:
 		_build_art_kit()
+	_build_zone_kit()
 	StaticMerger.merge_greybox(self)
 	_mark_photo_hidden_labels()
 
@@ -61,6 +67,38 @@ func _build_art_kit() -> void:
 	var truck := get_node_or_null("Wholesaler")
 	if truck and truck.get_node_or_null("Cargo"):
 		TruckVisual.apply(truck)
+
+
+func _build_zone_kit() -> void:
+	if zone_kit == "":
+		return
+	# Puesto del mayorista propio (mostrador, cajas con pescado, báscula, toldo y tablero).
+	var stall := get_node_or_null("Wholesaler") as Node3D
+	if stall:
+		StallVisual.apply(stall)
+	var decor := DecorKit.new()
+	if stall and stall.get_node_or_null("Awning"):
+		var awning := stall.get_node("Awning") as GreyboxBlock
+		decor.avoid.append(AABB(awning.global_position - Vector3(awning.size.x * 0.5 + 0.4, 0.4, awning.size.z * 0.5 + 0.4),
+			awning.size + Vector3(0.8, 1.2, 0.8)))
+	decor.decorate(self)
+	match zone_kit:
+		"plaza":
+			var kit := PlazaKit.new()
+			kit.decorate(self)
+			zone_kit_counts = kit.counts
+		"giron":
+			var kit := GironKit.new()
+			kit.decorate(self)
+			zone_kit_counts = kit.counts
+		"noruega":
+			var kit := NoruegaKit.new()
+			kit.decorate(self)
+			zone_kit_counts = kit.counts
+		"floridablanca":
+			var kit := FloridablancaKit.new()
+			kit.decorate(self)
+			zone_kit_counts = kit.counts
 
 
 ## Matas al lado de las puertas de la acera norte (en la sur camina la gente).

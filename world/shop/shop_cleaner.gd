@@ -32,7 +32,7 @@ func _ready() -> void:
 	collision_layer = 0
 	collision_mask = 0
 	var color := data.color if data else Color(0.3, 0.62, 0.38)
-	_label = NpcVisuals.build(self, color, CustomerType.Hat.CAP, Color(0.95, 0.85, 0.3))
+	_label = NpcVisuals.build(self, color, CustomerType.Hat.CAP, Color(0.95, 0.85, 0.3), null, "aseador")
 	_update_label()
 
 

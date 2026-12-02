@@ -55,7 +55,7 @@ static func create() -> DeliveryDesk:
 	courier.collision_layer = 0
 	courier.position = Vector3(2.0, 0, -0.5)
 	desk.add_child(courier)
-	var courier_label := NpcVisuals.build(courier, Color(0.95, 0.6, 0.1), CustomerType.Hat.CAP, Color(0.15, 0.15, 0.15))
+	var courier_label := NpcVisuals.build(courier, Color(0.95, 0.6, 0.1), CustomerType.Hat.NONE, Color(0.15, 0.15, 0.15), null, "domiciliario")
 	courier_label.text = "EMPLOYEE_COURIER"
 	desk._courier = courier
 	return desk

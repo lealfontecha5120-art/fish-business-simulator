@@ -276,25 +276,29 @@ func _test_art() -> void:
 	check(site.find_children("*Vendor", "MeshInstance3D", true, false).is_empty() and not site.find_children("*VendorPerson", "", true, false).is_empty(),
 		"los vendedores de fondo de la plaza son personas")
 	var player := site.player
-	check(player.has_node("Person/LegL") and not player.body_mesh.visible, "el jugador es un pescadero con brazos y piernas")
+	var player_skeleton := player.get_node_or_null("Person/Model/Skeleton") as Skeleton3D
+	check(player_skeleton != null and player_skeleton.find_bone("LegL") >= 0 and not player.body_mesh.visible,
+		"el jugador es un pescadero con brazos y piernas")
 	var meshes := player.get_node("Person").find_children("*", "MeshInstance3D", true, false)
 	check(meshes.all(func(m: MeshInstance3D) -> bool: return m.layers == Player.BODY_VISUAL_LAYER),
 		"en primera persona el jugador no ve su propio cuerpo")
 	var c := site.spawner.spawn_passerby(true, "turista")
 	await get_tree().process_frame
-	check(c.has_node("LegL") and c.has_node("ArmR") and c.has_node("Animator"), "los clientes son personas que mueven brazos y piernas")
+	var skeleton := c.get_node_or_null("Model/Skeleton") as Skeleton3D
+	check(skeleton != null and skeleton.find_bone("LegL") >= 0 and skeleton.find_bone("ArmR") >= 0 and c.has_node("Animator"),
+		"los clientes son personas que mueven brazos y piernas")
 	# Una persona de prueba que caminamos a mano hacia +X
 	var walker := AnimatableBody3D.new()
 	walker.sync_to_physics = false
 	site.add_child(walker)
 	NpcVisuals.build(walker, Color.RED, CustomerType.Hat.NONE, Color.WHITE)
 	await get_tree().process_frame
-	var leg := walker.get_node("LegL") as Node3D
+	var animator := walker.get_node("Animator") as NpcAnimator
 	var max_swing := 0.0
 	for i in 30:
 		walker.position.x += 0.04
 		await get_tree().process_frame
-		max_swing = maxf(max_swing, absf(leg.rotation.x))
+		max_swing = maxf(max_swing, absf(animator.get_angle("LegL")))
 	check(max_swing > 0.05, "al caminar se mueven las piernas")
 	check(absf(wrapf(walker.rotation.y - atan2(-1.0, 0.0), -PI, PI)) < 0.6, "la persona mira hacia donde camina")
 	walker.queue_free()
@@ -385,10 +389,11 @@ func _test_polish_and_performance() -> void:
 		and merged_meshes.all(func(m: MeshInstance3D) -> bool: return not site.cart.is_ancestor_of(m)),
 		"la carretilla no se une (sus partes cambian con las mejoras)")
 	var person := site.find_children("*VendorPerson", "", true, false)[0] as Node3D
-	# Fase 11: además de las 5 piezas, una figura simple que solo proyecta la sombra (D-109).
+	# Fase 11: cada persona es una sola malla con esqueleto (antes, 5 piezas).
 	var pieces := person.find_children("*", "MeshInstance3D", true, false).filter(func(m: MeshInstance3D) -> bool:
 		return m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
-	check(pieces.size() == 5, "cada persona se dibuja con 5 piezas (cuerpo, brazos y piernas)")
+	check(pieces.size() == 1 and (pieces[0] as MeshInstance3D).skin != null,
+		"cada persona se dibuja de una vez (una malla con esqueleto)")
 
 	# Dinero flotante al vender
 	var c := site.spawner.spawn_passerby(true, "habitual")
