@@ -27,7 +27,8 @@ func _init() -> void:
 func _build(column: VBoxContainer) -> void:
 	_title = make_label("", 0, false)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title.add_theme_font_size_override("font_size", 34)
+	_title.add_theme_font_size_override("font_size", UIStyle.SIZE_SUBTITLE)
+	_title.add_theme_font_override("font", UIStyle.font_title(700))  # títulos en Baloo 2
 	column.add_child(_title)
 
 	var columns := HBoxContainer.new()
@@ -35,7 +36,7 @@ func _build(column: VBoxContainer) -> void:
 	column.add_child(columns)
 
 	_body = make_label("", 520, false)
-	_body.add_theme_font_size_override("font_size", 21)
+	_body.add_theme_font_size_override("font_size", UIStyle.SIZE_TEXT)
 	columns.add_child(_body)
 
 	var right := VBoxContainer.new()
@@ -43,11 +44,12 @@ func _build(column: VBoxContainer) -> void:
 	right.add_theme_constant_override("separation", 10)
 	columns.add_child(right)
 	var plan_title := make_label("SUMMARY_PLAN")
-	plan_title.add_theme_font_size_override("font_size", 26)
+	plan_title.add_theme_font_size_override("font_size", UIStyle.SIZE_SECTION)
+	plan_title.add_theme_font_override("font", UIStyle.font_title(700))
 	plan_title.modulate = UIStyle.COLOR_HIGHLIGHT
 	right.add_child(plan_title)
 	_tomorrow = make_label("", 0, false)
-	_tomorrow.add_theme_font_size_override("font_size", 21)
+	_tomorrow.add_theme_font_size_override("font_size", UIStyle.SIZE_TEXT)
 	_tomorrow.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	right.add_child(_tomorrow)
 	var zones_title := make_label("SUMMARY_WHERE")
@@ -262,7 +264,7 @@ func _refresh_plan() -> void:
 		if not GameState.is_zone_unlocked(z.id) and GameState.zone_unlock_problem(z.id) == "ZONE_NEEDS_REPUTATION":
 			details = tr("ZONE_DAILY_COST") % _money(z.daily_cost)
 		info.text = "%s\n%s" % [tr(z.name_key), details]
-		info.add_theme_font_size_override("font_size", 18)
+		info.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
 		row.add_child(info)
 		var button := Button.new()
 		button.custom_minimum_size = Vector2(220, 48)
@@ -291,7 +293,7 @@ func _refresh_plan() -> void:
 		row.add_theme_constant_override("separation", 10)
 		var info := make_label("", 330, false)
 		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		info.add_theme_font_size_override("font_size", 18)
+		info.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
 		row.add_child(info)
 		var local_choice := GameState.LOCAL_CHOICE_PREFIX + l.id
 		if l.kind == "home":
@@ -313,7 +315,7 @@ func _choice_button(choice: String, key: String) -> Button:
 	var button := Button.new()
 	button.custom_minimum_size = Vector2(150, 48)
 	button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
-	button.add_theme_font_size_override("font_size", 18)
+	button.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
 	button.text = tr("ZONE_SELECTED") if selected_zone == choice else tr(key)
 	button.disabled = selected_zone == choice
 	button.pressed.connect(_select_zone.bind(choice))

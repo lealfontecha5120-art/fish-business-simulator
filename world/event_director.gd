@@ -56,33 +56,31 @@ func spawn_rival_stall() -> Node3D:
 	var mb := MeshBuilder.new()
 	var body := BoxMesh.new()
 	body.size = Vector3(1.6, 0.8, 0.9)
-	mb.add(body, Transform3D(Basis(), Vector3(0, 0.75, 0)), Color(0.85, 0.2, 0.2))
+	mb.add(body, Transform3D(Basis(), Vector3(0, 0.75, 0)), Color(0.7098, 0.3294, 0.2275))
 	var ice := BoxMesh.new()
 	ice.size = Vector3(1.5, 0.08, 0.8)
-	mb.add(ice, Transform3D(Basis(), Vector3(0, 1.19, 0)), Color(0.85, 0.93, 0.98))
+	mb.add(ice, Transform3D(Basis(), Vector3(0, 1.19, 0)), Color(0.9569, 0.9373, 0.902))
 	var leg := BoxMesh.new()
 	leg.size = Vector3(0.08, 2.2, 0.08)
 	for x in [-0.75, 0.75]:
 		for z in [-0.4, 0.4]:
-			mb.add(leg, Transform3D(Basis(), Vector3(x, 1.1, z)), Color(0.3, 0.3, 0.32))
+			mb.add(leg, Transform3D(Basis(), Vector3(x, 1.1, z)), Color(0.2902, 0.3137, 0.3451))
 	var roof := BoxMesh.new()
 	roof.size = Vector3(1.9, 0.08, 1.2)
-	mb.add(roof, Transform3D(Basis(), Vector3(0, 2.2, 0)), Color(0.95, 0.95, 0.9))
+	mb.add(roof, Transform3D(Basis(), Vector3(0, 2.2, 0)), Color(0.9569, 0.9373, 0.902))
 	var fish := CapsuleMesh.new()
 	fish.radius = 0.08
 	fish.height = 0.45
 	for i in 5:
 		# Acostados a lo ancho del puesto, uno al lado del otro.
-		mb.add(fish, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(-0.56 + i * 0.28, 1.3, 0.0)), Color(0.6, 0.66, 0.7))
+		mb.add(fish, Transform3D(Basis(Vector3.RIGHT, PI * 0.5), Vector3(-0.56 + i * 0.28, 1.3, 0.0)), Color(0.549, 0.5804, 0.6118))
 	mb.commit_to(stall, "Stall")
 	var sign_label := Label3D.new()
 	sign_label.text = tr("RIVAL_SIGN")
 	sign_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	sign_label.position = Vector3(0, 2.6, 0)
 	sign_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	sign_label.font_size = 64
-	sign_label.outline_size = 12
-	sign_label.pixel_size = 0.005
+	ArtText.apply(sign_label, ArtText.Size.SIGN, 3.0)
 	sign_label.modulate = Color(1.0, 0.85, 0.3)
 	stall.add_child(sign_label)
 	var vendor := Node3D.new()

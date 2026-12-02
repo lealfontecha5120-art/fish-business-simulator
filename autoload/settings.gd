@@ -45,6 +45,16 @@ const DEFAULTS := {
 	"hold_to_work": true,
 }
 
+## Gráficos por calidad (Baja, Media, Alta, Ultra). Baja se queda liviana: sin MSAA, sombra de
+## un solo corte y sin efectos caros. Ver docs/fases/FASE_11.md (Paso 8).
+const MSAA_BY_QUALITY: Array[Viewport.MSAA] = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X,
+	Viewport.MSAA_4X]
+const SHADOW_ATLAS_BY_QUALITY: Array[int] = [1024, 4096, 4096, 8192]
+const SHADOW_DISTANCE_BY_QUALITY: Array[float] = [40.0, 45.0, 70.0, 110.0]
+const SOFT_SHADOWS_BY_QUALITY: Array[RenderingServer.ShadowQuality] = [RenderingServer.SHADOW_QUALITY_HARD,
+	RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM,
+	RenderingServer.SHADOW_QUALITY_SOFT_HIGH]
+
 ## Pantallas de este ancho o menos (Steam Deck, portátiles pequeños) empiezan con el texto más grande.
 const SMALL_SCREEN_WIDTH := 1440
 
@@ -249,25 +259,27 @@ func apply_world_quality() -> void:
 	var q := int(get_value("quality"))
 	var vp := get_viewport()
 	vp.scaling_3d_scale = float(get_value("render_scale"))
-	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
-	# FXAA no existe en el renderizador "Compatibility" (respaldo para GPU antiguas).
+	# Bordes: FXAA en Baja (casi gratis); MSAA desde Media (más nítido que TAA y sin estelas
+	# en lo que se mueve). FXAA no existe en el renderizador "Compatibility".
+	vp.msaa_3d = MSAA_BY_QUALITY[q]
 	if RenderingServer.get_current_rendering_method() != "gl_compatibility":
-		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q <= Quality.MEDIUM \
+		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q == Quality.LOW \
 			else Viewport.SCREEN_SPACE_AA_DISABLED
-	RenderingServer.directional_shadow_atlas_set_size([1024, 2048, 4096, 4096][q], true)
+	# Sombras sin escalones: más resolución, bordes suaves y 4 cortes desde Media, con menos
+	# distancia (lo lejano casi no se nota y así cada píxel de sombra cubre menos).
+	RenderingServer.directional_shadow_atlas_set_size(SHADOW_ATLAS_BY_QUALITY[q], true)
+	RenderingServer.directional_soft_shadow_filter_set_quality(SOFT_SHADOWS_BY_QUALITY[q])
 
 	for node in get_tree().get_nodes_in_group("sun"):
 		var sun := node as DirectionalLight3D
 		if sun == null:
 			continue
 		sun.shadow_enabled = true
-		sun.directional_shadow_mode = [
-			DirectionalLight3D.SHADOW_ORTHOGONAL,
-			DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS,
-			DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS,
-			DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS,
-		][q]
-		sun.directional_shadow_max_distance = [40.0, 60.0, 100.0, 150.0][q]
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == Quality.LOW \
+			else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+		sun.directional_shadow_max_distance = SHADOW_DISTANCE_BY_QUALITY[q]
+		sun.directional_shadow_blend_splits = q >= Quality.MEDIUM
+		sun.shadow_blur = 1.0 if q >= Quality.MEDIUM else 0.0
 
 	for node in get_tree().get_nodes_in_group("world_environment"):
 		var world_env := node as WorldEnvironment

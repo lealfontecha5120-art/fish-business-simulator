@@ -54,7 +54,7 @@ func _ready() -> void:
 	_checklist.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_checklist.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_checklist.custom_minimum_size = Vector2(320, 0)
-	_checklist.add_theme_font_size_override("font_size", 20)
+	_checklist.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
 	side.add_child(_checklist)
 
 	var bottom := PanelContainer.new()
@@ -74,7 +74,7 @@ func _ready() -> void:
 		tab.focus_mode = Control.FOCUS_NONE
 		tab.text = FurnitureData.CATEGORY_KEYS[c]
 		tab.custom_minimum_size = Vector2(150, 40)
-		tab.add_theme_font_size_override("font_size", 18)
+		tab.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
 		tab.pressed.connect(_set_category.bind(c))
 		_tabs.add_child(tab)
 	_cards_scroll = ScrollContainer.new()
@@ -87,7 +87,7 @@ func _ready() -> void:
 	_info = Label.new()
 	_info.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_info.add_theme_font_size_override("font_size", 18)
+	_info.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
 	bottom_box.add_child(_info)
 
 
@@ -115,7 +115,7 @@ func refresh() -> void:
 		card.focus_mode = Control.FOCUS_NONE
 		card.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		card.custom_minimum_size = Vector2(210, 110)
-		card.add_theme_font_size_override("font_size", 17)
+		card.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
 		var price := GameState.format_money(f.price) + (tr("BUILD_PER_M2") if f.is_floor() else "")
 		card.text = "%s\n%s" % [tr(f.name_key), price]
 		if GameState.reputation + 0.0001 < f.required_reputation:

@@ -12,8 +12,9 @@ required_reputation = 0.0
 cells = Vector2i(4, 2)
 height = 0.95
 shape = 1
-color = Color(0.7, 0.72, 0.75, 1)
-accent_color = Color(0.82, 0.93, 1.0, 1)
+color = Color(0.7255, 0.702, 0.6588, 1)
+accent_color = Color(0.9569, 0.9373, 0.902, 1)
+icy_top = true
 functions = {
 "display": 1
 }

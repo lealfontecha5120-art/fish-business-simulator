@@ -66,7 +66,7 @@ func refresh() -> void:
 
 func _build_bunting(mb: MeshBuilder, colors: Array[Color]) -> void:
 	if colors.is_empty():
-		colors = [Color(0.95, 0.8, 0.2), Color(0.2, 0.6, 0.3), Color(0.85, 0.25, 0.25), Color(0.2, 0.45, 0.85)]
+		colors = [Color(0.9608, 0.7725, 0.2588), Color(0.3098, 0.6039, 0.2902), Color(0.7098, 0.3294, 0.2275), Color(0.1804, 0.3059, 0.5608)]
 	var color_index := 0
 	var x := -HALF_LENGTH
 	while x <= HALF_LENGTH + 0.01:
@@ -100,14 +100,14 @@ func _add_cord(mb: MeshBuilder, from: Vector3, to: Vector3) -> void:
 		return
 	var basis := Basis.looking_at(d.normalized(), Vector3.UP if absf(d.normalized().y) < 0.99 else Vector3.RIGHT)
 	basis = basis * Basis.from_scale(Vector3(1, 1, d.length()))
-	mb.add(_cord_mesh, Transform3D(basis, (from + to) * 0.5), Color(0.25, 0.22, 0.2))
+	mb.add(_cord_mesh, Transform3D(basis, (from + to) * 0.5), Color(0.2, 0.2196, 0.2471))
 
 
 ## Secaderos de bacalao (hjell): patas en A en cada punta, un palo largo arriba y los
 ## pescados colgando en pares, uno a cada lado del palo.
 func _build_racks(mb: MeshBuilder) -> void:
-	var wood := Color(0.45, 0.33, 0.22)
-	var fish_color := Color(0.62, 0.56, 0.46)
+	var wood := Color(0.4824, 0.3529, 0.2353)
+	var fish_color := Color(0.6275, 0.549, 0.4549)
 	var pole := BoxMesh.new()
 	pole.size = Vector3(0.1, 2.7, 0.1)
 	var bar := BoxMesh.new()

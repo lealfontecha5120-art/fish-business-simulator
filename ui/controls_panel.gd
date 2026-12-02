@@ -20,7 +20,7 @@ func _ready() -> void:
 	dim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(dim)
 	var column := UIStyle.make_centered_panel(self, 900.0)
-	column.add_child(UIStyle.make_title("CONTROLS_TITLE", 34))
+	column.add_child(UIStyle.make_title("CONTROLS_TITLE", UIStyle.SIZE_SUBTITLE))
 	_grid = GridContainer.new()
 	_grid.columns = 3
 	_grid.add_theme_constant_override("h_separation", 24)

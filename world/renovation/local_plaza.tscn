@@ -20,7 +20,9 @@ tonemap_exposure = 0.95
 size = Vector3(1.0, 0.7, 0.08)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cork"]
-albedo_color = Color(0.72, 0.55, 0.35, 1)
+roughness = 0.85
+metallic_specular = 0.2
+albedo_color = Color(0.6588, 0.4549, 0.2471, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_board"]
 material = SubResource("StandardMaterial3D_cork")
@@ -36,15 +38,15 @@ local_id = "local_plaza"
 environment = SubResource("Environment_room")
 
 [node name="LampA" type="OmniLight3D" parent="."]
-position = Vector3(-2, 3.2, 0)
+position = Vector3(-2.000, 2.500, 0.000)
 light_color = Color(1, 0.96, 0.88, 1)
-light_energy = 1.4
+light_energy = 1.0
 omni_range = 8.0
 
 [node name="LampB" type="OmniLight3D" parent="."]
-position = Vector3(2, 3.2, 0)
+position = Vector3(2.000, 2.500, 0.000)
 light_color = Color(1, 0.96, 0.88, 1)
-light_energy = 1.4
+light_energy = 1.0
 omni_range = 8.0
 
 [node name="Room" type="Node3D" parent="."]
@@ -52,57 +54,67 @@ omni_range = 8.0
 [node name="Floor" parent="Room" instance=ExtResource("2_block")]
 position = Vector3(0.000, -0.100, 0.000)
 size = Vector3(8.400, 0.100, 6.400)
-color = Color(0.86, 0.84, 0.8, 1)
+color = Color(0.6275, 0.549, 0.4549, 1)
 
 [node name="Ceiling" parent="Room" instance=ExtResource("2_block")]
-position = Vector3(0.000, 3.500, 0.000)
+position = Vector3(0.000, 3.000, 0.000)
 size = Vector3(8.400, 0.100, 6.400)
-color = Color(0.9, 0.9, 0.88, 1)
+color = Color(0.7255, 0.702, 0.6588, 1)
 
 [node name="WallN" parent="Room" instance=ExtResource("2_block")]
 position = Vector3(0.000, 0.000, -3.100)
-size = Vector3(8.400, 3.500, 0.200)
-color = Color(0.95, 0.94, 0.9, 1)
+size = Vector3(8.400, 3.000, 0.200)
+color = Color(0.9451, 0.8667, 0.698, 1)
 
 [node name="WallE" parent="Room" instance=ExtResource("2_block")]
 position = Vector3(4.100, 0.000, 0.000)
-size = Vector3(0.200, 3.500, 6.400)
-color = Color(0.95, 0.94, 0.9, 1)
+size = Vector3(0.200, 3.000, 6.400)
+color = Color(0.9451, 0.8667, 0.698, 1)
 
 [node name="WallW" parent="Room" instance=ExtResource("2_block")]
 position = Vector3(-4.100, 0.000, 0.000)
-size = Vector3(0.200, 3.500, 6.400)
-color = Color(0.95, 0.94, 0.9, 1)
+size = Vector3(0.200, 3.000, 6.400)
+color = Color(0.9451, 0.8667, 0.698, 1)
 
 [node name="WallSL" parent="Room" instance=ExtResource("2_block")]
 position = Vector3(-2.500, 0.000, 3.100)
-size = Vector3(3.200, 3.500, 0.200)
-color = Color(0.95, 0.94, 0.9, 1)
+size = Vector3(3.200, 3.000, 0.200)
+color = Color(0.9451, 0.8667, 0.698, 1)
 
 [node name="WallSR" parent="Room" instance=ExtResource("2_block")]
 position = Vector3(2.500, 0.000, 3.100)
-size = Vector3(3.200, 3.500, 0.200)
-color = Color(0.95, 0.94, 0.9, 1)
+size = Vector3(3.200, 3.000, 0.200)
+color = Color(0.9451, 0.8667, 0.698, 1)
 
 [node name="Lintel" parent="Room" instance=ExtResource("2_block")]
-position = Vector3(0.000, 2.500, 3.100)
-size = Vector3(1.800, 1.000, 0.200)
-color = Color(0.95, 0.94, 0.9, 1)
+position = Vector3(0.000, 2.100, 3.100)
+size = Vector3(1.800, 0.900, 0.200)
+color = Color(0.9451, 0.8667, 0.698, 1)
 
 [node name="Door" parent="Room" instance=ExtResource("2_block")]
 position = Vector3(0.000, 0.000, 3.120)
-size = Vector3(1.800, 2.500, 0.100)
-color = Color(0.3, 0.45, 0.6, 1)
+size = Vector3(1.600, 2.100, 0.100)
+color = Color(0.1843, 0.4353, 0.5608, 1)
+
+[node name="DoorJambL" parent="Room" instance=ExtResource("2_block")]
+position = Vector3(-0.850, 0.000, 3.100)
+size = Vector3(0.100, 2.100, 0.200)
+color = Color(0.9451, 0.8667, 0.698, 1)
+
+[node name="DoorJambR" parent="Room" instance=ExtResource("2_block")]
+position = Vector3(0.850, 0.000, 3.100)
+size = Vector3(0.100, 2.100, 0.200)
+color = Color(0.9451, 0.8667, 0.698, 1)
 
 [node name="WindowN1" parent="Room" instance=ExtResource("2_block")]
 position = Vector3(-2.000, 1.300, -2.980)
 size = Vector3(1.600, 1.000, 0.040)
-color = Color(0.7, 0.88, 1, 1)
+color = Color(0.5569, 0.7725, 0.902, 1)
 
 [node name="WindowN2" parent="Room" instance=ExtResource("2_block")]
 position = Vector3(2.000, 1.300, -2.980)
 size = Vector3(1.600, 1.000, 0.040)
-color = Color(0.7, 0.88, 1, 1)
+color = Color(0.5569, 0.7725, 0.902, 1)
 
 [node name="TaskBoard" type="StaticBody3D" parent="."]
 position = Vector3(-3.2, 1.5, 2.93)
@@ -121,6 +133,8 @@ pixel_size = 0.004
 font_size = 40
 outline_size = 10
 text = "RENO_BOARD_LABEL"
+metadata/art_text = "bubble"
+
 
 [node name="PhotoSpot" type="Marker3D" parent="."]
 position = Vector3(3.4, 2.6, 2.5)

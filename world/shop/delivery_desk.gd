@@ -34,9 +34,7 @@ static func create() -> DeliveryDesk:
 	var crate := MeshInstance3D.new()
 	var crate_mesh := BoxMesh.new()
 	crate_mesh.size = Vector3(0.8, 0.7, 0.55)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.85, 0.55, 0.15)
-	crate_mesh.material = mat
+	crate_mesh.material = ArtMaterials.colored(Color(0.949, 0.549, 0.1569))
 	crate.mesh = crate_mesh
 	crate.position.y = 0.35
 	desk.add_child(crate)
@@ -44,9 +42,7 @@ static func create() -> DeliveryDesk:
 	label.name = "Label"
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.position = Vector3(0, 1.15, 0)
-	label.pixel_size = 0.0022
-	label.font_size = 36
-	label.outline_size = 10
+	ArtText.apply(label, ArtText.Size.BUBBLE)
 	label.no_depth_test = true
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	desk.add_child(label)

@@ -17,7 +17,8 @@ func _init() -> void:
 func _build(column: VBoxContainer) -> void:
 	_title = make_label("", 0, false)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title.add_theme_font_size_override("font_size", 34)
+	_title.add_theme_font_size_override("font_size", UIStyle.SIZE_SUBTITLE)
+	_title.add_theme_font_override("font", UIStyle.font_title(700))  # títulos en Baloo 2
 	column.add_child(_title)
 	_body = make_label("", 0, false)
 	_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

@@ -16,7 +16,7 @@ Desde este entorno no pude descargarlos: el sistema de permisos lo bloqueó. Ust
 ## Cómo agregarlos
 1. Descarguen el `.zip` del pack desde su navegador y descomprímanlo.
 2. Copien la carpeta de modelos (los archivos **`.glb`**) dentro del proyecto, en `assets/models/<nombre-del-pack>/`. Por ejemplo, `assets/models/kenney_furniture/`.
-3. Agreguen una línea en `CREDITOS.md` con el pack, el autor, el enlace y la licencia (CC0).
+3. Agreguen una línea en `docs/CREDITOS.md` con el pack, el autor, el enlace y la licencia (CC0).
 4. Abran Godot, esperen a que importe y conecten cada modelo así:
    - **Muebles**: abran `data/furniture/<mueble>.tres` (por ejemplo `sofa.tres`).
      - En el Inspector, arrastren el `.glb` a **Model Scene**.

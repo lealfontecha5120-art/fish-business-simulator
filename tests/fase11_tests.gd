@@ -1,0 +1,441 @@
+extends Node
+## Pruebas automáticas de la Fase 11 (arte "barrio alegre low-poly"). No cambian la jugabilidad:
+## revisan la base de arte (paleta, materiales, escala, texto 3D, letras de la interfaz, sombras).
+
+const ZONES: Array[String] = ["barrio", "plaza", "giron", "floridablanca", "noruega"]
+const INTERIORS: Array[String] = ["res://world/renovation/local_esperanza.tscn",
+	"res://world/renovation/local_plaza.tscn", "res://world/renovation/casa_esperanza.tscn"]
+
+var runner: Node
+
+
+func check(condition: bool, description: String) -> void:
+	runner.check(condition, description)
+
+
+func run() -> void:
+	_test_palette()
+	_test_gameplay_colors_kept()
+	_test_materials()
+	_test_scale_constants()
+	await _test_interiors_scale()
+	await _test_door_passable()
+	await _test_text_3d()
+	await _test_ui_fonts()
+	_test_quality_settings()
+	await _test_credits_fonts()
+	GameState.day_running = false
+	get_tree().paused = false
+
+
+# --- Paleta ----------------------------------------------------------------------
+
+func _test_palette() -> void:
+	print("-- Fase 11: paleta de arte")
+	var data := Palette.data()
+	check(data != null and data.ids.size() == 36 and data.colors.size() == 36 and data.names.size() == 36
+		and data.groups.size() == 36, "la paleta tiene 36 colores con nombre y grupo")
+	var unique := {}
+	for id in data.ids:
+		unique[id] = true
+	check(unique.size() == 36, "los ids de la paleta no se repiten")
+	check(Palette.color("ocre").to_html(false) == "e8b65a" and Palette.color("azul_noche").to_html(false) == "12212f",
+		"los colores salen del archivo de datos (ocre y azul noche)")
+	var groups := {}
+	for g in data.groups:
+		groups[g] = int(groups.get(g, 0)) + 1
+	check(groups.get("fachadas") == 10 and groups.get("carpinteria") == 5 and groups.get("suelos") == 8
+		and groups.get("noruega") == 5 and groups.get("interfaz") == 8, "los 5 grupos tienen 10, 5, 8, 5 y 8 colores")
+	check(FileAccess.file_exists("res://docs/arte/informe_colores.md"), "existe el informe de colores")
+	# Los bloques de las calles e interiores (fachadas, pisos, puestos) usan colores de la paleta.
+	var off: Array[String] = []
+	var scenes: Array[String] = []
+	for zone in ZONES:
+		scenes.append("res://world/zones/%s.tscn" % zone)
+	scenes.append_array(INTERIORS)
+	scenes.append_array(["res://world/fish_cart.tscn", "res://world/wholesaler.tscn"])
+	var rx := RegEx.create_from_string("(?m)^color = Color\\(([0-9.e-]+), ([0-9.e-]+), ([0-9.e-]+), ([0-9.e-]+)\\)")
+	for path in scenes:
+		var text := FileAccess.get_file_as_string(path)
+		# Los objetos de la renovación (sucio o dañado) son estados del juego: se quedan.
+		var reno_ids := _script_ids(text, ["reno_object.gd", "reno_paint_panel.gd"])
+		for section in text.split("\n["):
+			if _uses_script(section, reno_ids):
+				continue
+			for m in rx.search_all(section):
+				var c := Color(float(m.get_string(1)), float(m.get_string(2)), float(m.get_string(3)))
+				if not _in_palette(c):
+					off.append("%s %s" % [path.get_file(), c.to_html(false)])
+	check(off.is_empty(), "los bloques de las escenas usan colores de la paleta %s" % [off.slice(0, 6)])
+
+
+func _script_ids(text: String, files: Array[String]) -> Array[String]:
+	var ids: Array[String] = []
+	var rx := RegEx.create_from_string("\\[ext_resource [^\\]]*path=\"([^\"]+)\"[^\\]]* id=\"([^\"]+)\"")
+	for m in rx.search_all(text):
+		for f in files:
+			if m.get_string(1).ends_with(f):
+				ids.append(m.get_string(2))
+	return ids
+
+
+func _uses_script(section: String, ids: Array[String]) -> bool:
+	for id in ids:
+		if section.contains('script = ExtResource("%s")' % id):
+			return true
+	return false
+
+
+func _in_palette(c: Color) -> bool:
+	for p in Palette.data().colors:
+		if absf(p.r - c.r) < 0.003 and absf(p.g - c.g) < 0.003 and absf(p.b - c.b) < 0.003:
+			return true
+	return false
+
+
+## Los colores de juego no se unificaron: cada especie, cada tipo de cliente y cada empleado
+## sigue teniendo su propio color, y el pescado dañado se distingue del fresco.
+func _test_gameplay_colors_kept() -> void:
+	print("-- Fase 11: colores de juego sin unificar")
+	var species := {}
+	for s: FishSpecies in GameState.species:
+		species[s.color.to_html()] = true
+	check(species.size() == GameState.species.size(), "cada especie tiene su color (%d)" % species.size())
+	var types := {}
+	for t: CustomerType in GameState.customer_types:
+		types[t.color.to_html() + t.hat_color.to_html() + str(t.hat)] = true
+	check(types.size() == GameState.customer_types.size(), "cada tipo de cliente se viste distinto")
+	var staff := {}
+	for e: EmployeeData in GameState.employee_types:
+		staff[e.color.to_html()] = true
+	check(staff.size() == GameState.employee_types.size(), "cada empleado tiene su color")
+	check(FishItem.SPOILED_COLOR != FishItem.FLESH_COLOR and FishItem.SPOILED_TINT.s > 0.2,
+		"el pescado dañado tiene su propio color")
+	check(BuildMode.GHOST_OK.g > BuildMode.GHOST_OK.r and BuildMode.GHOST_BAD.r > BuildMode.GHOST_BAD.g,
+		"construir: verde = cabe y rojo = no cabe")
+
+
+# --- Materiales -------------------------------------------------------------------
+
+func _test_materials() -> void:
+	print("-- Fase 11: materiales base")
+	var expect := {
+		ArtMaterials.Kind.MATTE: [0.85, 0.0], ArtMaterials.Kind.VARNISH: [0.45, 0.0],
+		ArtMaterials.Kind.GLASS: [0.1, 0.0], ArtMaterials.Kind.STEEL: [0.35, 0.6],
+	}
+	var ok := true
+	for kind: int in expect:
+		var m := ArtMaterials.base(kind)
+		ok = ok and m != null and is_equal_approx(m.roughness, expect[kind][0]) and is_equal_approx(m.metallic, expect[kind][1])
+	check(ok, "mate 0,85, barniz 0,45, vidrio 0,1 y acero 0,35 con metal 0,6")
+	check(ArtMaterials.base(ArtMaterials.Kind.GLASS).transparency == BaseMaterial3D.TRANSPARENCY_ALPHA,
+		"el vidrio es transparente")
+	check(ArtMaterials.ice() != null and ArtMaterials.water() != null and ArtMaterials.ice() != ArtMaterials.water(),
+		"hielo y agua tienen material propio")
+	# Sombras: cada persona proyecta una sola figura simple; sus piezas no (D-109).
+	var person := CharacterBody3D.new()
+	add_child(person)
+	NpcVisuals.build(person, Color.WHITE, CustomerType.Hat.NONE, Color.WHITE)
+	var casters := person.find_children("*", "MeshInstance3D", true, false).filter(func(m: MeshInstance3D) -> bool:
+		return m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	check(casters.size() == 1 and (casters[0] as MeshInstance3D).cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY,
+		"cada persona proyecta una sola sombra simple")
+	person.free()
+	check(ArtMaterials.colored(Color.RED) == ArtMaterials.colored(Color.RED)
+		and ArtMaterials.colored(Color.RED) != ArtMaterials.colored(Color.RED, ArtMaterials.Kind.STEEL),
+		"un material por color y tipo, compartido")
+	check(ArtMaterials.vertex(ArtMaterials.Kind.MATTE).vertex_color_use_as_albedo
+		and ArtMaterials.vertex(ArtMaterials.Kind.MATTE).vertex_color_is_srgb, "lo unido usa el color de los vértices (sRGB)")
+	# MeshBuilder: una parte por material usado
+	var mb := MeshBuilder.new()
+	mb.add_box(Vector3.ONE, Vector3.ZERO, Color.WHITE)
+	mb.add_box(Vector3.ONE, Vector3(2, 0, 0), Color.GRAY, Vector3.ZERO, ArtMaterials.Kind.STEEL)
+	var mesh := mb.commit()
+	check(mesh.get_surface_count() == 2 and mesh.surface_get_material(0) == ArtMaterials.vertex(ArtMaterials.Kind.MATTE)
+		and mesh.surface_get_material(1) == ArtMaterials.vertex(ArtMaterials.Kind.STEEL),
+		"MeshBuilder hace una parte por material (mate y acero)")
+	var single := MeshBuilder.new()
+	single.add_box(Vector3.ONE, Vector3.ZERO, Color.WHITE)
+	check(single.commit().get_surface_count() == 1, "si todo es mate, sigue siendo una sola llamada de dibujo")
+	var ice := (load("res://props/ice_block.tscn") as PackedScene).instantiate()
+	var ice_mesh := (ice.get_node("Mesh") as MeshInstance3D).mesh
+	check(ice_mesh.surface_get_material(0) == ArtMaterials.ice(), "el bloque de hielo usa el material de hielo")
+	ice.free()
+
+
+# --- Escala -------------------------------------------------------------------------
+
+func _test_scale_constants() -> void:
+	print("-- Fase 11: tabla de escala")
+	check(ArtScale.DOOR_HEIGHT == 2.1 and ArtScale.DOOR_WIDTH == 0.9 and ArtScale.DOUBLE_DOOR_WIDTH == 1.6
+		and ArtScale.CEILING == 3.0 and ArtScale.EYE_HEIGHT == 1.6, "puertas 2,1 x 0,9 (doble 1,6), techo 3,0 y ojos 1,6")
+	var door := GameState.get_furniture("door")
+	var wall := GameState.get_furniture("wall")
+	check(is_equal_approx(door.height, wall.height) and is_equal_approx(wall.height, ArtScale.CEILING),
+		"la puerta y la pared que se compran miden lo mismo que el techo")
+
+
+func _block(site: Node, path: String) -> GreyboxBlock:
+	return site.get_node_or_null(path) as GreyboxBlock
+
+
+func _open_interior(path: String) -> RenovationSite:
+	GameState.game_active = false
+	GameState.new_game()
+	var site: RenovationSite = load(path).instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	for i in 3:
+		await get_tree().process_frame
+	return site
+
+
+func _test_interiors_scale() -> void:
+	print("-- Fase 11: techos y puertas de los interiores")
+	for path in INTERIORS:
+		var site := await _open_interior(path)
+		var room := path.get_file().get_basename()
+		var ceiling := _block(site, "Room/Ceiling")
+		var door := _block(site, "Room/Door")
+		var lintel := _block(site, "Room/Lintel")
+		check(ceiling != null and is_equal_approx(ceiling.position.y, ArtScale.CEILING), "%s: techo a 3,0 m" % room)
+		check(door != null and is_equal_approx(door.size.y, ArtScale.DOOR_HEIGHT)
+			and (is_equal_approx(door.size.x, ArtScale.DOOR_WIDTH) or is_equal_approx(door.size.x, ArtScale.DOUBLE_DOOR_WIDTH)),
+			"%s: puerta de 2,1 m de alto y 0,9 o 1,6 de ancho" % room)
+		check(lintel != null and is_equal_approx(lintel.position.y, ArtScale.DOOR_HEIGHT)
+			and is_equal_approx(lintel.position.y + lintel.size.y, ArtScale.CEILING), "%s: el dintel va de la puerta al techo" % room)
+		# Ninguna pared ni objeto pasa del techo, y las lámparas quedan debajo.
+		var above: Array[String] = []
+		for node in site.find_children("*", "Node3D", true, false):
+			var n := node as Node3D
+			if n is GreyboxBlock and n.name != "Ceiling":
+				var b := n as GreyboxBlock
+				if b.global_position.y + b.size.y > ArtScale.CEILING + 0.01:
+					above.append(String(n.name))
+			elif n is RenoObject:
+				var r := n as RenoObject
+				if r.global_position.y + r.size.y * 0.5 > ArtScale.CEILING + 0.01:
+					above.append(String(n.name))
+			elif n is OmniLight3D and n.global_position.y >= ArtScale.CEILING:
+				above.append(String(n.name))
+		check(above.is_empty(), "%s: nada atraviesa el techo %s" % [room, above])
+		# La cámara de tercera persona no se sale por el techo, mire a donde mire.
+		var player := site.player
+		player.set_third_person(true)
+		var highest := 0.0
+		for spot: Vector3 in [Vector3(0, 0.15, 0), Vector3(2.5, 0.15, -1.5), Vector3(-2.5, 0.15, 1.5)]:
+			player.global_position = spot
+			for pitch in [-75.0, -45.0, 0.0, 30.0]:
+				player.head.rotation = Vector3(deg_to_rad(pitch), 0, 0)
+				for i in 4:
+					await get_tree().physics_frame
+				highest = maxf(highest, player.tp_camera.global_position.y)
+		check(highest < ArtScale.CEILING - 0.15, "%s: la cámara de tercera persona queda bajo el techo (%.2f m)" % [room, highest])
+		player.set_third_person(false)
+		# Los clientes de la pescadería entran por el hueco de la puerta.
+		var local := site.local
+		var entrance := Vector2(local.entrance.x, local.entrance.y)
+		check(door != null and absf(entrance.x - door.position.x) + 0.3 <= door.size.x * 0.5,
+			"%s: los clientes entran y salen por el hueco de la puerta" % room)
+		site.queue_free()
+		await get_tree().process_frame
+
+
+## El jugador cabe por la puerta que se compra (hueco de 0,9 m), y el marco choca.
+func _test_door_passable() -> void:
+	print("-- Fase 11: se pasa por las puertas")
+	var site := await _open_interior("res://world/renovation/casa_esperanza.tscn")
+	var door_data := GameState.get_furniture("door")
+	var door := PlacedFurniture.create(door_data, Vector2(0.0, 0.0), 0)
+	site.add_child(door)
+	await get_tree().physics_frame
+	var player := site.player
+	player.global_position = Vector3(0.0, 0.15, 1.2)
+	player.rotation = Vector3.ZERO
+	player.set_physics_process(false)
+	for i in 120:
+		player.velocity = Vector3(0, -1.0, -2.0)
+		player.move_and_slide()
+		await get_tree().physics_frame
+	check(player.global_position.z < -0.8, "el jugador pasa por la puerta (llegó a z=%.2f)" % player.global_position.z)
+	# Por el marco no se pasa: el jugador se queda frente al poste.
+	player.global_position = Vector3(-0.52, 0.15, 1.2)
+	for i in 120:
+		player.velocity = Vector3(0, -1.0, -2.0)
+		player.move_and_slide()
+		await get_tree().physics_frame
+	check(player.global_position.z > -0.3 or absf(player.global_position.x) < 0.45,
+		"el marco de la puerta choca (no se atraviesa)")
+	player.set_physics_process(true)
+	# El hueco mide lo de la tabla de escala.
+	var jamb := FurnitureVisual.door_jamb(door_data.footprint(0).x)
+	check(is_equal_approx(door_data.footprint(0).x - jamb * 2.0, ArtScale.DOOR_WIDTH), "el hueco de la puerta mide 0,9 m")
+	site.queue_free()
+	await get_tree().process_frame
+
+
+# --- Texto en 3D ------------------------------------------------------------------------
+
+func _cap_ok(label: Label3D) -> bool:
+	var cap := ArtText.cap_height_of(label)
+	for c in ArtText.CAP_HEIGHT:
+		if absf(cap - c) < 0.002:
+			return true
+	return false
+
+
+func _test_text_3d() -> void:
+	print("-- Fase 11: tamaños del texto 3D")
+	var bad: Array[String] = []
+	var count := 0
+	for zone in ZONES:
+		GameState.game_active = false
+		GameState.new_game()
+		GameState.zone_id = zone
+		var site: WorkSite = load(GameState.get_zone(zone).scene_path).instantiate()
+		site.change_scene_on_zone_change = false
+		site.autosave = false
+		add_child(site)
+		await get_tree().process_frame
+		site.spawner.auto_spawn = false
+		site.spawner.spawn_passerby(true, "habitual")
+		await get_tree().process_frame
+		for node in site.find_children("*", "Label3D", true, false):
+			var label := node as Label3D
+			count += 1
+			var size_id := ArtText.SIZE_NAMES.find(str(label.get_meta(ArtText.META_SIZE, "")))
+			if size_id < 0 or not _cap_ok(label) or label.font_size != ArtText.FONT_SIZES[size_id]:
+				bad.append("%s/%s" % [zone, site.get_path_to(label)])
+		site.queue_free()
+		await get_tree().process_frame
+	for path in INTERIORS:
+		var site := await _open_interior(path)
+		for node in site.find_children("*", "Label3D", true, false):
+			count += 1
+			if not node.has_meta(ArtText.META_SIZE) or not _cap_ok(node as Label3D):
+				bad.append("%s/%s" % [path.get_file(), site.get_path_to(node)])
+		site.queue_free()
+		await get_tree().process_frame
+	check(count > 40 and bad.is_empty(), "los %d textos 3D usan uno de los tamaños %s" % [count, bad])
+	var sign := Label3D.new()
+	ArtText.apply(sign, ArtText.Size.SIGN)
+	var bubble := Label3D.new()
+	ArtText.apply(bubble, ArtText.Size.BUBBLE)
+	check(absf(ArtText.cap_height_of(sign) - 0.30) < 0.001 and absf(ArtText.cap_height_of(bubble) - ArtText.CAP_HEIGHT[ArtText.Size.BUBBLE]) < 0.001,
+		"letrero de 30 cm y globo de %d cm (alto de las mayúsculas)" % roundi(ArtText.CAP_HEIGHT[ArtText.Size.BUBBLE] * 100))
+	var base := (sign.font as FontVariation).base_font as FontFile
+	check(base.generate_mipmaps and not base.multichannel_signed_distance_field and sign.outline_size > 0
+		and sign.font_size >= 128, "las letras 3D son grandes, con mipmaps (sin manchas de MSDF) y con contorno")
+	sign.free()
+	bubble.free()
+
+
+# --- Letras de la interfaz ----------------------------------------------------------------
+
+## Revisa todos los textos de un menú: Baloo 2 o Nunito y nada por debajo de 20.
+func _scan_ui(root: Node, where: String, small: Array[String], wrong_font: Array[String]) -> void:
+	for node in root.find_children("*", "Control", true, false):
+		var c := node as Control
+		if not (c is Label or c is Button or c is RichTextLabel or c is LineEdit):
+			continue
+		var size := c.get_theme_font_size("normal_font_size" if c is RichTextLabel else "font_size")
+		if size < UIStyle.SIZE_DETAIL:
+			small.append("%s:%s=%d" % [where, c.name, size])
+		var f := c.get_theme_font("normal_font" if c is RichTextLabel else "font")
+		var base: Font = (f as FontVariation).base_font if f is FontVariation else f
+		var path := base.resource_path if base else ""
+		if not (path.contains("Nunito") or path.contains("Baloo")):
+			wrong_font.append("%s:%s" % [where, c.name])
+
+
+func _test_ui_fonts() -> void:
+	print("-- Fase 11: letras de la interfaz")
+	var scale: Array[int] = [48, 34, 26, 22, 20]
+	check(UIStyle.SIZES == scale, "escala de 5 tamaños: 48, 34, 26, 22 y 20")
+	var small: Array[String] = []
+	var wrong_font: Array[String] = []
+	var menu: Control = (load("res://ui/main_menu.tscn") as PackedScene).instantiate()
+	add_child(menu)
+	await get_tree().process_frame
+	_scan_ui(menu, "menú", small, wrong_font)
+	menu.queue_free()
+	await get_tree().process_frame
+	GameState.game_active = false
+	GameState.new_game()
+	var site: WorkSite = load("res://world/zones/barrio.tscn").instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	await get_tree().process_frame
+	site.spawner.auto_spawn = false
+	_scan_ui(site.hud, "HUD", small, wrong_font)
+	for key: String in site.menus:
+		_scan_ui(site.menus[key], key, small, wrong_font)
+	var pause := site.get_node_or_null("PauseMenu")
+	if pause:
+		_scan_ui(pause, "pausa", small, wrong_font)
+	site.queue_free()
+	await get_tree().process_frame
+	for script_path in ["res://ui/credits_page.gd", "res://ui/how_to_play.gd", "res://ui/goals_page.gd",
+			"res://ui/ledger_page.gd", "res://ui/controls_panel.gd", "res://ui/options_menu.gd"]:
+		var page: Control = (load(script_path) as GDScript).new()
+		add_child(page)
+		await get_tree().process_frame
+		_scan_ui(page, script_path.get_file(), small, wrong_font)
+		page.queue_free()
+		await get_tree().process_frame
+	check(small.is_empty(), "nada por debajo de 20 en la interfaz %s" % [small.slice(0, 8)])
+	check(wrong_font.is_empty(), "toda la interfaz usa Baloo 2 o Nunito %s" % [wrong_font.slice(0, 8)])
+
+
+# --- Sombras y bordes por calidad ------------------------------------------------------------
+
+func _test_quality_settings() -> void:
+	print("-- Fase 11: sombras y bordes por calidad")
+	check(Settings.MSAA_BY_QUALITY[Settings.Quality.LOW] == Viewport.MSAA_DISABLED
+		and Settings.MSAA_BY_QUALITY[Settings.Quality.MEDIUM] == Viewport.MSAA_2X, "Baja sin MSAA (FXAA); MSAA 2x desde Media")
+	check(Settings.SHADOW_ATLAS_BY_QUALITY[Settings.Quality.MEDIUM] > 2048
+		and Settings.SHADOW_DISTANCE_BY_QUALITY[Settings.Quality.MEDIUM] < 60.0
+		and Settings.SOFT_SHADOWS_BY_QUALITY[Settings.Quality.MEDIUM] != RenderingServer.SHADOW_QUALITY_HARD,
+		"Media: sombras con más resolución, bordes suaves y menos distancia que antes")
+	check(Settings.SHADOW_ATLAS_BY_QUALITY[Settings.Quality.LOW] == 1024
+		and Settings.SOFT_SHADOWS_BY_QUALITY[Settings.Quality.LOW] == RenderingServer.SHADOW_QUALITY_HARD,
+		"Baja sigue liviana (sombra pequeña y dura)")
+	var sun := DirectionalLight3D.new()
+	sun.add_to_group("sun")
+	add_child(sun)
+	var before := int(Settings.get_value("quality"))
+	Settings.values["quality"] = Settings.Quality.MEDIUM
+	Settings.apply_world_quality()
+	check(sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS and sun.directional_shadow_blend_splits
+		and is_equal_approx(sun.directional_shadow_max_distance, 45.0), "Media: 4 cortes de sombra a 45 m")
+	check(get_viewport().msaa_3d == Viewport.MSAA_2X, "Media: MSAA 2x en la vista")
+	Settings.values["quality"] = Settings.Quality.LOW
+	Settings.apply_world_quality()
+	check(sun.directional_shadow_mode == DirectionalLight3D.SHADOW_ORTHOGONAL and get_viewport().msaa_3d == Viewport.MSAA_DISABLED,
+		"Baja: un solo corte y sin MSAA")
+	Settings.values["quality"] = before
+	Settings.apply_world_quality()
+	sun.queue_free()
+
+
+# --- Créditos ------------------------------------------------------------------------------------
+
+func _test_credits_fonts() -> void:
+	print("-- Fase 11: créditos de las fuentes")
+	var page: Control = (load("res://ui/credits_page.gd") as GDScript).new()
+	add_child(page)
+	await get_tree().process_frame
+	var text := ""
+	for node in page.find_children("*", "Label", true, false):
+		text += (node as Label).text + "\n"
+	check(text.contains("Baloo 2") and text.contains("Nunito") and text.contains("SIL Open Font License")
+		and text.contains("Copyright 2019 The Baloo 2 Project Authors") and text.contains("Copyright 2014 The Nunito Project Authors"),
+		"Créditos muestra las dos fuentes y el texto de su licencia OFL")
+	page.queue_free()
+	await get_tree().process_frame
+	check(FileAccess.file_exists("res://docs/CREDITOS.md") and not FileAccess.file_exists("res://CREDITOS.md"),
+		"los créditos están en docs/CREDITOS.md")
+	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
+	check(presets.contains("assets/fonts/*.txt"), "el juego exportado incluye el texto de las licencias de las fuentes")

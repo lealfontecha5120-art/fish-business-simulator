@@ -1,14 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://props/pickable_item.gd" id="1_item"]
-
-[sub_resource type="StandardMaterial3D" id="mat"]
-transparency = 1
-albedo_color = Color(0.75, 0.92, 1, 0.75)
-roughness = 0.1
+[ext_resource type="Material" path="res://art/materials/hielo.tres" id="2_ice"]
 
 [sub_resource type="BoxMesh" id="mesh"]
-material = SubResource("mat")
+material = ExtResource("2_ice")
 size = Vector3(0.3, 0.25, 0.3)
 
 [sub_resource type="BoxShape3D" id="shape"]

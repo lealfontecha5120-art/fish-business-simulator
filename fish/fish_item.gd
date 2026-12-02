@@ -203,7 +203,8 @@ func _rebuild_visual() -> void:
 			_build_whole_fish(mb, length, radius, skin)
 			if has_step(FishOrder.Step.GUT):
 				mb.add_box(Vector3(length * 0.45, 0.012, 0.02), Vector3(-length * 0.05, -radius * 0.9, 0), Color(0.6, 0.15, 0.15))
-		mb.commit_to(_visual_root, "FishMesh", _body_material)
+		# Los pescados son pequeños: no proyectan sombra (ahorra una llamada por corte de sombra).
+		mb.commit_to(_visual_root, "FishMesh", _body_material).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	if is_packed():
 		var bag := StandardMaterial3D.new()

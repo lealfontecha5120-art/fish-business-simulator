@@ -23,7 +23,7 @@ func _ready() -> void:
 	dim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(dim)
 	var column := UIStyle.make_centered_panel(self, 1100.0)
-	column.add_child(UIStyle.make_title("HOWTO_TITLE", 34))
+	column.add_child(UIStyle.make_title("HOWTO_TITLE", UIStyle.SIZE_SUBTITLE))
 	_scroll = ScrollContainer.new()
 	_scroll.custom_minimum_size = Vector2(1040, 640)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -36,14 +36,14 @@ func _ready() -> void:
 		var title := Label.new()
 		title.text = key + "_TITLE"
 		title.modulate = UIStyle.COLOR_HIGHLIGHT
-		title.add_theme_font_size_override("font_size", 26)
+		title.add_theme_font_size_override("font_size", UIStyle.SIZE_SECTION)
 		body.add_child(title)
 		var text := Label.new()
 		text.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 		_texts[text] = key
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		text.custom_minimum_size.x = 1000
-		text.add_theme_font_size_override("font_size", 20)
+		text.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
 		body.add_child(text)
 	_back = UIStyle.make_button("MENU_BACK")
 	_back.size_flags_horizontal = SIZE_SHRINK_CENTER

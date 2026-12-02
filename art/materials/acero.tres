@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Acero"
+albedo_color = Color(0.78, 0.8, 0.82, 1)
+metallic = 0.6
+roughness = 0.35
+metallic_specular = 0.5

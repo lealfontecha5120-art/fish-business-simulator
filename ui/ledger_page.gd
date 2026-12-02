@@ -25,12 +25,12 @@ func _ready() -> void:
 	dim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(dim)
 	var column := UIStyle.make_centered_panel(self, 1100.0)
-	column.add_child(UIStyle.make_title("LEDGER_TITLE", 34))
+	column.add_child(UIStyle.make_title("LEDGER_TITLE", UIStyle.SIZE_SUBTITLE))
 	summary_label = Label.new()
 	summary_label.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	summary_label.custom_minimum_size.x = 1040
-	summary_label.add_theme_font_size_override("font_size", 20)
+	summary_label.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
 	column.add_child(summary_label)
 	chart = ProfitChart.new()
 	chart.custom_minimum_size = Vector2(1040, 200)
@@ -94,14 +94,14 @@ func _add_row(e: Dictionary) -> void:
 	title.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	title.text = tr("LEDGER_ROW_TITLE") % [int(e.get("day", 0)), tr(GameState.WEEKDAY_KEYS[clampi(int(e.get("weekday", 0)), 0, 6)]),
 		GameState.history_place_name(e)]
-	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
 	title.modulate = UIStyle.COLOR_HIGHLIGHT
 	_body.add_child(title)
 	var detail := Label.new()
 	detail.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	detail.text = tr("LEDGER_ROW_DETAIL") % [_money(float(e.get("income", 0.0))), _money(float(e.get("expenses", 0.0))),
 		_money(profit), int(e.get("served", 0))]
-	detail.add_theme_font_size_override("font_size", 18)
+	detail.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
 	detail.modulate = ProfitChart.COLOR_GAIN if profit >= 0.0 else ProfitChart.COLOR_LOSS
 	_body.add_child(detail)
 

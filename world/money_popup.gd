@@ -16,9 +16,7 @@ static func spawn(parent: Node, at: Vector3, text: String, color := Color(0.45, 
 	popup.modulate = color
 	popup.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	popup.no_depth_test = true
-	popup.font_size = 64
-	popup.outline_size = 14
-	popup.pixel_size = 0.004
+	ArtText.apply(popup, ArtText.Size.BUBBLE, 0.0)
 	popup.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	parent.add_child(popup)
 	popup.global_position = at

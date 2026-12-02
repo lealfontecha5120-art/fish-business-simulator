@@ -81,4 +81,4 @@ godot --headless --path . res://tools/economy_report.tscn -- 150
 | [docs/STEAM.md](docs/STEAM.md) | Qué está listo para Steam y qué pasos faltan |
 | [docs/TIENDA_STEAM.md](docs/TIENDA_STEAM.md) | Textos de la página de Steam (español e inglés), capturas y guion del tráiler |
 | [docs/PROMPT_MAESTRO.md](docs/PROMPT_MAESTRO.md) | Prompt para continuar el proyecto con una IA |
-| [CREDITOS.md](CREDITOS.md) | Créditos y licencias |
+| [docs/CREDITOS.md](docs/CREDITOS.md) | Créditos y licencias |

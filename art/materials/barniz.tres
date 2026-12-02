@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Barniz"
+roughness = 0.45
+metallic_specular = 0.5

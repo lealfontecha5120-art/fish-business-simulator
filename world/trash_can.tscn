@@ -7,7 +7,9 @@ height = 0.9
 radius = 0.3
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bin"]
-albedo_color = Color(0.2, 0.55, 0.3, 1)
+roughness = 0.45
+metallic_specular = 0.5
+albedo_color = Color(0.3098, 0.6039, 0.2902, 1)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_bin"]
 material = SubResource("StandardMaterial3D_bin")
@@ -16,7 +18,9 @@ bottom_radius = 0.26
 height = 0.9
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lid"]
-albedo_color = Color(0.15, 0.4, 0.22, 1)
+roughness = 0.45
+metallic_specular = 0.5
+albedo_color = Color(0.1843, 0.4196, 0.3098, 1)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_lid"]
 material = SubResource("StandardMaterial3D_lid")
@@ -46,3 +50,4 @@ pixel_size = 0.0025
 font_size = 36
 outline_size = 10
 text = "TRASH_NAME"
+metadata/art_text = "bubble"

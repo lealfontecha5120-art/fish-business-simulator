@@ -15,8 +15,8 @@ func _init() -> void:
 
 
 func _build(column: VBoxContainer) -> void:
-	column.add_child(UIStyle.make_title("PRICES_TITLE", 36))
-	var help := UIStyle.make_title("PRICES_HELP", 20)
+	column.add_child(UIStyle.make_title("PRICES_TITLE", UIStyle.SIZE_SUBTITLE))
+	var help := UIStyle.make_title("PRICES_HELP", UIStyle.SIZE_DETAIL)
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.modulate = UIStyle.COLOR_HIGHLIGHT
 	column.add_child(help)

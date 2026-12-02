@@ -42,10 +42,10 @@ func _ready() -> void:
 	add_child(_menu_root)
 
 	var column := UIStyle.make_centered_panel(_menu_root, 560.0)
-	var title := UIStyle.make_title("Fish Business Simulator", 48)
+	var title := UIStyle.make_title("Fish Business Simulator", UIStyle.SIZE_TITLE)
 	title.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	column.add_child(title)
-	var subtitle := UIStyle.make_title("MENU_SUBTITLE", 22)
+	var subtitle := UIStyle.make_title("MENU_SUBTITLE", UIStyle.SIZE_TEXT)
 	subtitle.modulate = UIStyle.COLOR_HIGHLIGHT
 	column.add_child(subtitle)
 
@@ -121,7 +121,7 @@ func _dimmed_page() -> Control:
 func _build_slots() -> void:
 	_slots_root = _dimmed_page()
 	var column := UIStyle.make_centered_panel(_slots_root, 980.0)
-	_slots_title = UIStyle.make_title("", 30)
+	_slots_title = UIStyle.make_title("", UIStyle.SIZE_SUBTITLE)
 	_slots_title.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	column.add_child(_slots_title)
 	_slots_box = VBoxContainer.new()
@@ -226,7 +226,7 @@ func ask_delete_slot(n: int) -> void:
 func _build_confirm() -> void:
 	_confirm_root = _dimmed_page()
 	var column := UIStyle.make_centered_panel(_confirm_root, 620.0)
-	_confirm_text = UIStyle.make_title("", 24)
+	_confirm_text = UIStyle.make_title("", UIStyle.SIZE_TEXT)
 	_confirm_text.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	_confirm_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_confirm_text)

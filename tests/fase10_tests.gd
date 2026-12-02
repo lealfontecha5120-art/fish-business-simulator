@@ -413,6 +413,10 @@ func _test_phase10_audit() -> void:
 	GameState.advance_minutes(24 * 60)
 	var summary: DaySummary = site.menus["summary"]
 	await get_tree().create_timer(summary.focus_delay + 0.1, true).timeout
+	# Con cuadros lentos (por ejemplo, el barrio con todos sus detalles en un servidor sin tarjeta
+	# de video) el resumen puede tardar un poco más en aceptar teclas: se espera a que las acepte.
+	while summary.visible and Time.get_ticks_msec() < summary._focus_blocked_until:
+		await get_tree().process_frame
 	var tab := _key(KEY_TAB)
 	get_viewport().push_input(tab)
 	get_viewport().push_input(_key(KEY_TAB, false))

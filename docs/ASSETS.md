@@ -2,7 +2,7 @@
 
 ## Reglas (obligatorias para Steam)
 1. Solo licencias **CC0** (dominio público) o licencias que **permitan uso comercial** (CC-BY sí; **CC-BY-NC no**).
-2. Cada asset descargado se anota en `CREDITOS.md` con el nombre, autor, enlace y licencia.
+2. Cada asset descargado se anota en `docs/CREDITOS.md` con el nombre, autor, enlace y licencia.
 3. Nada extraído de otros juegos (tampoco de Supermarket Simulator) ni de "packs" de dudosa procedencia.
 4. Prefiera assets **low-poly** con pocos colores o texturas pequeñas. Combinan con el estilo y son ligeros para la GTX 1050.
 

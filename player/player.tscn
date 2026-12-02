@@ -8,7 +8,9 @@ radius = 0.35
 height = 1.8
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
-albedo_color = Color(0.95, 0.55, 0.2, 1)
+roughness = 0.85
+metallic_specular = 0.2
+albedo_color = Color(0.949, 0.549, 0.1569, 1)
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
 material = SubResource("StandardMaterial3D_body")
@@ -16,11 +18,16 @@ radius = 0.35
 height = 1.8
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_visor"]
-albedo_color = Color(0.12, 0.3, 0.45, 1)
+roughness = 0.45
+metallic_specular = 0.5
+albedo_color = Color(0.1804, 0.3059, 0.5608, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_visor"]
 material = SubResource("StandardMaterial3D_visor")
 size = Vector3(0.5, 0.1, 0.35)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_arm"]
+radius = 0.2
 
 [node name="Player" type="CharacterBody3D"]
 collision_layer = 2
@@ -48,8 +55,9 @@ near = 0.05
 
 [node name="SpringArm" type="SpringArm3D" parent="Head"]
 collision_mask = 1
+shape = SubResource("SphereShape3D_arm")
 spring_length = 3.0
-margin = 0.2
+margin = 0.05
 
 [node name="ThirdPersonCamera" type="Camera3D" parent="Head/SpringArm"]
 near = 0.05

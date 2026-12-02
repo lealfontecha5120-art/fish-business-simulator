@@ -6,8 +6,8 @@ extends DaySite
 
 const GROUP := "renovation_site"
 const PAINT_COLORS: Array[Color] = [
-	Color(0.96, 0.94, 0.88), Color(0.6, 0.8, 0.95), Color(0.65, 0.88, 0.75),
-	Color(0.98, 0.86, 0.45), Color(0.88, 0.55, 0.42), Color(0.95, 0.7, 0.75),
+	Color(0.9569, 0.9373, 0.902), Color(0.5569, 0.7725, 0.902), Color(0.6196, 0.8353, 0.7216),
+	Color(0.9608, 0.7725, 0.2588), Color(0.8784, 0.5412, 0.3686), Color(0.9059, 0.6471, 0.7216),
 ]
 const PAINT_COLOR_KEYS: Array[String] = ["COLOR_BONE", "COLOR_SKY", "COLOR_MINT", "COLOR_YELLOW",
 	"COLOR_TERRACOTTA", "COLOR_PINK"]
@@ -38,6 +38,38 @@ func _ready() -> void:
 	GameState.day_closing.connect(_on_day_closing)
 	add_to_group(GROUP)
 	super._ready()
+	_match_door_to_wall()
+
+
+## El dintel y las jambas de la puerta llevan el material de la pared del frente (S1): se ven
+## como parte de la pared y cambian de color cuando se pinta (no hay un marco de otro color).
+func _match_door_to_wall() -> void:
+	var wall := get_node_or_null("Walls/S1") as RenoPaintPanel
+	if wall == null:
+		return
+	for path in ["Room/Lintel", "Room/DoorJambL", "Room/DoorJambR"]:
+		var block := get_node_or_null(path) as GreyboxBlock
+		if block and block.get_mesh_instance():
+			block.get_mesh_instance().material_override = wall._material
+	# Los postes de las esquinas llevan el material de la pared más cercana: entre dos paredes no
+	# se ve un punto de otro color.
+	var walls := get_node_or_null("Walls")
+	var room := get_node_or_null("Room")
+	if walls == null or room == null:
+		return
+	for child in room.get_children():
+		var post := child as GreyboxBlock
+		if post == null or not String(post.name).begins_with("Corner") or post.get_mesh_instance() == null:
+			continue
+		var best: RenoPaintPanel = null
+		var best_d := INF
+		for w in walls.get_children():
+			var panel := w as RenoPaintPanel
+			if panel and panel.position.distance_to(post.position + Vector3(0, 1.5, 0)) < best_d:
+				best_d = panel.position.distance_to(post.position + Vector3(0, 1.5, 0))
+				best = panel
+		if best:
+			post.get_mesh_instance().material_override = best._material
 
 
 func _claim_location() -> void:

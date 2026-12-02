@@ -14,18 +14,14 @@ static func create() -> ShopPhone:
 	var mesh := MeshInstance3D.new()
 	var phone_mesh := BoxMesh.new()
 	phone_mesh.size = Vector3(0.25, 0.35, 0.08)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.85, 0.2, 0.2)
-	phone_mesh.material = mat
+	phone_mesh.material = ArtMaterials.colored(Color(0.85, 0.2, 0.2), ArtMaterials.Kind.VARNISH)
 	mesh.mesh = phone_mesh
 	phone.add_child(mesh)
 	var label := Label3D.new()
 	label.text = "SHOP_PHONE_LABEL"
 	label.position = Vector3(0, 0.35, 0)
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.pixel_size = 0.003
-	label.font_size = 36
-	label.outline_size = 10
+	ArtText.apply(label, ArtText.Size.BUBBLE)
 	phone.add_child(label)
 	label.add_to_group(NpcVisuals.BUBBLE_GROUP)  # se oculta en el modo foto
 	return phone

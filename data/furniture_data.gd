@@ -28,8 +28,12 @@ const FUNCTION_KEYS := {"cold": "FURNFUNC_COLD", "display": "FURNFUNC_DISPLAY", 
 @export var cells := Vector2i(2, 1)
 @export var height := 1.0
 @export var shape: Shape = Shape.BOX
-@export var color := Color(0.8, 0.8, 0.8)
-@export var accent_color := Color(0.3, 0.6, 0.8)
+@export var color := Color(0.7255, 0.702, 0.6588)
+@export var accent_color := Color(0.1176, 0.6157, 0.7098)
+## Material base del cuerpo (ArtMaterials.Kind: mate, barniz, vidrio o acero).
+@export var finish := ArtMaterials.Kind.MATTE
+## La cubierta es de hielo (mesa de hielo): usa el material del hielo en vez del color de acento.
+@export var icy_top := false
 ## Funciones para abrir la pescadería: {"display": 1, "cold": 1, ...}.
 @export var functions := {}
 ## Puntos de atractivo (decoración, letreros, acuario...).
@@ -38,7 +42,7 @@ const FUNCTION_KEYS := {"cold": "FURNFUNC_COLD", "display": "FURNFUNC_DISPLAY", 
 @export var rest := 0
 @export var comfort := 0
 ## Solo pisos: color del piso al aplicarlo a todo el local (precio por m²).
-@export var floor_color := Color(0.8, 0.74, 0.64)
+@export var floor_color := Color(0.7255, 0.702, 0.6588)
 ## Modelo 3D opcional (por ejemplo de un pack CC0). Si hay, se usa en vez de las figuras.
 @export var model_scene: PackedScene
 ## Tamaño real del modelo en metros (ancho, alto, fondo) para ajustarlo a su espacio.

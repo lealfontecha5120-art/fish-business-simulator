@@ -19,7 +19,7 @@ func _ready() -> void:
 	dim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(dim)
 	var column := UIStyle.make_centered_panel(self, 1100.0)
-	column.add_child(UIStyle.make_title("GOALS_TITLE", 34))
+	column.add_child(UIStyle.make_title("GOALS_TITLE", UIStyle.SIZE_SUBTITLE))
 	_scroll = ScrollContainer.new()
 	_scroll.custom_minimum_size = Vector2(1040, 640)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -64,7 +64,7 @@ func _section(text: String) -> void:
 	title.text = text
 	title.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	title.modulate = UIStyle.COLOR_HIGHLIGHT
-	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_font_size_override("font_size", UIStyle.SIZE_SECTION)
 	_body.add_child(title)
 
 
@@ -73,14 +73,14 @@ func _row(title_text: String, detail: String, color: Color) -> void:
 	title.text = title_text
 	title.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	title.modulate = color
-	title.add_theme_font_size_override("font_size", 21)
+	title.add_theme_font_size_override("font_size", UIStyle.SIZE_TEXT)
 	_body.add_child(title)
 	var text := Label.new()
 	text.text = detail
 	text.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.custom_minimum_size.x = 1000
-	text.add_theme_font_size_override("font_size", 17)
+	text.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
 	text.modulate = Color(0.85, 0.85, 0.85)
 	_body.add_child(text)
 

@@ -13,8 +13,8 @@ func _init() -> void:
 
 
 func _build(column: VBoxContainer) -> void:
-	column.add_child(UIStyle.make_title("SHOP_TITLE", 36))
-	var subtitle := UIStyle.make_title("SHOP_SUBTITLE", 20)
+	column.add_child(UIStyle.make_title("SHOP_TITLE", UIStyle.SIZE_SUBTITLE))
+	var subtitle := UIStyle.make_title("SHOP_SUBTITLE", UIStyle.SIZE_DETAIL)
 	subtitle.modulate = UIStyle.COLOR_HIGHLIGHT
 	column.add_child(subtitle)
 	_grid = GridContainer.new()
@@ -52,12 +52,13 @@ func refresh() -> void:
 		var current := GameState.get_tool(c)
 		var next := GameState.get_next_tool(c)
 		_grid.add_child(make_label(ToolData.CATEGORY_KEYS[c], 170))
-		var current_label := make_label("%s (%s %d)" % [tr(current.name_key), tr("SHOP_LEVEL"), current.level], 290, false)
+		# Espacios fijos dentro del paréntesis: "(nivel 1)" no se parte en dos líneas.
+		var current_label := make_label("%s (%s\u00a0%d)" % [tr(current.name_key), tr("SHOP_LEVEL"), current.level], 290, false)
 		current_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_grid.add_child(current_label)
 		var next_label := make_label("", 520, false)
 		next_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		next_label.add_theme_font_size_override("font_size", 19)
+		next_label.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
 		var price_label := make_label("", 110, false)
 		var button := make_small_button("SHOP_BUY")
 		button.custom_minimum_size.x = 160

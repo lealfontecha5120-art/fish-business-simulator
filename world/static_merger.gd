@@ -15,7 +15,8 @@ static func merge_greybox(root: Node3D) -> int:
 	var to_local := root.global_transform.affine_inverse()
 	for node in root.find_children("*", "StaticBody3D", true, false):
 		var block := node as GreyboxBlock
-		if block == null or not _is_static(block, root) or block.color.a < 0.999 or not block.is_visible_in_tree():
+		if block == null or not _is_static(block, root) or block.color.a < 0.999 or not block.is_visible_in_tree() \
+				or block.finish == ArtMaterials.Kind.GLASS or block.custom_material != null:
 			continue
 		var mi := block.get_mesh_instance()
 		if mi == null or not mi.mesh is PrimitiveMesh:
@@ -24,7 +25,7 @@ static func merge_greybox(root: Node3D) -> int:
 		var key := Vector2i(floori(xform.origin.x / CHUNK_SIZE), floori(xform.origin.z / CHUNK_SIZE))
 		if not builders.has(key):
 			builders[key] = MeshBuilder.new()
-		(builders[key] as MeshBuilder).add(mi.mesh as PrimitiveMesh, xform, block.color)
+		(builders[key] as MeshBuilder).add(mi.mesh as PrimitiveMesh, xform, block.color, block.finish)
 		block.detach_visual()
 		merged += 1
 	if merged == 0:

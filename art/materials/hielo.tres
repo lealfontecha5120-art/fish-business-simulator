@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "Hielo"
+transparency = 1
+albedo_color = Color(0.8, 0.93, 1, 0.78)
+roughness = 0.15
+metallic_specular = 0.7
+rim_enabled = true
+rim = 0.35
+rim_tint = 0.2

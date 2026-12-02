@@ -50,9 +50,7 @@ static func create_standalone() -> CuttingBoard:
 	var mesh := MeshInstance3D.new()
 	var board_mesh := BoxMesh.new()
 	board_mesh.size = Vector3(0.7, 0.04, 0.8)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.93, 0.93, 0.9)
-	board_mesh.material = mat
+	board_mesh.material = ArtMaterials.colored(Color(0.9569, 0.9373, 0.902))
 	mesh.mesh = board_mesh
 	mesh.position.y = 0.02
 	b.add_child(mesh)
@@ -60,9 +58,7 @@ static func create_standalone() -> CuttingBoard:
 	label.name = "Label"
 	label.position = Vector3(0, 0.6, 0.15)
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.pixel_size = 0.0018
-	label.font_size = 36
-	label.outline_size = 10
+	ArtText.apply(label, ArtText.Size.NEAR)
 	b.add_child(label)
 	label.add_to_group(NpcVisuals.BUBBLE_GROUP)  # se oculta en el modo foto
 	var particles := CPUParticles3D.new()

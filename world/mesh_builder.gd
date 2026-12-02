@@ -3,30 +3,31 @@ extends RefCounted
 ## Une varias figuras (cajas, esferas, cápsulas...) en una sola malla, cada una con su color
 ## guardado en los vértices. Así un objeto hecho de muchas piezas se dibuja de una vez
 ## (menos "llamadas de dibujo" = más FPS en computadores modestos).
+## Cada figura usa uno de los materiales base (ArtMaterials: mate, barniz, vidrio o acero).
+## La malla tiene una parte por material usado: lo mate y lo barnizado de un mismo objeto
+## cuestan dos llamadas de dibujo, así que el acero y el vidrio se usan donde se notan.
 
-## Material compartido que usa el color de los vértices.
-static var _vertex_color_material: StandardMaterial3D
 ## Datos de figuras ya calculadas (la misma figura no se recalcula).
 static var _arrays_cache := {}
 
-var _st := SurfaceTool.new()
+## Una lista de vértices por material: tipo (ArtMaterials.Kind) → SurfaceTool.
+var _surfaces := {}
+var _counts := {}
 var _count := 0
 
 
-func _init() -> void:
-	_st.begin(Mesh.PRIMITIVE_TRIANGLES)
-
-
+## Material compartido de color por vértice (mate). Lo usan las piezas que no se unen.
 static func vertex_color_material() -> StandardMaterial3D:
-	if _vertex_color_material == null:
-		_vertex_color_material = StandardMaterial3D.new()
-		_vertex_color_material.vertex_color_use_as_albedo = true
-		# Los colores se escriben como en el editor (sRGB). Sin esto, en Forward+ todo lo unido
-		# se vería más claro que los bloques sueltos del mismo color.
-		_vertex_color_material.vertex_color_is_srgb = true
-		_vertex_color_material.roughness = 1.0
-		_vertex_color_material.metallic_specular = 0.15
-	return _vertex_color_material
+	return ArtMaterials.vertex(ArtMaterials.Kind.MATTE)
+
+
+func _surface(kind: int) -> SurfaceTool:
+	if not _surfaces.has(kind):
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_surfaces[kind] = st
+		_counts[kind] = 0
+	return _surfaces[kind]
 
 
 static func _arrays_of(mesh: PrimitiveMesh) -> Array:
@@ -54,70 +55,92 @@ static func _shape_key(mesh: PrimitiveMesh) -> String:
 	return str(mesh.get_instance_id())
 
 
-## Agrega una figura con su posición/giro/escala y su color.
-func add(mesh: PrimitiveMesh, xform: Transform3D, color: Color) -> void:
+## Agrega una figura con su posición/giro/escala, su color y su material base.
+func add(mesh: PrimitiveMesh, xform: Transform3D, color: Color, kind := ArtMaterials.Kind.MATTE) -> void:
+	var st := _surface(kind)
+	var base: int = _counts[kind]
 	var arrays := _arrays_of(mesh)
 	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
 	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 	var normal_basis := xform.basis.inverse().transposed()
 	for i in verts.size():
-		_st.set_color(color)
-		_st.set_normal((normal_basis * normals[i]).normalized())
-		_st.add_vertex(xform * verts[i])
+		st.set_color(color)
+		st.set_normal((normal_basis * normals[i]).normalized())
+		st.add_vertex(xform * verts[i])
 	for index in indices:
-		_st.add_index(_count + index)
+		st.add_index(base + index)
+	_counts[kind] = base + verts.size()
 	_count += verts.size()
 
 
-func add_box(size: Vector3, pos: Vector3, color: Color, rotation := Vector3.ZERO) -> void:
+func add_box(size: Vector3, pos: Vector3, color: Color, rotation := Vector3.ZERO, kind := ArtMaterials.Kind.MATTE) -> void:
 	var box := BoxMesh.new()
 	box.size = size
-	add(box, Transform3D(Basis.from_euler(rotation), pos), color)
+	add(box, Transform3D(Basis.from_euler(rotation), pos), color, kind)
 
 
-func add_sphere(radius: float, pos: Vector3, color: Color, scale := Vector3.ONE, segments := 12, rings := 6) -> void:
+func add_sphere(radius: float, pos: Vector3, color: Color, scale := Vector3.ONE, segments := 12, rings := 6,
+		kind := ArtMaterials.Kind.MATTE) -> void:
 	var sphere := SphereMesh.new()
 	sphere.radius = radius
 	sphere.height = radius * 2.0
 	sphere.radial_segments = segments
 	sphere.rings = rings
-	add(sphere, Transform3D(Basis.from_scale(scale), pos), color)
+	add(sphere, Transform3D(Basis.from_scale(scale), pos), color, kind)
 
 
-func add_capsule(radius: float, height: float, pos: Vector3, color: Color, scale := Vector3.ONE) -> void:
+func add_capsule(radius: float, height: float, pos: Vector3, color: Color, scale := Vector3.ONE,
+		kind := ArtMaterials.Kind.MATTE) -> void:
 	var capsule := CapsuleMesh.new()
 	capsule.radius = radius
 	capsule.height = maxf(height, radius * 2.0 + 0.01)
 	capsule.radial_segments = 12
 	capsule.rings = 4
-	add(capsule, Transform3D(Basis.from_scale(scale), pos), color)
+	add(capsule, Transform3D(Basis.from_scale(scale), pos), color, kind)
 
 
-func add_cylinder(radius: float, height: float, pos: Vector3, color: Color, rotation := Vector3.ZERO, scale := Vector3.ONE) -> void:
+func add_cylinder(radius: float, height: float, pos: Vector3, color: Color, rotation := Vector3.ZERO, scale := Vector3.ONE,
+		kind := ArtMaterials.Kind.MATTE) -> void:
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = radius
 	cyl.bottom_radius = radius
 	cyl.height = height
 	cyl.radial_segments = 16
-	add(cyl, Transform3D(Basis.from_euler(rotation).scaled(scale), pos), color)
+	add(cyl, Transform3D(Basis.from_euler(rotation).scaled(scale), pos), color, kind)
 
 
-func add_prism(size: Vector3, pos: Vector3, color: Color, rotation := Vector3.ZERO, left_to_right := 0.5) -> void:
+func add_prism(size: Vector3, pos: Vector3, color: Color, rotation := Vector3.ZERO, left_to_right := 0.5,
+		kind := ArtMaterials.Kind.MATTE) -> void:
 	var prism := PrismMesh.new()
 	prism.size = size
 	prism.left_to_right = left_to_right
-	add(prism, Transform3D(Basis.from_euler(rotation), pos), color)
+	add(prism, Transform3D(Basis.from_euler(rotation), pos), color, kind)
 
 
 func is_empty() -> bool:
 	return _count == 0
 
 
-## Crea la malla final. Sin material se usa el compartido de color por vértice.
+## Crea la malla final: una parte por material base usado, con su material compartido de
+## color por vértice. Con `material`, todo va en una sola parte con ese material.
 func commit(material: Material = null) -> ArrayMesh:
-	_st.set_material(material if material else vertex_color_material())
-	return _st.commit()
+	var mesh := ArrayMesh.new()
+	var kinds := _surfaces.keys()
+	kinds.sort()
+	if material:
+		# Todas las figuras juntas con el material pedido (por ejemplo, el del pescado).
+		var all := SurfaceTool.new()
+		all.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for kind in kinds:
+			all.append_from(_surfaces[kind].commit(), 0, Transform3D.IDENTITY)
+		all.set_material(material)
+		return all.commit() if not kinds.is_empty() else mesh
+	for kind in kinds:
+		var st: SurfaceTool = _surfaces[kind]
+		st.set_material(ArtMaterials.vertex(kind))
+		st.commit(mesh)
+	return mesh
 
 
 ## Atajo: crea un MeshInstance3D con la malla, dentro de `parent`.

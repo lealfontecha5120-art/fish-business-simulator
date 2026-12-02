@@ -381,7 +381,10 @@ func _test_polish_and_performance() -> void:
 	var cart_blocks := site.cart.find_children("*", "StaticBody3D", true, false).filter(func(n: Node) -> bool: return n is GreyboxBlock)
 	check(cart_blocks.all(func(b: GreyboxBlock) -> bool: return b.get_mesh_instance() != null), "la carretilla no se une (sus partes cambian con las mejoras)")
 	var person := site.find_children("*VendorPerson", "", true, false)[0] as Node3D
-	check(person.find_children("*", "MeshInstance3D", true, false).size() == 5, "cada persona se dibuja con 5 piezas (cuerpo, brazos y piernas)")
+	# Fase 11: además de las 5 piezas, una figura simple que solo proyecta la sombra (D-109).
+	var pieces := person.find_children("*", "MeshInstance3D", true, false).filter(func(m: MeshInstance3D) -> bool:
+		return m.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+	check(pieces.size() == 5, "cada persona se dibuja con 5 piezas (cuerpo, brazos y piernas)")
 
 	# Dinero flotante al vender
 	var c := site.spawner.spawn_passerby(true, "habitual")

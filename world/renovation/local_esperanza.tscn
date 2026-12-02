@@ -22,7 +22,9 @@ tonemap_exposure = 0.95
 size = Vector3(1.0, 0.7, 0.08)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cork"]
-albedo_color = Color(0.72, 0.55, 0.35, 1)
+roughness = 0.85
+metallic_specular = 0.2
+albedo_color = Color(0.6588, 0.4549, 0.2471, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_board"]
 material = SubResource("StandardMaterial3D_cork")
@@ -38,15 +40,15 @@ local_id = "local_esperanza"
 environment = SubResource("Environment_room")
 
 [node name="LampA" type="OmniLight3D" parent="."]
-position = Vector3(-2.5, 3.2, 0)
+position = Vector3(-2.500, 2.500, 0.000)
 light_color = Color(1, 0.95, 0.85, 1)
-light_energy = 1.4
+light_energy = 1.0
 omni_range = 9.0
 
 [node name="LampB" type="OmniLight3D" parent="."]
-position = Vector3(2.5, 3.2, 0)
+position = Vector3(2.500, 2.500, 0.000)
 light_color = Color(1, 0.95, 0.85, 1)
-light_energy = 1.4
+light_energy = 1.0
 omni_range = 9.0
 
 [node name="Room" type="Node3D" parent="."]
@@ -58,119 +60,149 @@ omni_range = 9.0
 [node name="Floor" parent="Room" instance=ExtResource("2_block")]
 position = Vector3(0.000, -0.100, 0.000)
 size = Vector3(10.400, 0.100, 8.400)
-color = Color(0.8, 0.74, 0.64, 1)
+color = Color(0.7255, 0.702, 0.6588, 1)
+
+[node name="CornerNW" parent="Room" instance=ExtResource("2_block")]
+position = Vector3(-5.100, 0.000, -4.100)
+size = Vector3(0.200, 3.000, 0.200)
+color = Color(0.9451, 0.8667, 0.698, 1)
+
+[node name="CornerNE" parent="Room" instance=ExtResource("2_block")]
+position = Vector3(5.100, 0.000, -4.100)
+size = Vector3(0.200, 3.000, 0.200)
+color = Color(0.9451, 0.8667, 0.698, 1)
+
+[node name="CornerSW" parent="Room" instance=ExtResource("2_block")]
+position = Vector3(-5.100, 0.000, 4.100)
+size = Vector3(0.200, 3.000, 0.200)
+color = Color(0.9451, 0.8667, 0.698, 1)
+
+[node name="CornerSE" parent="Room" instance=ExtResource("2_block")]
+position = Vector3(5.100, 0.000, 4.100)
+size = Vector3(0.200, 3.000, 0.200)
+color = Color(0.9451, 0.8667, 0.698, 1)
 
 [node name="Ceiling" parent="Room" instance=ExtResource("2_block")]
-position = Vector3(0.000, 3.500, 0.000)
+position = Vector3(0.000, 3.000, 0.000)
 size = Vector3(10.400, 0.100, 8.400)
-color = Color(0.88, 0.88, 0.85, 1)
+color = Color(0.7255, 0.702, 0.6588, 1)
 
 [node name="Lintel" parent="Room" instance=ExtResource("2_block")]
-position = Vector3(0.000, 2.500, 4.100)
-size = Vector3(2.000, 1.000, 0.200)
-color = Color(0.5, 0.48, 0.42, 1)
+position = Vector3(0.000, 2.100, 4.100)
+size = Vector3(2.000, 0.900, 0.200)
+color = Color(0.6275, 0.549, 0.4549, 1)
 
 [node name="Door" parent="Room" instance=ExtResource("2_block")]
 position = Vector3(0.000, 0.000, 4.120)
-size = Vector3(2.000, 2.500, 0.100)
-color = Color(0.42, 0.28, 0.18, 1)
+size = Vector3(1.600, 2.100, 0.100)
+color = Color(0.4196, 0.2667, 0.1608, 1)
+
+[node name="DoorJambL" parent="Room" instance=ExtResource("2_block")]
+position = Vector3(-0.900, 0.000, 4.100)
+size = Vector3(0.200, 2.100, 0.200)
+color = Color(0.6275, 0.549, 0.4549, 1)
+
+[node name="DoorJambR" parent="Room" instance=ExtResource("2_block")]
+position = Vector3(0.900, 0.000, 4.100)
+size = Vector3(0.200, 2.100, 0.200)
+color = Color(0.6275, 0.549, 0.4549, 1)
 
 [node name="Sink" parent="Room" instance=ExtResource("2_block")]
 position = Vector3(4.200, 0.000, -3.500)
 size = Vector3(0.900, 0.850, 0.600)
-color = Color(0.85, 0.86, 0.88, 1)
+color = Color(0.9569, 0.9373, 0.902, 1)
 
 [node name="OldCounter" parent="Room" instance=ExtResource("2_block")]
 position = Vector3(-3.600, 0.000, -1.000)
 size = Vector3(0.800, 1.000, 2.400)
-color = Color(0.45, 0.35, 0.25, 1)
+color = Color(0.4824, 0.3529, 0.2353, 1)
 
 [node name="N1" type="StaticBody3D" parent="Walls"]
-position = Vector3(-3.333, 1.750, -4.100)
+position = Vector3(-3.333, 1.500, -4.100)
 script = ExtResource("4_paint")
 task = "paint"
 mode = 0
-size = Vector3(3.333, 3.500, 0.200)
+size = Vector3(3.333, 3.000, 0.200)
 color = Color(0.6, 0.58, 0.48, 1)
 done_color = Color(0, 0, 0, 0)
 particles_color = Color(0, 0, 0, 0)
 
 [node name="N2" type="StaticBody3D" parent="Walls"]
-position = Vector3(0.000, 1.750, -4.100)
+position = Vector3(0.000, 1.500, -4.100)
 script = ExtResource("4_paint")
 task = "paint"
 mode = 0
-size = Vector3(3.333, 3.500, 0.200)
+size = Vector3(3.333, 3.000, 0.200)
 color = Color(0.6, 0.58, 0.48, 1)
 done_color = Color(0, 0, 0, 0)
 particles_color = Color(0, 0, 0, 0)
 
 [node name="N3" type="StaticBody3D" parent="Walls"]
-position = Vector3(3.333, 1.750, -4.100)
+position = Vector3(3.333, 1.500, -4.100)
 script = ExtResource("4_paint")
 task = "paint"
 mode = 0
-size = Vector3(3.333, 3.500, 0.200)
+size = Vector3(3.333, 3.000, 0.200)
 color = Color(0.6, 0.58, 0.48, 1)
 done_color = Color(0, 0, 0, 0)
 particles_color = Color(0, 0, 0, 0)
 
 [node name="E1" type="StaticBody3D" parent="Walls"]
-position = Vector3(5.100, 1.750, -2.000)
+position = Vector3(5.100, 1.500, -2.000)
 script = ExtResource("4_paint")
 task = "paint"
 mode = 0
-size = Vector3(0.200, 3.500, 4.000)
+size = Vector3(0.200, 3.000, 4.000)
 color = Color(0.6, 0.58, 0.48, 1)
 done_color = Color(0, 0, 0, 0)
 particles_color = Color(0, 0, 0, 0)
 
 [node name="E2" type="StaticBody3D" parent="Walls"]
-position = Vector3(5.100, 1.750, 2.000)
+position = Vector3(5.100, 1.500, 2.000)
 script = ExtResource("4_paint")
 task = "paint"
 mode = 0
-size = Vector3(0.200, 3.500, 4.000)
+size = Vector3(0.200, 3.000, 4.000)
 color = Color(0.6, 0.58, 0.48, 1)
 done_color = Color(0, 0, 0, 0)
 particles_color = Color(0, 0, 0, 0)
 
 [node name="W1" type="StaticBody3D" parent="Walls"]
-position = Vector3(-5.100, 1.750, -2.000)
+position = Vector3(-5.100, 1.500, -2.000)
 script = ExtResource("4_paint")
 task = "paint"
 mode = 0
-size = Vector3(0.200, 3.500, 4.000)
+size = Vector3(0.200, 3.000, 4.000)
 color = Color(0.6, 0.58, 0.48, 1)
 done_color = Color(0, 0, 0, 0)
 particles_color = Color(0, 0, 0, 0)
 
 [node name="W2" type="StaticBody3D" parent="Walls"]
-position = Vector3(-5.100, 1.750, 2.000)
+position = Vector3(-5.100, 1.500, 2.000)
 script = ExtResource("4_paint")
 task = "paint"
 mode = 0
-size = Vector3(0.200, 3.500, 4.000)
+size = Vector3(0.200, 3.000, 4.000)
 color = Color(0.6, 0.58, 0.48, 1)
 done_color = Color(0, 0, 0, 0)
 particles_color = Color(0, 0, 0, 0)
 
 [node name="S1" type="StaticBody3D" parent="Walls"]
-position = Vector3(-3.000, 1.750, 4.100)
+position = Vector3(-3.000, 1.500, 4.100)
 script = ExtResource("4_paint")
 task = "paint"
 mode = 0
-size = Vector3(4.000, 3.500, 0.200)
+size = Vector3(4.000, 3.000, 0.200)
 color = Color(0.6, 0.58, 0.48, 1)
 done_color = Color(0, 0, 0, 0)
 particles_color = Color(0, 0, 0, 0)
 
 [node name="S2" type="StaticBody3D" parent="Walls"]
-position = Vector3(3.000, 1.750, 4.100)
+position = Vector3(3.000, 1.500, 4.100)
 script = ExtResource("4_paint")
 task = "paint"
 mode = 0
-size = Vector3(4.000, 3.500, 0.200)
+size = Vector3(4.000, 3.000, 0.200)
 color = Color(0.6, 0.58, 0.48, 1)
 done_color = Color(0, 0, 0, 0)
 particles_color = Color(0, 0, 0, 0)
@@ -406,7 +438,7 @@ task = "tile"
 mode = 0
 size = Vector3(0.580, 0.006, 0.580)
 color = Color(0.42, 0.37, 0.32, 1)
-done_color = Color(0.8, 0.74, 0.64, 1)
+done_color = Color(0.7255, 0.702, 0.6588, 1)
 particles_color = Color(0, 0, 0, 0)
 
 [node name="Tile1" type="StaticBody3D" parent="Mess"]
@@ -416,7 +448,7 @@ task = "tile"
 mode = 0
 size = Vector3(0.580, 0.006, 0.580)
 color = Color(0.42, 0.37, 0.32, 1)
-done_color = Color(0.8, 0.74, 0.64, 1)
+done_color = Color(0.7255, 0.702, 0.6588, 1)
 particles_color = Color(0, 0, 0, 0)
 
 [node name="Tile2" type="StaticBody3D" parent="Mess"]
@@ -426,7 +458,7 @@ task = "tile"
 mode = 0
 size = Vector3(0.580, 0.006, 0.580)
 color = Color(0.42, 0.37, 0.32, 1)
-done_color = Color(0.8, 0.74, 0.64, 1)
+done_color = Color(0.7255, 0.702, 0.6588, 1)
 particles_color = Color(0, 0, 0, 0)
 
 [node name="Tile3" type="StaticBody3D" parent="Mess"]
@@ -436,7 +468,7 @@ task = "tile"
 mode = 0
 size = Vector3(0.580, 0.006, 0.580)
 color = Color(0.42, 0.37, 0.32, 1)
-done_color = Color(0.8, 0.74, 0.64, 1)
+done_color = Color(0.7255, 0.702, 0.6588, 1)
 particles_color = Color(0, 0, 0, 0)
 
 [node name="Tile4" type="StaticBody3D" parent="Mess"]
@@ -446,7 +478,7 @@ task = "tile"
 mode = 0
 size = Vector3(0.580, 0.006, 0.580)
 color = Color(0.42, 0.37, 0.32, 1)
-done_color = Color(0.8, 0.74, 0.64, 1)
+done_color = Color(0.7255, 0.702, 0.6588, 1)
 particles_color = Color(0, 0, 0, 0)
 
 [node name="Tile5" type="StaticBody3D" parent="Mess"]
@@ -456,7 +488,7 @@ task = "tile"
 mode = 0
 size = Vector3(0.580, 0.006, 0.580)
 color = Color(0.42, 0.37, 0.32, 1)
-done_color = Color(0.8, 0.74, 0.64, 1)
+done_color = Color(0.7255, 0.702, 0.6588, 1)
 particles_color = Color(0, 0, 0, 0)
 
 [node name="Tile6" type="StaticBody3D" parent="Mess"]
@@ -466,7 +498,7 @@ task = "tile"
 mode = 0
 size = Vector3(0.580, 0.006, 0.580)
 color = Color(0.42, 0.37, 0.32, 1)
-done_color = Color(0.8, 0.74, 0.64, 1)
+done_color = Color(0.7255, 0.702, 0.6588, 1)
 particles_color = Color(0, 0, 0, 0)
 
 [node name="Tile7" type="StaticBody3D" parent="Mess"]
@@ -476,7 +508,7 @@ task = "tile"
 mode = 0
 size = Vector3(0.580, 0.006, 0.580)
 color = Color(0.42, 0.37, 0.32, 1)
-done_color = Color(0.8, 0.74, 0.64, 1)
+done_color = Color(0.7255, 0.702, 0.6588, 1)
 particles_color = Color(0, 0, 0, 0)
 
 [node name="Tile8" type="StaticBody3D" parent="Mess"]
@@ -486,7 +518,7 @@ task = "tile"
 mode = 0
 size = Vector3(0.580, 0.006, 0.580)
 color = Color(0.42, 0.37, 0.32, 1)
-done_color = Color(0.8, 0.74, 0.64, 1)
+done_color = Color(0.7255, 0.702, 0.6588, 1)
 particles_color = Color(0, 0, 0, 0)
 
 [node name="Tile9" type="StaticBody3D" parent="Mess"]
@@ -496,7 +528,7 @@ task = "tile"
 mode = 0
 size = Vector3(0.580, 0.006, 0.580)
 color = Color(0.42, 0.37, 0.32, 1)
-done_color = Color(0.8, 0.74, 0.64, 1)
+done_color = Color(0.7255, 0.702, 0.6588, 1)
 particles_color = Color(0, 0, 0, 0)
 
 [node name="Tile10" type="StaticBody3D" parent="Mess"]
@@ -506,7 +538,7 @@ task = "tile"
 mode = 0
 size = Vector3(0.580, 0.006, 0.580)
 color = Color(0.42, 0.37, 0.32, 1)
-done_color = Color(0.8, 0.74, 0.64, 1)
+done_color = Color(0.7255, 0.702, 0.6588, 1)
 particles_color = Color(0, 0, 0, 0)
 
 [node name="Tile11" type="StaticBody3D" parent="Mess"]
@@ -516,7 +548,7 @@ task = "tile"
 mode = 0
 size = Vector3(0.580, 0.006, 0.580)
 color = Color(0.42, 0.37, 0.32, 1)
-done_color = Color(0.8, 0.74, 0.64, 1)
+done_color = Color(0.7255, 0.702, 0.6588, 1)
 particles_color = Color(0, 0, 0, 0)
 
 [node name="FloorStain0" type="StaticBody3D" parent="Mess"]
@@ -966,7 +998,7 @@ task = "pipe"
 mode = 2
 size = Vector3(0.140, 0.600, 0.140)
 color = Color(0.45, 0.45, 0.5, 1)
-done_color = Color(0.75, 0.75, 0.8, 1)
+done_color = Color(0.7255, 0.702, 0.6588, 1)
 particles_color = Color(0.4, 0.6, 1, 1)
 
 [node name="ElectricPanel" type="StaticBody3D" parent="Mess"]
@@ -976,7 +1008,7 @@ task = "electric"
 mode = 2
 size = Vector3(0.120, 0.700, 0.500)
 color = Color(0.55, 0.5, 0.3, 1)
-done_color = Color(0.85, 0.85, 0.88, 1)
+done_color = Color(0.9569, 0.9373, 0.902, 1)
 particles_color = Color(1, 0.85, 0.3, 1)
 
 [node name="TaskBoard" type="StaticBody3D" parent="."]
@@ -996,6 +1028,8 @@ pixel_size = 0.004
 font_size = 40
 outline_size = 10
 text = "RENO_BOARD_LABEL"
+metadata/art_text = "bubble"
+
 
 [node name="PhotoSpot" type="Marker3D" parent="."]
 position = Vector3(4.400, 2.700, 3.400)

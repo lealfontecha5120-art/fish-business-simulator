@@ -16,62 +16,62 @@ shape = SubResource("BoxShape3D_truck")
 [node name="Cargo" parent="." instance=ExtResource("2_block")]
 position = Vector3(0.4, 0.6, 0)
 size = Vector3(3.6, 2.2, 2)
-color = Color(0.85, 0.88, 0.92, 1)
+color = Color(0.9569, 0.9373, 0.902, 1)
 
 [node name="Cab" parent="." instance=ExtResource("2_block")]
 position = Vector3(-2.3, 0.4, 0)
 size = Vector3(1.3, 1.8, 1.9)
-color = Color(0.95, 0.95, 0.95, 1)
+color = Color(0.9569, 0.9373, 0.902, 1)
 
 [node name="Windshield" parent="." instance=ExtResource("2_block")]
 position = Vector3(-2.96, 1.3, 0)
 size = Vector3(0.02, 0.6, 1.6)
-color = Color(0.35, 0.55, 0.7, 1)
+color = Color(0.1176, 0.6157, 0.7098, 1)
 
 [node name="Stripe" parent="." instance=ExtResource("2_block")]
 position = Vector3(0.4, 1.3, 0)
 size = Vector3(3.62, 0.25, 2.02)
-color = Color(0.15, 0.45, 0.65, 1)
+color = Color(0.1843, 0.4353, 0.5608, 1)
 
 [node name="Wheel0L" parent="." instance=ExtResource("2_block")]
 position = Vector3(-2.3, 0, -0.95)
 size = Vector3(0.7, 0.7, 0.2)
-color = Color(0.12, 0.12, 0.12, 1)
+color = Color(0.2, 0.2196, 0.2471, 1)
 
 [node name="Wheel0R" parent="." instance=ExtResource("2_block")]
 position = Vector3(-2.3, 0, 0.95)
 size = Vector3(0.7, 0.7, 0.2)
-color = Color(0.12, 0.12, 0.12, 1)
+color = Color(0.2, 0.2196, 0.2471, 1)
 
 [node name="Wheel1L" parent="." instance=ExtResource("2_block")]
 position = Vector3(-0.6, 0, -0.95)
 size = Vector3(0.7, 0.7, 0.2)
-color = Color(0.12, 0.12, 0.12, 1)
+color = Color(0.2, 0.2196, 0.2471, 1)
 
 [node name="Wheel1R" parent="." instance=ExtResource("2_block")]
 position = Vector3(-0.6, 0, 0.95)
 size = Vector3(0.7, 0.7, 0.2)
-color = Color(0.12, 0.12, 0.12, 1)
+color = Color(0.2, 0.2196, 0.2471, 1)
 
 [node name="Wheel2L" parent="." instance=ExtResource("2_block")]
 position = Vector3(1.6, 0, -0.95)
 size = Vector3(0.7, 0.7, 0.2)
-color = Color(0.12, 0.12, 0.12, 1)
+color = Color(0.2, 0.2196, 0.2471, 1)
 
 [node name="Wheel2R" parent="." instance=ExtResource("2_block")]
 position = Vector3(1.6, 0, 0.95)
 size = Vector3(0.7, 0.7, 0.2)
-color = Color(0.12, 0.12, 0.12, 1)
+color = Color(0.2, 0.2196, 0.2471, 1)
 
 [node name="CrateStack1" parent="." instance=ExtResource("2_block")]
 position = Vector3(1, 0, 1.6)
 size = Vector3(0.6, 0.4, 0.5)
-color = Color(0.72, 0.52, 0.3, 1)
+color = Color(0.6588, 0.4549, 0.2471, 1)
 
 [node name="CrateStack2" parent="." instance=ExtResource("2_block")]
 position = Vector3(1, 0.4, 1.6)
 size = Vector3(0.6, 0.4, 0.5)
-color = Color(0.2, 0.55, 0.75, 1)
+color = Color(0.1176, 0.6157, 0.7098, 1)
 
 [node name="Sign" type="Label3D" parent="."]
 position = Vector3(0.4, 2.2, 1.02)
@@ -80,6 +80,10 @@ font_size = 64
 outline_size = 12
 modulate = Color(1, 0.9, 0.45, 1)
 text = "WHOLESALE_SIGN"
+metadata/art_text = "sign"
+metadata/art_text_width = 3.4
+metadata/art_text_sub = "hint"
+
 
 [node name="Hint" type="Label3D" parent="."]
 position = Vector3(0.4, 3.3, 0)
@@ -88,3 +92,4 @@ pixel_size = 0.005
 font_size = 48
 outline_size = 12
 text = "WHOLESALE_HINT"
+metadata/art_text = "hint"

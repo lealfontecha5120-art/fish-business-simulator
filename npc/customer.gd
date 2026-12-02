@@ -208,12 +208,26 @@ func receive(item: PickableItem) -> bool:
 
 
 func _update_label() -> void:
+	# En la fila de la tienda (gente muy junta) el globo de los puestos impares empieza encima del
+	# globo del vecino de adelante; en la calle la fila va a 1,5 m y el globo, de 3 líneas cortas,
+	# no alcanza al del vecino.
+	var place := spawner.queue.find(self) if spawner is ShopManager else -1
+	var base := float(get_meta(NpcVisuals.META_BUBBLE_Y, NpcVisuals.BUBBLE_Y))
+	if place % 2 == 1:
+		var front: Customer = spawner.queue[place - 1]
+		var front_lines := front._label.text.count("\n") + 1 if front._label and front._label.text != "" else 0
+		if front_lines > 0:
+			base = maxf(base, float(front.get_meta(NpcVisuals.META_BUBBLE_Y, NpcVisuals.BUBBLE_Y))
+				+ front_lines * NpcVisuals.BUBBLE_LINE + 0.05)
+	_label.position.y = base
 	if state == State.HAGGLING:
 		_label.text = tr("HAGGLE_BUBBLE") % GameState.format_money(haggle_offer)
 		_label.modulate = Color(1, 0.85, 0.4)
 	elif is_waiting() and order:
 		var p := clampf(patience / max_patience, 0.0, 1.0)
-		_label.text = "%s\n%s · %s %d%%" % [get_order_text(), get_type_name(), tr("CUSTOMER_PATIENCE"), int(p * 100)]
+		# Tres líneas cortas (pedido, tipo de cliente y paciencia): el globo es angosto y no se
+		# monta sobre el del vecino. Espacio fijo entre "Paciencia" y el número.
+		_label.text = "%s\n%s\n%s\u00a0%d%%" % [get_order_text(), get_type_name(), tr("CUSTOMER_PATIENCE"), int(p * 100)]
 		_label.modulate = Color(1, 0.35, 0.3).lerp(Color(0.5, 1, 0.5), p)
 	elif _say_key != "":
 		_label.text = tr(_say_key)

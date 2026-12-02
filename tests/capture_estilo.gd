@@ -2,7 +2,7 @@ extends Node
 ## Herramienta de la fase de arte: capturas de "antes" y "después" de una zona o un interior,
 ## con varias condiciones de luz y clima, desde vistas fijas (siempre las mismas, para comparar).
 ## Uso (necesita pantalla o Xvfb):
-##   godot --path . --resolution 1280x720 res://tests/capture_estilo.tscn -- <carpeta> <lugar> [condiciones]
+##   godot --path . --resolution 1280x720 res://tests/capture_estilo.tscn -- <carpeta> <lugar> [condiciones] [vistas]
 ## lugar: barrio, plaza, giron, floridablanca, noruega (zonas) o local, pescaderia, casa,
 ##        local_plaza (interiores).
 ## condiciones (separadas por comas): dia, amanecer, lluvia, noche. Por defecto: las cuatro en
@@ -85,6 +85,10 @@ func _ready() -> void:
 	else:
 		await _setup_interior()
 	var views: Array = ZONE_VIEWS if _place in ZONES else INTERIOR_VIEWS.get(_place, [])
+	# Solo algunas vistas (por ejemplo "mayorista,calle"), para repetir lo que cambió.
+	if args.size() > 3 and args[3] != "":
+		var only := args[3].split(",")
+		views = views.filter(func(v: Array) -> bool: return only.has(v[0]))
 	for condition in conditions:
 		if not CONDITIONS.has(condition):
 			push_error("Condición desconocida: " + condition)

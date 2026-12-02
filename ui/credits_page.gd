@@ -6,6 +6,8 @@ extends Control
 signal closed
 
 const TEAM_KEYS: Array[String] = ["CREDITS_TEAM", "CREDITS_CODE", "CREDITS_SOUND", "CREDITS_ART", "CREDITS_THANKS"]
+## Licencias de las fuentes (SIL OFL 1.1): la licencia pide incluir su texto con el juego.
+const FONT_LICENSES: Array[String] = ["res://assets/fonts/OFL_Baloo2.txt", "res://assets/fonts/OFL_Nunito.txt"]
 
 var body: VBoxContainer
 var _scroll: ScrollContainer
@@ -23,7 +25,7 @@ func _ready() -> void:
 	dim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(dim)
 	var column := UIStyle.make_centered_panel(self, 1200.0)
-	column.add_child(UIStyle.make_title("CREDITS_TITLE", 34))
+	column.add_child(UIStyle.make_title("CREDITS_TITLE", UIStyle.SIZE_SUBTITLE))
 	_scroll = ScrollContainer.new()
 	_scroll.custom_minimum_size = Vector2(1140, 640)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -60,10 +62,14 @@ func _process(delta: float) -> void:
 func _fill() -> void:
 	_locale = TranslationServer.get_locale()
 	for key in TEAM_KEYS:
-		_paragraph(tr(key), 20)
-	_paragraph(tr("CREDITS_GODOT_TITLE"), 24, UIStyle.COLOR_HIGHLIGHT)
-	_paragraph(Engine.get_license_text(), 14)
-	_paragraph(tr("CREDITS_THIRD_PARTY_TITLE"), 24, UIStyle.COLOR_HIGHLIGHT)
+		_paragraph(tr(key), UIStyle.SIZE_DETAIL)
+	_paragraph(tr("CREDITS_FONTS_TITLE"), UIStyle.SIZE_SECTION, UIStyle.COLOR_HIGHLIGHT)
+	_paragraph(tr("CREDITS_FONTS"), UIStyle.SIZE_DETAIL)
+	for path in FONT_LICENSES:
+		_paragraph(FileAccess.get_file_as_string(path).strip_edges(), UIStyle.SIZE_DETAIL)
+	_paragraph(tr("CREDITS_GODOT_TITLE"), UIStyle.SIZE_SECTION, UIStyle.COLOR_HIGHLIGHT)
+	_paragraph(Engine.get_license_text(), UIStyle.SIZE_DETAIL)
+	_paragraph(tr("CREDITS_THIRD_PARTY_TITLE"), UIStyle.SIZE_SECTION, UIStyle.COLOR_HIGHLIGHT)
 	var info := Engine.get_copyright_info()
 	var lines: PackedStringArray = []
 	for component: Dictionary in info:
@@ -71,7 +77,7 @@ func _fill() -> void:
 		for p: Dictionary in component.get("parts", []):
 			parts.append("%s (%s)" % [", ".join(PackedStringArray(p.get("copyright", []))), p.get("license", "")])
 		lines.append("%s: %s" % [component.get("name", ""), "; ".join(parts)])
-	_paragraph("\n".join(lines), 13)
+	_paragraph("\n".join(lines), UIStyle.SIZE_DETAIL)
 
 
 func _paragraph(text: String, size: int, color := Color.WHITE) -> void:

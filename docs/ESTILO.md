@@ -1,6 +1,6 @@
 # Estilo visual: estado actual y propuesta de dirección de arte
 
-**Estado**: borrador para aprobar. **No se cambia ningún archivo del juego** hasta que el equipo apruebe la dirección de arte (sección 4).
+**Estado**: ✅ aprobada por el equipo (2026-12-02) con ajustes: nada por debajo de 20 en la interfaz. Se aplica en la Fase 11 (`docs/fases/FASE_11.md`). Los cambios que salieron al aplicarla están marcados con su decisión (D-0xx en `docs/DECISIONES.md`).
 **Objetivo**: mejorar los gráficos **sin cambiar la jugabilidad**.
 
 Imágenes de apoyo:
@@ -115,7 +115,7 @@ Todo se dibuja con figuras hechas en el código. El proyecto tiene **0 modelos 3
 5. **Coherencia**: todo color sale de la paleta, toda medida de la tabla de escala y todo texto de la escala tipográfica.
 
 ### 4.1 Paleta (36 colores en 5 grupos)
-Ver [`docs/arte/paleta_y_fuentes.png`](arte/paleta_y_fuentes.png).
+Ver [`docs/arte/paleta_y_fuentes.png`](arte/paleta_y_fuentes.png). Es un archivo de datos: `art/palette.tres` (en el código, `Palette.color("ocre")`). La herramienta `tools/arte/paleta_colores.py` pasó los colores del proyecto a la paleta; qué cambió y qué se dejó a propósito está en [`docs/arte/informe_colores.md`](arte/informe_colores.md).
 
 | Grupo | Colores |
 |---|---|
@@ -126,7 +126,7 @@ Ver [`docs/arte/paleta_y_fuentes.png`](arte/paleta_y_fuentes.png).
 | Interfaz (sale del ícono) | Azul noche `#12212F`, Azul panel `#1D3447`, Turquesa `#1E9DB5`, Naranja pez `#F28C28`, Dorado moneda `#F5C542`, Blanco hueso `#F5F7FA`, Verde bien `#5BBF6A`, Rojo alerta `#E05A4F` |
 
 **Reglas**
-- Fachadas con saturación de 25 a 55 % y brillo de 85 a 97 %.
+- Fachadas con saturación de 25 a 55 % y brillo de 85 a 97 %. Excepción: la paleta aprobada trae Ocre (61 %) y Terracota (58 %) un poco más saturados, y Lila y Menta un poco por debajo del brillo mínimo; se dejan así porque la paleta se aprobó tal cual (D-116).
 - Colores fuertes (saturación de 60 % o más) solo en letreros, toldos, productos, la interfaz y lo que se puede usar.
 - Nada negro puro ni blanco puro: brillo entre 12 y 96 %.
 - Sol cálido y sombras frías (luz ambiente azulada).
@@ -149,25 +149,30 @@ Ver [`docs/arte/paleta_y_fuentes.png`](arte/paleta_y_fuentes.png).
 | Pescados | Tamaño real (0,30 a 0,70 m), sin agrandar |
 | Rejilla de construcción | 0,5 m (no cambia) |
 
-Cada pack de modelos se calibra a esta tabla, y su factor de escala se anota en `docs/CREDITOS.md`.
+Cada pack de modelos se calibra a esta tabla, y su factor de escala se anota en `docs/CREDITOS.md`. La tabla está en el código: `art/art_scale.gd`. Los locales usan puerta doble de 1,6 m y Girón portones dobles; la iglesia y el centro comercial conservan sus puertas grandes (D-103).
 
 ### 4.3 Fuentes
 - **Baloo 2** para títulos, logo, letreros en 3D y botones grandes. Es redonda y amable, y tiene ñ y tildes.
 - **Nunito** para el texto, los números y el HUD. Se lee muy bien en tamaño pequeño.
 - Las dos son de **Google Fonts, con licencia SIL OFL**: gratis, con uso comercial permitido. Se incluye el texto de la licencia en el juego (Créditos) y en `docs/CREDITOS.md`.
-- **Escala tipográfica de 5 tamaños** (a 1920×1080): 48 (título), 34 (subtítulo), 26 (sección), 22 (texto) y 18 (detalle). En el HUD, nada por debajo de 20.
-- **Texto en 3D, 3 tamaños** (alto de las mayúsculas): letrero 30 cm, indicación 14 cm, globo de cliente 11 cm.
+- **Escala tipográfica de 5 tamaños** (a 1920×1080): 48 (título), 34 (subtítulo), 26 (sección), 22 (texto) y 20 (detalle). **Nada por debajo de 20 en toda la interfaz.** Están en `ui/ui_style.gd` (`UIStyle.SIZE_*`).
+- **Texto en 3D** (alto de las mayúsculas), en `art/art_text.gd`:
+  - letrero 30 cm (Baloo 2);
+  - indicación 14 cm (Nunito): qué se puede hacer, para leer de lejos ("E: comprar");
+  - globo **7 cm** (Nunito): lo que dicen o hacen las personas, el estado de las cosas y el nombre de los objetos ("Caneca de basura"). Se pensó en 11 cm, pero a esa medida los globos de la fila se salían de la pantalla frente a la carretilla y los de dos clientes vecinos se juntaban (D-099). El globo va anclado por abajo, 7 cm sobre la cabeza o el sombrero, en tres líneas cortas (pedido, tipo de cliente y paciencia) de hasta 1,5 m; "Paciencia 88%" no se parte; se desvanece a menos de 1,6 m de la cámara, y en la fila de la tienda el globo de los puestos impares empieza encima del globo del vecino de adelante (D-113, D-122);
+  - **de cerca, 4 cm**: solo lo escrito en objetos pequeños que se leen a un brazo de distancia (la pizarra de precios y el avance en la tabla de picar), porque ahí no caben letras más grandes (D-100).
+- Las letras 3D se dibujan rasterizadas con mipmaps, a buen tamaño (128 px los letreros, 96 las indicaciones y los globos, 64 lo "de cerca"), con contorno azul noche grueso (los nombres de objetos, uno más fino: de lejos el grueso se come la letra) (D-123). Las MSDF de estas fuentes variables dejaban manchas negras en la B, el 8 y otras letras (D-117).
 - Las mismas fuentes se usan en las imágenes de Steam y en los íconos de logros, en lugar de Inter.
 - Si no les gustan, la alternativa es **Fredoka** para títulos e **Inter** para texto (también OFL).
 
 ### 4.4 Materiales
-- **Cuatro materiales base compartidos**:
+- **Cuatro materiales base compartidos** (en `art/materials/`, se reparten con `art/art_materials.gd`):
   - mate (rugosidad 0,85);
   - barniz (0,45);
   - vidrio (transparente, 0,1);
   - acero (0,35, metálico 0,6).
 - **Hielo y agua**, con material propio.
-- **Una textura-paleta de 256×256 por kit.**
+- **Una textura-paleta de 256×256 por kit** (para los modelos con coordenadas de textura). Las figuras hechas en el proyecto llevan el color en los vértices, que hace lo mismo sin textura.
 - **Opcional**: un detalle sutil de ruido en paredes y pisos (texturas CC0 de ambientCG, de 512 px como máximo).
 
 ### 4.5 Referencias
@@ -188,8 +193,8 @@ No se copia nada; las referencias sirven solo para la forma, el color y la luz.
 ## 5. Plan por pasos
 
 **Reglas para todos los pasos**
-- **No cambian**: colisiones, el espacio de cada mueble en la rejilla, los puntos de interacción, las reglas, los números del balance ni los textos de juego.
-- **Cada paso es una entrega** con capturas antes y después (`docs/arte/antes_despues/`), las pruebas automáticas en verde y una medición de rendimiento: la plaza llena con 450 llamadas de dibujo como máximo (hoy 380) y que la calidad Baja siga liviana.
+- **No cambian**: colisiones, el espacio de cada mueble en la rejilla, los puntos de interacción, las reglas, los números del balance ni los textos de juego. Única excepción: las puertas y los techos de los interiores, para cumplir la tabla de escala (puertas de 2,1 m y techos de 3,0 m); hay pruebas de que el jugador pasa y de que la cámara cabe (D-112).
+- **Cada paso es una entrega** con capturas antes y después (`docs/arte/antes_despues/`), las pruebas automáticas en verde y una medición de rendimiento: la plaza llena con 450 llamadas de dibujo como máximo (hoy 380), revisada en la escena "calle" (la de la Fase 9) y en la "llena" (las 30 personas a la vista, D-120) y que la calidad Baja siga liviana.
 - **Licencias**: todo asset nuevo se anota en `docs/CREDITOS.md` antes de usarlo, con nombre, pack, autor, enlace, licencia, escala y dónde se usa.
 
 | Paso | Qué incluye | Qué prueban ustedes |

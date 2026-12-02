@@ -24,13 +24,13 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 
-	_crosshair = _make_label(root, "•", 30)
+	_crosshair = _make_label(root, "•", UIStyle.SIZE_SECTION)
 	_crosshair.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_crosshair.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_crosshair.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_crosshair.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 
-	_prompt = _make_label(root, "", 26)
+	_prompt = _make_label(root, "", UIStyle.SIZE_SECTION)
 	_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_prompt.offset_top = -220
 	_prompt.offset_bottom = -170
@@ -38,7 +38,7 @@ func _ready() -> void:
 	_prompt.offset_right = 600
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
-	_toast = _make_label(root, "", 28)
+	_toast = _make_label(root, "", UIStyle.SIZE_SECTION)
 	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_toast.offset_top = 40
 	_toast.offset_bottom = 90
@@ -47,15 +47,24 @@ func _ready() -> void:
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast.modulate = UIStyle.COLOR_HIGHLIGHT
 
-	_fps = _make_label(root, "", 20)
+	_fps = _make_label(root, "", UIStyle.SIZE_DETAIL)
 	_fps.position = Vector2(20, 16)
 	_fps.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 
-	_help = _make_label(root, "", 20)
-	_help.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	_help.offset_top = -150
-	_help.offset_left = 20
-	_help.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	# Abajo a la izquierda, de arriba abajo: la guía del primer día y la ayuda de teclas. Arriba de
+	# la pantalla quedan los globos de los clientes de la fila (ahí la guía se les montaba).
+	var bottom_left := VBoxContainer.new()
+	bottom_left.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	bottom_left.offset_left = 20
+	bottom_left.offset_bottom = -16
+	bottom_left.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	bottom_left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bottom_left.add_theme_constant_override("separation", 14)
+	root.add_child(bottom_left)
+	_tutorial = _make_label(bottom_left, "", UIStyle.SIZE_TEXT)
+	_tutorial.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_tutorial.modulate = UIStyle.COLOR_HIGHLIGHT
+	_help = _make_label(bottom_left, "", UIStyle.SIZE_DETAIL)
 	_help.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 
 	# Estado y objetivo van apilados arriba a la derecha: el objetivo siempre queda
@@ -70,17 +79,17 @@ func _ready() -> void:
 	top_right.add_theme_constant_override("separation", 10)
 	root.add_child(top_right)
 
-	_status = _make_label(top_right, "", 26)
+	_status = _make_label(top_right, "", UIStyle.SIZE_SECTION)
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_status.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 
-	_objective = _make_label(top_right, "", 22)
+	_objective = _make_label(top_right, "", UIStyle.SIZE_TEXT)
 	_objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_objective.modulate = UIStyle.COLOR_HIGHLIGHT
 	_objective.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 
-	_cart_label = _make_label(root, "", 22)
+	_cart_label = _make_label(root, "", UIStyle.SIZE_TEXT)
 	_cart_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	_cart_label.offset_left = -620
 	_cart_label.offset_right = -24
@@ -90,9 +99,6 @@ func _ready() -> void:
 	_cart_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_cart_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 
-	_tutorial = _make_label(root, "", 21)
-	_tutorial.position = Vector2(20, 110)
-	_tutorial.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 
 	GameState.notify.connect(func(text: String) -> void: show_toast(text, 2.5))
 	Settings.settings_changed.connect(_refresh)
@@ -193,17 +199,19 @@ func get_status_text() -> String:
 const TUTORIAL_STEPS: Array[String] = ["bought", "prices", "prepared", "sold", "day_done"]
 
 
-## Guía del primer día: lista de pasos con ✓ (se oculta al completarla).
+## Guía del primer día, compacta: el título con el avance (2/5) y el paso que sigue (se oculta al
+## completarla).
 func _update_tutorial() -> void:
 	var done := 0
-	var lines: PackedStringArray = [tr("TUTORIAL_TITLE")]
+	var next := ""
 	for step in TUTORIAL_STEPS:
 		var ok := bool(GameState.tutorial.get(step, true))
 		if ok:
 			done += 1
-		lines.append("%s %s" % ["✓" if ok else "○", tr("TUTORIAL_" + step.to_upper())])
+		elif next == "":
+			next = tr("TUTORIAL_" + step.to_upper())
 	_tutorial.visible = done < TUTORIAL_STEPS.size() and not GameState.is_at_property()
-	_tutorial.text = "\n".join(lines)
+	_tutorial.text = "%s (%d/%d)\n○ %s" % [tr("TUTORIAL_TITLE"), done, TUTORIAL_STEPS.size(), next]
 
 
 func is_tutorial_visible() -> bool:

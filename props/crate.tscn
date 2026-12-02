@@ -3,7 +3,9 @@
 [ext_resource type="Script" path="res://props/pickable_item.gd" id="1_item"]
 
 [sub_resource type="StandardMaterial3D" id="mat"]
-albedo_color = Color(0.72, 0.52, 0.3, 1)
+roughness = 0.85
+metallic_specular = 0.2
+albedo_color = Color(0.6588, 0.4549, 0.2471, 1)
 
 [sub_resource type="BoxMesh" id="mesh"]
 material = SubResource("mat")

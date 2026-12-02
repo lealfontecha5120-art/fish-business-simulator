@@ -28,7 +28,7 @@ func _ready() -> void:
 
 	var column := UIStyle.make_centered_panel(self, 1560.0)
 	_panel = column.get_parent() as Control
-	column.add_child(UIStyle.make_title("OPT_TITLE", 36))
+	column.add_child(UIStyle.make_title("OPT_TITLE", UIStyle.SIZE_SUBTITLE))
 
 	var grid := GridContainer.new()
 	_grid = grid

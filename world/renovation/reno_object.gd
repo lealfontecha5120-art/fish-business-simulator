@@ -22,7 +22,8 @@ var done := false
 var progress := 0.0
 var site: RenovationSite
 
-var _material := StandardMaterial3D.new()
+## Copia propia del material mate (cambia de color al trabajarlo).
+var _material := ArtMaterials.base(ArtMaterials.Kind.MATTE).duplicate() as StandardMaterial3D
 var _mesh: MeshInstance3D
 var _particles: CPUParticles3D
 
@@ -39,7 +40,6 @@ func _build() -> void:
 	var box := BoxMesh.new()
 	box.size = size
 	_material.albedo_color = color
-	_material.roughness = 0.9
 	if color.a < 1.0:
 		_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	box.material = _material

@@ -1,16 +1,49 @@
 class_name UIStyle
 extends RefCounted
-## Estilo visual provisional de la interfaz (colores, tamaños, botones).
-## En la fase de arte se reemplazará por un tema definitivo.
+## Estilo de la interfaz (colores, letras, tamaños, botones).
+## Letras (docs/ESTILO.md 4.3): Baloo 2 en títulos y botones; Nunito en el texto y los números.
+## Escala de 5 tamaños a 1920×1080; nada por debajo de 20 en toda la interfaz.
 
-const COLOR_PANEL := Color(0.07, 0.13, 0.19, 0.94)
+const COLOR_PANEL := Color(0.07, 0.13, 0.19, 0.97)
 const COLOR_BUTTON := Color(0.13, 0.24, 0.33)
 const COLOR_ACCENT := Color(0.12, 0.62, 0.72)
 const COLOR_ACCENT_DARK := Color(0.08, 0.45, 0.53)
 const COLOR_TEXT := Color(0.96, 0.97, 0.98)
 const COLOR_HIGHLIGHT := Color(0.95, 0.69, 0.2)
 
+## Escala tipográfica: título, subtítulo, sección, texto y detalle.
+const SIZE_TITLE := 48
+const SIZE_SUBTITLE := 34
+const SIZE_SECTION := 26
+const SIZE_TEXT := 22
+const SIZE_DETAIL := 20
+const SIZES: Array[int] = [SIZE_TITLE, SIZE_SUBTITLE, SIZE_SECTION, SIZE_TEXT, SIZE_DETAIL]
+const FONT_TITLE_PATH := "res://assets/fonts/Baloo2[wght].ttf"
+const FONT_TEXT_PATH := "res://assets/fonts/Nunito[wght].ttf"
+
 static var _theme: Theme
+static var _fonts := {}
+
+
+## Baloo 2 (títulos, botones y letreros) con el peso pedido (400 a 800).
+static func font_title(weight := 700) -> FontVariation:
+	return _font(FONT_TITLE_PATH, weight)
+
+
+## Nunito (texto, números y HUD) con el peso pedido (200 a 1000).
+static func font_text(weight := 600) -> FontVariation:
+	return _font(FONT_TEXT_PATH, weight)
+
+
+static func _font(path: String, weight: int) -> FontVariation:
+	var key := "%s:%d" % [path, weight]
+	if not _fonts.has(key):
+		var v := FontVariation.new()
+		v.base_font = load(path) as FontFile
+		# Las claves son etiquetas OpenType en número ("wght" = peso); con texto no se aplican.
+		v.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): weight}
+		_fonts[key] = v
+	return _fonts[key]
 
 
 static func get_theme() -> Theme:
@@ -21,7 +54,8 @@ static func get_theme() -> Theme:
 
 static func _build_theme() -> Theme:
 	var t := Theme.new()
-	t.default_font_size = 24
+	t.default_font = font_text(600)
+	t.default_font_size = SIZE_TEXT
 
 	var normal := _box(COLOR_BUTTON)
 	var hover := _box(COLOR_ACCENT)
@@ -39,6 +73,9 @@ static func _build_theme() -> Theme:
 		t.set_color("font_hover_color", type, COLOR_TEXT)
 		t.set_color("font_pressed_color", type, COLOR_TEXT)
 		t.set_color("font_focus_color", type, COLOR_TEXT)
+		# Botones de los menús en Nunito gruesa (Baloo 2 a 22 se veía más pequeña que el texto
+		# mínimo); los botones grandes (make_button) van en Baloo 2 a tamaño de sección.
+		t.set_font("font", type, font_text(800))
 
 	var panel := _box(COLOR_PANEL)
 	panel.set_content_margin_all(32)
@@ -64,14 +101,18 @@ static func make_button(text_key: String) -> Button:
 	var b := Button.new()
 	b.text = text_key
 	b.custom_minimum_size = Vector2(340, 56)
+	b.add_theme_font_override("font", font_title(700))
+	b.add_theme_font_size_override("font_size", SIZE_SECTION)
 	return b
 
 
-static func make_title(text_key: String, font_size := 40) -> Label:
+## Título centrado. Desde el tamaño de sección va en Baloo 2; más pequeño, en Nunito.
+static func make_title(text_key: String, font_size := SIZE_SUBTITLE) -> Label:
 	var l := Label.new()
 	l.text = text_key
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_font_override("font", font_title(700) if font_size >= SIZE_SECTION else font_text(700))
 	return l
 
 

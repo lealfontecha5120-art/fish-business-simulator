@@ -33,6 +33,10 @@ window/size/window_height_override=900
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[gui]
+
+theme/custom_font="res://assets/fonts/nunito_texto.tres"
+
 [internationalization]
 
 locale/translations=PackedStringArray("res://translations/textos.es.translation", "res://translations/textos.en.translation")

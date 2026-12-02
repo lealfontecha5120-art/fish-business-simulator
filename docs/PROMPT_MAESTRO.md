@@ -28,7 +28,7 @@ Empiezas vendiendo pescado con una carretilla en las calles del Área Metropolit
 - Modelo de negocio: pago único, sin microtransacciones ni moneda premium.
 - Idiomas: español (base) e inglés al lanzamiento. Todos los textos traducibles desde el inicio, nunca escritos dentro del código.
 - Estilo visual: low-poly semirrealista, limpio, luminoso y de colores saturados suaves, en la línea de "Supermarket Simulator" (Nokta Games). Interfaz clara con iconos grandes. Se inspira, NUNCA se copian assets, logos ni interfaces exactas.
-- Assets: solo CC0 o licencias con uso comercial permitido (Kenney, Quaternius, Poly Haven, ambientCG, Mixamo, Freesound CC0/CC-BY). Nada CC-BY-NC. Cada asset se registra en CREDITOS.md.
+- Assets: solo CC0 o licencias con uso comercial permitido (Kenney, Quaternius, Poly Haven, ambientCG, Mixamo, Freesound CC0/CC-BY). Nada CC-BY-NC. Cada asset se registra en docs/CREDITOS.md.
 - Datos de balance (precios, especies, zonas, herramientas, clientes) en Resources de Godot (.tres), separados del código, editables sin programar.
 - Git: rama main siempre estable; cada fase en una rama "fase-N"; el equipo prueba y aprueba antes de unir.
 - Ambientación: ciudad ficticia inspirada en Bucaramanga, Floridablanca, Girón y Piedecuesta, con barrios, negocios y personajes inventados. Noruega es la primera zona internacional (fin de juego).
@@ -132,7 +132,7 @@ Empleados con habilidades y sueldo, delivery, venta a restaurantes con contratos
 - FASE 9 — Pulido, audio, accesibilidad, inglés, optimización en el equipo mínimo, integración con Steam, lanzamiento.
 
 ## 8. PROTOCOLO DE TRABAJO (OBLIGATORIO)
-1. Mantén actualizados docs/GDD.md, docs/DECISIONES.md, docs/ROADMAP.md y CREDITOS.md.
+1. Mantén actualizados docs/GDD.md, docs/DECISIONES.md, docs/ROADMAP.md y docs/CREDITOS.md.
 2. Al empezar cada fase: qué harás, qué NO harás y cómo sabremos que está terminado.
 3. Antes de entregar: abre el proyecto con Godot en modo headless, corrige errores y advertencias y ejecuta las pruebas automáticas. Di exactamente qué verificaste y qué no. Nunca afirmes que algo funciona sin haberlo probado.
 4. Al entregar: (a) resumen de lo construido, (b) lista de pruebas paso a paso para el equipo en formato ✅/❌, (c) errores conocidos, (d) 3 preguntas de diversión/balance, (e) propuesta de la siguiente fase.

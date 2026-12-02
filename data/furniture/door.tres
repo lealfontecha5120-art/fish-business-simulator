@@ -12,5 +12,5 @@ required_reputation = 0.0
 cells = Vector2i(2, 1)
 height = 3.0
 shape = 8
-color = Color(0.92, 0.9, 0.85, 1)
-accent_color = Color(0.45, 0.3, 0.2, 1)
+color = Color(0.9569, 0.9373, 0.902, 1)
+accent_color = Color(0.4196, 0.2667, 0.1608, 1)

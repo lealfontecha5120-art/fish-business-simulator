@@ -10,8 +10,8 @@ static func build(data: FurnitureData) -> Node3D:
 	var w := fp.x
 	var d := fp.y
 	var h := data.height
-	var main := _mat(data.color)
-	var accent := _mat(data.accent_color)
+	var main := _mat(data.color, data.finish)
+	var accent: Material = ArtMaterials.ice() if data.icy_top else _mat(data.accent_color)
 	if data.model_scene:
 		# Modelo de un pack (CC0): se escala para ocupar su espacio en la rejilla.
 		var model := data.model_scene.instantiate()
@@ -26,11 +26,12 @@ static func build(data: FurnitureData) -> Node3D:
 		FurnitureData.Shape.GLASS_CASE:
 			_box(root, Vector3(w, h * 0.55, d), Vector3(0, h * 0.275, 0), main)
 			_box(root, Vector3(w * 0.96, h * 0.42, d * 0.9), Vector3(0, h * 0.76, 0), _glass(data.accent_color))
-			_box(root, Vector3(w * 0.8, 0.05, d * 0.6), Vector3(0, h * 0.57, 0), _mat(Color(0.82, 0.93, 1.0)))
+			# Bandeja de hielo donde se acuesta el pescado.
+			_box(root, Vector3(w * 0.8, 0.05, d * 0.6), Vector3(0, h * 0.57, 0), ArtMaterials.ice())
 		FurnitureData.Shape.FRIDGE:
 			_box(root, Vector3(w, h, d), Vector3(0, h * 0.5, 0), main)
 			_box(root, Vector3(w * 0.9, h * 0.9, 0.02), Vector3(0, h * 0.5, -d * 0.5 - 0.01), accent)
-			_box(root, Vector3(0.05, h * 0.3, 0.05), Vector3(w * 0.35, h * 0.55, -d * 0.5 - 0.05), _mat(Color(0.3, 0.3, 0.32)))
+			_box(root, Vector3(0.05, h * 0.3, 0.05), Vector3(w * 0.35, h * 0.55, -d * 0.5 - 0.05), _mat(Color(0.549, 0.5804, 0.6118), ArtMaterials.Kind.STEEL))
 		FurnitureData.Shape.CHEST:
 			_box(root, Vector3(w, h, d), Vector3(0, h * 0.5, 0), main)
 			_box(root, Vector3(w * 0.96, 0.05, d * 0.96), Vector3(0, h + 0.025, 0), accent)
@@ -41,32 +42,40 @@ static func build(data: FurnitureData) -> Node3D:
 			var crown_y := h - crown
 			if crown_y - crown > 0.35:
 				_cylinder(root, 0.05, crown_y - crown * 0.5 - 0.3, Vector3(0, 0.3 + (crown_y - crown * 0.5 - 0.3) * 0.5, 0),
-					_mat(Color(0.45, 0.32, 0.2)))
+					_mat(Color(0.4824, 0.3529, 0.2353)))
 			else:
 				crown_y = h * 0.72
 			_sphere(root, crown, Vector3(0, crown_y, 0), accent)
 		FurnitureData.Shape.SIGN:
-			_box(root, Vector3(0.06, h, 0.06), Vector3(-w * 0.4, h * 0.5, 0), _mat(Color(0.3, 0.3, 0.32)))
-			_box(root, Vector3(0.06, h, 0.06), Vector3(w * 0.4, h * 0.5, 0), _mat(Color(0.3, 0.3, 0.32)))
+			# Los parales van detrás del tablero (no lo atraviesan ni parpadean con él).
+			_box(root, Vector3(0.06, h, 0.06), Vector3(-w * 0.4, h * 0.5, -0.065), _mat(Color(0.549, 0.5804, 0.6118), ArtMaterials.Kind.STEEL))
+			_box(root, Vector3(0.06, h, 0.06), Vector3(w * 0.4, h * 0.5, -0.065), _mat(Color(0.549, 0.5804, 0.6118), ArtMaterials.Kind.STEEL))
 			_box(root, Vector3(w, h * 0.35, 0.06), Vector3(0, h * 0.78, 0), main)
 			_box(root, Vector3(w * 0.8, h * 0.08, 0.07), Vector3(0, h * 0.8, 0), accent)
 		FurnitureData.Shape.WALL:
 			_box(root, Vector3(w, h, 0.15), Vector3(0, h * 0.5, 0), main)
 		FurnitureData.Shape.DOOR:
-			_box(root, Vector3(0.15, h, 0.15), Vector3(-w * 0.5 + 0.075, h * 0.5, 0), main)
-			_box(root, Vector3(0.15, h, 0.15), Vector3(w * 0.5 - 0.075, h * 0.5, 0), main)
-			_box(root, Vector3(w, h * 0.25, 0.15), Vector3(0, h * 0.875, 0), main)
-			_box(root, Vector3(0.05, h * 0.74, w * 0.6), Vector3(-w * 0.5 + 0.18, h * 0.37, w * 0.3), accent)
+			# Hueco de 2,1 x 0,9 m (tabla de escala) con muro encima hasta el alto del mueble,
+			# para que empate con las paredes. Marco de madera barnizada alrededor del hueco.
+			# Sin hoja: abierta se saldría de su espacio en la rejilla y la atravesaría la gente.
+			var jamb := door_jamb(w)
+			var opening := minf(ArtScale.DOOR_HEIGHT, h)
+			_box(root, Vector3(jamb, opening, 0.15), Vector3(-w * 0.5 + jamb * 0.5, opening * 0.5, 0), main)
+			_box(root, Vector3(jamb, opening, 0.15), Vector3(w * 0.5 - jamb * 0.5, opening * 0.5, 0), main)
+			if h > opening:
+				_box(root, Vector3(w, h - opening, 0.15), Vector3(0, (h + opening) * 0.5, 0), main)
+			var trim := _mat(data.accent_color, ArtMaterials.Kind.VARNISH)
+			for side in [-1.0, 1.0]:
+				_box(root, Vector3(0.04, opening, 0.17), Vector3(side * (w * 0.5 - jamb + 0.02), opening * 0.5, 0), trim)
+			_box(root, Vector3(w - jamb * 2.0 + 0.08, 0.06, 0.17), Vector3(0, opening - 0.03, 0), trim)
 		FurnitureData.Shape.TANK:
 			_box(root, Vector3(w, 0.6, d), Vector3(0, 0.3, 0), main)
 			_box(root, Vector3(w * 0.95, h - 0.6, d * 0.9), Vector3(0, 0.6 + (h - 0.6) * 0.5, 0), _glass(data.accent_color))
 			for i in 3:
-				_box(root, Vector3(0.12, 0.06, 0.03), Vector3((i - 1) * w * 0.25, 0.9 + i * 0.12, 0), _mat(Color(1, 0.55, 0.2)))
+				_box(root, Vector3(0.12, 0.06, 0.03), Vector3((i - 1) * w * 0.25, 0.9 + i * 0.12, 0), _mat(Color(0.949, 0.549, 0.1569)))
 		FurnitureData.Shape.LAMP:
 			_cylinder(root, 0.03, h, Vector3(0, h * 0.5, 0), main)
-			var shade := _mat(data.accent_color)
-			shade.emission_enabled = true
-			shade.emission = data.accent_color
+			var shade := _emissive(data.accent_color, 1.0)
 			_cylinder(root, 0.2, 0.25, Vector3(0, h - 0.1, 0), shade)
 		FurnitureData.Shape.BENCH:
 			_box(root, Vector3(w, 0.08, d), Vector3(0, h - 0.04, 0), main)
@@ -75,14 +84,14 @@ static func build(data: FurnitureData) -> Node3D:
 		FurnitureData.Shape.REGISTER:
 			_box(root, Vector3(w, 0.9, d), Vector3(0, 0.45, 0), main)
 			_box(root, Vector3(0.4, 0.15, 0.3), Vector3(0, 0.975, 0), accent)
-			_box(root, Vector3(0.3, 0.2, 0.03), Vector3(0, 1.15, 0.1), _mat(Color(0.3, 0.8, 0.5)))
+			_box(root, Vector3(0.3, 0.2, 0.03), Vector3(0, 1.15, 0.1), _mat(Color(0.5176, 0.7529, 0.3843)))
 		FurnitureData.Shape.SINK:
 			_box(root, Vector3(w, h, d), Vector3(0, h * 0.5, 0), main)
 			_box(root, Vector3(w * 0.6, 0.04, d * 0.6), Vector3(0, h + 0.005, 0), accent)
-			_cylinder(root, 0.025, 0.3, Vector3(0, h + 0.15, d * 0.35), _mat(Color(0.7, 0.7, 0.75)))
+			_cylinder(root, 0.025, 0.3, Vector3(0, h + 0.15, d * 0.35), _mat(Color(0.549, 0.5804, 0.6118), ArtMaterials.Kind.STEEL))
 		FurnitureData.Shape.BED:
 			_box(root, Vector3(w, 0.35, d), Vector3(0, 0.175, 0), main)
-			_box(root, Vector3(w * 0.96, 0.15, d * 0.95), Vector3(0, 0.425, 0), _mat(Color(0.95, 0.95, 0.97)))
+			_box(root, Vector3(w * 0.96, 0.15, d * 0.95), Vector3(0, 0.425, 0), _mat(Color(0.9569, 0.9373, 0.902)))
 			_box(root, Vector3(w, 0.9, 0.08), Vector3(0, 0.45, -d * 0.5 + 0.04), main)
 			_box(root, Vector3(w * 0.8, 0.1, d * 0.2), Vector3(0, 0.55, -d * 0.35), accent)
 			_box(root, Vector3(w * 0.96, 0.05, d * 0.55), Vector3(0, 0.52, d * 0.18), accent)
@@ -95,9 +104,7 @@ static func build(data: FurnitureData) -> Node3D:
 		FurnitureData.Shape.TV:
 			_box(root, Vector3(w, 0.5, d), Vector3(0, 0.25, 0), main)
 			_box(root, Vector3(w * 0.8, h - 0.6, 0.06), Vector3(0, 0.55 + (h - 0.6) * 0.5, 0), _mat(Color(0.08, 0.08, 0.1)))
-			var screen := _mat(data.accent_color)
-			screen.emission_enabled = true
-			screen.emission = data.accent_color * 0.6
+			var screen := _emissive(data.accent_color, 0.6)
 			_box(root, Vector3(w * 0.74, (h - 0.6) * 0.85, 0.02), Vector3(0, 0.55 + (h - 0.6) * 0.5, -0.04), screen)
 		FurnitureData.Shape.FLAG:
 			# Bandera de Colombia en un asta: amarillo (la mitad), azul y rojo.
@@ -117,8 +124,8 @@ static func build(data: FurnitureData) -> Node3D:
 		FurnitureData.Shape.HAMMOCK:
 			# Hamaca de rayas entre dos postes, colgando en el centro.
 			for x in [-w * 0.5 + 0.06, w * 0.5 - 0.06]:
-				_box(root, Vector3(0.1, h, 0.1), Vector3(x, h * 0.5, 0), _mat(Color(0.45, 0.32, 0.2)))
-			var colors := [data.color, data.accent_color, Color(0.15, 0.45, 0.8), Color(0.95, 0.95, 0.9)]
+				_box(root, Vector3(0.1, h, 0.1), Vector3(x, h * 0.5, 0), _mat(Color(0.4824, 0.3529, 0.2353)))
+			var colors := [data.color, data.accent_color, Color(0.1804, 0.3059, 0.5608), Color(0.9569, 0.9373, 0.902)]
 			var segments := 12
 			var span := w - 0.4
 			var hang := h * 0.78
@@ -132,7 +139,7 @@ static func build(data: FurnitureData) -> Node3D:
 				seg.rotation.z = slope
 			# Cuerdas desde los postes hasta la tela
 			for x in [-1.0, 1.0]:
-				_box(root, Vector3(0.22, 0.03, 0.03), Vector3(x * (w * 0.5 - 0.17), hang + 0.02, 0), _mat(Color(0.9, 0.85, 0.7)))
+				_box(root, Vector3(0.22, 0.03, 0.03), Vector3(x * (w * 0.5 - 0.17), hang + 0.02, 0), _mat(Color(0.9451, 0.8667, 0.698)))
 		_:
 			_box(root, Vector3(w, h, d), Vector3(0, h * 0.5, 0), main)
 	return root
@@ -142,8 +149,13 @@ static func build(data: FurnitureData) -> Node3D:
 static func add_collision(body: CollisionObject3D, data: FurnitureData) -> void:
 	var fp := data.footprint(0)
 	if data.shape == FurnitureData.Shape.DOOR:
-		for x in [-fp.x * 0.5 + 0.075, fp.x * 0.5 - 0.075]:
-			_shape(body, Vector3(0.15, data.height, 0.15), Vector3(x, data.height * 0.5, 0))
+		# Choca igual que se ve: los dos marcos y el muro de encima; el hueco queda libre.
+		var jamb := door_jamb(fp.x)
+		var opening := minf(ArtScale.DOOR_HEIGHT, data.height)
+		for x in [-fp.x * 0.5 + jamb * 0.5, fp.x * 0.5 - jamb * 0.5]:
+			_shape(body, Vector3(jamb, opening, 0.15), Vector3(x, opening * 0.5, 0))
+		if data.height > opening:
+			_shape(body, Vector3(fp.x, data.height - opening, 0.15), Vector3(0, (data.height + opening) * 0.5, 0))
 	elif data.shape == FurnitureData.Shape.WALL:
 		_shape(body, Vector3(fp.x, data.height, 0.15), Vector3(0, data.height * 0.5, 0))
 	elif data.shape == FurnitureData.Shape.GLASS_CASE:
@@ -169,18 +181,25 @@ static func _apply_override(node: Node, mat: Material) -> void:
 		_apply_override(child, mat)
 
 
-static func _mat(c: Color) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = c
-	m.roughness = 0.7
-	return m
+## Ancho de cada marco de la puerta: lo que sobra del hueco de 0,9 m, repartido a cada lado.
+static func door_jamb(width: float) -> float:
+	return maxf((width - ArtScale.DOOR_WIDTH) * 0.5, 0.04)
+
+
+## Material base compartido (ArtMaterials): no se modifica, porque lo usan otros muebles.
+static func _mat(c: Color, kind := ArtMaterials.Kind.MATTE) -> StandardMaterial3D:
+	return ArtMaterials.colored(c, kind)
 
 
 static func _glass(c: Color) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(c.r, c.g, c.b, 0.3)
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.roughness = 0.05
+	return ArtMaterials.colored(Color(c.r, c.g, c.b, 0.3), ArtMaterials.Kind.GLASS)
+
+
+## Material que brilla (lámparas y pantallas): una copia, para no cambiar el compartido.
+static func _emissive(c: Color, energy: float) -> StandardMaterial3D:
+	var m := ArtMaterials.colored(c).duplicate() as StandardMaterial3D
+	m.emission_enabled = true
+	m.emission = c * energy
 	return m
 
 

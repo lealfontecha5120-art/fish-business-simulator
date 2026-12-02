@@ -17,8 +17,18 @@ extends StaticBody3D
 		color = value
 		_rebuild()
 
-## Materiales compartidos por color, para no crear uno por bloque.
-static var _material_cache := {}
+## Material base (docs/ESTILO.md 4.4): mate, barniz, vidrio o acero.
+@export var finish := ArtMaterials.Kind.MATTE:
+	set(value):
+		finish = value
+		_rebuild()
+
+## Material propio (hielo o agua, art/materials/): si se pone, se usa en vez del color.
+## Estos bloques no se unen a las mallas grandes.
+@export var custom_material: Material:
+	set(value):
+		custom_material = value
+		_rebuild()
 
 var _mesh_instance: MeshInstance3D
 var _collision: CollisionShape3D
@@ -42,7 +52,7 @@ func _rebuild() -> void:
 	if _mesh_instance:
 		var mesh := BoxMesh.new()
 		mesh.size = size
-		mesh.material = _get_material(color)
+		mesh.material = custom_material if custom_material else ArtMaterials.colored(color, finish)
 		_mesh_instance.mesh = mesh
 		_mesh_instance.position = Vector3(0.0, size.y * 0.5, 0.0)
 
@@ -63,14 +73,3 @@ func detach_visual() -> void:
 		_mesh_instance.queue_free()
 		_mesh_instance = null
 
-
-static func _get_material(c: Color) -> StandardMaterial3D:
-	var key := c.to_html()
-	if not _material_cache.has(key):
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = c
-		mat.roughness = 1.0
-		# Poco brillo: evita que el piso refleje el cielo y se vea azul.
-		mat.metallic_specular = 0.15
-		_material_cache[key] = mat
-	return _material_cache[key]

@@ -17,8 +17,8 @@ func _init() -> void:
 
 
 func _build(column: VBoxContainer) -> void:
-	column.add_child(UIStyle.make_title("WHOLESALE_TITLE", 36))
-	var subtitle := UIStyle.make_title("WHOLESALE_SUBTITLE", 20)
+	column.add_child(UIStyle.make_title("WHOLESALE_TITLE", UIStyle.SIZE_SUBTITLE))
+	var subtitle := UIStyle.make_title("WHOLESALE_SUBTITLE", UIStyle.SIZE_DETAIL)
 	subtitle.modulate = UIStyle.COLOR_HIGHLIGHT
 	column.add_child(subtitle)
 

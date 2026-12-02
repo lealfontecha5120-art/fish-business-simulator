@@ -19,7 +19,7 @@ func _init() -> void:
 
 
 func _build(column: VBoxContainer) -> void:
-	column.add_child(UIStyle.make_title("MAP_TITLE", 34))
+	column.add_child(UIStyle.make_title("MAP_TITLE", UIStyle.SIZE_SUBTITLE))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
 	column.add_child(row)
@@ -31,12 +31,12 @@ func _build(column: VBoxContainer) -> void:
 	card.add_theme_constant_override("separation", 10)
 	row.add_child(card)
 	_card_title = make_label("", 0, false)
-	_card_title.add_theme_font_size_override("font_size", 28)
+	_card_title.add_theme_font_size_override("font_size", UIStyle.SIZE_SECTION)
 	_card_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	card.add_child(_card_title)
 	_card_body = make_label("", 0, false)
 	_card_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_card_body.add_theme_font_size_override("font_size", 20)
+	_card_body.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
 	card.add_child(_card_body)
 	_buy = UIStyle.make_button("")
 	_buy.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED

@@ -6,7 +6,7 @@ extends Control
 const COLOR_GAIN := Color(0.42, 0.85, 0.5)
 const COLOR_LOSS := Color(0.95, 0.42, 0.38)
 const COLOR_AXIS := Color(1, 1, 1, 0.35)
-const LABEL_SIZE := 16
+const LABEL_SIZE := UIStyle.SIZE_DETAIL
 
 ## Ganancia de cada día, del más viejo al más nuevo.
 var values: Array[float] = []
