@@ -251,6 +251,7 @@ func _test_steam_demo_export() -> void:
 	check(cfg.get_value("preset.0", "platform", "") == "Windows Desktop" and cfg.get_value("preset.1", "custom_features", "") == "demo",
 		"hay exportación para Windows y para la demo")
 	check(str(cfg.get_value("preset.0", "exclude_filter", "")).contains("tests/*"), "las pruebas no van dentro del juego exportado")
+	check(FileAccess.file_exists("res://marketing/.gdignore"), "las imágenes de la tienda de Steam no van dentro del juego exportado")
 	check(FileAccess.file_exists("res://icon.ico") and load("res://icon.png") != null, "el juego tiene ícono (también para Windows)")
 	check(bool(ProjectSettings.get_setting("rendering/rendering_device/fallback_to_opengl3", false)),
 		"si la tarjeta de video no soporta Vulkan/DirectX 12, el juego usa OpenGL")

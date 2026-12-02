@@ -17,3 +17,4 @@ Generado con `tools/marketing/capture_marketing.tscn` (capturas sin interfaz) y 
 - Para nuevas capturas dentro del juego: **F10** oculta la interfaz y **F12** guarda la imagen.
 - Fuente del título: **Inter Display Bold** (licencia SIL Open Font License 1.1, uso comercial permitido).
 - El fondo de la biblioteca está agrandado desde 1920×1080. Para la versión final, conviene una captura a mayor resolución o una ilustración.
+- La carpeta tiene un archivo `.gdignore`: Godot no la importa y no entra en el `.exe` exportado (son unos 5 MB).
