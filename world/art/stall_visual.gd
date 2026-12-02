@@ -168,6 +168,4 @@ static func _sign_board(mb: MeshBuilder, sign: Label3D) -> void:
 	mb.add_box(Vector3(width + 0.3, 0.95, 0.06), p + Vector3(0, 0, -0.06), Palette.color("madera_oscura"))
 	mb.add_box(Vector3(width + 0.42, 0.08, 0.08), p + Vector3(0, -0.5, -0.05), Palette.color("madera_clara"))
 	mb.add_box(Vector3(width + 0.42, 0.08, 0.08), p + Vector3(0, 0.5, -0.05), Palette.color("madera_clara"))
-	# Dos soportes hasta el toldo.
-	for sx: float in [-1.0, 1.0]:
-		mb.add_box(Vector3(0.06, 0.5, 0.06), p + Vector3(sx * width * 0.4, -0.65, -0.08), Palette.color("hierro"))
+	# (El tablero se apoya en el borde del toldo: los soportes colgaban por debajo del faldón.)

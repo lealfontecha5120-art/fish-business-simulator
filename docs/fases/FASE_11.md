@@ -256,7 +256,7 @@ Un revisor que no hizo el trabajo comparó las capturas de antes y después con 
 
 ---
 
-## Paso 3: reemplazo de assets 🚧
+## Paso 3: reemplazo de assets ✅
 
 ### Qué se hizo
 - **Personas nuevas** (`npc/npc_visuals.gd`, D-139), hechas en el proyecto:
@@ -268,9 +268,9 @@ Un revisor que no hizo el trabajo comparó las capturas de antes y después con 
   - el globo de texto sigue anclado encima de lo más alto de cada persona.
 - **Kit propio por zona** (D-140), sobre los bloques de cada escena (el choque y el lugar de todo se quedan iguales; mallas por trozos de 24 m; solo techos, aleros y balcones proyectan sombra):
   - **Plaza** (`world/art/plaza_kit.gd`): techo de láminas de zinc con cerchas de hierro y canales, columnas con capitel que terminan bajo la cercha, **puestos de madera con lona a rayas** y flecos, cajas con **montones de frutas y verduras** de pocas caras que sobresalen del borde (D-147), zócalo de baldosa azul cielo, ventanas altas y el letrero de la plaza;
-  - **Girón** (`world/art/giron_kit.gd`): casas blancas de cal con **tejas de barro** de media caña, aleros con canecillos, ventanas de madera con barrotes torneados, balcones, portones con tableros, la **iglesia** con campanario, arcos y cruz, y la **calle empedrada**: piedras planas de dos tonos en hiladas trabadas que se apagan a 40 m (D-148);
+  - **Girón** (`world/art/giron_kit.gd`): casas blancas de cal con **tejas de barro** de media caña, aleros con canecillos, ventanas de madera con barrotes torneados, balcones, portones con tableros, la **iglesia** con campanarios, arcos, cruces y un remate de fachada entre las torres con el nombre en una placa pintada, y la **calle empedrada**: piedras planas de dos tonos en hiladas trabadas que se apagan a 40 m (D-148);
   - **Floridablanca** (`world/art/floridablanca_kit.gd`): torres con **ventanas en cada piso** (marcos de aluminio), placas de entrepiso, balcones con baranda, avisos de los locales del primer piso, remates en las terrazas y el centro comercial con fachada de vidrio;
-  - **Noruega** (`world/art/noruega_kit.gd`): **casas de tablas** rojo falu, ocre y blanco con esquineros y base de piedra, techos a dos aguas con frontón, ventanas blancas con cruz, puertas de madera, el **muelle de tablas** de dos tonos que se apagan a 30 m (D-144, D-148) y la lonja, con FISKEHALLEN en letrero grande (D-149).
+  - **Noruega** (`world/art/noruega_kit.gd`): **casas de tablas** rojo falu, ocre y blanco con esquineros y base de piedra, techos a dos aguas con frontón, ventanas blancas con cruz, puertas de madera, el **muelle de tablas** de dos tonos casi iguales, en trozos de 6 m que se apagan a 18 m (D-144, D-148) y la lonja, con FISKEHALLEN en letrero grande (D-149).
 - **Puesto del mayorista y de la ferretería** (`world/art/stall_visual.gd`, D-146) en la plaza, Girón, Floridablanca y Noruega: mostrador de tablas con borde de zinc, cajas de icopor con hielo y pescados (en la ferretería, tabla de cuchillos y nevera de icopor), báscula con reloj, toldo de rayas con faldón y flecos sobre sus parales, y el nombre en un tablero (antes flotaba). El choque y el punto de uso no cambian.
 - **Adornos** (`world/art/decor_kit.gd`, D-141): árboles con copa de esferas (la copa se corre si choca con un toldo o un letrero), bancas con tablas y espaldar, faroles con brazo, **botes** con proa, borda y cabina, bolardos y montones de nieve.
 - **Local abandonado** (D-142): bolsas de basura amarradas, cajas de cartón rotas, manchas de un solo polígono irregular (también en la pescadería), grietas en zigzag, **baldosas partidas** con grietas, **vidrios rotos** con grietas en estrella y **telarañas** en las esquinas mientras quede suciedad (se van al terminar la limpieza). La baldosa nueva queda como el resto del piso.
@@ -288,9 +288,9 @@ Un revisor que no hizo el trabajo comparó las capturas de antes y después con 
 ### Rendimiento (después del Paso 3, versión final)
 | Escena | Renderizador | Calidad | Llamadas de dibujo (sombras) | Paso 2 | Cambio | Triángulos |
 |---|---|---|---|---|---|---|
-| Plaza "calle" | Forward+ | Media | **232** (121) | 272 (105) | −15 % | 205 mil |
+| Plaza "calle" | Forward+ | Media | **226** (116) | 272 (105) | −17 % | 205 mil |
 | Plaza "calle" | Forward+ | Baja | 152 (41) | 204 (36) | −25 % | 172 mil |
-| Plaza "llena" | Forward+ | Media | **289** (168) | 418 (165) | −31 % | 265 mil |
+| Plaza "llena" | Forward+ | Media | **283** (163) | 418 (165) | −32 % | 265 mil |
 | Barrio "calle" | Forward+ | Media | 207 (107) | 224 (109) | −8 % | 188 mil |
 | Barrio "calle" | Forward+ | Baja | 135 (35) | 151 (36) | −11 % | 120 mil |
 | Plaza "calle" | OpenGL | Media | **236** | 276 | −14 % | 205 mil |
@@ -298,12 +298,13 @@ Un revisor que no hizo el trabajo comparó las capturas de antes y después con 
 | Plaza "llena" | OpenGL | Media | **293** | 422 | −31 % | 265 mil |
 | Barrio "calle" | OpenGL | Media | 212 | 229 | −7 % | 188 mil |
 
-- Las llamadas de dibujo bajan en todas las escenas: cada persona es una sola malla (antes cinco piezas, D-139) y los kits unen los bloques de cada zona en trozos de 24 m. La plaza "llena" queda en 289, muy por debajo del límite de 450.
+- Las llamadas de dibujo bajan en todas las escenas: cada persona es una sola malla (antes cinco piezas, D-139) y los kits unen los bloques de cada zona en trozos de 24 m. La plaza "llena" queda en 283, muy por debajo del límite de 450.
 - Los triángulos de la plaza suben por el techo de zinc, las cerchas, los puestos y la fruta (en la ronda 1 la fruta sola sumaba unos 200 mil; con montones de pocas caras, D-147, quedan 265 mil en la escena "llena").
 - Interiores (llamadas de dibujo de cada vista, con la herramienta de capturas): casa amoblada, sala 81 y cocina 88; pescadería con muebles, clientes y pescado, 95; local abandonado, 66 y 81.
 - Baja sigue más liviana que antes (plaza 152, barrio 135).
+- Las dos líneas de la plaza en Media con Forward+ son la medición final (con los arreglos de la ronda 2); las de Baja, OpenGL y el barrio son de la ronda 2 (los arreglos solo tocan la plaza y cambian poco).
 
-### Revisión independiente
+### Revisión independiente (3 rondas)
 Un revisor que no hizo el trabajo comparó las capturas de antes y después con ESTILO.md.
 - **Ronda 1: no pasa** (12 hallazgos, uno alto). Se corrigió:
   - los muebles nuevos quedaban de espaldas contra la pared (estufa, neveras, biblioteca, lavaplatos, TV): con rotación 0 el frente mira hacia el cuarto, y una prueba lo revisa (D-145);
@@ -322,14 +323,14 @@ Un revisor que no hizo el trabajo comparó las capturas de antes y después con 
   - las baldosas rotas no se dibujaban (las caras estaban al revés y solo se veía el fondo oscuro): ahora se ven los pedazos, y una prueba revisa las caras;
   - el puesto del mayorista de la plaza flotaba (la escena no tiene parales): salen de las esquinas del mostrador, y una prueba revisa que los 4 puestos se apoyen y conserven su choque;
   - la nevera de la tienda no mostraba repisas ni productos: ahora es hueca por delante y se ven por el vidrio;
-  - "Catedral de San Juan" flotaba encima de la iglesia y lo cortaban las torres: va en una placa pintada en la fachada, entre los campanarios, en dos líneas;
+  - "Catedral de San Juan" flotaba encima de la iglesia y lo cortaban las torres: la iglesia tiene un remate de fachada entre los campanarios y el nombre va en una placa pintada sobre él, en dos líneas, por encima de los techos de las casas;
   - 15 lonas de la plaza usaban el turquesa y el dorado de la interfaz: pasan a azul cielo y ocre (D-137);
   - el muelle de Noruega seguía haciendo ondas: las tablas van en trozos de 6 m que se apagan a 18 m, con dos tonos casi iguales;
   - colores nórdicos en la plaza y en la báscula: terracota, coral y ocre (D-110);
   - faltaban dos pruebas anunciadas: el aspecto de las personas no gasta el azar del juego, y el puesto del mayorista conserva su choque;
   - el portón de la iglesia asomaba por una rendija entre dos casas: una puerta que queda dentro de otra casa ya no se dibuja;
   - además: las baldosas ya cambiadas quedan como el resto del piso, y la ferretería de las 4 zonas tiene el mismo puesto (mostrador, toldo con parales, tablero, tabla de cuchillos y nevera de icopor, D-146).
-- **Ronda 3**: en curso (última ronda).
+- **Ronda 3: pasa**, con tres detalles que se arreglaron al cerrar el paso: los soportes del tablero del puesto colgaban bajo el faldón del toldo (se quitaron: el tablero se apoya en el borde del toldo), las capturas guardadas eran de la ronda 2 (se cambiaron por las finales) y unas líneas de la documentación no coincidían con lo hecho (muelle, rendimiento final y D-146).
 
 ### Pendiente
 - **Moto del domiciliario**: no hay modelo (el Car Kit de Kenney no se pudo bajar); el domiciliario sale a pie, con casco y caja.
@@ -342,6 +343,7 @@ Un revisor que no hizo el trabajo comparó las capturas de antes y después con 
 
 ### Problemas
 - No se pudo bajar ningún pack (kenney.nl responde 403): las personas, los muebles, los botes y las frutas se hicieron en el proyecto con la paleta (ver "Descargas pendientes", al final).
+- Capturas finales del paso: `docs/arte/antes_despues/paso3/` (antes y después de las 4 zonas de día y de los interiores, la gente y la iglesia de Girón).
 
 ## Descargas pendientes (packs que mejorarían lo hecho en el proyecto)
 
