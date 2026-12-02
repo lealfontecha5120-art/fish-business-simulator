@@ -1,5 +1,5 @@
 keys,es,en
-MENU_SUBTITLE,"Fase 10: Acceso Anticipado (mando, Steam Deck y contenido)","Phase 10: Early Access (gamepad, Steam Deck and content)"
+MENU_SUBTITLE,De la carretilla al imperio,From the street cart to an empire
 MENU_PLAY,Jugar,Play
 MENU_OPTIONS,Opciones,Options
 MENU_QUIT,Salir del juego,Quit game
@@ -21,10 +21,11 @@ OPT_VSYNC,Sincronización vertical (VSync),Vertical sync (VSync)
 OPT_FPS_LIMIT,Límite de FPS,FPS limit
 OPT_UNLIMITED,Sin límite,Unlimited
 OPT_RENDER_SCALE,Escala de resolución 3D,3D resolution scale
-OPT_UPSCALER,Agrandar la imagen con,Upscale the image with
+OPT_UPSCALER,"Al bajar la escala, usar","When lowering the scale, use"
 OPT_UPSCALER_BILINEAR,Básico,Basic
-OPT_UPSCALER_FSR1,AMD FSR 1,AMD FSR 1
-OPT_UPSCALER_FSR2,AMD FSR 2 (más nítido),AMD FSR 2 (sharper)
+OPT_UPSCALER_FSR1,AMD FSR 1 (rápido),AMD FSR 1 (fast)
+OPT_UPSCALER_FSR2,"AMD FSR 2 (mejor calidad, más pesado)","AMD FSR 2 (best quality, heavier)"
+OPT_UPSCALER_HINT,Solo funciona con la escala de resolución 3D por debajo de 100 % (y no con el renderizador de respaldo).,Only works with the 3D resolution scale below 100% (and not with the fallback renderer).
 OPT_FOV,Campo de visión,Field of view
 OPT_SENSITIVITY,Sensibilidad del ratón,Mouse sensitivity
 OPT_INVERT_Y,Invertir eje vertical,Invert vertical axis

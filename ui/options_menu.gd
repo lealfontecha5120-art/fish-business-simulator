@@ -49,6 +49,18 @@ func _ready() -> void:
 	var upscalers: Array[String] = []
 	upscalers.assign(Settings.UPSCALER_KEYS)
 	_add_option(grid, "OPT_UPSCALER", "upscaler", upscalers)
+	# Solo hace algo con la escala por debajo de 100 % y en Forward+: si no, queda apagada.
+	var upscaler := grid.get_child(grid.get_child_count() - 1) as OptionButton
+	upscaler.tooltip_text = "OPT_UPSCALER_HINT"
+	var update_upscaler := func() -> void:
+		if is_instance_valid(upscaler):
+			upscaler.disabled = float(Settings.get_value("render_scale")) >= 0.999 \
+				or RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	update_upscaler.call()
+	Settings.settings_changed.connect(update_upscaler)
+	upscaler.tree_exiting.connect(func() -> void:
+		if Settings.settings_changed.is_connected(update_upscaler):
+			Settings.settings_changed.disconnect(update_upscaler))
 	_add_slider(grid, "OPT_FOV", "fov", 60.0, 100.0, 1.0, "%d°")
 	_add_slider(grid, "OPT_SENSITIVITY", "mouse_sensitivity", 0.1, 3.0, 0.1, "%.1f")
 	_add_check(grid, "OPT_INVERT_Y", "invert_y")
@@ -88,6 +100,7 @@ func _on_visibility_changed() -> void:
 		_controls.visible = false
 	if visible:
 		_fit_layout()
+		UIStyle.appear(self)
 	if visible and _first_control:
 		_first_control.grab_focus.call_deferred()
 

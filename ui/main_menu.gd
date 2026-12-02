@@ -54,6 +54,10 @@ func _ready() -> void:
 	add_child(_menu_root)
 
 	var column := UIStyle.make_centered_panel(_menu_root, 620.0)
+	if backdrop:
+		# El panel va a la izquierda: a la derecha se ven la calle y la carretilla del fondo.
+		var scroll := _menu_root.get_node("PanelScroll") as Control
+		scroll.anchor_right = 0.6
 	var logo := GameLogo.new()
 	logo.size_flags_horizontal = SIZE_SHRINK_CENTER
 	column.add_child(logo)

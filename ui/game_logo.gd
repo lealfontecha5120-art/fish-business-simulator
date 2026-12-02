@@ -1,6 +1,6 @@
 class_name GameLogo
 extends Control
-## Logo del juego para el menú principal (Paso 7, docs/ESTILO.md 4.5): el emblema del ícono (el
+## Logo del juego para el menú principal (Paso 7, docs/ESTILO.md, sección 5): el emblema del ícono (el
 ## pescado dorado sobre el azul del mar, con esquinas redondeadas) y el nombre en Baloo 2 muy
 ## gruesa, crema con borde azul noche y una sombra suave; "SIMULATOR" va en una cinta naranja.
 ## Se dibuja (no son etiquetas): el nombre del juego no se traduce.
@@ -29,7 +29,13 @@ func _draw() -> void:
 		var a := TAU * i / 28.0
 		body.append(c + Vector2(cos(a) * 36.0, sin(a) * 22.0))
 	draw_colored_polygon(body, GOLD)
-	draw_colored_polygon(PackedVector2Array([c + Vector2(30, 0), c + Vector2(58, -24), c + Vector2(58, 24)]), GOLD)
+	var tail := PackedVector2Array([c + Vector2(30, 0), c + Vector2(58, -24), c + Vector2(58, 24)])
+	draw_colored_polygon(tail, GOLD)
+	# Borde suavizado del mismo color (los polígonos solos salen dentados).
+	body.append(body[0])
+	draw_polyline(body, GOLD, 1.6, true)
+	tail.append(tail[0])
+	draw_polyline(tail, GOLD, 1.6, true)
 	draw_circle(c + Vector2(-18, -6), 5.5, NIGHT)
 	draw_arc(c + Vector2(-4, 0), 18, -0.9, 0.9, 12, GOLD.darkened(0.2), 4.0, true)
 	# Nombre.

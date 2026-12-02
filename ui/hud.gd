@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Interfaz en pantalla durante el juego (Paso 7, docs/ESTILO.md 4.5):
+## Interfaz en pantalla durante el juego (Paso 7, docs/ESTILO.md, sección 5):
 ## - arriba a la derecha, una tarjeta con íconos: plata, día y hora; lugar, clima y temporada;
 ##   reputación, energía y ánimo. Debajo, el objetivo en su propia tarjeta;
 ## - abajo al centro, el aviso de lo que se mira, con cada tecla dibujada como una tecla (o como un
@@ -17,6 +17,13 @@ const KEY_COLOR := Color(0.9569, 0.9373, 0.902)
 var _crosshair: Crosshair
 var _prompt: Label
 var _prompt_card: PanelContainer
+var _prompt_anchor: Control
+var _root: Control
+var _bottom_left: Control
+var _top_right: Control
+var _toast_anchor: Control
+var _ice_icon: HudIcon
+var _ice_label: Label
 var _prompt_box: VBoxContainer
 var _fps: Label
 var _fps_card: PanelContainer
@@ -75,6 +82,7 @@ func _ready() -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
+	_root = root
 
 	_crosshair = Crosshair.new()
 	_crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -98,6 +106,7 @@ func _ready() -> void:
 	prompt_anchor.offset_bottom = -150
 	prompt_anchor.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(prompt_anchor)
+	_prompt_anchor = prompt_anchor
 	_prompt_card = _card(prompt_anchor, 22)
 	_prompt_box = VBoxContainer.new()
 	_prompt_box.add_theme_constant_override("separation", 6)
@@ -105,18 +114,21 @@ func _ready() -> void:
 	_prompt_card.add_child(_prompt_box)
 	_prompt_card.visible = false
 
-	# Avisos: arriba al centro.
+	# Avisos: arriba, centrados en el espacio libre a la izquierda del estado y el objetivo (si no,
+	# con el texto al 120 % se montaban debajo de la tarjeta de estado). Los largos saltan de línea.
 	var toast_anchor := CenterContainer.new()
-	toast_anchor.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	toast_anchor.offset_left = -760
-	toast_anchor.offset_right = 760
+	toast_anchor.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	toast_anchor.offset_left = 20
+	toast_anchor.offset_right = -680
 	toast_anchor.offset_top = 28
-	toast_anchor.offset_bottom = 120
+	toast_anchor.offset_bottom = 160
 	toast_anchor.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(toast_anchor)
+	_toast_anchor = toast_anchor
 	_toast_card = _card(toast_anchor, 20)
 	_toast = _make_label(_toast_card, "", UIStyle.SIZE_SECTION)
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_toast.modulate = UIStyle.COLOR_HIGHLIGHT
 	_toast_card.visible = false
 
@@ -136,6 +148,7 @@ func _ready() -> void:
 	bottom_left.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bottom_left.add_theme_constant_override("separation", 10)
 	root.add_child(bottom_left)
+	_bottom_left = bottom_left
 	_tutorial_card = _card(bottom_left, 12, UIStyle.COLOR_HIGHLIGHT)
 	_tutorial = _make_label(_tutorial_card, "", UIStyle.SIZE_TEXT)
 	_tutorial.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -156,6 +169,7 @@ func _ready() -> void:
 	top_right.alignment = BoxContainer.ALIGNMENT_BEGIN
 	top_right.add_theme_constant_override("separation", 10)
 	root.add_child(top_right)
+	_top_right = top_right
 	_status = _make_label(top_right, "", UIStyle.SIZE_TEXT)
 	_status.visible = false
 	_status.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -218,6 +232,11 @@ func _ready() -> void:
 	cart_row.add_child(_cart_icon)
 	_cart_label = _make_label(cart_row, "", UIStyle.SIZE_TEXT)
 	_cart_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	# El hielo, con su ícono (el texto de la carretilla trae "pescado · hielo").
+	_ice_icon = HudIcon.make(HudIcon.Kind.ICE, 26)
+	cart_row.add_child(_ice_icon)
+	_ice_label = _make_label(cart_row, "", UIStyle.SIZE_TEXT)
+	_ice_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_cart_card.visible = false
 
 	GameState.notify.connect(func(text: String) -> void: show_toast(text, 2.5))
@@ -316,16 +335,35 @@ func _build_prompt(text: String) -> void:
 				gap.custom_minimum_size.x = 16
 				gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				row.add_child(gap)
+			# Solo lo que es una tecla o un botón de verdad sale dibujado como tecla (no "Vecina
+			# habitual: ..." ni "Tabla de cortar: ...").
 			var colon := part.find(": ")
-			if colon > 0 and colon <= 26:
-				row.add_child(_key_glyph(part.substr(0, colon)))
+			var key := _key_parts(part.substr(0, colon)) if colon > 0 else []
+			if not key.is_empty():
+				if key[0] != "":
+					_make_label(row, key[0], UIStyle.SIZE_SECTION)
+				row.add_child(_key_glyph(key[1], key[2]))
 				_make_label(row, part.substr(colon + 2), UIStyle.SIZE_SECTION)
 			else:
 				_make_label(row, part, UIStyle.SIZE_SECTION)
 
 
-## Tecla dibujada: tapa clara con borde de abajo más oscuro (o botón redondo con mando).
-func _key_glyph(key: String) -> PanelContainer:
+## Si lo de antes de ": " es una tecla o un botón de verdad, devuelve [palabra, tecla, tipo]: la
+## palabra de "Mantenga clic" o "Pulse X" va como texto y la tecla, dibujada. Si no es una tecla
+## (un nombre de cliente, "Tabla de cortar"...), devuelve [].
+func _key_parts(prefix: String) -> Array:
+	var keys := Settings.key_names()
+	if keys.has(prefix):
+		return ["", prefix, keys[prefix]]
+	var space := prefix.find(" ")
+	if space > 0 and keys.has(prefix.substr(space + 1)):
+		return [prefix.substr(0, space), prefix.substr(space + 1), keys[prefix.substr(space + 1)]]
+	return []
+
+
+## Tecla dibujada: tapa clara con borde de abajo más oscuro (o botón redondo con mando). Los clics
+## del ratón van con el dibujo del ratón (el botón que se usa, resaltado).
+func _key_glyph(key: String, kind := "key") -> PanelContainer:
 	var glyph := PanelContainer.new()
 	glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	glyph.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -340,6 +378,9 @@ func _key_glyph(key: String) -> PanelContainer:
 	box.content_margin_top = 1
 	box.content_margin_bottom = 1
 	glyph.add_theme_stylebox_override("panel", box)
+	if kind == "mouse_left" or kind == "mouse_right":
+		glyph.add_child(HudIcon.make(HudIcon.Kind.MOUSE_LEFT if kind == "mouse_left" else HudIcon.Kind.MOUSE_RIGHT, 26))
+		return glyph
 	var l := Label.new()
 	l.text = key
 	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -357,6 +398,7 @@ func _on_camera_mode_changed(third_person: bool) -> void:
 
 func show_toast(text: String, seconds := 2.0) -> void:
 	_toast.text = Settings.key_text(text)
+	_fit_toast()
 	_toast_card.visible = true
 	_toast.visible = true
 	_toast_time_left = seconds
@@ -480,15 +522,21 @@ func _update_status() -> void:
 	_tired.visible = GameState.is_tired()
 	var cart := get_tree().get_first_node_in_group(FishCart.GROUP) as FishCart
 	if cart:
-		_cart_label.text = cart.get_status_text()
+		var parts := cart.get_status_text().split(" · ", true, 1)
+		_cart_label.text = parts[0]
+		_ice_label.text = parts[1] if parts.size() > 1 else ""
 		_cart_icon.kind = HudIcon.Kind.FISH
 	elif GameState.activity_mode == "renovate":
 		_cart_label.text = tr("HUD_RENOVATION") % int(GameState.renovation_progress(GameState.activity) * 100)
+		_ice_label.text = ""
 		_cart_icon.kind = HudIcon.Kind.RENOVATION
 	_cart_card.visible = _cart_label.text != ""
+	_ice_label.visible = _ice_label.text != ""
+	_ice_icon.visible = _ice_label.visible
 
 
 func _process(delta: float) -> void:
+	_place_cards()
 	_status_timer -= delta
 	if _status_timer <= 0.0:
 		_status_timer = 0.2
@@ -505,11 +553,44 @@ func _process(delta: float) -> void:
 			_update_fps_text()
 
 
-## Muestra FPS, milisegundos por cuadro, la tarjeta gráfica y la calidad.
+## Acomoda las tarjetas que se podían montar: el aviso de abajo sube por encima de la guía y la
+## ayuda (abajo a la izquierda) si se cruzan, y los avisos de arriba usan el espacio libre a la
+## izquierda del estado y el objetivo.
+func _place_cards() -> void:
+	var stack := _bottom_left.get_combined_minimum_size()
+	var lift := 150.0
+	if _prompt_card.visible and stack.y > 0.0:
+		var left_edge := _root.size.x * 0.5 - _prompt_card.size.x * 0.5
+		if left_edge < _bottom_left.position.x + stack.x + 12.0:
+			lift = maxf(lift, stack.y + 16.0 + 14.0)
+	_prompt_anchor.offset_bottom = -lift
+	_prompt_anchor.offset_top = -lift - 100.0
+	var right := -(_top_right.get_combined_minimum_size().x + 40.0)
+	if not is_equal_approx(_toast_anchor.offset_right, right):
+		_toast_anchor.offset_right = right
+		_fit_toast()
+
+
+## El aviso de arriba toma el ancho de su texto, sin pasarse del espacio libre (salta de línea).
+func _fit_toast() -> void:
+	var font := _toast.get_theme_font("font")
+	var font_size := _toast.get_theme_font_size("font_size")
+	var wide := font.get_string_size(_toast.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 4.0
+	var room := maxf(160.0, _root.size.x + _toast_anchor.offset_right - _toast_anchor.offset_left - 48.0)
+	_toast.custom_minimum_size.x = minf(wide, room)
+
+
+## Muestra FPS, milisegundos por cuadro, la tarjeta gráfica, la calidad, la resolución y la escala 3D.
 ## Pídale al equipo que copie estos datos en sus reportes.
 func _update_fps_text() -> void:
 	var fps := Engine.get_frames_per_second()
 	var ms := 1000.0 / maxf(fps, 1.0)
 	var gpu := RenderingServer.get_video_adapter_name()
 	var quality_key: String = Settings.QUALITY_KEYS[int(Settings.get_value("quality"))]
-	_fps.text = "%d FPS  (%.1f ms)\n%s\n%s: %s" % [fps, ms, gpu, tr("OPT_QUALITY"), tr(quality_key)]
+	# Resolución de la ventana, escala 3D y cómo se agranda la imagen (para comparar mediciones).
+	var win := DisplayServer.window_get_size()
+	var scale_3d := float(Settings.get_value("render_scale"))
+	var line := "%d×%d · 3D %d %%" % [win.x, win.y, roundi(scale_3d * 100.0)]
+	if scale_3d < 0.999:
+		line += " · " + tr(Settings.UPSCALER_KEYS[int(Settings.get_value("upscaler"))])
+	_fps.text = "%d FPS  (%.1f ms)\n%s\n%s: %s\n%s" % [fps, ms, gpu, tr("OPT_QUALITY"), tr(quality_key), line]

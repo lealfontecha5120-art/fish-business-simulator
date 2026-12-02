@@ -250,10 +250,15 @@ No se copia nada; las referencias sirven solo para la forma, el color y la luz.
 
 **Paso 7: interfaz**
 - **Tema nuevo**: Baloo 2 y Nunito, la paleta del ícono y sombras suaves.
-- **Íconos** de Kenney (Game Icons y UI Pack, CC0): dinero, reputación, energía, ánimo, hielo, reloj y clima.
-- **HUD reorganizado**: barra superior con íconos, el objetivo en una tarjeta y el aviso de interacción abajo al centro con el botón del teclado o del mando (glifos de Kenney Input Prompts, CC0).
-- **Menú principal**: la escena del barrio de fondo y el logo.
+- **Íconos** dibujados en el proyecto con la paleta (los packs de Kenney no se pudieron bajar, D-165): dinero, reputación, energía, ánimo, hielo, reloj, clima y los botones del ratón. Cada uno se dibuja una vez en una textura.
+- **HUD en tarjetas** (D-166): estado arriba a la derecha y el objetivo debajo; el aviso de interacción abajo al centro, con la tecla o el botón del mando dibujado (solo las teclas de verdad; el ratón con su dibujo). Las tarjetas se acomodan para no montarse.
+- **Menú principal** (D-167): la escena del barrio de fondo, con el panel a la izquierda, y el logo.
 - **Al final**: rehacer las capturas, las cápsulas y los íconos de logros de Steam con el estilo nuevo.
+
+**Paso 8: rendimiento y opciones**
+- **Escalado de la imagen** (D-168): con la escala 3D por debajo de 100 %, agrandar con el método básico, AMD FSR 1 o AMD FSR 2 (la opción se apaga cuando no hace nada).
+- **Sin niveles de detalle por calidad** (D-169): no hay niveles de detalle (D-156).
+- **Los FPS se miden en el PC del jugador** con F3 (D-170, guía en `docs/arte/medir_fps.md`).
 
 ---
 

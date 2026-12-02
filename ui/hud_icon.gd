@@ -1,15 +1,23 @@
 class_name HudIcon
 extends Control
-## Íconos de la interfaz (Paso 7, docs/ESTILO.md 4.5), dibujados en el proyecto con la paleta:
-## dinero, día, reloj, lugar, clima (sol, nubes, lluvia), reputación, energía, ánimo, pescado,
-## hielo, temporada y objetivo. Formas simples con un borde oscuro, para que se lean sobre
-## cualquier fondo y a cualquier tamaño de interfaz (son vectores: no se pixelan).
+## Íconos de la interfaz (Paso 7, docs/ESTILO.md, sección 5), dibujados en el proyecto con la
+## paleta: dinero, día, reloj, lugar, clima (sol, nubes, lluvia), reputación, energía, ánimo,
+## pescado, hielo, temporada, objetivo, renovación y los botones del ratón. Formas simples con un
+## borde oscuro, para que se lean sobre cualquier fondo. Cada ícono se dibuja una sola vez en una
+## textura del tamaño justo (por tipo y tamaño en pantalla) y después se pinta esa textura: dibujar
+## las formas en cada cuadro costaba unas 7 llamadas de dibujo por ícono.
 ## (Los packs Game Icons y UI Pack de Kenney, CC0, no se pudieron bajar desde el servidor: están en
 ## la lista de descargas pendientes de docs/fases/FASE_11.md.)
 
-enum Kind { MONEY, DAY, CLOCK, PLACE, SUN, CLOUD, RAIN, STAR, ENERGY, MOOD, FISH, ICE, SEASON, GOAL, RENOVATION }
+enum Kind { MONEY, DAY, CLOCK, PLACE, SUN, CLOUD, RAIN, STAR, ENERGY, MOOD, FISH, ICE, SEASON, GOAL, RENOVATION, MOUSE_LEFT, MOUSE_RIGHT }
 
 const OUTLINE := Color(0.071, 0.129, 0.184)  # azul noche
+
+## Texturas ya dibujadas: (tipo, píxeles) → textura; y las que se están dibujando.
+static var _baked := {}
+static var _baking := {}
+## true en la copia que se dibuja en la textura (esa dibuja las formas).
+var _bake_copy := false
 
 @export var kind: Kind = Kind.MONEY:
 	set(value):
@@ -26,7 +34,56 @@ static func make(p_kind: Kind, size := 30.0) -> HudIcon:
 	return icon
 
 
+func _ready() -> void:
+	add_to_group(&"hud_icons")
+
+
 func _draw() -> void:
+	var side := minf(size.x, size.y)
+	if side <= 0.0:
+		return
+	# Píxeles de verdad en pantalla (con la escala de la interfaz).
+	var ui_scale := get_viewport().get_final_transform().get_scale().x if is_inside_tree() else 1.0
+	var px := int(roundf(side * ui_scale))
+	var key := Vector2i(int(kind), px)
+	if not _bake_copy and _baked.has(key):
+		draw_texture_rect(_baked[key], Rect2((size - Vector2(side, side)) * 0.5, Vector2(side, side)), false)
+		return
+	if _bake_copy:
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * (float(px) / side) if side > 0.0 else Vector2.ONE)
+	_draw_shape()
+	if not _bake_copy and px >= 8 and not _baking.has(key) and is_inside_tree() \
+			and DisplayServer.get_name() != "headless":
+		_baking[key] = true
+		_bake.call_deferred(kind, px, side)
+
+
+## Dibuja el ícono una vez en una textura (en un SubViewport) y avisa a los íconos para que la usen.
+func _bake(p_kind: Kind, px: int, side: float) -> void:
+	var tree := get_tree()
+	if tree == null:
+		return
+	var vp := SubViewport.new()
+	vp.size = Vector2i(px, px)
+	vp.transparent_bg = true
+	vp.disable_3d = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var copy := HudIcon.new()
+	copy._bake_copy = true
+	copy.kind = p_kind
+	copy.size = Vector2(side, side)
+	vp.add_child(copy)
+	tree.root.add_child(vp)
+	await RenderingServer.frame_post_draw
+	var img := vp.get_texture().get_image()
+	vp.queue_free()
+	if img == null or img.is_empty():
+		return
+	_baked[Vector2i(int(p_kind), px)] = ImageTexture.create_from_image(img)
+	tree.call_group(&"hud_icons", &"queue_redraw")
+
+
+func _draw_shape() -> void:
 	var s := minf(size.x, size.y)
 	var c := size * 0.5
 	var w := maxf(1.5, s * 0.07)  # grosor del borde
@@ -86,9 +143,10 @@ func _draw() -> void:
 			pts.append(pts[0])
 			draw_polyline(pts, OUTLINE, w, true)
 		Kind.ENERGY:
-			var pts := PackedVector2Array([c + Vector2(s * 0.08, -s * 0.46), c + Vector2(-s * 0.26, s * 0.06),
-				c + Vector2(-s * 0.02, s * 0.06), c + Vector2(-s * 0.1, s * 0.46), c + Vector2(s * 0.26, -s * 0.08),
-				c + Vector2(s * 0.02, -s * 0.08)])
+			# Rayo ancho (delgado se perdía a 720p).
+			var pts := PackedVector2Array([c + Vector2(s * 0.12, -s * 0.46), c + Vector2(-s * 0.34, s * 0.08),
+				c + Vector2(-s * 0.04, s * 0.08), c + Vector2(-s * 0.14, s * 0.46), c + Vector2(s * 0.34, -s * 0.1),
+				c + Vector2(s * 0.04, -s * 0.1)])
 			draw_colored_polygon(pts, Palette.color("dorado_moneda"))
 			pts.append(pts[0])
 			draw_polyline(pts, OUTLINE, w, true)
@@ -139,6 +197,29 @@ func _draw() -> void:
 			draw_circle(c, s * 0.29, Palette.color("coral"))
 			draw_circle(c, s * 0.16, Palette.color("cal_blanca"))
 			draw_circle(c, s * 0.07, Palette.color("coral"))
+		Kind.MOUSE_LEFT, Kind.MOUSE_RIGHT:
+			# Ratón con el botón que se usa resaltado.
+			var body := Rect2(c - Vector2(s * 0.26, s * 0.42), Vector2(s * 0.52, s * 0.84))
+			var box := StyleBoxFlat.new()
+			box.bg_color = Palette.color("cal_blanca")
+			box.set_corner_radius_all(int(s * 0.26))
+			box.border_color = OUTLINE
+			box.set_border_width_all(int(maxf(1.0, w)))
+			box.anti_aliasing = true
+			draw_style_box(box, body)
+			var half := Rect2(body.position + Vector2(w, w), Vector2(body.size.x * 0.5 - w, body.size.y * 0.42 - w))
+			if kind == Kind.MOUSE_RIGHT:
+				half.position.x = c.x
+			var hl := StyleBoxFlat.new()
+			hl.bg_color = Palette.color("dorado_moneda")
+			if kind == Kind.MOUSE_LEFT:
+				hl.corner_radius_top_left = int(s * 0.22)
+			else:
+				hl.corner_radius_top_right = int(s * 0.22)
+			draw_style_box(hl, half)
+			draw_line(Vector2(c.x, body.position.y), Vector2(c.x, body.position.y + body.size.y * 0.42), OUTLINE, w * 0.8)
+			draw_line(Vector2(body.position.x, body.position.y + body.size.y * 0.42),
+				Vector2(body.end.x, body.position.y + body.size.y * 0.42), OUTLINE, w * 0.8)
 		Kind.RENOVATION:
 			# Martillo.
 			draw_line(c + Vector2(-s * 0.3, s * 0.4), c + Vector2(s * 0.12, -s * 0.12), Palette.color("madera_clara"), w * 2.2)

@@ -595,6 +595,25 @@ func key_text(text: String, force_keyboard := false) -> String:
 	return text
 
 
+## Textos que son teclas o botones de verdad, para dibujarlos como tecla en los avisos: texto →
+## "key", "mouse_left" o "mouse_right". Incluye las teclas de todas las acciones (las del jugador si
+## las cambió), los botones del mando y el "clic" de "Mantenga clic" o "Haga clic".
+func key_names() -> Dictionary:
+	var out := {}
+	for action: String in REBINDABLE_ACTIONS + RESERVED_ACTIONS + BUILD_FIXED_ACTIONS:
+		if not InputMap.has_action(action):
+			continue
+		for t: String in [get_binding_text(action, false), get_pad_text(action)]:
+			if t != "" and t != "—":
+				out[t] = "key"
+	for t: String in [tr("KEY_MOUSE_LEFT"), tr("TOKEN_HOLD").get_slice(" ", tr("TOKEN_HOLD").get_slice_count(" ") - 1),
+			tr("TOKEN_TAP").get_slice(" ", tr("TOKEN_TAP").get_slice_count(" ") - 1)]:
+		out[t] = "mouse_left"
+	for t: String in [tr("KEY_MOUSE_RIGHT"), tr("TOKEN_RIGHT_CLICK_LC")]:
+		out[t] = "mouse_right"
+	return out
+
+
 ## Tecla de "lanzar / no" para los textos: "Clic derecho" (o "clic derecho" en medio de
 ## una frase) si es la de fábrica, o la tecla que haya puesto el jugador.
 func _throw_text(lowercase: bool) -> String:

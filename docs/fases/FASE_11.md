@@ -496,10 +496,17 @@ Un revisor que no hizo el trabajo comparó las capturas con las del Paso 4 y mid
 - El fondo del menú principal es la calle del barrio, con gente caminando, y el menú tiene el logo dibujado.
 
 ### Rendimiento
-La interfaz no cambia las llamadas de dibujo del mundo; se mide junto con el Paso 8.
+La interfaz suma llamadas de dibujo propias (2D), que cuentan en el límite de 450: desde la revisión 1 la medición las anota aparte. Se mide junto con el Paso 8.
 
 ### Revisión independiente
-- **Ronda 1** (junto con el Paso 8): en curso.
+- **Ronda 1** (junto con el Paso 8): **no pasa** (2 hallazgos altos). Se corrigió:
+  - el aviso dibujaba como tecla cosas que no son teclas ("Vecina habitual", "Tabla de cortar"): ahora solo las teclas y botones de verdad; el clic, con el dibujo del ratón; "Mantenga clic" y "Pulse X" con la palabra como texto; hay prueba;
+  - las tarjetas se montaban (la guía del primer día tapaba la tecla del aviso y, al 120 %, los avisos de arriba quedaban bajo el estado): el aviso sube si se cruza con la guía y los avisos de arriba usan el espacio libre, con salto de línea;
+  - los íconos costaban unas 7 llamadas de dibujo cada uno: ahora se dibujan una vez en una textura; la medición anota aparte las llamadas de la interfaz;
+  - rayo de la energía más ancho y el hielo con su ícono en la tarjeta de la carretilla;
+  - menú principal: panel a la izquierda (la carretilla se ve a la derecha), lema "De la carretilla al imperio" en vez de la nota de la Fase 10 y pez del logo con borde suavizado;
+  - entrada suave también en la pausa, las opciones y los créditos; el fondo del menú ya no deja avisos de "owner" en el registro; ESTILO.md al día.
+- **Ronda 2**: en curso.
 
 ---
 
@@ -517,7 +524,10 @@ La interfaz no cambia las llamadas de dibujo del mundo; se mide junto con el Pas
 Se mide en el proyecto al cerrar la revisión (en la copia de integración, el Paso 6 dejó la plaza llena en 325 de 450).
 
 ### Revisión independiente
-- **Ronda 1** (junto con el Paso 7): en curso.
+- **Ronda 1** (junto con el Paso 7): **no pasa**. Se corrigió:
+  - "Agrandar la imagen con" se podía elegir aunque no hiciera nada: ahora se llama "Al bajar la escala, usar", se apaga con la escala al 100 % o en OpenGL y dice cuál es rápido y cuál pesado; se quitaron las cifras sin medir ("30–50 %");
+  - la guía `docs/arte/medir_fps.md` pide anotar la resolución (F3 ahora la muestra, con la escala 3D), usa F4 para llenar la calle de gente, compara FSR 1 y FSR 2, y explica el renderizador de respaldo sin Steam y a dónde enviar los datos.
+- **Ronda 2**: en curso.
 
 ---
 

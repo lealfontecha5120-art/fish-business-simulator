@@ -42,6 +42,7 @@ func _ready() -> void:
 	visibility_changed.connect(func() -> void:
 		if visible:
 			_scroll.scroll_vertical = 0
+			UIStyle.appear(self)
 			_back.grab_focus.call_deferred())
 
 

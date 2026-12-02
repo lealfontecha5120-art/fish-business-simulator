@@ -42,6 +42,7 @@ func run() -> void:
 	await _test_ambience_noruega()
 	await _test_ambience_local()
 	await _test_final_ui()
+	await _test_ui_review_fixes()
 	_test_upscaling()
 	GameState.day_running = false
 	get_tree().paused = false
@@ -1215,3 +1216,69 @@ func _test_final_ui() -> void:
 	check(logos == 1, "el menú principal tiene el logo dibujado")
 	menu.queue_free()
 	await get_tree().process_frame
+
+
+# --- Revisión de los Pasos 7 y 8 ----------------------------------------------------------------
+
+func _test_ui_review_fixes() -> void:
+	print("-- Fase 11: aviso con teclas de verdad, tarjetas sin montarse y escalado")
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.zone_id = "barrio"
+	var site: WorkSite = load("res://world/zones/barrio.tscn").instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	await get_tree().process_frame
+	site.spawner.auto_spawn = false
+	var hud: Node = site.hud
+	var interact := Settings.get_binding_text("interact", false)
+	check(not (hud._key_parts(interact) as Array).is_empty(), "la tecla de usar sale como tecla (%s)" % interact)
+	var not_keys := []
+	for prefix: String in ["Vecina habitual", "Tabla de cortar", "Todavía falta", "Materiales", "(Sin limones para la ñapa"]:
+		if not (hud._key_parts(prefix) as Array).is_empty():
+			not_keys.append(prefix)
+	check(not_keys.is_empty(), "los nombres y frases no salen como tecla %s" % [not_keys])
+	var hold: Array = hud._key_parts(tr("TOKEN_HOLD"))
+	check(hold.size() == 3 and hold[0] != "" and hold[2] == "mouse_left", "\"%s\": la palabra va como texto y el clic con el dibujo del ratón" % tr("TOKEN_HOLD"))
+	var right: Array = hud._key_parts(tr("KEY_MOUSE_RIGHT"))
+	check(right.size() == 3 and right[2] == "mouse_right", "el clic derecho sale con el dibujo del ratón")
+	# Un aviso con un nombre de cliente y una tecla: una sola tecla dibujada.
+	hud._on_prompt_changed("Vecina habitual: mojarra entera    " + interact + ": atender")
+	await get_tree().process_frame
+	var glyphs := 0
+	for row in (hud._prompt_box as Node).get_children():
+		for child in row.get_children():
+			if child is PanelContainer:
+				glyphs += 1
+	check(glyphs == 1, "el aviso dibuja como tecla solo la tecla de verdad (%d)" % glyphs)
+	# El primer día la guía está abajo a la izquierda: el aviso largo no se le monta encima.
+	hud._on_prompt_changed("Vecina habitual: mojarra entera, sin escamas y en postas para el almuerzo de hoy    " + interact + ": atender")
+	for i in 3:
+		await get_tree().process_frame
+	hud._place_cards()
+	await get_tree().process_frame
+	var prompt_rect: Rect2 = (hud._prompt_card as Control).get_global_rect()
+	var stack := hud._bottom_left as Control
+	var stack_rect := Rect2(stack.global_position, stack.get_combined_minimum_size())
+	check(not prompt_rect.intersects(stack_rect), "el aviso de abajo no se monta sobre la guía del primer día")
+	site.queue_free()
+	await get_tree().process_frame
+	# La opción de escalado se apaga si la escala 3D está al 100 %.
+	var before := float(Settings.get_value("render_scale"))
+	var options := OptionsMenu.new()
+	add_child(options)
+	await get_tree().process_frame
+	var upscaler: OptionButton = null
+	for node in options.find_children("*", "OptionButton", true, false):
+		if (node as OptionButton).tooltip_text == "OPT_UPSCALER_HINT":
+			upscaler = node
+	Settings.set_value("render_scale", 1.0)
+	var off_at_full := upscaler != null and upscaler.disabled
+	Settings.set_value("render_scale", 0.75)
+	var on_at_75 := upscaler != null and not upscaler.disabled
+	Settings.set_value("render_scale", before)
+	check(off_at_full and on_at_75, "\"Al bajar la escala, usar\" solo se puede elegir con la escala por debajo de 100 %")
+	options.queue_free()
+	await get_tree().process_frame
+

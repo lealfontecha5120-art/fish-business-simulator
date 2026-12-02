@@ -61,6 +61,7 @@ func _ready() -> void:
 		await get_tree().process_frame
 	var draw_calls := 0.0
 	var shadow_calls := 0.0
+	var canvas_calls := 0.0
 	var objects := 0.0
 	var primitives := 0.0
 	var process_ms := 0.0
@@ -70,14 +71,16 @@ func _ready() -> void:
 		await get_tree().process_frame
 		draw_calls += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
 		shadow_calls += vp.get_render_info(Viewport.RENDER_INFO_TYPE_SHADOW, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
+		# Las de la interfaz (2D) también cuentan en el total: se anotan aparte.
+		canvas_calls += vp.get_render_info(Viewport.RENDER_INFO_TYPE_CANVAS, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
 		objects += Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
 		primitives += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
 		process_ms += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
 	var seconds := float(Time.get_ticks_usec() - start_usec) / 1000000.0
 	Engine.time_scale = 1.0
-	print("RENDIMIENTO %s %s (%s, %s, %s): llamadas de dibujo %.0f · de sombras %.0f · objetos %.0f · triángulos %.0f · scripts %.2f ms por cuadro · FPS %.1f · nodos %d" % [
+	print("RENDIMIENTO %s %s (%s, %s, %s): llamadas de dibujo %.0f · de sombras %.0f · objetos %.0f · triángulos %.0f · scripts %.2f ms por cuadro · FPS %.1f · nodos %d · de interfaz %.0f" % [
 		zone, scene_mode, QUALITY_NAMES[quality], RenderingServer.get_current_rendering_method(),
 		RenderingServer.get_video_adapter_name(), draw_calls / SAMPLE_FRAMES, shadow_calls / SAMPLE_FRAMES,
 		objects / SAMPLE_FRAMES, primitives / SAMPLE_FRAMES, process_ms / SAMPLE_FRAMES, SAMPLE_FRAMES / seconds,
-		get_tree().get_node_count()])
+		get_tree().get_node_count(), canvas_calls / SAMPLE_FRAMES])
 	get_tree().quit()

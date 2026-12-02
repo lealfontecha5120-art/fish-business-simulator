@@ -1,6 +1,6 @@
 class_name MenuBackdrop
 extends Node3D
-## Fondo del menú principal (Paso 7, docs/ESTILO.md 4.5): la calle del barrio de verdad (sus casas,
+## Fondo del menú principal (Paso 7, docs/ESTILO.md, sección 5): la calle del barrio de verdad (sus casas,
 ## el kit de fachadas, los postes, los árboles y los cerros), con la luz de la media mañana, unas
 ## personas caminando por el andén, palomas y la cámara avanzando despacio por la calle.
 ## No es una partida: toma solo el piso, las casas y los adornos de la escena del barrio (sin
@@ -11,8 +11,8 @@ const LOOK := "res://art/looks/barrio.tres"
 ## Hora de la luz del fondo: media mañana dorada.
 const HOUR := 8.25
 ## Recorrido de la cámara (va y vuelve) y su velocidad (metros por segundo).
-const CAMERA_FROM := Vector3(9.0, 2.5, -0.8)
-const CAMERA_TO := Vector3(2.0, 2.5, -0.8)
+const CAMERA_FROM := Vector3(9.0, 2.7, 1.0)
+const CAMERA_TO := Vector3(3.0, 2.7, 1.0)
 const CAMERA_SPEED := 0.35
 
 var camera: Camera3D
@@ -34,10 +34,12 @@ func _ready() -> void:
 	for part in ["Ground", "Buildings", "Decor"]:
 		var node := source.get_node_or_null(part)
 		if node:
+			_clear_owner(node)
 			source.remove_child(node)
 			add_child(node)
 	var truck := source.get_node_or_null("Wholesaler") as Node3D
 	if truck and truck.get_node_or_null("Cargo"):
+		_clear_owner(truck)
 		source.remove_child(truck)
 		truck.set_script(null)
 		var hint := truck.get_node_or_null("Hint")
@@ -135,5 +137,14 @@ func _place_camera() -> void:
 		return
 	var s := smoothstep(0.0, 1.0, _t)
 	camera.position = CAMERA_FROM.lerp(CAMERA_TO, s)
-	# Desde la mitad de la calle, hacia la carretilla y las tiendas del andén del sur.
-	camera.look_at(camera.position + Vector3(-10.0, -1.4, 5.0), Vector3.UP)
+	# Desde la mitad de la calle, a lo largo de ella: la carretilla y las tiendas del andén del sur
+	# quedan en el tercio derecho (el menú va a la izquierda).
+	camera.look_at(camera.position + Vector3(-7.6, -1.6, 6.5), Vector3.UP)
+
+
+## Las piezas que se sacan de la escena del barrio dejan de pertenecerle (si no, Godot avisa en
+## el registro que el dueño no coincide).
+static func _clear_owner(node: Node) -> void:
+	node.owner = null
+	for child in node.get_children():
+		_clear_owner(child)
