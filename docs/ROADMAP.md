@@ -17,6 +17,8 @@ Las estimaciones son **aproximadas** y se revisan al final de cada fase.
 | **8. Expansión y contenido** ✅ | Empleados, domicilios, pedidos de restaurantes, inspección del local, Girón, Floridablanca, Noruega, misiones y logros (listos para Steam) | 6–8 semanas | Partida larga (~25–30 h) |
 | **9. Pulido y lanzamiento** ✅ | Arte definitivo (packs CC0), audio, efectos, accesibilidad, inglés, optimización en el equipo mínimo, corrección de errores, integración con Steam (logros, nube), exportar para Windows, demo |  4–6 semanas | Prueba con jugadores externos |
 | **10. Acceso Anticipado** 🧪 en pruebas | Botones del mando en pantalla, Steam Deck (pantalla de 1280×800), eventos y contenido nuevos, más pruebas con el robot y corrección de errores de las pruebas con jugadores | 3–4 semanas | Partida completa con mando; jugadores externos |
+| **11. Arte "barrio alegre low-poly"** ✅ | Dirección de arte (`docs/ESTILO.md`): paleta, materiales, fachadas, zonas, luz, cerros, animación, partículas, interfaz y opciones de rendimiento | 1–2 semanas | Ver el juego en su PC, medir FPS con F3 y aprobar |
+| **12. Calidad para el Acceso Anticipado** 🚧 | Estabilidad y guardado seguro, primera hora, trabajo diario, sonido, ritmo y balance, variedad, comodidad, accesibilidad e idiomas, kit de pruebas con jugadores y material de lanzamiento | 2–3 semanas | Pruebas con jugadores externos con el kit de pruebas |
 
 **Total estimado**: entre 9 y 14 meses hasta la versión 1.0. Un Acceso Anticipado podría salir hacia el mes 6–8.
 

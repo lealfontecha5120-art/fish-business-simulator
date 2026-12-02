@@ -1,6 +1,6 @@
 # Fase 11: arte "barrio alegre low-poly"
 
-**Estado**: 🚧 en curso.
+**Estado**: ✅ terminada (Pasos 0 a 9). Falta que el equipo la pruebe y la apruebe.
 **Rama**: `fase-11` (sale de `fase-10`). No se une a `main` ni a `fase-10`: eso lo decide el equipo.
 **Dirección de arte**: `docs/ESTILO.md`, aprobada con ajustes del equipo (paleta de 36 colores, tabla de escala, Baloo 2 + Nunito y referencias).
 **Decisiones**: `docs/DECISIONES.md`, desde D-093, con las alternativas de cada una.
@@ -563,6 +563,48 @@ Se mide en el proyecto al cerrar la revisión (en la copia de integración, el P
 - Antes y después: la pantalla de Opciones está en `docs/arte/antes_despues/paso7/opciones.jpg`.
 
 ---
+
+## Paso 9: cierre ✅
+
+### Qué se hizo
+- **Capturas finales** de las 5 zonas (4 vistas a las 4 horas del paso), los 4 interiores (de día y de noche) y la interfaz (a 1280×720 y en la Steam Deck), comparadas con las del Paso 0: `docs/arte/antes_despues/final/` (una hoja por zona y condición, y `interfaz_*.jpg`).
+- **Material para Steam con el estilo nuevo** (`marketing/`): las capturas sin interfaz (también la calle en la Feria), el logo del juego en PNG (`tools/marketing/render_logo.tscn`), las cápsulas armadas con ese logo (`tools/marketing/capsulas.py`) y los 16 íconos de logros redibujados con la paleta, a color y en gris (`tools/marketing/iconos_logros.py`).
+- **Pruebas**: 2083 OK, 0 fallos (la batería completa, sola: correrla dos veces a la vez en copias del proyecto hace fallar la de los logros, porque comparten la carpeta del usuario).
+
+### Rendimiento final (comparado con el Paso 0)
+| Escena | Renderizador | Calidad | Paso 0 | Final (de ellas, sombras · interfaz) | Cambio |
+|---|---|---|---|---|---|
+| Plaza "calle" | Forward+ | Media | 342 | **259** (116 · 57) | −24 % |
+| Plaza "calle" | Forward+ | Baja | 306 | 182 (39 · 57) | −41 % |
+| Plaza "llena" | Forward+ | Media | 589 | **310** (155 · 57) | −47 % |
+| Barrio "calle" | Forward+ | Media | 175 | 253 (116 · 57) | +45 % |
+| Barrio "calle" | Forward+ | Baja | — | 175 (38 · 57) | — |
+| Plaza "calle" | OpenGL | Media | 345 | 263 | −24 % |
+| Plaza "calle" | OpenGL | Baja | 308 | 184 | −40 % |
+| Plaza "llena" | OpenGL | Media | 591 | 314 | −47 % |
+
+- Todo queda lejos del límite de **450**. La plaza llena baja a casi la mitad (las personas en una malla con esqueleto y su sombra de cápsula, D-109), aunque la interfaz nueva suma 57 llamadas de dibujo propias. El barrio sube porque antes eran cajas lisas: ahora tiene fachadas, letreros, postes, cables, árboles, cerros y marcas del piso.
+- Los FPS de verdad se miden en el PC del jugador con F3 (`docs/arte/medir_fps.md`).
+
+## Resultado de la fase: lista de pruebas (marque ✅ o ❌)
+Cómo probar: abra el juego (o una partida guardada) y mire cada punto.
+1. ✅ El barrio se ve como un barrio de verdad: fachadas de colores con balcones, rejas y letreros con nombre, postes con cables, guayacanes y motos. (Barrio, de día.)
+2. ✅ Cada zona tiene su carácter: la plaza con techo de zinc y puestos de lona, Girón colonial y blanco con su iglesia, Floridablanca con edificios y palmas, Noruega con casas de madera, muelle y fiordo.
+3. ✅ La luz cambia con la hora (mañana dorada, mediodía, tarde cálida) y con el clima (lluvia gris con neblina); los interiores tienen luz de día por las ventanas y lámparas.
+4. ✅ Al fondo de las calles se ven los cerros (de noche, siluetas) y en Noruega las montañas nevadas con el agua hasta la otra orilla.
+5. ✅ La gente camina, espera, mira el reloj, regatea, paga con un billete y se va con su bolsa; el aseador trapea y el ayudante corta.
+6. ✅ Al trabajar en la tabla salen las manos con la herramienta del paso; lo que se mira tiene un borde dorado.
+7. ✅ Hay palomas que se espantan, partículas discretas (escamas, vapor del hielo, salpicaduras de lluvia, pétalos) y viento en copas y toldos.
+8. ✅ La interfaz va en tarjetas con íconos; el aviso de abajo dibuja la tecla o el botón del mando; se lee en la Steam Deck al 120 %.
+9. ✅ El menú principal tiene la calle del barrio de fondo y el logo del juego.
+10. ✅ Opciones: la escala 3D con FSR 1 o FSR 2 (solo por debajo de 100 %); F3 muestra FPS, resolución y escala.
+11. ❌ (pendiente de ustedes) Medir los FPS en el PC mínimo con la guía `docs/arte/medir_fps.md` y anotar los números.
+12. ❌ (pendiente de ustedes) Aprobar la fase. No se unió a `main` ni a `fase-10`.
+
+### Pendiente
+- Los packs de la lista de abajo (Kenney, Quaternius): no se pudieron bajar desde el servidor.
+- Detalles bajos que quedaron anotados en cada paso: el contorno de piezas lejos del centro de su malla; el viento mueve copas y toldos enteros; las partículas lejanas se siguen simulando; el pescado del regateo flota a la altura de la cadera; los botes casi no se mueven; las siluetas de ciudad de noche quedan algo claras; los bloques de la zona de pruebas al fondo de la calle del barrio; el modo construir sigue con su barra de lado a lado.
+- Medir los FPS en el PC del equipo y en una Steam Deck.
 
 ## Descargas pendientes (packs que mejorarían lo hecho en el proyecto)
 

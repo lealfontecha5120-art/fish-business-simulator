@@ -1,6 +1,12 @@
 # Material para la tienda de Steam (borradores)
 
-Generado con `tools/marketing/capture_marketing.tscn` (capturas sin interfaz) y un pequeño script de Python (ver el historial de commits). Son **borradores**: sirven para la página "Próximamente". Para el lanzamiento conviene un diseño hecho a mano o por un diseñador.
+Rehecho al cierre de la Fase 11 con el estilo nuevo. Se genera con:
+- `tools/marketing/capture_marketing.tscn -- marketing/capturas` (y `-- marketing/capturas temporadas` para la Feria): capturas sin interfaz;
+- `tools/marketing/render_logo.tscn -- marketing/steam/logo.png 3`: el logo del juego (`ui/game_logo.gd`) en PNG;
+- `python3 tools/marketing/capsulas.py`: las cápsulas con ese logo sobre las capturas;
+- `python3 tools/marketing/iconos_logros.py`: los íconos de los logros.
+
+Son **borradores**: sirven para la página "Próximamente". Para el lanzamiento conviene un diseño hecho a mano o por un diseñador.
 
 | Archivo | Uso en Steam | Tamaño |
 |---|---|---|
@@ -16,6 +22,6 @@ Generado con `tools/marketing/capture_marketing.tscn` (capturas sin interfaz) y 
 
 - **Confirmen los tamaños en Steamworks** al subirlas: Steam los cambia a veces.
 - Para nuevas capturas dentro del juego: **F10** oculta la interfaz y **F12** guarda la imagen.
-- Fuente del título: **Inter Display Bold** (licencia SIL Open Font License 1.1, uso comercial permitido).
+- Fuentes del logo y de las cápsulas: **Baloo 2** y **Nunito** (licencia SIL Open Font License 1.1, uso comercial permitido; ver `docs/CREDITOS.md`).
 - El fondo de la biblioteca está agrandado desde 1920×1080. Para la versión final, conviene una captura a mayor resolución o una ilustración.
 - La carpeta tiene un archivo `.gdignore`: Godot no la importa y no entra en el `.exe` exportado (son unos 5 MB).
