@@ -35,15 +35,16 @@ Instrucciones detalladas en [docs/COMO_REVISAR.md](docs/COMO_REVISAR.md).
 | `systems/` | Reglas de venta (`economy.gd`) y partida guardada (`save_game.gd`) |
 | `player/` | Jugador, cámaras e interacción |
 | `props/` | Objetos: bloques de prueba, objetos agarrables, interruptor |
-| `ui/` | Menú principal, pausa, opciones, HUD y estilo visual |
+| `ui/` | Menú principal, pausa, opciones, libro de cuentas, HUD y estilo visual |
 | `world/` | Ciclo del día (`day_site.gd`), zonas (`zones/`), carretilla, tabla, pizarra, mayorista, ferretería, caneca, clientes, eventos, sol y clima |
 | `world/renovation/` | Locales: escenas, objetos de renovación, paredes para pintar y tablero |
 | `world/build/` | Modo construir: cámara, rejilla, vista previa, muebles colocados |
-| `world/shop/` | Pescadería abierta: inventario, clientes que caminan por el local, teléfono, ayudante, canasta de domicilios, manchas e inspector |
-| `tools/` | Simulador de economía (`economy_report.tscn` → `docs/balance/SIMULACION.md`) y generador de sonidos (`tools/audio/`) |
+| `world/shop/` | Pescadería abierta: inventario, clientes que caminan por el local, teléfono, ayudante, aseador, canasta de domicilios, manchas e inspector |
+| `tools/` | Simulador de economía (`economy_report.tscn` → `docs/balance/SIMULACION.md`), duración de la partida (`campaign_report.tscn`), capturas para Steam (`tools/marketing/`) y generador de sonidos (`tools/audio/`) |
 | `translations/` | Textos en español e inglés (`textos.csv`) |
 | `tests/` | Pruebas automáticas y herramienta de capturas |
 | `docs/` | Diseño, decisiones, hoja de ruta, guías y fases |
+| `marketing/` | Imágenes para la página de Steam (Godot no las importa ni las exporta) |
 
 ## Pruebas automáticas (para desarrolladores)
 ```bash
