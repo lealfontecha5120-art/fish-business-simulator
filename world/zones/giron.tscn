@@ -1234,7 +1234,7 @@ size = Vector3(1.8, 0.45, 0.5)
 color = Color(0.4196, 0.2667, 0.1608, 1)
 
 [node name="ZoneSign" type="Label3D" parent="Decor"]
-position = Vector3(-21, 6.2, -6.44)
+position = Vector3(-21, 7.78, -6.44)
 pixel_size = 0.012
 font_size = 72
 outline_size = 14

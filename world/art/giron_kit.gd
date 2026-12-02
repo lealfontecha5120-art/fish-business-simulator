@@ -51,15 +51,30 @@ func decorate(site: Node3D) -> void:
 			_door(b)
 		elif s.y > 9.0 and s.x < 3.0:
 			_tower(b)
-	# Placa pintada en la fachada de la iglesia, entre los campanarios, detrás del nombre (antes el
-	# nombre flotaba encima del techo y las torres lo cortaban).
+	# Remate de la fachada de la iglesia entre los campanarios (como en las iglesias coloniales), con
+	# el nombre en una placa pintada: antes el nombre flotaba encima del techo, las torres lo
+	# cortaban y, más abajo, lo tapaban los techos de las casas.
 	var church_sign := site.get_node_or_null("Decor/ZoneSign") as Label3D
 	if church_sign:
 		var at := church_sign.position
+		var host: GreyboxBlock = null
+		for big in _big:
+			var front := big.position.z + big.size.z * 0.5
+			if absf(front - at.z) < 0.3 and absf(big.position.x - at.x) < big.size.x * 0.5:
+				host = big
+		var top := host.position.y + host.size.y if host else at.y - 0.75
+		var face := host.position.z + host.size.z * 0.5 if host else at.z - 0.06
+		var wall := _mb(at, true)
+		var white := Palette.color("cal_blanca")
+		wall.add_box(Vector3(3.6, 1.6, 0.35), Vector3(at.x, top + 0.8, face - 0.175), white)
+		var pediment := PrismMesh.new()
+		pediment.size = Vector3(3.9, 0.6, 0.35)
+		wall.add(pediment, Transform3D(Basis.IDENTITY, Vector3(at.x, top + 1.9, face - 0.175)), white)
+		wall.add_box(Vector3(3.9, 0.1, 0.42), Vector3(at.x, top + 1.62, face - 0.17), Palette.color("ocre"))
 		var plaque := _mb(at, false)
-		plaque.add_box(Vector3(3.5, 1.1, 0.03), at + Vector3(0, 0, -0.035), Palette.color("crema"))
-		for dy: float in [-0.58, 0.58]:
-			plaque.add_box(Vector3(3.6, 0.07, 0.05), at + Vector3(0, dy, -0.03), Palette.color("ocre"))
+		plaque.add_box(Vector3(3.3, 1.05, 0.03), at + Vector3(0, 0, -0.035), Palette.color("crema"))
+		for dy: float in [-0.55, 0.55]:
+			plaque.add_box(Vector3(3.4, 0.07, 0.05), at + Vector3(0, dy, -0.03), Palette.color("ocre"))
 	var holder := Node3D.new()
 	holder.name = "GironKit"
 	site.add_child(holder)
