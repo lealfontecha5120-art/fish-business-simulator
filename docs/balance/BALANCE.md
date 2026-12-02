@@ -249,7 +249,7 @@ El robot con ayudante y domiciliario (reputación 4–5) ganó $87–304 por dí
 - Inspector: 30 % de los días, entre las 8:00 y las 12:30. Puntaje: 100 − 8 por mancha − 15 por pescado dañado; aprueba con 70.
 - Aprobar: reputación +0.15. Reprobar: multa de $30 y reputación −0.2.
 
-**Misiones**: 16, con premios de $15 a $500 (total $2.040). **Logros**: 13.
+**Misiones**: 16, con premios de $15 a $500 (total $2.040). **Logros**: 16 (los tres nuevos: siete días seguidos con ganancia, un día de $300 y 30 pescados en la Feria).
 
 **Prueba rápida (F6)**: $5.000 y reputación 4.5.
 

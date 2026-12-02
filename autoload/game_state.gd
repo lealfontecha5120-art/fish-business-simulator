@@ -232,7 +232,29 @@ func end_day() -> void:
 	check_goals()
 	var summary := get_summary()
 	record_history(summary)
+	_update_records(summary)
+	# Los récords pueden desbloquear logros (no dan dinero, así que el resumen no cambia).
+	check_goals()
 	day_ended.emit(summary)
+
+
+## Récords del libro de cuentas (para logros y el resumen): el mejor día y la racha de días
+## seguidos con ganancia. Los días en casa no suman ni cortan la racha.
+func _update_records(summary: Dictionary) -> void:
+	var profit := float(summary.get("profit", 0.0))
+	var best := float(lifetime.get("best_day_profit", 0.0))
+	if not lifetime.has("best_day_profit"):
+		# Partida de antes de los récords: el mejor día sale del libro de cuentas.
+		for e: Dictionary in history.slice(0, history.size() - 1):
+			best = maxf(best, float(e.get("profit", 0.0)))
+	summary["record"] = int(lifetime.get("days", 0)) >= 3 and profit > best and profit > 0.0
+	lifetime["best_day_profit"] = maxf(best, profit)
+	if str(summary.get("activity_mode", "")) != "home":
+		var streak := int(lifetime.get("profit_streak", 0)) + 1 if profit > 0.0 else 0
+		lifetime["profit_streak"] = streak
+		lifetime["profit_streak_best"] = maxi(int(lifetime.get("profit_streak_best", 0)), streak)
+	if history.size() >= 2:
+		summary["profit_yesterday"] = float(history[history.size() - 2].get("profit", 0.0))
 
 
 ## Anota el día en el libro de cuentas (solo lo necesario para la gráfica y la lista).
@@ -1025,7 +1047,7 @@ func goal_progress_text(g: GoalData) -> String:
 	var p := goal_progress(g)
 	if g.kind == GoalData.Kind.REPUTATION:
 		return "%.1f/%.1f" % [minf(p[0], p[1]), p[1]]
-	if g.kind == GoalData.Kind.MONEY:
+	if g.kind == GoalData.Kind.MONEY or (g.kind == GoalData.Kind.STAT and g.stat == "best_day_profit"):
 		return "%s/%s" % [format_money(minf(p[0], p[1])), format_money(p[1])]
 	return "%d/%d" % [int(minf(p[0], p[1])), int(p[1])]
 

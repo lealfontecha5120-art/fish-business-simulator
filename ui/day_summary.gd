@@ -132,8 +132,13 @@ func show_summary(s: Dictionary) -> void:
 		lines.append(tr("SUMMARY_SHOP_INSPECTION_PASS" if passed else "SUMMARY_SHOP_INSPECTION_FAIL") % s["shop_inspection"])
 	if s.get("deliveries", 0) + s.get("deliveries_lost", 0) > 0:
 		lines.append(tr("SUMMARY_DELIVERIES") % [s.get("deliveries", 0), _money(s.get("delivery_revenue", 0.0)), s.get("deliveries_lost", 0)])
+	var profit_line := tr("SUMMARY_PROFIT") % _money(s["profit"])
+	if s.has("profit_yesterday"):
+		profit_line += "   " + tr("SUMMARY_YESTERDAY") % _money(float(s["profit_yesterday"]))
+	lines.append(profit_line)
+	if s.get("record", false):
+		lines.append(tr("SUMMARY_RECORD"))
 	lines.append_array([
-		tr("SUMMARY_PROFIT") % _money(s["profit"]),
 		tr("SUMMARY_MONEY") % _money(s["money"]),
 		"",
 		tr("SUMMARY_SERVED") % [s["served"], s["kg_sold"]],

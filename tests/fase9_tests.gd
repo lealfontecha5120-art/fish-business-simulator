@@ -24,6 +24,7 @@ func run() -> void:
 	await _test_ledger()
 	await _test_audit4_fixes()
 	await _test_save_slots()
+	_test_records()
 	await _test_seasons()
 	await _test_season_decor()
 	_test_new_species()
@@ -1510,6 +1511,75 @@ func _test_save_slots() -> void:
 		SaveGame.delete_slot(n)
 	SaveGame.select_slot(1)
 	SaveGame.path = suite_path
+	GameState.new_game()
+
+
+# --- Récords y logros nuevos --------------------------------------------------------------
+
+## Juega un día "de mentira" con esa ganancia (ventas menos pescado) y devuelve el resumen.
+func _fake_day(profit: float, mode := "") -> Dictionary:
+	GameState.activity_mode = mode
+	GameState.activity = "casa_esperanza" if mode == "home" else ""
+	GameState.start_day()
+	GameState.stats["revenue"] = maxf(profit, 0.0) + 20.0
+	GameState.stats["fish_cost"] = 20.0 - minf(profit, 0.0)
+	var result := {}
+	var catch := func(s: Dictionary) -> void: result.merge(s, true)
+	GameState.day_ended.connect(catch)
+	GameState.end_day()
+	GameState.day_ended.disconnect(catch)
+	GameState.day += 1
+	return result
+
+
+func _test_records() -> void:
+	print("-- Fase 9: récords y logros nuevos")
+	for id in ["profit_streak", "record_day", "feria"]:
+		var found := GameState.achievements.filter(func(a: GoalData) -> bool: return a.id == id)
+		check(found.size() == 1 and tr(found[0].title_key) != found[0].title_key and tr(found[0].description_key) != found[0].description_key,
+			"existe el logro '%s' con sus textos" % id)
+	GameState.new_game()
+	GameState.missions_done.assign(GameState.missions.map(func(m: GoalData) -> String: return m.id))  # sin premios de misiones
+	GameState.achievements_unlocked.erase("profit_streak")
+	GameState.achievements_unlocked.erase("record_day")
+	GameState.achievements_unlocked.erase("feria")
+	var d1 := _fake_day(10.0)
+	check(not d1.get("record", false) and not d1.has("profit_yesterday"), "el primer día no hay récord ni comparación")
+	var d2 := _fake_day(20.0)
+	var d3 := _fake_day(50.0)
+	check(d3.get("record", false) and is_equal_approx(float(d3.get("profit_yesterday", 0.0)), float(d2["profit"])),
+		"el tercer día, el mejor hasta ahora es récord y se compara con ayer")
+	var d4 := _fake_day(30.0)
+	check(not d4.get("record", false), "un día peor no es récord")
+	check(int(GameState.lifetime["profit_streak"]) == 4, "cuatro días seguidos con ganancia")
+	_fake_day(0.0, "home")
+	check(int(GameState.lifetime["profit_streak"]) == 4, "un día en casa no corta la racha")
+	for i in 2:
+		_fake_day(15.0)
+	check(not GameState.achievements_unlocked.has("profit_streak"), "con seis días todavía no hay logro")
+	_fake_day(15.0)
+	check(GameState.achievements_unlocked.has("profit_streak"), "siete días seguidos con ganancia: logro 'Semana redonda'")
+	_fake_day(-5.0)
+	check(int(GameState.lifetime["profit_streak"]) == 0 and int(GameState.lifetime["profit_streak_best"]) == 7, "un día con pérdida corta la racha (el récord queda)")
+	_fake_day(320.0)
+	check(GameState.achievements_unlocked.has("record_day"), "un día de $300 o más: logro 'Día de récord'")
+	var record_goal: GoalData = GameState.achievements.filter(func(a: GoalData) -> bool: return a.id == "record_day")[0]
+	check(GameState.goal_progress_text(record_goal).begins_with("$"), "el avance del logro se muestra en dólares")
+	GameState.lifetime["season_fish_feria_bucaramanga"] = 30
+	GameState.check_goals()
+	check(GameState.achievements_unlocked.has("feria"), "30 pescados en la Feria: logro 'Fiestero'")
+	# El resumen lo muestra
+	var summary := DaySummary.new()
+	add_child(summary)
+	var s := GameState.get_summary()
+	s["record"] = true
+	s["profit_yesterday"] = 12.0
+	summary.show_summary(s)
+	check(summary._body.text.contains(tr("SUMMARY_RECORD")) and summary._body.text.contains(tr("SUMMARY_YESTERDAY") % GameState.format_money(12.0)),
+		"el resumen dice si es récord y cuánto ganó ayer")
+	summary.close()
+	summary.queue_free()
+	get_tree().paused = false
 	GameState.new_game()
 
 

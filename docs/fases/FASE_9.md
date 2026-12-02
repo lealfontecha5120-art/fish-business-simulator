@@ -183,6 +183,14 @@ Una cuarta revisión probó lo agregado después de las primeras (temporadas, in
 - La partida que ya tenían pasa sola a la ranura 1 la primera vez que abren el juego.
 - Para la nube de Steam: los archivos ahora son `partida_1.json`, `partida_2.json` y `partida_3.json` (ver [STEAM.md](../STEAM.md)).
 
+## Récords y logros nuevos (decimoquinta entrega)
+- El resumen del día muestra la ganancia de **ayer** al lado de la de hoy, y avisa **"¡Nuevo récord!"** cuando es su mejor día (desde el tercer día).
+- Tres logros nuevos (ahora son 16):
+  - **Semana redonda**: ganar dinero siete días seguidos. Los días en casa no cuentan ni cortan la racha.
+  - **Día de récord**: ganar $300 o más en un solo día.
+  - **Fiestero**: vender 30 pescados durante la Feria de Bucaramanga.
+- En Steamworks hay que crear también estos tres (nombres en [STEAM.md](../STEAM.md)).
+
 ## Qué NO se pudo hacer desde aquí
 - **Descargar packs CC0** (Kenney y otros): el sistema de permisos de este entorno bloqueó la descarga, porque había que simular un navegador. Ustedes los pueden bajar en un minuto desde su navegador y agregarlos siguiendo [MODELOS_3D.md](../MODELOS_3D.md). Si los suben a GitHub, yo los conecto.
 - **Crear el `.exe`**: las plantillas de exportación de Godot no se pueden descargar desde aquí. Desde su editor es una sola vez: **Editor → Administrar plantillas de exportación → Descargar** (ver [EXPORTAR.md](../EXPORTAR.md)).

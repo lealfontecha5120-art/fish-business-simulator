@@ -803,3 +803,11 @@ SLOT_REPLACE,Reemplazar,Replace
 SLOT_DELETE,Borrar,Delete
 SLOT_CONFIRM_REPLACE,¿Reemplazar la partida %d (día %d) por una nueva? La partida anterior se pierde.,Replace game %d (day %d) with a new one? The old game will be lost.
 SLOT_CONFIRM_DELETE,¿Borrar la partida %d (día %d)? No se puede deshacer.,Delete game %d (day %d)? This can't be undone.
+ACH_PROFIT_STREAK,Semana redonda,Seven in a row
+ACH_PROFIT_STREAK_DESC,Gane dinero siete días seguidos (los días en casa no cuentan),Make a profit seven days in a row (days at home don't count)
+ACH_RECORD_DAY,Día de récord,Record day
+ACH_RECORD_DAY_DESC,Gane $300 o más en un solo día,Make $300 or more in a single day
+ACH_FERIA,Fiestero,Fair trader
+ACH_FERIA_DESC,Venda 30 pescados durante la Feria de Bucaramanga,Sell 30 fish during the Bucaramanga Fair
+SUMMARY_YESTERDAY,(ayer: %s),(yesterday: %s)
+SUMMARY_RECORD,¡Nuevo récord! Es su mejor día hasta ahora,New record! Your best day so far
