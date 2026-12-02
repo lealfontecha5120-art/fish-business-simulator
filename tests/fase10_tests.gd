@@ -12,6 +12,7 @@ func run() -> void:
 	await _test_pad_prompts()
 	_test_first_run_defaults()
 	await _test_new_events()
+	_test_new_furniture()
 	Settings.set_using_pad(false)
 	GameState.day_running = false
 	get_tree().paused = false
@@ -245,3 +246,24 @@ func _test_new_events() -> void:
 	await get_tree().process_frame
 	get_tree().paused = false
 	GameState.new_game()
+
+
+# --- Muebles nuevos ---------------------------------------------------------------------------
+
+func _test_new_furniture() -> void:
+	print("-- Fase 10: muebles nuevos")
+	var expected := {"flag_colombia": FurnitureData.Category.DECOR, "hammock": FurnitureData.Category.LIVING,
+		"armchair": FurnitureData.Category.LIVING, "palm_large": FurnitureData.Category.DECOR}
+	for id: String in expected:
+		var f := GameState.get_furniture(id)
+		check(f != null and f.category == expected[id] and tr(f.name_key) != f.name_key, "existe el mueble '%s' con su nombre" % id)
+	var flag := FurnitureVisual.build(GameState.get_furniture("flag_colombia"))
+	check(flag.get_child_count() >= 5, "la bandera tiene asta y tres franjas")
+	flag.free()
+	var hammock := FurnitureVisual.build(GameState.get_furniture("hammock"))
+	check(hammock.get_child_count() >= 14, "la hamaca tiene postes, tela de rayas y cuerdas")
+	hammock.free()
+	check(GameState.get_furniture("hammock").comfort > 0 and GameState.get_furniture("flag_colombia").decor_points > 0,
+		"la hamaca da comodidad en la casa y la bandera decora la pescadería")
+	check(FurnitureData.HOME_CATEGORIES.has(FurnitureData.Category.DECOR) and FurnitureData.SHOP_CATEGORIES.has(FurnitureData.Category.DECOR),
+		"la bandera y la matera se pueden poner en la casa y en la pescadería")

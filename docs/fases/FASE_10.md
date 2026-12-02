@@ -38,6 +38,12 @@ La hoja de ruta original terminaba en la Fase 9 (aprobada). Esta fase prepara el
   - Al día siguiente todo vuelve a lo normal.
 - El resumen del día cuenta cómo le fue con cada uno. Los números están en `data/balance.tres` (grupos "Pedido para un matrimonio" y "La competencia").
 
+### 4. Muebles nuevos
+- **Bandera de Colombia** ($25, decoración): en la pescadería o en la casa.
+- **Hamaca** de rayas ($70, sala de la casa): da comodidad.
+- **Sillón** ($90, sala) y **matera grande** ($30, decoración).
+- Formas nuevas del modelo provisional: bandera en asta (amarillo, azul y rojo) y hamaca colgada entre dos postes.
+
 ## Lista de pruebas (marque ✅ o ❌)
 ```
 MANDO
@@ -51,4 +57,7 @@ PRIMERA VEZ
 EVENTOS
 5. [ ] Llega la organizadora del matrimonio (vestido lila): encarga varios pescados y espera mucho
 6. [ ] Aparece la competencia ("¡PESCADO BARATO!"): ese día los clientes dicen "caro" más fácil
+
+MUEBLES
+7. [ ] En el modo construir de la casa están la hamaca y el sillón; en Decoración, la bandera y la matera grande
 ```

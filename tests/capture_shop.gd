@@ -14,7 +14,9 @@ const HOME := [
 	{"id": "tv", "x": -2.25, "z": -1.75, "rot": 0}, {"id": "dining_table", "x": 1.0, "z": 1.25, "rot": 0},
 	{"id": "stove", "x": -3.5, "z": -2.8, "rot": 0}, {"id": "home_fridge", "x": -2.5, "z": -2.8, "rot": 0},
 	{"id": "plant", "x": 3.75, "z": 2.75, "rot": 0}, {"id": "bookshelf", "x": 0.75, "z": -3.0, "rot": 0},
-	{"id": "lamp", "x": 4.0, "z": 0.25, "rot": 0},
+	{"id": "lamp", "x": 4.0, "z": 0.25, "rot": 0}, {"id": "hammock", "x": -2.5, "z": 2.7, "rot": 0},
+	{"id": "flag_colombia", "x": 4.0, "z": -0.9, "rot": 0}, {"id": "armchair", "x": 3.0, "z": -0.4, "rot": 2},
+	{"id": "palm_large", "x": -4.0, "z": -1.0, "rot": 0},
 ]
 
 var _out := ""
@@ -95,8 +97,8 @@ func _ready() -> void:
 	add_child(home)
 	await get_tree().process_frame
 	var hp := home.player
-	hp.global_position = Vector3(-0.5, 0.15, 2.6)
-	hp.rotation = Vector3(0, deg_to_rad(-15.0), 0)
+	hp.global_position = Vector3(0.2, 0.15, 2.9)
+	hp.rotation = Vector3(0, deg_to_rad(-5.0), 0)
 	hp.head.rotation = Vector3(deg_to_rad(-12.0), 0, 0)
 	for i in 30:
 		await get_tree().process_frame

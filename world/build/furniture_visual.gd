@@ -91,6 +91,34 @@ static func build(data: FurnitureData) -> Node3D:
 			screen.emission_enabled = true
 			screen.emission = data.accent_color * 0.6
 			_box(root, Vector3(w * 0.74, (h - 0.6) * 0.85, 0.02), Vector3(0, 0.55 + (h - 0.6) * 0.5, -0.04), screen)
+		FurnitureData.Shape.FLAG:
+			# Bandera de Colombia en un asta: amarillo (la mitad), azul y rojo.
+			_box(root, Vector3(0.3, 0.06, 0.3), Vector3(0, 0.03, 0), main)
+			_cylinder(root, 0.025, h, Vector3(0, h * 0.5, 0), main)
+			var fw := 0.9
+			var fh := 0.6
+			var top := h - 0.05
+			var stripes := [[0.5, Color(0.99, 0.82, 0.09)], [0.25, Color(0.0, 0.22, 0.58)], [0.25, Color(0.81, 0.07, 0.15)]]
+			var y := top
+			for stripe in stripes:
+				var sh: float = fh * float(stripe[0])
+				_box(root, Vector3(fw, sh, 0.02), Vector3(fw * 0.5 + 0.03, y - sh * 0.5, 0), _mat(stripe[1]))
+				y -= sh
+		FurnitureData.Shape.HAMMOCK:
+			# Hamaca de rayas entre dos postes, colgando en el centro.
+			for x in [-w * 0.5 + 0.06, w * 0.5 - 0.06]:
+				_box(root, Vector3(0.1, h, 0.1), Vector3(x, h * 0.5, 0), _mat(Color(0.45, 0.32, 0.2)))
+			var colors := [data.color, data.accent_color, Color(0.15, 0.45, 0.8), Color(0.95, 0.95, 0.9)]
+			var segments := 12
+			var span := w - 0.4
+			var hang := h * 0.78
+			for i in segments:
+				var t := (float(i) + 0.5) / float(segments)
+				var seg_y := hang - 0.55 * 4.0 * t * (1.0 - t)
+				_box(root, Vector3(span / segments + 0.01, 0.05, d * 0.7), Vector3(-span * 0.5 + span * t, seg_y, 0), _mat(colors[i % colors.size()]))
+			# Cuerdas desde los postes hasta la tela
+			for x in [-1.0, 1.0]:
+				_box(root, Vector3(0.22, 0.03, 0.03), Vector3(x * (w * 0.5 - 0.17), hang + 0.02, 0), _mat(Color(0.9, 0.85, 0.7)))
 		_:
 			_box(root, Vector3(w, h, d), Vector3(0, h * 0.5, 0), main)
 	return root

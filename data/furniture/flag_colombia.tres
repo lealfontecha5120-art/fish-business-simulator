@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FurnitureData" format=3]
+
+[ext_resource type="Script" path="res://data/furniture_data.gd" id="1_furn"]
+
+[resource]
+script = ExtResource("1_furn")
+id = "flag_colombia"
+name_key = "FURN_FLAG_COLOMBIA"
+category = 4
+price = 25.0
+required_reputation = 0.0
+cells = Vector2i(1, 1)
+height = 2.2
+shape = 18
+color = Color(0.35, 0.35, 0.38, 1)
+accent_color = Color(0.99, 0.82, 0.09, 1)
+decor_points = 3
