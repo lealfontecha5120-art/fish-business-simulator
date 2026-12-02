@@ -51,7 +51,9 @@ func _ready() -> void:
 		body.position = Vector3(i * 0.85 - 4.25, 0, 0)
 		body.rotation.y = PI * 0.9
 		add_child(body)
-		var lab := NpcVisuals.build(body, Color(0.95, 0.55, 0.45), CustomerType.Hat.NONE, Color.BLACK, null, p[0])
+		# Una camisa distinta por persona (si no, todas salían color piel y no se veían los brazos).
+		var shirts := ["turquesa", "terracota", "verde_colonial", "ocre", "azul_anil", "coral", "lila"]
+		var lab := NpcVisuals.build(body, Palette.color(shirts[i % shirts.size()]), CustomerType.Hat.NONE, Color.BLACK, null, p[0])
 		lab.text = String(p[1]) if p[1] != &"" else "calma"
 		lab.visibility_range_begin = 0.0
 		bodies.append(body)
