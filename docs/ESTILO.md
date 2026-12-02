@@ -207,6 +207,7 @@ No se copia nada; las referencias sirven solo para la forma, el color y la luz.
 | **5. Profundidad** | Detalle abajo | Que la calle no termine en el vacío |
 | **6. Animación y partículas** | Detalle abajo | Que se sienta vivo |
 | **7. Interfaz** | Detalle abajo | Que sea más claro y bonito |
+| **8. Rendimiento y opciones** | Detalle abajo | Que corra bien en el PC mínimo y se pueda medir |
 
 **Paso 3: reemplazo de assets**
 - **Personas**: personajes CC0 animados (Kenney Mini Characters o los modulares de Quaternius), con distintas alturas. El juego ya acepta modelos por tipo de cliente.

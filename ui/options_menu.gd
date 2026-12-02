@@ -140,6 +140,8 @@ func _add_option(grid: GridContainer, label_key: String, setting: String,
 	_add_label(grid, label_key)
 	var ob := OptionButton.new()
 	ob.custom_minimum_size.x = 340
+	# El texto de la lista no ensancha la columna (si no, Opciones se salía de la pantalla).
+	ob.clip_text = true
 	for k: String in item_keys:
 		ob.add_item(k)
 	var current: Variant = Settings.get_value(setting)

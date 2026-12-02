@@ -106,7 +106,6 @@ static func make_button(text_key: String) -> Button:
 	return b
 
 
-## Título centrado. Desde el tamaño de sección va en Baloo 2; más pequeño, en Nunito.
 ## Entrada suave de un menú (aparece en 0,14 s), igual que los menús de la calle.
 static func appear(control: Control) -> void:
 	if not control.is_inside_tree():
@@ -117,6 +116,7 @@ static func appear(control: Control) -> void:
 	t.tween_property(control, "modulate:a", 1.0, 0.14)
 
 
+## Título centrado. Desde el tamaño de sección va en Baloo 2; más pequeño, en Nunito.
 static func make_title(text_key: String, font_size := SIZE_SUBTITLE) -> Label:
 	var l := Label.new()
 	l.text = text_key

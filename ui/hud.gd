@@ -379,7 +379,7 @@ func _key_glyph(key: String, kind := "key") -> PanelContainer:
 	box.content_margin_bottom = 1
 	glyph.add_theme_stylebox_override("panel", box)
 	if kind == "mouse_left" or kind == "mouse_right":
-		glyph.add_child(HudIcon.make(HudIcon.Kind.MOUSE_LEFT if kind == "mouse_left" else HudIcon.Kind.MOUSE_RIGHT, 26))
+		glyph.add_child(HudIcon.make(HudIcon.Kind.MOUSE_LEFT if kind == "mouse_left" else HudIcon.Kind.MOUSE_RIGHT, 32))
 		return glyph
 	var l := Label.new()
 	l.text = key
@@ -398,6 +398,9 @@ func _on_camera_mode_changed(third_person: bool) -> void:
 
 func show_toast(text: String, seconds := 2.0) -> void:
 	_toast.text = Settings.key_text(text)
+	var font := _toast.get_theme_font("font")
+	_toast_wide = font.get_string_size(_toast.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _toast.get_theme_font_size("font_size")).x + 4.0
+	_place_cards()
 	_fit_toast()
 	_toast_card.visible = true
 	_toast.visible = true
@@ -565,19 +568,29 @@ func _place_cards() -> void:
 			lift = maxf(lift, stack.y + 16.0 + 14.0)
 	_prompt_anchor.offset_bottom = -lift
 	_prompt_anchor.offset_top = -lift - 100.0
-	var right := -(_top_right.get_combined_minimum_size().x + 40.0)
-	if not is_equal_approx(_toast_anchor.offset_right, right):
-		_toast_anchor.offset_right = right
+	# Espacio libre arriba: desde el contador de FPS (si se ve) hasta el estado y el objetivo. El aviso
+	# va centrado en la pantalla si cabe; si no, centrado en ese espacio (y salta de línea).
+	var w := _root.size.x
+	var left := 20.0 + (_fps_card.size.x + 12.0 if _fps.visible else 0.0)
+	var right := w - (_top_right.get_combined_minimum_size().x + 40.0)
+	var half := minf(w * 0.5 - left, right - w * 0.5)
+	if half > 0.0 and _toast_wide <= half * 2.0 - 48.0:
+		left = w * 0.5 - half
+		right = w * 0.5 + half
+	if not is_equal_approx(_toast_anchor.offset_left, left) or not is_equal_approx(_toast_anchor.offset_right, right - w):
+		_toast_anchor.offset_left = left
+		_toast_anchor.offset_right = right - w
 		_fit_toast()
 
 
 ## El aviso de arriba toma el ancho de su texto, sin pasarse del espacio libre (salta de línea).
 func _fit_toast() -> void:
-	var font := _toast.get_theme_font("font")
-	var font_size := _toast.get_theme_font_size("font_size")
-	var wide := font.get_string_size(_toast.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + 4.0
 	var room := maxf(160.0, _root.size.x + _toast_anchor.offset_right - _toast_anchor.offset_left - 48.0)
-	_toast.custom_minimum_size.x = minf(wide, room)
+	_toast.custom_minimum_size.x = minf(_toast_wide, room)
+
+
+## Ancho del aviso de arriba en una sola línea (se mide al cambiar el texto).
+var _toast_wide := 0.0
 
 
 ## Muestra FPS, milisegundos por cuadro, la tarjeta gráfica, la calidad, la resolución y la escala 3D.
@@ -592,5 +605,7 @@ func _update_fps_text() -> void:
 	var scale_3d := float(Settings.get_value("render_scale"))
 	var line := "%d×%d · 3D %d %%" % [win.x, win.y, roundi(scale_3d * 100.0)]
 	if scale_3d < 0.999:
-		line += " · " + tr(Settings.UPSCALER_KEYS[int(Settings.get_value("upscaler"))])
+		# El método que de verdad se usa (en OpenGL siempre es el básico).
+		var used := {Viewport.SCALING_3D_MODE_FSR: 1, Viewport.SCALING_3D_MODE_FSR2: 2}.get(get_viewport().scaling_3d_mode, 0) as int
+		line += " · " + tr(Settings.UPSCALER_KEYS[used])
 	_fps.text = "%d FPS  (%.1f ms)\n%s\n%s: %s\n%s" % [fps, ms, gpu, tr("OPT_QUALITY"), tr(quality_key), line]

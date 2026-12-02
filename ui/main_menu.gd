@@ -53,7 +53,7 @@ func _ready() -> void:
 	_menu_root.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(_menu_root)
 
-	var column := UIStyle.make_centered_panel(_menu_root, 620.0)
+	var column := UIStyle.make_centered_panel(_menu_root, 680.0)
 	if backdrop:
 		# El panel va a la izquierda: a la derecha se ven la calle y la carretilla del fondo.
 		var scroll := _menu_root.get_node("PanelScroll") as Control

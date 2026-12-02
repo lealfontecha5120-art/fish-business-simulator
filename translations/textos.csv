@@ -24,8 +24,8 @@ OPT_RENDER_SCALE,Escala de resolución 3D,3D resolution scale
 OPT_UPSCALER,"Al bajar la escala, usar","When lowering the scale, use"
 OPT_UPSCALER_BILINEAR,Básico,Basic
 OPT_UPSCALER_FSR1,AMD FSR 1 (rápido),AMD FSR 1 (fast)
-OPT_UPSCALER_FSR2,"AMD FSR 2 (mejor calidad, más pesado)","AMD FSR 2 (best quality, heavier)"
-OPT_UPSCALER_HINT,Solo funciona con la escala de resolución 3D por debajo de 100 % (y no con el renderizador de respaldo).,Only works with the 3D resolution scale below 100% (and not with the fallback renderer).
+OPT_UPSCALER_FSR2,AMD FSR 2 (mejor calidad),AMD FSR 2 (best quality)
+OPT_UPSCALER_HINT,"Solo funciona con la escala de resolución 3D por debajo de 100 % (y no con el renderizador de respaldo). FSR 1 es rápido; FSR 2 se ve mejor pero es más pesado.","Only works with the 3D resolution scale below 100% (and not with the fallback renderer). FSR 1 is fast; FSR 2 looks better but is heavier."
 OPT_FOV,Campo de visión,Field of view
 OPT_SENSITIVITY,Sensibilidad del ratón,Mouse sensitivity
 OPT_INVERT_Y,Invertir eje vertical,Invert vertical axis

@@ -18,6 +18,9 @@ static var _baked := {}
 static var _baking := {}
 ## true en la copia que se dibuja en la textura (esa dibuja las formas).
 var _bake_copy := false
+## Píxeles de la textura que dibuja la copia (la copia está en su propio SubViewport, sin la
+## escala de la interfaz: no los puede calcular ella).
+var _bake_px := 0
 
 @export var kind: Kind = Kind.MONEY:
 	set(value):
@@ -43,17 +46,19 @@ func _draw() -> void:
 	if side <= 0.0:
 		return
 	# Píxeles de verdad en pantalla (con la escala de la interfaz).
+	if _bake_copy:
+		# Llena toda la textura: las formas se dibujan a `side` y se agrandan o achican a sus píxeles.
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * (float(_bake_px) / side))
+		_draw_shape()
+		return
 	var ui_scale := get_viewport().get_final_transform().get_scale().x if is_inside_tree() else 1.0
 	var px := int(roundf(side * ui_scale))
 	var key := Vector2i(int(kind), px)
-	if not _bake_copy and _baked.has(key):
+	if _baked.has(key):
 		draw_texture_rect(_baked[key], Rect2((size - Vector2(side, side)) * 0.5, Vector2(side, side)), false)
 		return
-	if _bake_copy:
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * (float(px) / side) if side > 0.0 else Vector2.ONE)
 	_draw_shape()
-	if not _bake_copy and px >= 8 and not _baking.has(key) and is_inside_tree() \
-			and DisplayServer.get_name() != "headless":
+	if px >= 8 and not _baking.has(key) and is_inside_tree() and DisplayServer.get_name() != "headless":
 		_baking[key] = true
 		_bake.call_deferred(kind, px, side)
 
@@ -70,6 +75,7 @@ func _bake(p_kind: Kind, px: int, side: float) -> void:
 	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var copy := HudIcon.new()
 	copy._bake_copy = true
+	copy._bake_px = px
 	copy.kind = p_kind
 	copy.size = Vector2(side, side)
 	vp.add_child(copy)

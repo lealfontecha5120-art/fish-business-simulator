@@ -522,7 +522,12 @@ La interfaz suma llamadas de dibujo propias (2D), que cuentan en el límite de 4
   - rayo de la energía más ancho y el hielo con su ícono en la tarjeta de la carretilla;
   - menú principal: panel a la izquierda (la carretilla se ve a la derecha), lema "De la carretilla al imperio" en vez de la nota de la Fase 10 y pez del logo con borde suavizado;
   - entrada suave también en la pausa, las opciones y los créditos; el fondo del menú ya no deja avisos de "owner" en el registro; ESTILO.md al día.
-- **Ronda 2**: en curso.
+- **Ronda 2: no pasa.** Los 8 hallazgos de la ronda 1 quedaron corregidos, pero salieron dos nuevos. Se corrigió:
+  - los íconos dibujados en textura salían cortados o chicos en todas las pantallas menos 1920×1080 al 100 %: la copia que se dibuja en la textura ahora recibe sus píxeles de destino (probado a 1280×720, en la Steam Deck al 120 % y a 2560×1440); el ratón del aviso, un poco más grande;
+  - los avisos de arriba quedaban corridos a la izquierda aunque cupieran al centro: van centrados en la pantalla cuando caben y dejan libre el contador de FPS (F3);
+  - el logo quedaba pegado al borde del panel: el panel del menú es un poco más ancho;
+  - detalles: F3 muestra el escalado que de verdad se usa, ESTILO.md tiene la fila del Paso 8 y los comentarios de `ui_style.gd` quedaron en su sitio.
+- **Ronda 3**: en curso.
 
 ---
 
@@ -543,7 +548,8 @@ Se mide en el proyecto al cerrar la revisión (en la copia de integración, el P
 - **Ronda 1** (junto con el Paso 7): **no pasa**. Se corrigió:
   - "Agrandar la imagen con" se podía elegir aunque no hiciera nada: ahora se llama "Al bajar la escala, usar", se apaga con la escala al 100 % o en OpenGL y dice cuál es rápido y cuál pesado; se quitaron las cifras sin medir ("30–50 %");
   - la guía `docs/arte/medir_fps.md` pide anotar la resolución (F3 ahora la muestra, con la escala 3D), usa F4 para llenar la calle de gente, compara FSR 1 y FSR 2, y explica el renderizador de respaldo sin Steam y a dónde enviar los datos.
-- **Ronda 2**: en curso.
+- **Ronda 2: no pasa** (con el Paso 7). Se corrigió: el texto "AMD FSR 2 (mejor calidad, más pesado)" ensanchaba Opciones hasta salirse de la pantalla; ahora es "AMD FSR 2 (mejor calidad)" (lo de "más pesado" va en la ayuda de la opción) y las listas de Opciones ya no se ensanchan con su texto.
+- **Ronda 3**: en curso.
 
 ---
 
