@@ -347,7 +347,7 @@ Un revisor que no hizo el trabajo comparó las capturas de antes y después con 
 
 ---
 
-## Paso 4: luz y postproceso en todas las zonas 🚧
+## Paso 4: luz y postproceso en todas las zonas ✅
 
 ### Qué se hizo
 - **Ambiente propio por zona** (`art/looks/<zona>.tres`, D-151), todas a partir de la luz aprobada del barrio (D-135: sol fuerte, luz ambiente casi neutra, 35 % del cielo, exposición 1,2):
@@ -358,12 +358,12 @@ Un revisor que no hizo el trabajo comparó las capturas de antes y después con 
   - nubes de cúmulos altas y redondas en todas las zonas;
   - tono AgX; brillo (glow) solo en lo que brilla.
 - **Calidades** (D-152): oclusión ambiental (SSAO) desde Media; luz rebotada (SSIL) solo en Alta y Ultra; en Baja nada de esto.
-- **Interiores** (`world/renovation/renovation_site.gd`, D-153): detrás de las ventanas hay luz de día (no fondo negro), el vidrio de las ventanas brilla un poco con el color del cielo, tono AgX con exposición 1,1, una luz de día suave junto a cada ventana y otra bajo el techo, lámparas con cable, pantalla y bombillo que brilla (cuelgan del techo) y una sonda de reflejos para el vidrio (desde Media).
+- **Interiores** (`world/renovation/renovation_site.gd`, D-153): detrás de las ventanas hay luz de día (no fondo negro), el vidrio limpio o cambiado brilla un poco con la luz del día (el roto del local abandonado sigue oscuro con sus grietas) un poco con el color del cielo, tono AgX con exposición 1,1, una luz de día suave junto a cada ventana y otra bajo el techo, lámparas con cable, pantalla y bombillo que brilla (cuelgan del techo) y una sonda de reflejos para el vidrio (desde Media).
 
 ### Pruebas nuevas (`tests/fase11_tests.gd`)
 - Cada zona tiene su ambiente; la luz de Noruega es más fría que la de Bucaramanga.
 - Girón tiene ambiente, nubes y tono AgX; oclusión desde Media, SSIL en Alta y Ultra, y nada caro en Baja.
-- En los interiores hay luz de día detrás de las ventanas, el vidrio brilla, hay lámparas con bombillo que se esconden con el techo, luz que entra por las ventanas y la sonda de reflejos solo desde Media; al abrir un interior en Alta ya tiene oclusión y luz rebotada.
+- En los interiores hay luz de día detrás de las ventanas, el vidrio limpio brilla y el roto no, hay lámparas con bombillo que se esconden con el techo, luz que entra por las ventanas y la sonda de reflejos solo desde Media; al abrir un interior en Alta ya tiene oclusión y luz rebotada.
 
 ### Rendimiento (después del Paso 4, versión de la ronda 2)
 | Escena | Renderizador | Calidad | Llamadas de dibujo (sombras) | Paso 3 | Cambio | Triángulos |
@@ -380,7 +380,7 @@ Un revisor que no hizo el trabajo comparó las capturas de antes y después con 
 
 - Una llamada de dibujo más que al cierre del Paso 3 (las nubes de cada zona). Todo lejos del límite de 450; la calidad Baja sigue liviana.
 
-### Revisión independiente
+### Revisión independiente (3 rondas)
 Un revisor que no hizo el trabajo comparó cada captura con la del final del Paso 3 (mismos assets) y midió brillo y saturación.
 - **Ronda 1: no pasa** (12 hallazgos, ninguno alto). Se corrigió:
   - las lámparas de los interiores flotaban en el modo construir: cuelgan del techo y se esconden con él;
@@ -395,7 +395,8 @@ Un revisor que no hizo el trabajo comparó cada captura con la del final del Pas
   - las mismas nubes salían en el mismo sitio en todas las zonas: semilla propia por zona; con lluvia son grises; en Noruega, más altas y lejanas;
   - quedan como decisión (D-151, D-153): no hay ventanas encendidas de noche (no hay noche jugable) y las vitrinas siguen en barniz.
 - **Ronda 2: no pasa** por una regresión nueva: el brillo de luz de día del vidrio también se ponía en los vidrios rotos del local abandonado (dejaba de verse el vidrio oscuro con grietas de D-142). Los 12 hallazgos de la ronda 1 quedaron resueltos o cerrados con decisión. Se corrigió: el vidrio brilla solo cuando está limpio o se cambia (al cargar, si la tarea ya estaba hecha, y al terminarla), con prueba; y esta tabla de rendimiento quedó con la medición de la ronda 2.
-- **Ronda 3**: en curso.
+- **Ronda 3: pasa.** Los vidrios rotos vuelven a ser oscuros con su grieta (contraste 4,6:1, como al final del Paso 3), los limpios conservan su luz y no hay regresiones. Nota menor que se corrigió en el texto: el vidrio que brilla es el limpio o cambiado.
+- Antes y después: `docs/arte/antes_despues/paso4/` (cada zona a las 4 horas y en las condiciones del paso, y el local abandonado).
 
 ---
 
