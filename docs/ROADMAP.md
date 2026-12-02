@@ -15,7 +15,7 @@ Las estimaciones son **aproximadas** y se revisan al final de cada fase.
 | **6. Terreno y construcción** ✅ | Mapa del barrio, compra de lotes, modo construir/decorar, catálogo | 4–5 semanas | ¿Puedo construir mi pescadería fácilmente? |
 | **7. Pescadería + casa** ✅ | Local funcionando, casa, energía y ánimo, guía del primer día, "Cómo jugar". *Inspecciones del local → Fase 8; arte definitivo → Fase 9* | 4–6 semanas | Partida completa carretilla → casa (~10 h). **Posible Acceso Anticipado / demo para Steam Next Fest** |
 | **8. Expansión y contenido** ✅ | Empleados, domicilios, pedidos de restaurantes, inspección del local, Girón, Floridablanca, Noruega, misiones y logros (listos para Steam) | 6–8 semanas | Partida larga (~25–30 h) |
-| **9. Pulido y lanzamiento** 🧪 en pruebas | Arte definitivo (packs CC0), audio, efectos, accesibilidad, inglés, optimización en el equipo mínimo, corrección de errores, integración con Steam (logros, nube), exportar para Windows, demo |  4–6 semanas | Prueba con jugadores externos |
+| **9. Pulido y lanzamiento** ✅ | Arte definitivo (packs CC0), audio, efectos, accesibilidad, inglés, optimización en el equipo mínimo, corrección de errores, integración con Steam (logros, nube), exportar para Windows, demo |  4–6 semanas | Prueba con jugadores externos |
 
 **Total estimado**: entre 9 y 14 meses hasta la versión 1.0. Un Acceso Anticipado podría salir hacia el mes 6–8.
 

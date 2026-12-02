@@ -1,6 +1,6 @@
 # Fase 9: pulido y preparación para el lanzamiento
 
-**Estado**: entregada. El equipo debe probarla.
+**Estado**: ✅ aprobada por el equipo (2026-12-02). Está en `main`.
 **Rama**: `fase-9`
 **Versión de Godot**: 4.7.2 (la misma)
 
