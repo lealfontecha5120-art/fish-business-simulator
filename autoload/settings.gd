@@ -6,6 +6,11 @@ extends Node
 ## También registra las acciones de entrada (teclado, ratón y mando).
 
 signal settings_changed
+## Cambió el control con el que se juega (mando o teclado y ratón): las ayudas cambian de botones.
+signal input_device_changed(pad: bool)
+
+## true si lo último que se usó fue un mando (las ayudas muestran sus botones).
+var using_pad := false
 
 enum Quality { LOW, MEDIUM, HIGH, ULTRA }
 enum WindowMode { WINDOWED, FULLSCREEN, BORDERLESS }
@@ -71,6 +76,8 @@ var _save_timer: Timer
 
 
 func _ready() -> void:
+	# Sigue escuchando el control con el que se juega también en los menús (juego en pausa).
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	ensure_input_actions()
 	_save_timer = Timer.new()
 	_save_timer.one_shot = true
@@ -329,6 +336,7 @@ func get_bindings_text(action: String) -> String:
 
 ## Con "mantener clic" apagado, los textos dicen "Haga clic" en vez de "Mantenga clic".
 const HOLD_TEXT_REPLACEMENTS := [
+	["{hold}", "{tap}"], ["{hold_lc}", "{tap_lc}"],
 	["Mantenga clic", "Haga clic"], ["mantenga clic", "haga clic"],
 	["Hold left click", "Left click"], ["Hold click", "Click"], ["hold click", "click"],
 ]
@@ -367,7 +375,11 @@ func _event_text(ev: InputEvent) -> String:
 
 
 ## Texto de la tecla principal (teclado o ratón) de una acción, por ejemplo "E" o "Clic izquierdo".
-func get_binding_text(action: String) -> String:
+func get_binding_text(action: String, allow_pad := true) -> String:
+	if allow_pad and using_pad:
+		var pad := get_pad_text(action)
+		if pad != "":
+			return pad
 	for ev in InputMap.action_get_events(action):
 		if ev is InputEventKey or ev is InputEventMouseButton:
 			return _event_text(ev)
@@ -479,15 +491,86 @@ func _take_from_others(action: String) -> void:
 				InputMap.action_erase_event(other, existing)
 
 
-## Cambia las marcas {acción} de un texto por su tecla actual, por ejemplo "{interact}: soltar" → "E: soltar".
-func key_text(text: String) -> String:
+## Cambia las marcas {acción} de un texto por su tecla actual, por ejemplo "{interact}: soltar" → "E: soltar"
+## (con mando, "X: soltar"). También {hold} ("Mantenga clic" o "Mantenga X"), {tap} ("Haga clic" o
+## "Pulse X"), {right_click} ("Clic derecho" o "RB") y sus versiones en minúscula (_lc).
+## `force_keyboard`: siempre las teclas (por ejemplo, la página "Cómo jugar", que explica ambos).
+func key_text(text: String, force_keyboard := false) -> String:
 	if not "{" in text:
 		return text
+	var pad := using_pad and not force_keyboard
 	for action in REBINDABLE_ACTIONS:
 		var token := "{" + action + "}"
 		if token in text:
-			text = text.replace(token, get_binding_text(action))
+			text = text.replace(token, get_binding_text(action, not force_keyboard))
+	if "{" in text:
+		var work := get_pad_text("interact") if pad else ""
+		var right := get_pad_text("throw") if pad else ""
+		var words := {
+			"{hold}": tr("TOKEN_HOLD_PAD") % work if pad else tr("TOKEN_HOLD"),
+			"{hold_lc}": tr("TOKEN_HOLD_PAD_LC") % work if pad else tr("TOKEN_HOLD_LC"),
+			"{tap}": tr("TOKEN_TAP_PAD") % work if pad else tr("TOKEN_TAP"),
+			"{tap_lc}": tr("TOKEN_TAP_PAD_LC") % work if pad else tr("TOKEN_TAP_LC"),
+			"{right_click}": right if pad else tr("KEY_MOUSE_RIGHT"),
+			"{right_click_lc}": right if pad else tr("TOKEN_RIGHT_CLICK_LC"),
+		}
+		for token: String in words:
+			text = text.replace(token, words[token])
 	return text
+
+
+# --- Mando o teclado -------------------------------------------------------------
+
+## Nombre de cada botón del mando (como en un mando de Xbox o la Steam Deck).
+const PAD_BUTTON_KEYS := {
+	JOY_BUTTON_A: "PAD_A", JOY_BUTTON_B: "PAD_B", JOY_BUTTON_X: "PAD_X", JOY_BUTTON_Y: "PAD_Y",
+	JOY_BUTTON_LEFT_SHOULDER: "PAD_LB", JOY_BUTTON_RIGHT_SHOULDER: "PAD_RB",
+	JOY_BUTTON_BACK: "PAD_BACK", JOY_BUTTON_START: "PAD_START",
+	JOY_BUTTON_LEFT_STICK: "PAD_L3", JOY_BUTTON_RIGHT_STICK: "PAD_R3",
+	JOY_BUTTON_DPAD_UP: "PAD_DPAD_UP", JOY_BUTTON_DPAD_DOWN: "PAD_DPAD_DOWN",
+	JOY_BUTTON_DPAD_LEFT: "PAD_DPAD_LEFT", JOY_BUTTON_DPAD_RIGHT: "PAD_DPAD_RIGHT",
+}
+
+
+## El botón (o stick) del mando de una acción, por ejemplo "X" o "Stick izquierdo" ("" si no tiene).
+func get_pad_text(action: String) -> String:
+	if not InputMap.has_action(action):
+		return ""
+	for ev in InputMap.action_get_events(action):
+		if ev is InputEventJoypadButton:
+			var key: String = PAD_BUTTON_KEYS.get((ev as InputEventJoypadButton).button_index, "")
+			if key != "":
+				return tr(key)
+	for ev in InputMap.action_get_events(action):
+		if ev is InputEventJoypadMotion:
+			var axis := (ev as InputEventJoypadMotion).axis
+			if axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
+				return tr("PAD_LEFT_STICK")
+			if axis in [JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y]:
+				return tr("PAD_RIGHT_STICK")
+	return ""
+
+
+## Cambia entre ayudas de mando y de teclado (avisa solo si cambió).
+func set_using_pad(pad: bool) -> void:
+	if pad == using_pad:
+		return
+	using_pad = pad
+	input_device_changed.emit(pad)
+	# Los textos que ya escuchan los cambios de opciones (ayuda, letreros) se actualizan también.
+	settings_changed.emit()
+
+
+## Lo último que se tocó decide las ayudas: un botón o stick del mando, o una tecla o el ratón.
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton and event.is_pressed():
+		set_using_pad(true)
+	elif event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.5:
+		set_using_pad(true)
+	elif (event is InputEventKey or event is InputEventMouseButton) and event.is_pressed():
+		set_using_pad(false)
+	elif event is InputEventMouseMotion and (event as InputEventMouseMotion).relative.length() > 6.0:
+		set_using_pad(false)
 
 
 func _action(action: StringName, events: Array[InputEvent]) -> void:

@@ -405,7 +405,8 @@ func _test_polish_and_performance() -> void:
 	Settings.reset_bindings()
 	check(site.hud.get_help_text().contains(tr("KEYNAME_SPACE")), "la ayuda vuelve a las teclas de fábrica")
 	Settings.set_value("hold_to_work", false)
-	check(Settings.adapt_hold_text(tr("RENO_ACTION_DIRT")).begins_with("Haga clic") or Settings.adapt_hold_text(tr("RENO_ACTION_DIRT")).begins_with("Click"),
+	var shown_dirt := Settings.key_text(Settings.adapt_hold_text(tr("RENO_ACTION_DIRT")))
+	check(shown_dirt.begins_with("Haga clic") or shown_dirt.begins_with("Click"),
 		"con un clic, los textos dicen \"Haga clic\" en vez de \"Mantenga clic\"")
 	Settings.set_value("hold_to_work", true)
 	check(Settings.adapt_hold_text(tr("RENO_ACTION_DIRT")) == tr("RENO_ACTION_DIRT"), "con la opción normal los textos no cambian")
@@ -780,8 +781,11 @@ func _release(ev: InputEvent) -> InputEvent:
 
 
 func _push(ev: InputEvent) -> void:
+	# Lo que se simula con el mando no cambia las ayudas para las pruebas siguientes.
+	var pad := Settings.using_pad
 	get_viewport().push_input(ev)
 	get_viewport().push_input(_release(ev))
+	Settings.set_using_pad(pad)
 
 
 func _key_event(code: Key) -> InputEventKey:

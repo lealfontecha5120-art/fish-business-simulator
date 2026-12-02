@@ -123,7 +123,7 @@ func try_assign(event: InputEvent) -> bool:
 	if conflict != "":
 		_message.text = tr("CONTROLS_CONFLICT") % tr("ACTION_" + conflict.to_upper())
 	elif Settings.rebind(action, event):
-		_message.text = tr("CONTROLS_DONE") % [tr("ACTION_" + action.to_upper()), Settings.get_binding_text(action)]
+		_message.text = tr("CONTROLS_DONE") % [tr("ACTION_" + action.to_upper()), Settings.get_binding_text(action, false)]
 	_waiting_for = ""
 	refresh.call_deferred()
 	return true

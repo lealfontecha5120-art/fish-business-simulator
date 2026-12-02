@@ -79,7 +79,7 @@ BOARD_ALREADY_PACKED,Ese pescado ya está empacado,That fish is already packed
 BOARD_PUT_WRONG_SPECIES,{interact}: poner en la tabla (el cliente quiere %s),{interact}: put on the board (the customer wants %s)
 BOARD_EMPTY,Tabla de cortar: ponga aquí un pescado,Cutting board: put a fish here
 BOARD_EMPTY_ORDER,Tabla vacía. Pedido: %s,Empty board. Order: %s
-BOARD_HOLD_TO_WORK,Mantenga clic: %s (%d%%)    Clic derecho: retirar,Hold click: %s (%d%%)    Right click: remove
+BOARD_HOLD_TO_WORK,{hold}: %s (%d%%)    {right_click}: retirar,{hold}: %s (%d%%)    {right_click}: remove
 BOARD_INCOMPATIBLE,Este pescado no sirve para el pedido. {interact}: tomarlo,This fish doesn't fit the order. {interact}: take it
 BOARD_TAKE,{interact}: tomar el pescado,{interact}: take the fish
 BOARD_ORDER,Pedido: %s,Order: %s
@@ -146,7 +146,7 @@ GOAL_BUY,Vaya al camión blanco del MAYORISTA (dese la vuelta: está cruzando la
 GOAL_PRICES,Revise sus precios en la pizarra junto a la carretilla,Check your prices on the board next to the cart
 GOAL_ICE,¡Su pescado no tiene hielo! Compre hielo al mayorista,Your fish has no ice! Buy ice from the wholesaler
 GOAL_PUT_ON_BOARD,Cliente esperando: %s. Tome ese pescado de la carretilla y póngalo en la tabla,Customer waiting: %s. Take that fish from the cart and put it on the board
-GOAL_WORK,Mantenga clic izquierdo sobre la tabla para preparar el pescado,Hold left click on the board to prepare the fish
+GOAL_WORK,{hold} sobre la tabla para preparar el pescado,{hold} on the board to prepare the fish
 GOAL_TAKE_READY,¡Listo! Tome el pescado de la tabla ({interact}),Ready! Take the fish from the board ({interact})
 GOAL_DELIVER,Mire al cliente y entréguele el pedido ({interact}),Look at the customer and hand over the order ({interact})
 GOAL_WAIT,Espere clientes. Puede adelantar trabajo limpiando pescado en la tabla,Wait for customers. You can get ahead by cleaning fish on the board
@@ -173,7 +173,7 @@ EVENT_INSPECTOR,¡Viene el inspector sanitario! Bote el pescado dañado,The heal
 EVENT_THIEF,Alguien sospechoso ronda la carretilla...,Someone suspicious is near the cart...
 EVENT_TOURIST_BUS,¡Llegó un bus de turistas!,A tourist bus has arrived!
 GOAL_CATCH_THIEF,"¡Un ladrón se lleva su pescado! Alcáncelo, mírelo y pulse {interact}","A thief is running off with your fish! Catch up, look at him and press {interact}"
-GOAL_HAGGLE,"Un cliente pide descuento: E acepta, clic derecho mantiene el precio","A customer wants a discount: E accepts, right click keeps the price"
+GOAL_HAGGLE,"Un cliente pide descuento: {interact} acepta, {right_click_lc} mantiene el precio","A customer wants a discount: {interact} accepts, {right_click_lc} keeps the price"
 GOAL_TRASH,Hay pescado dañado: bótelo en la caneca verde,There is spoiled fish: throw it in the green bin
 HAGGLE_BUBBLE,¿Me lo deja en %s?,Would you take %s?
 HAGGLE_PROMPT,{interact}: aceptar %s    {throw}: mantener %s,{interact}: accept %s    {throw}: keep %s
@@ -310,7 +310,7 @@ EFFECT_CLEAN_SPEED,limpia %.1f× más rápido,cleans %.1f× faster
 EFFECT_REPAIR_SPEED,repara y pinta %.1f× más rápido,repairs and paints %.1f× faster
 GOAL_RENO_COMPLETE,¡Local renovado! En el tablero de tareas decida si se lo queda o lo vende,Shop renovated! On the task board decide whether to keep it or sell it
 GOAL_RENO_NEXT,Renovación: %s (%d/%d). El tablero de tareas está junto a la puerta,Renovation: %s (%d/%d). The task board is next to the door
-GOAL_RENO_PAINT_HINT,R o clic derecho: cambiar color. Mantenga clic para pintar,R or right click: change color. Hold click to paint
+GOAL_RENO_PAINT_HINT,{offer_extra} o {right_click_lc}: cambiar color. {hold} para pintar,{offer_extra} or {right_click_lc}: change color. {hold} to paint
 HUD_RENOVATION,Renovación: %d%%,Renovation: %d%%
 LOCAL_ALREADY_OWNED,Ya es suyo,It's already yours
 LOCAL_NOT_FOUND,Local no encontrado,Shop not found
@@ -331,17 +331,17 @@ LOCAL_SIGN_SOLD,VENDIDO,SOLD
 LOCAL_SIGN_TITLE,SE VENDE,FOR SALE
 LOCAL_VALUE,Valor después de renovar: %s,Value after renovation: %s
 MINIGAME_CANCEL,Cancelar,Cancel
-MINIGAME_HELP,Pulse {interact} o clic cuando la aguja blanca esté en la zona verde (%d/%d),Press {interact} or click when the white needle is in the green zone (%d/%d)
+MINIGAME_HELP,Pulse {interact} cuando la aguja blanca esté en la zona verde (%d/%d),Press {interact} when the white needle is in the green zone (%d/%d)
 PROMPT_LOCAL,{interact}: ver el local (%s),{interact}: see the shop (%s)
 PROMPT_RENO_BOARD,{interact}: lista de tareas de la renovación,{interact}: renovation task list
-RENO_ACTION_DIRT,Mantenga clic: limpiar la mancha (%d%%),Hold click: clean the stain (%d%%)
-RENO_ACTION_TILE,Mantenga clic: cambiar la baldosa (%d%%),Hold click: replace the tile (%d%%)
-RENO_ACTION_CRACK,Mantenga clic: resanar la grieta (%d%%),Hold click: patch the crack (%d%%)
-RENO_ACTION_WINDOW,Mantenga clic: cambiar el vidrio (%d%%),Hold click: replace the glass (%d%%)
+RENO_ACTION_DIRT,{hold}: limpiar la mancha (%d%%),{hold}: clean the stain (%d%%)
+RENO_ACTION_TILE,{hold}: cambiar la baldosa (%d%%),{hold}: replace the tile (%d%%)
+RENO_ACTION_CRACK,{hold}: resanar la grieta (%d%%),{hold}: patch the crack (%d%%)
+RENO_ACTION_WINDOW,{hold}: cambiar el vidrio (%d%%),{hold}: replace the glass (%d%%)
 RENO_ACTION_TRASH,{interact}: recoger la basura,{interact}: pick up the trash
 RENO_ACTION_PIPE,{interact}: arreglar la fuga de la tubería,{interact}: fix the leaking pipe
 RENO_ACTION_ELECTRIC,{interact}: arreglar el tablero eléctrico,{interact}: fix the electrical panel
-RENO_ACTION_PAINT,Mantenga clic: pintar de %s (%d%%)    {offer_extra}: otro color,Hold click: paint %s (%d%%)    {offer_extra}: other color
+RENO_ACTION_PAINT,{hold}: pintar de %s (%d%%)    {offer_extra}: otro color,{hold}: paint %s (%d%%)    {offer_extra}: other color
 RENO_BOARD_LABEL,LISTA DE TAREAS,TASK LIST
 RENO_COLOR_SELECTED,Color: %s,Color: %s
 RENO_COL_TASK,Tarea,Task
@@ -357,7 +357,7 @@ RENO_KEEP,Quedarme el local,Keep the shop
 RENO_KEPT,¡Es suyo! Pulse {build_mode} para entrar al modo construir y amoblar su pescadería,It's yours! Press {build_mode} to enter build mode and furnish your fish shop
 RENO_NEEDS_MONEY,Necesita %s para los materiales,You need %s for materials
 RENO_PAINT_BLOCKED,Primero limpie las manchas y resane las grietas de esta pared,First clean the stains and patch the cracks on this wall
-RENO_PAINT_SAME,Esta pared ya es %s. R o clic derecho: elegir otro color,This wall is already %s. R or right click: choose another color
+RENO_PAINT_SAME,Esta pared ya es %s. {offer_extra} o {right_click_lc}: elegir otro color,This wall is already %s. {offer_extra} or {right_click_lc}: choose another color
 RENO_PHOTO_BEFORE,Antes,Before
 RENO_PHOTO_AFTER,Después,After
 RENO_SELL,Vender por %s,Sell for %s
@@ -504,7 +504,7 @@ Photo mode: F10 hides the interface and F12 saves a screenshot (in the game's ""
 HOWTO_STREET_TITLE,Vender en la calle,Selling on the street
 HOWTO_STREET,"Cada día va de 6:00 a 14:00 (unos 10 minutos). Compre pescado y hielo al mayorista; el hielo mantiene el pescado fresco. Fije sus precios en la pizarra. Bote el pescado dañado en la caneca: si el inspector lo encuentra, lo multa.","Each day runs from 6:00 to 14:00 (about 10 minutes). Buy fish and ice from the wholesaler; ice keeps fish fresh. Set your prices on the board. Throw spoiled fish in the bin: if the inspector finds it, you get fined."
 HOWTO_CUSTOMERS_TITLE,Atender clientes,Serving customers
-HOWTO_CUSTOMERS,"El globo de cada cliente dice qué quiere (especie y preparación). Ponga ese pescado en la tabla, mantenga clic para cada paso y entrégueselo. El regateador pide descuento: E acepta, clic derecho mantiene el precio y R da una ñapa (limones). El restaurantero pide varios pescados y el exigente solo acepta pescado fresco.","Each customer's bubble says what they want (species and preparation). Put that fish on the board, hold click for each step and hand it over. The haggler asks for a discount: E accepts, right click keeps the price and R gives a ñapa (limes). The restaurant owner wants several fish and the picky customer only accepts fresh fish."
+HOWTO_CUSTOMERS,"El globo de cada cliente dice qué quiere (especie y preparación). Ponga ese pescado en la tabla, {hold_lc} para cada paso y entrégueselo. El regateador pide descuento: {interact} acepta, {right_click_lc} mantiene el precio y {offer_extra} da una ñapa (limones). El restaurantero pide varios pescados y el exigente solo acepta pescado fresco.","Each customer's bubble says what they want (species and preparation). Put that fish on the board, {hold_lc} for each step and hand it over. The haggler asks for a discount: {interact} accepts, {right_click_lc} keeps the price and {offer_extra} gives a ñapa (limes). The restaurant owner wants several fish and the picky customer only accepts fresh fish."
 HOWTO_GROWTH_TITLE,Crecer,Growing
 HOWTO_GROWTH,"La reputación trae más clientes. En la ferretería compre mejores cuchillos, escamadores, balanza, nevera, uniforme y vehículo (triciclo, puesto fijo). Con reputación y dinero desbloquee la plaza de mercado. Al dormir, elija dónde trabajar mañana; la partida se guarda sola.","Reputation brings more customers. At the hardware store buy better knives, scalers, scale, cooler, uniform and vehicle (tricycle, fixed stall). With reputation and money unlock the market hall. When you sleep, choose where to work tomorrow; the game saves automatically."
 HOWTO_LOCAL_TITLE,Su local,Your shop
@@ -512,7 +512,7 @@ HOWTO_LOCAL,"Compre un local en el mapa ({tablet}) o en el letrero SE VENDE. Si 
 HOWTO_BUILD_TITLE,Modo construir,Build mode
 HOWTO_BUILD,"En su local o casa pulse {build_mode}. Elija un mueble abajo; verde = cabe, rojo = no cabe. Clic coloca, R rota, clic sobre un mueble lo mueve, X lo vende. Para abrir la pescadería necesita nevera, vitrina, mesa de preparación, caja y lavaplatos.","In your shop or home press {build_mode}. Pick an item below; green = fits, red = doesn't. Click places, R rotates, click an item to move it, X sells it. To open the fish shop you need a fridge, a display case, a prep table, a register and a sink."
 HOWTO_SHOP_TITLE,Su pescadería,Your fish shop
-HOWTO_SHOP,"Con el local listo, elija 'Abrir pescadería'. Pida pescado por el teléfono rojo: llega a las vitrinas y neveras (no necesita hielo). Para cambiar precios, clic derecho en el teléfono (o use una pizarra de precios). Los clientes entran, miran las vitrinas y hacen fila en la caja. Más decoración = más clientes.","With the shop ready, choose 'Open fish shop'. Order fish with the red phone: it goes to the display cases and fridges (no ice needed). To change prices, right-click the phone (or use a price board). Customers come in, look at the cases and queue at the register. More decoration = more customers."
+HOWTO_SHOP,"Con el local listo, elija 'Abrir pescadería'. Pida pescado por el teléfono rojo: llega a las vitrinas y neveras (no necesita hielo). Para cambiar precios, {right_click_lc} en el teléfono (o use una pizarra de precios). Los clientes entran, miran las vitrinas y hacen fila en la caja. Más decoración = más clientes.","With the shop ready, choose 'Open fish shop'. Order fish with the red phone: it goes to the display cases and fridges (no ice needed). To change prices, {right_click_lc} the phone (or use a price board). Customers come in, look at the cases and queue at the register. More decoration = more customers."
 HOWTO_HOME_TITLE,Su casa,Your home
 HOWTO_HOME,"Al trabajar se gasta energía; cansado (menos de 30 %) trabaja más lento. Sin casa duerme en un cuarto alquilado y despierta al 75 %. Con casa y cama propia despierta al 100 %. Decorar la casa sube el ánimo, y con buen ánimo recibe más propinas.","Working uses energy; when tired (under 30%) you work slower. Without a home you sleep in a rented room and wake at 75%. With a home and your own bed you wake at 100%. Decorating your home lifts your mood, and a good mood brings more tips."
 HUD_ENERGY_MOOD,Energía %d%% · Ánimo %d%%,Energy %d%% · Mood %d%%
@@ -520,7 +520,7 @@ HUD_TIRED,(cansado),(tired)
 MENU_HOW_TO_PLAY,Cómo jugar,How to play
 PROMPT_FRIDGE,{interact}: sacar pescado de la nevera (%d),{interact}: take fish from the fridge (%d)
 PROMPT_PHONE,{interact}: llamar al mayorista (pedido),{interact}: call the wholesaler (order)
-PROMPT_PHONE_PRICES,Clic derecho: cambiar precios,Right click: change prices
+PROMPT_PHONE_PRICES,{right_click}: cambiar precios,{right_click}: change prices
 PROMPT_SLEEP,{interact}: dormir (terminar el día),{interact}: sleep (end the day)
 SHOP_PHONE_LABEL,Teléfono,Phone
 SHOP_STOCK_STATUS,Pescado en vitrinas y neveras: %d/%d,Fish in cases and fridges: %d/%d
@@ -595,13 +595,13 @@ DELIVERY_RESTAURANT_TAG,[Restaurante],[Restaurant]
 DELIVERY_COURIER_AWAY,El domiciliario está repartiendo,The rider is out delivering
 GOAL_SHOP_DELIVERY,Domicilio pendiente: %s. Prepárelo y déjelo en la canasta,Pending delivery: %s. Prepare it and leave it in the basket
 SUMMARY_DELIVERIES,Domicilios entregados: %d (%s) · cancelados: %d,Deliveries completed: %d (%s) · cancelled: %d
-SHOP_MESS_CLEAN,Mantenga clic: limpiar escamas y sangre (%d %%),Hold click: clean scales and blood (%d %%)
+SHOP_MESS_CLEAN,{hold}: limpiar escamas y sangre (%d %%),{hold}: clean scales and blood (%d %%)
 SHOP_INSPECTOR_ARRIVES,¡Llegó el inspector sanitario a revisar la pescadería!,The health inspector is here to check your fish shop!
 SHOP_INSPECTOR_NAME,Inspector sanitario,Health inspector
 SHOP_INSPECTOR_RESULT,Inspección: %d/100,Inspection: %d/100
 SHOP_INSPECTION_PASS,Inspección aprobada (%d/100): sube su reputación,Inspection passed (%d/100): your reputation goes up
 SHOP_INSPECTION_FAIL,Inspección reprobada (%d/100): multa de %s. Limpie el piso y bote el pescado dañado,Inspection failed (%d/100): %s fine. Clean the floor and throw away spoiled fish
-GOAL_SHOP_CLEAN,Hay %d manchas de escamas en el piso: límpielas (mantenga clic) antes de que llegue el inspector,There are %d scale stains on the floor: clean them (hold click) before the inspector comes
+GOAL_SHOP_CLEAN,Hay %d manchas de escamas en el piso: límpielas ({hold_lc}) antes de que llegue el inspector,There are %d scale stains on the floor: clean them ({hold_lc}) before the inspector comes
 SUMMARY_SHOP_INSPECTION_PASS,Inspección sanitaria: aprobada (%d/100),Health inspection: passed (%d/100)
 SUMMARY_SHOP_INSPECTION_FAIL,Inspección sanitaria: reprobada (%d/100),Health inspection: failed (%d/100)
 MENU_GOALS,Misiones y logros,Missions and achievements
@@ -811,3 +811,33 @@ ACH_FERIA,Fiestero,Fair trader
 ACH_FERIA_DESC,Venda 30 pescados durante la Feria de Bucaramanga,Sell 30 fish during the Bucaramanga Fair
 SUMMARY_YESTERDAY,(ayer: %s),(yesterday: %s)
 SUMMARY_RECORD,¡Nuevo récord! Es su mejor día hasta ahora,New record! Your best day so far
+TOKEN_HOLD,Mantenga clic,Hold click
+TOKEN_HOLD_LC,mantenga clic,hold click
+TOKEN_TAP,Haga clic,Click
+TOKEN_TAP_LC,haga clic,click
+TOKEN_HOLD_PAD,Mantenga %s,Hold %s
+TOKEN_HOLD_PAD_LC,mantenga %s,hold %s
+TOKEN_TAP_PAD,Pulse %s,Press %s
+TOKEN_TAP_PAD_LC,pulse %s,press %s
+TOKEN_RIGHT_CLICK_LC,clic derecho,right click
+PAD_A,A,A
+PAD_B,B,B
+PAD_X,X,X
+PAD_Y,Y,Y
+PAD_LB,LB,LB
+PAD_RB,RB,RB
+PAD_BACK,Back,Back
+PAD_START,Start,Start
+PAD_L3,L3,L3
+PAD_R3,R3,R3
+PAD_DPAD_UP,Cruceta ↑,D-pad ↑
+PAD_DPAD_DOWN,Cruceta ↓,D-pad ↓
+PAD_DPAD_LEFT,Cruceta ←,D-pad ←
+PAD_DPAD_RIGHT,Cruceta →,D-pad →
+PAD_LEFT_STICK,Stick izquierdo,Left stick
+PAD_RIGHT_STICK,Stick derecho,Right stick
+HELP_PAD,"Stick izquierdo: moverse    Stick derecho: mirar    L3: correr    A: saltar    Y: cambiar cámara
+X: usar (manténgalo para trabajar)    RB: lanzar / no    B: ñapa
+Start: pausa    Back: mapa    Cruceta ↑: construir (en su local)","Left stick: move    Right stick: look    L3: run    A: jump    Y: switch camera
+X: use (hold it to work)    RB: throw / no    B: ñapa
+Start: pause    Back: map    D-pad ↑: build (in your shop)"

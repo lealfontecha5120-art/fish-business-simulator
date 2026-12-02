@@ -58,7 +58,8 @@ func _ready() -> void:
 ## Los textos con las teclas actuales (si el jugador las cambió) y el idioma actual.
 func refresh() -> void:
 	for label: Label in _texts:
-		label.text = Settings.key_text(tr(_texts[label]))
+		# Esta página explica el teclado y el mando: las teclas se muestran siempre.
+		label.text = Settings.key_text(tr(_texts[label]), true)
 	if visible and is_inside_tree():
 		_back.grab_focus.call_deferred()
 
