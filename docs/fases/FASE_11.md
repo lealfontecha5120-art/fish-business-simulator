@@ -400,7 +400,7 @@ Un revisor que no hizo el trabajo comparó cada captura con la del final del Pas
 
 ---
 
-## Paso 5: profundidad 🚧
+## Paso 5: profundidad ✅
 
 ### Qué se hizo
 - **Cerros de Bucaramanga en crestas continuas** (`world/art/backdrop_kit.gd`, D-154) a los cuatro lados de cada zona, en tres capas de lomas suaves, y **siluetas bajas de ciudad** al fondo de cada calle.
@@ -419,7 +419,7 @@ Un revisor que no hizo el trabajo comparó cada captura con la del final del Pas
 ### Rendimiento
 Se mide otra vez con los cerros nuevos en la ronda 2 de la revisión (la primera versión sumaba 2 llamadas de dibujo: plaza llena 292 de 450).
 
-### Revisión independiente
+### Revisión independiente (4 rondas)
 Un revisor que no hizo el trabajo comparó las capturas con las del Paso 4 y midió brillo, saturación y llamadas de dibujo.
 - **Ronda 1: no pasa** (2 hallazgos altos y 10 más). Se corrigió:
   - los cerros iban al revés de la perspectiva aérea (más oscuros y nítidos que lo cercano, con caras en sombra) y no cambiaban con la lluvia ni la hora: ahora son crestas continuas con un material de bruma por distancia que tiñe el ciclo del día;
@@ -440,7 +440,14 @@ Un revisor que no hizo el trabajo comparó las capturas con las del Paso 4 y mid
   - de día los cerros quedaban grises: la primera capa es más verde y la bruma llega un poco más lejos;
   - la cebra de x=24 quedaba bajo la rampa de pruebas: pasa a x=32 (otro hueco del eje).
 - **Ronda 3: no pasa, por poco.** La noche, la nieve, las juntas y el agua quedaron resueltas; de día los cerros seguían grises y más claros que el cielo (la bruma iba hacia el color de la neblina, más claro que el cielo detrás de las crestas). Se corrigió: la bruma va hacia el color del cielo a la altura de las crestas (horizonte mezclado a la mitad con el cenit), la primera capa es más verde (verde colonial al 85 %) y la bruma máxima baja a 0,78. Medido en Girón: cerro 172 de luminancia y 27 % de saturación contra 180 y 27 % del cielo; con lluvia 154 contra 151 (casi se pierde); de noche, siluetas oscuras. La cebra pasa a x=8 (frente a la ferretería, lejos de la zona de pruebas).
-- **Ronda 4** (confirmación): en curso.
+- **Ronda 4: pasa.** De día los cerros son lomas en capas más oscuras que el cielo y más claras lejos, con menos contraste que lo último de la calle; con lluvia se funden con el cielo; de noche son siluetas oscuras. La cebra queda en un sitio libre.
+- Antes y después: `docs/arte/antes_despues/paso5/`.
+
+### Pendiente
+- De noche las siluetas de ciudad al fondo de las calles quedan algo más claras que el cielo (se pueden oscurecer o darles ventanas encendidas).
+- La primera capa de cerros es azul verdosa; si se quiere un verde más evidente, bajar la mezcla con el cielo solo en esa capa.
+- Los bloques de la zona de pruebas del barrio siguen al fondo de la calle.
+- El viento mueve las copas enteras (no se doblan desde el tronco).
 
 ---
 
