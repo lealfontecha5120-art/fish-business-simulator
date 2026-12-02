@@ -912,6 +912,13 @@ func _test_depth() -> void:
 		check(haze != null and haze.shader.resource_path.ends_with("cerros.gdshader")
 			and Color(haze.get_shader_parameter("haze_color")).is_equal_approx(site.day_cycle.world_environment.environment.fog_light_color),
 			"%s: los cerros se aclaran con la distancia hacia el color de la neblina" % zone)
+		# De noche los cerros quedan como siluetas oscuras (el material no recibe la luz de la luna).
+		if haze:
+			site.day_cycle._set_night(true)
+			var night_light := float(haze.get_shader_parameter("light"))
+			site.day_cycle._set_night(false)
+			check(night_light <= 0.12 and float(haze.get_shader_parameter("light")) == 1.0,
+				"%s: de noche los cerros no brillan (%.2f)" % [zone, night_light])
 		# Sin niveles de detalle generales (D-156): nada grande se desvanece; solo el empedrado de Girón
 		# y las tablas del muelle tienen distancia (y cosas chicas como los pájaros).
 		var faded := []

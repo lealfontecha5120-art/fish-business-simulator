@@ -10,7 +10,7 @@ render_mode unshaded, fog_disabled, cull_disabled;
 uniform vec4 haze_color : source_color = vec4(0.75, 0.8, 0.86, 1.0);
 // Bruma máxima y distancia a la que llega (sube suave desde la cámara).
 uniform float haze_max = 0.82;
-uniform float haze_far = 300.0;
+uniform float haze_far = 320.0;
 // Bruma extra (lluvia).
 uniform float haze_extra = 0.0;
 // Más bruma al pie de los cerros, como el aire del valle.

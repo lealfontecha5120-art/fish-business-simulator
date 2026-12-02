@@ -14,7 +14,7 @@ const HAZE_SHADER := preload("res://art/materials/cerros.gdshader")
 ## Capas de cerros, de la más cercana a la más lejana: color, mezcla hacia el siguiente color,
 ## distancia al centro de la zona (m) y altura máxima (m).
 const HILL_LAYERS := [
-	["follaje", "follaje", 0.0, 150.0, 30.0],
+	["follaje", "verde_colonial", 0.35, 150.0, 30.0],
 	["follaje", "roca", 0.45, 215.0, 48.0],
 	["roca", "azul_cielo", 0.25, 300.0, 72.0],
 ]
@@ -133,8 +133,9 @@ func _fjord(mb: MeshBuilder) -> void:
 			x += w * 0.75
 
 
-## El agua del fiordo sigue hasta el pie de las montañas de la otra orilla (con el material del agua
-## de la zona; la neblina de la escena la aclara con la distancia).
+## El agua del fiordo sigue hasta el pie de las montañas de la otra orilla, con el mismo material de
+## olas que el agua cercana (si no, se veía una costura recta entre las dos); la neblina de la escena
+## la aclara con la distancia.
 func _far_water(site: Node3D, holder: Node3D) -> void:
 	var water := site.get_node_or_null("Ground/Water") as GreyboxBlock
 	if water == null:
@@ -142,10 +143,13 @@ func _far_water(site: Node3D, holder: Node3D) -> void:
 	var near_edge := water.position.z + water.size.z * 0.5 - 1.0
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(840.0, 320.0 - near_edge)
+	plane.subdivide_width = 120
+	plane.subdivide_depth = 40
 	var mi := MeshInstance3D.new()
 	mi.name = "FarWater"
 	mi.mesh = plane
-	mi.material_override = water.custom_material
+	var waves := ArtMaterials.waves()
+	mi.material_override = waves if waves else water.custom_material
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	holder.add_child(mi)
 	mi.position = Vector3(0, water.position.y + water.size.y - 0.01, near_edge + plane.size.y * 0.5)
@@ -167,26 +171,27 @@ func _floor_marks(mb: MeshBuilder, site: Node3D, zone: String) -> void:
 				# lejos del camión y de las motos. En Floridablanca la línea amarilla es continua y no
 				# hay andén al sur, así que no van.
 				if zone == "barrio":
-					for cx: float in [-24.0, 24.0]:
+					for cx: float in [-24.0, 32.0]:
 						for i in 8:
 							var z := road.position.z - road.size.z * 0.5 + 0.5 + i * (road.size.z - 1.0) / 7.0
-							mb.add_box(Vector3(2.6, 0.005, 0.38), Vector3(cx, top, z), white)
+							mb.add_flat_rect(Vector3(cx, top, z), Vector2(2.6, 0.38), white)
 						counts.marks += 1
-				for cx: float in [-38.0, -16.0, 6.0, 34.0]:
+				for cx: float in [-38.0, -16.0, 6.0, 38.0]:
 					mb.add_cylinder(0.35, 0.01, Vector3(cx, top, road.position.z + road.size.z * 0.25), dark)
 					counts.marks += 1
 		"plaza":
 			var aisle := ground.get_node_or_null("AisleTiles") as GreyboxBlock
 			if aisle:
 				var top := aisle.position.y + aisle.size.y + 0.003
-				# Baldosas de 1 m en el pasillo: juntas anchas y suaves (las finas parpadean de lejos).
+				# Baldosas de 1 m en el pasillo: juntas planas, anchas y suaves (las finas parpadean de
+				# lejos y las de caja salían oscuras según el ángulo).
 				var line := aisle.color.darkened(0.1)
 				var x0 := aisle.position.x - aisle.size.x * 0.5
 				var z0 := aisle.position.z - aisle.size.z * 0.5
 				for i in range(1, int(aisle.size.x)):
-					mb.add_box(Vector3(0.05, 0.003, aisle.size.z), Vector3(x0 + i, top, aisle.position.z), line)
+					mb.add_flat_rect(Vector3(x0 + i, top, aisle.position.z), Vector2(0.05, aisle.size.z), line)
 				for k in range(1, int(aisle.size.z) + 1):
-					mb.add_box(Vector3(aisle.size.x, 0.003, 0.05), Vector3(aisle.position.x, top, z0 + k), line)
+					mb.add_flat_rect(Vector3(aisle.position.x, top + 0.0005, z0 + k), Vector2(aisle.size.x, 0.05), line)
 				counts.marks += 1
 		"giron":
 			# Las piedras del empedrado ya las pone el kit de Girón (D-148); aquí solo va el bordillo
@@ -206,7 +211,8 @@ func _floor_marks(mb: MeshBuilder, site: Node3D, zone: String) -> void:
 				var x0 := quay.position.x - quay.size.x * 0.5
 				var n := int(quay.size.x / 1.5)
 				for i in range(1, n):
-					mb.add_box(Vector3(0.07, 0.004, quay.size.z), Vector3(x0 + i * 1.5, top, quay.position.z), line)
+					mb.add_flat_rect(Vector3(x0 + i * 1.5, top, quay.position.z), Vector2(0.08, quay.size.z), line)
 				for k in range(1, 4):
-					mb.add_box(Vector3(quay.size.x, 0.004, 0.07), Vector3(quay.position.x, top, quay.position.z - quay.size.z * 0.5 + k * quay.size.z / 4.0), line)
+					mb.add_flat_rect(Vector3(quay.position.x, top + 0.0005, quay.position.z - quay.size.z * 0.5 + k * quay.size.z / 4.0),
+						Vector2(quay.size.x, 0.08), line)
 				counts.marks += 1

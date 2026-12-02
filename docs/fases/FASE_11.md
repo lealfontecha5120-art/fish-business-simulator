@@ -431,7 +431,15 @@ Un revisor que no hizo el trabajo comparó las capturas con las del Paso 4 y mid
   - las siluetas de ciudad no se veían: van bajas al fondo de cada calle;
   - el choque de la copa encima de las palmas queda anotado en D-157 y los comentarios del kit corregidos.
   - Queda pendiente (anterior a este paso): los bloques de la zona de pruebas del barrio tapan el pie de los cerros al fondo de la calle.
-- **Ronda 2**: en curso.
+- **Ronda 2: no pasa.** De día el fondo ya funcionaba (cerros en capas más claros con la distancia, agua hasta la otra orilla, nada se desvanece), pero salieron dos fallos altos nuevos. Se corrigió:
+  - de noche el fondo brillaba más que la escena (el material no recibe la luz de la luna): de noche su color queda al 10 %, como siluetas un poco más oscuras que el horizonte, con prueba;
+  - la nieve de las montañas cercanas de Noruega parpadeaba (coincidía con la punta de roca): un poco más ancha y alta;
+  - con lluvia los cerros quedaban más claros que el cielo: la bruma va hacia el color del horizonte del cielo;
+  - las juntas de la plaza y del muelle (cajas de 3 mm) salían oscuras según el ángulo: ahora son rectángulos planos, igual que las rayas de las cebras;
+  - costura entre el agua cercana (con olas, Paso 6) y la lejana: el agua lejana usa el mismo material de olas;
+  - de día los cerros quedaban grises: la primera capa es más verde y la bruma llega un poco más lejos;
+  - la cebra de x=24 quedaba bajo la rampa de pruebas: pasa a x=32 (otro hueco del eje).
+- **Ronda 3**: en curso.
 
 ---
 

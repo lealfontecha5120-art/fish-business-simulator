@@ -186,6 +186,26 @@ func add_prism(size: Vector3, pos: Vector3, color: Color, rotation := Vector3.ZE
 	add(prism, Transform3D(Basis.from_euler(rotation), pos), color, kind)
 
 
+## Rectángulo plano mirando hacia arriba (marcas del piso): sin caras de lado, que según el ángulo
+## salen como rayas oscuras y parpadean al caminar.
+func add_flat_rect(center: Vector3, size: Vector2, color: Color, kind := ArtMaterials.Kind.MATTE) -> void:
+	var st := _surface(kind)
+	var base: int = _counts[kind]
+	var hx := size.x * 0.5
+	var hz := size.y * 0.5
+	for corner: Vector3 in [Vector3(-hx, 0, -hz), Vector3(hx, 0, -hz), Vector3(hx, 0, hz), Vector3(-hx, 0, hz)]:
+		st.set_color(color)
+		st.set_normal(Vector3.UP)
+		if bone >= 0:
+			st.set_bones(PackedInt32Array([bone, 0, 0, 0]))
+			st.set_weights(_one_weight)
+		st.add_vertex(center + corner)
+	for index in [0, 1, 2, 0, 2, 3]:
+		st.add_index(base + index)
+	_counts[kind] = base + 4
+	_count += 4
+
+
 ## Tira de cuadros entre dos líneas de puntos (por ejemplo, la cresta y el pie de un cerro): un
 ## cuadro por cada par de puntos seguidos. Arriba y abajo pueden tener colores distintos.
 func add_strip(tops: PackedVector3Array, bottoms: PackedVector3Array, top_color: Color, bottom_color: Color,

@@ -353,7 +353,8 @@ func _mountain(b: GreyboxBlock) -> void:
 	var rock := Palette.color("roca")
 	var h := b.size.y * 1.25
 	mb.add_cone(0.0, b.size.x * 0.6, h, c + Vector3(0, h * 0.5, 0), rock, Vector3.ZERO, Vector3(1.0, 1.0, b.size.z / b.size.x))
-	mb.add_cone(0.0, b.size.x * 0.6 * 0.3, h * 0.3, c + Vector3(0, h * 0.85, 0), Palette.color("blanco_nordico"), Vector3.ZERO,
+	# La nieve es un poco más ancha y alta que la punta de roca (si coinciden, parpadean).
+	mb.add_cone(0.0, b.size.x * 0.6 * 0.33, h * 0.32, c + Vector3(0, h * 0.85, 0), Palette.color("blanco_nordico"), Vector3.ZERO,
 		Vector3(1.0, 1.0, b.size.z / b.size.x))
 	mb.add_cone(0.0, b.size.x * 0.35, h * 0.6, c + Vector3(b.size.x * 0.4, h * 0.3, 2.0), rock.darkened(0.1), Vector3.ZERO,
 		Vector3(1.0, 1.0, 0.6))
