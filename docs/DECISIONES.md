@@ -96,3 +96,15 @@ Cada decisión tiene número, fecha, estado y motivo. Si se cambia una decisión
 | D-091 | 2026-12-02 | La primera vez: idioma del sistema (español o inglés); en pantallas pequeñas, pantalla completa y texto al 120 %; FPS ocultos | Aprobada | Jugadores de otros países y Steam Deck; el contador de FPS era para las pruebas del equipo |
 | D-092 | 2026-12-02 | Eventos nuevos: pedido para un matrimonio (encargo grande con mucha paciencia) y la competencia (−12 % en lo que pagan los clientes ese día) | Aprobada (ajustable) | Más variedad en la calle con decisiones claras: abastecerse o bajar precios |
 | D-015 | 2026-12-01 | Assets gratuitos: solo **CC0** o licencias que permitan uso comercial. Todo se registra en `CREDITOS.md` | Aprobada | Para evitar problemas legales en Steam |
+
+## Fase 11: arte "barrio alegre low-poly"
+
+Desde aquí cada decisión anota también las **alternativas** que se pensaron y por qué se eligió una. La dirección de arte aprobada está en `docs/ESTILO.md`.
+
+| ID | Fecha | Decisión | Alternativas | Por qué esta | Estado |
+|---|---|---|---|---|---|
+| D-093 | 2026-12-02 | Las capturas y las mediciones de la fase de arte se hacen con **Forward+ (Vulkan)**, usando el controlador de Vulkan por software (lavapipe) en el servidor | (a) OpenGL de respaldo, como en las fases anteriores; (b) no comparar la luz | Es el renderizador que usa el jugador con una GTX 1050. Con OpenGL no se ven la oclusión ambiental, el brillo ni las sombras suaves, que son la mitad de este trabajo | Aprobada |
+| D-094 | 2026-12-02 | El límite de **450 llamadas de dibujo** en la plaza llena se revisa en **los dos** renderizadores (Forward+ y OpenGL) | Medir solo en uno | El "380 de hoy" se midió en OpenGL; el jugador usa Forward+. Cumplir en los dos es lo más seguro | Aprobada |
+| D-095 | 2026-12-02 | Capturas de cuatro condiciones: **día** (10:00), **amanecer** (6:15), **lluvia** (10:00) y **noche** (20:00). El juego no tiene noche jugable (la jornada es de 6:00 a 14:00), así que "noche" muestra la escena fuera de la jornada (para el menú y los tráileres) y "amanecer" es lo más oscuro que ve el jugador | (a) Solo día, noche y lluvia; (b) simular una noche solo en la herramienta | Cumple lo pedido sin inventar una luz que el juego no tiene, y suma el momento más difícil que sí se juega | Aprobada |
+| D-096 | 2026-12-02 | Capturas de comparación a **1280×720 en JPG** (calidad 85), siempre desde las mismas vistas (`tests/capture_estilo.gd`) | 1920×1080 en PNG | ~150 KB por imagen en vez de ~2 MB: el repositorio no se llena. 1280×720 se parece a la Steam Deck, el caso más difícil para leer el texto | Aprobada |
+| D-097 | 2026-12-02 | Los packs de Kenney se bajan de sus **"Starter Kits" oficiales en GitHub** (KenneyNL), porque kenney.nl, itch.io, Quaternius, Poly Haven y ambientCG están bloqueados desde el servidor. Lo que no está ahí se hace en el proyecto con la paleta, y se anota qué pack lo mejoraría | Esperar a que el equipo baje los packs | Los Starter Kits traen modelos CC0 útiles (camiones, moto, árboles, nubes, casas). Esperar frenaría todos los pasos | Aprobada |
