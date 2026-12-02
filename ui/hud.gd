@@ -124,7 +124,7 @@ func _on_camera_mode_changed(third_person: bool) -> void:
 
 
 func show_toast(text: String, seconds := 2.0) -> void:
-	_toast.text = text
+	_toast.text = Settings.key_text(text)
 	_toast.visible = true
 	_toast_time_left = seconds
 
@@ -167,7 +167,7 @@ func set_photo_mode(enabled: bool) -> void:
 
 ## Texto de "qué hacer ahora" (lo calcula la calle).
 func set_objective(text: String) -> void:
-	_objective.text = Settings.adapt_hold_text(text)
+	_objective.text = Settings.key_text(Settings.adapt_hold_text(text))
 
 
 ## Ayuda en pantalla con las teclas que el jugador tiene ahora (cambian en Opciones).

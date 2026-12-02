@@ -916,9 +916,29 @@ func is_demo_over() -> bool:
 # --- Temporadas y fiestas -----------------------------------------------------
 
 ## La temporada activa en la región de la zona de ese día (o null). Sin día: hoy.
-func active_season(for_day := -1) -> SeasonData:
+## Región donde se está hoy: la de la zona, o la del local o la casa si el día es en una propiedad.
+func current_region() -> String:
+	if is_at_property():
+		return region_of_choice(LOCAL_CHOICE_PREFIX + activity)
+	return get_zone().region
+
+
+## Región de una elección del resumen ("barrio", "local:..." o "shop:..."); "" = la de hoy.
+func region_of_choice(choice: String) -> String:
+	var local_id := choice.trim_prefix(LOCAL_CHOICE_PREFIX).trim_prefix(SHOP_CHOICE_PREFIX)
+	if local_id != choice:
+		var l := get_local(local_id)
+		if l and get_zone(l.zone_id).id == l.zone_id:
+			return get_zone(l.zone_id).region
+	elif choice != "" and get_zone(choice).id == choice:
+		return get_zone(choice).region
+	return get_zone().region
+
+
+## La temporada de ese día (hoy si no se dice) en la región (la de hoy si no se dice).
+func active_season(for_day := -1, in_region := "") -> SeasonData:
 	var d := day if for_day < 0 else for_day
-	var region := get_zone().region
+	var region := in_region if in_region != "" else current_region()
 	for s in seasons:
 		if s.region == region and s.is_active_on(d):
 			return s

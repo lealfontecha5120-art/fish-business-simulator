@@ -104,6 +104,9 @@ func open() -> void:
 func resume() -> void:
 	visible = false
 	_options.visible = false
+	_how_to.visible = false
+	_goals.visible = false
+	ledger.visible = false
 	get_tree().paused = false
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

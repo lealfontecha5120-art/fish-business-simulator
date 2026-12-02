@@ -180,6 +180,7 @@ func _refresh_shop_layout(stock_state: Dictionary) -> void:
 	_place_assistant()
 	if cleaner:
 		cleaner.home = _cleaner_home()
+		cleaner.return_home()
 
 
 ## Crea o quita a los empleados según quién está contratado (pescadería abierta).

@@ -79,7 +79,13 @@ func pick_customer_type() -> CustomerType:
 # --- Decidir y hacer la fila ----------------------------------------------
 
 func on_customer_decide(c: Customer) -> void:
-	if not c.wants_to_buy or queue.size() >= GameState.balance.max_queue or not GameState.day_running:
+	if not c.wants_to_buy or not GameState.day_running:
+		return
+	var is_influencer := c.ctype != null and c.ctype.id == "influencer"
+	if queue.size() >= GameState.balance.max_queue:
+		# La influenciadora llegó con aviso: si se va, el jugador se entera de por qué.
+		if is_influencer:
+			GameState.report(tr("INFLUENCER_LEFT_QUEUE"))
 		return
 	var quantity := randi_range(c.ctype.quantity_min, c.ctype.quantity_max) if c.ctype else 1
 	var order := make_order(c.ctype, quantity)
@@ -88,6 +94,8 @@ func on_customer_decide(c: Customer) -> void:
 		order = make_order(c.ctype, 1)
 	if order == null:
 		c.say("CUSTOMER_NOTHING")
+		if is_influencer:
+			GameState.report(tr("INFLUENCER_LEFT_NOTHING"))
 		return
 	var b := GameState.balance
 	var tolerance := randf_range(b.price_tolerance_min, b.price_tolerance_max)
@@ -99,6 +107,8 @@ func on_customer_decide(c: Customer) -> void:
 		c.say("CUSTOMER_TOO_EXPENSIVE")
 		GameState.stats["too_expensive"] += 1
 		GameState.change_reputation(b.rep_too_expensive)
+		# Precios muy altos: la influenciadora lo cuenta en su reseña.
+		_influencer_review(c, -1)
 		return
 	add_to_queue(c, order, quantity)
 

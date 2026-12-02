@@ -378,10 +378,19 @@ func get_binding_text(action: String) -> String:
 const RESERVED_ACTIONS: Array[String] = ["pause", "toggle_fps", "stress_test", "photo_mode", "screenshot"]
 
 
+## Teclas fijas del modo construir (rotar, vender, girar la cámara) y las acciones reasignables
+## que también funcionan ahí (salir y mover la cámara): no pueden compartir tecla.
+const BUILD_FIXED_ACTIONS: Array[String] = ["build_rotate", "build_sell", "camera_left", "camera_right"]
+const BUILD_MODE_ACTIONS: Array[String] = ["build_mode", "move_forward", "move_back", "move_left", "move_right"]
+
+
 ## Otra acción reasignable (o una tecla fija) que ya usa esa tecla, o "".
 func binding_conflict(action: String, ev: InputEvent) -> String:
 	var wanted := event_to_dict(ev)
-	for other in REBINDABLE_ACTIONS + RESERVED_ACTIONS:
+	var others: Array = REBINDABLE_ACTIONS + RESERVED_ACTIONS
+	if BUILD_MODE_ACTIONS.has(action):
+		others += BUILD_FIXED_ACTIONS
+	for other in others:
 		if other == action:
 			continue
 		for existing in InputMap.action_get_events(other):

@@ -105,6 +105,8 @@ func _update_prompt() -> void:
 				text = receive_text + "\n" + text
 	elif focused and focused.has_method("get_interaction_text"):
 		text = Settings.adapt_hold_text(focused.get_interaction_text())
+	# Las marcas {acción} se cambian por la tecla que tenga el jugador (por ejemplo "{interact}" → "E").
+	text = Settings.key_text(text)
 	if text != _last_prompt:
 		_last_prompt = text
 		prompt_changed.emit(text)

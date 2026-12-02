@@ -62,7 +62,7 @@ func _build(column: VBoxContainer) -> void:
 	row.add_theme_constant_override("separation", 16)
 	column.add_child(row)
 	_keep = UIStyle.make_button("RENO_KEEP")
-	_keep.pressed.connect(func() -> void: _message.text = tr("RENO_KEPT"))
+	_keep.pressed.connect(func() -> void: _message.text = Settings.key_text(tr("RENO_KEPT")))
 	row.add_child(_keep)
 	_sell = UIStyle.make_button("")
 	_sell.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED

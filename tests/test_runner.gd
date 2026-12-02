@@ -8,6 +8,8 @@ extends Node
 const STREET_SCENE := "res://world/zones/barrio.tscn"
 const FISH_SCENE := "res://props/fish_placeholder.tscn"
 const TRANSLATIONS_CSV := "res://translations/textos.csv"
+const TEST_SAVE_PATH := "user://test_partida.json"
+const TEST_SETTINGS_PATH := "user://test_settings_runner.cfg"
 
 var _passed := 0
 var _failed := 0
@@ -42,6 +44,14 @@ func _run_all() -> void:
 	GameState.achievements_path = "user://test_logros.json"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.achievements_path))
 	GameState._load_achievements()
+	# La partida y las opciones de las pruebas también van aparte: correr las pruebas no
+	# borra la partida del jugador ni cambia sus opciones. Las pruebas empiezan con las de fábrica.
+	SaveGame.path = TEST_SAVE_PATH
+	_remove_test_files()
+	Settings.save_path = TEST_SETTINGS_PATH
+	Settings.load_settings()
+	Settings.reset_bindings()
+	Settings.apply_all()
 	print("== Pruebas automáticas — Fase 1 ==")
 	_test_input_actions()
 	_test_translations()
@@ -53,8 +63,15 @@ func _run_all() -> void:
 		if only.is_empty() or Array(only).any(func(o: String) -> bool: return suite_path.contains(o)):
 			await _run_suite(suite_path)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.achievements_path))
+	Settings.flush()
+	_remove_test_files()
 	print("== Resultado: %d OK, %d fallos ==" % [_passed, _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
+
+
+func _remove_test_files() -> void:
+	for p: String in [TEST_SAVE_PATH, TEST_SAVE_PATH + ".bak", SaveGame.backup_path(), TEST_SETTINGS_PATH]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 
 
 ## Ejecuta una suite de pruebas. Si no compila, cuenta como fallo (no se ignora).

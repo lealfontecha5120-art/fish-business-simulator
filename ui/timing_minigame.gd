@@ -51,6 +51,8 @@ func _build(column: VBoxContainer) -> void:
 	bar.add_child(_needle)
 	_cancel = UIStyle.make_button("MINIGAME_CANCEL")
 	_cancel.size_flags_horizontal = SIZE_SHRINK_CENTER
+	# Sin foco: A o Espacio son aciertos, no "Cancelar" (B o Esc cancelan; el ratón también).
+	_cancel.focus_mode = FOCUS_NONE
 	_cancel.pressed.connect(close)
 	column.add_child(_cancel)
 

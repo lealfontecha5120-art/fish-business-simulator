@@ -22,6 +22,7 @@ func run() -> void:
 	await _test_audit_fixes_ui()
 	await _test_cleaner()
 	await _test_ledger()
+	await _test_audit4_fixes()
 	await _test_seasons()
 	await _test_season_decor()
 	_test_new_species()
@@ -1090,6 +1091,8 @@ func _test_audit_fixes_ui() -> void:
 			picked = card
 	check(picked != null and build_ui._cards_scroll.get_global_rect().grow(1.0).encloses(picked.get_global_rect()),
 		"con la cruceta, la lista de muebles se desplaza hasta el elegido (%d muebles, lista de %.0f px)" % [most, build_ui._cards_scroll.size.x])
+	check(picked != null and picked.focus_mode == Control.FOCUS_NONE and (build_ui._tabs.get_child(0) as Control).focus_mode == Control.FOCUS_NONE,
+		"las tarjetas y pestañas no toman el foco (la cruceta y A son del modo construir, también después de usar el ratón)")
 	local_site.build_mode.exit()
 	for copy in extra:
 		GameState.furniture.erase(copy)
@@ -1271,6 +1274,134 @@ func _test_ledger() -> void:
 	check(empty_page.summary_label.text == tr("LEDGER_EMPTY") and empty_page.chart.values.is_empty(), "sin días anotados explica qué va a aparecer")
 	empty_page.queue_free()
 	await get_tree().process_frame
+	GameState.new_game()
+
+
+# --- Errores de la cuarta revisión ---------------------------------------------------------
+
+func _test_audit4_fixes() -> void:
+	print("-- Fase 9: errores de la cuarta revisión")
+	check(SaveGame.path != "user://partida.json" and Settings.save_path != Settings.DEFAULT_SAVE_PATH,
+		"las pruebas no tocan la partida ni las opciones del jugador")
+	GameState.new_game()
+
+	# Minijuego: A o Espacio cuentan como intento, no cancelan
+	var game := TimingMinigame.new()
+	add_child(game)
+	await get_tree().process_frame
+	game.open()
+	for i in 2:
+		await get_tree().process_frame
+	game._flash = 0.0
+	_push(_pad(JOY_BUTTON_A))
+	check(game.visible and game._flash > 0.0, "en el minijuego, A cuenta como intento (no cancela)")
+	game._flash = 0.0
+	_push(_key_event(KEY_SPACE))
+	check(game.visible and game._flash > 0.0, "Espacio también (no cancela)")
+	_push(_pad(JOY_BUTTON_B))
+	check(not game.visible, "B cancela el minijuego")
+	game.queue_free()
+	get_tree().paused = false
+
+	# Opciones: B en el panel de teclas devuelve el foco; la rueda no cambia deslizadores ni se asigna
+	var options := OptionsMenu.new()
+	add_child(options)
+	await get_tree().process_frame
+	var sliders := options.find_children("*", "HSlider", true, false)
+	check(not sliders.is_empty() and sliders.all(func(sl: HSlider) -> bool: return not sl.scrollable),
+		"la rueda del ratón desplaza Opciones, no cambia los deslizadores")
+	options._controls.visible = true
+	await get_tree().process_frame
+	options._controls.start_listening("interact")
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel.pressed = true
+	check(not options._controls.try_assign(wheel) and options._controls._waiting_for == "interact" and Settings.get_binding_text("interact") == "E",
+		"la rueda del ratón no se asigna como tecla")
+	options._controls.try_assign(_pad(JOY_BUTTON_B))
+	_push(_pad(JOY_BUTTON_B))
+	await get_tree().process_frame
+	check(not options._controls.visible and get_viewport().gui_get_focus_owner() == options._controls_button,
+		"al cerrar el panel de teclas, 'Cambiar teclas' tiene el foco")
+	options._controls.visible = true
+	options.visible = false
+	check(not options._controls.visible, "al cerrar Opciones también se cierra el panel de teclas")
+	options.queue_free()
+
+	# Teclas del modo construir protegidas
+	var x_key := _key_event(KEY_X)
+	check(Settings.binding_conflict("build_mode", x_key) == "build_sell" and not Settings.rebind("build_mode", x_key),
+		"no deja poner en 'modo construir' la tecla de vender muebles")
+	check(Settings.binding_conflict("move_forward", _key_event(KEY_Q)) == "camera_left", "ni mover con la tecla de girar la cámara")
+	check(Settings.binding_conflict("interact", x_key) == "", "las demás acciones sí pueden usar la X")
+	check(tr("ACTION_BUILD_SELL") != "ACTION_BUILD_SELL", "el aviso dice qué tecla del modo construir es")
+
+	# Aseador: no tapa la vista del jugador
+	var cleaner := ShopCleaner.new()
+	add_child(cleaner)
+	check(cleaner.collision_layer == 0, "el rayo de la mirada atraviesa al aseador (no tapa la tabla)")
+	cleaner.queue_free()
+
+	# Temporadas: la de la región donde está hoy
+	GameState.new_game()
+	GameState.zone_id = "noruega"
+	var home := GameState.get_property("casa_esperanza")
+	home["owned"] = true
+	GameState.activity = "casa_esperanza"
+	GameState.activity_mode = "home"
+	var skrei_day := 0
+	for season: SeasonData in GameState.seasons:
+		if season.id == "skrei":
+			skrei_day = season.start_day
+	GameState.day = skrei_day
+	check(GameState.current_region() == "colombia" and (GameState.active_season() == null or GameState.active_season().region == "colombia"),
+		"en la casa de Bucaramanga no sale la temporada de Noruega")
+	GameState.activity = ""
+	GameState.activity_mode = ""
+	check(GameState.active_season() != null and GameState.active_season().id == "skrei", "en Noruega sí")
+	check(GameState.region_of_choice("noruega") == "norway" and GameState.region_of_choice("local:casa_esperanza") == "colombia"
+		and GameState.region_of_choice("") == "norway", "el resumen mira la región del lugar elegido para mañana")
+	GameState.new_game()
+
+	# Textos con la tecla actual en avisos, objetivos, letreros y el botón del mapa
+	check(Settings.rebind("interact", _key_event(KEY_F)), "(prueba) usar con la F")
+	var site: WorkSite = load("res://world/zones/barrio.tscn").instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	await get_tree().process_frame
+	site.spawner.auto_spawn = false
+	site.hud.set_objective(tr("GOAL_DELIVER"))
+	check(site.hud._objective.text.contains("(F)") and not site.hud._objective.text.contains("{"), "los objetivos muestran la tecla actual")
+	var raw_target: Node = null
+	for n in site.find_children("*", "", true, false):
+		if n.has_method("get_interaction_text") and n.has_method("interact") and str(n.get_interaction_text()).contains("{interact}"):
+			raw_target = n
+			break
+	if raw_target:
+		site.player.interactor.focused = raw_target
+		site.player.interactor._update_prompt()
+		check(site.player.interactor._last_prompt.begins_with("F:"), "los avisos al mirar algo muestran la tecla actual (%s)" % site.player.interactor._last_prompt)
+	else:
+		check(false, "(prueba) hay algo en la calle con aviso de tecla")
+	var hints := site.find_children("Hint", "Label3D", true, false)
+	check(not hints.is_empty() and hints.all(func(h: Label3D) -> bool: return not h.text.contains("{")),
+		"los letreros de indicaciones muestran la tecla actual")
+	site.hud.show_toast(tr("RENO_KEPT"))
+	check(not site.hud._toast.text.contains("{") and site.hud._toast.text.contains("B"), "los avisos emergentes también")
+	Settings.reset_bindings()
+	# Resumen del día: el foco llega después de un momento
+	GameState.advance_minutes(24 * 60)
+	var summary: DaySummary = site.menus["summary"]
+	await get_tree().process_frame
+	check(summary.visible and get_viewport().gui_get_focus_owner() == null, "al aparecer el resumen ningún botón tiene el foco (un salto no lo pasa)")
+	check(summary._map_button.text.contains("Tab") and not summary._map_button.text.contains("{"), "el botón del mapa dice la tecla actual")
+	await get_tree().create_timer(summary.focus_delay + 0.15, true).timeout
+	check(get_viewport().gui_get_focus_owner() == summary._next_button, "un momento después 'Siguiente día' tiene el foco")
+	summary.close()
+	site.queue_free()
+	await get_tree().process_frame
+	get_tree().paused = false
 	GameState.new_game()
 
 
@@ -1480,6 +1611,31 @@ func _test_influencer() -> void:
 	site.spawner.on_customer_gave_up(bad)
 	check(int(GameState.stats["influencer_review"]) == -1 and GameState.reputation < rep + GameState.balance.influencer_rep_bad + GameState.balance.rep_lost_customer + 0.01,
 		"si la hace esperar, publica una mala reseña y baja la reputación")
+	site.queue_free()
+	await get_tree().process_frame
+	get_tree().paused = false
+
+	# Si se va sin probar (fila llena o sin el pescado que busca), el jugador sabe por qué;
+	# con precios muy altos, mala reseña
+	site = await _influencer_site()
+	var messages: Array[String] = []
+	var catch := func(t: String) -> void: messages.append(t)
+	GameState.notify.connect(catch)
+	for i in GameState.balance.max_queue:
+		var filler := site.spawner.spawn_passerby(true, "habitual")
+		site.spawner.add_to_queue(filler, FishOrder.new("mojarra", FishOrder.Prep.WHOLE))
+	site.spawner.on_customer_decide(site.events.fire("influencer") as Customer)
+	check(messages.has(tr("INFLUENCER_LEFT_QUEUE")), "si la fila está llena, avisa que la influenciadora se fue sin probar")
+	site.spawner.clear_all()
+	await get_tree().process_frame
+	site.spawner.on_customer_decide(site.events.fire("influencer") as Customer)
+	check(messages.has(tr("INFLUENCER_LEFT_NOTHING")), "si no hay pescado fresco, avisa que se fue sin probar")
+	for sp in GameState.get_zone_species():
+		site.cart.buy_fish(sp)
+		GameState.set_sell_price(sp.id, 999.0)
+	site.spawner.on_customer_decide(site.events.fire("influencer") as Customer)
+	check(int(GameState.stats["influencer_review"]) == -1, "con precios muy altos publica una mala reseña")
+	GameState.notify.disconnect(catch)
 	site.queue_free()
 	await get_tree().process_frame
 	get_tree().paused = false

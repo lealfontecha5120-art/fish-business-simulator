@@ -50,12 +50,12 @@ func refresh() -> void:
 	for m in GameState.missions:
 		var done := GameState.missions_done.has(m.id)
 		var status := "✓" if done else GameState.goal_progress_text(m)
-		_row("%s   %s" % [tr(m.title_key), status], tr(m.description_key) + "   " + tr("GOALS_REWARD") % GameState.format_money(m.reward),
+		_row("%s   %s" % [tr(m.title_key), status], Settings.key_text(tr(m.description_key)) + "   " + tr("GOALS_REWARD") % GameState.format_money(m.reward),
 			Color(0.6, 1.0, 0.6) if done else Color.WHITE)
 	_section(tr("GOALS_ACHIEVEMENTS") % [GameState.achievements_unlocked.size(), GameState.achievements.size()])
 	for a in GameState.achievements:
 		var unlocked := GameState.achievements_unlocked.has(a.id)
-		_row(("✓ " if unlocked else "") + tr(a.title_key), tr(a.description_key),
+		_row(("✓ " if unlocked else "") + tr(a.title_key), Settings.key_text(tr(a.description_key)),
 			Color(1.0, 0.85, 0.4) if unlocked else Color(0.7, 0.7, 0.7))
 
 
@@ -86,6 +86,6 @@ func _row(title_text: String, detail: String, color: Color) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("ui_cancel"):
+	if is_visible_in_tree() and event.is_action_pressed("ui_cancel"):
 		closed.emit()
 		get_viewport().set_input_as_handled()

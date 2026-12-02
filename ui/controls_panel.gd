@@ -114,6 +114,10 @@ func try_assign(event: InputEvent) -> bool:
 		return true
 	if not (event is InputEventKey or event is InputEventMouseButton) or not event.is_pressed():
 		return false
+	# La rueda del ratón sirve para desplazar el panel, no para asignarla.
+	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index in [MOUSE_BUTTON_WHEEL_UP,
+			MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
+		return false
 	var action := _waiting_for
 	var conflict := Settings.binding_conflict(action, event)
 	if conflict != "":
@@ -126,11 +130,11 @@ func try_assign(event: InputEvent) -> bool:
 
 
 func _input(event: InputEvent) -> void:
-	if visible and _waiting_for != "" and try_assign(event):
+	if is_visible_in_tree() and _waiting_for != "" and try_assign(event):
 		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and _waiting_for == "" and event.is_action_pressed("ui_cancel"):
+	if is_visible_in_tree() and _waiting_for == "" and event.is_action_pressed("ui_cancel"):
 		closed.emit()
 		get_viewport().set_input_as_handled()

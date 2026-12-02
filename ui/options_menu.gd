@@ -12,6 +12,7 @@ var _first_control: Control
 var _controls: ControlsPanel
 var _grid: GridContainer
 var _panel: Control
+var _controls_button: Button
 
 
 func _ready() -> void:
@@ -59,6 +60,7 @@ func _ready() -> void:
 	var controls := UIStyle.make_button("OPT_CONTROLS")
 	controls.size_flags_horizontal = SIZE_SHRINK_CENTER
 	controls.pressed.connect(func() -> void: _controls.visible = true)
+	_controls_button = controls
 	column.add_child(controls)
 
 	var back := UIStyle.make_button("MENU_BACK")
@@ -71,11 +73,16 @@ func _ready() -> void:
 	_fit_layout()
 	_controls = ControlsPanel.new()
 	_controls.visible = false
-	_controls.closed.connect(func() -> void: _controls.visible = false)
+	_controls.closed.connect(func() -> void:
+		_controls.visible = false
+		_controls_button.grab_focus.call_deferred())
 	add_child(_controls)
 
 
 func _on_visibility_changed() -> void:
+	if not visible and _controls:
+		# Si se cierran las opciones (por ejemplo con Start), el panel de teclas también.
+		_controls.visible = false
 	if visible:
 		_fit_layout()
 	if visible and _first_control:
@@ -93,7 +100,7 @@ func _fit_layout() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and not _controls.visible and event.is_action_pressed("ui_cancel"):
+	if is_visible_in_tree() and not _controls.visible and event.is_action_pressed("ui_cancel"):
 		closed.emit()
 		get_viewport().set_input_as_handled()
 
@@ -151,6 +158,8 @@ func _add_slider(grid: GridContainer, label_key: String, setting: String,
 	slider.value = float(Settings.get_value(setting))
 	slider.size_flags_horizontal = SIZE_EXPAND_FILL
 	slider.size_flags_vertical = SIZE_SHRINK_CENTER
+	# La rueda del ratón desplaza el panel (con la interfaz grande), no cambia el valor.
+	slider.scrollable = false
 	var value_label := Label.new()
 	value_label.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	value_label.custom_minimum_size.x = 80

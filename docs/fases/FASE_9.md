@@ -156,6 +156,21 @@ Una tercera revisión del código probó los menús con teclado y mando, y las o
 - Para verla rápido: `tests/capture_seasons.tscn` toma una captura de cada una.
 - En el modo foto ahora también se ocultan los letreros de la carretilla, la caneca y las indicaciones del mayorista y la ferretería (los letreros pintados se quedan).
 
+## Cuarta revisión del código (decimotercera entrega)
+Una cuarta revisión probó lo agregado después de las primeras (temporadas, influenciadora, aseador, menús). Se corrigió:
+- **Minijuego de reparar con mando**: A o Espacio cancelaban el minijuego después del primer acierto. Ahora cuentan como intento y solo B o Esc cancelan.
+- **Pausa → Opciones → Cambiar teclas → Start**: el panel de teclas quedaba abierto escondido y se tragaba el siguiente Esc del juego. Ahora se cierra con las opciones.
+- **Opciones**: al volver del panel de teclas, "Cambiar teclas" queda marcado (antes el mando no podía seguir).
+- **Teclas del modo construir**: ya no se puede poner en "Modo construir" o en moverse una tecla que en el modo construir hace otra cosa (por ejemplo, la X vendía un mueble).
+- **Rueda del ratón**: al cambiar teclas ya no se asigna la rueda, y en Opciones la rueda desplaza la página en vez de cambiar volúmenes.
+- **El aseador ya no tapa la tabla**: la mirada del jugador lo atraviesa.
+- **Temporadas**: en la casa o el local de Bucaramanga ya no sale la temporada de Noruega (y al revés). El resumen avisa de la temporada del lugar que se elige para mañana.
+- **Unos 40 textos más** muestran la tecla que tenga el jugador (avisos "E: …", "Pulse B", el mapa con Tab, letreros del mayorista y la ferretería).
+- **Resumen del día**: el botón "Siguiente día" se marca medio segundo después de aparecer, así un salto con A o Espacio no pasa el día sin querer.
+- **Modo construir**: las tarjetas y pestañas ya no toman el foco, así la cruceta y A siguen funcionando después de usar el ratón.
+- **Influenciadora**: si se va sin probar (fila llena o sin pescado fresco), un aviso dice por qué. Con precios muy altos publica una mala reseña.
+- **Pruebas automáticas**: ya no tocan la partida guardada ni las opciones del jugador.
+
 ## Qué NO se pudo hacer desde aquí
 - **Descargar packs CC0** (Kenney y otros): el sistema de permisos de este entorno bloqueó la descarga, porque había que simular un navegador. Ustedes los pueden bajar en un minuto desde su navegador y agregarlos siguiendo [MODELOS_3D.md](../MODELOS_3D.md). Si los suben a GitHub, yo los conecto.
 - **Crear el `.exe`**: las plantillas de exportación de Godot no se pueden descargar desde aquí. Desde su editor es una sola vez: **Editor → Administrar plantillas de exportación → Descargar** (ver [EXPORTAR.md](../EXPORTAR.md)).

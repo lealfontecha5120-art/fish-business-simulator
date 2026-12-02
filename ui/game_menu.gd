@@ -11,6 +11,9 @@ var panel_width := 900.0
 
 var _column: VBoxContainer
 var _first_focus: Control
+## Segundos antes de dar el foco al abrir (el resumen del día aparece solo, mientras el
+## jugador puede estar pulsando A o Espacio para saltar).
+var focus_delay := 0.0
 
 
 const GROUP := "game_menu"
@@ -46,7 +49,13 @@ func open() -> void:
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	refresh()
-	focus_first.call_deferred()
+	if focus_delay > 0.0:
+		var owner := get_viewport().gui_get_focus_owner()
+		if owner:
+			owner.release_focus()
+		get_tree().create_timer(focus_delay, true).timeout.connect(focus_first)
+	else:
+		focus_first.call_deferred()
 
 
 func close() -> void:

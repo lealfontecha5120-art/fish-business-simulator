@@ -70,6 +70,8 @@ func _ready() -> void:
 	category = categories[0] as FurnitureData.Category
 	for c in categories:
 		var tab := Button.new()
+		# Sin foco: con el mando la cruceta y A son del modo construir, no de los botones.
+		tab.focus_mode = Control.FOCUS_NONE
 		tab.text = FurnitureData.CATEGORY_KEYS[c]
 		tab.custom_minimum_size = Vector2(150, 40)
 		tab.add_theme_font_size_override("font_size", 18)
@@ -110,6 +112,7 @@ func refresh() -> void:
 		if f.category != category:
 			continue
 		var card := Button.new()
+		card.focus_mode = Control.FOCUS_NONE
 		card.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		card.custom_minimum_size = Vector2(210, 110)
 		card.add_theme_font_size_override("font_size", 17)

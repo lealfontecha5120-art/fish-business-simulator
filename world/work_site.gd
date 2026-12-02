@@ -41,6 +41,23 @@ func _mark_photo_hidden_labels() -> void:
 		var parent := node.get_parent()
 		if node.name in [&"StatusLabel", &"Hint", &"Status"] or parent is CuttingBoard or parent is TrashCan:
 			node.add_to_group(NpcVisuals.BUBBLE_GROUP)
+		if node.name == &"Hint":
+			_bind_key_text(node as Label3D)
+
+
+## Letrero con una marca {acción} (por ejemplo "{interact}: comprar"): muestra la tecla actual
+## y se actualiza si el jugador cambia teclas o idioma.
+func _bind_key_text(label: Label3D) -> void:
+	var key := label.text
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	var update := func() -> void:
+		if is_instance_valid(label):
+			label.text = Settings.key_text(tr(key))
+	update.call()
+	Settings.settings_changed.connect(update)
+	label.tree_exiting.connect(func() -> void:
+		if Settings.settings_changed.is_connected(update):
+			Settings.settings_changed.disconnect(update))
 
 
 ## Los vendedores de fondo de la escena (cápsulas "...Vendor") se cambian por personas.

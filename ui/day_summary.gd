@@ -12,12 +12,16 @@ var _body: Label
 var _tomorrow: Label
 var _zones_box: VBoxContainer
 var _next_button: Button
+var _map_button: Button
 var _message: Label
 
 
 func _init() -> void:
 	closable = false
 	panel_width = 1240.0
+	# Aparece solo al terminar el día: el foco llega un momento después para que un salto
+	# (A o Espacio) no pase al día siguiente sin querer.
+	focus_delay = 0.6
 
 
 func _build(column: VBoxContainer) -> void:
@@ -63,6 +67,8 @@ func _build(column: VBoxContainer) -> void:
 	_message.modulate = UIStyle.COLOR_HIGHLIGHT
 	right.add_child(_message)
 	var map_button := make_small_button("SUMMARY_OPEN_MAP")
+	map_button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+	_map_button = map_button
 	map_button.custom_minimum_size.x = 300
 	map_button.pressed.connect(func() -> void: get_tree().call_group("menu_host", "open_menu", "map"))
 	right.add_child(map_button)
@@ -180,7 +186,9 @@ func _refresh_plan() -> void:
 	plan.append(tr(["SUMMARY_WEATHER_TIP_SUNNY", "SUMMARY_WEATHER_TIP_CLOUDY", "SUMMARY_WEATHER_TIP_RAIN"][GameState.forecast]))
 	if GameState.get_weekday(tomorrow) == 4:
 		plan.append(tr("SUMMARY_FRIDAY_TIP"))
-	var season_tomorrow := GameState.active_season(tomorrow)
+	# La temporada del lugar elegido para mañana (puede ser otra región).
+	var region_tomorrow := GameState.region_of_choice(selected_zone)
+	var season_tomorrow := GameState.active_season(tomorrow, region_tomorrow)
 	if season_tomorrow and GameState.active_season() != season_tomorrow:
 		plan.append(tr("SEASON_STARTS_TOMORROW") % [tr(season_tomorrow.name_key), tr(season_tomorrow.description_key)])
 	elif season_tomorrow:
@@ -188,7 +196,7 @@ func _refresh_plan() -> void:
 	else:
 		# Aviso con tiempo: la próxima temporada en esta región (para comprar y preparar).
 		for ahead in range(2, 6):
-			var upcoming := GameState.active_season(GameState.day + ahead)
+			var upcoming := GameState.active_season(GameState.day + ahead, region_tomorrow)
 			if upcoming:
 				plan.append(tr("SEASON_SOON") % [tr(upcoming.name_key), ahead])
 				break
@@ -209,6 +217,7 @@ func _refresh_plan() -> void:
 		plan.append("")
 		plan.append(tr("DEMO_END"))
 	_next_button.text = "DEMO_END_BUTTON" if GameState.is_demo_over() else "SUMMARY_NEXT_DAY"
+	_map_button.text = Settings.key_text(tr("SUMMARY_OPEN_MAP"))
 	_tomorrow.text = "\n".join(plan)
 
 	# Si el foco estaba en un botón de la lista, pasa a "Siguiente día" (los botones se rehacen).

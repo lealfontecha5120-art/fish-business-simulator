@@ -194,7 +194,7 @@ func _test_site() -> void:
 	fish.add_step(FishOrder.Step.PACK)
 	site.player.interactor.grab(fish)
 	site.player.interactor.give_to(haggler)
-	check(haggler.get_interaction_text().contains("R:"), "al regatear aparece la opción de ñapa (R)")
+	check(Settings.key_text(haggler.get_interaction_text()).contains("R:"), "al regatear aparece la opción de ñapa (R)")
 	var money := GameState.money
 	var rep := GameState.reputation
 	var full := haggler.haggle_full

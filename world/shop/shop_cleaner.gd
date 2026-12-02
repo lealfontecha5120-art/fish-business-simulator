@@ -28,7 +28,8 @@ var _think := 0.0
 
 func _ready() -> void:
 	sync_to_physics = false
-	collision_layer = 8
+	# Sin capa de choque: el rayo de la mirada del jugador lo atraviesa (no tapa la tabla).
+	collision_layer = 0
 	collision_mask = 0
 	var color := data.color if data else Color(0.3, 0.62, 0.38)
 	_label = NpcVisuals.build(self, color, CustomerType.Hat.CAP, Color(0.95, 0.85, 0.3))
@@ -131,6 +132,12 @@ func _follow_path(delta: float) -> bool:
 			global_position += (point - global_position).normalized() * step
 			step = 0.0
 	return path.is_empty()
+
+
+## Después de mover muebles: si está esperando, vuelve a su lugar (puede haber quedado dentro de un mueble).
+func return_home() -> void:
+	if state == State.IDLE and manager:
+		_go_home()
 
 
 func get_status_text() -> String:
