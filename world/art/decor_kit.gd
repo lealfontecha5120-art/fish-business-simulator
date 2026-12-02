@@ -8,7 +8,11 @@ extends RefCounted
 
 const CHUNK := 24.0
 
-var counts := {"trees": 0, "benches": 0, "lamps": 0, "boats": 0, "bollards": 0}
+var counts := {"trees": 0, "palms": 0, "benches": 0, "lamps": 0, "boats": 0, "bollards": 0}
+## Cada cuántos árboles va una palma (0 = ninguna): en Floridablanca y Girón, como en las avenidas
+## y los parques de Bucaramanga (Paso 5, variedad de la calle). Solo cambia el dibujo.
+var palm_every := 0
+var _palms := {}
 ## Cajas donde no debe entrar ninguna copa (el toldo del mayorista): la copa se corre a un lado y
 ## el tronco se inclina hacia ella (solo el dibujo; el choque del árbol no cambia).
 var avoid: Array[AABB] = []
@@ -24,10 +28,16 @@ func decorate(site: Node3D) -> void:
 	var decor := site.get_node_or_null("Decor")
 	if decor == null:
 		return
+	var tree_index := 0
 	for child in decor.get_children():
 		var crown := child as GreyboxBlock
 		if crown and String(crown.name).begins_with("Crown"):
-			_crown_shift[_tree_key(crown.position)] = _shift_for(crown)
+			var shift := _shift_for(crown)
+			_crown_shift[_tree_key(crown.position)] = shift
+			# La palma va donde la copa no tiene que correrse (lejos de los toldos).
+			if palm_every > 0 and tree_index % palm_every == 0 and shift == Vector3.ZERO:
+				_palms[_tree_key(crown.position)] = true
+			tree_index += 1
 	for child in decor.get_children():
 		var b := child as GreyboxBlock
 		if b == null:
@@ -51,6 +61,10 @@ func decorate(site: Node3D) -> void:
 			_bollard(b)
 		elif n.begins_with("SnowPile"):
 			_snow_pile(b)
+		elif n.begins_with("Mountain"):
+			_mountain(b)
+		elif n.begins_with("Snow"):
+			b.detach_visual()
 	var holder := Node3D.new()
 	holder.name = "DecorKit"
 	site.add_child(holder)
@@ -92,6 +106,9 @@ func _shift_for(b: GreyboxBlock) -> Vector3:
 ## si ahí estorba).
 func _crown(b: GreyboxBlock) -> void:
 	b.detach_visual()
+	if _palms.has(_tree_key(b.position)):
+		_palm_crown(b)
+		return
 	counts.trees += 1
 	var shift: Vector3 = _crown_shift.get(_tree_key(b.position), Vector3.ZERO)
 	var c := b.position + Vector3(0, b.size.y * 0.5, 0) + shift
@@ -110,6 +127,9 @@ func _crown(b: GreyboxBlock) -> void:
 func _trunk(b: GreyboxBlock) -> void:
 	b.detach_visual()
 	var c := b.position
+	if _palms.has(_tree_key(c)):
+		_palm_trunk(b)
+		return
 	var mb := _mb(c)
 	var bark := Palette.color("madera_oscura")
 	mb.add_cone(b.size.x * 0.32, b.size.x * 0.5, b.size.y, c + Vector3(0, b.size.y * 0.5, 0), bark)
@@ -124,6 +144,60 @@ func _trunk(b: GreyboxBlock) -> void:
 		return
 	for side: float in [-1.0, 1.0]:
 		mb.add_cylinder(b.size.x * 0.16, b.size.y * 0.3, c + Vector3(side * 0.18, b.size.y * 0.82, 0), bark, Vector3(0, 0, -side * 0.6))
+
+
+## Altura de la cabeza de la palma sobre el piso (más alta que los árboles).
+const PALM_HEAD := 5.2
+
+
+## Tronco de palma: delgado, un poco inclinado y con anillos (el choque es el del tronco del árbol).
+func _palm_trunk(b: GreyboxBlock) -> void:
+	var c := b.position
+	var mb := _mb(c)
+	var bark := Palette.color("tierra")
+	var lean := Vector3(0.18, 0, 0.06)
+	var steps := 6
+	for i in steps:
+		var t0 := float(i) / steps
+		var t1 := float(i + 1) / steps
+		# Se curva hacia el final (la inclinación crece con la altura).
+		var a := c + Vector3(0, PALM_HEAD * t0, 0) + lean * t0 * t0
+		var z := c + Vector3(0, PALM_HEAD * t1, 0) + lean * t1 * t1
+		var along := z - a
+		mb.add_cone(lerpf(0.11, 0.08, t1), lerpf(0.14, 0.11, t0), along.length(), a + along * 0.5, bark,
+			Basis(Quaternion(Vector3.UP, along.normalized())).get_euler())
+		mb.add_cylinder(lerpf(0.15, 0.12, t1), 0.05, z, bark.darkened(0.25))
+
+
+## Cabeza de la palma: ocho hojas largas que se doblan hacia abajo, en tres tramos cada una, y
+## unos cocos.
+func _palm_crown(b: GreyboxBlock) -> void:
+	counts.palms += 1
+	var head := Vector3(b.position.x, 0, b.position.z) + Vector3(0.18, PALM_HEAD, 0.06)
+	var mb := _mb(head)
+	var greens := [Palette.color("follaje"), Palette.color("follaje_claro"), Palette.color("follaje").lightened(0.06)]
+	var pitches := [0.45, -0.05, -0.6]
+	var lengths := [0.8, 0.75, 0.6]
+	var widths := [0.38, 0.3, 0.14]
+	for k in 8:
+		var yaw := TAU * k / 8.0 + _rng.randf_range(-0.2, 0.2)
+		var d := Vector3(cos(yaw), 0, sin(yaw))
+		var side := d.cross(Vector3.UP).normalized()
+		var p := head
+		var color: Color = greens[k % 3]
+		for j in 3:
+			var pitch: float = pitches[j] + _rng.randf_range(-0.12, 0.12)
+			var dir := (d * cos(pitch) + Vector3.UP * sin(pitch)).normalized()
+			var length: float = lengths[j]
+			var up := dir.cross(side).normalized()
+			var leaf := BoxMesh.new()
+			leaf.size = Vector3(widths[j], 0.025, length)
+			mb.add(leaf, Transform3D(Basis(side, up, dir), p + dir * length * 0.5), color)
+			p += dir * length
+	mb.add_sphere(0.2, head, Palette.color("tierra").darkened(0.1), Vector3(1.0, 0.8, 1.0), 8, 4)
+	for i in 3:
+		var a := TAU * i / 3.0 + 0.4
+		mb.add_sphere(0.1, head + Vector3(cos(a) * 0.18, -0.18, sin(a) * 0.18), Palette.color("madera_clara"), Vector3.ONE, 6, 3)
 
 
 ## Banca de tablas con patas de hierro y espaldar.
@@ -210,3 +284,18 @@ func _snow_pile(b: GreyboxBlock) -> void:
 	var snow := Palette.color("blanco_nordico")
 	mb.add_sphere(1.0, c, snow, Vector3(b.size.x * 0.5, b.size.y * 2.0, b.size.z * 0.5), 12, 4)
 	mb.add_sphere(1.0, c + Vector3(b.size.x * 0.25, 0, 0.1), snow.darkened(0.04), Vector3(b.size.x * 0.3, b.size.y * 2.6, b.size.z * 0.35), 10, 4)
+
+
+## Montaña: pico de roca con faldas y gorro de nieve (en el mismo espacio que el bloque).
+func _mountain(b: GreyboxBlock) -> void:
+	b.detach_visual()
+	var c := b.position
+	var mb := _mb(c, false)
+	var rock := Palette.color("roca")
+	var h := b.size.y * 1.25
+	mb.add_cone(0.0, b.size.x * 0.6, h, c + Vector3(0, h * 0.5, 0), rock, Vector3.ZERO, Vector3(1.0, 1.0, b.size.z / b.size.x))
+	mb.add_cone(0.0, b.size.x * 0.6 * 0.3, h * 0.3, c + Vector3(0, h * 0.85, 0), Palette.color("blanco_nordico"), Vector3.ZERO,
+		Vector3(1.0, 1.0, b.size.z / b.size.x))
+	mb.add_cone(0.0, b.size.x * 0.35, h * 0.6, c + Vector3(b.size.x * 0.4, h * 0.3, 2.0), rock.darkened(0.1), Vector3.ZERO,
+		Vector3(1.0, 1.0, 0.6))
+

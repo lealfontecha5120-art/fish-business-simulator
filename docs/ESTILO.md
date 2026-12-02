@@ -236,10 +236,10 @@ No se copia nada; las referencias sirven solo para la forma, el color y la luz.
 - El ambiente de cada zona es un recurso `ZoneLook` (`art/looks/<zona>.tres`): cielo, sol por hora, luz ambiente, tono (AgX, D-128), neblina, nubes propias (D-127) y noche. El barrio lo tiene desde el Paso 2.
 
 **Paso 5: profundidad**
-- **Fondos**: cerros de Bucaramanga en capas; montañas y fiordo en Noruega.
+- **Fondos**: cerros de Bucaramanga en capas; montañas y fiordo en Noruega. Hecho con crestas continuas y un material de bruma por distancia que tiñe el ciclo del día: lo lejano nunca tiene más contraste que lo último de la calle (D-154).
 - **Siluetas de ciudad a lo lejos.**
 - **Variedad en la calle**: alturas, aleros, balcones, toldos, avisos y vegetación (palmas, guayacanes, matas).
-- **Niveles de detalle**, para no pasar del límite de rendimiento.
+- **Niveles de detalle**, para no pasar del límite de rendimiento. Se probaron y se quitaron: no ahorraban nada medible y desvanecían piezas grandes (D-156); solo el empedrado de Girón y las tablas del muelle se apagan lejos.
 
 **Paso 6: animación y partículas**
 - **Personas**: caminar, esperar, mirar el reloj, pagar y cargar la bolsa.

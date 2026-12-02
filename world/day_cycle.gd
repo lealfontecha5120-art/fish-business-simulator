@@ -116,6 +116,7 @@ func apply_weather() -> void:
 	rain.emitting = w == GameState.Weather.RAIN
 	_night = false
 	_update_sun()
+	tint_backdrop()
 
 
 func _apply_look(w: int) -> void:
@@ -148,6 +149,7 @@ func _apply_look(w: int) -> void:
 	env.glow_hdr_threshold = 1.2
 	env.glow_intensity = 0.5
 	env.glow_bloom = 0.0
+	tint_backdrop()
 	if _cloud_material:
 		# Un poco del color del horizonte: las nubes se ven lejos y no recortadas.
 		_cloud_material.albedo_color = ([Color(1.0, 1.0, 1.0), Color(0.86, 0.88, 0.9), Color(0.56, 0.59, 0.64)][w] as Color).lerp(look.sky_horizon[w], 0.15)
@@ -204,6 +206,7 @@ func _update_warmth(hour: float) -> void:
 		_sky.sky_top_color = look.sky_top[w].lerp(look.dawn_top, warmth.x)
 	env.ambient_light_color = look.ambient_color.lerp(look.dawn_ambient, warmth.x).lerp(look.dusk_ambient, warmth.y)
 	env.fog_light_color = look.fog_color.lerp(_sky.sky_horizon_color if _sky else look.sky_horizon[w], 0.5)
+	tint_backdrop()
 
 
 ## Cielo y ambiente de noche (solo fuera de la jornada: menú y tráileres).
@@ -223,10 +226,23 @@ func _set_night(night: bool) -> void:
 	env.ambient_light_energy = look.ambient_energy * 0.5
 	env.ambient_light_sky_contribution = 0.2
 	env.fog_light_color = look.night_sky_horizon
+	tint_backdrop()
 	if _cloud_material:
 		# De noche las nubes no brillan: quedan oscuras contra el cielo.
 		_cloud_material.albedo_color = Color(0.25, 0.28, 0.38)
 		_cloud_material.emission = CLOUD_GLOW * 0.12
+
+
+## Los cerros del fondo (BackdropKit) toman el color de la neblina de esta hora y clima: con lluvia
+## casi se pierden, al amanecer quedan tibios y de noche oscuros.
+func tint_backdrop() -> void:
+	var far := get_parent().get_node_or_null("Backdrop/Far") as GeometryInstance3D
+	if far == null or not far.material_override is ShaderMaterial:
+		return
+	var mat := far.material_override as ShaderMaterial
+	mat.set_shader_parameter("haze_color", world_environment.environment.fog_light_color)
+	mat.set_shader_parameter("light", 0.45 if _night else 1.0)
+	mat.set_shader_parameter("haze_extra", 0.3 if int(GameState.weather) == GameState.Weather.RAIN else 0.0)
 
 
 ## Dirección hacia el sol: sale por el este (+X) a las 6:00, alto al mediodía

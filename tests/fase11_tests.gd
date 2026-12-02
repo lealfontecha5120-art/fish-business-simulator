@@ -32,6 +32,7 @@ func run() -> void:
 	_test_furniture_details()
 	await _test_zone_light()
 	await _test_interior_light()
+	await _test_depth()
 	GameState.day_running = false
 	get_tree().paused = false
 
@@ -868,4 +869,52 @@ func _test_interior_light() -> void:
 	await get_tree().process_frame
 	Settings.set_value("quality", saved)
 	Settings.apply_all()
+
+
+# --- Paso 5: profundidad ------------------------------------------------------------------------
+
+func _test_depth() -> void:
+	print("-- Fase 11: profundidad (cerros, montañas, marcas del piso y niveles de detalle)")
+	for zone in ZONES:
+		GameState.game_active = false
+		GameState.new_game()
+		GameState.zone_id = zone
+		var site: WorkSite = load(GameState.get_zone(zone).scene_path).instantiate()
+		site.change_scene_on_zone_change = false
+		site.autosave = false
+		add_child(site)
+		await get_tree().process_frame
+		site.spawner.auto_spawn = false
+		var far := site.get_node_or_null("Backdrop/Far") as MeshInstance3D
+		var counts := site.backdrop_counts
+		var city_ok := zone == "noruega" or int(counts.get("silhouettes", 0)) > 10
+		check(far != null and far.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and int(counts.get("hills", 0)) > 10
+			and city_ok and int(counts.get("marks", 0)) >= 1, "%s tiene cerros o montañas, siluetas y marcas en el piso %s" % [zone, counts])
+		# Los cerros usan el material de bruma (sin luz ni neblina propia) y el ciclo del día lo tiñe.
+		var haze := far.material_override as ShaderMaterial if far else null
+		check(haze != null and haze.shader.resource_path.ends_with("cerros.gdshader")
+			and Color(haze.get_shader_parameter("haze_color")).is_equal_approx(site.day_cycle.world_environment.environment.fog_light_color),
+			"%s: los cerros se aclaran con la distancia hacia el color de la neblina" % zone)
+		# Sin niveles de detalle generales (D-156): nada grande se desvanece; solo el empedrado de Girón
+		# y las tablas del muelle tienen distancia.
+		var faded := []
+		for node in site.find_children("*", "MeshInstance3D", true, false):
+			var mi := node as MeshInstance3D
+			if mi.visibility_range_end > 0.0 and not (String(mi.name).begins_with("Cobbles") or String(mi.name).begins_with("Planks")):
+				faded.append(mi.name)
+		check(faded.is_empty(), "%s: nada se desvanece con la distancia salvo empedrado y tablas %s" % [zone, faded.slice(0, 4)])
+		if zone == "noruega":
+			check(site.get_node_or_null("Backdrop/FarWater") != null, "noruega: el agua del fiordo llega hasta la otra orilla")
+			var mountains := 0
+			for node in site.find_children("DecorFlat_*", "MeshInstance3D", true, false):
+				mountains += 1 if (node as MeshInstance3D).visibility_range_end == 0.0 else 0
+			check(mountains > 0, "noruega: las montañas del muelle no se desvanecen")
+		if zone == "barrio":
+			# Los pasos de cebra quedan en los huecos del eje (los trazos están cada 8 m desde x=-36).
+			check(int(counts.get("marks", 0)) >= 6, "barrio: pasos de cebra y tapas de alcantarilla %s" % counts)
+		if zone in ["floridablanca", "giron"]:
+			var min_palms := 2 if zone == "floridablanca" else 1
+			check(int(site.decor_counts.get("palms", 0)) >= min_palms, "%s tiene palmas entre los árboles %s" % [zone, site.decor_counts])
+		site.queue_free()
+		await get_tree().process_frame
 

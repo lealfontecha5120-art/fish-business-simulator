@@ -27,6 +27,9 @@ var season_decor: SeasonDecor
 @export var zone_kit := ""
 ## Piezas del kit de la zona (para las pruebas).
 var zone_kit_counts := {}
+## Piezas de la profundidad (cerros, siluetas, marcas del piso).
+var backdrop_counts := {}
+var decor_counts := {}
 ## Postes, motos y árboles de la calle (ver StreetProps.build).
 @export var street_layout := {}
 ## Zonas (x, z, ancho, fondo) tapadas por otras fachadas: el kit no pone nada ahí.
@@ -70,6 +73,12 @@ func _build_art_kit() -> void:
 
 
 func _build_zone_kit() -> void:
+	if zone_kit == "" and not art_kit:
+		return
+	# Profundidad (Paso 5): cerros, siluetas de ciudad o montañas, y marcas del piso.
+	var backdrop := BackdropKit.new()
+	backdrop.build(self, zone_id)
+	backdrop_counts = backdrop.counts
 	if zone_kit == "":
 		return
 	# Puesto del mayorista propio (mostrador, cajas con pescado, báscula, toldo y tablero).
@@ -86,7 +95,10 @@ func _build_zone_kit() -> void:
 			var awning := booth.get_node("Awning") as GreyboxBlock
 			decor.avoid.append(AABB(awning.global_position - Vector3(awning.size.x * 0.5 + 0.4, 0.4, awning.size.z * 0.5 + 0.4),
 				awning.size + Vector3(0.8, 1.2, 0.8)))
+	# Palmas entre los árboles: en las avenidas de Floridablanca y en el parque de Girón.
+	decor.palm_every = {"floridablanca": 2, "giron": 3}.get(zone_id, 0)
 	decor.decorate(self)
+	decor_counts = decor.counts
 	match zone_kit:
 		"plaza":
 			var kit := PlazaKit.new()

@@ -170,6 +170,30 @@ func add_prism(size: Vector3, pos: Vector3, color: Color, rotation := Vector3.ZE
 	add(prism, Transform3D(Basis.from_euler(rotation), pos), color, kind)
 
 
+## Tira de cuadros entre dos líneas de puntos (por ejemplo, la cresta y el pie de un cerro): un
+## cuadro por cada par de puntos seguidos. Arriba y abajo pueden tener colores distintos.
+func add_strip(tops: PackedVector3Array, bottoms: PackedVector3Array, top_color: Color, bottom_color: Color,
+		kind := ArtMaterials.Kind.MATTE) -> void:
+	var st := _surface(kind)
+	var base: int = _counts[kind]
+	var last := tops.size() - 1
+	for i in tops.size():
+		var along := tops[mini(i + 1, last)] - tops[maxi(i - 1, 0)]
+		var normal := along.cross(tops[i] - bottoms[i]).normalized()
+		st.set_color(top_color)
+		st.set_normal(normal)
+		st.add_vertex(tops[i])
+		st.set_color(bottom_color)
+		st.set_normal(normal)
+		st.add_vertex(bottoms[i])
+	for i in last:
+		var t := base + i * 2
+		for index in [t, t + 2, t + 1, t + 1, t + 2, t + 3]:
+			st.add_index(index)
+	_counts[kind] = base + tops.size() * 2
+	_count += tops.size() * 2
+
+
 func is_empty() -> bool:
 	return _count == 0
 

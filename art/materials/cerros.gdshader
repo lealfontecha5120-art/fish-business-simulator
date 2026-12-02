@@ -1,0 +1,36 @@
+shader_type spatial;
+// Cerros, montañas y siluetas lejanas (Paso 5, docs/ESTILO.md). No usan la luz de la escena: su
+// color propio (en los vértices) se pierde en la bruma según la distancia a la cámara, hacia el
+// color de la neblina de la hora y el clima (DayCycle.tint_backdrop). Así lo lejano siempre queda
+// más claro y con menos contraste que lo último de la calle: con lluvia casi se pierde, al
+// amanecer va tibio y de noche oscuro.
+render_mode unshaded, fog_disabled, cull_disabled;
+
+// Color de la neblina (lo pone el ciclo del día).
+uniform vec4 haze_color : source_color = vec4(0.75, 0.8, 0.86, 1.0);
+// Bruma máxima y distancia a la que llega (sube suave desde la cámara).
+uniform float haze_max = 0.82;
+uniform float haze_far = 300.0;
+// Bruma extra (lluvia).
+uniform float haze_extra = 0.0;
+// Más bruma al pie de los cerros, como el aire del valle.
+uniform float base_haze = 0.1;
+uniform float base_height = 30.0;
+// Brillo del color propio (de noche baja).
+uniform float light = 1.0;
+
+varying float world_y;
+
+vec3 to_linear(vec3 c) {
+	return mix(pow((c + vec3(0.055)) / 1.055, vec3(2.4)), c / 12.92, lessThan(c, vec3(0.04045)));
+}
+
+void vertex() {
+	world_y = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
+}
+
+void fragment() {
+	float haze = haze_max * smoothstep(0.0, haze_far, length(VERTEX)) + haze_extra
+		+ base_haze * (1.0 - smoothstep(0.0, base_height, world_y));
+	ALBEDO = mix(to_linear(COLOR.rgb) * light, haze_color.rgb, clamp(haze, 0.0, 1.0));
+}

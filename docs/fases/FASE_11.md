@@ -400,6 +400,41 @@ Un revisor que no hizo el trabajo comparó cada captura con la del final del Pas
 
 ---
 
+## Paso 5: profundidad 🚧
+
+### Qué se hizo
+- **Cerros de Bucaramanga en crestas continuas** (`world/art/backdrop_kit.gd`, D-154) a los cuatro lados de cada zona, en tres capas de lomas suaves, y **siluetas bajas de ciudad** al fondo de cada calle.
+- **Material de bruma** (`art/materials/cerros.gdshader`): lo lejano no usa la luz ni la neblina de la escena; se aclara con la distancia hacia el color de la neblina, y el ciclo del día lo tiñe (`DayCycle.tint_backdrop`): con lluvia casi se pierde, al amanecer va tibio y de noche oscuro.
+- **Noruega**: montañas de roca con nieve a los dos lados del fiordo, y el agua del fiordo sigue hasta el pie de las montañas de la otra orilla.
+- **Marcas del piso** (D-155): pasos de cebra (en el barrio, en los huecos del eje) y tapas de alcantarilla, baldosas de 1 m encima del pasillo de la plaza, el bordillo del empedrado de Girón (las piedras ya las pone el kit, D-158) y las losas del muelle de Noruega, con juntas anchas y suaves.
+- **Variedad en la calle**: palmas entre los árboles de Floridablanca y de Girón, en el mismo lugar y con el mismo choque del árbol (D-157).
+- **Sin niveles de detalle generales** (D-156): se probaron y no ahorraban nada medible; desvanecían piezas grandes desde los extremos de las zonas.
+
+### Pruebas nuevas (`tests/fase11_tests.gd`)
+- Cada zona tiene cerros o montañas (en una malla sin sombra), siluetas de ciudad (menos Noruega) y marcas en el piso.
+- Los cerros usan el material de bruma con el color de la neblina de la zona.
+- Nada se desvanece con la distancia salvo el empedrado de Girón y las tablas del muelle; las montañas del muelle de Noruega no se desvanecen y el agua llega a la otra orilla.
+- Floridablanca y Girón tienen palmas.
+
+### Rendimiento
+Se mide otra vez con los cerros nuevos en la ronda 2 de la revisión (la primera versión sumaba 2 llamadas de dibujo: plaza llena 292 de 450).
+
+### Revisión independiente
+Un revisor que no hizo el trabajo comparó las capturas con las del Paso 4 y midió brillo, saturación y llamadas de dibujo.
+- **Ronda 1: no pasa** (2 hallazgos altos y 10 más). Se corrigió:
+  - los cerros iban al revés de la perspectiva aérea (más oscuros y nítidos que lo cercano, con caras en sombra) y no cambiaban con la lluvia ni la hora: ahora son crestas continuas con un material de bruma por distancia que tiñe el ciclo del día;
+  - el nivel de detalle hacía desaparecer las montañas de Noruega y no ahorraba nada medible: se quitó (D-156);
+  - las baldosas de la plaza quedaban debajo del pasillo: van encima, cada 1 m, en su color;
+  - los pasos de cebra se cruzaban con el eje, las motos y el pasto: en el barrio van en los huecos del eje, lejos del camión y las motos; en Floridablanca no van;
+  - las montañas de Noruega flotaban sobre una franja gris: el agua del fiordo sigue hasta la otra orilla;
+  - las juntas del muelle se deshacían a media distancia: más anchas y suaves;
+  - las siluetas de ciudad no se veían: van bajas al fondo de cada calle;
+  - el choque de la copa encima de las palmas queda anotado en D-157 y los comentarios del kit corregidos.
+  - Queda pendiente (anterior a este paso): los bloques de la zona de pruebas del barrio tapan el pie de los cerros al fondo de la calle.
+- **Ronda 2**: en curso.
+
+---
+
 ## Descargas pendientes (packs que mejorarían lo hecho en el proyecto)
 
 Desde el servidor de trabajo no se pudo bajar nada de kenney.nl (responde 403) ni de otros sitios de assets; solo de GitHub (los Starter Kits de Kenney). Lo que hacía falta se hizo en el proyecto con la paleta. Estos packs lo mejorarían. Todos son **CC0** (se pueden usar en un juego comercial sin pedir permiso; se agradecen en los créditos). Para usarlos: bajarlos a `assets/descargas/<autor>/<pack>/` (Godot no los importa: la carpeta tiene `.gdignore`), pasar cada modelo a la paleta con `tools/arte/convertir_kenney.gd` y anotarlo en `docs/CREDITOS.md` antes de usarlo.
