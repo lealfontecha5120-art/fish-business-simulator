@@ -26,6 +26,8 @@ var _latest := -1
 
 
 func _ready() -> void:
+	# Un menú: se dibuja a 30 FPS como la pausa (Settings, G1).
+	add_to_group("menu_screen")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Audio.play_music("cumbia")
 	Audio.play_ambience("")
@@ -103,7 +105,9 @@ func _ready() -> void:
 
 	_options = OptionsMenu.new()
 	_options.visible = false
+	_options.allow_performance_test = true
 	_options.closed.connect(_close_options)
+	_options.performance_test_requested.connect(start_performance_test)
 	add_child(_options)
 	credits = CreditsPage.new()
 	credits.visible = false
@@ -113,6 +117,12 @@ func _ready() -> void:
 		_refresh())
 	add_child(credits)
 	_refresh()
+	# Fase 12, G1: la Prueba de rendimiento desde la línea de comandos, o la calidad automática la primera vez.
+	if PerformanceTest.requested_from_cmdline():
+		PerformanceTest.mark_cmdline_handled()
+		start_performance_test.call_deferred()
+	elif not bool(Settings.get_value("auto_quality_done")) and backdrop:
+		_run_auto_quality.call_deferred()
 
 
 func _add_button(column: VBoxContainer, key: String, action: Callable) -> Button:
@@ -360,3 +370,61 @@ func _close_options() -> void:
 	_options.visible = false
 	_menu_root.visible = true
 	_refresh()
+
+
+## Prueba de rendimiento (G1): cambia a su escena; al terminar vuelve aquí.
+func start_performance_test() -> void:
+	Settings.flush()
+	get_tree().change_scene_to_file(PerformanceTest.SCENE_PATH)
+
+
+## Calidad automática de la primera vez (G1): unos segundos midiendo el fondo del menú, con un aviso de
+## lo que se hace; después dice qué calidad quedó y que se puede cambiar en Opciones.
+func _run_auto_quality() -> void:
+	_menu_root.visible = false
+	var card := PanelContainer.new()
+	card.theme = UIStyle.get_theme()
+	card.set_anchors_and_offsets_preset(PRESET_CENTER)
+	card.grow_horizontal = GROW_DIRECTION_BOTH
+	card.grow_vertical = GROW_DIRECTION_BOTH
+	add_child(card)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	card.add_child(box)
+	var label := Label.new()
+	label.text = "AUTO_QUALITY_RUNNING"
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(label)
+	var bar := ProgressBar.new()
+	bar.custom_minimum_size = Vector2(520, 24)
+	bar.max_value = 1.0
+	bar.show_percentage = false
+	box.add_child(bar)
+	var q := await AutoQuality.run(get_tree(), func(p: float) -> void:
+		if is_instance_valid(bar):
+			bar.value = p)
+	card.queue_free()
+	_menu_root.visible = true
+	_refresh()
+	show_auto_quality_notice(q)
+
+
+## Aviso de la calidad elegida (unos segundos arriba, sin tapar el menú).
+func show_auto_quality_notice(quality: int) -> void:
+	var notice := Label.new()
+	notice.name = "AutoQualityNotice"
+	notice.theme = UIStyle.get_theme()
+	notice.text = tr("AUTO_QUALITY_DONE") % tr(Settings.QUALITY_KEYS[clampi(quality, 0, 3)])
+	notice.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+	notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	notice.set_anchors_and_offsets_preset(PRESET_CENTER_TOP)
+	notice.grow_horizontal = GROW_DIRECTION_BOTH
+	notice.offset_top = 24
+	notice.add_theme_color_override("font_outline_color", UIStyle.COLOR_PANEL)
+	notice.add_theme_constant_override("outline_size", 8)
+	notice.modulate = UIStyle.COLOR_HIGHLIGHT
+	add_child(notice)
+	var tween := notice.create_tween()
+	tween.tween_interval(10.0)
+	tween.tween_property(notice, "modulate:a", 0.0, 1.0)
+	tween.tween_callback(notice.queue_free)

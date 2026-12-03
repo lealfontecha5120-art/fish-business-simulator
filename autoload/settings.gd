@@ -18,8 +18,15 @@ enum WindowMode { WINDOWED, FULLSCREEN, BORDERLESS }
 const DEFAULT_SAVE_PATH := "user://settings.cfg"
 const SECTION := "settings"
 
-## Opciones del límite de FPS (0 = sin límite).
-const FPS_LIMITS: Array[int] = [30, 60, 120, 144, 0]
+## Opciones del límite de FPS (0 = sin límite). Fase 12, G1: 40 para la Steam Deck y sin 144 (las
+## opciones guardadas con la lista de antes se pasan a esta al cargar: ver _migrate_fps_limit).
+const FPS_LIMITS: Array[int] = [30, 40, 60, 120, 0]
+## La lista de antes (hasta la Fase 12, Paso 4): 30, 60, 120, 144 y sin límite.
+const OLD_FPS_LIMITS: Array[int] = [30, 60, 120, 144, 0]
+## En pausa y en los menús el juego no pasa de esto (gasta menos y calienta menos) y, con la ventana
+## minimizada, casi no dibuja (Fase 12, G1).
+const MENU_FPS := 30
+const MINIMIZED_FPS := 5
 
 ## Claves de traducción de cada nivel de calidad (mismo orden que Quality).
 const QUALITY_KEYS: Array[String] = [
@@ -32,6 +39,10 @@ const DEFAULTS := {
 	"window_mode": WindowMode.WINDOWED,
 	"vsync": true,
 	"fps_limit_index": 4,
+	# La lista del límite de FPS es la de la Fase 12 G1 (las opciones de antes no tienen esta clave).
+	"fps_limits_v2": true,
+	# La calidad automática de la primera vez (G1) ya se hizo (o el jugador venía de una versión anterior).
+	"auto_quality_done": false,
 	"render_scale": 1.0,
 	"upscaler": 2,
 	"fov": 75.0,
@@ -92,6 +103,11 @@ const LANGUAGES: Array[String] = ["es", "en"]
 
 var save_path := DEFAULT_SAVE_PATH
 var values := DEFAULTS.duplicate()
+## Tope de FPS que manda sobre todo lo demás mientras se mide (prueba de rendimiento, calidad
+## automática): -1 = ninguno, 0 = sin límite.
+var fps_cap_override := -1
+## El tope de FPS de la opción (0 = sin límite); el que se aplica depende de si hay pausa o menús.
+var _user_max_fps := 0
 
 var _save_timer: Timer
 
@@ -109,6 +125,36 @@ func _ready() -> void:
 	add_child(_save_timer)
 	load_settings()
 	apply_all()
+
+
+func _process(_delta: float) -> void:
+	var wanted := effective_max_fps(_user_max_fps, get_tree().paused or _in_menu_screen(), _window_minimized(),
+		fps_cap_override)
+	if Engine.max_fps != wanted:
+		Engine.max_fps = wanted
+
+
+## El tope de FPS que se aplica: el de la opción; en pausa y en los menús, 30 como mucho; con la ventana
+## minimizada, casi nada; y mientras se mide, el de la medición.
+static func effective_max_fps(user_cap: int, menu_or_pause: bool, minimized: bool, override := -1) -> int:
+	if override >= 0:
+		return override
+	if minimized:
+		return MINIMIZED_FPS
+	if menu_or_pause:
+		return MENU_FPS if user_cap == 0 else mini(user_cap, MENU_FPS)
+	return user_cap
+
+
+## La escena es un menú (el menú principal o los créditos): se dibuja a 30 FPS como la pausa.
+func _in_menu_screen() -> bool:
+	var scene := get_tree().current_scene
+	return scene != null and scene.is_in_group("menu_screen")
+
+
+func _window_minimized() -> bool:
+	return DisplayServer.get_name() != "headless" \
+		and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MINIMIZED
 
 
 func _notification(what: int) -> void:
@@ -197,15 +243,56 @@ func load_settings() -> void:
 	for key: String in DEFAULTS:
 		if cfg.has_section_key(SECTION, key):
 			values[key] = _sanitize(key, cfg.get_value(SECTION, key))
+	_migrate_fps_limit(cfg)
+	# Quien ya jugaba eligió su calidad: la calidad automática es solo para la primera vez.
+	if not cfg.has_section_key(SECTION, "auto_quality_done"):
+		values["auto_quality_done"] = true
+
+
+## Las opciones guardadas antes de la Fase 12 G1 tienen el índice de la lista de antes (30, 60, 120, 144 y
+## sin límite): se pasa al mismo tope en la lista nueva (144 queda sin límite, que con la sincronización
+## vertical encendida es lo mismo en un monitor de 144 Hz).
+func _migrate_fps_limit(cfg: ConfigFile) -> void:
+	if cfg.has_section_key(SECTION, "fps_limits_v2") or not cfg.has_section_key(SECTION, "fps_limit_index"):
+		return
+	values["fps_limit_index"] = migrated_fps_index(int(cfg.get_value(SECTION, "fps_limit_index")))
+	values["fps_limits_v2"] = true
+
+
+static func migrated_fps_index(old_index: int) -> int:
+	var old_fps := OLD_FPS_LIMITS[clampi(old_index, 0, OLD_FPS_LIMITS.size() - 1)]
+	var new_index := FPS_LIMITS.find(old_fps)
+	return new_index if new_index >= 0 else FPS_LIMITS.find(0)
 
 
 ## Valores de la primera vez: el idioma del sistema (español o inglés) y, en pantallas
 ## pequeñas como la de la Steam Deck (1280×800), pantalla completa y el texto al 120 %.
+## En la Steam Deck, además, su propio nivel de gráficos (G1).
 func apply_first_run_defaults(screen_width: int, os_language: String) -> void:
 	values["language"] = "es" if os_language == "es" else "en"
 	if screen_width > 0 and screen_width <= SMALL_SCREEN_WIDTH:
 		values["ui_scale"] = 1.2
 		values["window_mode"] = WindowMode.BORDERLESS
+	if is_steam_deck():
+		apply_steam_deck_preset()
+
+
+## Steam pone SteamDeck=1 al abrir el juego en la Steam Deck.
+static func is_steam_deck() -> bool:
+	return OS.get_environment("SteamDeck") == "1"
+
+
+## Nivel "Steam Deck" (G1): calidad Media dibujada al 75 % y agrandada con AMD FSR 1 hasta los 1280×800 de
+## la pantalla, con tope de 40 FPS (la Deck puede poner su pantalla a 40 Hz y así van parejos) y la
+## sincronización vertical encendida. Cuenta como la calidad automática de la primera vez.
+func apply_steam_deck_preset() -> void:
+	values["quality"] = Quality.MEDIUM
+	values["render_scale"] = 0.75
+	values["upscaler"] = Upscaler.FSR1
+	values["fps_limit_index"] = FPS_LIMITS.find(40)
+	values["vsync"] = true
+	values["window_mode"] = WindowMode.BORDERLESS
+	values["auto_quality_done"] = true
 
 
 ## Para las herramientas (capturas, robot, medición de rendimiento): español, interfaz al
@@ -213,6 +300,7 @@ func apply_first_run_defaults(screen_width: int, os_language: String) -> void:
 func use_tool_defaults() -> void:
 	save_path = "user://herramientas_opciones.cfg"
 	values = DEFAULTS.duplicate()
+	values["auto_quality_done"] = true
 	values["language"] = "es"
 	# Para revisar otras pantallas: captura_interfaz=1.2 (texto al 120 %) y captura_idioma=en (en minúsculas: en mayúsculas parecerían claves de traducción).
 	if OS.has_environment("captura_interfaz"):
@@ -240,7 +328,10 @@ func apply_all() -> void:
 
 
 func _apply_window() -> void:
-	Engine.max_fps = FPS_LIMITS[int(get_value("fps_limit_index"))]
+	_user_max_fps = FPS_LIMITS[int(get_value("fps_limit_index"))]
+	if is_inside_tree():
+		Engine.max_fps = effective_max_fps(_user_max_fps, get_tree().paused or _in_menu_screen(),
+			_window_minimized(), fps_cap_override)
 	if DisplayServer.get_name() == "headless":
 		return
 	var wanted := window_mode_for(int(get_value("window_mode")), DisplayServer.window_get_mode())

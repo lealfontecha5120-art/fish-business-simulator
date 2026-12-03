@@ -4,6 +4,11 @@ extends Control
 ## y en el menú de pausa. Cada cambio se aplica y se guarda al instante.
 
 signal closed
+## Se pidió la Prueba de rendimiento (solo desde el menú principal: en medio de una partida no se ofrece).
+signal performance_test_requested
+
+## Mostrar el botón de la Prueba de rendimiento (lo pone el menú principal antes de agregar el menú).
+var allow_performance_test := false
 
 ## Por debajo de este ancho (interfaz grande o ventana angosta) las opciones van en una columna.
 const WIDE_LAYOUT_WIDTH := 1600.0
@@ -44,7 +49,7 @@ func _ready() -> void:
 		["OPT_WINDOWED", "OPT_FULLSCREEN", "OPT_BORDERLESS"])
 	_add_check(grid, "OPT_VSYNC", "vsync")
 	_add_option(grid, "OPT_FPS_LIMIT", "fps_limit_index",
-		["30", "60", "120", "144", "OPT_UNLIMITED"])
+		["30", "40", "60", "120", "OPT_UNLIMITED"])
 	_add_slider(grid, "OPT_RENDER_SCALE", "render_scale", 0.5, 1.0, 0.05, "%d %%", 100.0)
 	var upscalers: Array[String] = []
 	upscalers.assign(Settings.UPSCALER_KEYS)
@@ -71,6 +76,15 @@ func _ready() -> void:
 	_add_slider(grid, "OPT_VOLUME_SFX", "volume_sfx", 0.0, 1.0, 0.05, "%d %%", 100.0)
 	_add_slider(grid, "OPT_UI_SCALE", "ui_scale", 0.85, 1.4, 0.05, "%d %%", 100.0)
 	_add_check(grid, "OPT_HOLD_TO_WORK", "hold_to_work")
+
+	# Prueba de rendimiento (G1): recorre cinco lugares y muestra los FPS para pegarlos en el chat.
+	if allow_performance_test:
+		var perf := UIStyle.make_button("OPT_PERF_TEST")
+		perf.name = "PerformanceTestButton"
+		perf.size_flags_horizontal = SIZE_SHRINK_CENTER
+		perf.tooltip_text = "OPT_PERF_TEST_HINT"
+		perf.pressed.connect(func() -> void: performance_test_requested.emit())
+		column.add_child(perf)
 
 	var controls := UIStyle.make_button("OPT_CONTROLS")
 	controls.size_flags_horizontal = SIZE_SHRINK_CENTER

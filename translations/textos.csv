@@ -890,3 +890,38 @@ WEDDING_TOO_EXPENSIVE,La organizadora del matrimonio vio los precios de la pizar
 SAVE_RESTORED_BACKUP,Su partida guardada estaba dañada: se abrió la copia de seguridad más reciente,Your saved game was damaged: the most recent backup was loaded
 SAVE_FAILED,No se pudo guardar la partida (¿disco lleno o archivo bloqueado?). Sigue guardado el día anterior; se intentará otra vez esta noche,The game could not be saved (disk full or file locked?). The previous day is still saved; it will try again tonight
 SAVE_REPAIRED,Su partida tenía datos dañados: se recuperó todo lo que se pudo,Your saved game had damaged data: everything that could be recovered was loaded
+OPT_PERF_TEST,Prueba de rendimiento,Performance test
+OPT_PERF_TEST_HINT,Recorre cinco lugares (unos 3 minutos) y muestra los FPS para mandarlos al equipo. Esc la cancela.,Goes through five places (about 3 minutes) and shows the FPS so you can send them to the team. Esc cancels it.
+PERF_RUNNING,Prueba de rendimiento · %s (%d de %d) · Esc: cancelar,Performance test · %s (%d of %d) · Esc: cancel
+PERF_RUNNING_TIME,Prueba de rendimiento · %s (%d de %d) · %d s · Esc: cancelar,Performance test · %s (%d of %d) · %d s · Esc: cancel
+PERF_PLACE_BARRIO,Barrio La Esperanza,La Esperanza neighborhood
+PERF_PLACE_PLAZA,Plaza de mercado llena,Busy market hall
+PERF_PLACE_GIRON,Girón,Girón
+PERF_PLACE_NORUEGA,Noruega con lluvia,Norway in the rain
+PERF_PLACE_SHOP,Pescadería con clientes,Fish shop with customers
+PERF_REPORT_TITLE,Fish Business Simulator v%s · Prueba de rendimiento · %s,Fish Business Simulator v%s · Performance test · %s
+PERF_REPORT_GPU,"Tarjeta de video: %s (%s, %s) · controlador: %s","Graphics card: %s (%s, %s) · driver: %s"
+PERF_REPORT_CPU,Procesador: %s núcleos · sistema: %s,CPU: %s cores · system: %s
+PERF_REPORT_SETTINGS,"Opciones: %s · resolución %s (3D %s, escala %d %%, escalado: %s) · calidad %s · sincronización vertical: %s · límite de FPS: %s","Settings: %s · resolution %s (3D %s, scale %d%%, upscaling: %s) · quality %s · VSync: %s · FPS limit: %s"
+PERF_SCALING_NONE,ninguno,none
+PERF_SCALING_BILINEAR,básico,basic
+PERF_SCALING_FSR1,AMD FSR 1,AMD FSR 1
+PERF_SCALING_FSR2,AMD FSR 2,AMD FSR 2
+PERF_YES,sí,on
+PERF_NO,no,off
+PERF_REPORT_HEADER,Resultados (30 s en cada lugar):,Results (30 s per place):
+PERF_REPORT_ROW,• %s: %.1f FPS de promedio · 1 %% más lento %.1f FPS · peor cuadro %.1f ms · tirones %d · carga %.1f s,• %s: %.1f FPS average · 1%% low %.1f FPS · worst frame %.1f ms · stutters %d · load %.1f s
+PERF_REPORT_TOTAL,• En total: %.1f FPS de promedio · 1 %% más lento (el peor lugar) %.1f FPS · peor cuadro %.1f ms · tirones %d,• Overall: %.1f FPS average · 1%% low (worst place) %.1f FPS · worst frame %.1f ms · stutters %d
+PERF_GOAL_PC,"Meta del PC mínimo (calidad Media, 1080p): %.0f FPS de promedio, el 1 %% más lento sobre %.0f y ningún tirón.","Minimum PC goal (Medium quality, 1080p): %.0f FPS average, 1%% low above %.0f and no stutters."
+PERF_GOAL_DECK,Meta de la Steam Deck: %.0f FPS estables (el 1 %% más lento sobre %.0f) y ningún tirón.,Steam Deck goal: a steady %.0f FPS (1%% low above %.0f) and no stutters.
+PERF_GOAL_LOW,"Meta de la calidad Baja (720p, gráficos integrados): jugable, %.0f FPS de promedio y el 1 %% más lento sobre %.0f.","Low quality goal (720p, integrated graphics): playable, %.0f FPS average and 1%% low above %.0f."
+PERF_GOAL_MET,Resultado: cumple la meta.,Result: meets the goal.
+PERF_GOAL_NOT_MET,Resultado: no cumple la meta (mándenos este informe).,Result: does not meet the goal (please send us this report).
+PERF_RESULT_TITLE,Prueba de rendimiento: resultado,Performance test: results
+PERF_SAVED_AT,Guardado en: %s,Saved to: %s
+PERF_NOT_SAVED,No se pudo guardar el archivo (cópielo con el botón).,The file could not be saved (copy it with the button).
+PERF_COPY,Copiar resultado,Copy results
+PERF_COPIED,¡Copiado!,Copied!
+PERF_BACK,Volver al menú,Back to menu
+AUTO_QUALITY_RUNNING,Ajustando la calidad gráfica para su PC (unos segundos)…,Adjusting the graphics quality for your PC (a few seconds)…
+AUTO_QUALITY_DONE,"Calidad gráfica: %s, elegida para su PC. Puede cambiarla en Opciones.","Graphics quality: %s, chosen for your PC. You can change it in Options."
