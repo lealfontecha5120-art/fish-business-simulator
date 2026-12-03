@@ -156,6 +156,12 @@ La calidad del corte y el desperdicio dependen de la herramienta y de la habilid
   - El primer local en ~5–6 h.
   - La casa en ~10 h.
   - Noruega en ~25–30 h.
+  - Medido en la Fase 12 (Paso 5) con el robot de la partida completa, que sigue la lista de misiones como un
+    jugador nuevo: el local en unas 2 h (día 10 a 13), la pescadería abierta en 3 a 3,5 h (día 18 a 20), la casa
+    en unas 6,5 h (día 37) y Noruega en unas 10 h (día 55 o 56), con tres semillas. Contando todas las novedades,
+    algo nuevo cada 10 u 11 minutos y ningún tramo de más de 45 minutos; contando solo lo nuevo, cada 15 o 16
+    minutos, con algunos ahorros de 48 a 64 minutos (ver `docs/balance/RITMO.md`). La partida a Noruega quedó
+    más corta que la meta de arriba: se prefirió quitar esperas a estirarla con ahorros sin nada en medio (D-196).
 
 ## 11. Renovación y limpieza (inspirado en House Flipper)
 - Los locales y casas en venta pueden estar **abandonados**: son más baratos, pero hay que arreglarlos.

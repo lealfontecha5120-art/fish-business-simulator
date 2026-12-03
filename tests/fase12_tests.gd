@@ -41,6 +41,9 @@ func run() -> void:
 
 	# Paso 4: sonido.
 	await _test_sound_mix()
+	# Paso 5: ritmo, progresión y balance.
+	_test_missions_pacing()
+	_test_mission_purchases()
 	SaveGame.newer_version_loaded = 0
 	GameState.new_game()
 
@@ -837,7 +840,8 @@ func _test_deliver_with_aim() -> void:
 	check(it.focused == c, "desde detrás de la carretilla, con el pedido en la mano, la mira toma al primer cliente (%s)" % [it.focused])
 	it.try_interact()
 	await get_tree().process_frame
-	check(it.held_item == null and (c.delivered > 0 or c.state == Customer.State.HAGGLING) and not cart.get_fish().has(fish),
+	# El pescado entregado puede estar ya liberado: preguntarle a la lista por él daba un error del motor.
+	check(it.held_item == null and (c.delivered > 0 or c.state == Customer.State.HAGGLING) and (not is_instance_valid(fish) or not cart.get_fish().has(fish)),
 		"al pulsar E el cliente recibe el pedido (lo compra o regatea; no vuelve a la carretilla ni cae al piso) %s" % [c.state])
 	# En la pescadería la mira no habla de carretilla.
 	var stock := ShopStock.new()
@@ -1238,3 +1242,185 @@ func _tonal_fraction(x: PackedFloat32Array) -> float:
 	for k in range(maxi(0, peak - 3), mini(powers.size(), peak + 4)):
 		near += powers[k]
 	return near / maxf(total, 1e-12)
+
+
+# --- Paso 5: ritmo, progresión y balance --------------------------------------------------------
+
+## Las misiones (con las nuevas del Paso 5) están completas y en orden: textos en español e inglés, un orden
+## distinto cada una, una meta que el juego sabe contar y lo que piden existe; las metas grandes van en orden de
+## precio dentro de cada etapa; y una partida vieja las sigue sin perder las cumplidas.
+func _test_missions_pacing() -> void:
+	print("-- Fase 12: misiones y precios del Paso 5")
+	var problems := []
+	var orders := {}
+	var stats := ["shop_days", "kg_norway", "days", "best_day_profit", "profit_streak_best", "tools_count"]
+	stats.append_array(GameState.LIFETIME_DAY_KEYS)
+	for m: GoalData in GameState.missions:
+		if orders.has(m.order):
+			problems.append("orden repetido %d (%s y %s)" % [m.order, orders[m.order], m.id])
+		orders[m.order] = m.id
+		for key in [m.title_key, m.description_key]:
+			for lang in ["es", "en"]:
+				TranslationServer.set_locale(lang)
+				if tr(key) == key:
+					problems.append("sin texto %s en %s" % [key, lang])
+		TranslationServer.set_locale("es")
+		if m.target <= 0.0:
+			problems.append("meta vacía en " + m.id)
+		match m.kind:
+			GoalData.Kind.STAT:
+				if not stats.has(m.stat) and not m.stat.begins_with("season_fish_"):
+					problems.append("estadística desconocida %s en %s" % [m.stat, m.id])
+			GoalData.Kind.ZONE:
+				if GameState.get_zone(m.target_id) == null or GameState.get_zone(m.target_id).id != m.target_id:
+					problems.append("zona desconocida %s en %s" % [m.target_id, m.id])
+			GoalData.Kind.LOCAL_OWNED:
+				if m.target_id != "" and GameState.get_local(m.target_id) == null:
+					problems.append("local desconocido %s en %s" % [m.target_id, m.id])
+	check(problems.is_empty() and GameState.missions.size() >= 25, "las %d misiones están completas y en orden %s" % [GameState.missions.size(), problems])
+	# Cada línea de los textos tiene sus columnas (una coma sin comillas partía el inglés: "Serve 2,000...").
+	var csv := FileAccess.open("res://translations/textos.csv", FileAccess.READ)
+	var columns := csv.get_csv_line().size()
+	var broken := []
+	while not csv.eof_reached():
+		var row := csv.get_csv_line()
+		if row.size() > 1 and row.size() != columns:
+			broken.append(row[0])
+	check(broken.is_empty(), "cada texto tiene sus %d columnas (español e inglés) %s" % [columns, broken])
+	# Las compras grandes que piden las misiones, en el orden en que se muestran, y lo que cuestan.
+	var costs := {}
+	for m: GoalData in GameState.missions:
+		if m.kind == GoalData.Kind.ZONE:
+			costs[m.id] = GameState.get_zone(m.target_id).unlock_cost
+		elif m.kind == GoalData.Kind.LOCAL_OWNED and m.target_id != "":
+			costs[m.id] = GameState.get_local(m.target_id).price
+	check(costs.get("giron", 0.0) < costs.get("home", 0.0) and costs.get("floridablanca", 0.0) < costs.get("home", 0.0)
+		and costs.get("second_shop", 0.0) < costs.get("norway", 0.0) and costs.get("norway", 0.0) <= 2000.0,
+		"Girón y Floridablanca cuestan menos que la casa, y Noruega es la meta más cara (%s)" % [costs])
+	# Después de la casa, primero las compras (hasta Noruega) y al final las metas de estadísticas (clientes,
+	# domicilios, días): esas se cumplen solas por el camino. Una meta de estadísticas antes de una compra la
+	# tapaba en el resumen de la noche: pedía domicilios mientras la plata para la compra ya estaba (Paso 5,
+	# versión 4), o 2.400 clientes mientras se ahorraba para Noruega (revisión del Paso 5).
+	# Revisión 2: "Rey del salmón" (vender en Noruega) va justo después del permiso: la noche en que se compraba
+	# Noruega el resumen mostraba una meta de contar y no qué hacer allá.
+	var ids := GameState.missions.map(func(m: GoalData) -> String: return m.id)
+	var tail: Array = GameState.missions.slice(ids.find("home") + 1)
+	var first_stat := tail.find_custom(func(m: GoalData) -> bool: return m.kind == GoalData.Kind.STAT)
+	var blocking := tail.slice(maxi(first_stat, 0)).filter(func(m: GoalData) -> bool: return m.kind != GoalData.Kind.STAT).map(
+		func(m: GoalData) -> String: return m.id)
+	check(first_stat > 0 and blocking.is_empty() and tail.size() >= 5 and ids.find("salmon") == ids.find("norway") + 1,
+		"después de la casa van las compras, Noruega incluida; enseguida Rey del salmón y después las metas de contar (ninguna tapa una compra) %s" % [blocking])
+	check(ids.find("served_400") < ids.find("regulars_1800") and ids.find("regulars_1800") < ids.find("regulars_2400"),
+		"las metas de clientes atendidos van de menor a mayor en la lista (400, 1600, 2100)")
+	# En el resumen la misión sale como "Misión: <descripción> (<avance>) · premio": una descripción que termina
+	# en paréntesis quedaba con dos seguidos, "(en total) (1540/1600)" (revisión 2).
+	for m: GoalData in GameState.missions:
+		for lang in ["es", "en"]:
+			TranslationServer.set_locale(lang)
+			if tr(m.description_key).trim_suffix(".").ends_with(")"):
+				problems.append("%s en %s termina en paréntesis" % [m.description_key, lang])
+	TranslationServer.set_locale("es")
+	check(problems.is_empty(), "ninguna descripción de misión termina en paréntesis (en el resumen quedaban dos seguidos) %s" % [problems])
+	# "Local impecable" depende de cuándo llega el inspector (del día 22 al 55 en las corridas del robot): antes de
+	# la casa tapaba en el resumen las compras que seguían. Va al final, con las otras metas de contar.
+	check(ids.find("inspections") > ids.find("norway"), "Local impecable (3 inspecciones) va al final, después de Noruega")
+	# Una partida vieja (con misiones de antes cumplidas) las conserva y sigue con la primera que falta.
+	GameState.new_game()
+	GameState.missions_done.assign(["first_sales", "reputation_3", "first_tool", "napas", "plaza", "first_local"])
+	var data := GameState.to_save_dict()
+	GameState.new_game()
+	GameState.from_save_dict(data)
+	check(GameState.missions_done.size() == 6 and GameState.next_mission() != null and GameState.next_mission().id == "regulars",
+		"una partida vieja conserva sus misiones y sigue con la primera que falta (%s)" % [GameState.next_mission().id if GameState.next_mission() else "ninguna"])
+	GameState.new_game()
+
+
+## Paso 5, revisión: comprar lo que pide una misión y venderlo enseguida no deja ganancia (D-072); un local
+## vendido cuenta para la misión que lo pedía (una partida vieja no se queda trabada); y el resumen de la noche
+## dice qué pide la misión y cuánto cuesta, no solo su nombre.
+func _test_mission_purchases() -> void:
+	GameState.new_game()
+	var profits := {}
+	for m: GoalData in GameState.missions:
+		if m.kind == GoalData.Kind.LOCAL_OWNED and m.target_id != "" and GameState.get_local(m.target_id).condition == "ready":
+			var l := GameState.get_local(m.target_id)
+			profits[m.id] = m.reward + GameState.sale_value(l.id) - l.price
+	check(profits.size() >= 2 and profits.values().all(func(v: float) -> bool: return v <= 0.001),
+		"comprar lo que pide una misión y venderlo enseguida no deja ganancia %s" % [profits])
+	var second: GoalData = GameState.missions.filter(func(m: GoalData) -> bool: return m.id == "second_shop")[0]
+	check(GameState.goal_progress(second)[0] < 1.0, "en una partida nueva el local de la plaza no cuenta")
+	var p := GameState.get_property("local_plaza")
+	p["sold"] = true
+	p["completed"] = true
+	check(GameState.goal_progress(second)[0] >= 1.0, "un local vendido cuenta para la misión que lo pedía (no se traba)")
+	var norway: GoalData = GameState.missions.filter(func(m: GoalData) -> bool: return m.id == "norway")[0]
+	var line := DaySummary.mission_line(norway)
+	var task := Settings.key_text(tr(norway.description_key)).trim_suffix(".")
+	check(line.contains(task) and line.contains(GameState.format_money(GameState.get_zone("noruega").unlock_cost))
+		and line.contains(GameState.format_money(norway.reward)), "el resumen dice qué pide la misión y cuánto cuesta (%s)" % line)
+	var first: GoalData = GameState.missions[0]
+	check(DaySummary.mission_line(first).contains(GameState.goal_progress_text(first)),
+		"una misión de contar muestra cómo va (%s)" % DaySummary.mission_line(first))
+	# Revisión 2: la reputación que pide la compra, si todavía no la tiene (juntaba la plata y el mapa no lo
+	# dejaba comprar), y el precio de "Su propio local", que no pide uno en especial.
+	var needed := GameState.get_zone("noruega").unlock_reputation
+	GameState.reputation = needed - 0.2
+	line = DaySummary.mission_line(norway)
+	check(line.contains(tr("SUMMARY_MISSION_NEEDS_REPUTATION") % [GameState.format_money(GameState.get_zone("noruega").unlock_cost), needed]),
+		"sin la reputación de Noruega, el resumen dice cuánta pide (%s)" % line)
+	GameState.reputation = needed
+	line = DaySummary.mission_line(norway)
+	check(not line.contains(tr("SUMMARY_MISSION_NEEDS_REPUTATION") % [GameState.format_money(GameState.get_zone("noruega").unlock_cost), needed])
+		and line.contains(GameState.format_money(GameState.get_zone("noruega").unlock_cost)), "con la reputación, solo el precio (%s)" % line)
+	GameState.new_game()
+	var own: GoalData = GameState.missions.filter(func(m: GoalData) -> bool: return m.id == "first_local")[0]
+	line = DaySummary.mission_line(own)
+	check(line.contains(tr("SUMMARY_PRICE_FROM") % GameState.format_money(GameState.get_local("local_esperanza").price)) and not line.contains("0/1"),
+		"Su propio local dice desde cuánto cuesta un local (%s)" % line)
+	GameState.new_game()
+	_test_many_goals_at_once()
+
+
+## Paso 5, revisión 2: muchas misiones o logros cumplidos de una vez (una partida vieja que cumple de golpe las
+## misiones nuevas) se avisan juntos: la fila de avisos guarda 6 y se perdían los demás.
+func _test_many_goals_at_once() -> void:
+	var notices: Array[String] = []
+	var listen := func(text: String) -> void: notices.append(text)
+	GameState.notify.connect(listen)
+	var nine: Array[GoalData] = []
+	nine.assign(GameState.missions.slice(0, 9))
+	GameState._report_goals(nine, false)
+	var rest_rewards := 0.0
+	for i in range(GameState.GOAL_NOTICES_AT_ONCE, 9):
+		rest_rewards += nine[i].reward
+	check(notices.size() == 3 and notices[0] == tr("MISSION_DONE") % [tr(nine[0].title_key), GameState.format_money(nine[0].reward)]
+		and notices[2] == tr("MISSIONS_DONE_MORE") % [9 - GameState.GOAL_NOTICES_AT_ONCE, GameState.format_money(rest_rewards)],
+		"9 misiones de una vez: las primeras con su aviso y las demás juntas, con sus premios %s" % [notices])
+	notices.clear()
+	var three: Array[GoalData] = []
+	three.assign(GameState.missions.slice(0, 3))
+	GameState._report_goals(three, false)
+	check(notices.size() == 3 and notices[2] == tr("MISSION_DONE") % [tr(three[2].title_key), GameState.format_money(three[2].reward)],
+		"3 misiones de una vez: cada una con su aviso %s" % [notices])
+	notices.clear()
+	var five: Array[GoalData] = []
+	five.assign(GameState.achievements.slice(0, 5))
+	GameState._report_goals(five, true)
+	check(notices.size() == 3 and notices[2] == tr("ACHIEVEMENTS_UNLOCKED_MORE") % (5 - GameState.GOAL_NOTICES_AT_ONCE),
+		"5 logros de una vez: los primeros con su aviso y los demás juntos %s" % [notices])
+	# Una partida vieja que ya hizo mucho: lo que cumple de una vez cabe en la fila de avisos.
+	notices.clear()
+	GameState.lifetime = {"fish_sold": 2000, "served": 2200, "napas": 60, "shop_days": 40, "deliveries": 120,
+		"assistant_served": 300, "inspections_passed": 4}
+	GameState.reputation = 4.0
+	var before := GameState.missions_done.size()
+	# Sin logros (quick_test): se guardan aparte de la partida y las pruebas que siguen empiezan sin ellos.
+	var was_quick := GameState.quick_test
+	GameState.quick_test = true
+	GameState.check_goals()
+	GameState.quick_test = was_quick
+	check(GameState.missions_done.size() - before >= 8 and notices.size() <= 6,
+		"%d misiones cumplidas de una vez caben en la fila de avisos (%d avisos)" % [GameState.missions_done.size() - before, notices.size()])
+	GameState.notify.disconnect(listen)
+	GameState.new_game()
+	GameState.new_game()

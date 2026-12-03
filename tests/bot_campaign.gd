@@ -18,6 +18,17 @@ extends "res://tests/bot_day.gd"
 ## memoria, los objetos, los nodos, los nodos huérfanos y el tiempo de cada cuadro (para ver fugas o
 ## caídas de rendimiento). La plata inicial (opcional) sirve para llegar antes a todos los lugares.
 ## Con la variable de entorno BOT_DEBUG=1 imprime cada 600 cuadros el estado del día y de la fila.
+## Paso 5 (ritmo y balance): el robot sigue la lista de misiones en orden (ahorra para
+## la próxima meta y compra herramientas con lo que sobra; contrata cuando la misión lo pide; después de la
+## casa abre las zonas y va a Noruega por la misión del salmón) y anota cada novedad (misión, logro,
+## herramienta, zona, lugar nuevo, empleado, evento nuevo y temporada) con el tiempo de juego de verdad
+## (lo que dura cada día a velocidad normal, más un rato en los menús), para ver los tramos sin novedad.
+## Con "seguir" termina cuando ya no quedan misiones (o en los días máximos).
+## Sigue la lista de misiones (no el resumen de la noche, que también propone la mejora más barata): guarda
+## para lo que pide la próxima misión (zona o local), compra mejoras si la misión lo pide, contrata a quien la
+## misión necesita (por ejemplo al domiciliario para los domicilios), va a conocer cada zona nueva el día siguiente de abrirla, y empieza sin
+## logros de otras partidas (cada logro cuenta como novedad, como en un computador nuevo). También anota como
+## novedad el primer mueble de cada clase.
 
 const LOCAL_ID := "local_esperanza"
 const HOME_ID := "casa_esperanza"
@@ -25,10 +36,22 @@ const HOME_ID := "casa_esperanza"
 const SHOP_FURNITURE := [{"id": "fridge", "x": 4.0, "z": -2.0, "rot": 0}, {"id": "display_small", "x": 2.0, "z": -0.5, "rot": 0},
 	{"id": "steel_table", "x": 1.0, "z": -3.0, "rot": 0}, {"id": "register", "x": -1.5, "z": 1.5, "rot": 0}]
 const HOME_FURNITURE := [{"id": "bed_single", "x": 2.0, "z": -2.0, "rot": 0}]
+## Paso 5: muebles de una segunda pescadería en el local de la plaza (si una misión la pide), con paso libre
+## de la puerta a la caja y a la vitrina.
+const SECOND_SHOP_ID := "local_plaza"
+const SECOND_SHOP_FURNITURE := [{"id": "fridge", "x": 3.0, "z": -2.0, "rot": 0}, {"id": "display_small", "x": 1.0, "z": -0.5, "rot": 0},
+	{"id": "steel_table", "x": -1.0, "z": -2.0, "rot": 0}, {"id": "register", "x": -2.5, "z": 1.0, "rot": 0},
+	{"id": "sink", "x": -3.0, "z": -2.0, "rot": 0}]
 ## Plata que el robot guarda siempre (como haría un jugador cuidadoso).
 const RESERVE := 40.0
 ## Segundos de caminar entre un objeto y otro al renovar.
 const WALK_SECONDS := 3.0
+## Paso 5: tiempo que una persona pasa cada día en el resumen y en los menús (comprar, contratar, elegir).
+const MENU_SECONDS_PER_DAY := 45.0
+## Paso 5: los tramos sin novedad no deberían pasar de 45 minutos (y lo ideal es algo nuevo cada 15 a 30).
+const MAX_GAP_MINUTES := 45.0
+## Paso 5: zonas que abre el robot después de la casa (en el orden de las misiones).
+const LATER_ZONES := ["giron", "floridablanca", "noruega"]
 
 var max_days := 120
 var report_path := "res://docs/balance/PARTIDA_ROBOT.md"
@@ -55,6 +78,14 @@ var _dbg_frames := 0
 var _last_frame_usec := 0
 ## Al empezar cada día se revisa el pescado que quedó de días anteriores.
 var _fresh_start := true
+## Paso 5: segundos de juego a velocidad normal (el día jugado más los menús) y las novedades.
+var _play_seconds := 0.0
+var _novelties: Array = []
+var _seen := {}
+## Zona recién abierta que el robot va a conocer mañana.
+var _visit_zone := ""
+## Segunda pescadería (si una misión la pidió y ya se compró).
+var _second_shop := ""
 
 
 func _open_menus() -> String:
@@ -92,9 +123,28 @@ func _ready() -> void:
 		SaveGame.base = "user://estres_partida_%s" % (args[2] if args.size() > 2 else "12")
 		SaveGame.select_slot(1)
 		SaveGame.delete()
-		GameState.achievements_path = "user://estres_logros_%s.json" % (args[2] if args.size() > 2 else "12")
+	# Logros aparte y de cero (no toca los del jugador; como un jugador nuevo, cada logro es una novedad).
+	GameState.achievements_path = "user://%s_logros_%s.json" % ["estres" if stress else "ritmo", args[2] if args.size() > 2 else "12"]
+	for path: String in [GameState.achievements_path, GameState.achievements_path + ".tmp"]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	GameState.achievements_unlocked.clear()
 	GameState.day_ended.connect(_on_day_ended)
+	GameState.goal_completed.connect(func(g: GoalData, is_achievement: bool) -> void:
+		_novelty(("Logro: " if is_achievement else "Misión: ") + tr(g.title_key)))
+	GameState.tool_bought.connect(func(t: ToolData) -> void: _novelty("Herramienta: " + tr(t.name_key)))
+	GameState.zone_unlocked.connect(func(z: String) -> void: _novelty("Zona nueva: " + tr(GameState.get_zone(z).name_key)))
 	_load_site()
+
+
+## Paso 5: anota una novedad con el tiempo de juego.
+func _novelty(text: String) -> void:
+	_novelties.append({"seconds": _play_seconds, "day": GameState.day, "text": text})
+	print("  NOVEDAD %s: %s (día %d)" % [_clock(_play_seconds), text, GameState.day])
+
+
+func _clock(seconds: float) -> String:
+	return "%d:%02d" % [int(seconds / 3600.0), int(fmod(seconds / 60.0, 60.0))]
 
 
 ## Arma la escena del lugar de hoy (calle, local en renovación, pescadería o casa).
@@ -135,6 +185,8 @@ func _process(delta: float) -> void:
 			_frame_ms_max = maxf(_frame_ms_max, ms)
 		_last_frame_usec = now
 	_dbg_frames += 1
+	if GameState.day_running and not get_tree().paused:
+		_play_seconds += delta  # delta ya viene con la velocidad: son segundos de juego a velocidad normal
 	if OS.has_environment("BOT_DEBUG") and _dbg_frames % 600 == 0:
 		print("DBG f=%d running=%s paused=%s t=%.1f site=%s cart=%s menus=%s" % [_dbg_frames, GameState.day_running, get_tree().paused,
 			GameState.time_minutes, site.name if site else "null", cart != null, _open_menus()])
@@ -191,7 +243,10 @@ func _renovate(delta: float) -> void:
 func _on_day_ended(summary: Dictionary) -> void:
 	_results.append(summary)
 	var place := "%s/%s" % [summary.get("zone", GameState.zone_id), GameState.activity_mode if GameState.activity_mode != "" else "calle"]
+	_day_novelties(place)
+	_play_seconds += MENU_SECONDS_PER_DAY
 	_days.append({"day": summary.day, "place": place, "money": GameState.money, "reputation": GameState.reputation,
+		"seconds": _play_seconds, "target": _next_target_cost(), "variety": _day_variety(),
 		"profit": summary.get("profit", 0.0), "served": summary.get("served", 0), "lost": summary.get("lost", 0),
 		"mem": Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
 		"objects": int(Performance.get_monitor(Performance.OBJECT_COUNT)),
@@ -217,7 +272,8 @@ func _on_day_ended(summary: Dictionary) -> void:
 	if stress and stages.has("shop_open"):
 		choice = _stress_choice()
 	# El informe se reescribe cada día: si la corrida se corta, queda hasta el último día jugado.
-	var last_day := (stages.has("home_bought") and not keep_going) or _results.size() >= max_days
+	var last_day := (stages.has("home_bought") and not keep_going) or _results.size() >= max_days \
+		or (keep_going and not stress and GameState.next_mission() == null)
 	_write_report(last_day)
 	if last_day:
 		get_tree().quit()
@@ -327,7 +383,7 @@ func _normalized(data: Dictionary) -> Dictionary:
 
 ## Decide qué comprar y adónde ir mañana. Devuelve la elección para GameState.advance_day.
 func _plan_next_day() -> String:
-	_buy_upgrades()
+	_buy_upgrades_for_goal()
 	if _any_tool_bought():
 		_mark("first_tool")
 	if GameState.get_tool_level(ToolData.Category.VEHICLE) >= 2:
@@ -353,12 +409,24 @@ func _plan_next_day() -> String:
 				_mark("shop_open")
 		# La casa (cuando la pescadería ya funciona).
 		if stages.has("shop_open") and not GameState.owns_local(HOME_ID) and GameState.local_purchase_problem(HOME_ID) == "" \
-				and GameState.money >= GameState.get_local(HOME_ID).price + RESERVE:
+				and GameState.money >= GameState.get_local(HOME_ID).price + RESERVE + _other_purchase_cost():
 			GameState.buy_local(HOME_ID)
 			_furnish(HOME_ID, HOME_FURNITURE)
 			_mark("home_bought")
 		if stages.has("shop_open"):
-			return GameState.SHOP_CHOICE_PREFIX + LOCAL_ID
+			_hire_for_goal()
+			_unlock_zones()
+			_second_shop_step()
+			# La misión del salmón se cumple vendiendo en Noruega.
+			var next := GameState.next_mission()
+			if next and next.stat == "kg_norway" and GameState.is_zone_unlocked("noruega"):
+				return "noruega"
+			# Una zona recién abierta se va a conocer al día siguiente (una vez).
+			if _visit_zone != "":
+				var visit := _visit_zone
+				_visit_zone = ""
+				return visit
+			return GameState.SHOP_CHOICE_PREFIX + _best_shop()
 		if not bool(p.get("completed", false)):
 			# Renueva si alcanza para materiales; si no, sale a vender un día.
 			if GameState.money >= 60.0 + RESERVE:
@@ -368,6 +436,177 @@ func _plan_next_day() -> String:
 	return zone
 
 
+## Paso 5: plata que hace falta para la próxima meta grande que ya se puede comprar (permiso de la plaza,
+## local, renovación y muebles, casa, zonas). 0 si no hay o si la frena la reputación.
+func _next_target_cost() -> float:
+	if not GameState.is_zone_unlocked("plaza"):
+		return GameState.get_zone("plaza").unlock_cost if GameState.zone_unlock_problem("plaza") in ["", "NOT_ENOUGH_MONEY"] else 0.0
+	if not GameState.owns_local(LOCAL_ID):
+		return GameState.get_local(LOCAL_ID).price + 120.0 if GameState.local_purchase_problem(LOCAL_ID) in ["", "NOT_ENOUGH_MONEY"] else 0.0
+	if not stages.has("shop_open"):
+		return _missing_furniture_cost(LOCAL_ID, SHOP_FURNITURE)
+	var other := _other_purchase_cost()
+	if other > 0.0:
+		return other
+	if not GameState.owns_local(HOME_ID):
+		return GameState.get_local(HOME_ID).price if GameState.local_purchase_problem(HOME_ID) in ["", "NOT_ENOUGH_MONEY"] else 0.0
+	for z: String in LATER_ZONES:
+		if not GameState.is_zone_unlocked(z):
+			return GameState.get_zone(z).unlock_cost if GameState.zone_unlock_problem(z) in ["", "NOT_ENOUGH_MONEY"] else 0.0
+	return 0.0
+
+
+## Paso 5: lo que pide la próxima misión de la lista (como la lee un jugador en el resumen de la noche): una
+## zona, un local, mejoras o un empleado (-1: cualquiera; si no, el papel que hace falta para la misión).
+func _mission_need() -> Dictionary:
+	var m := GameState.next_mission()
+	if m == null:
+		return {}
+	match m.kind:
+		GoalData.Kind.ZONE:
+			return {"zone": m.target_id}
+		GoalData.Kind.LOCAL_OWNED:
+			return {"local": m.target_id if m.target_id != "" else LOCAL_ID}
+		GoalData.Kind.TOOLS:
+			return {"tools": true}
+		GoalData.Kind.HIRED:
+			return {"hire": -1}
+		GoalData.Kind.STAT:
+			if m.stat == "deliveries":
+				return {"hire": EmployeeData.Role.COURIER}
+			if m.stat == "assistant_served":
+				return {"hire": EmployeeData.Role.ASSISTANT}
+	return {}
+
+
+## Paso 5: plata para la zona o el local que pide la misión (que no sea la casa), o 0 si no pide ninguno.
+func _other_purchase_cost() -> float:
+	var need := _mission_need()
+	if need.has("zone") and not GameState.is_zone_unlocked(need.zone):
+		return GameState.get_zone(need.zone).unlock_cost if GameState.zone_unlock_problem(need.zone) in ["", "NOT_ENOUGH_MONEY"] else 0.0
+	if need.has("local") and need.local == SECOND_SHOP_ID and not GameState.owns_local(need.local):
+		if GameState.local_purchase_problem(need.local) in ["", "NOT_ENOUGH_MONEY"]:
+			return GameState.get_local(need.local).price
+	if _second_shop != "" and not GameState.shop_readiness(_second_shop).ready:
+		return _missing_furniture_cost(_second_shop, SECOND_SHOP_FURNITURE)
+	return 0.0
+
+
+## Lo que cuestan los muebles de la lista que todavía no están en el local.
+func _missing_furniture_cost(local_id: String, items: Array) -> float:
+	var placed := GameState.get_placed_furniture(local_id)
+	var total := 0.0
+	for item: Dictionary in items:
+		if not placed.any(func(e: Dictionary) -> bool: return e.get("id") == item.id):
+			total += GameState.get_furniture(item.id).price
+	return total
+
+
+## Paso 5: si la misión pide el local de la plaza (una segunda pescadería), lo compra cuando alcanza y después lo
+## amuebla con lo que va ganando (como un jugador: no espera a tener todo junto).
+func _second_shop_step() -> void:
+	var need := _mission_need()
+	if need.get("local", "") == SECOND_SHOP_ID and not GameState.owns_local(SECOND_SHOP_ID) \
+			and GameState.local_purchase_problem(SECOND_SHOP_ID) == "" \
+			and GameState.money >= GameState.get_local(SECOND_SHOP_ID).price + RESERVE:
+		GameState.buy_local(SECOND_SHOP_ID)
+		_second_shop = SECOND_SHOP_ID
+	if _second_shop != "" and not GameState.shop_readiness(_second_shop).ready:
+		_furnish(_second_shop, SECOND_SHOP_FURNITURE)
+
+
+## La pescadería que se abre mañana: la segunda (si ya está lista), que está en una zona con más gente.
+func _best_shop() -> String:
+	if _second_shop != "" and GameState.shop_readiness(_second_shop).ready:
+		return _second_shop
+	return LOCAL_ID
+
+
+## Paso 5: abre las zonas que pide la misión de ahora (y, con la casa, las que siguen en orden) si alcanza la
+## plata; la última que abre la va a conocer mañana.
+func _unlock_zones() -> void:
+	var need := _mission_need()
+	for z: String in LATER_ZONES:
+		if GameState.zone_unlock_problem(z) != "" or GameState.money < GameState.get_zone(z).unlock_cost + RESERVE:
+			continue
+		if need.get("zone", "") == z or stages.has("home_bought"):
+			GameState.unlock_zone(z)
+			_visit_zone = z
+
+
+## Paso 5: compra una mejora (la más barata) solo con la plata que sobra después de guardar para la meta (o
+## con la que haya, si la misión pide mejoras).
+func _buy_upgrades_for_goal() -> void:
+	var keep := _next_target_cost()
+	if _mission_need().has("tools"):
+		# Con la misión de mejoras compra con lo que haya, pero antes los muebles de la segunda pescadería (sin
+		# ellos no abre).
+		keep = _missing_furniture_cost(_second_shop, SECOND_SHOP_FURNITURE) if _second_shop != "" else 0.0
+	var spare := GameState.money - RESERVE - keep
+	var best := -1
+	for c in ToolData.Category.values():
+		var next := GameState.get_next_tool(c)
+		if next and GameState.tool_purchase_problem(c) == "" and next.price <= spare:
+			if best == -1 or next.price < GameState.get_next_tool(best).price:
+				best = c
+	if best != -1:
+		var tool := GameState.get_next_tool(best)
+		GameState.buy_tool(best)
+		print("  Compra: %s (%s)" % [tr(tool.name_key), GameState.format_money(tool.price)])
+
+
+## Paso 5: contrata cuando la misión lo pide (al que hace falta para la misión) o cuando sobra plata (uno por
+## noche, el primero que se pueda).
+func _hire_for_goal() -> void:
+	var asked_role: int = _mission_need().get("hire", -2)
+	for e: EmployeeData in GameState.employee_types:
+		if GameState.hire_problem(e.id) != "":
+			continue
+		if asked_role >= 0 and e.role != asked_role:
+			continue
+		var asked := asked_role == -1 or asked_role == e.role
+		var keep := RESERVE + e.wage_per_day * 5.0 + (0.0 if asked else _next_target_cost())
+		if GameState.money - e.hire_cost >= keep:
+			GameState.hire_employee(e.id)
+			_novelty("Empleado: " + tr(e.name_key))
+		return
+
+
+## Lo que tuvo de distinto el día (para ver si el día 20 se siente igual al día 5): eventos, noticias del
+## mercado, temporada y clima.
+func _day_variety() -> Array:
+	var things := []
+	for ev: Dictionary in GameState.street_events:
+		if ev.get("fired", false):
+			things.append(str(ev.get("type", "")))
+	for n: Dictionary in GameState.market_news:
+		things.append("%s:%s" % [n.get("type", ""), n.get("species", "")])
+	var season := GameState.active_season()
+	if season:
+		things.append("temporada:" + season.id)
+	if GameState.weather == GameState.Weather.RAIN:
+		things.append("lluvia")
+	return things
+
+
+## Paso 5: novedades del día que no llegan por una señal: lugar nuevo, evento nuevo, temporada y empleados.
+func _day_novelties(place: String) -> void:
+	if not _seen.has("lugar " + place):
+		_seen["lugar " + place] = true
+		if _results.size() > 1:
+			_novelty("Lugar nuevo: " + place)
+	for ev: Dictionary in GameState.street_events:
+		if ev.get("fired", false) and not _seen.has("evento " + str(ev.get("type", ""))):
+			_seen["evento " + str(ev.get("type", ""))] = true
+			_novelty("Evento nuevo: " + str(ev.get("type", "")))
+	var season := GameState.active_season()
+	var season_id := season.id if season else ""
+	if season_id != str(_seen.get("temporada", "")):
+		_seen["temporada"] = season_id
+		if season:
+			_novelty("Temporada: " + tr(season.name_key))
+
+
 func _any_tool_bought() -> bool:
 	for c in ToolData.Category.values():
 		if GameState.get_tool_level(c) > 1:
@@ -375,23 +614,29 @@ func _any_tool_bought() -> bool:
 	return false
 
 
-## Compra los muebles que falten (pagando su precio) y los pone en el local.
+## Compra los muebles que falten (pagando su precio) y los pone en el local. Guarda siempre la plata del pescado
+## de mañana (Paso 5: gastándolo todo en muebles se quedaba sin pescado, los clientes se iban y la reputación caía).
 func _furnish(local_id: String, items: Array) -> void:
 	var placed := GameState.get_placed_furniture(local_id)
 	for item: Dictionary in items:
 		if placed.any(func(e: Dictionary) -> bool: return e.get("id") == item.id):
 			continue
 		var f := GameState.get_furniture(item.id)
-		if f and GameState.spend(f.price, "furniture"):
+		if f and GameState.money - f.price >= RESERVE and GameState.spend(f.price, "furniture"):
 			placed.append(item.duplicate())
+			if not _seen.has("mueble " + f.id):
+				_seen["mueble " + f.id] = true
+				_novelty("Mueble nuevo: " + tr(f.name_key))
 
 
 func _mark(stage: String) -> void:
 	if stages.has(stage):
 		return
 	var day: int = _results.size()
-	stages[stage] = {"day": day, "money": GameState.money, "reputation": GameState.reputation}
+	stages[stage] = {"day": day, "money": GameState.money, "reputation": GameState.reputation, "seconds": _play_seconds}
 	_last_stage_day = day
+	if stage == "shop_open":
+		_novelty("Pescadería abierta")
 	print("  ETAPA %s: día %d, dinero %s, reputación %.2f" % [STAGE_NAMES[stage], day,
 		GameState.format_money(GameState.money), GameState.reputation])
 
@@ -419,13 +664,13 @@ func _check_stuck() -> void:
 
 
 func _write_report(final := false) -> void:
-	var minutes_per_day := 11.0
 	var seconds := float(Time.get_ticks_usec() - _start_usec) / 1000000.0
 	var lines: PackedStringArray = []
 	lines.append("# Partida completa con el robot (carretilla → casa)")
 	lines.append("")
-	lines.append("Generado por `tests/bot_campaign.tscn` (Fase 12): el robot juega en las escenas de verdad, día por día, con %.0f s por pescado. Cada día de juego dura unos %d minutos." % [handling_seconds, int(minutes_per_day)])
-	lines.append("Días jugados: %d (unos %.1f horas de juego). Tiempo de la simulación: %.0f s." % [_results.size(), _results.size() * minutes_per_day / 60.0, seconds])
+	lines.append("Generado por `tests/bot_campaign.tscn` (Fase 12): el robot juega en las escenas de verdad, día por día, con %.0f s por pescado, y sigue las misiones (Paso 5). El tiempo de juego es lo que dura cada día a velocidad normal más %d s en los menús." % [handling_seconds, int(MENU_SECONDS_PER_DAY)])
+	lines.append("Días jugados: %d (%s horas de juego; %.1f minutos por día). Tiempo de la simulación: %.0f s." % [_results.size(),
+		_clock(_play_seconds), _play_seconds / 60.0 / maxf(_results.size(), 1), seconds])
 	lines.append("")
 	lines.append("## Etapas")
 	lines.append("| Etapa | Día | Horas de juego | Dinero | Reputación |")
@@ -433,10 +678,11 @@ func _write_report(final := false) -> void:
 	for s in STAGE_ORDER:
 		if stages.has(s):
 			var e: Dictionary = stages[s]
-			lines.append("| %s | %d | %.1f | %s | %.2f |" % [STAGE_NAMES[s], e.day, e.day * minutes_per_day / 60.0,
+			lines.append("| %s | %d | %s | %s | %.2f |" % [STAGE_NAMES[s], e.day, _clock(e.get("seconds", 0.0)),
 				GameState.format_money(e.money), e.reputation])
 		else:
 			lines.append("| %s | — | — | — | — |" % STAGE_NAMES[s])
+	_append_novelties(lines)
 	lines.append("")
 	lines.append("## Dónde se atasca (6 días o más sin una etapa nueva)")
 	if _stuck.is_empty():
@@ -446,11 +692,18 @@ func _write_report(final := false) -> void:
 			GameState.format_money(st.money), st.reputation])
 	lines.append("")
 	lines.append("## Día por día")
-	lines.append("| Día | Lugar | Ganancia | Atendidos | Perdidos | Reputación | Dinero |")
-	lines.append("|---|---|---|---|---|---|---|")
+	lines.append("| Día | Horas | Lugar | Ganancia | Atendidos | Perdidos | Reputación | Dinero | Próxima meta |")
+	lines.append("|---|---|---|---|---|---|---|---|---|")
 	for d: Dictionary in _days:
-		lines.append("| %d | %s | %s | %d | %d | %.2f | %s |" % [d.day, d.place, GameState.format_money(d.profit), d.served,
-			d.lost, d.reputation, GameState.format_money(d.money)])
+		lines.append("| %d | %s | %s | %s | %d | %d | %.2f | %s | %s |" % [d.day, _clock(d.seconds), d.place, GameState.format_money(d.profit),
+			d.served, d.lost, d.reputation, GameState.format_money(d.money), GameState.format_money(d.target) if d.target > 0.0 else "—"])
+	# Datos para las curvas del informe de balance (docs/balance/).
+	var data := FileAccess.open(report_path.get_basename() + ".json", FileAccess.WRITE)
+	if data:
+		data.store_string(JSON.stringify({"days": _days.map(func(d: Dictionary) -> Dictionary: return {"day": d.day,
+			"seconds": d.seconds, "money": d.money, "profit": d.profit, "target": d.target, "place": d.place,
+			"variety": d.get("variety", [])}),
+			"novelties": _novelties}, " "))
 	if stress:
 		_append_stress_report(lines, final)
 	var file := FileAccess.open(report_path, FileAccess.WRITE)
@@ -458,6 +711,39 @@ func _write_report(final := false) -> void:
 		file.store_string("\n".join(lines) + "\n")
 	if final:
 		print("Informe: ", report_path)
+
+
+## Paso 5: cada novedad con su hora de juego, y los tramos sin novedad.
+func _append_novelties(lines: PackedStringArray) -> void:
+	lines.append("")
+	lines.append("## Novedades")
+	var gaps: Array[float] = []
+	var long_gaps: Array[String] = []
+	var last := 0.0
+	for n: Dictionary in _novelties:
+		var gap: float = (n.seconds - last) / 60.0
+		if gap > 0.5:
+			gaps.append(gap)
+		if gap > MAX_GAP_MINUTES:
+			long_gaps.append("- De %s a %s (%.0f min, hasta el día %d): %s." % [_clock(last), _clock(n.seconds), gap, n.day, n.text])
+		last = n.seconds
+	var tail: float = (_play_seconds - last) / 60.0
+	if tail > MAX_GAP_MINUTES:
+		long_gaps.append("- Desde %s hasta el final (%.0f min)." % [_clock(last), tail])
+	gaps.sort()
+	if not gaps.is_empty():
+		lines.append("%d novedades en %s horas: una cada %.0f minutos en promedio (la mitad de las veces, en menos de %.0f); el tramo más largo sin novedad, %.0f minutos." % [
+			_novelties.size(), _clock(_play_seconds), _play_seconds / 60.0 / maxf(_novelties.size(), 1), gaps[gaps.size() / 2], gaps.back()])
+	lines.append("")
+	lines.append("### Tramos de más de %d minutos sin novedad" % int(MAX_GAP_MINUTES))
+	if long_gaps.is_empty():
+		lines.append("- Ninguno.")
+	lines.append_array(long_gaps)
+	lines.append("")
+	lines.append("| Hora de juego | Día | Novedad |")
+	lines.append("|---|---|---|")
+	for n: Dictionary in _novelties:
+		lines.append("| %s | %d | %s |" % [_clock(n.seconds), n.day, n.text])
 
 
 ## Modo estrés: memoria, objetos y tiempo por cuadro de cada día, y lo que cambió al guardar y abrir.

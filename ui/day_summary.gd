@@ -214,6 +214,33 @@ func _show_renovation_summary(s: Dictionary) -> void:
 	open()
 
 
+## La próxima misión en el plan de mañana: qué hay que hacer (su descripción, no solo el nombre) y, si pide
+## comprar una zona o un local, cuánto cuesta (y la reputación que pide, si todavía no la tiene: revisión 2
+## del Paso 5, juntaba la plata y el mapa no lo dejaba comprar); si no, cómo va.
+static func mission_line(mission: GoalData) -> String:
+	var task := Settings.key_text(TranslationServer.translate(mission.description_key)).trim_suffix(".")
+	var status := GameState.goal_progress_text(mission)
+	var reputation_needed := 0.0
+	if mission.kind == GoalData.Kind.ZONE and GameState.get_zone(mission.target_id):
+		status = GameState.format_money(GameState.get_zone(mission.target_id).unlock_cost)
+		reputation_needed = GameState.get_zone(mission.target_id).unlock_reputation
+	elif mission.kind == GoalData.Kind.LOCAL_OWNED:
+		var local := GameState.get_local(mission.target_id)
+		# "Su propio local" no pide uno en especial: el más barato que todavía no es suyo.
+		if mission.target_id == "":
+			for l in GameState.locals:
+				if l.kind == "shop" and not GameState.get_property(l.id).get("owned", false) and (local == null or l.price < local.price):
+					local = l
+		if local:
+			status = GameState.format_money(local.price)
+			if mission.target_id == "":
+				status = TranslationServer.translate("SUMMARY_PRICE_FROM") % status
+			reputation_needed = local.required_reputation
+	if reputation_needed > GameState.reputation + 0.001:
+		status = TranslationServer.translate("SUMMARY_MISSION_NEEDS_REPUTATION") % [status, reputation_needed]
+	return TranslationServer.translate("SUMMARY_NEXT_MISSION") % [task, status, GameState.format_money(mission.reward)]
+
+
 func _refresh_plan() -> void:
 	var tomorrow := GameState.day + 1
 	var plan: PackedStringArray = [tr("SUMMARY_TOMORROW") % [GameState.get_weekday_name(tomorrow),
@@ -244,8 +271,7 @@ func _refresh_plan() -> void:
 	plan.append(GameState.get_next_goal_text())
 	var mission := GameState.next_mission()
 	if mission:
-		plan.append(tr("SUMMARY_NEXT_MISSION") % [tr(mission.title_key), GameState.goal_progress_text(mission),
-			GameState.format_money(mission.reward)])
+		plan.append(mission_line(mission))
 	plan.append(tr("QUICK_TEST_NO_SAVE") if GameState.quick_test else tr("SUMMARY_AUTOSAVE"))
 	if GameState.is_demo_over():
 		plan.remove_at(plan.size() - 1)  # en la demo, el último día no se guarda

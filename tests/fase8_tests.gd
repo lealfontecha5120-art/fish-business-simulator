@@ -505,8 +505,12 @@ func _test_goals() -> void:
 	check(GameState.missions_done.has("first_tool"), "comprar una mejora cumple su misión")
 	check(GameState.missions_done.has("reputation_3"), "la reputación cumple su misión")
 	GameState.reputation = 4.0
+	# El local listo de la plaza es la segunda pescadería (Fase 12, Paso 5): pide La Esperanza arreglada.
+	GameState.buy_local("local_esperanza")
+	check(GameState.missions_done.has("first_local") and not GameState.missions_done.has("renovated"), "comprar el local abandonado cumple su misión")
+	GameState.get_property("local_esperanza")["completed"] = true
 	GameState.buy_local("local_plaza")
-	check(GameState.missions_done.has("first_local") and GameState.missions_done.has("renovated"), "comprar un local listo cumple dos misiones")
+	check(GameState.missions_done.has("renovated") and GameState.missions_done.has("second_shop"), "con La Esperanza arreglada, el local listo de la plaza cumple la segunda pescadería")
 
 	# Se guardan con la partida; los logros son de la computadora
 	var saved := GameState.to_save_dict()
@@ -539,7 +543,8 @@ func _test_goals() -> void:
 	pause._close_options()
 	pause.resume()
 	GameState.advance_minutes(24 * 60)
-	check(site.menus["summary"]._tomorrow.text.contains(tr(GameState.next_mission().title_key)), "el resumen del día muestra la próxima misión")
+	# Con lo que pide (su descripción) y no solo el nombre (revisión del Paso 5 de la Fase 12).
+	check(site.menus["summary"]._tomorrow.text.contains(DaySummary.mission_line(GameState.next_mission())), "el resumen del día muestra la próxima misión")
 	site.menus["summary"].close()
 	site.queue_free()
 	await get_tree().process_frame

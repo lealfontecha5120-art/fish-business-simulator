@@ -32,4 +32,4 @@ tourist_bus_chance = 0.1
 price_level = 1.18
 daily_cost = 9.0
 unlock_reputation = 4.5
-unlock_cost = 600.0
+unlock_cost = 300.0

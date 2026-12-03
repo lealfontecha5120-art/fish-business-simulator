@@ -117,12 +117,14 @@ func _update_card() -> void:
 		tr("MAP_STATE") % [status, condition],
 		tr("MAP_SIZE") % l.size_m2,
 		tr("LOCAL_PRICE") % GameState.format_money(l.price),
-		tr("LOCAL_VALUE") % GameState.format_money(GameState.sale_value(l.id)),
+		tr("LOCAL_SALE_VALUE" if l.condition == "ready" else "LOCAL_VALUE") % GameState.format_money(GameState.sale_value(l.id)),
 		tr("MAP_CUSTOMERS") % GameState.estimated_customers_per_hour(l.id),
 		tr("LOCAL_REQUIRES") % l.required_reputation,
 	]
 	if l.requires_zone_permit != "":
 		lines.append(tr("MAP_REQUIRES_PERMIT") % tr(GameState.get_zone(l.requires_zone_permit).name_key))
+	if l.requires_completed_local != "":
+		lines.append(tr("MAP_REQUIRES_LOCAL") % tr(GameState.get_local(l.requires_completed_local).name_key))
 	if p.owned:
 		var r := GameState.shop_readiness(l.id)
 		lines.append("")
@@ -136,6 +138,8 @@ func _update_card() -> void:
 		_message.text = tr("LOCAL_NEEDS_REPUTATION") % l.required_reputation
 	elif problem == "LOCAL_NEEDS_ZONE":
 		_message.text = tr("TOOL_NEEDS_ZONE") % tr(GameState.get_zone(l.requires_zone_permit).name_key)
+	elif problem == "LOCAL_NEEDS_FIRST_LOCAL":
+		_message.text = tr("LOCAL_NEEDS_FIRST_LOCAL") % tr(GameState.get_local(l.requires_completed_local).name_key)
 	elif problem == "NOT_ENOUGH_MONEY" and _message.text == "":
 		_message.text = tr("NOT_ENOUGH_MONEY")
 

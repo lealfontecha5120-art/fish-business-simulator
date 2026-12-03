@@ -53,11 +53,16 @@ func _test_readiness_and_purchase() -> void:
 	GameState.reputation = 5.0
 	check(GameState.local_purchase_problem(PLAZA_LOCAL) == "LOCAL_NEEDS_ZONE", "el local de la plaza pide el permiso de la plaza")
 	GameState.unlocked_zones.append("plaza")
+	check(GameState.local_purchase_problem(PLAZA_LOCAL) == "LOCAL_NEEDS_FIRST_LOCAL",
+		"el local listo de la plaza es la segunda pescadería: pide primero arreglar el de La Esperanza")
+	GameState.get_property(LOCAL)["completed"] = true
 	check(GameState.buy_local(PLAZA_LOCAL) and GameState.get_property(PLAZA_LOCAL).completed
 		and is_equal_approx(GameState.renovation_progress(PLAZA_LOCAL), 1.0), "un local 'listo' no necesita renovación")
 	check(GameState.estimated_customers_per_hour(PLAZA_LOCAL) > GameState.estimated_customers_per_hour(LOCAL),
 		"en la plaza se estiman más clientes que en el barrio")
-	check(l.price > GameState.get_local(LOCAL).price, "el local listo cuesta más que el abandonado")
+	# Fase 12, Paso 5: los dos cuestan $400, pero el de la plaza es más chico (y no hay que arreglarlo).
+	check(l.price / l.size_m2 > GameState.get_local(LOCAL).price / GameState.get_local(LOCAL).size_m2,
+		"el local listo cuesta más por metro cuadrado que el abandonado")
 
 
 func _load(path: String) -> RenovationSite:
@@ -95,8 +100,9 @@ func _test_build_mode() -> void:
 	build.set_ghost_center(Vector2(1.03, -1.12))
 	check(is_equal_approx(fmod(build.ghost_center.x - 1.0, 0.5), 0.0) and build.ghost_valid, "la vista previa se ajusta a la rejilla y cabe")
 	var money := GameState.money
-	check(build.place() and build.placed.size() == 1 and is_equal_approx(GameState.money, money - 240.0),
-		"colocar la vitrina pequeña cobra $240")
+	var display_price := GameState.get_furniture("display_small").price
+	check(build.place() and build.placed.size() == 1 and is_equal_approx(GameState.money, money - display_price),
+		"colocar la vitrina pequeña cobra su precio ($%.0f)" % display_price)
 	build.set_ghost_center(Vector2(1.0, -1.0))
 	check(not build.ghost_valid and not build.place(), "no se puede poner un mueble encima de otro")
 	build.set_ghost_center(Vector2(0.0, 3.6))
@@ -112,7 +118,7 @@ func _test_build_mode() -> void:
 	build.pick_up(vitrina)
 	check(Audio.played.back() == "grab", "levantar un mueble para moverlo suena")
 	build.set_ghost_center(Vector2(2.5, 1.5))
-	check(build.place() and vitrina.center.is_equal_approx(build.ghost_center) and is_equal_approx(GameState.money, money - 240.0),
+	check(build.place() and vitrina.center.is_equal_approx(build.ghost_center) and is_equal_approx(GameState.money, money - display_price),
 		"mover un mueble no cobra otra vez")
 	for item in [["fridge", Vector2(-1.5, -3.0)], ["steel_table", Vector2(1.0, -3.0)], ["register", Vector2(2.5, 2.5)]]:
 		build.select_item(GameState.get_furniture(item[0]))

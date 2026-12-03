@@ -143,7 +143,7 @@ Archivo: `data/locals/local_esperanza.tres`.
 | Pintar paredes | 9 | $4 | 14 s | $20 |
 | **Total** | **85** | **$155** | **≈ 8 min de clic + caminar ≈ 12–20 min** | **$100** |
 
-Precio $450 (requiere reputación 3.0) · valor renovado $950 · ganancia si se vende ≈ $445.
+Precio $400 (Fase 12, Paso 5; antes $450; requiere reputación 3.0) · valor renovado $950 · ganancia si se vende ≈ $495.
 
 Herramientas de renovación: limpieza ×1.6 ($40) y ×2.8 ($150, rep. 3.0); construcción ×1.5 ($60) y ×2.2 ($180, rep. 3.5). La construcción también agranda la zona verde del minijuego.
 
@@ -151,14 +151,14 @@ Herramientas de renovación: limpieza ×1.6 ($40) y ×2.8 ($150, rep. 3.0); cons
 
 Archivos: `data/furniture/*.tres` y `data/locals/*.tres`.
 
-**Pescadería mínima** (nevera $150 + vitrina pequeña $240 + mesa de acero $110 + caja $90; el local de La Esperanza ya trae lavaplatos) = **$590**. Con decoración y un piso nuevo, unos $750–900.
+**Pescadería mínima** (nevera $150 + vitrina pequeña $180 + mesa de acero $110 + caja $90; el local de La Esperanza ya trae lavaplatos) = **$530** (Fase 12, Paso 5: la vitrina pequeña bajó de $240 a $180; se esperaba casi una hora solo por ella). El local de la plaza no trae lavaplatos: su pescadería mínima suma el lavaplatos industrial ($100; antes $140) = **$630**. Con decoración y un piso nuevo, unos $750–900.
 
 | Local | Estado | Precio | Requisitos | Tamaño | Valor |
 |---|---|---|---|---|---|
-| La Esperanza (barrio) | abandonado | $450 | reputación 3.0 | 80 m² | $950 renovado |
-| Plaza de mercado | listo | $1.100 | reputación 3.5 + permiso de la plaza | 48 m² | $1.300 |
+| La Esperanza (barrio) | abandonado | $400 (antes $450) | reputación 3.0 | 80 m² | $950 renovado |
+| Plaza de mercado | listo | $400 (antes $1.100; Fase 12, Paso 5) | reputación 3.5 + permiso de la plaza + La Esperanza renovada | 48 m² | $360 de venta (90 % del precio, por estar listo) |
 
-Ritmo esperado: el local de La Esperanza entre los días 12 y 18, renovado en 1 o 2 días y amoblado lo mínimo unos 5 a 8 días después.
+Ritmo esperado: el local de La Esperanza entre los días 12 y 18, renovado en 1 o 2 días y amoblado lo mínimo unos 5 a 8 días después. El de la plaza es la segunda pescadería de la misión "Pescadería en la plaza": se compra después de Floridablanca y se abre unos 3 o 4 días después. Su premio es de $40 (antes $350): comprarlo y venderlo enseguida no debe dejar ganancia (D-072); con $350 dejaba $310. Lo que se quitó pasó a "Clientes exigentes" (abrir Floridablanca, de $150 a $280) y a "Clientela grande" (1.600 clientes, de $100 a $300), que se cumplen justo antes y durante el amoblado, para que la segunda pescadería abra a la misma altura de la partida. Con la casa pasa lo mismo: su misión paga $120 (antes $150; $1.200 − $1.080 de venta).
 
 ## 11. Pescadería abierta, casa, energía y ánimo (Fase 7)
 
@@ -177,7 +177,7 @@ Archivos: `data/balance.tres` (grupos "Energía y ánimo" y "Pescadería propia"
 
 El robot abrió la pescadería de La Esperanza (mínima, sin decoración) 2 días: 21 y 28 clientes atendidos y $20–39 de ganancia por día, con las herramientas del inicio. Con herramientas y decoración debería superar a la carretilla. **Falta la opinión del equipo** sobre si se siente mejor.
 
-**Casa**: "Casa en La Esperanza", $2.000, reputación 4.0. Muebles de casa:
+**Casa**: "Casa en La Esperanza", $1.200 (Fase 12, Paso 5; antes $2.000), reputación 4.0. Muebles de casa:
 
 | Mueble | Precio | Descanso | Comodidad |
 |---|---|---|---|
@@ -212,8 +212,8 @@ La decoración (plantas, lámparas, pisos) también suma comodidad.
 | Zona | Región | Personas/hora | Nivel de precios | Costo diario | Permiso |
 |---|---|---|---|---|---|
 | Girón | Colombia | 15 (fin de semana ×1.6, bus de turistas 50 %) | 1.08 | $6 | reputación 4.0 + $250 |
-| Floridablanca | Colombia | 22 (clientes exigentes) | 1.18 | $9 | reputación 4.5 + $600 |
-| Noruega (puerto de Bergvik) | Noruega | 20 | 1.0 (frío: el pescado se daña al 55 %) | $20 | reputación 4.8 + $3.000 |
+| Floridablanca | Colombia | 22 (clientes exigentes) | 1.18 | $9 | reputación 4.5 + $300 (antes $600) |
+| Noruega (puerto de Bergvik) | Noruega | 20 | 1.0 (frío: el pescado se daña al 55 %) | $20 | reputación 4.8 + $1.300 (antes $3.000; $1.800 en la primera versión del Paso 5, que dejaba de 75 a 86 minutos solo ahorrando) |
 
 **Especies de Noruega** (`data/species/`):
 
@@ -249,7 +249,7 @@ El robot con ayudante y domiciliario (reputación 4–5) ganó $87–304 por dí
 - Inspector: 30 % de los días, entre las 8:00 y las 12:30. Puntaje: 100 − 8 por mancha − 15 por pescado dañado; aprueba con 70.
 - Aprobar: reputación +0.15. Reprobar: multa de $30 y reputación −0.2.
 
-**Misiones**: 16, con premios de $15 a $500 (total $2.040). **Logros**: 16 (los tres nuevos: siete días seguidos con ganancia, un día de $300 y 30 pescados en la Feria).
+**Misiones**: 28 (Fase 12, Paso 5; antes 17), con premios de $15 a $500 (total $3.500; antes $2.190). Ninguna misión que pide comprar algo listo paga más de lo que se pierde al venderlo enseguida (lo revisa una prueba). **Logros**: 16 (los tres nuevos: siete días seguidos con ganancia, un día de $300 y 30 pescados en la Feria).
 
 **Prueba rápida (F6)**: $5.000 y reputación 4.5.
 
@@ -270,7 +270,7 @@ Tabla completa en [PARTIDA_COMPLETA.md](PARTIDA_COMPLETA.md) (`tools/campaign_re
 
 - Con las temporadas (Semana Santa y Feria), la partida completa queda en unas 23 h, un poco por debajo de la meta de la hoja de ruta (25–30 h). Sin temporadas eran 24 h.
 - **La casa llega más tarde** que las ~10 h previstas en la Fase 7. Pero el simulador es pesimista con la pescadería: el robot jugando de verdad ganó $87–304 por día con empleados.
-- **No se cambió el precio de la casa** ($2.000) hasta tener la opinión del equipo. Si se siente lenta, bajarla a $1.500 o subir un poco la ganancia del local.
+- Fase 12, Paso 5: se midió la partida completa con el robot en las escenas de verdad y se ajustaron los precios y las misiones para que no haya tramos largos sin novedad: ver la sección 18 y [RITMO.md](RITMO.md).
 
 ## 15. Temporadas y fiestas
 | Temporada | Región | Cuándo | Duración | Gente | Pagan | Mayorista | Especies |
@@ -293,3 +293,6 @@ godot --headless --path . res://tools/economy_report.tscn -- 150
 godot --headless --fixed-fps 60 --path . res://tests/bot_day.tscn -- 3 5 plaza
 godot --headless --fixed-fps 60 --path . res://tests/bot_day.tscn -- 2 5 tienda
 ```
+
+## 18. Ritmo de la partida con el robot (Fase 12, Paso 5)
+El robot de la partida completa (`tests/bot_campaign.tscn`) juega día por día en las escenas de verdad y sigue las misiones como un jugador nuevo. Con él se midió cuánto tarda cada etapa y cada cuánto pasa algo nuevo (misión, logro, herramienta, empleado, mueble, zona, lugar, evento o temporada), antes y después de ajustar los números. Resultados, curvas y lo que se cambió: [RITMO.md](RITMO.md).

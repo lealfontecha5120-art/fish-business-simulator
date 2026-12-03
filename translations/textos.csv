@@ -391,6 +391,7 @@ LOCAL_SIGN_OWNED,SU LOCAL · %d%%,YOUR SHOP · %d%%
 LOCAL_SIGN_SOLD,VENDIDO,SOLD
 LOCAL_SIGN_TITLE,SE VENDE,FOR SALE
 LOCAL_VALUE,Valor después de renovar: %s,Value after renovation: %s
+LOCAL_SALE_VALUE,Valor de venta: %s,Resale value: %s
 MINIGAME_CANCEL,Cancelar,Cancel
 MINIGAME_HELP,Pulse {interact} cuando la aguja blanca esté en la zona verde (%d/%d),Press {interact} when the white needle is in the green zone (%d/%d)
 PROMPT_LOCAL,{interact}: ver el local (%s),{interact}: see the shop (%s)
@@ -679,8 +680,12 @@ GOALS_MISSIONS,Misiones (%d de %d): cada una da un premio en dinero,Missions (%d
 GOALS_ACHIEVEMENTS,"Logros (%d de %d): se guardan en esta computadora, aunque empiece otra partida","Achievements (%d of %d): saved on this computer, even if you start a new game"
 GOALS_REWARD,Premio: %s,Reward: %s
 MISSION_DONE,¡Misión cumplida: %s! Premio: %s,Mission complete: %s! Reward: %s
+MISSIONS_DONE_MORE,Y %d misiones más cumplidas (premios: %s). Véalas en Esc → Misiones y logros.,And %d more missions complete (rewards: %s). See them in Esc → Missions and achievements.
 ACHIEVEMENT_UNLOCKED,Logro desbloqueado: %s,Achievement unlocked: %s
+ACHIEVEMENTS_UNLOCKED_MORE,Y %d logros más. Véalos en Esc → Misiones y logros.,And %d more achievements. See them in Esc → Missions and achievements.
 SUMMARY_NEXT_MISSION,Misión: %s (%s) · premio %s,Mission: %s (%s) · reward %s
+SUMMARY_PRICE_FROM,desde %s,from %s
+SUMMARY_MISSION_NEEDS_REPUTATION,%s; pide reputación %.1f,%s; needs a %.1f reputation
 MISSION_FIRST_SALES,Primeras ventas,First sales
 MISSION_FIRST_SALES_DESC,Venda 20 pescados.,Sell 20 fish.
 MISSION_REPUTATION_3,Buena fama en el barrio,A good name in the neighborhood
@@ -688,19 +693,19 @@ MISSION_REPUTATION_3_DESC,Llegue a 3 estrellas de reputación.,Reach a 3-star re
 MISSION_FIRST_TOOL,Mejores herramientas,Better tools
 MISSION_FIRST_TOOL_DESC,Compre una mejora en la ferretería.,Buy an upgrade at the hardware store.
 MISSION_NAPAS,Con ñapa,With a little extra
-MISSION_NAPAS_DESC,Dé 10 ñapas al regatear ({offer_extra}).,Give 10 extras when haggling ({offer_extra}).
+MISSION_NAPAS_DESC,Use {offer_extra} para dar 10 ñapas al regatear.,Use {offer_extra} to give 10 extras when haggling.
 MISSION_PLAZA,A la plaza de mercado,To the market hall
 MISSION_PLAZA_DESC,Compre el permiso para vender en la plaza de mercado.,Buy the permit to sell at the market hall.
 MISSION_FIRST_LOCAL,Su propio local,Your own premises
-MISSION_FIRST_LOCAL_DESC,Compre un local en el mapa ({tablet}).,Buy premises on the map ({tablet}).
+MISSION_FIRST_LOCAL_DESC,Abra el mapa con {tablet} y compre un local.,Open the map with {tablet} and buy premises.
 MISSION_RENOVATED,Como nuevo,Good as new
-MISSION_RENOVATED_DESC,Tenga un local renovado o listo para amoblar.,Have premises renovated or ready to furnish.
+MISSION_RENOVATED_DESC,Termine de renovar su local.,Finish renovating your premises.
 MISSION_SHOP_DAYS,Pescadería abierta,Open for business
 MISSION_SHOP_DAYS_DESC,Trabaje 3 días en su propia pescadería.,Work 3 days in your own fish shop.
 MISSION_FIRST_HIRE,Primer empleado,First employee
 MISSION_FIRST_HIRE_DESC,Contrate a alguien desde el tablero de su pescadería.,Hire someone from your fish shop's board.
 MISSION_DELIVERIES,Domicilios al día,Deliveries on time
-MISSION_DELIVERIES_DESC,Entregue 10 domicilios.,Complete 10 deliveries.
+MISSION_DELIVERIES_DESC,Entregue 4 domicilios.,Complete 4 deliveries.
 MISSION_INSPECTIONS,Local impecable,Spotless shop
 MISSION_INSPECTIONS_DESC,Apruebe 3 inspecciones sanitarias en su pescadería.,Pass 3 health inspections at your fish shop.
 MISSION_HOME,"Hogar, dulce hogar",Home sweet home
@@ -713,6 +718,28 @@ MISSION_NORWAY,Rumbo a Noruega,Off to Norway
 MISSION_NORWAY_DESC,Compre el permiso de exportación para vender en Noruega.,Buy the export permit to sell in Norway.
 MISSION_SALMON,Rey del salmón,Salmon king
 MISSION_SALMON_DESC,Venda 50 kg de pescado en Noruega.,Sell 50 kg of fish in Norway.
+MISSION_REGULARS,Clientela fija,Regular customers
+MISSION_REGULARS_DESC,Venda 250 pescados en total.,Sell 250 fish in total.
+MISSION_TWO_EMPLOYEES,Manos extra,Extra hands
+MISSION_TWO_EMPLOYEES_DESC,Tenga 2 empleados en su pescadería.,Have 2 employees at your fish shop.
+MISSION_PRO_TOOLS,Equipo profesional,Professional gear
+MISSION_PRO_TOOLS_DESC,Compre 9 mejoras en la ferretería en total.,Buy 9 upgrades at the hardware store in total.
+MISSION_ASSISTANT,Buena atención,Great service
+MISSION_ASSISTANT_DESC,Haga que su ayudante de mostrador venda 250 pescados.,Have your counter assistant sell 250 fish.
+MISSION_DELIVERIES_MORE,Domicilios a toda hora,Deliveries around the clock
+MISSION_DELIVERIES_MORE_DESC,Entregue 100 domicilios en total.,Complete 100 deliveries in total.
+MISSION_REGULARS_1800,Clientela grande,A big clientele
+MISSION_REGULARS_1800_DESC,Atienda a 1600 clientes en total.,"Serve 1,600 customers in total."
+MISSION_TOOLS_ALL,Lo mejor de la ferretería,The best of the hardware store
+MISSION_TOOLS_ALL_DESC,Compre 14 mejoras en la ferretería en total.,Buy 14 upgrades at the hardware store in total.
+MISSION_SHOP_DAYS_40,Pescadería con historia,A shop with a history
+MISSION_SHOP_DAYS_40_DESC,Trabaje 35 días en su pescadería.,Work 35 days in your fish shop.
+MISSION_REGULARS_2400,Conocido en toda la ciudad,Known all over town
+MISSION_REGULARS_2400_DESC,Atienda a 2100 clientes en total.,"Serve 2,100 customers in total."
+MISSION_SERVED_400,Cara conocida,A familiar face
+MISSION_SERVED_400_DESC,Atienda a 400 clientes en total.,Serve 400 customers in total.
+MISSION_SECOND_SHOP,Pescadería en la plaza,A shop at the market hall
+MISSION_SECOND_SHOP_DESC,Compre el local de la plaza de mercado para abrir otra pescadería.,Buy the premises at the market hall to open a second fish shop.
 ACH_FIRST_SALE,¡Primera venta!,First sale!
 ACH_FIRST_SALE_DESC,Venda su primer pescado.,Sell your first fish.
 ACH_HUNDRED_FISH,Cien pescados,A hundred fish
@@ -969,3 +996,5 @@ AUTO_QUALITY_DONE,"Calidad gráfica: %s, elegida para su PC. Puede cambiarla en 
 AUTO_QUALITY_DONE_SCALE,"Calidad gráfica: %s, con la escala 3D al 75 %% y AMD FSR 1, elegida para su PC. Puede cambiarla en Opciones.","Graphics quality: %s, with the 3D scale at 75%% and AMD FSR 1, chosen for your PC. You can change it in Options."
 DECK_PRESET_NOTICE,"Nivel Steam Deck: calidad Media al 75 % con AMD FSR 1 y 40 FPS. Para que vayan parejos, ponga la pantalla a 40 Hz en el menú de acceso rápido (botón …) → Rendimiento.","Steam Deck level: Medium quality at 75% with AMD FSR 1 and 40 FPS. For smooth frames, set the screen to 40 Hz in the Quick Access Menu (… button) → Performance."
 LOADING,Cargando…,Loading…
+LOCAL_NEEDS_FIRST_LOCAL,Es para una segunda pescadería. Primero termine de arreglar: %s,This one is for a second fish shop. First finish fixing up: %s
+MAP_REQUIRES_LOCAL,Para una segunda pescadería (antes arregle: %s),For a second fish shop (fix up first: %s)

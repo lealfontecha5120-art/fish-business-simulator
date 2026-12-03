@@ -106,6 +106,8 @@ var missions_done: Array[String] = []
 ## Libro de cuentas: un resumen por día (los últimos HISTORY_MAX días), del más viejo al más nuevo.
 var history: Array[Dictionary] = []
 const HISTORY_MAX := 60
+## Misiones (o logros) cumplidas de una vez que se avisan una por una; las demás van juntas en un aviso.
+const GOAL_NOTICES_AT_ONCE := 2
 ## Versión demo: se activa al exportar con la característica "demo" (o con la opción
 ## fish_business/demo del proyecto). Pocos días y solo el principio del juego.
 const DEMO_ZONES: Array[String] = ["barrio", "plaza"]
@@ -679,6 +681,11 @@ func owns_local(id: String) -> bool:
 	return id != "" and properties.has(id) and bool(properties[id].get("owned", false))
 
 
+## Para las misiones: el local es suyo o lo fue (lo vendió).
+func _owned_or_sold(id: String) -> bool:
+	return owns_local(id) or (properties.has(id) and bool(properties[id].get("sold", false)))
+
+
 ## Devuelve "" si se puede comprar, o la clave del motivo por el que no.
 func local_purchase_problem(id: String) -> String:
 	var l := get_local(id)
@@ -693,6 +700,8 @@ func local_purchase_problem(id: String) -> String:
 		return "DEMO_LOCKED"
 	if l.requires_zone_permit != "" and not is_zone_unlocked(l.requires_zone_permit):
 		return "LOCAL_NEEDS_ZONE"
+	if l.requires_completed_local != "" and not bool(get_property(l.requires_completed_local).get("completed", false)):
+		return "LOCAL_NEEDS_FIRST_LOCAL"
 	if reputation + 0.0001 < l.required_reputation:
 		return "LOCAL_NEEDS_REPUTATION"
 	if not can_afford(l.price):
@@ -1073,13 +1082,15 @@ func goal_progress(g: GoalData) -> Array[float]:
 			current = reputation
 		GoalData.Kind.ZONE:
 			current = 1.0 if is_zone_unlocked(g.target_id) else 0.0
+		# Un local vendido también cuenta: ya fue suyo (una partida vieja que vendió el local de la plaza no se
+		# queda con la misión trabada para siempre, porque ese local no se vuelve a vender).
 		GoalData.Kind.LOCAL_OWNED:
 			for l in locals:
-				if (g.target_id == "" and l.kind == "shop" or l.id == g.target_id) and owns_local(l.id):
+				if (g.target_id == "" and l.kind == "shop" or l.id == g.target_id) and _owned_or_sold(l.id):
 					current = 1.0
 		GoalData.Kind.LOCAL_COMPLETED:
 			for l in locals:
-				if (g.target_id == "" and l.kind == "shop" or l.id == g.target_id) and owns_local(l.id) and get_property(l.id).completed:
+				if (g.target_id == "" and l.kind == "shop" or l.id == g.target_id) and _owned_or_sold(l.id) and get_property(l.id).completed:
 					current = 1.0
 		GoalData.Kind.HIRED:
 			current = employees.size()
@@ -1117,21 +1128,47 @@ func next_mission() -> GoalData:
 func check_goals() -> void:
 	if not game_active:
 		return
+	var missions_now: Array[GoalData] = []
 	for m in missions:
 		if not missions_done.has(m.id) and is_goal_met(m):
 			missions_done.append(m.id)
 			if m.reward > 0.0:
 				earn(m.reward, "mission_rewards")
-			report(tr("MISSION_DONE") % [tr(m.title_key), format_money(m.reward)])
+			missions_now.append(m)
 			goal_completed.emit(m, false)
+	_report_goals(missions_now, false)
 	if quick_test:
 		return
+	var achievements_now: Array[GoalData] = []
 	for a in achievements:
 		if not achievements_unlocked.has(a.id) and is_goal_met(a):
 			achievements_unlocked.append(a.id)
 			_save_achievements()
-			report(tr("ACHIEVEMENT_UNLOCKED") % tr(a.title_key))
+			achievements_now.append(a)
 			goal_completed.emit(a, true)
+	_report_goals(achievements_now, true)
+
+
+## Avisa las misiones (o los logros) cumplidas de una vez. Si son muchas (una partida vieja que cumple de golpe
+## las misiones nuevas), avisa las primeras y junta las demás en un aviso: la fila de avisos guarda 6 y se
+## perdían (revisión 2 del Paso 5).
+func _report_goals(goals: Array[GoalData], are_achievements: bool) -> void:
+	var shown := goals.size() if goals.size() <= GOAL_NOTICES_AT_ONCE + 1 else GOAL_NOTICES_AT_ONCE
+	for i in shown:
+		if are_achievements:
+			report(tr("ACHIEVEMENT_UNLOCKED") % tr(goals[i].title_key))
+		else:
+			report(tr("MISSION_DONE") % [tr(goals[i].title_key), format_money(goals[i].reward)])
+	var rest := goals.size() - shown
+	if rest <= 0:
+		return
+	if are_achievements:
+		report(tr("ACHIEVEMENTS_UNLOCKED_MORE") % rest)
+		return
+	var rewards := 0.0
+	for i in range(shown, goals.size()):
+		rewards += goals[i].reward
+	report(tr("MISSIONS_DONE_MORE") % [rest, format_money(rewards)])
 
 
 ## Lee los logros: los del archivo y los del temporal (si el juego se cerró justo al guardarlos), juntos

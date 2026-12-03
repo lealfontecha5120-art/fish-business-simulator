@@ -30,6 +30,9 @@ const TASK_KEYS := {
 @export_enum("abandoned", "ready") var condition := "abandoned"
 ## Si no está vacío, se necesita el permiso de esa zona para comprarlo.
 @export var requires_zone_permit := ""
+## Si no está vacío, primero hay que tener ese otro local arreglado (Fase 12, Paso 5: el local listo de la
+## plaza es para la segunda pescadería, no un atajo para saltarse la renovación del primero).
+@export var requires_completed_local := ""
 @export var size_m2 := 80.0
 ## Posición del lote en el mapa de la ciudad (0..1 en cada eje).
 @export var map_position := Vector2(0.3, 0.5)

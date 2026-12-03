@@ -1,0 +1,1121 @@
+{
+ "days": [
+  {
+   "day": 1,
+   "money": 61.655,
+   "place": "barrio/calle",
+   "profit": 26.655,
+   "seconds": 645.000000000046,
+   "target": 0.0,
+   "variety": [
+    "inspection"
+   ]
+  },
+  {
+   "day": 2,
+   "money": 109.405,
+   "place": "barrio/calle",
+   "profit": 47.75,
+   "seconds": 1290.00000000015,
+   "target": 0.0,
+   "variety": [
+    "lluvia"
+   ]
+  },
+  {
+   "day": 3,
+   "money": 112.405,
+   "place": "barrio/calle",
+   "profit": 18.0,
+   "seconds": 1934.9999999996,
+   "target": 80.0,
+   "variety": [
+    "inspection",
+    "shortage:mojarra",
+    "lluvia"
+   ]
+  },
+  {
+   "day": 4,
+   "money": 168.36,
+   "place": "barrio/calle",
+   "profit": 55.955,
+   "seconds": 2579.99999999906,
+   "target": 80.0,
+   "variety": []
+  },
+  {
+   "day": 5,
+   "money": 126.26,
+   "place": "plaza/calle",
+   "profit": 32.9,
+   "seconds": 3224.99999999851,
+   "target": 520.0,
+   "variety": [
+    "wedding"
+   ]
+  },
+  {
+   "day": 6,
+   "money": 172.485,
+   "place": "plaza/calle",
+   "profit": 46.225,
+   "seconds": 3869.99999999796,
+   "target": 520.0,
+   "variety": [
+    "thief",
+    "tourist_bus",
+    "shortage:bagre"
+   ]
+  },
+  {
+   "day": 7,
+   "money": 232.115,
+   "place": "plaza/calle",
+   "profit": 59.6300000000001,
+   "seconds": 4514.99999999742,
+   "target": 520.0,
+   "variety": []
+  },
+  {
+   "day": 8,
+   "money": 302.32,
+   "place": "plaza/calle",
+   "profit": 70.205,
+   "seconds": 5159.99999999687,
+   "target": 520.0,
+   "variety": [
+    "inspection",
+    "tourist_bus",
+    "deal:mojarra",
+    "lluvia"
+   ]
+  },
+  {
+   "day": 9,
+   "money": 349.085,
+   "place": "plaza/calle",
+   "profit": 46.765,
+   "seconds": 5804.99999999633,
+   "target": 520.0,
+   "variety": [
+    "inspection",
+    "thief"
+   ]
+  },
+  {
+   "day": 10,
+   "money": 433.425,
+   "place": "plaza/calle",
+   "profit": 84.34,
+   "seconds": 6449.99999999578,
+   "target": 520.0,
+   "variety": [
+    "thief",
+    "rival"
+   ]
+  },
+  {
+   "day": 11,
+   "money": 514.11,
+   "place": "plaza/calle",
+   "profit": 80.685,
+   "seconds": 7094.99999999524,
+   "target": 520.0,
+   "variety": [
+    "deal:corvina",
+    "shortage:mojarra"
+   ]
+  },
+  {
+   "day": 12,
+   "money": 559.92,
+   "place": "plaza/calle",
+   "profit": 45.81,
+   "seconds": 7739.99999999469,
+   "target": 520.0,
+   "variety": [
+    "inspection",
+    "thief",
+    "shortage:cachama"
+   ]
+  },
+  {
+   "day": 13,
+   "money": 615.115,
+   "place": "plaza/calle",
+   "profit": 55.195,
+   "seconds": 8384.99999999616,
+   "target": 520.0,
+   "variety": [
+    "wedding",
+    "rival"
+   ]
+  },
+  {
+   "day": 14,
+   "money": 185.115,
+   "place": "plaza/renovate",
+   "profit": -50.0,
+   "seconds": 9030.0000000038,
+   "target": 530.0,
+   "variety": [
+    "lluvia"
+   ]
+  },
+  {
+   "day": 15,
+   "money": 300.115,
+   "place": "plaza/renovate",
+   "profit": 115.0,
+   "seconds": 9149.06666667141,
+   "target": 530.0,
+   "variety": [
+    "deal:corvina",
+    "shortage:cachama",
+    "temporada:feria_bucaramanga"
+   ]
+  },
+  {
+   "day": 16,
+   "money": 85.2199999999999,
+   "place": "plaza/calle",
+   "profit": 45.105,
+   "seconds": 9794.06666667905,
+   "target": 270.0,
+   "variety": [
+    "wedding",
+    "tourist_bus",
+    "deal:cachama",
+    "temporada:feria_bucaramanga"
+   ]
+  },
+  {
+   "day": 17,
+   "money": 138.11,
+   "place": "plaza/calle",
+   "profit": 52.89,
+   "seconds": 10439.0666666867,
+   "target": 270.0,
+   "variety": [
+    "thief",
+    "tourist_bus",
+    "temporada:feria_bucaramanga",
+    "lluvia"
+   ]
+  },
+  {
+   "day": 18,
+   "money": 95.7499999999999,
+   "place": "plaza/calle",
+   "profit": 47.64,
+   "seconds": 11084.0666666943,
+   "target": 180.0,
+   "variety": [
+    "inspection",
+    "wedding",
+    "deal:pargo"
+   ]
+  },
+  {
+   "day": 19,
+   "money": 214.325,
+   "place": "plaza/calle",
+   "profit": 118.575,
+   "seconds": 11729.066666702,
+   "target": 180.0,
+   "variety": [
+    "inspection",
+    "thief"
+   ]
+  },
+  {
+   "day": 20,
+   "money": 261.495,
+   "place": "plaza/calle",
+   "profit": 47.17,
+   "seconds": 12374.0666667096,
+   "target": 180.0,
+   "variety": [
+    "influencer"
+   ]
+  },
+  {
+   "day": 21,
+   "money": 130.96,
+   "place": "barrio/shop",
+   "profit": 49.465,
+   "seconds": 13019.0666667173,
+   "target": 1200.0,
+   "variety": []
+  },
+  {
+   "day": 22,
+   "money": 186.225,
+   "place": "barrio/shop",
+   "profit": 55.265,
+   "seconds": 13664.0666667249,
+   "target": 1200.0,
+   "variety": []
+  },
+  {
+   "day": 23,
+   "money": 311.64,
+   "place": "barrio/shop",
+   "profit": 125.415,
+   "seconds": 14309.0666667325,
+   "target": 1200.0,
+   "variety": [
+    "lluvia"
+   ]
+  },
+  {
+   "day": 24,
+   "money": 380.385,
+   "place": "barrio/shop",
+   "profit": 43.745,
+   "seconds": 14954.0666667402,
+   "target": 1200.0,
+   "variety": [
+    "deal:pargo"
+   ]
+  },
+  {
+   "day": 25,
+   "money": 488.61,
+   "place": "barrio/shop",
+   "profit": 78.225,
+   "seconds": 15599.0666667478,
+   "target": 1200.0,
+   "variety": [
+    "deal:cachama",
+    "shortage:bocachico"
+   ]
+  },
+  {
+   "day": 26,
+   "money": 570.78,
+   "place": "barrio/shop",
+   "profit": 202.17,
+   "seconds": 16244.0666667555,
+   "target": 1200.0,
+   "variety": [
+    "deal:bocachico",
+    "lluvia"
+   ]
+  },
+  {
+   "day": 27,
+   "money": 607.77,
+   "place": "barrio/shop",
+   "profit": 81.99,
+   "seconds": 16889.0666667505,
+   "target": 1200.0,
+   "variety": []
+  },
+  {
+   "day": 28,
+   "money": 566.695,
+   "place": "barrio/shop",
+   "profit": 18.925,
+   "seconds": 17534.0666667418,
+   "target": 1200.0,
+   "variety": [
+    "deal:bagre",
+    "lluvia"
+   ]
+  },
+  {
+   "day": 29,
+   "money": 645.75,
+   "place": "barrio/shop",
+   "profit": 139.055,
+   "seconds": 18179.0666667331,
+   "target": 1200.0,
+   "variety": []
+  },
+  {
+   "day": 30,
+   "money": 673.295000000001,
+   "place": "barrio/shop",
+   "profit": 97.545,
+   "seconds": 18824.0666667243,
+   "target": 1200.0,
+   "variety": []
+  },
+  {
+   "day": 31,
+   "money": 629.600000000001,
+   "place": "barrio/shop",
+   "profit": 46.305,
+   "seconds": 19469.0666667156,
+   "target": 1200.0,
+   "variety": [
+    "lluvia"
+   ]
+  },
+  {
+   "day": 32,
+   "money": 482.817500000001,
+   "place": "giron/calle",
+   "profit": 43.2175,
+   "seconds": 20114.0666667069,
+   "target": 1200.0,
+   "variety": [
+    "tourist_bus",
+    "shortage:cachama"
+   ]
+  },
+  {
+   "day": 33,
+   "money": 586.130000000001,
+   "place": "barrio/shop",
+   "profit": 103.3125,
+   "seconds": 20759.0666666981,
+   "target": 1200.0,
+   "variety": []
+  },
+  {
+   "day": 34,
+   "money": 745.49125,
+   "place": "barrio/shop",
+   "profit": 159.36125,
+   "seconds": 21404.0666666894,
+   "target": 1200.0,
+   "variety": [
+    "shortage:bocachico"
+   ]
+  },
+  {
+   "day": 35,
+   "money": 914.626250000001,
+   "place": "barrio/shop",
+   "profit": 169.135,
+   "seconds": 22049.0666666807,
+   "target": 1200.0,
+   "variety": []
+  },
+  {
+   "day": 36,
+   "money": 1173.4825,
+   "place": "barrio/shop",
+   "profit": 258.85625,
+   "seconds": 22694.066666672,
+   "target": 1200.0,
+   "variety": [
+    "deal:bocachico",
+    "temporada:semana_santa"
+   ]
+  },
+  {
+   "day": 37,
+   "money": 1322.2425,
+   "place": "barrio/shop",
+   "profit": 148.76,
+   "seconds": 23339.0666666632,
+   "target": 1200.0,
+   "variety": [
+    "deal:mojarra",
+    "shortage:corvina",
+    "temporada:semana_santa"
+   ]
+  },
+  {
+   "day": 38,
+   "money": 254.609234375,
+   "place": "barrio/shop",
+   "profit": 132.366734375,
+   "seconds": 23984.0666666545,
+   "target": 300.0,
+   "variety": [
+    "deal:bocachico",
+    "temporada:semana_santa"
+   ]
+  },
+  {
+   "day": 39,
+   "money": 378.955046875,
+   "place": "barrio/shop",
+   "profit": 124.3458125,
+   "seconds": 24629.0666666458,
+   "target": 300.0,
+   "variety": [
+    "deal:bocachico",
+    "temporada:semana_santa"
+   ]
+  },
+  {
+   "day": 40,
+   "money": 423.465718750001,
+   "place": "floridablanca/calle",
+   "profit": 64.510671875,
+   "seconds": 25274.066666637,
+   "target": 400.0,
+   "variety": [
+    "temporada:semana_santa"
+   ]
+  },
+  {
+   "day": 41,
+   "money": 568.496937500001,
+   "place": "barrio/shop",
+   "profit": 145.03121875,
+   "seconds": 25919.0666666283,
+   "target": 400.0,
+   "variety": [
+    "deal:bocachico",
+    "temporada:semana_santa"
+   ]
+  },
+  {
+   "day": 42,
+   "money": 146.696484375001,
+   "place": "barrio/shop",
+   "profit": 88.1995468749999,
+   "seconds": 26564.0666666196,
+   "target": 480.0,
+   "variety": [
+    "temporada:semana_santa"
+   ]
+  },
+  {
+   "day": 43,
+   "money": 108.691765625001,
+   "place": "barrio/shop",
+   "profit": 51.99528125,
+   "seconds": 27209.0666666108,
+   "target": 390.0,
+   "variety": [
+    "deal:bocachico",
+    "lluvia"
+   ]
+  },
+  {
+   "day": 44,
+   "money": 178.443171875001,
+   "place": "barrio/shop",
+   "profit": 69.75140625,
+   "seconds": 27854.0666666021,
+   "target": 390.0,
+   "variety": [
+    "deal:pargo"
+   ]
+  },
+  {
+   "day": 45,
+   "money": 176.372531250001,
+   "place": "barrio/shop",
+   "profit": 107.929359375,
+   "seconds": 28499.0666665934,
+   "target": 280.0,
+   "variety": [
+    "deal:pargo",
+    "lluvia"
+   ]
+  },
+  {
+   "day": 46,
+   "money": 481.281578125001,
+   "place": "barrio/shop",
+   "profit": 404.909046875,
+   "seconds": 29144.0666665846,
+   "target": 180.0,
+   "variety": []
+  },
+  {
+   "day": 47,
+   "money": 266.949359375001,
+   "place": "plaza/shop",
+   "profit": 115.66778125,
+   "seconds": 29789.0666665759,
+   "target": 1300.0,
+   "variety": [
+    "lluvia"
+   ]
+  },
+  {
+   "day": 48,
+   "money": 347.626250000001,
+   "place": "plaza/shop",
+   "profit": 240.676890625,
+   "seconds": 30434.0666665672,
+   "target": 1300.0,
+   "variety": []
+  },
+  {
+   "day": 49,
+   "money": 406.298828125001,
+   "place": "plaza/shop",
+   "profit": 238.672578125,
+   "seconds": 31079.0666665585,
+   "target": 1300.0,
+   "variety": []
+  },
+  {
+   "day": 50,
+   "money": 424.69975,
+   "place": "plaza/shop",
+   "profit": 198.400921875,
+   "seconds": 31724.0666665497,
+   "target": 1300.0,
+   "variety": [
+    "deal:mojarra"
+   ]
+  },
+  {
+   "day": 51,
+   "money": 516.270484375,
+   "place": "plaza/shop",
+   "profit": 151.570734375,
+   "seconds": 32369.066666541,
+   "target": 1300.0,
+   "variety": [
+    "lluvia"
+   ]
+  },
+  {
+   "day": 52,
+   "money": 815.906328125,
+   "place": "plaza/shop",
+   "profit": 299.63584375,
+   "seconds": 33014.0666665323,
+   "target": 1300.0,
+   "variety": []
+  },
+  {
+   "day": 53,
+   "money": 1027.63228125,
+   "place": "plaza/shop",
+   "profit": 211.725953125,
+   "seconds": 33659.0666665235,
+   "target": 1300.0,
+   "variety": []
+  },
+  {
+   "day": 54,
+   "money": 1161.221234375,
+   "place": "plaza/shop",
+   "profit": 133.588953125,
+   "seconds": 34304.0666665148,
+   "target": 1300.0,
+   "variety": [
+    "lluvia"
+   ]
+  },
+  {
+   "day": 55,
+   "money": 1525.104046875,
+   "place": "plaza/shop",
+   "profit": 363.8828125,
+   "seconds": 34949.0666665061,
+   "target": 1300.0,
+   "variety": []
+  },
+  {
+   "day": 56,
+   "money": 1024.46834375,
+   "place": "noruega/calle",
+   "profit": 299.364296875,
+   "seconds": 35594.0666664973,
+   "target": 0.0,
+   "variety": [
+    "inspection",
+    "deal:cachama",
+    "temporada:skrei"
+   ]
+  },
+  {
+   "day": 57,
+   "money": 988.003671875001,
+   "place": "plaza/shop",
+   "profit": 183.535328125,
+   "seconds": 36239.0666664886,
+   "target": 0.0,
+   "variety": [
+    "temporada:feria_bucaramanga"
+   ]
+  },
+  {
+   "day": 58,
+   "money": 1057.761734375,
+   "place": "plaza/shop",
+   "profit": 369.7580625,
+   "seconds": 36884.0666664799,
+   "target": 0.0,
+   "variety": [
+    "deal:cachama",
+    "temporada:feria_bucaramanga"
+   ]
+  },
+  {
+   "day": 59,
+   "money": 1356.116421875,
+   "place": "noruega/calle",
+   "profit": 698.3546875,
+   "seconds": 37529.0666664711,
+   "target": 0.0,
+   "variety": [
+    "inspection",
+    "deal:bocachico",
+    "lluvia"
+   ]
+  }
+ ],
+ "novelties": [
+  {
+   "day": 1,
+   "seconds": 32.3999999999999,
+   "text": "Logro: ¡Primera venta!"
+  },
+  {
+   "day": 1,
+   "seconds": 409.533333333315,
+   "text": "Logro: La ñapa"
+  },
+  {
+   "day": 1,
+   "seconds": 555.066666666677,
+   "text": "Misión: Primeras ventas"
+  },
+  {
+   "day": 1,
+   "seconds": 600.000000000046,
+   "text": "Evento nuevo: inspection"
+  },
+  {
+   "day": 2,
+   "seconds": 726.400000000111,
+   "text": "Misión: Buena fama en el barrio"
+  },
+  {
+   "day": 2,
+   "seconds": 1290.00000000015,
+   "text": "Herramienta: Cuchillo de cocina"
+  },
+  {
+   "day": 2,
+   "seconds": 1290.00000000015,
+   "text": "Misión: Mejores herramientas"
+  },
+  {
+   "day": 4,
+   "seconds": 2530.99999999906,
+   "text": "Misión: Con ñapa"
+  },
+  {
+   "day": 4,
+   "seconds": 2579.99999999906,
+   "text": "Herramienta: Delantal y guantes"
+  },
+  {
+   "day": 4,
+   "seconds": 2579.99999999906,
+   "text": "Zona nueva: Plaza de mercado"
+  },
+  {
+   "day": 4,
+   "seconds": 2579.99999999906,
+   "text": "Misión: A la plaza de mercado"
+  },
+  {
+   "day": 5,
+   "seconds": 3079.26666666527,
+   "text": "Logro: Cien pescados"
+  },
+  {
+   "day": 5,
+   "seconds": 3179.99999999851,
+   "text": "Lugar nuevo: plaza/calle"
+  },
+  {
+   "day": 5,
+   "seconds": 3179.99999999851,
+   "text": "Evento nuevo: wedding"
+  },
+  {
+   "day": 6,
+   "seconds": 3824.99999999796,
+   "text": "Evento nuevo: thief"
+  },
+  {
+   "day": 6,
+   "seconds": 3824.99999999796,
+   "text": "Evento nuevo: tourist_bus"
+  },
+  {
+   "day": 7,
+   "seconds": 4469.99999999742,
+   "text": "Logro: Semana redonda"
+  },
+  {
+   "day": 8,
+   "seconds": 4955.66666666368,
+   "text": "Logro: Cinco estrellas"
+  },
+  {
+   "day": 10,
+   "seconds": 6237.73333332927,
+   "text": "Misión: Clientela fija"
+  },
+  {
+   "day": 10,
+   "seconds": 6404.99999999578,
+   "text": "Evento nuevo: rival"
+  },
+  {
+   "day": 13,
+   "seconds": 8384.99999999616,
+   "text": "Herramienta: Trapero y cepillo"
+  },
+  {
+   "day": 13,
+   "seconds": 8384.99999999616,
+   "text": "Misión: Su propio local"
+  },
+  {
+   "day": 14,
+   "seconds": 8985.0000000038,
+   "text": "Lugar nuevo: plaza/renovate"
+  },
+  {
+   "day": 15,
+   "seconds": 9104.06666667141,
+   "text": "Misión: Como nuevo"
+  },
+  {
+   "day": 15,
+   "seconds": 9104.06666667141,
+   "text": "Logro: Manos a la obra"
+  },
+  {
+   "day": 15,
+   "seconds": 9104.06666667141,
+   "text": "Temporada: Feria de Bucaramanga"
+  },
+  {
+   "day": 15,
+   "seconds": 9149.06666667141,
+   "text": "Mueble nuevo: Nevera vertical"
+  },
+  {
+   "day": 15,
+   "seconds": 9149.06666667141,
+   "text": "Mueble nuevo: Mesa de acero inoxidable"
+  },
+  {
+   "day": 16,
+   "seconds": 9738.06666667891,
+   "text": "Logro: Fiestero"
+  },
+  {
+   "day": 17,
+   "seconds": 10439.0666666867,
+   "text": "Mueble nuevo: Caja registradora"
+  },
+  {
+   "day": 19,
+   "seconds": 11505.000000033,
+   "text": "Misión: Cara conocida"
+  },
+  {
+   "day": 20,
+   "seconds": 12329.0666667096,
+   "text": "Evento nuevo: influencer"
+  },
+  {
+   "day": 20,
+   "seconds": 12374.0666667096,
+   "text": "Mueble nuevo: Vitrina refrigerada pequeña"
+  },
+  {
+   "day": 20,
+   "seconds": 12374.0666667096,
+   "text": "Pescadería abierta"
+  },
+  {
+   "day": 21,
+   "seconds": 12414.5333333768,
+   "text": "Logro: ¡Abierto!"
+  },
+  {
+   "day": 21,
+   "seconds": 12974.0666667173,
+   "text": "Lugar nuevo: barrio/shop"
+  },
+  {
+   "day": 23,
+   "seconds": 13690.2000000586,
+   "text": "Misión: Pescadería abierta"
+  },
+  {
+   "day": 23,
+   "seconds": 14309.0666667325,
+   "text": "Misión: Primer empleado"
+  },
+  {
+   "day": 23,
+   "seconds": 14309.0666667325,
+   "text": "Logro: Jefe"
+  },
+  {
+   "day": 23,
+   "seconds": 14309.0666667325,
+   "text": "Empleado: Aseador"
+  },
+  {
+   "day": 24,
+   "seconds": 14954.0666667402,
+   "text": "Misión: Manos extra"
+  },
+  {
+   "day": 24,
+   "seconds": 14954.0666667402,
+   "text": "Empleado: Ayudante de mostrador"
+  },
+  {
+   "day": 25,
+   "seconds": 15599.0666667478,
+   "text": "Empleado: Domiciliario con moto"
+  },
+  {
+   "day": 26,
+   "seconds": 15773.66666675,
+   "text": "Logro: A domicilio"
+  },
+  {
+   "day": 26,
+   "seconds": 16193.533333422,
+   "text": "Misión: Domicilios al día"
+  },
+  {
+   "day": 26,
+   "seconds": 16244.0666667555,
+   "text": "Herramienta: Escamador de cepillo"
+  },
+  {
+   "day": 27,
+   "seconds": 16486.5333334224,
+   "text": "Logro: Impecable"
+  },
+  {
+   "day": 27,
+   "seconds": 16889.0666667505,
+   "text": "Herramienta: Balanza digital"
+  },
+  {
+   "day": 28,
+   "seconds": 17534.0666667418,
+   "text": "Herramienta: Taladro y espátula"
+  },
+  {
+   "day": 29,
+   "seconds": 18179.0666667331,
+   "text": "Herramienta: Nevera portátil"
+  },
+  {
+   "day": 30,
+   "seconds": 18824.0666667243,
+   "text": "Herramienta: Cuchillo fileteador"
+  },
+  {
+   "day": 31,
+   "seconds": 19469.0666667156,
+   "text": "Herramienta: Uniforme completo"
+  },
+  {
+   "day": 31,
+   "seconds": 19469.0666667156,
+   "text": "Misión: Equipo profesional"
+  },
+  {
+   "day": 31,
+   "seconds": 19469.0666667156,
+   "text": "Zona nueva: Girón (centro histórico)"
+  },
+  {
+   "day": 31,
+   "seconds": 19469.0666667156,
+   "text": "Misión: Turismo en Girón"
+  },
+  {
+   "day": 32,
+   "seconds": 20069.0666667069,
+   "text": "Lugar nuevo: giron/calle"
+  },
+  {
+   "day": 34,
+   "seconds": 21180.7333333587,
+   "text": "Misión: Local impecable"
+  },
+  {
+   "day": 35,
+   "seconds": 21559.8000000205,
+   "text": "Misión: Buena atención"
+  },
+  {
+   "day": 36,
+   "seconds": 22347.133333343,
+   "text": "Misión: Semana Santa"
+  },
+  {
+   "day": 36,
+   "seconds": 22649.066666672,
+   "text": "Temporada: Semana Santa"
+  },
+  {
+   "day": 37,
+   "seconds": 23339.0666666632,
+   "text": "Misión: Hogar, dulce hogar"
+  },
+  {
+   "day": 37,
+   "seconds": 23339.0666666632,
+   "text": "Logro: Casa propia"
+  },
+  {
+   "day": 37,
+   "seconds": 23339.0666666632,
+   "text": "Mueble nuevo: Cama sencilla"
+  },
+  {
+   "day": 39,
+   "seconds": 24629.0666666458,
+   "text": "Zona nueva: Floridablanca (sector comercial)"
+  },
+  {
+   "day": 39,
+   "seconds": 24629.0666666458,
+   "text": "Misión: Clientes exigentes"
+  },
+  {
+   "day": 39,
+   "seconds": 24629.0666666458,
+   "text": "Logro: Todo el Área Metropolitana"
+  },
+  {
+   "day": 40,
+   "seconds": 25229.066666637,
+   "text": "Lugar nuevo: floridablanca/calle"
+  },
+  {
+   "day": 41,
+   "seconds": 25919.0666666283,
+   "text": "Misión: Pescadería en la plaza"
+  },
+  {
+   "day": 45,
+   "seconds": 28499.0666665934,
+   "text": "Mueble nuevo: Lavaplatos industrial"
+  },
+  {
+   "day": 46,
+   "seconds": 28898.7333332542,
+   "text": "Misión: Clientela grande"
+  },
+  {
+   "day": 46,
+   "seconds": 29099.0666665846,
+   "text": "Logro: Día de récord"
+  },
+  {
+   "day": 46,
+   "seconds": 29144.0666665846,
+   "text": "Herramienta: Hidrolavadora"
+  },
+  {
+   "day": 47,
+   "seconds": 29744.0666665759,
+   "text": "Lugar nuevo: plaza/shop"
+  },
+  {
+   "day": 47,
+   "seconds": 29789.0666665759,
+   "text": "Herramienta: Escamador eléctrico"
+  },
+  {
+   "day": 48,
+   "seconds": 30434.0666665672,
+   "text": "Herramienta: Balanza con impresora de etiquetas"
+  },
+  {
+   "day": 49,
+   "seconds": 31079.0666665585,
+   "text": "Herramienta: Triciclo con toldo"
+  },
+  {
+   "day": 50,
+   "seconds": 31724.0666665497,
+   "text": "Herramienta: Kit profesional de construcción"
+  },
+  {
+   "day": 50,
+   "seconds": 31724.0666665497,
+   "text": "Misión: Lo mejor de la ferretería"
+  },
+  {
+   "day": 52,
+   "seconds": 32781.066666535,
+   "text": "Misión: Domicilios a toda hora"
+  },
+  {
+   "day": 55,
+   "seconds": 34425.7333331797,
+   "text": "Misión: Conocido en toda la ciudad"
+  },
+  {
+   "day": 55,
+   "seconds": 34949.0666665061,
+   "text": "Zona nueva: Noruega: puerto de Bergvik"
+  },
+  {
+   "day": 55,
+   "seconds": 34949.0666665061,
+   "text": "Misión: Rumbo a Noruega"
+  },
+  {
+   "day": 55,
+   "seconds": 34949.0666665061,
+   "text": "Logro: Vikingo"
+  },
+  {
+   "day": 56,
+   "seconds": 35549.0666664973,
+   "text": "Lugar nuevo: noruega/calle"
+  },
+  {
+   "day": 56,
+   "seconds": 35549.0666664973,
+   "text": "Temporada: Temporada del bacalao (skrei)"
+  },
+  {
+   "day": 56,
+   "seconds": 35594.0666664973,
+   "text": "Herramienta: Juego profesional de acero inoxidable"
+  },
+  {
+   "day": 57,
+   "seconds": 36194.0666664886,
+   "text": "Temporada: Feria de Bucaramanga"
+  },
+  {
+   "day": 57,
+   "seconds": 36239.0666664886,
+   "text": "Herramienta: Vitrina refrigerada"
+  },
+  {
+   "day": 58,
+   "seconds": 36269.8666664882,
+   "text": "Misión: Pescadería con historia"
+  },
+  {
+   "day": 58,
+   "seconds": 36884.0666664799,
+   "text": "Herramienta: Puesto fijo en la plaza"
+  },
+  {
+   "day": 59,
+   "seconds": 37015.1999998113,
+   "text": "Misión: Rey del salmón"
+  }
+ ]
+}

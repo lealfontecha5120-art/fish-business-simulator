@@ -56,7 +56,7 @@ func refresh() -> void:
 	var lines: PackedStringArray = [tr(l.description_key), "",
 		tr("LOCAL_PRICE") % GameState.format_money(l.price),
 		tr("LOCAL_MATERIALS") % GameState.format_money(l.total_material_cost()),
-		tr("LOCAL_VALUE") % GameState.format_money(GameState.sale_value(l.id)),
+		tr("LOCAL_SALE_VALUE" if l.condition == "ready" else "LOCAL_VALUE") % GameState.format_money(GameState.sale_value(l.id)),
 		tr("LOCAL_REQUIRES") % l.required_reputation, "",
 		tr("LOCAL_HOW_TO")]
 	_body.text = "\n".join(lines)
@@ -72,6 +72,8 @@ func refresh() -> void:
 		_buy.disabled = problem != ""
 		if problem == "LOCAL_NEEDS_REPUTATION":
 			_message.text = tr("LOCAL_NEEDS_REPUTATION") % l.required_reputation
+		elif problem == "LOCAL_NEEDS_FIRST_LOCAL":
+			_message.text = tr("LOCAL_NEEDS_FIRST_LOCAL") % tr(GameState.get_local(l.requires_completed_local).name_key)
 		elif problem == "NOT_ENOUGH_MONEY":
 			_message.text = tr("NOT_ENOUGH_MONEY")
 
