@@ -77,20 +77,25 @@ func _ready() -> void:
 	_add_slider(grid, "OPT_UI_SCALE", "ui_scale", 0.85, 1.4, 0.05, "%d %%", 100.0)
 	_add_check(grid, "OPT_HOLD_TO_WORK", "hold_to_work")
 
-	# Prueba de rendimiento (G1): recorre cinco lugares y muestra los FPS para pegarlos en el chat.
+	# Controles y, desde el menú principal, la Prueba de rendimiento (G1: recorre cinco lugares y muestra los
+	# FPS para pegarlos en el chat), lado a lado: así Opciones no crece y sigue cabiendo en la Steam Deck.
+	var buttons := HBoxContainer.new()
+	buttons.name = "Buttons"
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 16)
+	column.add_child(buttons)
+	var controls := UIStyle.make_button("OPT_CONTROLS")
+	controls.size_flags_horizontal = SIZE_SHRINK_CENTER
+	controls.pressed.connect(func() -> void: _controls.visible = true)
+	_controls_button = controls
+	buttons.add_child(controls)
 	if allow_performance_test:
 		var perf := UIStyle.make_button("OPT_PERF_TEST")
 		perf.name = "PerformanceTestButton"
 		perf.size_flags_horizontal = SIZE_SHRINK_CENTER
 		perf.tooltip_text = "OPT_PERF_TEST_HINT"
 		perf.pressed.connect(func() -> void: performance_test_requested.emit())
-		column.add_child(perf)
-
-	var controls := UIStyle.make_button("OPT_CONTROLS")
-	controls.size_flags_horizontal = SIZE_SHRINK_CENTER
-	controls.pressed.connect(func() -> void: _controls.visible = true)
-	_controls_button = controls
-	column.add_child(controls)
+		buttons.add_child(perf)
 
 	var back := UIStyle.make_button("MENU_BACK")
 	back.size_flags_horizontal = SIZE_SHRINK_CENTER
