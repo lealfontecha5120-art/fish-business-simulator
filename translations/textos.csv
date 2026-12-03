@@ -577,10 +577,10 @@ The goal at the top right always tells you what to do; if you get lost, a golden
 HOWTO_CONTROLS_TITLE,Controles,Controls
 HOWTO_CONTROLS,"{move_forward}/{move_left}/{move_back}/{move_right}: moverse · {sprint}: correr · {jump}: saltar · Ratón: mirar · {toggle_camera}: primera o tercera persona
 {interact} o clic: agarrar, usar, entregar · Mantener clic: trabajar (escamar, limpiar, pintar) · {throw}: lanzar o decir que no · {offer_extra}: ñapa o cambiar color
-{tablet}: mapa de la ciudad · {build_mode}: modo construir (en su local o casa) · Esc: pausa · {toggle_help}: ayuda · F3: FPS
+{tablet}: mapa de la ciudad · {build_mode}: modo construir (en su local o casa) · Esc: pausa · {toggle_help}: ayuda · F3: FPS · F8: reportar un error
 Modo foto: F10 oculta la interfaz y F12 guarda una captura (en la carpeta ""capturas"" del juego). Con mando: stick izquierdo para moverse, derecho para mirar, X interactuar, A saltar, B ñapa, Y cámara, {pad_back} mapa, {pad_start} pausa y cruceta arriba para construir. En los menús: A aceptar y B volver.","{move_forward}/{move_left}/{move_back}/{move_right}: move · {sprint}: run · {jump}: jump · Mouse: look · {toggle_camera}: first or third person
 {interact} or click: grab, use, hand over · Hold click: work (scale, clean, paint) · {throw}: throw or say no · {offer_extra}: ñapa or change color
-{tablet}: city map · {build_mode}: build mode (in your shop or home) · Esc: pause · {toggle_help}: help · F3: FPS
+{tablet}: city map · {build_mode}: build mode (in your shop or home) · Esc: pause · {toggle_help}: help · F3: FPS · F8: report a bug
 Photo mode: F10 hides the interface and F12 saves a screenshot (in the game's ""capturas"" folder). With a gamepad: left stick to move, right stick to look, X interact, A jump, B ñapa, Y camera, {pad_back} map, {pad_start} pause and D-pad up to build. In menus: A to accept and B to go back."
 HOWTO_STREET_TITLE,Vender en la calle,Selling on the street
 HOWTO_STREET,"Cada día va de 6:00 a 14:00 (unos 10 minutos). Compre pescado y hielo al mayorista; el hielo mantiene el pescado fresco. Fije sus precios en la pizarra. Bote el pescado dañado en la caneca: si el inspector lo encuentra, lo multa.","Each day runs from 6:00 to 14:00 (about 10 minutes). Buy fish and ice from the wholesaler; ice keeps fish fresh. Set your prices on the board. Throw spoiled fish in the bin: if the inspector finds it, you get fined."
@@ -1062,3 +1062,11 @@ CAPTION_FANFARE,[Fanfarria de celebración],[Celebration fanfare]
 OPT_ACCESS,Accesibilidad,Accessibility
 OPT_ACCESS_TITLE,Accesibilidad,Accessibility
 OPT_ACCESS_NOTE,"Los estados también llevan ícono, número o texto. Los subtítulos escriben abajo los sonidos que avisan de algo (el teléfono, un ladrón, una multa).","States also show an icon, a number or text. Captions write out the sounds that warn you about something (the phone, a thief, a fine)."
+SESSION_LOG_TITLE,¿Nos ayuda a mejorar el juego?,Help us improve the game?
+SESSION_LOG_ASK,"Si acepta, el juego anota en un archivo de esta computadora cuánto dura cada día, dónde se atasca y en qué momento cierra el juego. El archivo nunca se envía por internet: se queda aquí y usted decide si lo comparte. Puede cambiarlo cuando quiera en Opciones.","If you agree, the game writes to a file on this computer how long each day takes, where you get stuck and when you close the game. The file is never sent over the internet: it stays here and you decide whether to share it. You can change this at any time in Options."
+SESSION_LOG_YES,"Sí, guardar el registro","Yes, keep the log"
+SESSION_LOG_NO,"No, gracias","No, thanks"
+OPT_SESSION_LOG,Registro de la sesión (solo en esta computadora),Session log (only on this computer)
+BUG_REPORT_SAVED,"Reporte guardado (captura, registro y versión) en: %s","Report saved (screenshot, log and version) to: %s"
+BUG_REPORT_FAILED,No se pudo guardar el reporte,The report could not be saved
+ACTION_BUG_REPORT,Reportar un error (tecla fija),Report a bug (fixed key)

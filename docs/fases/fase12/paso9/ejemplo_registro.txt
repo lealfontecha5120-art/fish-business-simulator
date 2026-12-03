@@ -1,0 +1,5 @@
+00:00:21  Empieza la sesión · versión 0.12.0-fase12 · Godot 4.7.2-stable (official) · Linux · idioma es · ventana (1600, 900) · texto 100 % · calidad 1
+00:00:22  Empieza el día 1 en Barrio La Esperanza (dinero $33.00, reputación 2.5)
+00:00:22  Objetivo: «Vaya al camión blanco del MAYORISTA (dese la vuelta: está cruzando la calle) y compre pescado»
+00:01:26  F8: reporte de error guardado en user://reportes/reporte_2026-12-03_02-47-00_989
+00:01:34  Sale del juego: día 1, 06:04 (el día no ha empezado o ya terminó), Barrio La Esperanza, objetivo «Vaya al camión blanco del MAYORISTA (dese la vuelta: está cruzando la calle) y compre pescado»

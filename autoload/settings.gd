@@ -108,6 +108,8 @@ const DEFAULTS := {
 	"reduce_motion": false,
 	"subtitles": false,
 	"pad_sensitivity": 1.0,
+	# Registro de la sesión para las pruebas con jugadores (Paso 9): -1 sin preguntar, 0 no, 1 sí.
+	"session_log": -1,
 }
 
 ## Gráficos por calidad (Baja, Media, Alta, Ultra). Baja se queda liviana: sin MSAA, sombra de
@@ -180,6 +182,7 @@ const RANGES := {
 	"volume_sfx": [0.0, 1.0],
 	"ui_scale": [0.85, 1.4],
 	"pad_sensitivity": [0.3, 3.0],
+	"session_log": [-1, 1],
 }
 
 const CONTROLS_SECTION := "controls"
@@ -727,6 +730,7 @@ func ensure_input_actions() -> void:
 	_action("stress_test", [_key(KEY_F4)])
 	_action("photo_mode", [_key(KEY_F10)])
 	_action("screenshot", [_key(KEY_F12)])
+	_action("bug_report", [_key(KEY_F8)])
 	# Los menús de Godot no traen botones de mando para aceptar y volver: A acepta, B vuelve.
 	_add_event_if_missing("ui_accept", _joy(JOY_BUTTON_A))
 	_add_event_if_missing("ui_cancel", _joy(JOY_BUTTON_B))
@@ -829,7 +833,7 @@ func get_binding_text(action: String, allow_pad := true) -> String:
 
 
 ## Teclas fijas que no se pueden usar para otra acción (pausa, FPS, prueba de carga, foto, captura).
-const RESERVED_ACTIONS: Array[String] = ["pause", "toggle_fps", "stress_test", "photo_mode", "screenshot"]
+const RESERVED_ACTIONS: Array[String] = ["pause", "toggle_fps", "stress_test", "photo_mode", "screenshot", "bug_report"]
 
 
 ## Teclas fijas del modo construir (rotar, vender, girar la cámara) y las acciones reasignables

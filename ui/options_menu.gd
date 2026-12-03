@@ -108,6 +108,12 @@ func _ready() -> void:
 	_add_slider(grid, "OPT_VOLUME_MASTER", "volume_master", 0.0, 1.0, 0.05, "%d %%", 100.0)
 	_add_slider(grid, "OPT_VOLUME_MUSIC", "volume_music", 0.0, 1.0, 0.05, "%d %%", 100.0)
 	_add_slider(grid, "OPT_VOLUME_SFX", "volume_sfx", 0.0, 1.0, 0.05, "%d %%", 100.0)
+	# Registro de la sesión para las pruebas con jugadores (Paso 9): solo en el PC, nunca se envía.
+	_add_label(grid, "OPT_SESSION_LOG")
+	var log_check := CheckButton.new()
+	log_check.button_pressed = int(Settings.get_value("session_log")) == 1
+	log_check.toggled.connect(func(on: bool) -> void: Settings.set_value("session_log", 1 if on else 0))
+	grid.add_child(log_check)
 
 	# Cambiar teclas, Accesibilidad y, desde el menú principal, la Prueba de rendimiento (G1), lado a lado: así
 	# Opciones sigue cabiendo en la Steam Deck al 120 %. Gráficos avanzados (G8) va junto a la calidad.

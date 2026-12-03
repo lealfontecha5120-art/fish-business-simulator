@@ -23,6 +23,7 @@ GameState="*res://autoload/game_state.gd"
 Audio="*res://autoload/audio.gd"
 SteamService="*res://autoload/steam_service.gd"
 ScreenFade="*res://autoload/screen_fade.gd"
+SessionLog="*res://autoload/session_log.gd"
 
 [display]
 
@@ -32,6 +33,10 @@ window/size/window_width_override=1600
 window/size/window_height_override=900
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[editor]
+
+export/convert_text_resources_to_binary=false
 
 [gui]
 

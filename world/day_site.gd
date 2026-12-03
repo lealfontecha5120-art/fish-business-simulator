@@ -230,6 +230,7 @@ var guide_arrow: GuideArrow
 func _on_objective_tick() -> void:
 	var text := get_objective_text()
 	hud.set_objective(text)
+	SessionLog.objective(text)
 	if text != _last_objective:
 		_lost_seconds = 0.0
 	else:
@@ -254,6 +255,8 @@ func _on_objective_tick() -> void:
 		_arrow_seconds = 0.0
 		show = false
 	guide_arrow.point_at(target if show else null)
+	if show and shown_on == null:
+		SessionLog.arrow(target)
 	if guide_arrow.visible:
 		_arrow_seconds += 0.3
 

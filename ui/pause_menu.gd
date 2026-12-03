@@ -50,6 +50,7 @@ func _ready() -> void:
 	var quit_button := UIStyle.make_button("MENU_QUIT_LOSE_DAY")
 	quit_button.custom_minimum_size.x = 520
 	quit_button.pressed.connect(func() -> void:
+		SessionLog.closing("Sale del juego desde la pausa")
 		Settings.flush()
 		get_tree().quit())
 	column.add_child(quit_button)
@@ -145,5 +146,6 @@ func _close_options() -> void:
 
 
 func _go_to_main_menu() -> void:
+	SessionLog.write("Sale al menú principal desde la pausa: %s" % SessionLog.context_line())
 	get_tree().paused = false
 	LoadingScreen.change_scene(get_tree(), MAIN_MENU_SCENE)

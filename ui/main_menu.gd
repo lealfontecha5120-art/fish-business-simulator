@@ -13,6 +13,11 @@ var _confirm_text: Label
 var _confirm_no: Button
 ## Qué hacer si se responde "Sí" en la pregunta de confirmación.
 var _confirm_action := Callable()
+## Pregunta del registro de la sesión (Paso 9), antes de jugar la primera vez.
+var _log_root: Control
+var _log_no: Button
+## Escena a la que se va después de responder.
+var _log_scene := ""
 var _slots_root: Control
 var _slots_title: Label
 var _slots_box: VBoxContainer
@@ -80,6 +85,7 @@ func _ready() -> void:
 	_add_button(column, "MENU_OPTIONS", _open_options)
 	_add_button(column, "MENU_CREDITS", _open_credits)
 	_add_button(column, "MENU_QUIT", func() -> void:
+		SessionLog.closing("Sale del juego desde el menú principal")
 		Settings.flush()
 		get_tree().quit())
 
@@ -98,6 +104,8 @@ func _ready() -> void:
 
 	_build_slots()
 	_build_confirm()
+	_build_log_question()
+	SessionLog.at_main_menu()
 	# Entrada (Paso 7): fundido desde el negro y los botones apareciendo uno tras otro.
 	if DisplayServer.get_name() != "headless":
 		ScreenFade.fade_in(0.7)
@@ -256,7 +264,7 @@ func load_slot(n: int) -> void:
 	SaveGame.select_slot(n)
 	if SaveGame.load_into_game():
 		# Al lugar de hoy: la zona, o el local / la pescadería / la casa si eso se eligió al dormir.
-		LoadingScreen.change_scene(get_tree(), GameState.get_location_scene_path())
+		go_play(GameState.get_location_scene_path())
 	else:
 		_refresh_slots()
 
@@ -313,7 +321,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_cancel"):
 		return
 	# Esc o B: en la pregunta es "No"; en la lista de partidas, volver.
-	if _confirm_root.visible:
+	if _log_root.visible:
+		answer_log_question(false)
+		get_viewport().set_input_as_handled()
+	elif _confirm_root.visible:
 		_cancel_confirm()
 		get_viewport().set_input_as_handled()
 	elif _slots_root.visible:
@@ -343,7 +354,7 @@ func _on_continue() -> void:
 		return
 	SaveGame.select_slot(_latest)
 	if SaveGame.load_into_game():
-		LoadingScreen.change_scene(get_tree(), GameState.get_location_scene_path())
+		go_play(GameState.get_location_scene_path())
 	else:
 		_continue_button.text = tr("MENU_SAVE_BROKEN")
 		_continue_button.disabled = true
@@ -370,7 +381,40 @@ func _start_new_game(n: int) -> void:
 	SaveGame.select_slot(n)
 	GameState.new_game()
 	SaveGame.save()
-	LoadingScreen.change_scene(get_tree(), GameState.get_zone().scene_path)
+	go_play(GameState.get_zone().scene_path)
+
+
+## Va a jugar. La primera vez pregunta antes si se guarda el registro de la sesión (Paso 9).
+func go_play(scene_path: String) -> void:
+	if int(Settings.get_value("session_log")) < 0:
+		_log_scene = scene_path
+		_slots_root.visible = false
+		_menu_root.visible = false
+		_confirm_root.visible = false
+		_log_root.visible = true
+		_grab_later(_log_no)
+		return
+	# Con la pantalla de carga (G2).
+	LoadingScreen.change_scene(get_tree(), scene_path)
+
+
+func _build_log_question() -> void:
+	_log_root = _dimmed_page()
+	var column := UIStyle.make_centered_panel(_log_root, 760.0)
+	column.add_child(UIStyle.make_title("SESSION_LOG_TITLE", UIStyle.SIZE_SECTION))
+	var text := UIStyle.make_title("SESSION_LOG_ASK", UIStyle.SIZE_TEXT)
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.custom_minimum_size.x = 700
+	column.add_child(text)
+	_add_button(column, "SESSION_LOG_YES", answer_log_question.bind(true))
+	_log_no = _add_button(column, "SESSION_LOG_NO", answer_log_question.bind(false))
+
+
+func answer_log_question(yes: bool) -> void:
+	Settings.set_value("session_log", 1 if yes else 0)
+	_log_root.visible = false
+	if _log_scene != "":
+		LoadingScreen.change_scene(get_tree(), _log_scene)
 
 
 func _open_credits() -> void:

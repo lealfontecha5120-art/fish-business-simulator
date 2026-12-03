@@ -130,7 +130,7 @@ func _test_input_actions() -> void:
 	print("-- Controles")
 	for action in ["move_forward", "move_back", "move_left", "move_right", "look_up",
 			"look_down", "look_left", "look_right", "jump", "sprint", "interact", "throw",
-			"toggle_camera", "pause", "toggle_help", "toggle_fps", "stress_test", "offer_extra", "tablet", "build_mode", "build_rotate", "build_sell", "build_undo", "camera_left", "camera_right"]:
+			"toggle_camera", "pause", "toggle_help", "toggle_fps", "stress_test", "offer_extra", "tablet", "build_mode", "build_rotate", "build_sell", "build_undo", "camera_left", "camera_right", "bug_report"]:
 		check(InputMap.has_action(action) and not InputMap.action_get_events(action).is_empty(),
 			"acción '%s' registrada con al menos un control" % action)
 

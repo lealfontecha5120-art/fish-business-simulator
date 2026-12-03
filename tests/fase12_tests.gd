@@ -66,6 +66,12 @@ func run() -> void:
 	_test_steam_deck_basics()
 	_test_map_lots_clear_of_names()
 	await _test_summary_width_140()
+	# Paso 9: kit de pruebas con jugadores.
+	await _test_session_log_consent()
+	await _test_session_log_contents()
+	await _test_bug_report()
+	_test_no_network()
+	_test_export_settings()
 	SaveGame.newer_version_loaded = 0
 	GameState.new_game()
 
@@ -2688,3 +2694,304 @@ func _p8_files(dir_path: String) -> Array[String]:
 		if f.get_extension() in ["gd", "tscn"]:
 			out.append(dir_path.path_join(f))
 	return out
+
+
+# --- Paso 9: kit de pruebas con jugadores ----------------------------------------------------------
+
+const P9_LOG_DIR := "user://test_registro"
+const P9_REPORT_DIR := "user://test_reportes"
+
+
+## Las pruebas escriben el registro y los reportes en carpetas aparte (no tocan las del jugador).
+func _p9_dirs(on: bool) -> void:
+	SessionLog.log_dir = P9_LOG_DIR if on else SessionLog.LOG_DIR
+	SessionLog.report_dir = P9_REPORT_DIR if on else SessionLog.REPORT_DIR
+	if not on:
+		for dir_path in [P9_LOG_DIR, P9_REPORT_DIR]:
+			_p9_remove_tree(ProjectSettings.globalize_path(dir_path))
+
+
+func _p9_remove_tree(abs_path: String) -> void:
+	var dir := DirAccess.open(abs_path)
+	if dir == null:
+		return
+	for sub in dir.get_directories():
+		_p9_remove_tree(abs_path.path_join(sub))
+	for f in dir.get_files():
+		dir.remove(f)
+	DirAccess.remove_absolute(abs_path)
+
+
+func _p9_report_folders() -> Array:
+	var dir := DirAccess.open(P9_REPORT_DIR)
+	return [] if dir == null else Array(dir.get_directories()).filter(func(n: String) -> bool: return n.begins_with("reporte_"))
+
+
+func _p9_log_text() -> String:
+	return FileAccess.get_file_as_string(SessionLog.path) if SessionLog.path != "" else ""
+
+
+## Antes de jugar la primera vez se pregunta si se guarda el registro; sin aceptar no se escribe nada.
+## B (o Esc) es "No"; la respuesta queda en Opciones y ahí se cambia.
+func _test_session_log_consent() -> void:
+	print("-- Fase 12: registro de la sesión solo si el jugador acepta")
+	_p9_dirs(true)
+	check(int(Settings.DEFAULTS.session_log) == -1, "de fábrica el registro está sin preguntar")
+	Settings.set_value("session_log", -1)
+	check(not SessionLog.enabled() and SessionLog.path == "", "sin preguntar no hay registro")
+	var menu: Node = load("res://ui/main_menu.tscn").instantiate()
+	add_child(menu)
+	await get_tree().process_frame
+	# Una escena vacía: en las pruebas no se cambia de escena al responder.
+	menu.go_play("")
+	await get_tree().process_frame
+	check(menu._log_root.visible and not menu._menu_root.visible and get_viewport().gui_get_focus_owner() == menu._log_no,
+		"al ir a jugar por primera vez sale la pregunta, con el foco en 'No, gracias'")
+	var root := get_tree().root
+	var old_size := root.size
+	var old_scale := root.content_scale_factor
+	root.size = Vector2i(1280, 800)
+	root.content_scale_factor = 1.2
+	var cut: Array[String] = []
+	for lang in ["es", "en"]:
+		Settings.set_value("language", lang)
+		root.content_scale_factor = 1.2  # Cambiar una opción vuelve a poner el tamaño del texto de Opciones.
+		await _expect_fits(menu._log_root, "pregunta del registro (%s)" % lang, cut)
+	Settings.set_value("language", "es")
+	root.size = old_size
+	root.content_scale_factor = old_scale
+	check(cut.is_empty(), "la pregunta cabe en la Steam Deck en español e inglés %s" % [cut])
+	_p7_push(_p7_pad(JOY_BUTTON_B))
+	await get_tree().process_frame
+	check(not menu._log_root.visible and int(Settings.get_value("session_log")) == 0 and SessionLog.path == "",
+		"B responde que no: no se guarda nada")
+	Settings.set_value("session_log", -1)
+	menu.go_play("")
+	await get_tree().process_frame
+	var yes: Button = menu._log_root.find_children("*", "Button", true, false).filter(
+		func(b: Button) -> bool: return b.text == "SESSION_LOG_YES")[0]
+	yes.pressed.emit()
+	check(int(Settings.get_value("session_log")) == 1 and SessionLog.path.begins_with(P9_LOG_DIR)
+		and FileAccess.file_exists(SessionLog.path), "al aceptar se abre un archivo de registro en la carpeta del juego")
+	check(_p9_log_text().contains("Empieza la sesión") and _p9_log_text().contains(str(ProjectSettings.get_setting("application/config/version"))),
+		"el registro empieza con la versión del juego")
+	menu.queue_free()
+	await get_tree().process_frame
+	# Opciones: la casilla muestra la respuesta y la cambia.
+	var options := OptionsMenu.new()
+	add_child(options)
+	var box: CheckButton = null
+	var labels := options.find_children("*", "Label", true, false)
+	for l in labels:
+		if (l as Label).text == "OPT_SESSION_LOG":
+			var parent := l.get_parent()
+			box = parent.get_child(l.get_index() + 1) as CheckButton
+	check(box != null and box.button_pressed, "en Opciones está la casilla del registro, marcada")
+	if box:
+		var old_path := SessionLog.path
+		box.button_pressed = false
+		check(int(Settings.get_value("session_log")) == 0 and SessionLog.path == "", "al desmarcarla se deja de escribir")
+		check(FileAccess.get_file_as_string(old_path).contains("El jugador apagó el registro"), "el archivo dice que se apagó")
+		box.button_pressed = true
+		check(SessionLog.path != "" and SessionLog.path != old_path, "al marcarla otra vez empieza otro archivo")
+	options.free()
+	Settings.set_value("session_log", 0)
+	_p9_dirs(false)
+
+
+## Lo que pide el Paso 9: tiempo por día, dónde se atasca y en qué momento cierra el juego.
+func _test_session_log_contents() -> void:
+	print("-- Fase 12: qué anota el registro de la sesión")
+	_p9_dirs(true)
+	GameState.new_game()
+	Settings.set_value("session_log", 1)
+	GameState.day_started.emit(GameState.day)
+	SessionLog.objective("Venda 3 pescados más")
+	SessionLog.objective("Venda 2 pescados más")
+	SessionLog.objective("Prepare el pedido del cliente")
+	var arrow_target := Node3D.new()
+	arrow_target.name = "Mesa"
+	SessionLog.arrow(arrow_target)
+	arrow_target.free()
+	# Atascado: el mismo objetivo mucho rato jugando (sin pausa).
+	GameState.day_running = true
+	SessionLog._objective_seconds = SessionLog.STUCK_SECONDS - 0.001
+	await get_tree().process_frame
+	await get_tree().process_frame
+	get_tree().paused = true
+	var stuck_seconds := SessionLog._objective_seconds
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(is_equal_approx(SessionLog._objective_seconds, stuck_seconds), "en pausa no cuenta como atascado")
+	get_tree().paused = false
+	GameState.day_running = false
+	# Un fin de día completo (con un resumen a medias, un resumen abierto de otra prueba se caía).
+	var day_end := GameState.get_summary()
+	day_end["profit"] = 42.0
+	day_end["served"] = 7
+	GameState.day_ended.emit(day_end)
+	SessionLog._notification(NOTIFICATION_WM_CLOSE_REQUEST)
+	var text := _p9_log_text()
+	var lines := text.split("\n", false)
+	check(text.contains("Empieza el día 1 en "), "anota cuándo empieza cada día y dónde")
+	check(text.count("Objetivo: «Venda") == 1 and text.contains("Objetivo: «Prepare el pedido del cliente»"),
+		"anota el objetivo cuando cambia (si solo cambia un número, no)")
+	check(text.contains("Sale la flecha dorada sobre «Mesa»"), "anota cuándo sale la flecha dorada")
+	check(text.contains("Atascado: 3 min jugando con el mismo objetivo: «Prepare el pedido del cliente»"), "anota dónde se atasca")
+	check(text.contains("Termina el día 1: duró ") and text.contains("en pausa o menús") and text.contains("atendidos 7"),
+		"anota cuánto duró el día (y cuánto en pausa)")
+	check(lines.size() > 0 and lines[-1].contains("Cierra la ventana del juego: día 1"), "la última línea dice en qué momento cerró el juego")
+	var stamp := RegEx.create_from_string("^[0-9]{2}:[0-9]{2}:[0-9]{2}  ")
+	var line_ok := Array(lines).all(func(l: String) -> bool: return stamp.search(l) != null)
+	check(line_ok, "cada línea empieza con la hora de la sesión")
+	# Solo se guardan los últimos registros.
+	for i in SessionLog.KEEP_LOGS + 3:
+		var f := FileAccess.open("%s/sesion_2000-01-01_00-00-%02d_000.txt" % [P9_LOG_DIR, i], FileAccess.WRITE)
+		f.store_line("viejo")
+		f.close()
+	SessionLog._prune(P9_LOG_DIR, SessionLog.KEEP_LOGS)
+	var left := DirAccess.get_files_at(P9_LOG_DIR)
+	check(left.size() == SessionLog.KEEP_LOGS and not Array(left).has("sesion_2000-01-01_00-00-00_000.txt"),
+		"se guardan solo los últimos %d registros (se borran los más viejos)" % SessionLog.KEEP_LOGS)
+	# Revisión del Paso 9, ronda 2: con el reloj del PC atrás (registros con fecha "del futuro"), el registro
+	# que se acaba de abrir no se borra al podar.
+	for i in SessionLog.KEEP_LOGS:
+		var future := FileAccess.open("%s/sesion_2099-01-01_00-00-%02d_000.txt" % [P9_LOG_DIR, i], FileAccess.WRITE)
+		future.store_line("del futuro")
+		future.close()
+	SessionLog._open()
+	left = DirAccess.get_files_at(P9_LOG_DIR)
+	check(SessionLog.path != "" and FileAccess.file_exists(SessionLog.path) and _p9_log_text().contains("Empieza la sesión")
+		and left.size() == SessionLog.KEEP_LOGS,
+		"con el reloj del PC atrás, el registro nuevo no se borra al podar (quedan %d)" % left.size())
+	# Ronda 3: la sesión siguiente tampoco borra la anterior (primero se van los "del futuro"), y lo que no es un
+	# registro no se toca.
+	for other in ["LEEME.txt", "notas_de_la_prueba.txt"]:
+		FileAccess.open(P9_LOG_DIR.path_join(other), FileAccess.WRITE).store_string("del equipo")
+	var first_session := SessionLog.path
+	await get_tree().create_timer(0.05).timeout
+	SessionLog._open()
+	left = DirAccess.get_files_at(P9_LOG_DIR)
+	var sessions := Array(left).filter(func(n: String) -> bool: return n.begins_with("sesion_"))
+	check(SessionLog.path != first_session and FileAccess.file_exists(first_session) and FileAccess.file_exists(SessionLog.path)
+		and sessions.size() == SessionLog.KEEP_LOGS and Array(left).has("LEEME.txt") and Array(left).has("notas_de_la_prueba.txt"),
+		"la sesión siguiente no borra la anterior (se van primero los \"del futuro\": quedan %d registros) y lo que no es un registro queda" % sessions.size())
+	Settings.set_value("session_log", 0)
+	_p9_dirs(false)
+	GameState.new_game()
+
+
+## F8: una carpeta con la captura, el registro, la versión (y la partida y el registro del motor).
+func _test_bug_report() -> void:
+	print("-- Fase 12: F8 guarda un reporte de error")
+	_p9_dirs(true)
+	check(Settings.RESERVED_ACTIONS.has("bug_report") and InputMap.has_action("bug_report"), "F8 es una tecla fija")
+	var f8 := InputEventKey.new()
+	f8.physical_keycode = KEY_F8
+	f8.keycode = KEY_F8
+	check(Settings.binding_conflict("interact", f8) == "bug_report", "F8 no se puede usar para otra acción")
+	GameState.new_game()
+	SaveGame.save()
+	Settings.set_value("session_log", 0)
+	var folder := SessionLog.save_report()
+	check(folder.begins_with(P9_REPORT_DIR) and DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(folder)), "se crea la carpeta del reporte")
+	var version := FileAccess.get_file_as_string(folder + "/version.txt")
+	check(version.contains(str(ProjectSettings.get_setting("application/config/version"))) and version.contains("Tarjeta de video")
+		and version.contains("Partida: ranura"), "version.txt dice la versión, la tarjeta de video y cómo iba la partida")
+	check(FileAccess.get_file_as_string(folder + "/registro.txt").contains("apagado"), "con el registro apagado, registro.txt lo dice (y cómo iba)")
+	check(FileAccess.file_exists(folder + "/partida.json"), "el reporte lleva una copia de la partida")
+	Settings.set_value("session_log", 1)
+	SessionLog.write("Línea de prueba antes de F8")
+	var before := SessionLog.last_report
+	f8.pressed = true
+	Input.parse_input_event(f8)
+	await get_tree().process_frame
+	var release := f8.duplicate() as InputEventKey
+	release.pressed = false
+	Input.parse_input_event(release)
+	await get_tree().process_frame
+	var pressed_folder := SessionLog.last_report
+	check(pressed_folder != before and FileAccess.get_file_as_string(pressed_folder + "/registro.txt").contains("Línea de prueba antes de F8"),
+		"al pulsar F8 se guarda el reporte con el registro de la sesión")
+	check(SessionLog._toast_card.visible and SessionLog._toast.text.contains(ProjectSettings.globalize_path(pressed_folder)),
+		"un aviso dice dónde quedó el reporte")
+	check(_p9_log_text().contains("F8: reporte de error guardado"), "el registro anota el reporte")
+	# Revisión del Paso 9: otra F8 enseguida no hace otro reporte, y quedan solo los últimos 20.
+	var reports := _p9_report_folders().size()
+	Input.parse_input_event(f8)
+	await get_tree().process_frame
+	Input.parse_input_event(release)
+	await get_tree().process_frame
+	check(_p9_report_folders().size() == reports and SessionLog.last_report == pressed_folder,
+		"otra F8 enseguida no hace otro reporte (se pulsó dos veces)")
+	var base := ProjectSettings.globalize_path(P9_REPORT_DIR)
+	for i in 25:
+		var old_folder := base.path_join("reporte_2000-01-01_00-00-%02d_000" % i)
+		DirAccess.make_dir_recursive_absolute(old_folder)
+		FileAccess.open(old_folder.path_join("captura.png"), FileAccess.WRITE).store_string("x")
+	DirAccess.make_dir_recursive_absolute(base.path_join("otra_carpeta"))
+	FileAccess.open(base.path_join("otra_carpeta/nota.txt"), FileAccess.WRITE).store_string("x")
+	var newest := SessionLog.save_report()
+	var folders := _p9_report_folders()
+	check(folders.size() == SessionLog.KEEP_REPORTS and folders.has(newest.get_file()) and not folders.has("reporte_2000-01-01_00-00-00_000")
+		and DirAccess.dir_exists_absolute(base.path_join("otra_carpeta")),
+		"quedan los últimos %d reportes (se borran los más viejos; lo que no es un reporte no se toca): %d" % [SessionLog.KEEP_REPORTS, folders.size()])
+	# Revisión del Paso 9, ronda 2: con el reloj del PC atrás (reportes con fecha "del futuro"), el reporte
+	# que se acaba de hacer no se borra al podar.
+	for i in SessionLog.KEEP_REPORTS:
+		var future := base.path_join("reporte_2099-01-01_00-00-%02d_000" % i)
+		DirAccess.make_dir_recursive_absolute(future)
+		FileAccess.open(future.path_join("captura.png"), FileAccess.WRITE).store_string("x")
+	var behind := SessionLog.save_report()
+	folders = _p9_report_folders()
+	check(behind != "" and DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(behind))
+		and FileAccess.file_exists(behind + "/version.txt") and folders.has(behind.get_file())
+		and folders.size() == SessionLog.KEEP_REPORTS,
+		"con el reloj del PC atrás, el reporte nuevo no se borra al podar (quedan %d)" % folders.size())
+	# Ronda 3: los reportes siguientes tampoco borran los anteriores (primero se van los "del futuro").
+	var later_reports: Array[String] = [behind]
+	for i in 2:
+		await get_tree().create_timer(0.05).timeout
+		later_reports.append(SessionLog.save_report())
+	folders = _p9_report_folders()
+	check(later_reports.all(func(f: String) -> bool: return f != "" and folders.has(f.get_file()))
+		and folders.size() == SessionLog.KEEP_REPORTS,
+		"con el reloj atrás, tres F8 seguidas quedan las tres (se van primero los \"del futuro\"; quedan %d)" % folders.size())
+	SessionLog._toast_left = 0.0
+	SessionLog._toast_card.visible = false
+	Settings.set_value("session_log", 0)
+	SaveGame.delete()
+	_p9_dirs(false)
+	GameState.new_game()
+
+
+## Nada se envía por internet: el código del juego no usa clases de red (Steam lo maneja su cliente).
+func _test_no_network() -> void:
+	print("-- Fase 12: el juego no envía nada por internet")
+	var found: Array[String] = []
+	for dir in ["res://ui", "res://world", "res://npc", "res://player", "res://autoload", "res://data"]:
+		for path in _p8_files(dir):
+			var text := FileAccess.get_file_as_string(path)
+			for word in ["HTTPRequest", "HTTPClient", "StreamPeerTCP", "StreamPeerTLS", "TCPServer", "PacketPeerUDP", "UDPServer",
+					"WebSocketPeer", "WebRTC", "ENetConnection", "ENetMultiplayerPeer", "shell_open"]:
+				if text.contains(word):
+					found.append("%s (%s)" % [path, word])
+	check(found.is_empty(), "sin clases de red ni enlaces que abran otros programas %s" % [found])
+
+
+## El juego exportado: los recursos van como texto. Convertidos a binario, la paleta de colores
+## (art/palette.tres) perdía sus datos y en el .exe todo lo que la usa salía magenta (D-214). La prueba
+## de humo del juego exportado es tools/exportar/prueba_humo.sh.
+func _test_export_settings() -> void:
+	print("-- Fase 12: ajustes de la exportación")
+	check(ProjectSettings.get_setting("editor/export/convert_text_resources_to_binary", true) == false,
+		"al exportar, los recursos de texto no se convierten a binario (la paleta perdía sus colores)")
+	var presets := ConfigFile.new()
+	check(presets.load("res://export_presets.cfg") == OK, "existe export_presets.cfg")
+	var names: Array[String] = []
+	for section in presets.get_sections():
+		if presets.has_section_key(section, "name"):
+			names.append(str(presets.get_value(section, "name")))
+			var exclude := str(presets.get_value(section, "exclude_filter", ""))
+			check(exclude.contains("tests/*") and exclude.contains("docs/*"), "%s: no lleva las pruebas ni los documentos" % presets.get_value(section, "name"))
+	check(names.has("Windows") and names.has("Windows Demo"), "hay versión de Windows y demo (%s)" % [names])

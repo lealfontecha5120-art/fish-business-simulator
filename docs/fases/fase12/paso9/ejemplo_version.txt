@@ -1,0 +1,4 @@
+Fish Business Simulator · versión 0.12.0-fase12 · Godot 4.7.2-stable (official) · Linux · idioma es · ventana (1600, 900) · texto 100 % · calidad 1
+Tarjeta de video: llvmpipe (LLVM 20.1.2, 256 bits) (forward_plus)
+Procesador: Intel(R) Xeon(R) Processor @ 2.10GHz · 4 núcleos
+Partida: ranura 1, día 1, 06:04, Barrio La Esperanza (escena capture_registro), objetivo «Vaya al camión blanco del MAYORISTA (dese la vuelta: está cruzando la calle) y compre pescado», dinero $33.00

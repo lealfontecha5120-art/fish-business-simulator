@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Prueba de humo del juego exportado (Fase 12, Paso 9; ver docs/EXPORTAR.md).
+# Exporta el paquete de una versión (de fábrica "Windows") y abre con él, sin ventana, el menú y cada lugar
+# del juego durante unos segundos. Si alguno escribe un error, lo muestra y termina con código 1.
+# Así se encontró que, al convertir los recursos a binario, la paleta de colores perdía sus datos.
+# Uso: tools/exportar/prueba_humo.sh ["Windows" | "Windows Demo"]
+set -u
+cd "$(dirname "$0")/../.."
+PRESET="${1:-Windows}"
+# Fuera del proyecto: si no, Godot abriría el proyecto en vez del paquete exportado.
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+if ! godot --headless --path . --export-pack "$PRESET" "$TMP/juego.pck" > "$TMP/exportar.log" 2>&1; then
+	echo "No se pudo exportar \"$PRESET\":"
+	tail -20 "$TMP/exportar.log"
+	exit 1
+fi
+echo "Paquete \"$PRESET\": $(du -h "$TMP/juego.pck" | cut -f1)"
+fallos=0
+for escena in ui/main_menu world/zones/barrio world/zones/plaza world/zones/giron world/zones/floridablanca \
+		world/zones/noruega world/renovation/local_esperanza world/renovation/local_plaza world/renovation/casa_esperanza; do
+	log="$TMP/$(basename "$escena").log"
+	(cd "$TMP" && godot --headless --main-pack juego.pck --quit-after 600 "res://$escena.tscn") > "$log" 2>&1
+	errores=$(grep -c "ERROR" "$log")
+	if [ "$errores" -gt 0 ]; then
+		echo "FALLA  $escena: $errores errores"
+		grep -A1 "ERROR" "$log" | head -6
+		fallos=$((fallos + 1))
+	else
+		echo "OK     $escena"
+	fi
+done
+[ "$fallos" -eq 0 ] && echo "Todo abre sin errores." || echo "$fallos lugares con errores."
+exit $((fallos > 0))

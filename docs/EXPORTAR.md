@@ -15,6 +15,22 @@ La carpeta `builds/` no se sube a GitHub (es muy pesada). Si quieren compartir e
 
 El ícono del pez queda dentro del `.exe` sin hacer nada más: Godot 4.7 lo pone solo (ya no hace falta `rcedit`).
 
+**No cambien** la opción *Proyecto → Configuración del proyecto → Editor → Exportar → Convertir recursos de
+texto a binario* (está apagada a propósito). Si se enciende, la paleta de colores (`art/palette.tres`) pierde
+sus datos al exportar y en el `.exe` todo lo que la usa sale de color magenta (D-214).
+
+## Prueba de humo del juego exportado
+Antes de compartir un `.exe`, comprueben que el juego exportado abre todos sus lugares sin errores. Desde la
+carpeta del proyecto, en Linux o en la terminal de Git en Windows (necesita `godot` en la ruta):
+
+```bash
+tools/exportar/prueba_humo.sh
+```
+
+Exporta el paquete de la versión **Windows** (o la que se le pase, por ejemplo `"Windows Demo"`), lo abre
+sin ventana con el menú y cada lugar del juego, y dice `OK` o `FALLA` en cada uno. Termina con
+"Todo abre sin errores." si está bien.
+
 ## Prueba en el PC mínimo (pendiente desde la Fase 1)
 Requisito mínimo: i5-3550 / Ryzen 5 2500X, 8 GB, GTX 1050 / R9 270X.
 1. Abran el `.exe` en el PC más débil que tengan.
