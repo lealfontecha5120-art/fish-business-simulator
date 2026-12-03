@@ -23,9 +23,13 @@ const CONDITIONS := {
 	"manana": [8.5, GameState.Weather.SUNNY],
 	"tarde": [13.75, GameState.Weather.SUNNY],
 }
-## Vistas de las zonas: [nombre, posición, giro Y, inclinación de la cabeza, tercera persona, con interfaz].
+## Vistas de las zonas: [nombre, posición, giro Y, inclinación de la cabeza, tercera persona, con interfaz,
+## trabajando (opcional: con las manos y la herramienta en la tabla, Fase 12 G0)].
 const ZONE_VIEWS := [
 	["puesto", Vector3(0, 0.2, 3.3), 180.0, -22.0, false, true],
+	# Primera persona trabajando (Fase 12, G0): la tabla con las manos y el escamador, y la carretilla de cerca.
+	["tabla", Vector3(-0.42, 0.2, 4.15), 180.0, -42.0, false, true, true],
+	["carretilla", Vector3(0.35, 0.2, 3.95), 180.0, -40.0, false, false],
 	["mayorista", Vector3(-12, 0.2, 3.5), 0.0, 0.0, false, false],
 	["calle", Vector3(-30, 0.2, 2.5), -90.0, 0.0, false, false],
 	["tercera", Vector3(-0.5, 0.2, 2.6), 160.0, -12.0, true, false],
@@ -42,6 +46,8 @@ const INTERIOR_VIEWS := {
 	],
 	"pescaderia": [
 		["mostrador", Vector3(-0.5, 0.15, -2.0), 160.0, -12.0, false, true],
+		# La vitrina grande de cerca, como la ve el cliente (Fase 12, G0).
+		["vitrina", Vector3(1.0, 0.15, 0.8), 0.0, -42.0, false, false],
 		["puerta", Vector3(0.5, 0.15, 3.0), 10.0, -10.0, false, false],
 	],
 	"casa": [
@@ -203,6 +209,10 @@ func _shoot(view: Array, condition: String) -> void:
 	var hud := _site.hud
 	if hud.has_method("set_photo_mode"):
 		hud.set_photo_mode(not view[5])
+	# Trabajando: las manos salen con la herramienta del paso (como con el modo de un clic).
+	var working: bool = view.size() > 6 and view[6]
+	if working and "board" in _site:
+		player.interactor.auto_work_target = _site.board
 	await _settle(14)
 	# Los avisos del inicio del día no tapan la captura.
 	if view[5]:
@@ -210,6 +220,8 @@ func _shoot(view: Array, condition: String) -> void:
 	await _settle(3)
 	var path := _out.path_join("%s_%s_%s.jpg" % [_place, view[0], condition])
 	get_viewport().get_texture().get_image().save_jpg(path, 0.85)
+	if working:
+		player.interactor.auto_work_target = null
 	# Llamadas de dibujo de la vista (sirven para medir lugares que no tienen benchmark, como
 	# los interiores amoblados).
 	print("Captura: %s (llamadas de dibujo %d)" % [path,

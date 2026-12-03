@@ -1,7 +1,11 @@
 extends Node
 ## Herramienta de rendimiento: la plaza (o otra zona) con 30 personas y la carretilla llena;
 ## mide por cuadro las llamadas de dibujo (y las de las sombras), los objetos dibujados, el
-## tiempo de los scripts y los FPS.
+## tiempo de los scripts y los FPS. Desde el G0 de la Fase 12 también los monitores de proceso y física
+## (en Godot guardan el máximo de cada segundo; en el servidor incluyen el dibujo por software, así que la
+## CPU del juego sola se mide sin dibujo con tests/medir_carga.tscn), la memoria de video, los objetos del
+## motor y las compilaciones de sombreadores al dibujar mientras se mide (cada una es un tirón en el PC
+## la primera vez).
 ## Las llamadas de dibujo no dependen del PC: sirven para comparar antes y después de cada
 ## cambio. Los FPS sí dependen del PC (en un servidor sin tarjeta de video no dicen nada del
 ## juego real: hay que medirlos con F3 en el PC del jugador, ver docs/fases/FASE_11.md).
@@ -65,6 +69,9 @@ func _ready() -> void:
 	var objects := 0.0
 	var primitives := 0.0
 	var process_ms := 0.0
+	var physics_ms := 0.0
+	var cpu_max := 0.0
+	var draw_pipelines := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW))
 	var start_usec := Time.get_ticks_usec()
 	var vp := get_viewport()
 	for i in SAMPLE_FRAMES:
@@ -75,12 +82,19 @@ func _ready() -> void:
 		canvas_calls += vp.get_render_info(Viewport.RENDER_INFO_TYPE_CANVAS, Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
 		objects += Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
 		primitives += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
-		process_ms += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+		var proc := Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+		var phys := Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
+		process_ms += proc
+		physics_ms += phys
+		cpu_max = maxf(cpu_max, proc + phys)
 	var seconds := float(Time.get_ticks_usec() - start_usec) / 1000000.0
 	Engine.time_scale = 1.0
-	print("RENDIMIENTO %s %s (%s, %s, %s): llamadas de dibujo %.0f · de sombras %.0f · objetos %.0f · triángulos %.0f · scripts %.2f ms por cuadro · FPS %.1f · nodos %d · de interfaz %.0f" % [
+	print("RENDIMIENTO %s %s (%s, %s, %s): llamadas de dibujo %.0f · de sombras %.0f · objetos %.0f · triángulos %.0f · scripts %.2f ms por cuadro · FPS %.1f · nodos %d · de interfaz %.0f · monitores proceso + física %.1f ms (física %.1f; máximo de cada segundo, incluye el dibujo en el servidor; peor %.1f) · memoria de video %.0f MB · objetos del motor %d · compilaciones al dibujar %d" % [
 		zone, scene_mode, QUALITY_NAMES[quality], RenderingServer.get_current_rendering_method(),
 		RenderingServer.get_video_adapter_name(), draw_calls / SAMPLE_FRAMES, shadow_calls / SAMPLE_FRAMES,
 		objects / SAMPLE_FRAMES, primitives / SAMPLE_FRAMES, process_ms / SAMPLE_FRAMES, SAMPLE_FRAMES / seconds,
-		get_tree().get_node_count(), canvas_calls / SAMPLE_FRAMES])
+		get_tree().get_node_count(), canvas_calls / SAMPLE_FRAMES, (process_ms + physics_ms) / SAMPLE_FRAMES,
+		physics_ms / SAMPLE_FRAMES, cpu_max, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
+		int(Performance.get_monitor(Performance.OBJECT_COUNT)),
+		int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW)) - draw_pipelines])
 	get_tree().quit()
