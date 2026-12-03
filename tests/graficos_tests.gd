@@ -27,6 +27,9 @@ func run() -> void:
 	_test_particles_by_quality()
 	await _test_sun_steps()
 	_test_person_shadows_and_memory()
+	# G4: personas.
+	_test_people_build()
+	await _test_people_expressions()
 
 
 # --- G1 ----------------------------------------------------------------------------
@@ -608,3 +611,89 @@ func _test_person_shadows_and_memory() -> void:
 	check(int(ProjectSettings.get_setting("rendering/reflections/reflection_atlas/reflection_count")) <= 8,
 		"los reflejos reservan lugar para pocas sondas (los interiores usan una)")
 	holder.queue_free()
+
+
+# --- G4 ----------------------------------------------------------------------------
+
+## Cada persona sigue siendo una sola malla con un solo material, con su esqueleto de siempre, y ahora trae
+## tres expresiones (formas de mezcla). Todos los peinados, gorros y tipos de persona se arman bien.
+func _test_people_build() -> void:
+	print("-- Gráficos G4: personas (malla, esqueleto, peinados, ropa)")
+	var holder := Node3D.new()
+	add_child(holder)
+	var ok_meshes := true
+	var tops: Array[float] = []
+	var styles := ["habitual", "restaurantero", "turista", "regateador", "exigente", "boda", "influencer",
+		"asistente", "aseador", "inspector", "domiciliario", "ladron", ""]
+	var hairstyles := ["short", "long", "bun", "bald", "ponytail", "curly", "braids"]
+	var hats := [CustomerType.Hat.NONE, CustomerType.Hat.CAP, CustomerType.Hat.CHEF, CustomerType.Hat.SUN_HAT,
+		CustomerType.Hat.SCARF]
+	var i := 0
+	for style: String in styles:
+		for hair: String in hairstyles:
+			var look := NpcVisuals.Look.random(style)
+			look.hairstyle = hair
+			look.hat = hats[i % hats.size()]
+			i += 1
+			var person := Node3D.new()
+			holder.add_child(person)
+			var model := NpcVisuals.build_person(person, look, false)
+			var mi := model.get_node("Skeleton/BodyMesh") as MeshInstance3D
+			var mesh := mi.mesh as ArrayMesh
+			if mesh == null or mesh.get_surface_count() != 1 or mesh.get_blend_shape_count() != 3 \
+					or mesh.surface_get_material(0) != ArtMaterials.vertex(ArtMaterials.Kind.MATTE):
+				ok_meshes = false
+				print("   mal armada: %s / %s" % [style, hair])
+			tops.append(float(model.get_meta(&"top", 0.0)) / model.scale.y)
+	check(ok_meshes, "cada persona es una malla con un material y tres expresiones (%d combinaciones de tipo y peinado)" % i)
+	check(tops.min() > 1.65 and tops.max() < 2.0, "lo más alto de cada persona queda entre la cabeza y el gorro de chef")
+	var skel := holder.get_child(0).get_node("Model/Skeleton") as Skeleton3D
+	var bones: Array[String] = []
+	for b in skel.get_bone_count():
+		bones.append(skel.get_bone_name(b))
+	check(bones == NpcVisuals.BONE_NAMES, "el esqueleto es el de siempre (los gestos de la Fase 11 siguen sirviendo)")
+	var body := CharacterBody3D.new()
+	holder.add_child(body)
+	NpcVisuals.build(body, Color.WHITE, CustomerType.Hat.NONE, Color.BLACK, null, "habitual")
+	var shape := (body.get_child(0) as CollisionShape3D).shape as CapsuleShape3D
+	check(shape != null and is_equal_approx(shape.radius, 0.3) and is_equal_approx(shape.height, 1.7),
+		"la cápsula de choque no cambia")
+	holder.queue_free()
+
+
+## La cara cambia con el ánimo: sonrisa al pagar, ceño fruncido bravo o impaciente, la boca se mueve al
+## regatear; tranquila, una sonrisa leve.
+func _test_people_expressions() -> void:
+	print("-- Gráficos G4: expresiones de la cara")
+	check(NpcAnimator.face_targets(&"happy", 0.0)[0] > 0.9 and NpcAnimator.face_targets(&"angry", 0.0)[1] > 0.9
+		and NpcAnimator.face_targets(&"impatient", 0.0)[1] > 0.4 and NpcAnimator.face_targets(&"", 0.0)[0] > 0.1,
+		"cada ánimo tiene su expresión")
+	var talking: Array[float] = []
+	for t in [0.0, 0.05, 0.1, 0.15, 0.2]:
+		talking.append(NpcAnimator.face_targets(&"haggle", t)[2])
+	check(talking.max() - talking.min() > 0.3, "al regatear la boca se abre y se cierra (habla)")
+	var body := MoodBodyG4.new()
+	add_child(body)
+	NpcVisuals.build(body, Color.WHITE, CustomerType.Hat.NONE, Color.BLACK, null, "habitual")
+	var anim := body.get_node("Animator") as NpcAnimator
+	body.mood = &"happy"
+	for k in 30:
+		await get_tree().process_frame
+		anim._process(0.05)
+	var smile := anim.get_expression(&"smile")
+	body.mood = &"angry"
+	for k in 30:
+		anim._process(0.05)
+	var frown := anim.get_expression(&"frown")
+	var smile_after := anim.get_expression(&"smile")
+	check(smile > 0.8 and frown > 0.8 and smile_after < 0.2,
+		"contenta sonríe (%.2f) y brava frunce el ceño (%.2f; la sonrisa baja a %.2f)" % [smile, frown, smile_after])
+	body.queue_free()
+	await get_tree().process_frame
+
+
+class MoodBodyG4 extends CharacterBody3D:
+	var mood: StringName = &""
+
+	func get_mood() -> StringName:
+		return mood

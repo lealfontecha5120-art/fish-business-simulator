@@ -72,6 +72,12 @@ const VIEW_RADIUS := 1.6
 static var _view_frame := -1
 static var _view_cam := 0
 static var _view_planes: Array[Plane] = []
+## Cara (G4): la malla de la persona y sus expresiones (NpcVisuals.EXPRESSIONS: sonrisa, enojo y boca
+## abierta), con el peso que tiene cada una ahora. Cambian suave según el ánimo.
+var _face: MeshInstance3D
+var _face_index: Array[int] = [-1, -1, -1]
+var _face_weight: Array[float] = [0.0, 0.0, 0.0]
+
 ## Dónde quedan las manos en la pose de reposo (en el espacio del modelo, como en NpcVisuals).
 const HAND_R := Vector3(0.26, 0.8, -0.02)
 const HAND_L := Vector3(-0.26, 0.8, -0.02)
@@ -94,6 +100,12 @@ func _ready() -> void:
 		_extras = model.get_meta(&"extras", [])
 	_rng.seed = hash(_body.get_instance_id())
 	_time = _rng.randf() * 10.0
+	_face = _body.get_node_or_null("Model/Skeleton/BodyMesh") as MeshInstance3D
+	if _face and _face.mesh and _face.mesh.get_blend_shape_count() > 0:
+		for i in NpcVisuals.EXPRESSIONS.size():
+			_face_index[i] = _face.find_blend_shape_by_name(NpcVisuals.EXPRESSIONS[i])
+	else:
+		_face = null
 
 
 func _process(delta: float) -> void:
@@ -140,6 +152,7 @@ func _process(delta: float) -> void:
 	_base_pose(walking, delta)
 	_mood_pose(walking)
 	_apply()
+	_update_face(delta)
 	_update_mop()
 
 
@@ -521,3 +534,47 @@ func get_angle(part: String) -> float:
 		return _skeleton.get_bone_pose_rotation(_bones[part]).get_euler().x
 	var node: Node3D = _parts.get(part)
 	return node.rotation.x if node else 0.0
+
+
+## Expresión que corresponde a cada ánimo (G4): pesos de [sonrisa, enojo, boca abierta]. Tranquila, una
+## sonrisa leve; contenta al pagar, sonrisa entera; brava o impaciente, el ceño fruncido; regateando, habla
+## (la boca se abre y se cierra).
+static func face_targets(mood: StringName, time: float) -> Array[float]:
+	match mood:
+		&"happy", &"paid":
+			return [1.0, 0.0, 0.15]
+		&"grumble":
+			return [0.0, 0.55, 0.0]
+		&"angry":
+			return [0.0, 1.0, 0.0]
+		&"impatient":
+			return [0.0, 0.6, 0.0]
+		&"haggle":
+			return [0.35, 0.0, 0.5 + 0.5 * sin(time * 14.0)]
+		&"inspect":
+			return [0.0, 0.3, 0.0]
+		&"run":
+			return [0.0, 0.4, 0.6]
+		&"work_knife", &"work_mop":
+			return [0.1, 0.0, 0.0]
+	return [0.25, 0.0, 0.0]
+
+
+func _update_face(delta: float) -> void:
+	if _face == null:
+		return
+	var target := face_targets(_mood, _time)
+	var k := clampf(delta * 8.0, 0.0, 1.0)
+	for i in _face_index.size():
+		if _face_index[i] < 0:
+			continue
+		var w := lerpf(_face_weight[i], target[i], k)
+		if absf(w - _face_weight[i]) > 0.002:
+			_face_weight[i] = w
+			_face.set_blend_shape_value(_face_index[i], w)
+
+
+## Peso de una expresión ahora (para las pruebas).
+func get_expression(name: StringName) -> float:
+	var i := NpcVisuals.EXPRESSIONS.find(name)
+	return _face_weight[i] if i >= 0 else 0.0

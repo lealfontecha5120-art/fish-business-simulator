@@ -206,6 +206,10 @@ func _build_hand(right: bool) -> Node3D:
 		# Puño cerrado (agarra el mango) y el pulgar por encima.
 		mb.add_sphere(0.05, Vector3(0, 0, -0.03), skin, Vector3(1.0, 0.85, 1.05), 10, 6)
 		mb.add_capsule_rotated(0.016, 0.06, Vector3(-0.03, 0.03, -0.06), skin, Vector3(PI * 0.5, 0.35, 0), Vector3.ONE)
+		# Dedos doblados alrededor del mango (G4): se ven los nudillos, como en las manos de la gente.
+		for i in 4:
+			var x := -0.027 + i * 0.018
+			mb.add_capsule_rotated(0.011, 0.034, Vector3(x, -0.018, -0.066), skin, Vector3(0.35, 0, 0), Vector3.ONE)
 	else:
 		# Mano abierta: palma y cuatro dedos juntos, un poco curvos; el pulgar abierto.
 		mb.add_sphere(0.048, Vector3(0, -0.005, -0.03), skin, Vector3(1.0, 0.45, 1.1), 10, 6)

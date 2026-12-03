@@ -223,15 +223,20 @@ func add_strip(tops: PackedVector3Array, bottoms: PackedVector3Array, top_color:
 	var st := _surface(kind)
 	var base: int = _counts[kind]
 	var last := tops.size() - 1
+	var bones := PackedInt32Array([bone, 0, 0, 0])
 	for i in tops.size():
 		var along := tops[mini(i + 1, last)] - tops[maxi(i - 1, 0)]
 		var normal := along.cross(tops[i] - bottoms[i]).normalized()
-		st.set_color(top_color)
-		st.set_normal(normal)
-		st.add_vertex(tops[i])
-		st.set_color(bottom_color)
-		st.set_normal(normal)
-		st.add_vertex(bottoms[i])
+		for k in 2:
+			st.set_color(top_color if k == 0 else bottom_color)
+			st.set_normal(normal)
+			# En las personas (con huesos) también va pegada a su hueso (G4: la boca).
+			if uv2 != null:
+				st.set_uv2(uv2)
+			if bone >= 0:
+				st.set_bones(bones)
+				st.set_weights(_one_weight)
+			st.add_vertex(tops[i] if k == 0 else bottoms[i])
 	for i in last:
 		var t := base + i * 2
 		for index in [t, t + 2, t + 1, t + 1, t + 2, t + 3]:
@@ -242,6 +247,52 @@ func add_strip(tops: PackedVector3Array, bottoms: PackedVector3Array, top_color:
 
 func is_empty() -> bool:
 	return _count == 0
+
+
+## Partes con nombre (G4): los vértices que se agregan entre mark_begin(nombre) y mark_end(nombre) quedan
+## marcados para moverlos en las formas de mezcla (las expresiones de la cara). Solo en lo mate.
+var _marks := {}
+
+
+func mark_begin(part: String) -> void:
+	_marks[part] = Vector2i(int(_counts.get(ArtMaterials.Kind.MATTE, 0)), -1)
+
+
+func mark_end(part: String) -> void:
+	var range_of: Vector2i = _marks[part]
+	_marks[part] = Vector2i(range_of.x, int(_counts.get(ArtMaterials.Kind.MATTE, 0)))
+
+
+## Como commit() para una malla de un solo material (lo mate), con formas de mezcla: `shapes` es
+## nombre de la forma → Callable(punto: Vector3, parte: String) -> Vector3, que dice dónde queda cada vértice de
+## las partes marcadas en esa forma (los demás no se mueven). Sirve para las caras de la gente: una sola malla y
+## un solo material, y la expresión cambia con el peso de cada forma.
+func commit_with_shapes(shapes: Dictionary) -> ArrayMesh:
+	var mesh := ArrayMesh.new()
+	if not _surfaces.has(ArtMaterials.Kind.MATTE) or _surfaces.size() != 1:
+		return commit()
+	var arrays: Array = (_surfaces[ArtMaterials.Kind.MATTE] as SurfaceTool).commit_to_arrays()
+	var base: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var blend: Array = []
+	for shape_name: String in shapes:
+		mesh.add_blend_shape(shape_name)
+		var moved := base.duplicate()
+		var mover: Callable = shapes[shape_name]
+		for part: String in _marks:
+			var range_of: Vector2i = _marks[part]
+			for i in range(range_of.x, maxi(range_of.y, range_of.x)):
+				moved[i] = mover.call(base[i], part)
+		var shape_arrays := []
+		shape_arrays.resize(Mesh.ARRAY_MAX)
+		shape_arrays[Mesh.ARRAY_VERTEX] = moved
+		shape_arrays[Mesh.ARRAY_NORMAL] = arrays[Mesh.ARRAY_NORMAL]
+		if arrays[Mesh.ARRAY_TANGENT] != null:
+			shape_arrays[Mesh.ARRAY_TANGENT] = arrays[Mesh.ARRAY_TANGENT]
+		blend.append(shape_arrays)
+	mesh.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_NORMALIZED
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, blend)
+	mesh.surface_set_material(0, ArtMaterials.vertex(ArtMaterials.Kind.MATTE))
+	return mesh
 
 
 ## Crea la malla final: una parte por material base usado, con su material compartido de

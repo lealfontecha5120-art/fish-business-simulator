@@ -76,6 +76,19 @@ func _ready() -> void:
 		t += get_process_delta_time()
 	await get_tree().process_frame
 	get_viewport().get_texture().get_image().save_png(out.path_join("animacion_gente.png"))
+	# De cerca (G4): caras con su expresión, manos, pelo y zapatos. Dos tomas: las caras y de cuerpo entero.
+	cam.fov = 32
+	cam.position = Vector3(-0.42, 1.58, 2.3)
+	cam.look_at(Vector3(-0.42, 1.5, 0))
+	await get_tree().process_frame
+	await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png(out.path_join("caras.png"))
+	cam.position = Vector3(1.7, 1.0, 3.2)
+	cam.look_at(Vector3(1.7, 0.85, 0))
+	cam.fov = 45
+	await get_tree().process_frame
+	await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png(out.path_join("cuerpos.png"))
 	# Manos de primera persona con cada herramienta (una foto por herramienta).
 	for b in bodies:
 		b.queue_free()
