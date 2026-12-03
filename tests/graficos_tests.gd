@@ -1207,19 +1207,19 @@ func _test_workstation() -> void:
 func _test_short_bubbles() -> void:
 	print("-- Gráficos G5: globos cortos con barra de paciencia")
 	# Con los colores para daltonismo (Paso 8) la barra va de naranja (vacía) a azul (llena), no de rojo a verde.
-	var bar := PatienceBar.new()
-	add_child(bar)
+	var cb_bar := PatienceBar.new()
+	add_child(cb_bar)
 	var was_cb := bool(Settings.get_value("colorblind"))
 	Settings.set_value("colorblind", true)
-	bar.set_value(0.0)
-	var empty_cb := bar._fill.modulate
-	bar.set_value(1.0)
-	var full_cb := bar._fill.modulate
+	cb_bar.set_value(0.0)
+	var empty_cb := cb_bar._fill.modulate
+	cb_bar.set_value(1.0)
+	var full_cb := cb_bar._fill.modulate
 	Settings.set_value("colorblind", false)
-	bar.set_value(0.0)
-	var empty_normal := bar._fill.modulate
+	cb_bar.set_value(0.0)
+	var empty_normal := cb_bar._fill.modulate
 	Settings.set_value("colorblind", was_cb)
-	bar.queue_free()
+	cb_bar.queue_free()
 	check(full_cb.is_equal_approx(UIStyle.good(PatienceBar.FULL)) and full_cb.b > full_cb.g
 		and empty_cb.r > empty_cb.b and not empty_cb.is_equal_approx(empty_normal),
 		"con colores para daltonismo la barra de paciencia va de naranja a azul")

@@ -1,65 +1,65 @@
 # Partida completa con el robot (carretilla → casa)
 
 Generado por `tests/bot_campaign.tscn` (Fase 12): el robot juega en las escenas de verdad, día por día, con 4 s por pescado, y sigue las misiones (Paso 5). El tiempo de juego es lo que dura cada día a velocidad normal más 45 s en los menús.
-Días jugados: 59 (10:26 horas de juego; 10.6 minutos por día). Tiempo de la simulación: 1131 s.
+Días jugados: 59 (10:26 horas de juego; 10.6 minutos por día). Tiempo de la simulación: 2107 s.
 
 ## Etapas
 | Etapa | Día | Horas de juego | Dinero | Reputación |
 |---|---|---|---|---|
-| Primera mejora | 1 | 0:10 | $59.28 | 2.99 |
-| Permiso de la plaza | 4 | 0:42 | $95.02 | 4.75 |
-| Triciclo | 47 | 8:17 | $794.85 | 5.00 |
-| Compra del local | 12 | 2:08 | $227.27 | 4.98 |
-| Local renovado | 14 | 2:22 | $292.27 | 4.98 |
-| Pescadería abierta | 19 | 3:16 | $56.45 | 5.00 |
-| Casa propia | 35 | 6:08 | $64.54 | 5.00 |
+| Primera mejora | 1 | 0:10 | $94.07 | 3.25 |
+| Permiso de la plaza | 2 | 0:21 | $81.65 | 3.75 |
+| Triciclo | 49 | 8:39 | $720.16 | 5.00 |
+| Compra del local | 11 | 1:58 | $243.55 | 4.70 |
+| Local renovado | 13 | 2:12 | $308.55 | 4.70 |
+| Pescadería abierta | 19 | 3:16 | $63.05 | 4.76 |
+| Casa propia | 36 | 6:19 | $146.28 | 5.00 |
 
 ## Novedades
-94 novedades en 10:26 horas: una cada 7 minutos en promedio (la mitad de las veces, en menos de 9); el tramo más largo sin novedad, 54 minutos.
+94 novedades en 10:26 horas: una cada 7 minutos en promedio (la mitad de las veces, en menos de 10); el tramo más largo sin novedad, 32 minutos.
 
 ### Tramos de más de 45 minutos sin novedad
-- De 6:40 a 7:34 (54 min, hasta el día 43): Mueble nuevo: Lavaplatos industrial.
+- Ninguno.
 
 | Hora de juego | Día | Novedad |
 |---|---|---|
 | 0:00 | 1 | Logro: ¡Primera venta! |
-| 0:05 | 1 | Logro: La ñapa |
-| 0:09 | 1 | Misión: Primeras ventas |
+| 0:04 | 1 | Logro: La ñapa |
+| 0:07 | 1 | Misión: Primeras ventas |
+| 0:07 | 1 | Misión: Buena fama en el barrio |
 | 0:10 | 1 | Evento nuevo: inspection |
 | 0:10 | 1 | Herramienta: Cuchillo de cocina |
 | 0:10 | 1 | Misión: Mejores herramientas |
-| 0:12 | 2 | Misión: Buena fama en el barrio |
-| 0:21 | 2 | Herramienta: Delantal y guantes |
-| 0:42 | 4 | Evento nuevo: influencer |
-| 0:42 | 4 | Zona nueva: Plaza de mercado |
-| 0:42 | 4 | Misión: A la plaza de mercado |
-| 0:44 | 5 | Misión: Con ñapa |
-| 0:46 | 5 | Logro: Cien pescados |
-| 0:48 | 5 | Logro: Cinco estrellas |
-| 0:52 | 5 | Lugar nuevo: plaza/calle |
-| 0:52 | 5 | Evento nuevo: tourist_bus |
-| 1:03 | 6 | Evento nuevo: wedding |
+| 0:21 | 2 | Zona nueva: Plaza de mercado |
+| 0:21 | 2 | Misión: A la plaza de mercado |
+| 0:31 | 3 | Lugar nuevo: plaza/calle |
+| 0:31 | 3 | Evento nuevo: tourist_bus |
+| 0:34 | 4 | Misión: Con ñapa |
+| 0:38 | 4 | Logro: Cien pescados |
+| 0:42 | 4 | Evento nuevo: thief |
 | 1:14 | 7 | Logro: Semana redonda |
-| 1:41 | 10 | Misión: Clientela fija |
-| 1:46 | 10 | Evento nuevo: rival |
-| 2:08 | 12 | Evento nuevo: thief |
-| 2:08 | 12 | Misión: Su propio local |
-| 2:18 | 13 | Lugar nuevo: plaza/renovate |
-| 2:22 | 14 | Misión: Como nuevo |
-| 2:22 | 14 | Logro: Manos a la obra |
+| 1:14 | 7 | Evento nuevo: rival |
+| 1:38 | 10 | Misión: Clientela fija |
+| 1:41 | 10 | Logro: Cinco estrellas |
+| 1:57 | 11 | Evento nuevo: wedding |
+| 1:58 | 11 | Herramienta: Delantal y guantes |
+| 1:58 | 11 | Misión: Su propio local |
+| 2:08 | 12 | Lugar nuevo: plaza/renovate |
+| 2:11 | 13 | Misión: Como nuevo |
+| 2:11 | 13 | Logro: Manos a la obra |
+| 2:12 | 13 | Mueble nuevo: Nevera vertical |
+| 2:12 | 13 | Mueble nuevo: Mesa de acero inoxidable |
 | 2:22 | 14 | Temporada: Quincena |
-| 2:22 | 14 | Mueble nuevo: Nevera vertical |
-| 2:22 | 14 | Mueble nuevo: Caja registradora |
-| 2:32 | 15 | Logro: Fiestero |
+| 2:31 | 15 | Logro: Fiestero |
 | 2:32 | 15 | Temporada: Feria de Bucaramanga |
-| 2:55 | 17 | Mueble nuevo: Mesa de acero inoxidable |
-| 3:14 | 19 | Misión: Cara conocida |
+| 2:33 | 15 | Mueble nuevo: Caja registradora |
+| 3:05 | 18 | Evento nuevo: influencer |
 | 3:16 | 19 | Herramienta: Trapero y cepillo |
 | 3:16 | 19 | Mueble nuevo: Vitrina refrigerada pequeña |
 | 3:16 | 19 | Pescadería abierta |
 | 3:17 | 20 | Logro: ¡Abierto! |
+| 3:20 | 20 | Misión: Cara conocida |
 | 3:26 | 20 | Lugar nuevo: barrio/shop |
-| 3:33 | 21 | Logro: Impecable |
+| 3:34 | 21 | Logro: Impecable |
 | 3:38 | 22 | Misión: Pescadería abierta |
 | 3:48 | 22 | Misión: Primer empleado |
 | 3:48 | 22 | Logro: Jefe |
@@ -67,118 +67,118 @@ Días jugados: 59 (10:26 horas de juego; 10.6 minutos por día). Tiempo de la si
 | 3:59 | 23 | Misión: Manos extra |
 | 3:59 | 23 | Empleado: Ayudante de mostrador |
 | 4:10 | 24 | Empleado: Domiciliario con moto |
+| 4:13 | 25 | Logro: A domicilio |
 | 4:13 | 25 | Misión: Local impecable |
-| 4:15 | 25 | Logro: A domicilio |
-| 4:27 | 26 | Misión: Domicilios al día |
-| 4:31 | 26 | Herramienta: Escamador de cepillo |
-| 4:42 | 27 | Herramienta: Balanza digital |
-| 4:53 | 28 | Herramienta: Taladro y espátula |
+| 4:15 | 25 | Misión: Domicilios al día |
+| 4:21 | 25 | Herramienta: Escamador de cepillo |
+| 4:31 | 26 | Herramienta: Balanza digital |
+| 4:42 | 27 | Herramienta: Taladro y espátula |
+| 4:53 | 28 | Herramienta: Nevera portátil |
 | 5:03 | 29 | Temporada: Quincena |
-| 5:04 | 29 | Herramienta: Nevera portátil |
-| 5:14 | 30 | Herramienta: Cuchillo fileteador |
-| 5:25 | 31 | Herramienta: Uniforme completo |
-| 5:25 | 31 | Misión: Equipo profesional |
-| 5:25 | 31 | Zona nueva: Girón (centro histórico) |
-| 5:25 | 31 | Misión: Turismo en Girón |
-| 5:35 | 32 | Lugar nuevo: giron/calle |
-| 5:44 | 33 | Misión: Buena atención |
-| 6:08 | 35 | Misión: Hogar, dulce hogar |
-| 6:08 | 35 | Logro: Casa propia |
-| 6:08 | 35 | Mueble nuevo: Cama sencilla |
+| 5:04 | 29 | Herramienta: Cuchillo fileteador |
+| 5:14 | 30 | Herramienta: Uniforme completo |
+| 5:14 | 30 | Misión: Equipo profesional |
+| 5:14 | 30 | Zona nueva: Girón (centro histórico) |
+| 5:14 | 30 | Misión: Turismo en Girón |
+| 5:24 | 31 | Lugar nuevo: giron/calle |
+| 5:41 | 33 | Misión: Buena atención |
 | 6:12 | 36 | Misión: Semana Santa |
+| 6:18 | 36 | Logro: Día de récord |
 | 6:18 | 36 | Temporada: Semana Santa |
-| 6:19 | 36 | Zona nueva: Floridablanca (sector comercial) |
-| 6:19 | 36 | Misión: Clientes exigentes |
-| 6:19 | 36 | Logro: Todo el Área Metropolitana |
-| 6:29 | 37 | Lugar nuevo: floridablanca/calle |
-| 6:40 | 38 | Misión: Pescadería en la plaza |
-| 7:34 | 43 | Mueble nuevo: Lavaplatos industrial |
-| 7:44 | 44 | Misión: Domicilios a toda hora |
-| 7:44 | 44 | Logro: Día de récord |
-| 7:44 | 44 | Lugar nuevo: plaza/shop |
+| 6:19 | 36 | Herramienta: Hidrolavadora |
+| 6:19 | 36 | Misión: Hogar, dulce hogar |
+| 6:19 | 36 | Logro: Casa propia |
+| 6:19 | 36 | Mueble nuevo: Cama sencilla |
+| 6:40 | 38 | Zona nueva: Floridablanca (sector comercial) |
+| 6:40 | 38 | Misión: Clientes exigentes |
+| 6:40 | 38 | Logro: Todo el Área Metropolitana |
+| 6:50 | 39 | Lugar nuevo: floridablanca/calle |
+| 7:02 | 40 | Misión: Pescadería en la plaza |
+| 7:13 | 41 | Mueble nuevo: Lavaplatos industrial |
 | 7:44 | 44 | Temporada: Quincena |
-| 7:45 | 44 | Herramienta: Hidrolavadora |
-| 7:56 | 45 | Herramienta: Escamador eléctrico |
-| 8:06 | 46 | Herramienta: Balanza con impresora de etiquetas |
-| 8:12 | 47 | Misión: Clientela grande |
-| 8:17 | 47 | Herramienta: Triciclo con toldo |
-| 8:28 | 48 | Herramienta: Kit profesional de construcción |
-| 8:28 | 48 | Misión: Lo mejor de la ferretería |
-| 8:49 | 50 | Zona nueva: Noruega: puerto de Bergvik |
-| 8:49 | 50 | Misión: Rumbo a Noruega |
-| 8:49 | 50 | Logro: Vikingo |
-| 8:59 | 51 | Lugar nuevo: noruega/calle |
-| 8:59 | 51 | Temporada: Temporada del bacalao (skrei) |
-| 9:00 | 51 | Herramienta: Juego profesional de acero inoxidable |
-| 9:02 | 52 | Misión: Rey del salmón |
-| 9:11 | 52 | Herramienta: Vitrina refrigerada |
-| 9:22 | 53 | Herramienta: Puesto fijo en la plaza |
-| 9:50 | 56 | Misión: Conocido en toda la ciudad |
+| 8:06 | 46 | Lugar nuevo: plaza/shop |
+| 8:15 | 47 | Misión: Domicilios a toda hora |
+| 8:17 | 47 | Herramienta: Escamador eléctrico |
+| 8:20 | 48 | Misión: Clientela grande |
+| 8:28 | 48 | Herramienta: Balanza con impresora de etiquetas |
+| 8:39 | 49 | Herramienta: Triciclo con toldo |
+| 8:49 | 50 | Herramienta: Kit profesional de construcción |
+| 8:49 | 50 | Misión: Lo mejor de la ferretería |
+| 9:22 | 53 | Zona nueva: Noruega: puerto de Bergvik |
+| 9:22 | 53 | Misión: Rumbo a Noruega |
+| 9:22 | 53 | Logro: Vikingo |
+| 9:32 | 54 | Lugar nuevo: noruega/calle |
+| 9:32 | 54 | Temporada: Temporada del bacalao (skrei) |
+| 9:32 | 54 | Herramienta: Juego profesional de acero inoxidable |
+| 9:34 | 55 | Misión: Rey del salmón |
+| 9:43 | 55 | Herramienta: Vitrina refrigerada |
+| 9:54 | 56 | Herramienta: Puesto fijo en la plaza |
 | 10:04 | 57 | Temporada: Feria de Bucaramanga |
+| 10:08 | 58 | Misión: Conocido en toda la ciudad |
 | 10:16 | 59 | Misión: Pescadería con historia |
 
 ## Dónde se atasca (6 días o más sin una etapa nueva)
-- Día 10: esperando "Triciclo" (plata); dinero $460.07, reputación 4.68.
+- Día 8: esperando "Triciclo" (plata); dinero $382.82, reputación 4.36.
 
 ## Día por día
 | Día | Horas | Lugar | Ganancia | Atendidos | Perdidos | Reputación | Dinero | Próxima meta |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 0:10 | barrio/calle | $39.28 | 20 | 0 | 2.99 | $74.28 | — |
-| 2 | 0:21 | barrio/calle | $34.52 | 16 | 0 | 3.33 | $93.79 | — |
-| 3 | 0:32 | barrio/calle | $13.18 | 17 | 0 | 3.90 | $71.97 | $80.00 |
-| 4 | 0:42 | barrio/calle | $63.04 | 27 | 0 | 4.75 | $135.02 | $80.00 |
-| 5 | 0:53 | plaza/calle | $86.15 | 26 | 2 | 4.91 | $181.16 | $520.00 |
-| 6 | 1:04 | plaza/calle | $35.62 | 19 | 4 | 4.82 | $216.78 | $520.00 |
-| 7 | 1:15 | plaza/calle | $77.79 | 26 | 0 | 5.00 | $294.57 | $520.00 |
-| 8 | 1:25 | plaza/calle | $54.52 | 25 | 2 | 5.00 | $349.08 | $520.00 |
-| 9 | 1:36 | plaza/calle | $44.25 | 24 | 1 | 4.99 | $393.33 | $520.00 |
-| 10 | 1:47 | plaza/calle | $66.74 | 22 | 1 | 4.68 | $460.07 | $520.00 |
-| 11 | 1:58 | plaza/calle | $72.94 | 21 | 1 | 4.92 | $533.01 | $520.00 |
-| 12 | 2:08 | plaza/calle | $34.26 | 23 | 1 | 4.98 | $567.27 | $520.00 |
-| 13 | 2:19 | plaza/renovate | −$70.00 | 0 | 0 | 4.98 | $157.27 | $530.00 |
-| 14 | 2:22 | plaza/renovate | $135.00 | 0 | 0 | 4.98 | $292.27 | $530.00 |
-| 15 | 2:33 | plaza/calle | $35.60 | 27 | 1 | 5.00 | $87.87 | $290.00 |
-| 16 | 2:44 | plaza/calle | $41.42 | 26 | 2 | 5.00 | $129.29 | $290.00 |
-| 17 | 2:55 | plaza/calle | $23.11 | 25 | 2 | 4.88 | $152.40 | $290.00 |
-| 18 | 3:05 | plaza/calle | $112.97 | 31 | 0 | 5.00 | $155.37 | $180.00 |
-| 19 | 3:16 | plaza/calle | $121.08 | 30 | 1 | 5.00 | $276.45 | $180.00 |
-| 20 | 3:27 | barrio/shop | $60.70 | 29 | 0 | 5.00 | $117.15 | $1200.00 |
-| 21 | 3:38 | barrio/shop | $69.30 | 29 | 0 | 5.00 | $186.45 | $1200.00 |
-| 22 | 3:48 | barrio/shop | $165.71 | 29 | 0 | 5.00 | $352.16 | $1200.00 |
-| 23 | 3:59 | barrio/shop | $33.66 | 27 | 0 | 5.00 | $410.82 | $1200.00 |
-| 24 | 4:10 | barrio/shop | $81.43 | 40 | 0 | 5.00 | $522.25 | $1200.00 |
-| 25 | 4:21 | barrio/shop | $154.00 | 42 | 0 | 5.00 | $556.24 | $1200.00 |
-| 26 | 4:31 | barrio/shop | $203.34 | 50 | 0 | 5.00 | $759.59 | $1200.00 |
-| 27 | 4:42 | barrio/shop | $108.68 | 53 | 0 | 5.00 | $823.27 | $1200.00 |
-| 28 | 4:53 | barrio/shop | $131.49 | 45 | 0 | 5.00 | $894.76 | $1200.00 |
-| 29 | 5:04 | barrio/shop | $127.67 | 53 | 0 | 5.00 | $962.43 | $1200.00 |
-| 30 | 5:14 | barrio/shop | $42.98 | 30 | 0 | 5.00 | $935.41 | $1200.00 |
-| 31 | 5:25 | barrio/shop | $163.46 | 53 | 0 | 5.00 | $1008.87 | $1200.00 |
-| 32 | 5:36 | giron/calle | $61.87 | 29 | 1 | 5.00 | $880.74 | $1200.00 |
-| 33 | 5:47 | barrio/shop | $211.32 | 51 | 0 | 5.00 | $1092.06 | $1200.00 |
-| 34 | 5:57 | barrio/shop | $126.47 | 48 | 0 | 5.00 | $1218.53 | $1200.00 |
-| 35 | 6:08 | barrio/shop | $46.01 | 34 | 0 | 5.00 | $1264.54 | $1200.00 |
-| 36 | 6:19 | barrio/shop | $300.00 | 52 | 0 | 5.00 | $364.54 | $300.00 |
-| 37 | 6:30 | floridablanca/calle | $14.10 | 19 | 3 | 4.93 | $358.65 | $400.00 |
-| 38 | 6:40 | barrio/shop | $130.84 | 49 | 0 | 5.00 | $489.49 | $400.00 |
-| 39 | 6:51 | barrio/shop | $137.07 | 45 | 0 | 5.00 | $266.55 | $630.00 |
-| 40 | 7:02 | barrio/shop | $114.49 | 46 | 0 | 5.00 | $231.04 | $480.00 |
-| 41 | 7:13 | barrio/shop | $152.07 | 57 | 1 | 5.00 | $203.11 | $300.00 |
-| 42 | 7:23 | barrio/shop | $74.06 | 46 | 1 | 5.00 | $167.17 | $190.00 |
-| 43 | 7:34 | barrio/shop | $138.62 | 39 | 0 | 5.00 | $215.79 | $100.00 |
-| 44 | 7:45 | plaza/shop | $402.44 | 46 | 0 | 5.00 | $518.23 | $1300.00 |
-| 45 | 7:56 | plaza/shop | $171.23 | 60 | 0 | 5.00 | $539.46 | $1300.00 |
-| 46 | 8:06 | plaza/shop | $249.92 | 66 | 0 | 5.00 | $629.38 | $1300.00 |
-| 47 | 8:17 | plaza/shop | $525.47 | 54 | 0 | 5.00 | $974.85 | $1300.00 |
-| 48 | 8:28 | plaza/shop | $197.57 | 58 | 0 | 5.00 | $992.42 | $1300.00 |
-| 49 | 8:39 | plaza/shop | $225.35 | 68 | 0 | 5.00 | $1157.77 | $1300.00 |
-| 50 | 8:49 | plaza/shop | $264.00 | 51 | 0 | 5.00 | $1421.77 | $1300.00 |
-| 51 | 9:00 | noruega/calle | $218.25 | 28 | 0 | 5.00 | $846.74 | — |
-| 52 | 9:11 | noruega/calle | $722.51 | 33 | 1 | 4.90 | $1349.25 | — |
-| 53 | 9:22 | noruega/calle | $476.45 | 31 | 0 | 5.00 | $1525.70 | — |
-| 54 | 9:32 | plaza/shop | $238.19 | 77 | 0 | 5.00 | $1371.86 | — |
-| 55 | 9:43 | plaza/shop | $298.20 | 79 | 0 | 5.00 | $1670.06 | — |
-| 56 | 9:54 | plaza/shop | $356.89 | 73 | 0 | 5.00 | $2026.95 | — |
-| 57 | 10:05 | plaza/shop | $255.67 | 66 | 0 | 5.00 | $2282.62 | — |
-| 58 | 10:15 | plaza/shop | $235.06 | 69 | 0 | 5.00 | $2517.68 | — |
-| 59 | 10:26 | plaza/shop | $356.11 | 52 | 0 | 5.00 | $2873.79 | — |
+| 1 | 0:10 | barrio/calle | $74.07 | 26 | 0 | 3.25 | $109.07 | — |
+| 2 | 0:21 | barrio/calle | $27.59 | 18 | 0 | 3.75 | $121.65 | $80.00 |
+| 3 | 0:32 | plaza/calle | $58.92 | 24 | 2 | 3.94 | $140.57 | $520.00 |
+| 4 | 0:42 | plaza/calle | $66.75 | 22 | 1 | 4.13 | $207.33 | $520.00 |
+| 5 | 0:53 | plaza/calle | $37.88 | 29 | 0 | 4.62 | $245.21 | $520.00 |
+| 6 | 1:04 | plaza/calle | $63.01 | 28 | 3 | 4.80 | $308.22 | $520.00 |
+| 7 | 1:15 | plaza/calle | $68.94 | 24 | 2 | 4.67 | $377.16 | $520.00 |
+| 8 | 1:25 | plaza/calle | $5.66 | 11 | 1 | 4.36 | $382.82 | $520.00 |
+| 9 | 1:36 | plaza/calle | $72.59 | 28 | 0 | 4.87 | $455.41 | $520.00 |
+| 10 | 1:47 | plaza/calle | $91.24 | 20 | 4 | 4.69 | $546.65 | $520.00 |
+| 11 | 1:58 | plaza/calle | $71.90 | 19 | 4 | 4.70 | $618.55 | $520.00 |
+| 12 | 2:08 | plaza/renovate | −$70.00 | 0 | 0 | 4.70 | $173.55 | $530.00 |
+| 13 | 2:12 | plaza/renovate | $135.00 | 0 | 0 | 4.70 | $308.55 | $530.00 |
+| 14 | 2:22 | plaza/calle | $41.26 | 23 | 2 | 5.00 | $89.82 | $270.00 |
+| 15 | 2:33 | plaza/calle | $70.32 | 26 | 1 | 4.90 | $160.13 | $270.00 |
+| 16 | 2:44 | plaza/calle | $50.48 | 26 | 0 | 5.00 | $120.61 | $180.00 |
+| 17 | 2:55 | plaza/calle | $10.90 | 26 | 2 | 5.00 | $131.51 | $180.00 |
+| 18 | 3:05 | plaza/calle | $72.80 | 25 | 1 | 5.00 | $204.31 | $180.00 |
+| 19 | 3:16 | plaza/calle | $78.74 | 18 | 4 | 4.76 | $283.05 | $180.00 |
+| 20 | 3:27 | barrio/shop | $65.56 | 21 | 1 | 5.00 | $128.60 | $1200.00 |
+| 21 | 3:38 | barrio/shop | $61.33 | 33 | 0 | 5.00 | $189.93 | $1200.00 |
+| 22 | 3:48 | barrio/shop | $136.84 | 29 | 0 | 5.00 | $326.77 | $1200.00 |
+| 23 | 3:59 | barrio/shop | $44.20 | 28 | 0 | 5.00 | $395.98 | $1200.00 |
+| 24 | 4:10 | barrio/shop | $32.30 | 27 | 0 | 5.00 | $458.28 | $1200.00 |
+| 25 | 4:21 | barrio/shop | $299.75 | 44 | 0 | 5.00 | $638.03 | $1200.00 |
+| 26 | 4:31 | barrio/shop | $74.18 | 34 | 0 | 5.00 | $667.20 | $1200.00 |
+| 27 | 4:42 | barrio/shop | $117.99 | 55 | 0 | 5.00 | $725.19 | $1200.00 |
+| 28 | 4:53 | barrio/shop | $107.33 | 54 | 0 | 5.00 | $772.52 | $1200.00 |
+| 29 | 5:04 | barrio/shop | $116.00 | 51 | 0 | 5.00 | $818.51 | $1200.00 |
+| 30 | 5:14 | barrio/shop | $76.43 | 44 | 0 | 5.00 | $804.95 | $1200.00 |
+| 31 | 5:25 | giron/calle | $55.27 | 31 | 0 | 5.00 | $670.22 | $1200.00 |
+| 32 | 5:36 | barrio/shop | $85.17 | 40 | 0 | 5.00 | $755.39 | $1200.00 |
+| 33 | 5:47 | barrio/shop | $212.64 | 50 | 0 | 5.00 | $968.03 | $1200.00 |
+| 34 | 5:57 | barrio/shop | $106.18 | 57 | 0 | 5.00 | $1074.20 | $1200.00 |
+| 35 | 6:08 | barrio/shop | $114.74 | 34 | 0 | 5.00 | $1188.94 | $1200.00 |
+| 36 | 6:19 | barrio/shop | $307.33 | 49 | 0 | 5.00 | $1496.28 | $1200.00 |
+| 37 | 6:30 | barrio/shop | $99.93 | 53 | 0 | 5.00 | $246.21 | $300.00 |
+| 38 | 6:40 | barrio/shop | $98.83 | 32 | 0 | 5.00 | $345.03 | $300.00 |
+| 39 | 6:51 | floridablanca/calle | $52.50 | 24 | 2 | 4.95 | $377.54 | $400.00 |
+| 40 | 7:02 | barrio/shop | $125.08 | 50 | 2 | 4.96 | $502.62 | $400.00 |
+| 41 | 7:13 | barrio/shop | $95.44 | 44 | 0 | 4.87 | $148.06 | $540.00 |
+| 42 | 7:23 | barrio/shop | $148.27 | 54 | 1 | 5.00 | $196.33 | $440.00 |
+| 43 | 7:34 | barrio/shop | $87.88 | 44 | 0 | 5.00 | $134.21 | $290.00 |
+| 44 | 7:45 | barrio/shop | $137.99 | 56 | 0 | 5.00 | $272.20 | $290.00 |
+| 45 | 7:56 | barrio/shop | $64.81 | 33 | 0 | 5.00 | $157.00 | $110.00 |
+| 46 | 8:06 | plaza/shop | $95.97 | 44 | 0 | 5.00 | $142.97 | $1300.00 |
+| 47 | 8:17 | plaza/shop | $334.29 | 73 | 0 | 5.00 | $477.26 | $1300.00 |
+| 48 | 8:28 | plaza/shop | $500.08 | 49 | 0 | 5.00 | $817.34 | $1300.00 |
+| 49 | 8:39 | plaza/shop | $262.82 | 70 | 0 | 5.00 | $900.16 | $1300.00 |
+| 50 | 8:49 | plaza/shop | $194.33 | 58 | 0 | 5.00 | $914.50 | $1300.00 |
+| 51 | 9:00 | plaza/shop | $206.26 | 51 | 0 | 5.00 | $1060.76 | $1300.00 |
+| 52 | 9:11 | plaza/shop | $136.10 | 55 | 0 | 5.00 | $1196.86 | $1300.00 |
+| 53 | 9:22 | plaza/shop | $215.90 | 61 | 0 | 5.00 | $1412.76 | $1300.00 |
+| 54 | 9:32 | noruega/calle | $154.01 | 28 | 0 | 5.00 | $770.42 | — |
+| 55 | 9:43 | noruega/calle | $916.61 | 33 | 0 | 5.00 | $1467.03 | — |
+| 56 | 9:54 | noruega/calle | $164.40 | 32 | 0 | 5.00 | $1331.44 | — |
+| 57 | 10:05 | plaza/shop | $208.83 | 62 | 0 | 5.00 | $1181.54 | — |
+| 58 | 10:15 | plaza/shop | $328.55 | 40 | 0 | 5.00 | $1510.09 | — |
+| 59 | 10:26 | plaza/shop | $421.37 | 66 | 0 | 5.00 | $1931.46 | — |

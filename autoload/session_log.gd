@@ -165,9 +165,7 @@ func _process(delta: float) -> void:
 	if _toast_left > 0.0:
 		_toast_left -= delta
 		_toast_card.visible = _toast_left > 0.0
-	if _benchmark_noted and not _in_benchmark():
-		_benchmark_noted = false
-		write("Termina la Prueba de rendimiento")
+	_note_benchmark_end()
 	if _file == null or not GameState.day_running or _in_benchmark():
 		return
 	if get_tree().paused:
@@ -179,7 +177,15 @@ func _process(delta: float) -> void:
 		_next_stuck *= 2.0
 
 
+## La Prueba de rendimiento terminó: se anota una vez (antes de lo que venga después).
+func _note_benchmark_end() -> void:
+	if _benchmark_noted and not _in_benchmark():
+		_benchmark_noted = false
+		write("Termina la Prueba de rendimiento")
+
+
 func _on_day_started(day: int) -> void:
+	_note_benchmark_end()
 	if _in_benchmark():
 		if not _benchmark_noted:
 			_benchmark_noted = true

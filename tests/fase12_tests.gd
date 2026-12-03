@@ -3045,7 +3045,8 @@ func _test_session_log_contents() -> void:
 	var bench_text := _p9_log_text()
 	check(bench_text.contains("Empieza la Prueba de rendimiento") and bench_text.contains("Termina la Prueba de rendimiento")
 		and not bench_text.contains("Objetivo: «Venda") and bench_text.count("Empieza el día") == 1,
-		"la Prueba de rendimiento no anota días ni objetivos en el registro (solo cuándo empieza y termina)")
+		"la Prueba de rendimiento no anota días ni objetivos en el registro (solo cuándo empieza y termina) %s" % [
+			bench_text.replace("\n", " | ").right(400)])
 	Settings.set_value("session_log", 0)
 	_p9_dirs(false)
 	GameState.new_game()

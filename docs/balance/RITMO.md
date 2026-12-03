@@ -185,63 +185,75 @@ compras grandes se va en mejoras, empleados y muebles.
 - Contando solo lo nuevo quedan ahorros de 48 a 64 minutos (en la plaza antes del local, entre Girón y la casa
   y antes de Noruega; de uno a tres por semilla). Se dejaron así: en cada uno cae una meta de contar con su
   aviso y su premio y el resumen dice cuánto falta, y bajar más los precios acortaría esos ahorros pero dejaría
-  más plata sin uso después. En el Paso 11, con los clientes, las temporadas y los eventos del Paso 6,
-  quedaron de 54 a 64 minutos (ver "Medición final con el juego terminado").
+  más plata sin uso después. Con el juego final (los Pasos 6 a 10, el bloque de gráficos y la tolerancia de
+  precio nueva) quedan tres, de 53 a 64 minutos, en dos de tres semillas (ver "Medición final con el juego
+  terminado").
 - Falta probarlo con jugadores (Paso 9, `docs/PRUEBAS_JUGADORES.md`): ver si los tramos que el robot cubre con
   metas de contar se sienten como algo nuevo.
 
 ## Medición final con el juego terminado (Paso 11)
 
-El mismo robot y las mismas tres semillas, con el juego final. Los Pasos 6 a 10 no tocaron los precios ni las
-misiones, pero agregaron clientes nuevos (el chef y la señora del sancocho pagan más y dejan mejor propina), la
-quincena, temporadas que cambian quién llega y eventos en la pescadería. Detalle día por día:
-[ritmo_final.md](ritmo_final.md), [ritmo_final_semilla7.md](ritmo_final_semilla7.md) y
+El mismo robot y las mismas tres semillas, con el juego final: los Pasos 6 a 10 (clientes nuevos que pagan más,
+la quincena, temporadas que cambian quién llega y eventos en la pescadería), el bloque de gráficos (no cambia
+reglas ni precios) y la tolerancia de precio nueva (D-246: con los precios de fábrica casi nadie dice "caro").
+"Paso 11" es la medición de antes del bloque de gráficos y de la tolerancia nueva; "Final", la de ahora. Detalle
+día por día: [ritmo_final.md](ritmo_final.md), [ritmo_final_semilla7.md](ritmo_final_semilla7.md) y
 [ritmo_final_semilla3.md](ritmo_final_semilla3.md).
 
-| | Paso 5 (semilla 12) | Final (semilla 12) | Final (semilla 7) | Final (semilla 3) |
-|---|---|---|---|---|
-| Días jugados | 58 | 58 | 59 | 58 |
-| Horas de juego | 10:16 | 10:16 | 10:27 | 10:16 |
-| Novedades | 88 | 94 | 94 | 93 |
-| Momentos con novedad (uno cada) | 60 (10 min) | 59 (10 min) | 59 (11 min) | 57 (11 min) |
-| La mitad de las veces, en menos de | 10 min | 9 min | 9 min | 10 min |
-| Tramo más largo sin novedad | 35 min | 43 min | 54 min | 43 min |
-| Tramos de más de 45 min | 0 (ninguno) | 0 (ninguno) | 1 (54) | 0 (ninguno) |
-| Solo lo nuevo: momentos (uno cada) | 41 (15 min) | 39 (16 min) | 40 (16 min) | 39 (16 min) |
-| Solo lo nuevo: tramo más largo | 59 min | 54 min | 64 min | 64 min |
-| Solo lo nuevo: tramos de más de 45 min | 2 (54, 59) | 2 (54, 54) | 2 (54, 64) | 1 (64) |
-| Días con menos de $20 al cerrar | 0 | 0 | 0 | 0 |
-| Plata más alta guardada | $1452 | $2542 | $2874 | $2776 |
-| Permiso de la plaza | 0:22 (día 2) | 0:32 (día 3) | 0:43 (día 4) | 0:32 (día 3) |
-| Compra del local | 1:47 (día 10) | 1:47 (día 10) | 2:09 (día 12) | 1:58 (día 11) |
-| Pescadería abierta | 3:06 (día 18) | 3:06 (día 18) | 3:17 (día 19) | 3:06 (día 18) |
-| Casa propia | 6:30 (día 37) | 5:58 (día 34) | 6:09 (día 35) | 5:58 (día 34) |
-| Noruega | 9:54 (día 56) | 8:50 (día 50) | 8:50 (día 50) | 8:39 (día 49) |
+| | Paso 11, semilla 12 | Final, semilla 12 | Paso 11, semilla 7 | Final, semilla 7 | Paso 11, semilla 3 | Final, semilla 3 |
+|---|---|---|---|---|---|---|
+| Días jugados | 58 | 56 | 59 | 59 | 58 | 56 |
+| Horas de juego | 10:16 | 9:54 | 10:27 | 10:27 | 10:16 | 9:54 |
+| Novedades | 94 | 92 | 94 | 94 | 93 | 93 |
+| Momentos con novedad (uno cada) | 59 (10 min) | 59 (10 min) | 59 (11 min) | 59 (11 min) | 57 (11 min) | 57 (10 min) |
+| La mitad de las veces, en menos de | 9 min | 10 min | 9 min | 10 min | 10 min | 9 min |
+| Tramo más largo sin novedad | 43 min | 44 min | 54 min | 32 min | 43 min | 43 min |
+| Tramos de más de 45 min | 0 (ninguno) | 0 (ninguno) | 1 (54) | 0 (ninguno) | 0 (ninguno) | 0 (ninguno) |
+| Solo lo nuevo: momentos (uno cada) | 39 (16 min) | 38 (16 min) | 40 (16 min) | 40 (16 min) | 39 (16 min) | 42 (14 min) |
+| Solo lo nuevo: tramo más largo | 54 min | 64 min | 64 min | 58 min | 64 min | 44 min |
+| Solo lo nuevo: tramos de más de 45 min | 2 (54, 54) | 2 (53, 64) | 2 (54, 64) | 1 (58) | 1 (64) | 0 (ninguno) |
+| Días con menos de $20 al cerrar | 0 | 0 | 0 | 0 | 0 | 0 |
+| Plata más alta guardada | $2542 | $2649 | $2874 | $1931 | $2776 | $2343 |
+| Permiso de la plaza | 0:32 (día 3) | 0:22 (día 2) | 0:43 (día 4) | 0:22 (día 2) | 0:32 (día 3) | 0:22 (día 2) |
+| Compra del local | 1:47 (día 10) | 1:47 (día 10) | 2:09 (día 12) | 1:58 (día 11) | 1:58 (día 11) | 1:37 (día 9) |
+| Pescadería abierta | 3:06 (día 18) | 2:44 (día 16) | 3:17 (día 19) | 3:17 (día 19) | 3:06 (día 18) | 2:44 (día 16) |
+| Casa propia | 5:58 (día 34) | 5:36 (día 32) | 6:09 (día 35) | 6:19 (día 36) | 5:58 (día 34) | 5:47 (día 33) |
+| Noruega | 8:50 (día 50) | 8:18 (día 47) | 8:50 (día 50) | 9:22 (día 53) | 8:39 (día 49) | 8:50 (día 50) |
 
-- **Se llega antes a todo**: la casa el día 34 o 35 (en el Paso 5, el 37) y Noruega el día 49 o 50, en 8 h 39 min
-  a 8 h 50 min (en el Paso 5, de 9 h 42 min a 9 h 54 min). La pescadería gana más con los clientes nuevos, como
-  anticipó la revisión del Paso 6. Los números del balance no se tocaron fuera del Paso 5.
-- **Contando todas las novedades** hay algo nuevo cada 10 u 11 minutos y la mitad de las veces pasan menos de 10.
-  Con dos semillas el tramo más largo es de 43 minutos. Con la semilla 7 hubo uno de **54 minutos** mientras
-  amueblaba la segunda pescadería, en Semana Santa: compró el local de la plaza el día 38 y el lavaplatos, lo único
-  nuevo de ese mobiliario, el día 43 (en el Paso 5, con la misma semilla, fueron 4 días y 43 minutos; con la
-  semilla 12, ahora, 2 días). Es el único tramo de más de 45 minutos en las tres corridas; no se cambió porque los
-  precios solo se tocan en el Paso 5 (queda en "Pendiente").
-- **Contando solo lo nuevo**, algo nuevo cada 16 minutos y uno o dos tramos de 54 a 64 minutos por semilla (en el
-  Paso 5, de 48 a 64): mientras se junta para la casa (54, semilla 12; en medio cae la meta de contar "Buena
-  atención"), el de la segunda pescadería (el mismo de arriba, semilla 7: ahí no cae nada) y, en las tres, la
-  última hora de la corrida, ya después de Noruega, cuando solo quedan las metas de contar ("Conocido en toda la
-  ciudad" y "Pescadería con historia") y vuelve la Feria.
-- **La plata**: ningún día cierra con menos de $20, y antes de Noruega lo más que se juntó fue de $1.370 a $1.442,
-  la noche del permiso. Después de Noruega el robot siguió de 8 a 9 días (hasta cumplir el salmón y las metas de
-  contar) y llegó a tener de $2.542 a $2.874: después de Noruega la plata se acumula (queda "Empresario del mar",
-  $10.000).
-- **Sin errores**: 0 errores y 0 avisos en el registro de las tres corridas. La memoria no crece: entre 128 y
-  158 MB según el lugar, y el último día lo mismo que el quinto (139 a 142 MB).
+- **Ningún tramo de más de 45 minutos sin novedad** en las tres semillas, contando todas las novedades (el más
+  largo, de 32 a 44 minutos; antes, la semilla 7 tenía uno de 54 mientras amueblaba la segunda pescadería en Semana
+  Santa). Hay algo nuevo cada 10 u 11 minutos y la mitad de las veces pasan menos de 10.
+- **Se llega un poco antes a todo**: el permiso de la plaza el día 2, el local del día 9 al 11, la pescadería del 16
+  al 19, la casa del 32 al 36 y Noruega del 47 al 53 (de 8 h 18 min a 9 h 22 min). Con la tolerancia nueva se
+  pierden menos ventas por "caro" en la calle.
+- **Contando solo lo nuevo**, algo nuevo cada 14 a 16 minutos; quedan tres tramos de 53 a 64 minutos en dos de las
+  tres semillas (antes, cinco en las tres): con la semilla 12, 53 minutos en la plaza ahorrando para el local
+  (caen los logros "Cien pescados", "Cinco estrellas" y "Semana redonda") y 64 después de Noruega, cuando solo
+  quedan metas de contar; con la semilla 7, 58 minutos entre Girón y la casa (cae la meta "Buena atención"). La
+  semilla 3 no tiene ninguno.
+- **La plata**: ningún día cierra con menos de $20; antes de Noruega no se acumula, y después llega a tener de
+  $1.931 a $2.649 (queda "Empresario del mar", $10.000).
+- **Sin errores**: 0 errores y 0 avisos en el registro de las tres corridas. La memoria no crece: entre 137 y
+  186 MB según el lugar (antes, de 128 a 158: el bloque de gráficos agrega mallas, como el desgaste de los pisos),
+  y el último día menos que el quinto (de 147 a 152 MB contra 168 a 172).
 - Se ganan 15 de los 16 logros (falta "Empresario del mar") y las 28 misiones.
+- **La primera hora con la tolerancia nueva** (`tests/bot_primera_hora.tscn`, el jugador nuevo del Paso 2, ocho
+  semillas, el día 1 en el barrio sin tocar los precios):
+
+| | Tolerancia de 0,95 a 1,3 (antes) | De 1,0 a 1,3 (ahora) |
+|---|---|---|
+| Clientes que dijeron "caro" | 33 de 176 (1 de cada 5) | 12 de 156 (1 de cada 13) |
+| Atendidos | 130 | 125 |
+| Se cansaron de esperar | 13 | 19 |
+| Primera venta | de 54 a 68 s | igual (de 54 a 68 s) |
+
+  Los que ya no dicen "caro" hacen la fila: el robot del jugador nuevo, que atiende despacio, deja ir a algunos
+  más por la espera (lo que enseña la paciencia, no el precio).
 
 **Variedad de los días** (`tools/balance/variedad_dias.py`, la medición del Paso 6, con la semilla 12; el antes es
-el juego del Paso 5):
+el juego del Paso 5; "Final" es la corrida del Paso 11 antes del bloque de gráficos. Con la corrida final de ahora
+sale parecido: en los días 5 a 20, 8,1 cosas distintas por día y 69 % de días con evento o temporada; en la
+pescadería, 8,4 cosas distintas y un parecido del 68 % entre un día y el siguiente):
 
 **Días 5 a 20**
 | | Antes del Paso 6 | Paso 6 | Final |
@@ -282,6 +294,8 @@ godot --headless --fixed-fps 60 --path . res://tests/bot_campaign.tscn -- 220 4 
 godot --headless --fixed-fps 60 --path . res://tests/bot_campaign.tscn -- 220 4 12 res://docs/balance/ritmo_final.md 4 seguir
 godot --headless --fixed-fps 60 --path . res://tests/bot_campaign.tscn -- 220 4 7 res://docs/balance/ritmo_final_semilla7.md 4 seguir
 godot --headless --fixed-fps 60 --path . res://tests/bot_campaign.tscn -- 220 4 3 res://docs/balance/ritmo_final_semilla3.md 4 seguir
+# La primera hora (Paso 2) con la tolerancia de precio: ocho semillas, unos 3 minutos cada una.
+for s in 1 2 3 4 5 6 7 8; do godot --headless --fixed-fps 60 --path . res://tests/bot_primera_hora.tscn -- $s; done
 # Curvas y tabla, con las dos cuentas (necesita matplotlib):
 python3 tools/balance/curvas_ritmo.py
 ```
