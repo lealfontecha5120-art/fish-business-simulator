@@ -40,6 +40,7 @@ func run() -> void:
 	await _test_art_pending_street()
 	await _test_art_pending_people()
 	await _test_art_pending_shop()
+	await _test_hud_hidden_by_menus()
 	# G8: opciones gráficas completas.
 	_test_gfx_presets()
 	await _test_gfx_panel()
@@ -825,6 +826,33 @@ func _test_shop_spacing() -> void:
 		"dos clientes miran vitrinas distintas (%s y %s; vitrinas %s)" % [a.browse_spot, b.browse_spot, site.shop.browse_spots])
 	site.queue_free()
 	GameState.game_active = false
+	await get_tree().process_frame
+
+
+## Con un menú abierto (el mapa, el resumen) el HUD se esconde y vuelve al cerrarlo; si el modo foto lo tenía
+## oculto, sigue oculto.
+func _test_hud_hidden_by_menus() -> void:
+	print("-- Gráficos G6: el HUD se esconde con los menús")
+	var site := await _open_site("barrio")
+	await get_tree().process_frame
+	check(site.hud.visible, "en la calle se ve el HUD")
+	site.open_menu("map")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(not site.hud.visible, "con el mapa abierto el HUD no asoma por los bordes")
+	site.menus["map"].close()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(site.hud.visible and not get_tree().paused, "al cerrar el mapa vuelve el HUD")
+	site.hud.set_photo_mode(true)
+	site.open_menu("map")
+	await get_tree().process_frame
+	site.menus["map"].close()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(not site.hud.visible, "con el modo foto encendido, cerrar un menú no muestra el HUD")
+	site.hud.set_photo_mode(false)
+	site.queue_free()
 	await get_tree().process_frame
 
 

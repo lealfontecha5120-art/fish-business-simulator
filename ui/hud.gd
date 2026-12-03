@@ -99,6 +99,11 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 	_root = root
+	# Con un menú abierto el HUD se esconde (G6): antes asomaba cortado por los bordes del panel.
+	var watcher := MenuWatcher.new()
+	watcher.name = "MenuWatcher"
+	watcher.hud = self
+	add_child(watcher)
 
 	_crosshair = Crosshair.new()
 	_crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -725,3 +730,30 @@ func _update_fps_text() -> void:
 		var used := {Viewport.SCALING_3D_MODE_FSR: 1, Viewport.SCALING_3D_MODE_FSR2: 2}.get(get_viewport().scaling_3d_mode, 0) as int
 		line += " · " + tr(Settings.UPSCALER_KEYS[used])
 	_fps.text = "%d FPS  (%.1f ms)\n%s\n%s: %s\n%s" % [fps, ms, gpu, tr("OPT_QUALITY"), tr(quality_key), line]
+
+
+## Esconde el HUD mientras haya un menú del juego abierto (el resumen, el mayorista, el mapa...) y lo vuelve a
+## mostrar al cerrarlo. Anda aunque el juego esté en pausa (los menús lo pausan). Solo deshace lo que hizo
+## él: si el HUD ya estaba oculto (modo foto, modo construir), no lo toca.
+class MenuWatcher extends Node:
+	var hud: CanvasLayer
+	var _hid := false
+
+	func _ready() -> void:
+		process_mode = Node.PROCESS_MODE_ALWAYS
+
+	func _process(_delta: float) -> void:
+		if hud == null:
+			return
+		var open := false
+		for m in get_tree().get_nodes_in_group(GameMenu.GROUP):
+			if (m as CanvasItem).is_visible_in_tree():
+				open = true
+				break
+		if open and not _hid and hud.visible:
+			hud.visible = false
+			_hid = true
+		elif not open and _hid:
+			_hid = false
+			if not bool(hud.get("photo_mode")):
+				hud.visible = true
