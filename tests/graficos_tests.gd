@@ -42,6 +42,7 @@ func run() -> void:
 	await _test_art_pending_shop()
 	await _test_hud_hidden_by_menus()
 	await _test_ground_wear()
+	await _test_light_and_color()
 	# G8: opciones gráficas completas.
 	_test_gfx_presets()
 	await _test_gfx_scene_options()
@@ -501,8 +502,42 @@ func _test_offscreen_animation() -> void:
 		await get_tree().process_frame
 	var front_anim := front.get_node("Animator") as NpcAnimator
 	var back_anim := back.get_node("Animator") as NpcAnimator
-	check(front_anim._far_wait == 0.0, "la persona que se ve se anima en cada cuadro")
-	check(back_anim._far_wait > 0.0, "la que queda detrás de la cámara, unas pocas veces por segundo")
+	check(not front_anim.throttled, "la persona que se ve se anima en cada cuadro")
+	check(back_anim.throttled, "la que queda detrás de la cámara, unas pocas veces por segundo")
+	# Corrección de G2: la gente que no se ve no se pone al día toda en el mismo cuadro (eran picos cada 0,2 s).
+	var crowd: Array[NpcAnimator] = []
+	for i in 12:
+		var body := AnimatableBody3D.new()
+		body.sync_to_physics = false
+		add_child(body)
+		body.position = Vector3(i * 0.7 - 4.0, 0, 8)
+		NpcVisuals.build(body, Color.GREEN, CustomerType.Hat.NONE, Color.WHITE)
+		crowd.append(body.get_node("Animator") as NpcAnimator)
+	var offsets: Array[float] = []
+	for a in crowd:
+		offsets.append(a._far_offset)
+	offsets.sort()
+	check(offsets.back() - offsets.front() > NpcAnimator.FAR_STEP * 0.4,
+		"cada persona se pone al día en su propio momento (de %.2f a %.2f s)" % [offsets.front(), offsets.back()])
+	var updated_frames := {}
+	var last_time: Array[float] = []
+	for a in crowd:
+		last_time.append(a._time)
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 450:
+		await get_tree().process_frame
+		for k in crowd.size():
+			if crowd[k]._time != last_time[k]:
+				last_time[k] = crowd[k]._time
+				updated_frames[Engine.get_process_frames()] = int(updated_frames.get(Engine.get_process_frames(), 0)) + 1
+	var most := 0
+	for f in updated_frames:
+		most = maxi(most, int(updated_frames[f]))
+	check(updated_frames.size() >= 4 and most < crowd.size(),
+		"las 12 personas fuera de la pantalla se ponen al día en %d cuadros distintos (lo más en un cuadro: %d)" % [
+			updated_frames.size(), most])
+	for a in crowd:
+		a.get_parent().queue_free()
 	front.queue_free()
 	back.queue_free()
 	cam.queue_free()
@@ -829,9 +864,44 @@ func _test_shop_spacing() -> void:
 	var tiles := site.get_node_or_null("WallTiles") as MeshInstance3D
 	check(tiles != null and tiles.find_children("*", "CollisionObject3D", true, false).is_empty(),
 		"la pescadería tiene zócalo de azulejo y afiches (G5 y G7), sin choques")
+	var frames := site.get_node_or_null("WindowFrames") as MeshInstance3D
+	check(frames != null and site.get_node_or_null("WindowShine") != null \
+			and frames.find_children("*", "CollisionObject3D", true, false).is_empty(),
+		"las ventanas de la pescadería tienen marco y reflejos (G7), sin choques")
 	site.queue_free()
 	GameState.game_active = false
 	await get_tree().process_frame
+
+
+## G7: con lluvia el día es más oscuro, con más contraste y menos color en todas las zonas (antes era una neblina
+## lechosa casi tan clara como el sol), y los letreros noruegos dicen qué son en el idioma del jugador.
+func _test_light_and_color() -> void:
+	print("-- Gráficos G7: luz y color por zona con lluvia, y letreros noruegos")
+	for zone in ["barrio", "plaza", "giron", "floridablanca", "noruega"]:
+		var site := await _open_site(zone)
+		var env := site.day_cycle.world_environment.environment
+		GameState.weather = GameState.Weather.SUNNY
+		site.day_cycle.apply_weather()
+		var sunny := [env.tonemap_exposure, env.adjustment_contrast, env.adjustment_saturation]
+		GameState.weather = GameState.Weather.RAIN
+		site.day_cycle.apply_weather()
+		check(env.tonemap_exposure < sunny[0] and env.adjustment_contrast > sunny[1] and env.adjustment_saturation < sunny[2],
+			"con lluvia %s es más oscuro, con más contraste y menos color (exposición %.2f → %.2f)" % [zone, sunny[0],
+			env.tonemap_exposure])
+		GameState.weather = GameState.Weather.SUNNY
+		site.day_cycle.apply_weather()
+		if zone == "noruega":
+			for key in ["WHOLESALE_SIGN_NORWAY", "ZONE_SIGN_NORWAY"]:
+				var found: Label3D = null
+				for label: Label3D in site.find_children("*", "Label3D", true, false):
+					if label.text == key:
+						found = label
+				var lines := tr(key).split("\n")
+				check(found != null and lines.size() == 2 and lines[0].begins_with("FISKE") and lines[1].length() > 3,
+					"el letrero %s sigue en noruego y tiene una línea en el idioma del jugador (%s)" % [key, tr(key).replace("\n", " / ")])
+		site.queue_free()
+		GameState.game_active = false
+		await get_tree().process_frame
 
 
 ## Con un menú abierto (el mapa, el resumen) el HUD se esconde y vuelve al cerrarlo; si el modo foto lo tenía
@@ -1034,6 +1104,35 @@ func _test_gfx_panel() -> void:
 				missing.append("%s (%s)" % [key, loc])
 	TranslationServer.set_locale("es")
 	check(missing.is_empty(), "todos los textos del panel están en español y en inglés %s" % [missing])
+	# Las opciones de pantalla de Opciones también tienen su ayuda corta: el globo del ratón siempre y la línea de
+	# abajo con la vista ancha (en la Steam Deck al 120 % no cabe una línea más).
+	var hint_keys: Array[String] = ["OPT_QUALITY_HINT", "OPT_WINDOW_MODE_HINT", "OPT_VSYNC_HINT", "OPT_FPS_LIMIT_HINT",
+		"OPT_RENDER_SCALE_HINT", "OPT_UPSCALER_HINT", "OPT_FOV_HINT"]
+	var no_hint: Array[String] = []
+	var vsync: Control = null
+	for key in hint_keys:
+		var with_tip := options.find_children("*", "Control", true, false).filter(
+			func(c: Control) -> bool: return c.tooltip_text == key)
+		if with_tip.is_empty():
+			no_hint.append(key)
+		elif key == "OPT_VSYNC_HINT":
+			vsync = with_tip[0]
+		for loc in ["es", "en"]:
+			TranslationServer.set_locale(loc)
+			if tr(key) == key:
+				no_hint.append("%s (%s)" % [key, loc])
+	TranslationServer.set_locale("es")
+	check(no_hint.is_empty(), "calidad, ventana, sincronización, límite de FPS, escala, escalado y campo de visión tienen su ayuda en los dos idiomas %s" % [no_hint])
+	check(not options._help.visible, "en la Steam Deck al 120 % Opciones no muestra la línea de ayuda (no cabe)")
+	root.size = Vector2i(1920, 1080)
+	root.content_scale_factor = 1.0
+	await get_tree().process_frame
+	options._fit_layout()
+	await get_tree().process_frame
+	if vsync:
+		vsync.focus_entered.emit()
+	check(options._help.visible and options._help.text == "OPT_VSYNC_HINT",
+		"a 1080p la línea de ayuda de Opciones dice qué hace la opción enfocada")
 	options.free()
 	root.size = old_size
 	root.content_scale_factor = old_scale

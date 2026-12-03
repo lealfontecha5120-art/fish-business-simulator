@@ -53,6 +53,13 @@ var _mop_hand_local := Vector3.ZERO
 var _pose := {}
 ## Lejos de la cámara se anima menos seguido (segundos que faltan para la próxima vez).
 var _far_wait := 0.0
+## Cuánto pasó desde la última vez que se puso al día (lejos, quieta o fuera de la pantalla).
+var _far_elapsed := 0.0
+## En qué momento de cada FAR_STEP le toca ponerse al día (al azar y fijo por persona): así la gente lejana o
+## fuera de la pantalla no se pone al día toda en el mismo cuadro (G2, corrección: eran picos de CPU cada 0,2 s).
+var _far_offset := 0.0
+## true si este cuadro no se animó en cada cuadro (lejos, quieta o fuera de la pantalla).
+var throttled := false
 ## Posición del cuadro anterior, para girar el cuerpo en cada cuadro.
 var _turn_last := Vector3.ZERO
 const FAR_DISTANCE := 30.0
@@ -100,6 +107,8 @@ func _ready() -> void:
 		_extras = model.get_meta(&"extras", [])
 	_rng.seed = hash(_body.get_instance_id())
 	_time = _rng.randf() * 10.0
+	_far_offset = _rng.randf() * FAR_STEP
+	_far_wait = _far_offset
 	_face = _body.get_node_or_null("Model/Skeleton/BodyMesh") as MeshInstance3D
 	if _face and _face.mesh and _face.mesh.get_blend_shape_count() > 0:
 		for i in NpcVisuals.EXPRESSIONS.size():
@@ -124,14 +133,18 @@ func _process(delta: float) -> void:
 			step = FAR_STEP
 		elif still and dist2 > STILL_FULL * STILL_FULL:
 			step = STILL_STEP
+	throttled = step > 0.0
 	if step > 0.0:
 		_far_wait -= delta
+		_far_elapsed += delta
 		if _far_wait > 0.0:
 			return
-		delta = step - _far_wait
+		delta = _far_elapsed
+		_far_elapsed = 0.0
 		_far_wait = step
 	else:
-		_far_wait = 0.0
+		_far_wait = _far_offset
+		_far_elapsed = 0.0
 	_time += delta
 	var moved := _body.global_position - _last
 	_last = _body.global_position

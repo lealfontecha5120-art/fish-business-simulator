@@ -28,6 +28,9 @@ var _graphics_button: Button
 var _access: OptionsMenu
 var _grid: GridContainer
 var _panel: Control
+## Ayuda corta de la opción de pantalla enfocada o señalada (G8). Solo con la vista ancha (PC a 1080p): en la
+## Steam Deck con el texto al 120 % no cabe una línea más, y allí queda el globo del ratón.
+var _help: Label
 var _controls_button: Button
 var _access_button: Button
 
@@ -78,18 +81,24 @@ func _ready() -> void:
 	_graphics_button = graphics
 	quality_row.add_child(graphics)
 	grid.add_child(quality_row)
+	_hint(quality_box, "OPT_QUALITY_HINT")
+	_hint(graphics, "OPT_GFX_OPEN_HINT")
 	_add_option(grid, "OPT_WINDOW_MODE", "window_mode",
 		["OPT_WINDOWED", "OPT_FULLSCREEN", "OPT_BORDERLESS"])
+	_hint(grid.get_child(grid.get_child_count() - 1), "OPT_WINDOW_MODE_HINT")
 	_add_check(grid, "OPT_VSYNC", "vsync")
+	_hint(grid.get_child(grid.get_child_count() - 1), "OPT_VSYNC_HINT")
 	_add_option(grid, "OPT_FPS_LIMIT", "fps_limit_index",
 		["30", "40", "60", "120", "OPT_UNLIMITED"])
+	_hint(grid.get_child(grid.get_child_count() - 1), "OPT_FPS_LIMIT_HINT")
 	_add_slider(grid, "OPT_RENDER_SCALE", "render_scale", 0.5, 1.0, 0.05, "%d %%", 100.0)
+	_hint(grid.get_child(grid.get_child_count() - 1), "OPT_RENDER_SCALE_HINT")
 	var upscalers: Array[String] = []
 	upscalers.assign(Settings.UPSCALER_KEYS)
 	_add_option(grid, "OPT_UPSCALER", "upscaler", upscalers)
 	# Solo hace algo con la escala por debajo de 100 % y en Forward+: si no, queda apagada.
 	var upscaler := grid.get_child(grid.get_child_count() - 1) as OptionButton
-	upscaler.tooltip_text = "OPT_UPSCALER_HINT"
+	_hint(upscaler, "OPT_UPSCALER_HINT")
 	var update_upscaler := func() -> void:
 		if is_instance_valid(upscaler):
 			upscaler.disabled = float(Settings.get_value("render_scale")) >= 0.999 \
@@ -100,6 +109,7 @@ func _ready() -> void:
 		if Settings.settings_changed.is_connected(update_upscaler):
 			Settings.settings_changed.disconnect(update_upscaler))
 	_add_slider(grid, "OPT_FOV", "fov", 60.0, 100.0, 1.0, "%d°")
+	_hint(grid.get_child(grid.get_child_count() - 1), "OPT_FOV_HINT")
 	_add_slider(grid, "OPT_SENSITIVITY", "mouse_sensitivity", 0.1, 3.0, 0.1, "%.1f")
 	_add_slider(grid, "OPT_PAD_SENSITIVITY", "pad_sensitivity", 0.3, 3.0, 0.1, "%.1f")
 	_add_check(grid, "OPT_INVERT_Y", "invert_y")
@@ -114,6 +124,16 @@ func _ready() -> void:
 	log_check.button_pressed = int(Settings.get_value("session_log")) == 1
 	log_check.toggled.connect(func(on: bool) -> void: Settings.set_value("session_log", 1 if on else 0))
 	grid.add_child(log_check)
+
+	_help = Label.new()
+	_help.name = "Help"
+	_help.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
+	_help.modulate = Color(1, 1, 1, 0.85)
+	_help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_help.custom_minimum_size.y = 56.0
+	_help.text = "OPT_QUALITY_HINT"
+	column.add_child(_help)
 
 	# Cambiar teclas, Accesibilidad y, desde el menú principal, la Prueba de rendimiento (G1), lado a lado: así
 	# Opciones sigue cabiendo en la Steam Deck al 120 %. Gráficos avanzados (G8) va junto a la calidad.
@@ -222,6 +242,8 @@ func _fit_layout() -> void:
 	_panel.custom_minimum_size.x = 860.0 if narrow else 1560.0
 	# Una opción por fila: filas un poco más juntas para que todo quepa en la Steam Deck al 120 %.
 	_grid.add_theme_constant_override("v_separation", 7 if narrow else 10)
+	if _help:
+		_help.visible = not narrow
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -229,6 +251,21 @@ func _unhandled_input(event: InputEvent) -> void:
 			and not (_graphics and _graphics.visible) and event.is_action_pressed("ui_cancel"):
 		closed.emit()
 		get_viewport().set_input_as_handled()
+
+
+## Ayuda corta de una opción (G8): globo del ratón y, con la vista ancha, la línea de abajo al enfocarla o señalarla.
+## `control` puede ser la fila de un deslizador (se usa el deslizador).
+func _hint(control: Control, key: String) -> void:
+	var target := control
+	for child in control.get_children():
+		if child is Slider:
+			target = child
+	target.tooltip_text = key
+	var show_help := func() -> void:
+		if is_instance_valid(_help):
+			_help.text = key
+	target.focus_entered.connect(show_help)
+	target.mouse_entered.connect(show_help)
 
 
 func _add_label(grid: GridContainer, key: String) -> void:

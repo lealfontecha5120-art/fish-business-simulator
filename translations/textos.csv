@@ -66,6 +66,12 @@ OPT_UPSCALER_BILINEAR,Básico,Basic
 OPT_UPSCALER_FSR1,AMD FSR 1 (rápido),AMD FSR 1 (fast)
 OPT_UPSCALER_FSR2,AMD FSR 2 (mejor calidad),AMD FSR 2 (best quality)
 OPT_UPSCALER_HINT,Solo funciona con la escala de resolución 3D por debajo de 100 % (y no con el renderizador de respaldo). FSR 1 es rápido; FSR 2 se ve mejor pero es más pesado.,Only works with the 3D resolution scale below 100% (and not with the fallback renderer). FSR 1 is fast; FSR 2 looks better but is heavier.
+OPT_QUALITY_HINT,De Baja a Ultra cambia todo junto; con «Más…» se elige cada parte por separado.,Low to Ultra change everything at once; “More…” lets you pick each part separately.
+OPT_WINDOW_MODE_HINT,Sin bordes ocupa toda la pantalla y deja cambiar de programa más rápido que la pantalla completa.,Borderless fills the screen and switches to other programs faster than fullscreen.
+OPT_VSYNC_HINT,Evita que la imagen se corte al girar la cámara; agrega un poco de retraso a los controles.,Stops the image from tearing when you turn the camera; adds a little input delay.
+OPT_FPS_LIMIT_HINT,"Tope de cuadros por segundo: con menos, el PC se calienta menos y gasta menos batería. En la Steam Deck, 40.","Frame rate cap: lower means less heat and battery use. On the Steam Deck, 40."
+OPT_RENDER_SCALE_HINT,Dibuja el mundo a menos resolución (la interfaz sigue nítida). Es lo que más sube los FPS.,Draws the world at a lower resolution (the interface stays sharp). It is the biggest FPS boost.
+OPT_FOV_HINT,"Cuánto se ve a los lados. Más ancho muestra más de la calle, pero cuesta un poco más.",How much you see to the sides. Wider shows more of the street but costs a little more.
 OPT_FOV,Campo de visión,Field of view
 OPT_SENSITIVITY,Sensibilidad del ratón,Mouse sensitivity
 OPT_INVERT_Y,Invertir eje vertical,Invert vertical axis
