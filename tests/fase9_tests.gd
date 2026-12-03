@@ -287,10 +287,14 @@ func _test_art() -> void:
 	var skeleton := c.get_node_or_null("Model/Skeleton") as Skeleton3D
 	check(skeleton != null and skeleton.find_bone("LegL") >= 0 and skeleton.find_bone("ArmR") >= 0 and c.has_node("Animator"),
 		"los clientes son personas que mueven brazos y piernas")
-	# Una persona de prueba que caminamos a mano hacia +X
+	# Una persona de prueba que caminamos a mano hacia +X, delante de la cámara (desde la Fase 12, G2, la
+	# gente que no se ve se anima unas pocas veces por segundo).
 	var walker := AnimatableBody3D.new()
 	walker.sync_to_physics = false
 	site.add_child(walker)
+	var cam := site.player.get_active_camera()
+	var ahead := cam.global_position - cam.global_basis.z * 4.0
+	walker.global_position = Vector3(ahead.x, 0.0, ahead.z)
 	NpcVisuals.build(walker, Color.RED, CustomerType.Hat.NONE, Color.WHITE)
 	await get_tree().process_frame
 	var animator := walker.get_node("Animator") as NpcAnimator

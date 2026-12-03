@@ -68,12 +68,20 @@ static func start(site: Node) -> Node3D:
 		for name in ["rain", "rain_splash"]:
 			var src := cycle.get(name) as CPUParticles3D
 			if src:
-				var copy := src.duplicate() as CPUParticles3D
-				copy.emitting = true
-				copy.local_coords = true
-				copy.emission_box_extents = Vector3(0.5, 0.2, 0.5)
+				# Unas partículas nuevas con la misma gota (lo que se prepara es su malla con su material). No se
+				# duplica la de la lluvia: si está lloviendo, la copia se encendería fuera de la escena.
+				var copy := CPUParticles3D.new()
+				copy.name = "Muestra_" + name
 				holder.add_child(copy)
 				copy.position = Vector3(0.6, 0.6, 0.0)
+				copy.mesh = src.mesh
+				copy.amount = 12
+				copy.lifetime = 0.5
+				copy.local_coords = true
+				copy.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+				copy.emission_box_extents = Vector3(0.5, 0.2, 0.5)
+				copy.color = src.color
+				copy.emitting = true
 	# Las manos con todas sus herramientas.
 	var player := site.get("player") as Player
 	if player:
