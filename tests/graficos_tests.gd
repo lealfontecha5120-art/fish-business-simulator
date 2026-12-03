@@ -33,6 +33,9 @@ func run() -> void:
 	_test_people_variety()
 	await _test_street_pass_queue()
 	await _test_shop_spacing()
+	# G5: puesto de trabajo.
+	await _test_workstation()
+	await _test_short_bubbles()
 
 
 # --- G1 ----------------------------------------------------------------------------
@@ -823,3 +826,70 @@ class MoodBodyG4 extends CharacterBody3D:
 
 	func get_mood() -> StringName:
 		return mood
+
+
+
+# --- G5 ----------------------------------------------------------------------------
+
+## Pescado con piel mojada, hielo picado bajo (no levanta el pescado) que se esconde sin hielo, tabla de
+## siempre con el letrero al borde de enfrente, portacuchillos y pesa, y la vitrina con luz.
+func _test_workstation() -> void:
+	print("-- Gráficos G5: pescado, hielo, tabla y vitrina")
+	var site := await _open_site("barrio")
+	var fish := FishItem.create(GameState.get_species("mojarra"), 1.0, 100.0)
+	site.add_child(fish)
+	await get_tree().process_frame
+	check(fish._body_material.clearcoat_enabled and fish._body_material.clearcoat > 0.3, "la piel del pescado brilla mojada")
+	fish.queue_free()
+	var chunks := IceChunks.build(Vector2(0.78, 0.86))
+	var box := chunks.get_aabb()
+	check(box.position.y >= -0.02 and box.end.y <= 0.02 and box.size.x > 0.6 and box.size.z > 0.6,
+		"el hielo picado cubre la cama y sobresale menos de 2 cm (%.3f)" % box.end.y)
+	var cart_chunks := site.cart.get_node_or_null("IceChunks") as Node3D
+	site.cart.ice_level = 0.0
+	site.cart._process(0.01)
+	var hidden := cart_chunks != null and not cart_chunks.visible
+	site.cart.add_ice(50.0)
+	site.cart._process(0.01)
+	check(hidden and cart_chunks.visible, "el hielo picado de la carretilla se ve mientras hay hielo")
+	check(site.board.label.position == CuttingBoard.LABEL_POSITION and site.board.label.position.y < 0.3,
+		"el letrero de la tabla va bajo, al borde de enfrente")
+	var board_box := (site.board.get_node("Mesh") as MeshInstance3D).mesh.get_aabb()
+	check(board_box.size.x <= 0.71 and board_box.size.z <= 0.81 and board_box.size.y <= 0.05,
+		"la tabla nueva mide lo mismo que antes (los puntos de uso no cambian)")
+	var shape := (site.board.get_node("Collision") as CollisionShape3D).shape as BoxShape3D
+	check(shape != null and shape.size == Vector3(0.72, 0.12, 0.85), "el choque de la tabla no cambia")
+	site.queue_free()
+	await get_tree().process_frame
+	var case_root := FurnitureVisual.build(GameState.get_furniture("display_large"))
+	check(case_root.get_node_or_null("CaseLight") is OmniLight3D and case_root.get_node_or_null("IceChunks") != null
+		and not (case_root.get_node("CaseLight") as OmniLight3D).shadow_enabled,
+		"la vitrina tiene hielo picado y su luz (sin sombra)")
+	case_root.free()
+
+
+## Globos de los clientes de la calle: el primero de la fila dice su pedido y su tipo; los demás solo el
+## pedido; la paciencia es una barra de color debajo (antes eran tres líneas que se montaban).
+func _test_short_bubbles() -> void:
+	print("-- Gráficos G5: globos cortos con barra de paciencia")
+	var site := await _open_site("barrio")
+	var spawner := site.spawner
+	var first := spawner.spawn_passerby(true, "habitual")
+	var second := spawner.spawn_passerby(true, "turista")
+	await get_tree().process_frame
+	for c: Customer in [first, second]:
+		c.order = FishOrder.new("mojarra", FishOrder.Prep.WHOLE)
+		c.state = Customer.State.WAITING
+		c.max_patience = 100.0
+		c.patience = 40.0
+		spawner.queue.append(c)
+	first._update_label()
+	second._update_label()
+	check(first._label.text.count("\n") == 1 and first._label.text.contains(first.get_order_text())
+		and second._label.text.count("\n") == 0 and second._label.text.contains(second.get_order_text()),
+		"el primero de la fila: pedido y tipo; los demás, solo el pedido")
+	var bar := first.get_node_or_null("PatienceBar") as PatienceBar
+	check(bar != null and bar.visible and is_equal_approx(bar.value, 0.4), "la paciencia es una barra (40 %)")
+	check(not first._label.text.contains("%"), "sin el porcentaje de paciencia en el texto")
+	site.queue_free()
+	await get_tree().process_frame

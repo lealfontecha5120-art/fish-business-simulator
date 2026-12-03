@@ -93,3 +93,7 @@ func _update_label() -> void:
 	if manager.queue.find(self) > 0:
 		var p := clampf(patience / max_patience, 0.0, 1.0)
 		_label.text = "%s\u00a0%d%%" % [tr("CUSTOMER_PATIENCE"), int(p * 100)] if p < QUEUE_WARN_PATIENCE else ""
+		# En la fila de la tienda (gente muy junta) solo el de la caja lleva la barra de paciencia (G5); los
+		# demás solo avisan con texto cuando se impacientan.
+		_show_patience(false, 0.0)
+		_label.position.y -= PATIENCE_GAP

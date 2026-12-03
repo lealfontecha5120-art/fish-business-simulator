@@ -201,6 +201,11 @@ func _rebuild_visual() -> void:
 	_body_material.rim_enabled = true
 	_body_material.rim = 0.15
 	_body_material.rim_tint = 0.4
+	# Piel mojada (G5): una capa brillante encima ("clearcoat"), como el agua sobre el pescado fresco. En el
+	# renderizador de respaldo (OpenGL) no se dibuja y queda como antes.
+	_body_material.clearcoat_enabled = true
+	_body_material.clearcoat = 0.45
+	_body_material.clearcoat_roughness = 0.12
 	_last_quality = -1
 	_update_tint()
 
@@ -233,6 +238,8 @@ func _rebuild_visual() -> void:
 			_body_material.metallic = 0.0
 			_body_material.roughness = 0.42
 			_body_material.rim = 0.12
+			# La carne cortada está húmeda, pero brilla menos que la piel.
+			_body_material.clearcoat = 0.25
 		# Los pescados son pequeños: no proyectan sombra (ahorra una llamada por corte de sombra).
 		var mi := mb.commit_to(_visual_root, "FishMesh", _body_material)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

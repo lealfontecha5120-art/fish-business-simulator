@@ -32,8 +32,25 @@ static func build(data: FurnitureData) -> Node3D:
 		FurnitureData.Shape.GLASS_CASE:
 			_box(root, Vector3(w, h * 0.55, d), Vector3(0, h * 0.275, 0), main)
 			_box(root, Vector3(w * 0.96, h * 0.42, d * 0.9), Vector3(0, h * 0.76, 0), _glass(data.accent_color))
-			# Bandeja de hielo donde se acuesta el pescado.
+			# Bandeja de hielo donde se acuesta el pescado, con hielo picado encima (G5).
 			_box(root, Vector3(w * 0.8, 0.05, d * 0.6), Vector3(0, h * 0.57, 0), ArtMaterials.ice())
+			IceChunks.place(root, Vector3(0, h * 0.57 + 0.025, 0), Vector2(w * 0.8, d * 0.6), hash(data.id) % 1000)
+			# Luz de vitrina (G5): un tubo encendido bajo el techo del vidrio y una luz corta que alumbra el
+			# pescado (sin sombra: no cuesta casi nada).
+			var tube := StandardMaterial3D.new()
+			tube.albedo_color = Color(1.0, 0.98, 0.92)
+			tube.emission_enabled = true
+			tube.emission = Color(1.0, 0.97, 0.9)
+			tube.emission_energy_multiplier = 1.6
+			_cylinder(root, 0.018, w * 0.85, Vector3(0, h * 0.93, -d * 0.3), tube, Vector3(0, 0, PI * 0.5))
+			var lamp := OmniLight3D.new()
+			lamp.name = "CaseLight"
+			lamp.light_color = Color(1.0, 0.97, 0.9)
+			lamp.light_energy = 0.7
+			lamp.omni_range = 0.95
+			lamp.shadow_enabled = false
+			lamp.position = Vector3(0, h * 0.9, 0)
+			root.add_child(lamp)
 			# Perfiles de aluminio del vidrio, franja de color al frente y zócalo oscuro.
 			var alu := _mat(Color(0.6745, 0.698, 0.7255), ArtMaterials.Kind.VARNISH)
 			for sx: float in [-1.0, 1.0]:

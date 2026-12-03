@@ -89,6 +89,7 @@ static func build_whole(mb: MeshBuilder, species: FishSpecies, gutted: bool) -> 
 		mb.add_prism(Vector3(l * 0.07, h * 0.16, 0.006), Vector3(-l * 0.05, -h * 0.45, side * pelvic_z),
 			fins, Vector3(side * 0.1, 0, PI * 0.55), 0.3)
 	_pattern(mb, st, l, h, w, skin)
+	_gills(mb, st, l, h, w, skin)
 	_eyes(mb, st, l, h, w)
 	if int(st.barbels) > 0:
 		_barbels(mb, int(st.barbels), l, h, w, skin.darkened(0.3))
@@ -279,6 +280,27 @@ static func _skin_stroke(mb: MeshBuilder, a: Vector2, b: Vector2, side: float, l
 	mb.add(box, Transform3D(Basis(x_axis, y_axis, z_axis), Vector3(mid.x, mid.y, side * (depth + 0.0005))), color)
 
 
+## Agallas (G5): el borde del opérculo detrás de la cabeza, un arco más oscuro que la piel con una línea
+## roja por dentro, y la boca (una línea oscura en la punta). Así se lee "pescado fresco" de cerca.
+static func _gills(mb: MeshBuilder, st: Dictionary, l: float, h: float, w: float, skin: Color) -> void:
+	var edge := skin.darkened(0.3)
+	var red := Color(0.71, 0.23, 0.2)
+	var x0 := -l * (0.2 if st.head != "flat" else 0.18)
+	var arc: Array[Vector2] = [Vector2(x0 - l * 0.035, h * 0.24), Vector2(x0, h * 0.1), Vector2(x0 + l * 0.008, -h * 0.06),
+		Vector2(x0 - l * 0.02, -h * 0.24)]
+	for side in [-1.0, 1.0]:
+		for k in 3:
+			_skin_stroke(mb, arc[k], arc[k + 1], side, l, h, w, h * 0.035, edge)
+			# La línea roja, un poco más adelante (hacia la cabeza).
+			_skin_stroke(mb, arc[k] + Vector2(-l * 0.012, 0), arc[k + 1] + Vector2(-l * 0.012, 0), side, l, h, w,
+				h * 0.016, red)
+	# Boca: una línea oscura corta en la punta (no en el bocachico, que tiene boca redonda).
+	if not st.get("round_mouth", false):
+		var mouth_x := -l * (0.43 if st.head != "flat" else 0.46)
+		var mouth_y := -h * (0.06 if st.head != "steep" else 0.12)
+		mb.add_box(Vector3(l * 0.045, h * 0.025, w * 0.5), Vector3(mouth_x, mouth_y, 0), skin.darkened(0.55))
+
+
 static func _eyes(mb: MeshBuilder, st: Dictionary, l: float, h: float, w: float) -> void:
 	var r := h * float(st.eye) * 0.5
 	var x := -l * (0.34 if st.head != "flat" else 0.37)
@@ -288,6 +310,8 @@ static func _eyes(mb: MeshBuilder, st: Dictionary, l: float, h: float, w: float)
 		var eye := Vector3(x, y, side * side_z)
 		mb.add_sphere(r, eye, EYE_WHITE, Vector3.ONE, 8, 4)
 		mb.add_sphere(r * 0.55, eye + Vector3(-r * 0.15, 0, side * r * 0.62), EYE_PUPIL, Vector3.ONE, 6, 3)
+		# Brillo del ojo (G5): un punto claro sobre la pupila, el ojo se ve fresco y mojado.
+		mb.add_sphere(r * 0.16, eye + Vector3(-r * 0.3, r * 0.22, side * r * 0.98), EYE_WHITE.lightened(0.3), Vector3.ONE, 6, 3)
 
 
 static func _barbels(mb: MeshBuilder, count: int, l: float, h: float, w: float, color: Color) -> void:

@@ -34,6 +34,9 @@ var _progress_step := -1
 @onready var label: Label3D = $Label
 @onready var particles: CPUParticles3D = $Particles
 
+## Tabla de cortar con más forma (G5): la misma medida de siempre (0,7 × 0,04 × 0,8 m) y el mismo choque.
+static var _board_mesh: ArrayMesh
+
 var fish: FishItem = null
 ## Avance del paso actual, de 0 a 1.
 var progress := 0.0
@@ -44,6 +47,41 @@ var _worked_this_frame := false
 ## Paso 6: al escamar saltan escamas que giran y brillan; en los demás pasos, la pieza de siempre.
 static var _scale_mesh: QuadMesh
 var _default_particle_mesh: Mesh
+
+
+func _ready() -> void:
+	# Bajo y al borde de enfrente (G5): de pie en la tabla, el letrero queda debajo de las caras de los
+	# clientes y no las tapa (antes iba 60 cm arriba, justo delante de la fila).
+	label.position = LABEL_POSITION
+	var mesh_node := get_node_or_null("Mesh") as MeshInstance3D
+	if mesh_node:
+		mesh_node.mesh = board_mesh()
+
+
+const LABEL_POSITION := Vector3(0, 0.2, 0.36)
+
+
+## Tabla de polietileno blanca como las de las pesquerías: canto un poco más oscuro, la canaleta del jugo
+## alrededor y rayitas de cuchillo en el centro. Centrada en el origen (de -0,02 a 0,02 en Y).
+static func board_mesh() -> ArrayMesh:
+	if _board_mesh == null:
+		var mb := MeshBuilder.new()
+		var white := Color(0.9569, 0.9373, 0.902)
+		mb.add_box(Vector3(0.7, 0.032, 0.8), Vector3(0, -0.004, 0), white.darkened(0.06))
+		mb.add_box(Vector3(0.68, 0.008, 0.78), Vector3(0, 0.016, 0), white)
+		# Canaleta: un rectángulo un poco más oscuro, a 3 cm del borde.
+		var groove := white.darkened(0.14)
+		for side in [-1.0, 1.0]:
+			mb.add_box(Vector3(0.62, 0.002, 0.012), Vector3(0, 0.0205, side * 0.355), groove)
+			mb.add_box(Vector3(0.012, 0.002, 0.72), Vector3(side * 0.305, 0.0205, 0), groove)
+		# Rayitas de cuchillo (siempre las mismas).
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 5
+		for i in 9:
+			mb.add_box(Vector3(rng.randf_range(0.06, 0.16), 0.001, 0.003), Vector3(rng.randf_range(-0.2, 0.2), 0.0204,
+				rng.randf_range(-0.25, 0.25)), white.darkened(0.09), Vector3(0, rng.randf_range(-1.0, 1.0), 0))
+		_board_mesh = mb.commit()
+	return _board_mesh
 
 
 ## Crea una tabla de cortar con su modelo, etiqueta y partículas (para la pescadería propia).
@@ -65,7 +103,7 @@ static func create_standalone() -> CuttingBoard:
 	b.add_child(mesh)
 	var label := Label3D.new()
 	label.name = "Label"
-	label.position = Vector3(0, 0.6, 0.15)
+	label.position = LABEL_POSITION
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	ArtText.apply(label, ArtText.Size.NEAR)
 	b.add_child(label)

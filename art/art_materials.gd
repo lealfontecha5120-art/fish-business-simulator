@@ -62,6 +62,23 @@ static func ice() -> StandardMaterial3D:
 	return load(ICE_PATH) as StandardMaterial3D
 
 
+static var _ice_chunks: StandardMaterial3D
+
+
+## Hielo picado (G5): trozos que brillan, con el color en los vértices (blanco azulado). Es opaco: así los
+## trozos no se ordenan mal entre ellos (como pasaría si fueran transparentes) y no cuestan más de dibujar.
+static func ice_chunks() -> StandardMaterial3D:
+	if _ice_chunks == null:
+		var m := vertex(Kind.MATTE).duplicate() as StandardMaterial3D
+		m.roughness = 0.1
+		m.metallic_specular = 0.85
+		m.rim_enabled = true
+		m.rim = 0.35
+		m.rim_tint = 0.3
+		_ice_chunks = m
+	return _ice_chunks
+
+
 static func water() -> StandardMaterial3D:
 	return load(WATER_PATH) as StandardMaterial3D
 

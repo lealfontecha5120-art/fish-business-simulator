@@ -27,6 +27,9 @@ static func apply(cart: Node3D) -> void:
 	_vehicle(cart, "VehicleStall", _stall)
 	# Vapor frío sobre el hielo y gotas que caen bajo la bandeja, mientras haya hielo (Paso 6).
 	var ice := cart.get_node_or_null("IceBed") as GreyboxBlock
+	if ice:
+		# Hielo picado sobre la cama de hielo (G5); la carretilla lo esconde cuando se acaba el hielo.
+		IceChunks.place(cart, ice.position + Vector3(0, ice.size.y, 0), Vector2(ice.size.x, ice.size.z), 11)
 	if ice and tray:
 		cart.add_child(AmbientFx.ice_vapor(cart, ice.position + Vector3(0, ice.size.y + 0.05, 0),
 			Vector3(ice.size.x * 0.4, 0.01, ice.size.z * 0.4)))
@@ -100,6 +103,47 @@ static func _cart(mb: MeshBuilder) -> void:
 			ArtMaterials.Kind.STEEL)
 		mb.add_cylinder(0.032, 0.18, Vector3(-1.5, 0.75, side * 0.35), Palette.color("hierro"), Vector3(0, 0, PI * 0.5))
 	_umbrella(mb, Vector3(0.92, 0.55, 0.0), 1.8, 1.15)
+	_knife_rack(mb, Vector3(-0.83, 0.7, 0.0))
+	_hanging_scale(mb, Vector3(0.92, 1.72, 0.0))
+
+
+## Portacuchillos (G5): una barra en la punta de la bandeja (del lado de las manijas, fuera de la tabla) con
+## un cuchillo y una macheta colgados, el mango arriba.
+static func _knife_rack(mb: MeshBuilder, at: Vector3) -> void:
+	var steel := Palette.color("zinc").lightened(0.35)
+	var handle := Palette.color("azul_noche")
+	mb.add_box(Vector3(0.03, 0.05, 0.36), at + Vector3(0, 0.06, 0), Palette.color("madera_oscura"), Vector3.ZERO, ArtMaterials.Kind.VARNISH)
+	for k in 2:
+		var z := -0.09 + k * 0.18
+		mb.add_box(Vector3(0.02, 0.1, 0.028), at + Vector3(-0.025, 0.1, z), handle)
+		var blade := Vector3(0.006, 0.2 if k == 0 else 0.16, 0.035 if k == 0 else 0.07)
+		mb.add_box(blade, at + Vector3(-0.025, 0.05 - blade.y * 0.5, z), steel, Vector3.ZERO, ArtMaterials.Kind.STEEL)
+
+
+## Pesa colgante (G5), como las de las plazas de mercado: un brazo desde el palo de la sombrilla, el reloj
+## terracota con la cara blanca y la aguja roja (los colores de la interfaz quedan para lo que se usa, D-137), tres cadenas y el platón de acero. No tiene choque: no estorba
+## al trabajar.
+static func _hanging_scale(mb: MeshBuilder, pole_top: Vector3) -> void:
+	var steel := Palette.color("zinc").lightened(0.2)
+	var arm_end := pole_top + Vector3(0, 0, 0.3)
+	mb.add_box(Vector3(0.025, 0.025, 0.3), pole_top + Vector3(0, 0, 0.15), steel, Vector3.ZERO, ArtMaterials.Kind.STEEL)
+	mb.add_cylinder(0.008, 0.1, arm_end + Vector3(0, -0.05, 0), steel, Vector3.ZERO, Vector3.ONE, ArtMaterials.Kind.STEEL)
+	var dial := arm_end + Vector3(0, -0.175, 0)
+	var axis := Vector3(PI * 0.5, 0, 0)
+	mb.add_cylinder(0.075, 0.04, dial, Palette.color("terracota"), axis)
+	for side in [-1.0, 1.0]:
+		mb.add_cylinder(0.062, 0.002, dial + Vector3(0, 0, side * 0.021), Palette.color("cal_blanca"), axis)
+		mb.add_box(Vector3(0.006, 0.05, 0.002), dial + Vector3(0.008, 0.018, side * 0.0225), Palette.color("teja"),
+			Vector3(0, 0, -0.35))
+	var dish := dial + Vector3(0, -0.26, 0)
+	var hang := dial + Vector3(0, -0.075, 0)
+	for k in 3:
+		var a := TAU * k / 3.0
+		var rim := dish + Vector3(cos(a) * 0.1, 0.017, sin(a) * 0.1)
+		var dir := rim - hang
+		mb.add_cylinder(0.003, dir.length(), (hang + rim) * 0.5, steel, Basis(Quaternion(Vector3.UP, dir.normalized())).get_euler(),
+			Vector3.ONE, ArtMaterials.Kind.STEEL)
+	mb.add_cone(0.11, 0.07, 0.035, dish, steel, Vector3.ZERO, Vector3.ONE, ArtMaterials.Kind.STEEL)
 
 
 ## Sombrilla: palo vertical sujeto al frente de la carretilla, fuera de la bandeja (inclinado

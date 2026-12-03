@@ -19,6 +19,9 @@ const VEHICLE_NODES := ["VehicleCart", "VehicleTricycle", "VehicleStall"]
 var capacity := 12
 ## Hielo en la carretilla, de 0 a 100 %.
 var ice_level := 0.0
+## Hielo picado de la cama de hielo (CartVisual, G5) y si ya se buscó.
+var _chunks: Node3D
+var _chunks_checked := false
 ## Limones para dar ñapa al regatear.
 var lemons := 0
 var _slots: Array = []
@@ -57,6 +60,12 @@ func _process(delta: float) -> void:
 	for fish in _slots:
 		if fish:
 			fish.cooled = cooled
+	# El hielo picado se ve mientras queda hielo (G5, solo dibujo).
+	if not _chunks_checked:
+		_chunks_checked = true
+		_chunks = get_node_or_null("IceChunks") as Node3D
+	if _chunks and _chunks.visible != cooled:
+		_chunks.visible = cooled
 	_update_label()
 
 
