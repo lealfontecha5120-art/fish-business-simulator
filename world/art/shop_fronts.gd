@@ -6,6 +6,14 @@ extends RefCounted
 ## - Local en venta: zócalo y cornisa, cortina metálica cerrada en la puerta, manchas y grietas en el revoque.
 
 const ZINC := Color(0.549, 0.5804, 0.6118)
+## Toldo de la ferretería (revisión de G3 a G8, ronda 2): el borde de adelante de la lona queda 2 cm por encima de
+## donde estaba la tabla plana (con 0,28 rad de inclinación bajaba a 2,30 m y, con el faldón de 18 cm, tapaba la mitad
+## de arriba de "FERRETERÍA" desde más de 4 m: las mayúsculas, con su contorno, llegan a unos 2,38 m). Inclinación
+## (radianes), grosor de la lona y alto del faldón, corto.
+const AWNING_TILT := 0.2
+const CANVAS_THICKNESS := 0.03
+const EDGE_ABOVE_BOARD := 0.02
+const VALANCE_HEIGHT := 0.04
 
 
 static func decorate(site: Node3D) -> void:
@@ -34,19 +42,28 @@ static func _tool_shop(shop: Node3D) -> void:
 		awning.visible = false
 		var a_size := awning.size
 		var stripes := 8
+		var edge := valance_edge(awning)
+		var center_y := edge.y + a_size.z * 0.5 * sin(AWNING_TILT)
 		for k in stripes:
 			var w := a_size.x / stripes
 			var color := awning.color if k % 2 == 0 else Palette.color("cal_blanca")
-			mb.add_box(Vector3(w, 0.03, a_size.z), Vector3(-a_size.x * 0.5 + w * (k + 0.5), awning.position.y + a_size.y * 0.5,
-				awning.position.z), color, Vector3(0.28, 0, 0))
-		# Faldón del borde.
+			mb.add_box(Vector3(w, CANVAS_THICKNESS, a_size.z), Vector3(-a_size.x * 0.5 + w * (k + 0.5), center_y, awning.position.z),
+				color, Vector3(AWNING_TILT, 0, 0))
+		# Faldón del borde, colgado del borde de adelante de la lona.
 		for k in stripes:
 			var w := a_size.x / stripes
 			var color := awning.color if k % 2 == 0 else Palette.color("cal_blanca")
-			mb.add_box(Vector3(w, 0.18, 0.02), Vector3(-a_size.x * 0.5 + w * (k + 0.5), awning.position.y - 0.24,
-				awning.position.z + a_size.z * 0.48), color)
+			mb.add_box(Vector3(w, VALANCE_HEIGHT, 0.02), Vector3(-a_size.x * 0.5 + w * (k + 0.5), edge.y - VALANCE_HEIGHT * 0.5,
+				edge.z), color)
 	var mi := mb.commit_to(shop, "ShopFront")
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+
+## Borde de adelante de la lona del toldo (el centro de su grosor, en el espacio de la ferretería): de ahí cuelga el
+## faldón. La lona sube desde ahí hacia la pared.
+static func valance_edge(awning: GreyboxBlock) -> Vector3:
+	var half := awning.size.z * 0.5
+	return Vector3(0.0, awning.position.y + EDGE_ABOVE_BOARD + CANVAS_THICKNESS * 0.5, awning.position.z + half * cos(AWNING_TILT))
 
 
 static func _for_sale(local: Node3D) -> void:

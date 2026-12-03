@@ -3035,11 +3035,13 @@ func _test_session_log_contents() -> void:
 	# La Prueba de rendimiento (G1) no anota días ni objetivos en el registro del jugador (revisión del montaje de
 	# los Pasos 5 a 11: eran cinco "Empieza el día" falsos): una línea al empezar y otra al terminar.
 	SessionLog._open()
-	GameState.quick_test = true
+	Settings.begin_measuring()
+	GameState.quick_test = true  # como en la Prueba: nada se guarda
 	GameState.day_started.emit(GameState.day)
 	SessionLog.objective("Venda 3 pescados más")
 	GameState.day_ended.emit(GameState.get_summary())
 	GameState.quick_test = false
+	Settings.end_measuring()
 	await get_tree().process_frame
 	GameState.day_started.emit(GameState.day)
 	var bench_text := _p9_log_text()
@@ -3047,6 +3049,14 @@ func _test_session_log_contents() -> void:
 		and not bench_text.contains("Objetivo: «Venda") and bench_text.count("Empieza el día") == 1,
 		"la Prueba de rendimiento no anota días ni objetivos en el registro (solo cuándo empieza y termina) %s" % [
 			bench_text.replace("\n", " | ").right(400)])
+	# Un lugar abierto con F6 en el editor (quick_test, sin medir) es un día normal, no la Prueba (ronda 2).
+	SessionLog._open()
+	GameState.quick_test = true
+	GameState.day_started.emit(GameState.day)
+	GameState.quick_test = false
+	var quick_text := _p9_log_text()
+	check(not quick_text.contains("Prueba de rendimiento") and quick_text.count("Empieza el día") == 1,
+		"un lugar abierto con F6 en el editor se anota como un día normal, no como la Prueba de rendimiento")
 	Settings.set_value("session_log", 0)
 	_p9_dirs(false)
 	GameState.new_game()

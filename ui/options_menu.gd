@@ -34,6 +34,10 @@ var _panel: Control
 var _help: Label
 var _controls_button: Button
 var _access_button: Button
+## "Modo de ventana": a la derecha de "Más…" en la vista ancha (con el mando y las flechas).
+var _window_mode_box: Control
+## Margen a cada lado del panel con la vista ancha: si no cabe con él, va con una opción por fila.
+const WIDE_EDGE_MARGIN := 20.0
 
 
 func _ready() -> void:
@@ -92,7 +96,8 @@ func _ready() -> void:
 			graphics.focus_neighbor_left = graphics.get_path_to(quality_box)).call_deferred()
 	_add_option(grid, "OPT_WINDOW_MODE", "window_mode",
 		["OPT_WINDOWED", "OPT_FULLSCREEN", "OPT_BORDERLESS"])
-	_hint(grid.get_child(grid.get_child_count() - 1), "OPT_WINDOW_MODE_HINT")
+	_window_mode_box = grid.get_child(grid.get_child_count() - 1) as Control
+	_hint(_window_mode_box, "OPT_WINDOW_MODE_HINT")
 	_add_check(grid, "OPT_VSYNC", "vsync")
 	_hint(grid.get_child(grid.get_child_count() - 1), "OPT_VSYNC_HINT")
 	_add_option(grid, "OPT_FPS_LIMIT", "fps_limit_index",
@@ -244,15 +249,29 @@ func refresh_values() -> void:
 func _fit_layout() -> void:
 	if _grid == null or not is_inside_tree():
 		return
-	# Con margen: a 1280×800 con el texto al 120 % (la Steam Deck) el ancho sale 1600 o 1599,9999 según el
-	# redondeo, y tiene que ser siempre la vista de una opción por fila.
-	var narrow := get_viewport_rect().size.x < WIDE_LAYOUT_WIDTH + 0.5
-	_grid.columns = 2 if narrow else 4
-	_panel.custom_minimum_size.x = 860.0 if narrow else 1560.0
-	# Una opción por fila: filas un poco más juntas para que todo quepa en la Steam Deck al 120 %.
-	_grid.add_theme_constant_override("v_separation", 7 if narrow else 10)
+	# La vista ancha solo si cabe de verdad: se mide con sus textos (en español o en inglés) en vez de suponer un
+	# ancho (revisión de G3 a G8, ronda 2: a 1080p con el texto al 115 % quedaban 1670 de ancho, la vista ancha
+	# mide unos 1700 y se salía, con una barra para desplazarse a lo ancho). Con margen: a 1280×800 con el texto
+	# al 120 % (la Steam Deck) el ancho sale 1600 o 1599,9999 según el redondeo, y siempre va una opción por fila.
+	_set_columns(false)
+	var wide_width := _panel.get_combined_minimum_size().x + 2.0 * WIDE_EDGE_MARGIN
+	var narrow := get_viewport_rect().size.x < maxf(WIDE_LAYOUT_WIDTH, wide_width) + 0.5
+	if narrow:
+		_set_columns(true)
 	if _help:
 		_help.visible = not narrow
+	# Derecha desde "Más…": en la vista ancha, "Modo de ventana" (la opción de al lado); con una opción por fila no
+	# hay nada a la derecha y el foco se queda (antes saltaba a los botones de abajo).
+	if _graphics_button and is_instance_valid(_window_mode_box):
+		_graphics_button.focus_neighbor_right = NodePath(".") if narrow else _graphics_button.get_path_to(_window_mode_box)
+
+
+## Cuatro columnas (dos opciones por fila) o dos (una opción por fila, filas un poco más juntas para que todo
+## quepa en la Steam Deck al 120 %).
+func _set_columns(narrow: bool) -> void:
+	_grid.columns = 2 if narrow else 4
+	_panel.custom_minimum_size.x = 860.0 if narrow else 1560.0
+	_grid.add_theme_constant_override("v_separation", 7 if narrow else 10)
 
 
 func _unhandled_input(event: InputEvent) -> void:

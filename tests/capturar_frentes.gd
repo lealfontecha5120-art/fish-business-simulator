@@ -1,9 +1,11 @@
 extends Node
 ## Herramienta (Fase 12, revisión de G3 a G8): de frente, de día, la ferretería y el local en venta del barrio, para
-## ver que sus frentes (G6) no tapan los letreros.
+## ver que sus frentes (G6) no tapan los letreros: de cerca (unos 4 m) y, la ferretería, también desde 8 y 12 m (desde
+## la carretilla se ve a unos 12 m; en la ronda 2 el faldón del toldo tapaba las letras desde más de 4 m).
 ## Uso (necesita pantalla o Xvfb): godot --path . --resolution 1280x720 res://tests/capturar_frentes.tscn -- <carpeta>
 
-const VIEWS := [["ferreteria", Vector3(8.0, 0.2, -2.4)], ["local_en_venta", Vector3(-24.0, 0.2, -2.2)]]
+const VIEWS := [["ferreteria", Vector3(8.0, 0.2, -2.4)], ["ferreteria_8m", Vector3(8.0, 0.2, 1.3)],
+	["ferreteria_12m", Vector3(9.2, 0.2, 5.4)], ["local_en_venta", Vector3(-24.0, 0.2, -2.2)]]
 
 
 func _ready() -> void:

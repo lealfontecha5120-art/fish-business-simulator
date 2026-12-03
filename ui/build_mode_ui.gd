@@ -15,10 +15,20 @@ var _tabs: HBoxContainer
 var _cards: HBoxContainer
 var _cards_scroll: ScrollContainer
 var _info: Label
+var _top_panel: PanelContainer
+var _side: PanelContainer
+var _bottom: PanelContainer
 
 
 ## Ancho del texto de arriba (la barra se ajusta a él; el texto salta de línea).
 const TOP_WIDTH := 940.0
+## Ancho más angosto del texto de arriba (con el texto grande, para que no llegue a la lista de la derecha).
+const TOP_MIN_WIDTH := 420.0
+## Ancho de la lista de la derecha y separación entre las tarjetas y con el borde de la pantalla.
+const SIDE_WIDTH := 350.0
+const GAP := 10.0
+## Altura de la lista respecto del centro de la pantalla, cuando cabe ahí (la de siempre).
+const SIDE_TOP_FROM_CENTER := -215.0
 
 
 func _ready() -> void:
@@ -38,6 +48,7 @@ func _ready() -> void:
 	top_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	top_panel.offset_top = 10
 	root.add_child(top_panel)
+	_top_panel = top_panel
 	var top_box := VBoxContainer.new()
 	top_panel.add_child(top_box)
 	_top = Label.new()
@@ -47,18 +58,19 @@ func _ready() -> void:
 	top_box.add_child(_top)
 	_message = Label.new()
 	_message.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_message.modulate = UIStyle.COLOR_HIGHLIGHT
 	top_box.add_child(_message)
 
+	# La lista de la derecha se acomoda en _layout (revisión de G3 a G8, ronda 2): con el texto al 120 o 140 %
+	# la pantalla es más angosta y se montaba sobre la tarjeta de arriba o sobre el catálogo.
 	var side := PanelContainer.new()
-	side.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
-	side.offset_left = -360
-	side.offset_right = -10
-	# Un poco más arriba que el centro: con el texto al 140 % la tarjeta del catálogo (abajo) crece y lo tapaba.
-	side.offset_top = -215
-	side.offset_bottom = 85
+	side.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	side.offset_left = -SIDE_WIDTH - GAP
+	side.offset_right = -GAP
 	side.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	root.add_child(side)
+	_side = side
 	_checklist = Label.new()
 	_checklist.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_checklist.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -72,6 +84,7 @@ func _ready() -> void:
 	bottom.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	bottom.offset_bottom = -10
 	root.add_child(bottom)
+	_bottom = bottom
 	var bottom_box := VBoxContainer.new()
 	bottom.add_child(bottom_box)
 	_tabs = HBoxContainer.new()
@@ -100,6 +113,47 @@ func _ready() -> void:
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
 	bottom_box.add_child(_info)
+	# Cada vez que cambia el tamaño de la pantalla o de una tarjeta, se acomoda la lista otra vez.
+	for panel: Control in [root, top_panel, side, bottom]:
+		panel.resized.connect(_queue_layout)
+	get_viewport().size_changed.connect(_queue_layout)
+	_queue_layout()
+
+
+var _layout_queued := false
+
+
+func _queue_layout() -> void:
+	if not _layout_queued:
+		_layout_queued = true
+		_layout.call_deferred()
+
+
+## Acomoda la tarjeta de arriba y la lista de la derecha para que no se monten: la de arriba no llega a la
+## columna de la lista (con el texto grande, más angosta y más alta) y la lista va a su altura de siempre si
+## cabe, si no entre la tarjeta de arriba y el catálogo.
+func _layout() -> void:
+	_layout_queued = false
+	if _side == null or not is_inside_tree():
+		return
+	var view := (_side.get_parent() as Control).size
+	# El ancho de verdad de la lista (con los bordes de su tarjeta es más que SIDE_WIDTH).
+	var side_w := maxf(SIDE_WIDTH, _side.get_combined_minimum_size().x)
+	var pad := _top_panel.get_theme_stylebox("panel").get_minimum_size().x
+	_top.custom_minimum_size.x = clampf(view.x - 2.0 * (side_w + 2.0 * GAP) - pad, TOP_MIN_WIDTH, TOP_WIDTH)
+	var side_left := view.x - side_w - GAP
+	var lo := GAP
+	var top_rect := _top_panel.get_rect()
+	if top_rect.end.x > side_left - GAP + 1.0:
+		lo = top_rect.end.y + GAP
+	var hi := view.y - GAP
+	var bottom_rect := _bottom.get_rect()
+	if bottom_rect.end.x > side_left - GAP + 1.0:
+		hi = bottom_rect.position.y - GAP
+	var h := _side.get_combined_minimum_size().y
+	var y := clampf(view.y * 0.5 + SIDE_TOP_FROM_CENTER, lo, maxf(lo, hi - h))
+	_side.offset_top = y
+	_side.offset_bottom = y + h
 
 
 func _set_category(c: int) -> void:

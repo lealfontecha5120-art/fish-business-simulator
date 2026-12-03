@@ -47,6 +47,7 @@ func run() -> void:
 	_test_gfx_presets()
 	await _test_gfx_scene_options()
 	await _test_gfx_panel()
+	await _test_build_layout()
 
 
 # --- G1 ----------------------------------------------------------------------------
@@ -973,14 +974,114 @@ func _test_ground_wear() -> void:
 					flat = false
 		check(ok and flat and tris > 200 and tris < 20000,
 			"%s: el piso tiene desgaste (una malla de %d triángulos, plana, sin sombra ni choques)" % [zone, tris])
+		if ok:
+			_check_wear_under_paint(site, wear, zone)
 		if zone == "barrio":
 			# Frentes de la ferretería y del local en venta (G6): solo dibujo; los choques no cambian.
 			var fronts: Array = [site.get_node_or_null("ToolShop/ShopFront"), site.get_node_or_null("LocalForSale/ShopFront")]
 			var awning := site.get_node_or_null("ToolShop/Awning") as GreyboxBlock
 			check(fronts.all(func(f: Node) -> bool: return f is MeshInstance3D and f.find_children("*", "CollisionObject3D", true, false).is_empty())
 				and awning != null and not awning.visible, "la ferretería y el local en venta tienen su frente (sin choques nuevos)")
+			await _check_tool_shop_sign(site)
+		if zone == "noruega":
+			await _check_norway_sign(site)
 		site.queue_free()
 		await get_tree().process_frame
+
+
+## Los vértices del desgaste de `wear` (en el espacio de Ground) que caen dentro del rectángulo de `b`.
+func _wear_vertices_in(wear: MeshInstance3D, b: GreyboxBlock) -> PackedVector3Array:
+	var out: PackedVector3Array = []
+	for i in wear.mesh.get_surface_count():
+		for v: Vector3 in wear.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
+			if absf(v.x - b.position.x) <= b.size.x * 0.5 and absf(v.z - b.position.z) <= b.size.z * 0.5:
+				out.append(v)
+	return out
+
+
+## Revisión de G3 a G8 (ronda 2): el desgaste queda por debajo de lo pintado (la línea amarilla y los trazos del eje,
+## y los pasos de cebra y las tapas a 6 mm de la calle) y no repite las juntas de los pisos que ya tienen su dibujo.
+func _check_wear_under_paint(site: Node3D, wear: MeshInstance3D, zone: String) -> void:
+	var ground := site.get_node("Ground")
+	var road := ground.get_node_or_null("Road") as GreyboxBlock
+	if road:
+		var road_top := road.position.y + road.size.y
+		var over := 0
+		var lift := 0.0
+		for v in _wear_vertices_in(wear, road):
+			if v.y < road_top + 0.05:
+				lift = maxf(lift, v.y - road_top)
+		for n in ground.get_children():
+			var mark := n as GreyboxBlock
+			if mark and (String(mark.name).begins_with("LaneMark") or String(mark.name).begins_with("LaneLine")):
+				for v in _wear_vertices_in(wear, mark):
+					if v.y >= mark.position.y + mark.size.y and v.y < road_top + 0.05:
+						over += 1
+		check(over == 0 and lift < 0.006, "%s: el desgaste de la calle queda debajo de la pintura (%d vértices encima de las rayas; sube %.1f mm, las cebras y las tapas van a 6 mm)" % [zone, over, lift * 1000.0])
+	var joints := 0
+	var own := 0
+	for n in ground.get_children():
+		var b := n as GreyboxBlock
+		if b == null or not GroundWear._has_own_pattern(b):
+			continue
+		own += 1
+		var joint_y := b.position.y + b.size.y + float(GroundWear.LIFT["joint"])
+		for v in _wear_vertices_in(wear, b):
+			if absf(v.y - joint_y) < 0.0002:
+				joints += 1
+	if own > 0:
+		check(joints == 0, "%s: sin juntas del desgaste sobre los pisos que ya tienen su dibujo (%d vértices de juntas)" % [zone, joints])
+
+
+## Revisión de G3 a G8 (ronda 2): desde la calle, de cerca o de lejos, el toldo de la ferretería y su faldón no tapan
+## las letras de "FERRETERÍA" (con la lona inclinada hasta 2,30 m y el faldón de 18 cm, desde más de 4 m tapaban la
+## mitad de arriba). Las mayúsculas con su contorno se ven desde cualquier distancia; la tilde, hasta unos 10 m.
+func _check_tool_shop_sign(site: Node3D) -> void:
+	var shop := site.get_node("ToolShop") as Node3D
+	var sign := shop.get_node("Sign") as Label3D
+	var awning := shop.get_node("Awning") as GreyboxBlock
+	await get_tree().process_frame
+	# Las mayúsculas: la línea va centrada en el letrero; la base queda a "ascenso" del borde de arriba de la línea.
+	var font: Font = sign.font
+	var ascent := font.get_ascent(sign.font_size) * sign.pixel_size
+	var line := (font.get_ascent(sign.font_size) + font.get_descent(sign.font_size)) * sign.pixel_size
+	var baseline := sign.position.y + line * 0.5 - ascent
+	var outline := sign.outline_size * 0.5 * sign.pixel_size
+	var caps_top := baseline + ArtText.cap_height_of(sign) + outline
+	var accent_top := (sign.transform * sign.get_aabb()).end.y
+	var edge := ShopFronts.valance_edge(awning)
+	var valance_bottom := edge.y - ShopFronts.VALANCE_HEIGHT
+	var ahead := edge.z - sign.position.z
+	var covered: Array[String] = []
+	# Los ojos del jugador a 1,6 m del piso, en la calle o en el andén (en el espacio de la ferretería).
+	for eye_y: float in [1.6 - shop.position.y, 1.6]:
+		for d: float in [2.5, 4.0, 6.0, 8.0, 12.0, 20.0, 30.0]:
+			if caps_top - (caps_top - eye_y) * ahead / d >= valance_bottom:
+				covered.append("mayúsculas a %.0f m" % d)
+			if d <= 8.0 and accent_top - (accent_top - eye_y) * ahead / d >= valance_bottom:
+				covered.append("tilde a %.0f m" % d)
+	check(covered.is_empty() and caps_top > baseline + 0.2,
+		"desde la calle, de cerca y de lejos, el toldo de la ferretería no tapa las letras (mayúsculas con contorno hasta %.2f m, tilde hasta %.2f m; faldón desde %.2f m; tapado: %s)" % [
+			caps_top, accent_top, valance_bottom, covered])
+
+
+## Revisión de G3 a G8 (ronda 1): el toldo del mayorista de Noruega no corta "Mayorista de pescado" (la línea en el
+## idioma del jugador, debajo del nombre en noruego): queda por encima del faldón, que va delante del letrero.
+func _check_norway_sign(site: Node3D) -> void:
+	var stall := site.get_node("Wholesaler") as Node3D
+	var sign := stall.get_node("Sign") as Label3D
+	var awning := stall.get_node("Awning") as GreyboxBlock
+	await get_tree().process_frame
+	var sub := sign.get_node_or_null("SubLine") as Label3D
+	var lowest := INF
+	for label: Label3D in [sign, sub]:
+		if label and label.visible and label.text != "":
+			var box := (sign.transform * (label.transform if label != sign else Transform3D.IDENTITY)) * label.get_aabb()
+			lowest = minf(lowest, box.position.y)
+	# El faldón del toldo (StallVisual._awning): de 30 cm, centrado 8 cm por debajo de la lona.
+	var valance_top := awning.position.y - 0.08 + 0.15
+	check(sub != null and lowest > valance_top + 0.02,
+		"el letrero del mayorista de Noruega y su línea traducida quedan por encima del faldón del toldo (desde %.2f m; faldón hasta %.2f m)" % [lowest, valance_top])
 
 
 ## Cada calidad pone cada parte en su nivel; cambiar una parte deja "Personalizada" y se aplica al instante;
@@ -1179,6 +1280,16 @@ func _test_gfx_panel() -> void:
 	check(quality_ob.get_node_or_null(quality_ob.focus_neighbor_right) == more
 		and more.get_node_or_null(more.focus_neighbor_left) == quality_ob,
 		"con el mando, derecha desde la calidad va a \"Más…\" y de ahí izquierda vuelve")
+	# Pulsando de verdad (revisión de G3 a G8, ronda 2): derecha, derecha (se queda: no hay nada a la derecha con una
+	# opción por fila; antes saltaba a los botones de abajo) e izquierda.
+	quality_ob.grab_focus()
+	var path: Array[String] = []
+	for action in ["ui_right", "ui_right", "ui_left"]:
+		_press_ui(action)
+		var owner := get_viewport().gui_get_focus_owner()
+		path.append(String(owner.name) if owner else "nada")
+	check(path == ["GraphicsButton", "GraphicsButton", String(quality_ob.name)],
+		"en la Steam Deck, con las flechas: derecha desde la calidad va a \"Más…\", derecha ahí se queda e izquierda vuelve (%s)" % [path])
 	root.content_scale_factor = 1.4
 	await get_tree().process_frame
 	options._fit_layout()
@@ -1192,10 +1303,40 @@ func _test_gfx_panel() -> void:
 		vsync.focus_entered.emit()
 	check(options._help.visible and options._help.text == "OPT_VSYNC_HINT",
 		"a 1080p la línea de ayuda de Opciones dice qué hace la opción enfocada")
+	# A 1080p con la vista ancha, derecha desde "Más…" va a "Modo de ventana" (la opción de al lado).
+	more.grab_focus()
+	_press_ui("ui_right")
+	var owner_wide := get_viewport().gui_get_focus_owner()
+	check(owner_wide == options._window_mode_box, "a 1080p, derecha desde \"Más…\" va a \"Modo de ventana\" (%s)" % [owner_wide.name if owner_wide else "nada"])
+	# La vista ancha solo si cabe de verdad (revisión de G3 a G8, ronda 2): a 1080p con el texto al 110 y al 115 %,
+	# el panel no se sale de la pantalla (al 115 % quedaban 1670 de ancho y la vista ancha mide unos 1700).
+	var spill: Array[String] = []
+	for ui_scale: float in [1.0, 1.1, 1.15, 1.2, 1.3, 1.4]:
+		root.content_scale_factor = ui_scale
+		await get_tree().process_frame
+		options._fit_layout()
+		await get_tree().process_frame
+		var width := options.get_viewport_rect().size.x
+		var panel_w := options._panel.get_combined_minimum_size().x
+		if panel_w > width:
+			spill.append("%d %%: panel %.0f en %.0f" % [int(ui_scale * 100.0), panel_w, width])
+	check(spill.is_empty(), "a 1080p, con el texto del 100 al 140 %%, Opciones cabe a lo ancho (sin barra para desplazarse de lado) %s" % [spill])
+	root.content_scale_factor = 1.0
+	await get_tree().process_frame
+	options._fit_layout()
 	options.free()
 	root.size = old_size
 	root.content_scale_factor = old_scale
 	Settings.set_value("quality", Settings.Quality.MEDIUM)
+
+
+## Pulsa y suelta una acción de la interfaz (como una flecha o la cruceta), por la ventana: mueve el foco de verdad.
+func _press_ui(action: String) -> void:
+	for pressed in [true, false]:
+		var ev := InputEventAction.new()
+		ev.action = action
+		ev.pressed = pressed
+		get_viewport().push_input(ev)
 
 
 ## La camisa de un tipo con el tono de `t` (0 = lo más oscura que sale, 1 = lo más clara).
@@ -1432,4 +1573,63 @@ func _test_art_pending_shop() -> void:
 	var full := panels.any(func(p: PanelContainer) -> bool: return p.size.x >= get_viewport().get_visible_rect().size.x - 1.0)
 	check(not panels.is_empty() and not full, "las barras del modo construir no van de lado a lado")
 	ui.queue_free()
+	await get_tree().process_frame
+
+
+## Revisión de G3 a G8 (ronda 2): en el modo construir, a 1080p y en la Steam Deck, con el texto al 100, 120 y 140 %
+## y en los dos idiomas, la lista de la derecha no se monta sobre la tarjeta de arriba ni sobre el catálogo (con un
+## mueble elegido, que agranda el catálogo) y nada queda fuera de la pantalla.
+func _test_build_layout() -> void:
+	print("-- Gráficos G8: el modo construir con el texto grande")
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.money = 3000.0
+	GameState.reputation = 4.5
+	var p := GameState.get_property("local_plaza")
+	p["owned"] = true
+	p["completed"] = true
+	GameState.advance_day(GameState.LOCAL_CHOICE_PREFIX + "local_plaza")
+	var local_site: RenovationSite = load(GameState.get_local("local_plaza").scene_path).instantiate()
+	local_site.change_scene_on_zone_change = false
+	local_site.autosave = false
+	add_child(local_site)
+	for i in 3:
+		await get_tree().process_frame
+	var ui: BuildModeUI = local_site.build_mode.ui
+	local_site.build_mode.enter()
+	var items := ui.items_in_category()
+	if not items.is_empty():
+		ui._on_card(items[0])
+	var root := get_tree().root
+	var old_size := root.size
+	var old_scale := root.content_scale_factor
+	var bad: Array[String] = []
+	var cases := 0
+	for loc in ["es", "en"]:
+		TranslationServer.set_locale(loc)
+		for res: Vector2i in [Vector2i(1920, 1080), Vector2i(1280, 800)]:
+			for scale: float in [1.0, 1.2, 1.4]:
+				root.size = res
+				root.content_scale_factor = scale
+				ui.refresh()
+				if not items.is_empty():
+					ui._show_info(items[0])
+				for i in 4:
+					await get_tree().process_frame
+				var view := (ui._side.get_parent() as Control).size
+				var screen := Rect2(Vector2.ZERO, view).grow(0.5)
+				var top := ui._top_panel.get_rect()
+				var side := ui._side.get_rect()
+				var bottom := ui._bottom.get_rect()
+				cases += 1
+				if side.intersects(top) or side.intersects(bottom) or not screen.encloses(side) or not screen.encloses(top) \
+						or not screen.encloses(bottom) or ui._checklist.text == "":
+					bad.append("%s %dx%d al %d %%: lista %s, arriba %s, catálogo %s" % [loc, res.x, res.y, int(scale * 100.0),
+						side, top, bottom])
+	TranslationServer.set_locale("es")
+	root.size = old_size
+	root.content_scale_factor = old_scale
+	check(cases == 12 and bad.is_empty(), "en el modo construir (1080p y Steam Deck, al 100, 120 y 140 %%, en español e inglés) la lista de la derecha no se monta sobre la tarjeta de arriba ni sobre el catálogo %s" % [bad])
+	local_site.build_mode.exit()
+	local_site.queue_free()
 	await get_tree().process_frame

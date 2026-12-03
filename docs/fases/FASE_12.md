@@ -143,9 +143,9 @@ Igual que la línea base (`tools/arte/medir.sh`, mismas escenas): plaza llena **
   - si al guardar hay que corregir un número imposible, se avisa, y un precio imposible vuelve al de referencia (no al mínimo).
 
 ### Pendiente
-- Con el texto al 130–140 % en la Deck, los menús más largos (ferretería, resumen, tablero) ya no se salen a lo ancho pero se desplazan hacia abajo (rueda o mando).
-- Con el mando, en el tablero terminado de la Deck (botones en dos filas), izquierda y derecha saltan de una fila a otra; se llega a todos los botones.
-- Para otros pasos: el robot compra cada mejora apenas le alcanza y la compra del local se demora (Paso 5).
+- Con el texto al 130–140 % en la Deck, los menús más largos (ferretería, resumen, tablero) ya no se salen a lo ancho pero se desplazan hacia abajo (rueda o mando). Resuelto en el Paso 7: se desplazan solos hasta lo enfocado (D-255).
+- Con el mando, en el tablero terminado de la Deck (botones en dos filas), izquierda y derecha saltan de una fila a otra; se llega a todos los botones. Resuelto en el Paso 7 (D-247).
+- Para otros pasos: el robot compra cada mejora apenas le alcanza y la compra del local se demora (Paso 5). Resuelto en el Paso 5: sigue la lista de misiones (D-197).
 
 ## Paso 2: la primera hora ✅
 
@@ -224,7 +224,7 @@ Ronda 3 (la última): **no pasó** por un problema alto que venía de la Fase 4 
 - (Bajo) Documentos: este informe y la herramienta de la captura de la plaza todavía decían que bajo un techo la flecha se quedaba debajo; la captura 3 mostraba el aviso de venta de la ronda 1 → corregidos, y la captura 3 se tomó de nuevo.
 
 ### Pendiente
-- Paso 5: con los precios de fábrica uno de cada cuatro clientes dice que está caro (la tolerancia de precio va de 0,95 a 1,3 del precio de referencia).
+- Paso 5: con los precios de fábrica uno de cada cuatro clientes dice que está caro (la tolerancia de precio va de 0,95 a 1,3 del precio de referencia). Resuelto al montar el Paso 5 sobre el bloque de gráficos: la tolerancia va de 1,0 a 1,3 y casi nadie lo dice (D-246).
 - La flecha está en la calle; en el local y la pescadería se agrega si las pruebas con jugadores muestran que se pierden ahí.
 - Con errores a propósito y mala suerte la primera venta puede tardar mucho (semilla 4: 573 s, con el precio al doble y dejando ir al primer cliente); el juego explica cada error. Con las semillas 1 y 2 llega a los 147 y 163 s, como antes.
 
@@ -515,6 +515,304 @@ quedan como en G0.
 - Pruebas nuevas: cancelar con Esc (y que Tab no abra nada), salir por donde sea sin dejar pausa ni tope, el menú
   principal sin pausa, Opciones al día, el minijuego y el modo construir sin los 30 FPS, minimizado sin atrasarse, el
   margen de la meta, los "%" de cada traducción del informe, las Vega y la pantalla de 60 Hz.
+### G2: CPU, carga en segundo plano y tirones ✅
+#### Qué se hizo
+- **Pantalla de carga** (D-226): al cambiar de lugar la escena se carga en otro hilo con una barra de avance y el
+  logo; se arma detrás de la pantalla y se desvanece al final. Mientras tapa, el juego queda en pausa y nada de lo
+  que se toque llega al juego; un segundo cambio de escena mientras carga se ignora. Sin pantalla (las pruebas)
+  cambia de escena como antes.
+- **Precalentado** (D-227): con la escena armada y la pantalla encima, 4 cuadros con una muestra de todo lo que
+  sale después (cada pescado de la zona y unas postas empacadas, una persona, destellos, confeti, el dinero que
+  sube, la flecha, el contorno, las manos con sus herramientas y la lluvia) y una vuelta de la cámara de 90° en 90°.
+  No queda nada en la escena ni cambia nada del juego.
+- **No se simula lo que no se ve** (D-228): la gente fuera de la pantalla se anima 5 veces por segundo; las
+  partículas de ambiente se quedan quietas fuera de la pantalla o más lejos de lo que se dibujan.
+- **Exportación**: la carpeta `docs/` ya no se importa (`docs/.gdignore`: 17 imágenes de capturas entraban al
+  juego). El paquete del juego pesa 6,1 MB (la música y los sonidos en OGG son 4 MB); no hay texturas grandes ni
+  archivos sin usar, y la música ya se lee de a poco desde el disco (OGG en streaming).
+- La Prueba de rendimiento (G1) entra a cada lugar igual que el juego.
+- Herramientas: `tests/medir_efectos.tscn` (compilaciones y peor cuadro la primera vez que aparece cada cosa),
+  `tests/capturar_ventana.tscn` (capturas que solo existen con ventana: la pantalla de carga y la prueba) y
+  `tools/arte/tabla_medicion.py`.
+
+#### Pruebas nuevas (`tests/graficos_tests.gd`)
+La pantalla de carga (pausa, entrada bloqueada, al terminar sin pausa, el segundo pedido ignorado); el precalentado
+(la muestra completa, que se quita toda, que no cambia dinero, carretilla ni gente, y que la vuelta de la cámara la
+deja como estaba); la gente fuera de la pantalla y las partículas fuera de la pantalla (y que sin pantalla andan
+todas, para medir lo peor); desde la medición, que la gente que no se ve se pone al día en cuadros distintos.
+
+#### Medición (G0 → G2, mismo servidor, la máquina sin otras pruebas)
+Las llamadas de dibujo, los objetos y los triángulos no cambian (G2 es CPU y carga): plaza llena 310 de 450.
+
+**Carga con ventana** (en el servidor, dibujo por software; compilaciones "al dibujar / al preparar la escena": las
+de al dibujar son las que dan tirones la primera vez):
+
+| Lugar | Carga (s) | Congelado más largo (ms) | Compilaciones al cargar | Al entrar (2 s) | En 60 s de juego | Memoria de video (MB) | Nodos |
+|---|---|---|---|---|---|---|---|
+| barrio | 11,20 → **16,06** | 8.961 | 16 / 35 → **29 / 45** | 0 / 0 → **0 / 0** | 1 / 1 → **0 / 0** | 306 → **313** (+2 %) | 1.027 → **1.023** |
+| plaza | 10,63 → **13,17** | 8.112 | 16 / 29 → **26 / 38** | 0 / 0 → **0 / 0** | 1 / 1 → **0 / 0** | 314 → **321** (+2 %) | 1.369 → **1.372** |
+| giron | 9,10 → **15,06** | 8.385 | 15 / 29 → **26 / 38** | 0 / 0 → **0 / 0** | 1 / 1 → **0 / 0** | 317 → **323** (+2 %) | 1.311 → **1.305** |
+| floridablanca | 10,45 → **13,19** | 8.139 | 16 / 29 → **26 / 38** | 0 / 0 → **0 / 0** | 1 / 1 → **0 / 0** | 307 → **314** (+2 %) | 1.109 → **1.121** |
+| noruega | 12,64 → **16,01** | 10.485 | 20 / 37 → **30 / 46** | 0 / 0 → **0 / 0** | 1 / 1 → **0 / 0** | 308 → **315** (+2 %) | 1.193 → **1.222** |
+| local | 9,18 → **11,77** | 5.876 | 12 / 32 → **22 / 49** | 0 / 0 → **0 / 0** | 0 / 0 → **0 / 0** | 632 → **635** (+0 %) | 888 → **896** |
+| pescaderia | 13,10 → **14,36** | 8.698 | 15 / 40 → **22 / 52** | 0 / 0 → **0 / 0** | 14 / 40 → **12 / 36** | 668 → **673** (+1 %) | 1.093 → **1.109** |
+| casa | 7,69 → **10,14** | 4.609 | 8 / 24 → **18 / 41** | 0 / 0 → **0 / 0** | 0 / 0 → **0 / 0** | 617 → **620** (+0 %) | 706 → **707** |
+| local_plaza | 6,89 → **10,72** | 4.772 | 8 / 24 → **18 / 41** | 0 / 0 → **0 / 0** | 0 / 0 → **0 / 0** | 624 → **626** (+0 %) | 622 → **623** |
+
+**CPU del juego por cuadro** (sin dibujar, 60 s a velocidad normal):
+
+| Lugar | Carga (s) | Congelado más largo (ms) | Promedio (ms) | 1 % más lento (ms) | Peor cuadro (ms) | Cuadros de más de 50 ms (al entrar / en 60 s) |
+|---|---|---|---|---|---|---|
+| barrio | 0,37 → **0,48** | 343 | 0,53 → **0,47** (-11 %) | 1,2 → **1,5** | 21,8 → **25,3** | 0 / 0 → **0 / 0** |
+| plaza | 0,46 → **0,60** | 464 | 0,87 → **0,72** (-17 %) | 2,9 → **3,0** | 43,0 → **24,3** | 0 / 0 → **0 / 0** |
+| giron | 0,49 → **0,63** | 528 | 0,63 → **0,51** (-19 %) | 2,1 → **1,3** | 27,2 → **20,7** | 0 / 0 → **0 / 0** |
+| floridablanca | 0,31 → **0,47** | 364 | 0,90 → **0,69** (-23 %) | 3,3 → **3,5** | 31,4 → **21,9** | 0 / 0 → **0 / 0** |
+| noruega | 0,34 → **0,36** | 259 | 0,86 → **0,65** (-24 %) | 3,5 → **3,4** | 30,3 → **27,0** | 0 / 0 → **0 / 0** |
+| local | 0,15 → **0,37** | 201 | 0,32 → **0,32** (+0 %) | 0,8 → **0,8** | 3,8 → **3,8** | 0 / 0 → **0 / 0** |
+| pescaderia | 0,29 → **0,34** | 209 | 1,61 → **1,52** (-6 %) | 3,5 → **3,0** | 26,7 → **31,0** | 0 / 0 → **0 / 0** |
+| casa | 0,16 → **0,23** | 134 | 0,27 → **0,29** (+7 %) | 0,6 → **0,7** | 1,0 → **3,6** | 0 / 0 → **0 / 0** |
+| local_plaza | 0,11 → **0,26** | 143 | 0,29 → **0,27** (-7 %) | 0,7 → **0,7** | 2,7 → **2,6** | 0 / 0 → **0 / 0** |
+
+
+- **Ningún tirón de sombreadores al jugar en las zonas**: en G0 cada zona compilaba 1 + 1 en el primer minuto; ahora
+  0. La carga con ventana tarda de 1 a 6 s más en el servidor porque ahí se compila lo que antes salía jugando (con
+  una tarjeta de video son milisegundos); el cuadro congelado más largo (de 4,6 a 10,5 s en el servidor) es al
+  armar la escena, con la pantalla de carga encima.
+- **CPU del juego**: de 6 a 24 % menos por cuadro en las zonas y la pescadería (la gente que no se ve se anima
+  menos seguido); ningún cuadro de más de 50 ms. Al revisar la medición apareció que toda la gente que no se ve se
+  ponía al día en el mismo cuadro, cada 0,2 s (un pico pequeño, pero evitable): ahora cada persona lo hace en su
+  propio momento (prueba nueva; la medición final está en G9).
+- **La primera vez de cada efecto** (`tests/medir_efectos.tscn`, el barrio en Media): las compilaciones al dibujar
+  bajan de 14 a 7 (la vuelta de la cámara, el cliente y la lluvia ya no compilan nada); quedan el pescado en la mano
+  (2), el contorno (2), las manos con herramientas (2) y el confeti (1). En Baja, 0 antes y después.
+- **Pendiente**: en la pescadería todavía se compilan 12 + 36 en el primer minuto de juego (antes 14 + 40), con lo que aparece en el local después de entrar (clientes, empleados y pedidos).
+- Memoria de video: de 0 a 2 % más.
+
+#### Capturas
+`docs/arte/antes_despues/fase12/G2/`: la pantalla de carga al entrar al barrio desde el menú (con su avance) y el
+barrio ya cargado, en español y en inglés (`en/`).
+
+### G3: la tarjeta de video ✅
+#### Qué se hizo
+- **Sombras por calidad** (D-230): en Media la sombra del sol usa 2 cortes (el primero, de 9 m, deja nítidos el
+  puesto y la fila) en vez de 4; en Baja 1 y desde Alta 4. La sombra de cada persona (una cápsula que no se ve)
+  solo se dibuja hasta 15 m en Baja, 30 en Media, 45 en Alta y siempre en Ultra.
+- **Partículas por calidad** (D-229): en Baja el 45 % (la lluvia, 630 gotas de 1.400), en Ultra el 130 %; las que
+  avisan de algo (confeti, destellos, polvo al trabajar) no cambian.
+- **Efectos caros a media resolución** (D-231): oclusión ambiental y luz rebotada a media resolución salvo en
+  Ultra; en Media, la oclusión más liviana.
+- **El sol se mueve una vez por minuto de juego** (D-232): antes, cada cuadro hacía recalcular la luz del cielo.
+- **Atlas de reflejos de 4 sondas** (D-233; `project.godot`): con las 64 de fábrica los interiores usaban cerca de
+  250 MB más de memoria de video que las zonas.
+- **Bordes** (D-234): se comparó FXAA, MSAA 2×, MSAA 4× y TAA con gente caminando frente a la cámara
+  (`tests/capturar_bordes.tscn`): FXAA en Baja y MSAA en las demás; TAA no (deja estelas en lo que se mueve).
+- **Lo que ya estaba y se revisó**: lo fijo de cada zona unido en mallas grandes (Fase 11), los rangos de
+  visibilidad que ya había (el empedrado, las tablas del muelle, los pájaros y las partículas) y las matas, cables
+  y marcas del piso en mallas unidas.
+  `tests/medir_dibujo.tscn` muestra de qué se componen las llamadas de dibujo: ninguna pieza repetida suelta pasa
+  de unas pocas, así que MultiMesh no ahorra (los 7 pájaros por zona se quedan como están, D-253). Las
+  transparencias: la neblina es la de distancia (no volumétrica), las partículas de ambiente son pocas y pequeñas
+  y el vidrio solo está en vitrinas y ventanas.
+- **Respaldo OpenGL**: el barrio en las cuatro condiciones con `--rendering-driver opengl3`
+  (`docs/arte/antes_despues/fase12/G3/opengl/`): sin cierres ni errores de script (al salir, el motor avisa de
+  dos texturas sin liberar, como siempre en ese modo); sin oclusión ni resplandor, como siempre en ese modo.
+- Herramientas: `tests/medir_dibujo.tscn` y `tests/capturar_bordes.tscn`.
+
+#### Pruebas nuevas (`tests/graficos_tests.gd`)
+Partículas por calidad (y las que avisan, iguales); el sol se mueve una vez por minuto de juego; la sombra de la
+gente según la distancia y la calidad, y la memoria de reflejos.
+
+#### Bordes (capturas en `docs/arte/antes_despues/fase12/G3/bordes/`)
+En las capturas con gente caminando (`G3/bordes/`), con MSAA 2× y 4× los postes, las rejas y las letras de los letreros quedan nítidos; FXAA suaviza un poco todo; TAA deja todo más borroso (las letras pequeñas de "La 33" y las rayas de la cortina se pierden) y, con la cámara o la gente en movimiento, deja estelas. ⟨FPS AA⟩
+
+### G4: personajes ✅
+#### Qué se hizo
+- En `assets/descargas/` no están Kenney Mini Characters ni los personajes de Quaternius (siguen en la lista de
+  descargas): se mejoraron los propios (D-235). Manos con cuatro dedos y pulgar; cara con cejas, boca y tres
+  expresiones (sonrisa, enojo y boca abierta) que siguen el ánimo que el juego ya calcula, y la boca se mueve al
+  regatear; peinados nuevos (rizos y trenzas), ropa por tipo (cuello de la blusa, camisa estampada del turista,
+  tirantes del regateador, corbata del exigente, collar, carné del inspector, cintas reflectivas del domiciliario)
+  y zapatos con suela y punta. El jugador usa el mismo modelo.
+- Una malla y un material por persona, el mismo esqueleto (los gestos de la Fase 11 siguen sirviendo) y la misma
+  cápsula de choque.
+- **Cada cliente distinto** (D-236): tono propio de la camisa del color de su tipo, a veces a rayas; gorro o
+  pañoleta a veces y de otro color; nadie calvo salvo algunos regateadores; los empleados, el inspector, el
+  domiciliario y el ladrón con su uniforme.
+- **Nadie atraviesa a nadie en las filas** (D-237): en la calle, quien pasa junto a la fila se corre hacia las
+  fachadas y quien espera da un paso corto al frente (solo el dibujo: el punto de entrega no cambia); en la
+  pescadería los puestos de la fila quedan a 0,9 m o más y cada cliente mira la vitrina desde una casilla libre.
+
+#### Pruebas nuevas
+El cuerpo (dedos, cara, zapatos, una malla y un material, el mismo esqueleto), las expresiones según el ánimo, la
+variedad sin perder el color del tipo, quien pasa junto a la fila de la carretilla y los puestos de la pescadería.
+
+#### Capturas (`docs/arte/antes_despues/fase12/G4/`)
+Un cliente de cada tipo, los empleados, el inspector, el domiciliario y el ladrón, antes (G0) y después, de cuerpo
+entero y de cerca.
+
+### G5: el puesto de trabajo ✅
+#### Qué se hizo
+- **Pescado y hielo** (D-238): los 9 pescados con agallas, brillo en el ojo, piel mojada, aletas con grosor (de 1 a
+  1,3 cm; antes de 6 a 8 mm), los bigotes del bagre caídos sobre el hielo y el salmón plateado (su carne rosada
+  en postas y filetes); hielo translúcido con trozos picados encima en la carretilla y la vitrina.
+- **La carretilla y la pescadería**: portacuchillos y una pesa colgante con su dial; la sombrilla al costado (antes
+  tapaba la pizarra de precios desde el puesto); la vitrina con un tubo de luz; zócalo de azulejo blanco con
+  cenefa turquesa y dos afiches en la pescadería.
+- **Globos cortos** (D-239): el pedido (y el tipo de cliente solo en el primero de la fila) con la paciencia como
+  una barra de color debajo (antes "Paciencia 71 %"); con los colores para daltonismo, naranja y azul.
+- **Textos de la pescadería que se leen** (D-240): el letrero dice "PESCADERÍA" en una línea; "LISTA DE TAREAS" y
+  "Teléfono" al doble de tamaño; DOMICILIOS en blanco con contorno.
+
+#### Pruebas nuevas
+El pescado mojado, el hielo picado (y que se esconde sin hielo), la tabla, el portacuchillos, la pesa y la
+vitrina con luz; los globos cortos con la barra (y sus colores para daltonismo).
+
+#### Capturas (`docs/arte/antes_despues/fase12/G5/`)
+Los 9 pescados enteros y en cortes, antes (G0) y después; el trabajo en la tabla, la carretilla y la vitrina en
+las capturas de las zonas e interiores (`G9/`).
+
+### G6: los pendientes de arte ✅
+#### Qué se hizo
+- **Pendientes de las Fases 11 y 12** (D-241): el contorno de lo que se señala se calcula según hacia dónde mira
+  cada cara (el palo de la sombrilla ya no se ve gordo); las copas se doblan desde el tronco y las lonas de la
+  plaza se mecen; los botes suben y bajan con las olas; el pescado del regateo va en la mano; de noche las
+  siluetas de la ciudad son más oscuras que el cielo y tienen ventanas encendidas; las barras del modo construir
+  son compactas; las salpicaduras de lluvia solo caen sobre piso parejo y el piso mojado tiene charcos; la mano
+  izquierda va en el trapero; tubería y tablero eléctrico en el local abandonado; el fondo de la plaza con salida
+  a la calle. (La moto del domiciliario se puso y se quitó en la revisión: dentro de la pescadería quedaba en la
+  puerta y se atravesaba.)
+- **Se quitó la zona de pruebas** que quedaba en medio de la calle del barrio desde la Fase 1 (una rampa, seis
+  escalones, una caja y una pared): eran bloques de prueba, no del juego; nada los usaba.
+- **Pisos, árboles y montañas** (D-248): el desgaste de los pisos en una malla por zona, siempre por debajo de lo
+  pintado (asfalto con parches, manchas de aceite y grietas; andenes con juntas, manchas, grietas y hojas; en los
+  pisos que ya tenían su dibujo, el pasillo de la plaza, Girón y Noruega, solo manchas, grietas y hojas), copas de
+  árbol en grupos con huecos, el guayacán con racimos más grandes y montañas de Noruega distintas entre sí.
+- **Frentes de la ferretería y del local en venta** (D-249; sin tapar sus letreros, de cerca y desde 8 y 12 m,
+  `G6/frente_*.jpg`) y **letreros noruegos** con una línea en el idioma del jugador (D-250).
+- **El HUD se esconde con un menú abierto** (D-242) y "✓ Elegida" se lee en el resumen del día.
+
+#### Pruebas nuevas
+Lo de la calle (contorno, viento, botes, siluetas de noche, sin la zona de pruebas, charcos), lo de la gente
+(regateo, trapero, domiciliario) y lo del local (tubería y tablero, moto, barras del modo construir); el HUD con
+los menús; el desgaste de los pisos en las cinco zonas (una malla sin sombra ni choques) y los frentes del barrio.
+
+### G7: luz y color ✅
+#### Qué se hizo
+- **Color por zona y lluvia** (D-243): Floridablanca menos expuesta y con más contraste y color, Noruega con más
+  contraste y color, la plaza con menos neblina; con lluvia el día es más oscuro, con más contraste y menos color
+  (antes era una neblina lechosa casi tan clara como el sol).
+- **Interiores** (D-244): las ventanas tienen marco, travesaños, alféizar y dos reflejos en el vidrio; las lámparas
+  ya alumbraban (Fase 11).
+- **Vida en las ventanas** (D-251): cortinas de colores y matas en las ventanas de Floridablanca.
+- **Nitidez con FSR** (D-252): se deja en 0,25 (`docs/arte/antes_despues/fase12/G7/fsr/`: 100 %, FSR 1 al 75 % con
+  nitidez 0, 0,25 y 0,6, y FSR 2).
+
+#### Pruebas nuevas
+Con lluvia cada zona es más oscura, con más contraste y menos color; las ventanas de la pescadería con marco y
+reflejos; los letreros noruegos con su línea traducida.
+
+### G8: opciones gráficas completas ✅
+#### Qué se hizo
+- **Calidad Personalizada y Gráficos avanzados** (D-245): Opciones → "Más…" (al lado de la calidad) abre cada
+  parte por separado: sombras del sol, sombras de la gente, oclusión ambiental, luz rebotada, bordes, resplandor,
+  reflejos, partículas, neblina, distancia de dibujo y gente decorativa (nunca los clientes). Cada parte tiene su
+  ayuda (qué hace y cuánto pesa) en una línea que sigue al foco. Se aplica sin reiniciar. Elegir de Baja a Ultra
+  pone cada parte en su nivel; cambiar una parte deja "Personalizada". Las opciones guardadas de antes toman las
+  partes de su calidad.
+- La escala 3D, el método de escalado, el límite de FPS, la sincronización vertical y el campo de visión siguen en
+  Opciones, ahora con su ayuda corta (D-254).
+- Cabe en la Steam Deck con el texto al 120 % (el panel va a cuatro columnas si hay ancho; si no, a dos). Opciones
+  va a lo ancho solo si cabe de verdad (se mide con sus textos), y en el modo construir la lista de la derecha no
+  se monta sobre las otras tarjetas con el texto grande (D-256, D-257).
+
+#### Pruebas nuevas
+Cada calidad pone sus partes y cambiar una deja Personalizada; las partes se guardan y cargan (y las opciones de
+antes toman las de su calidad); la neblina, la distancia de dibujo y la gente decorativa en la escena (los
+clientes nunca se esconden y las sombras de la gente siguen su opción); el panel y Opciones caben en la Steam Deck
+al 120 %, la ayuda sigue al foco y todos sus textos existen en español e inglés.
+
+#### Capturas
+`docs/arte/antes_despues/fase12/G8/`: Opciones, Accesibilidad y Gráficos avanzados en la Steam Deck al 120 %
+(`deck_120/`); a 1280×720 en `G9/interfaz/`.
+
+### G9: cierre del bloque ✅
+#### Antes y después (G0 → final, en el servidor, la máquina sin otras pruebas)
+⟨TABLA G9 DIBUJO⟩
+
+⟨TABLA G9 CARGA⟩
+
+⟨EFECTOS⟩
+
+- **Llamadas de dibujo**: ⟨resumen⟩ (meta: no más de 10 % sobre G0 ni sobre 450).
+- **CPU del juego por cuadro** (sin dibujar, 60 s a velocidad normal): ⟨resumen⟩.
+- **Memoria de video**: ⟨resumen⟩ (meta: no más de 15 % sobre G0).
+- **Carga y tirones**: ⟨resumen⟩.
+- Los FPS del servidor (dibujo por software, de 1 a 10) no dicen nada de un PC con tarjeta de video: las metas de
+  60 FPS (GTX 1050), 40 en la Steam Deck y Baja a 720p con gráficos integrados se comprueban con la Prueba de
+  rendimiento (G1) en esos equipos (ver "Pendiente").
+
+#### Capturas finales (`docs/arte/antes_despues/fase12/G9/`)
+Las mismas vistas de G0 (las 5 zonas en 4 condiciones, los 4 interiores de día y de noche y el trabajo en primera
+persona) con el juego final, y las hojas de comparación antes | después de día de cada lugar en `G9/comparacion/`;
+la interfaz en `G9/interfaz/`.
+
+#### Revisión independiente
+**Ronda 1 (G3 a G8 y lo último): G3 y G7 pasan; G4, G5, G6 y G8 no** (un alto, cinco medios y varios bajos). Sin
+cierres y sin partidas ni opciones viejas que no carguen. Todo lo alto y medio se corrigió, con pruebas nuevas:
+- **Alto (G6)**: el frente nuevo de la ferretería tapaba su letrero (solo asomaban la F y la A). La cortina se quitó
+  y la cornisa va encima de la fachada, detrás del plano del letrero (captura `G6/frente_ferreteria.jpg`).
+- **Medios**: con "Gente decorativa: Poca" o "Distancia de dibujo" elegidas antes de entrar, la zona no las aplicaba
+  (los vendedores y los kits se arman después): ahora la zona las aplica al terminar de armarse (G8). La moto del
+  domiciliario quedaba en la puerta de la pescadería y se atravesaba: se quitó (adentro del local no tenía lugar; se
+  lo reconoce por el casco, la caja y las cintas). La caja de la cortina del local en venta tapaba el precio: se
+  quitó (`G6/frente_local_en_venta.jpg`). El letrero de la pescadería se partía en "PESCAD" / "ERÍA" y la franja
+  tapaba la segunda línea: ahora va en una línea, por encima de la franja (G5). El tono de la camisa acercaba a la
+  señora del sancocho y la influenciadora, y al matrimonio y el exigente: varía la mitad y una prueba mide que
+  ningún par de tipos se confunda (G4).
+- **Bajos corregidos**: el desgaste del piso cruzaba la línea amarilla de Floridablanca y repetía las juntas de los
+  pisos que ya tienen su dibujo (el pasillo de la plaza, las piedras de Girón, las tablas y las losas de Noruega):
+  ahora queda debajo de la pintura y sin juntas sobre esos pisos (y sin tapas de alcantarilla repetidas);
+  "Mayorista de pescado" quedaba cortado por el toldo noruego; los toldos de Floridablanca nunca salían (se
+  quitaron y se corrigió D-251); la ayuda de "Distancia de dibujo" prometía más de lo que hace.
+- **Bajos que quedan anotados**: la gente nueva cuesta más (de 4.214 a 9.116 triángulos por persona y la memoria
+  de video de la plaza con 30 personas de 316 a 347 MB, dentro de la meta: ver la medición); quien pasa junto a la
+  fila puede rozar un instante a quien espera (0,42 m de centro a centro; nadie queda trabado ni dentro de una
+  pared); las rayas y los tirantes del regateador quizá quedan dentro de la barriga (sospecha, no visto); una
+  calidad guardada fuera de la lista (por ejemplo 99) carga como Personalizada (antes, como Ultra).
+
+**Ronda 2 (las correcciones de la ronda 1 y el montaje): no pasa por dos medios; todo corregido, con pruebas nuevas.**
+Las tres baterías pasaron (graficos 1.290, fase12 1.518 y fase11 1.326 bien); sin cierres y sin partidas ni opciones
+viejas que no carguen. Lo que encontró y cómo se corrigió:
+- *Medio*: en el modo construir con el texto al 140 % a 1080p, la lista de la derecha se montaba sobre la tarjeta de
+  arriba (71 px) y sobre el catálogo (24 px); en la Steam Deck al 140 % y a 1080p al 120 %, sobre la tarjeta de
+  arriba. Ahora la tarjeta de arriba nunca llega a la columna de la lista (con el texto grande es más angosta y más
+  alta) y la lista va a su altura de siempre si cabe; si no, entre la tarjeta de arriba y el catálogo (D-256). Una
+  prueba lo mide a 1080p y en la Steam Deck, al 100, 120 y 140 %, en español e inglés y con un mueble elegido.
+- *Medio*: desde la calle, el faldón del toldo de la ferretería tapaba la mitad de arriba de "FERRETERÍA" desde más
+  de 4 m (la carretilla está a unos 12). Medido con la letra de verdad (mayúsculas de 30 cm; con su contorno llegan a
+  unos 2,38 m), el borde del toldo inclinado ya quedaba a 2,30 m. Ahora la lona arranca 2 cm por encima de donde
+  estaba la tabla plana del toldo (2,45 m) y sube hacia la pared con menos inclinación, con un faldón de 4 cm: las
+  mayúsculas se ven desde cualquier distancia y la tilde hasta unos 10 m (D-249). Una prueba lo calcula con la letra
+  del letrero desde 2,5 hasta 30 m, y `tests/capturar_frentes.tscn` captura también desde 8 y 12 m
+  (`G6/frente_ferreteria_8m.jpg` y `frente_ferreteria_12m.jpg`).
+- *Bajos corregidos*: a 1080p con el texto al 115 % la vista ancha de Opciones no cabía (se elegía con un ancho fijo
+  de 1.600 y mide unos 1.700): ahora se elige midiendo el panel con sus textos (D-257); derecha desde "Más…" saltaba a
+  los botones de abajo (ahora va a "Modo de ventana" en la vista ancha y se queda con una opción por fila); abrir un
+  lugar con F6 en el editor se anotaba en el registro como la Prueba de rendimiento (ahora solo cuenta mientras se
+  mide). Pruebas nuevas: las flechas de verdad en Opciones, el desgaste del piso bajo la pintura (la línea amarilla y
+  los trazos del eje), sin juntas del desgaste sobre los pisos con dibujo propio, el letrero noruego por encima del
+  faldón de su toldo y el modo construir con el texto grande.
+- *Bajos que quedan*: la prueba de las camisas pasa justa (0,093 contra 0,09): ese umbral es el que separa los
+  tipos, así que falla si el tono los acerca más. La sospecha de que el desgaste parpadee de lejos con OpenGL no se
+  vio en una captura del barrio en ese modo.
+
+#### Pendiente del bloque
+- Correr la Prueba de rendimiento en una GTX 1050 (Media, 1080p), en un PC con gráficos integrados (Baja, 720p) y en
+  la Steam Deck, y pegar los resultados: con ellos se ajusta lo que haga falta en el orden acordado (luz rebotada,
+  reflejos, distancia de sombras, oclusión a media resolución, partículas, gente decorativa, distancia de dibujo y,
+  al final, la escala con FSR) y la calidad automática.
+- Los packs de la lista de descargas mejorarían personas, muebles, botes, frutas, árboles e íconos.
+
 ## Paso 5: ritmo, progresión y balance ✅
 
 ### Qué se hizo
@@ -551,6 +849,20 @@ quedan como en G0.
 | Noruega | 17:03 (día 96) | 9:54 (día 56) | 9:42 (día 55) | 9:54 (día 56) |
 
 Contando todas las novedades, ningún tramo pasa de 45 minutos con ninguna de las tres semillas (el más largo, de 32 a 43 minutos) y hay un momento con algo nuevo cada 10 u 11 minutos (antes, cada 25). Contando solo lo nuevo (sin las metas de contar, los logros ni las temporadas que vuelven) hay algo nuevo cada 15 o 16 minutos (antes, cada 34, con tramos de 173 y 376 minutos), pero quedan de uno a tres ahorros de 48 a 64 minutos por semilla: en la plaza antes del local, entre Girón y la casa y antes de Noruega; en cada uno cae al menos una meta de contar con su aviso y su premio (ver Pendiente). La plata no se queda corta (ningún día cierra con menos de $20) ni se acumula antes de Noruega (lo más, de $1.452 a $1.600, la noche del permiso; antes, $3.050). La casa llega en unas 6,5 horas (día 37) y Noruega en unas 10 (día 55 o 56). Para llegar ahí hicieron falta catorce versiones de los datos (D-196; el detalle, en `docs/balance/RITMO.md`).
+
+### Los pendientes de los Pasos 1 y 2 (resueltos al montar el paso sobre el bloque de gráficos)
+- **El robot ya no compra cada mejora apenas le alcanza** (pendiente del Paso 1): desde este paso sigue la lista de
+  misiones: ahorra para la compra que pide la próxima y solo compra mejoras con lo que sobra o cuando una misión
+  las pide (D-197). La compra del local pasó del día 14 (2 h 31 min, con el robot del Paso 0) a los días 9 a 11 (de 1 h 37 min a 1 h 58 min) con el robot y el juego
+  finales.
+- **Con los precios de fábrica casi nadie dice "caro"** (pendiente del Paso 2, D-246): la tolerancia de precio va
+  de 1,0 a 1,3 del precio de referencia (antes de 0,95); está en `data/game_balance.gd`. Un cliente habitual ya
+  nunca dice "caro" a los precios de fábrica; los que pagan menos de lo normal (el regateador, el restaurantero y
+  el mercado de la semana) a veces sí, y así el precio sigue importando. Con los datos de cada zona, en el barrio
+  pasa de 1 de cada 5 clientes a 1 de cada 14 y en la plaza de 1 de cada 5 a 1 de cada 10. Con el robot de la primera hora (ocho semillas, el día 1 en el barrio sin tocar los
+  precios), 12 de 156 clientes dijeron "caro" (1 de cada 13); con la tolerancia de antes, 33 de 176 (1 de cada
+  5). Detalle en `docs/balance/RITMO.md`.
+- La partida completa se midió otra vez con el juego final (ver "Paso 11: cierre").
 
 ### Pruebas nuevas
 - `tests/fase12_tests.gd`: las misiones tienen sus textos en español e inglés, un orden distinto cada una, una meta que el juego sabe contar y lo que piden existe; cada línea de los textos tiene sus columnas (una coma sin comillas partía el inglés); Girón y Floridablanca cuestan menos que la casa y Noruega es la meta más cara; después de la casa van primero las compras, Noruega incluida, y después las metas de contar (ninguna tapa una compra en el resumen); una partida vieja conserva sus misiones cumplidas y sigue con la primera que falta; comprar lo que pide una misión y venderlo enseguida no deja ganancia; un local vendido cuenta para la misión que lo pedía; el resumen de la noche dice qué pide la misión, cuánto cuesta y su premio (y cómo va una misión de contar).
@@ -676,6 +988,13 @@ Plaza llena (el peor caso de `tools/arte/medir.sh`): **310 de 450** llamadas de 
 
 La medición es con `tests/bot_day.tscn -- 4 4 tienda_empleados` (con `solo_fila` al final para la otra orden): 4 días en los que el robot tarda 4 segundos en cada pescado. Los números cambian entre corridas por el clima, porque un restaurante puede pedir varios pescados de una especie que ya no hay, y porque un domicilio cuenta como entregado solo si va completo (lo que se alcanzó a mandar de uno incompleto se paga al cerrar). En la primera versión de este informe el comando decía `-- 4 300`, pero el segundo número es cuántos segundos tarda el robot en cada pescado, no la duración del día: con 300 el robot casi no atiende y el ayudante queda casi solo (de 0 a 4 domicilios entregados con "La fila y los domicilios" y ninguno con "Solo la fila", con 13 a 20 cancelados). Por eso el revisor no podía repetir las cifras; las de antes (8 contra 19 entregados) eran de una sola corrida a 4 segundos. En ninguna corrida hubo errores.
 
+### Los pendientes del Paso 1 (resueltos al montar el paso sobre el bloque de gráficos)
+- **Con el texto al 130–140 % en la Steam Deck** (D-255): el resumen, la ferretería y el mayorista no caben en la
+  altura de la pantalla con la letra al máximo; se desplazan solos hasta el botón enfocado con el mando o el
+  teclado (y con la rueda). Una prueba enfoca el último botón de cada uno al 140 % y comprueba que queda a la vista.
+- **El tablero de dos filas con el mando** (D-247): izquierda y derecha se quedan en su fila; arriba y abajo
+  cambian de fila (antes, en la punta de una fila, derecha saltaba a la otra fila y parecía que se perdía el foco).
+
 ### Pruebas nuevas
 `tests/fase12_tests.gd` (sección del Paso 7): el día se guarda al terminar y se sigue al abrir la partida en el lugar que proponía el resumen (y el menú principal y la lista de partidas dicen el día siguiente); deshacer comprar, vender, mover y el piso sin perder plata, y que lo comprado antes de entrar se vende al 80 %; repetir el pedido compra lo mismo (y lo que no alcanza, no), primero el hielo, y repetirlo dos veces no compra limones de más; las dos órdenes del ayudante (en la fila del ayudante, y Empleados cabe en la Steam Deck con tres empleados), el estado del domiciliario y la hora de vuelta en el tablero; el ayudante no se lleva para un domicilio el pescado que necesita la fila; el objetivo no pide el domicilio del ayudante; cada acción tiene su nombre en Cambiar teclas, las nuevas no chocan, una tecla fija no se puede asignar y una tecla vieja que choca vuelve a la de fábrica; cada menú del juego abre con el foco adentro, se navega con flechas, cruceta y Tab sin salirse, y se cierra con Esc y con B. Ronda 2: un doble clic en repetir no compra dos veces y el botón vuelve al abrir otra vez; en la calle, un pedido de la pescadería lleva el hielo que falta; los limones que sobran siguen en el pedido; en la pescadería dice que las neveras y vitrinas están llenas; la lista de partidas dice el lugar de mañana; el ayudante guarda el pescado de quien va llegando a la fila; el mensaje de la orden lleva su punto; una tecla vieja que ahora es fija se avisa una sola vez; y la prueba de la Steam Deck abre Empleados y el mayorista también en inglés. `tests/fase6_tests.gd`: vender la caja comprada antes de entrar al modo construir devuelve el 80 %.
 
@@ -758,6 +1077,11 @@ Plaza llena (el peor caso de `tools/arte/medir.sh`): **310 de 450** llamadas de 
 - **Guía para las pruebas con jugadores** (D-213, `docs/PRUEBAS_JUGADORES.md`): a quién invitar, cómo observar sin ayudar (devolver las preguntas y ayudar solo después de 5 minutos atascado, anotándolo), pensar en voz alta, la hoja de notas (minuto, qué hacía, qué pasó y el tipo: atasco, error, diversión, molestia, lectura o ayuda), 10 preguntas para el final, cómo leer el registro y una tabla de problemas ordenada por cuántos jugadores los tuvieron y qué tan graves son.
 - **El juego exportado se veía magenta** (D-214): al exportar la versión de Windows y abrir cada lugar con el paquete exportado salieron 965 errores "La paleta no tiene el color". Al convertir `art/palette.tres` a binario, Godot 4.7.2 deja vacías sus listas, y en el `.exe` todo lo que usa la paleta salía magenta. Ahora los recursos se exportan como texto (`editor/export/convert_text_resources_to_binary=false`); una prueba vigila el ajuste y `tools/exportar/prueba_humo.sh` exporta el paquete y abre el menú y los 8 lugares sin ventana: todo abre sin errores (paquete de 5,8 MB).
 
+### Lo nuevo sobre el bloque de gráficos
+- `docs/PRUEBAS_JUGADORES.md` pide a cada probador la **Prueba de rendimiento** de su PC (después de la sesión,
+  para no tapar la calidad automática de la primera vez): "Copiar resultado" y pegarlo en su hoja; al final se
+  juntan todos y, si un PC no llega a la meta de su calidad, se pegan en el chat para ajustar los gráficos.
+
 ### Pruebas nuevas
 - `tests/fase12_tests.gd`: la pregunta del registro sale una sola vez, con el foco en "No, gracias", y cabe en la Steam Deck en español e inglés; con el registro apagado no se escribe nada; encendido anota el comienzo y el final de cada día (con el tiempo en pausa y menús), los objetivos, la flecha, el atasco a los 3 minutos (sin contar la pausa) y el cierre; F8 guarda la captura, el registro, la versión, el registro del motor y la partida, y no se puede reasignar; el juego no usa clases de red; los recursos se exportan como texto. Revisión ronda 1: otra F8 enseguida no hace otro reporte y quedan solo los últimos 20 (sin tocar otras carpetas). Ronda 2: con 20 reportes y 20 registros con fecha "del futuro" (el reloj del PC atrás), el reporte y el registro nuevos no se borran y quedan 20. Ronda 3: con el reloj atrás, la sesión siguiente no borra el registro anterior y tres F8 seguidas quedan las tres; lo que no es un registro, en la carpeta del registro, queda; y la prueba de la pregunta del registro mide de verdad al 120 % en los dos idiomas (al cambiar el idioma volvía al 100 %).
 
@@ -793,6 +1117,12 @@ Plaza llena (el peor caso de `tools/arte/medir.sh`): **310 de 450** llamadas de 
 - **Tráiler** (`docs/TRAILER.md`, D-218): guion de unos 50 segundos con 12 tomas y su texto en español e inglés. Las tomas se graban con el modo Movie Maker de Godot (`--write-movie`) desde una escena de captura (`tools/marketing/trailer_tomas.tscn`) y `tools/marketing/montar_trailer.py` arma el borrador (cortes, fundidos, textos, música y tarjeta final). `tools/marketing/grabar_trailer.sh` hace todo.
 - **Marketing al día**: las capturas de `marketing/capturas/` se tomaron de nuevo con el juego actual (la carretilla con su tabla de precios, la plaza, Girón, Noruega y la Feria, con los clientes de ahora) y las cápsulas de `marketing/steam/` salen de ellas (`tools/marketing/capsulas.py`); los íconos de los 16 logros (`marketing/logros/`) se rehicieron con `tools/marketing/iconos_logros.py` y quedaron iguales (los logros no cambiaron). El tráiler se grabó completo en el servidor: las 12 tomas con el Movie Maker a 1920×1080 y 30 cuadros por segundo, y los dos borradores de 50 segundos, en español y en inglés (`trailer_es.mp4` y `trailer_en.mp4`, unos 40 MB cada uno, en `builds/trailer/`, que no se sube a git). `builds/` queda fuera de lo que importa Godot (`grabar_trailer.sh` pone `builds/.gdignore`) y de las dos exportaciones (`builds/*` en `export_presets.cfg`).
 - **Logros y nube según `docs/STEAM.md`**: una prueba compara los 16 logros del juego con la tabla del documento (nombre de API y título), revisa sus textos en español e inglés y sus dos íconos, y que la nube de Steam lleve las tres partidas con sus copias y los logros (los archivos que escribe el juego), y nunca las opciones, `registro/` ni `reportes/` (el registro de la sesión no debe salir de la computadora sin que el jugador lo decida). `docs/STEAM.md` dice ahora los tres patrones de Auto-Cloud (las partidas, sus copias y los logros), la cuota y qué no se sube (las opciones, porque son de cada computadora, y las carpetas del registro, los reportes y las fotos). En la partida completa del robot (Paso 5), con las tres semillas, se ganan 15 de los 16 logros hasta llegar a Noruega; el que falta, "Empresario del mar" (tener $10.000), es para después.
+
+### Lo nuevo sobre el bloque de gráficos
+- **Requisitos de la tienda desde las metas de rendimiento** (`docs/TIENDA_STEAM.md`, en español e inglés): mínimo
+  GTX 1050 o R9 270X (Media a 1080p, 60 FPS) y, con Intel UHD 620 o Radeon Vega 8, Baja a 720p; recomendado GTX
+  1060 o RX 580 (Alta a 1080p); la Steam Deck con su nivel propio a 40 FPS.
+- **Material de la tienda con los gráficos nuevos**: ⟨MARKETING⟩
 
 ### Pruebas nuevas
 `tests/fase12_tests.gd` (sección del Paso 10): los días que quedan en el resumen; el aviso del último día; el resumen del último día sin plan de mañana y sin mapa (tampoco con la tecla del mapa); la página del fin de la demo (lo logrado, sin botón de la tienda sin Steam, el foco en "Volver al menú principal", Esc o B no la cierran; cabe en la Steam Deck en español e inglés); la partida de la demo en el juego completo; el botón de la tienda con un Steam de prueba (sin App ID o con el overlay apagado no sale; con todo, abre la página del juego completo); la variante de la demo del App ID; los 16 logros y la nube contra `docs/STEAM.md`. Revisión ronda 1: el último día de la demo se guarda y el juego completo sigue en el día 8; la demo no abre la suya terminada ni una del juego completo (la lista lo dice, "Continuar" las salta y cargarlas no hace nada); las opciones no van a la nube; las dos exportaciones dejan fuera `builds/`. Ronda 2: el resumen del último día de la demo dice si el día quedó guardado; si no se pudo, "Terminar la demo" lo intenta otra vez y, si vuelve a fallar, la página del final lo dice (y cabe en la Steam Deck con esa nota, en español e inglés); en la demo, el mapa dice "No está en la demo" en la casa y en el local de la plaza (y el menú del letrero SE VENDE también, por si algún día lo tienen), y el local del barrio se sigue comprando.
@@ -834,81 +1164,70 @@ Medición completa con `tools/arte/medir.sh` sobre el juego con los Pasos 0 a 10
 ### Resumen para el equipo
 El juego quedó listo para el Acceso Anticipado en todo lo que se puede hacer desde aquí: guarda de forma segura
 (una partida ya no se pierde por un corte de luz ni por un número dañado), la primera hora guía sin estorbar,
-el trabajo diario se siente y se oye, siempre hay una meta cercana (Noruega llega en unas 9 horas), los días
-cambian con clientes nuevos, la quincena y las temporadas, es más cómodo (autoguardado, deshacer, repetir el
-pedido), tiene opciones de accesibilidad e inglés completo, trae un kit para probar con jugadores y está
-preparado el lanzamiento (página de Steam, demo con final claro, tráiler, logros y nube). Nada se publicó ni se
-subió a Steam. Lo que falta necesita su PC, su cuenta de Steam o personas (ver "Pendiente" y la lista de
-pruebas al final).
+el trabajo diario se siente y se oye, siempre hay una meta cercana (Noruega llega en unas 8 a 9 horas, sin ningún
+tramo de más de 45 minutos sin novedad), los días cambian con clientes nuevos, la quincena y las temporadas, es
+más cómodo (autoguardado, deshacer, repetir el pedido), tiene opciones de accesibilidad e inglés completo, trae un
+kit para probar con jugadores y está preparado el lanzamiento (página de Steam, demo con final claro, tráiler,
+logros y nube). Antes de los Pasos 5 a 11 se hizo el **bloque de gráficos y rendimiento** (G0 a G9): una Prueba
+de rendimiento dentro del juego para medir en su PC, calidad automática, nivel Steam Deck, pantalla de carga sin
+tirones al jugar, personajes con manos y cara, el puesto de trabajo y las zonas con más detalle, y opciones
+gráficas por partes. Nada se publicó ni se subió a Steam. Lo que falta necesita su PC, su cuenta de Steam o
+personas (ver "Pendiente", la lista de descargas y la lista de pruebas al final).
 
-### Medición final contra la línea base del Paso 0
-Todo se midió en el servidor sobre el juego final (los Pasos 0 a 10 con las correcciones de los revisores).
+### Medición final contra la línea base del Paso 0 y de G0
+Todo se midió en el servidor sobre el juego final (los Pasos 0 a 11 y el bloque de gráficos, con las
+correcciones de los revisores), con la máquina sin otras pruebas.
 
-| | Paso 0 (línea base) | Final |
-|---|---|---|
-| Pruebas automáticas | 2.083 bien, 0 fallos | **2.644 bien, 0 fallos** (561 más, para lo nuevo de la fase), y ningún error de script (desde el Paso 8 cuentan como fallo, D-220) |
-| Plaza llena, Forward+ Media (límite 450) | **310** (155 de sombras) | **310** (155) |
-| Plaza llena, OpenGL | 314 | 314 |
-| Plaza calle, Forward+ Media / Baja | 259 (116) / 182 (39) | 254 (116) / 177 (39) |
-| Plaza calle, OpenGL | 263 | 258 (Baja: 179) |
-| Barrio calle, Forward+ Media / Baja | 253 (116) / 175 (38) | 248 (116) / 170 (38) |
-| Barrio calle, OpenGL | 258 | 253 |
-| Errores en la partida completa del robot | 1.348 (desde el día 58) | **0** (y 0 avisos, en tres partidas) |
-| Juego exportado (prueba de humo) | no se medía (en el Paso 9 se vio que salía magenta, D-214) | "Windows" y "Windows Demo" con el código final: 5,8 MB cada uno; el menú y los ocho lugares abren sin errores |
+| | Paso 0 (línea base) | G0 (antes del bloque de gráficos) | Final |
+|---|---|---|---|
+| Pruebas automáticas | 2.083 bien, 0 fallos | — | ⟨PRUEBAS⟩ |
+⟨FILAS DIBUJO⟩
+| Errores en la partida completa del robot | 1.348 (desde el día 58) | — | **0** (y 0 avisos, en tres partidas) |
+| Juego exportado (prueba de humo) | no se medía | 6,1 MB (el paquete) | ⟨HUMO⟩ |
 
-- Las llamadas de dibujo (lo que se puede medir aquí del rendimiento) no subieron en ningún lugar: los clientes
-  nuevos usan los mismos cuerpos, y la demo, el registro, los subtítulos y los menús son interfaz que solo se
-  dibuja cuando aparece. En la calle y el barrio bajaron 5 desde el Paso 2.
-- La medición completa (`tools/arte/medir.sh`, 9 corridas) se hizo con las correcciones de la ronda 1 de los
-  Pasos 8 a 10; las de las rondas 2 y 3 solo cambian menús, textos y pruebas que no salen en esas escenas, y la
-  plaza llena, medida otra vez con el código final, dio lo mismo: 310 (155 de sombras), con los mismos objetos, triángulos y nodos.
-- Los FPS del servidor (de 1 a 4, sin tarjeta de video y con otras pruebas corriendo) no sirven; los de verdad
-  se miden en su PC con F3 (ver "Pendiente").
+⟨NOTAS MEDICION⟩
+- Los FPS del servidor (de 1 a 10, sin tarjeta de video) no sirven para las metas; los de verdad se miden en su PC
+  y en la Steam Deck con la **Prueba de rendimiento** (Opciones → Prueba de rendimiento; `docs/arte/medir_fps.md`).
 
 ### Partida completa con el robot
-
 El robot jugó **tres partidas completas** (semillas 12, 7 y 3) en las escenas de verdad, desde la carretilla del
-día 1 hasta después de Noruega, sobre el juego final: unos 58 días y 10 horas de juego cada una (18 minutos las
-tres a la vez, sin ventana). Se compara con los datos del Paso 0 jugados por el mismo robot (el de la
-lista de misiones del Paso 5); el detalle está en `docs/balance/RITMO.md`, sección "Medición final".
+día 1 hasta después de Noruega, sobre el juego final: de 56 a 59 días y de 9 h 54 min a 10 h 27 min de juego (37
+minutos las tres a la vez, sin ventana). Se compara con los datos del Paso 0 jugados por el mismo robot; el
+detalle y la medición de antes del bloque de gráficos están en `docs/balance/RITMO.md`, sección "Medición final".
 
 | | Datos del Paso 0 | Final (tres semillas) |
 |---|---|---|
 | Errores en el registro | 1.348 (desde el día 58, del contorno dorado; con el robot del Paso 0) | **0** (y 0 avisos) |
-| Casa propia | día 52 (9 h 10 min) | día 34 o 35 (5 h 58 min a 6 h 9 min) |
-| Noruega | día 96 (17 h 3 min) | día 49 o 50 (8 h 39 min a 8 h 50 min) |
+| Casa propia | día 52 (9 h 10 min) | día 32 a 36 (5 h 36 min a 6 h 19 min) |
+| Noruega | día 96 (17 h 3 min) | día 47 a 53 (8 h 18 min a 9 h 22 min) |
 | Algo nuevo cada | 25 minutos | 10 u 11 minutos |
-| Tramos de más de 45 minutos sin nada nuevo | 4 (hasta 194 minutos) | 1 en tres partidas (54 minutos, semilla 7) |
+| Tramos de más de 45 minutos sin nada nuevo | 4 (hasta 194 minutos) | **0** en las tres partidas |
 | Días que cierran con menos de $20 | 0 | 0 |
-| Lo más que se junta antes de Noruega | $3.050 | $1.370 a $1.442 |
-| Memoria | — | entre 128 y 158 MB según el lugar, sin crecer: el último día, lo mismo que el quinto (139 a 142 MB) |
+| Lo más que se junta (después de Noruega) | $3.050 | $1.931 a $2.649 |
+| Memoria | — | entre 137 y 186 MB según el lugar, sin crecer: el último día, menos que el quinto |
 | Logros y misiones | 15 logros, 17 misiones | 15 de 16 logros y las 28 misiones |
 
-- **Cero errores**: las tres partidas terminan sin un solo error ni aviso en el registro, y la memoria no crece:
-  sube y baja según el lugar de cada día, y el último día está donde
-  estaba el quinto.
-- **Más corta y con algo nuevo más seguido**: Noruega llega en menos de 9 horas (en el Paso 5, en unas 10; los
-  clientes nuevos del Paso 6 pagan más). El único tramo largo es el de la semilla 7: 54 minutos mientras amuebla la
-  segunda pescadería en Semana Santa (en el Paso 5 eran 43); queda en "Pendiente".
+- **Cero errores**: las tres partidas terminan sin un solo error ni aviso en el registro, y la memoria no crece.
+- **Ningún tramo largo**: contando todas las novedades, el más largo es de 32 a 44 minutos (antes del bloque de
+  gráficos y de la tolerancia nueva, la semilla 7 tenía uno de 54). Contando solo lo nuevo, quedan tres tramos de
+  53 a 64 minutos en dos de las tres semillas (uno, después de Noruega): quedan en "Pendiente".
+- **Con los precios de fábrica casi nadie dice "caro"** (D-246): con el robot de la primera hora, 1 de cada 13
+  clientes del día 1 (antes, 1 de cada 5).
 - Falta un solo logro, "Empresario del mar" ($10.000), que es para después de Noruega.
 
-### Material de la tienda, grabado otra vez con el juego terminado
-En el Paso 6 cambió la ropa de algunos clientes (el chef ahora lleva chaqueta negra), así que al cerrar la fase se
-grabó todo de nuevo en el servidor, con el juego final (`marketing/README.md`):
-- **Capturas** (`marketing/capturas/`, 1920×1080, sin interfaz, así que sirven para la página en español y en
-  inglés): las cinco de la calle (la carretilla con su tabla de precios, la plaza, Girón, Noruega y la Feria) y
-  cinco cuadros del tráiler: la tabla, la fila vista desde detrás de la carretilla con el dinero que sube, el local
-  abandonado y el mismo local arreglado (desde el mismo lugar), y la pescadería con el ayudante y clientes. Son
-  diez, el máximo que sugiere `docs/TIENDA_STEAM.md`.
-- **Cápsulas** (`marketing/steam/`): salen otra vez de las capturas, con las medidas de Steam. Los íconos de los 16
-  logros no cambiaron.
-- **Tráiler**: las 12 tomas con el Movie Maker de Godot (1920×1080, 30 cuadros por segundo) y los dos borradores
-  de unos 50 segundos, en español y en inglés (`builds/trailer/trailer_es.mp4` y `trailer_en.mp4`, 50 segundos y unos 41 MB cada uno,
-  fuera de git). Las tiras con un cuadro de cada toma y la tarjeta final están en `docs/fases/fase12/paso11/`.
-- Pruebas: este paso no cambia código del juego (solo documentos, mediciones e imágenes); todas las pruebas pasan
-  sobre el juego final (2.644 bien, 0 fallos).
+### Material de la tienda, grabado otra vez con los gráficos nuevos
+⟨MATERIAL⟩
 
 ### Lo hecho en cada paso
+- **Bloque de gráficos y rendimiento (G0 a G9)**, hecho antes de los Pasos 5 a 11: la línea base y los 15
+  problemas visuales más importantes (D-221); la **Prueba de rendimiento** dentro del juego, la calidad automática
+  la primera vez, el nivel Steam Deck y el límite de FPS (D-222 a D-225); la **pantalla de carga**, el precalentado
+  y no simular lo que no se ve (D-226 a D-228); sombras, partículas, oclusión y reflejos según la calidad, el sol
+  por minuto y bordes con MSAA (D-229 a D-234); personas con manos, cara y expresiones, cada cliente distinto y
+  nadie atraviesa a nadie en las filas (D-235 a D-237); el puesto de trabajo y los textos de la pescadería (D-238 a
+  D-240); los pendientes de arte, los pisos, los árboles, las montañas, los frentes y los letreros (D-241, D-242,
+  D-248 a D-250); luz y color por zona y con lluvia, ventanas y FSR (D-243, D-244, D-251, D-252); calidad
+  Personalizada y Gráficos avanzados, con una ayuda corta en cada opción (D-245, D-254).
 - **Paso 0, preparar**: línea base (2083 pruebas, 310 llamadas de dibujo en la plaza llena), un robot que juega
   la partida completa en las escenas de verdad (D-171) y la lista de problemas conocidos (entre ellos, 1.348
   errores del contorno dorado desde el día 58).
@@ -929,13 +1248,14 @@ grabó todo de nuevo en el servidor, con el juego final (`marketing/README.md`):
 - **Paso 5, ritmo y balance**: metas cercanas entre las compras grandes (misiones nuevas y precios en `data/`)
   y el resumen de la noche dice qué pide la próxima misión, cuánto cuesta y su premio (D-196); medido con el
   robot en tres semillas (D-197): de 17 a unas 10 horas hasta Noruega y algo nuevo cada 10 u 11 minutos (antes,
-  cada 25).
+  cada 25); con los precios de fábrica casi nadie dice "caro" (D-246).
 - **Paso 6, variedad**: tres clientes nuevos (la señora del sancocho, el chef y el mercado de la semana) y la
   quincena (D-199); las temporadas cambian quién llega, los eventos y cuánto se pide (D-198); el matrimonio y la
   influenciadora también llegan a la pescadería (D-200).
 - **Paso 7, comodidad**: autoguardado al terminar el día (D-201); deshacer en el modo construir (D-202); repetir
   el último pedido del mayorista (D-203); órdenes para el ayudante (D-204); todos los menús con teclado y con
-  mando (D-205).
+  mando (D-205), el tablero de dos filas sin saltos de fila (D-247) y, con el texto al 140 %, los menús largos
+  se desplazan hasta lo enfocado (D-255).
 - **Paso 8, accesibilidad e idiomas**: página Accesibilidad (D-206) con colores para daltonismo (D-207), menos
   movimiento y destellos (D-208), subtítulos de los sonidos importantes (D-209) y la sensibilidad del mando;
   inglés revisado a mano y probado a 1280×800 con el texto al 120 % (D-210); en la Steam Deck, las ayudas
@@ -943,16 +1263,30 @@ grabó todo de nuevo en el servidor, con el juego final (`marketing/README.md`):
   prueba que se cae a la mitad cuenta como fallo (D-220).
 - **Paso 9, kit de pruebas con jugadores**: registro de la sesión solo si el jugador acepta y sin salir de la
   computadora (D-211); F8 guarda un reporte de error (D-212); guía `docs/PRUEBAS_JUGADORES.md` con 10 preguntas
-  (D-213); la exportación de Windows se veía magenta y se corrigió, con una prueba de humo (D-214).
+  (D-213), que pide a cada probador la Prueba de rendimiento de su PC; la exportación de Windows se veía
+  magenta y se corrigió, con una prueba de humo (D-214).
 - **Paso 10, lanzamiento**: página de Steam al día y de usted (D-215); la demo de 7 días con final claro e
   invitación a la lista de deseados (D-216) y su propio App ID (D-217); tráiler de 50 segundos grabado con el
   Movie Maker en español e inglés (D-218); capturas y cápsulas nuevas; la nube de Steam lleva solo las partidas y
-  los logros (D-219); los 16 logros y la nube comprobados contra `docs/STEAM.md`.
-- **Paso 11, cierre**: la medición final contra la línea base del Paso 0 (todas las pruebas, el rendimiento y
-  tres partidas completas del robot), el tráiler, las capturas y las cápsulas grabados otra vez con el juego
-  terminado, y este informe.
+  los logros (D-219); los 16 logros y la nube comprobados contra `docs/STEAM.md`; los requisitos de la
+  tienda salen de las metas de rendimiento, y las capturas, las cápsulas y los íconos de los logros se rehicieron
+  con los gráficos nuevos.
+- **Paso 11, cierre**: la medición final contra la línea base del Paso 0 y de G0 (todas las pruebas, el
+  rendimiento y tres partidas completas del robot), el material de la tienda con los gráficos nuevos, una sola
+  lista de descargas y este informe.
 
 ### Decisiones importantes y por qué
+- **Medir en el PC de cada jugador** (D-222): en el servidor no hay tarjeta de video, así que la Prueba de
+  rendimiento recorre cinco lugares en su PC, dice si cumple la meta de sus opciones y deja el resultado listo para
+  pegar; con eso se ajustan los gráficos sin adivinar.
+- **Tapar la carga y precalentar** (D-226, D-227): los tirones de la primera vez pasan a la pantalla de carga; en
+  las zonas ya no se compila nada al jugar.
+- **Gráficos por partes** (D-245): las cuatro calidades siguen siendo la forma fácil; quien tiene un PC justo baja
+  solo lo que le pesa, con una ayuda que dice qué hace cada parte.
+- **Personajes propios mejorados** (D-235): los packs de Kenney y Quaternius no se pudieron bajar; se hicieron
+  manos, cara y ropa en el mismo cuerpo, sin una llamada de dibujo más por persona.
+- **Casi nadie dice "caro" con los precios de fábrica** (D-246): un jugador nuevo que no tocó los precios no debe
+  leer "caro" a cada rato; el regateador sigue enseñando que el precio importa.
 - **Medir con un robot que juega la partida entera en las escenas de verdad** (D-171, D-197), no con una
   simulación de la economía: es lo único que encuentra lo que pasa el día 58 (los 1.348 errores del Paso 0) y
   mide el ritmo como lo vive un jugador.
@@ -1034,13 +1368,31 @@ Cada paso tuvo un revisor que no hizo el trabajo; el detalle está en la secció
   En la segunda, bajos: el mapa de la demo no decía por qué no se puede comprar la casa (ahora dice "No está
   en la demo"), el último día no avisaba si no se pudo guardar (ahora lo dice y lo intenta otra vez) y dos textos
   de los documentos. En la tercera, solo un texto de los documentos.
+- **G1 y G2** (1 ronda, no pasó; todo corregido): Esc no cancelaba la Prueba de rendimiento y dejaba el juego en
+  pausa, y la calidad automática medía con la sincronización vertical (con una pantalla de 60 Hz casi cualquier PC
+  quedaba en Baja); medios y bajos del informe, la Steam Deck a 60 Hz y Opciones (ver G1).
+- **G3 a G8**: 2 rondas. La primera (G3 y G7 pasan; G4, G5, G6 y G8 no, por un alto y cinco medios; todo
+  corregido, ver G9): el frente nuevo de la ferretería tapaba su letrero; dos partes de Gráficos avanzados no se
+  aplicaban al entrar a una zona; la moto del domiciliario quedaba en la puerta de la pescadería; el precio del
+  local en venta y la segunda línea del letrero de la pescadería quedaban tapados; el tono de las camisas acercaba
+  dos pares de tipos de cliente. La segunda (sobre esas correcciones y el montaje) no pasó por dos medios: en el
+  modo construir con el texto al 120 o 140 % la lista de la derecha se montaba sobre las otras tarjetas, y desde
+  más de 4 m el toldo de la ferretería seguía tapando la mitad de arriba de su letrero. Corregido, con pruebas.
+- **Montaje de los Pasos 5 a 11 sobre el bloque de gráficos**: 1 ronda, no pasó por tres problemas medios; todo corregido, con pruebas nuevas. La batería
+  `fase12` salía en rojo por un error de script (el foco tardío del resumen buscaba la escena después de salir de
+  ella); "Más…" (Gráficos avanzados) no se alcanzaba con el mando en la Steam Deck (con el texto al 120 % el
+  ancho salía 1599,9999 o 1600 según el redondeo: ahora la Deck siempre va con una opción por fila y derecha
+  desde la calidad lleva a "Más…"); la Prueba de rendimiento anotaba cinco días falsos en el registro de la
+  sesión (ahora, una línea al empezar y otra al terminar). Bajos: en el modo construir al 140 % la tarjeta del
+  catálogo tapaba 16 px de la lista; el fin de la demo volvía al menú sin pantalla de carga; los requisitos de
+  la tienda nombraban otra tarjeta AMD que los demás documentos y prometían una meta que no existe para el
+  recomendado (ahora dice "estimado, por confirmar"); la guía de pruebas no nombraba la carpeta `rendimiento`; la
+  prueba del tablero no exigía dos filas y la barra de paciencia con daltonismo no tenía prueba. La tolerancia
+  de precio nueva se midió con el robot (ver "Partida completa con el robot"). Nada se perdió al juntar los dos
+  lados, y las partidas y opciones viejas (de la Fase 10, del Paso 4, de `fase-12-p11` y de G8) cargan bien.
 
 ### Pendiente (lo que solo pueden hacer ustedes)
-**Descargas** (desde un PC con internet; anotar la licencia en `docs/CREDITOS.md` antes de usarlas)
-- Los sonidos de la lista de `docs/SONIDOS.md` (kenney.nl, sobre todo Impact Sounds, y Freesound con CC0) en
-  `assets/descargas/sonidos/`, con el nombre del sonido del juego; el generador los usa solos.
-- Música: si aparece cumbia libre (CC-BY, sin "NC") de buena calidad, puede reemplazar la del generador.
-- Los packs de Kenney y Quaternius que no se pudieron bajar en la Fase 11 (lista en `docs/fases/FASE_11.md`).
+**Descargas**: ver la lista de abajo (una sola, con el enlace, la licencia y la carpeta de cada cosa).
 
 **Steamworks** (pasos en `docs/STEAM.md`; nada se publicó desde aquí)
 - Cuenta, App ID del juego y de la demo, página en "Próximamente", los 16 logros con sus nombres de API, la nube
@@ -1049,40 +1401,36 @@ Cada paso tuvo un revisor que no hizo el trabajo; el detalle está en la secció
   `steam_full_game_app_id`) e inscribir la demo en el Steam Next Fest.
 - Probar con Steam abierto: los logros, la nube y el botón de la lista de deseados del final de la demo.
 
-**Mediciones en su PC**
-- FPS con F3 en calidad Media a 1080p en una GTX 1050 (o el PC más débil que tengan), en la plaza llena, la
-  pescadería con clientes y Noruega (`docs/arte/medir_fps.md`); aquí solo se pueden contar las llamadas de dibujo.
+**Mediciones en su PC** (aquí no hay tarjeta de video: solo se cuentan llamadas de dibujo y la CPU)
+- Correr la **Prueba de rendimiento** (Opciones → Prueba de rendimiento, unos 3 minutos; `docs/arte/medir_fps.md`)
+  en una GTX 1050 o el PC más débil que tengan (calidad Media a 1080p), en un PC con gráficos integrados (Intel
+  UHD 620 o Radeon Vega 8, calidad Baja a 720p) y en la Steam Deck, y pegarme cada resultado ("Copiar
+  resultado"): con eso ajusto lo que haga falta en el orden acordado y la calidad automática.
 - Exportar el `.exe` de Windows y de la demo (`docs/EXPORTAR.md`) y abrirlos en un Windows de verdad.
-- Una Steam Deck: rendimiento, lectura del texto y si se entienden los nombres de los botones ("Vista" y "Menú"
-  tienen dibujos en la consola, no letras); íconos dibujados con Steam Input si Valve los pide para el sello
-  "Verificado".
-- Grabar el tráiler final a 60 cuadros por segundo en calidad Ultra (`tools/marketing/grabar_trailer.sh`) y
-  revisarlo en un editor de video.
+- Una Steam Deck: además de la prueba, la lectura del texto y si se entienden los nombres de los botones ("Vista" y
+  "Menú" tienen dibujos en la consola, no letras); íconos dibujados con Steam Input si Valve los pide para el
+  sello "Verificado".
+- Grabar el tráiler final a 60 cuadros por segundo en calidad Ultra (`tools/marketing/grabar_trailer.sh`, las 12
+  tomas) y revisarlo en un editor de video.
 - Capturas de la tienda con la interfaz en inglés y del modo construir: las de `marketing/capturas/` no tienen
   interfaz. En su PC, con el juego en inglés y en Ultra, F12 guarda la pantalla con la interfaz.
 - Escuchar el sonido y la música con parlantes y con audífonos (los sonidos de Kenney se eligieron sin oírlos).
 
 **Pruebas con personas**
-- Las pruebas con jugadores con `docs/PRUEBAS_JUGADORES.md`: si la primera hora se entiende, si las metas de
-  contar se sienten como algo nuevo, cuánto tarda una persona en cada compra, si las temporadas se notan y si se
-  entienden las órdenes del ayudante.
+- Las pruebas con jugadores con `docs/PRUEBAS_JUGADORES.md` (y la Prueba de rendimiento de cada PC): si la primera
+  hora se entiende, si las metas de contar se sienten como algo nuevo, cuánto tarda una persona en cada compra, si
+  las temporadas se notan y si se entienden las órdenes del ayudante.
 - Los colores para daltonismo con jugadores que los necesiten.
 
 **Del juego (bajos, anotados en cada paso)**
-- Ritmo (Pasos 5 y 11): contando todas las novedades, con la semilla 7 queda un tramo de 54 minutos sin nada
-  nuevo mientras se amuebla la segunda pescadería en Semana Santa (el único de más de 45 minutos en las tres
-  partidas). Contando solo lo nuevo, quedan uno o dos tramos de 54 a 64 minutos por partida: mientras se junta
-  para la casa, ese mismo de la segunda pescadería y la última hora, ya después de Noruega. Los precios solo se
-  tocan en el Paso 5, así que no se cambiaron: ver con jugadores si esos tramos se sienten largos. La partida a
-  Noruega dura unas 9 horas (la meta provisional del GDD era de 25 a 30); después de Noruega el robot jugó solo
-  8 o 9 días.
-- Precios (Paso 2, no se cambió en el Paso 5): con los precios de fábrica, uno de cada cuatro clientes dice que
-  está caro; la primera vez el juego explica por qué. Ver con jugadores si molesta.
+- Ritmo (Pasos 5 y 11): contando todas las novedades, ningún tramo pasa de 45 minutos en las tres partidas del
+  robot. Contando solo lo nuevo (sin metas de contar, logros ni temporadas que vuelven), quedan tres tramos de 53
+  a 64 minutos en dos de las tres partidas: en la plaza ahorrando para el local, entre Girón y la casa y después de
+  Noruega. Ver con jugadores si se sienten largos. La partida a Noruega dura unas 8 a 9 horas (la meta provisional
+  del GDD era de 25 a 30); después de Noruega el robot jugó solo 6 a 9 días.
 - Partidas viejas (Paso 5): reciben de una vez las misiones nuevas que ya cumplieron (con los avisos juntos), y
   la casa o el local de la plaza comprados a los precios viejos se venden al 90 % del precio nuevo. Contratar a
   los dos primeros empleados y despedirlos enseguida deja $55 una sola vez.
-- Steam Deck (Paso 1): con el texto al 130–140 % los menús más largos se desplazan hacia abajo; con el mando, en
-  el tablero del local terminado (dos filas de botones) izquierda y derecha saltan de una fila a otra.
 - La flecha dorada solo está en la calle (Paso 2); se agrega en el local y la pescadería si las pruebas con
   jugadores muestran que se pierden ahí.
 - El ayudante no ayuda con los otros pescados del cliente que el jugador está atendiendo (Paso 7, viene de
@@ -1090,10 +1438,63 @@ Cada paso tuvo un revisor que no hizo el trabajo; el detalle está en la secció
 - Mapa de la ciudad: el color del estado de cada lote (se puede comprar, todavía no, suyo) se nota poco sobre
   el botón oscuro del lote (viene de la Fase 11); la tarjeta de la derecha dice el estado. Ver con jugadores si
   hace falta pintar el botón entero.
-- De antes de la fase: la fuga de la tubería y el tablero eléctrico del local abandonado son cajas; el
-  domiciliario espera sin moto; los detalles bajos de arte de la Fase 11 (lista en el Paso 0).
 - Domicilios (Paso 7): aun con el ayudante en "La fila y los domicilios", en 4 días se cancelan de 2 a 7 (por
   ejemplo, cuando un restaurante pide una especie que se acabó). Ver con jugadores si se entiende por qué.
+- Gráficos (bloque G): los resultados de la Prueba de rendimiento en el PC mínimo, con gráficos integrados y en la Steam
+  Deck (ver "Mediciones en su PC"); en la pescadería todavía se compilan sombreadores la primera vez que aparece
+  la gente del local (G2); la gente nueva cuesta el doble de triángulos (dentro de la meta); quien pasa junto a la
+  fila puede rozar un instante a quien espera; los packs de la lista de descargas mejorarían personas, muebles,
+  botes, frutas, árboles e íconos.
+
+### Lista de descargas (una sola, para el equipo)
+Desde el servidor no se puede bajar nada de kenney.nl, quaternius.com ni freesound.org (están bloqueados); lo que
+hacía falta se hizo en el proyecto con la paleta o salió de los Starter Kits de Kenney en GitHub. Todo lo de esta
+lista es **CC0** (se puede usar en un juego comercial sin pedir permiso). Antes de usar cada archivo: anotarlo en
+`docs/CREDITOS.md` (archivo, autor, enlace, licencia y fecha). Godot no importa `assets/descargas/` (tiene
+`.gdignore`): los modelos se pasan a la paleta con `godot --headless --path . -s tools/arte/convertir_kenney.gd` y
+los sonidos con `python3 tools/audio/generar_sonidos.py`.
+
+**Modelos** (del .zip, los `.glb` sueltos en la carpeta, con su carpeta `Textures/` si la trae, como `assets/descargas/kenney/racing/`; cada modelo que se use se agrega a la lista `MODELS` del convertidor con su escala)
+
+| # | Pack | Enlace | Licencia | Carpeta exacta | Para qué |
+|---|---|---|---|---|---|
+| 1 | Mini Characters (Kenney) | https://kenney.nl/assets/mini-characters | CC0 | `assets/descargas/kenney/mini-characters/` | Personas con más forma (hoy, figuras propias mejoradas en G4) |
+| 2 | Ultimate Modular Men (Quaternius) | https://quaternius.com (pack "Ultimate Modular Men") | CC0 | `assets/descargas/quaternius/modular-men/` | Otra opción para las personas, con más ropa |
+| 3 | Ultimate Modular Women (Quaternius) | https://quaternius.com (pack "Ultimate Modular Women") | CC0 | `assets/descargas/quaternius/modular-women/` | Lo mismo, mujeres |
+| 4 | Furniture Kit (Kenney) | https://kenney.nl/assets/furniture-kit | CC0 | `assets/descargas/kenney/furniture-kit/` | Muebles de la casa (cama, sofá, comedor, biblioteca) |
+| 5 | Car Kit (Kenney) | https://kenney.nl/assets/car-kit | CC0 | `assets/descargas/kenney/car-kit/` | Carros parqueados en la calle (la moto ya es de Kenney) |
+| 6 | Watercraft Kit (Kenney) | https://kenney.nl/assets/watercraft-kit | CC0 | `assets/descargas/kenney/watercraft-kit/` | Botes de pesca del muelle de Noruega |
+| 7 | Food Kit (Kenney) | https://kenney.nl/assets/food-kit | CC0 | `assets/descargas/kenney/food-kit/` | Frutas y verduras de los puestos de la plaza |
+| 8 | Nature Kit (Kenney) | https://kenney.nl/assets/nature-kit | CC0 | `assets/descargas/kenney/nature-kit/` | Árboles, palmas y matas de las zonas |
+| 9 | Game Icons (Kenney) | https://kenney.nl/assets/game-icons | CC0 | `assets/descargas/kenney/game-icons/` | Íconos del HUD (hoy dibujados en `ui/hud_icon.gd`) |
+| 10 | UI Pack (Kenney) | https://kenney.nl/assets/ui-pack | CC0 | `assets/descargas/kenney/ui-pack/` | Paneles y botones de los menús |
+| 11 | Input Prompts (Kenney) | https://kenney.nl/assets/input-prompts | CC0 | `assets/descargas/kenney/input-prompts/` | Teclas y botones del mando dibujados (la Steam Deck los pide para "Verificado") |
+
+**Sonidos** (detalle de cada uno en `docs/SONIDOS.md`; cada archivo con el nombre del sonido del juego, `.ogg`,
+`.wav` o `.flac`, de 2 a 4 tomas: `register.ogg`, `register_2.ogg`...)
+
+| # | Qué | Enlace | Licencia | Carpeta exacta y nombres |
+|---|---|---|---|---|
+| 12 | Impact Sounds (Kenney): martillo y golpes | https://kenney.nl/assets/impact-sounds | CC0 | `assets/descargas/kenney/impact-sounds/` (el pack entero) y las tomas elegidas copiadas a `assets/descargas/sonidos/` como `hammer.ogg`, `hammer_2.ogg`, `hammer_3.ogg` (`impactPlank_medium_*`) |
+| 13 | Caja registradora | https://freesound.org/search/?q=cash+register (filtro "Creative Commons 0") | CC0 | `assets/descargas/sonidos/register.ogg`, `register_2.ogg` |
+| 14 | Escamar | https://freesound.org/search/?q=scraping+scales (filtro "Creative Commons 0") | CC0 | `assets/descargas/sonidos/scale.ogg` a `scale_3.ogg` |
+| 15 | Vísceras (húmedo y blando) | https://freesound.org/search/?q=squelch (filtro "Creative Commons 0") | CC0 | `assets/descargas/sonidos/gut.ogg` a `gut_3.ogg` |
+| 16 | Hielo con pala | https://freesound.org/search/?q=ice+cubes+scoop (filtro "Creative Commons 0") | CC0 | `assets/descargas/sonidos/ice.ogg` a `ice_3.ogg` |
+| 17 | Cepillo o trapo | https://freesound.org/search/?q=scrub+brush (filtro "Creative Commons 0") | CC0 | `assets/descargas/sonidos/scrub.ogg` a `scrub_3.ogg` |
+| 18 | Movimiento rápido | https://freesound.org/search/?q=whoosh+short (filtro "Creative Commons 0") | CC0 | `assets/descargas/sonidos/whoosh.ogg` |
+| 19 | Cliente contento | https://freesound.org/search/?q=happy+customer (filtro "Creative Commons 0") | CC0 | `assets/descargas/sonidos/happy.ogg` a `happy_3.ogg` |
+| 20 | Cliente molesto | https://freesound.org/search/?q=annoyed+sigh (filtro "Creative Commons 0") | CC0 | `assets/descargas/sonidos/angry.ogg` |
+| 21 | Teléfono fijo | https://freesound.org/search/?q=telephone+ring+short (filtro "Creative Commons 0") | CC0 | `assets/descargas/sonidos/phone.ogg` |
+| 22 | Silbato de policía | https://freesound.org/search/?q=police+whistle (filtro "Creative Commons 0") | CC0 | `assets/descargas/sonidos/whistle.ogg` |
+| 23 | Ambiente de mercado | https://freesound.org/search/?q=market+crowd (filtro "Creative Commons 0") | CC0 | `assets/descargas/sonidos/market.ogg` |
+| 24 | Ambiente de calle de barrio | https://freesound.org/search/?q=street+ambience+latin (filtro "Creative Commons 0") | CC0 | `assets/descargas/sonidos/street.ogg` |
+| 25 | Lluvia sobre un toldo | https://freesound.org/search/?q=rain+on+tarp (filtro "Creative Commons 0") | CC0 | `assets/descargas/sonidos/rain.ogg` |
+| 26 | Puerto (olas y gaviotas) | https://freesound.org/search/?q=harbor+seagulls+waves (filtro "Creative Commons 0") | CC0 | `assets/descargas/sonidos/harbor.ogg` |
+| 27 | Local tranquilo (nevera) | https://freesound.org/search/?q=fridge+hum (filtro "Creative Commons 0") | CC0 | `assets/descargas/sonidos/shop.ogg` |
+| 28 | (Opcional) Cumbia libre | https://freemusicarchive.org (filtrar CC BY, sin "NC" ni "ND") | CC-BY (con el autor en `CREDITS_SOUND`) | `assets/descargas/sonidos/musica_cumbia.ogg` (hecha para repetirse sin corte) |
+
+Si `slap` o `chop` (ya reales) no convencen al escucharlos: tomas de Impact Sounds (`impactSoft_*`,
+`impactWood_light_*`) como `slap.ogg`... y `chop.ogg`... en la misma carpeta.
 
 ### Lista de pruebas (marquen ✅ o ❌)
 Para el juego exportado (`docs/EXPORTAR.md`) o desde el editor (F5). Los archivos del jugador quedan en
@@ -1175,8 +1576,13 @@ la captura, el registro y la partida de ese momento: mándenme la carpeta.
 | 34 | Imágenes de la tienda | Miren `marketing/capturas/`, `marketing/steam/` y `marketing/logros/`. | Muestran el juego de hoy y tienen las medidas de Steam. | ⬜ |
 | 35 | Logros y nube en Steam | Con Steamworks y GodotSteam listos (`docs/STEAM.md`): ganen "¡Primera venta!" y jueguen en dos PC con la misma cuenta. | El logro sale en Steam y la partida pasa de un PC al otro. | ⬜ |
 
-**Rendimiento**
+**Rendimiento y gráficos**
 
 | # | Prueba | Cómo probarlo | Qué debe pasar | ✅/❌ |
 |---|---|---|---|---|
-| 36 | 60 FPS en el PC mínimo | En una GTX 1050 (o el PC más débil que tengan), calidad Media a 1080p, F3 en la plaza llena, en la pescadería con clientes y en Noruega (`docs/arte/medir_fps.md`). | 60 FPS. Si no llega, anoten los números y me los pasan. | ⬜ |
+| 36 | Prueba de rendimiento en el PC mínimo | En una GTX 1050 (o el PC más débil que tengan), calidad Media a 1080p: Opciones → Prueba de rendimiento (unos 3 minutos) y "Copiar resultado" (`docs/arte/medir_fps.md`). | 60 FPS de promedio y el 1 % más lento sobre 45 ("Cumple la meta"). **Péguenme el resultado** aunque cumpla. | ⬜ |
+| 37 | Prueba de rendimiento en la Steam Deck | En la Deck, con su nivel (se pone solo la primera vez) y la pantalla a 40 Hz: la misma prueba. | 40 FPS estables ("Cumple la meta"). **Péguenme el resultado.** | ⬜ |
+| 38 | Gráficos integrados | En un portátil con Intel UHD 620 o Radeon Vega 8: calidad Baja a 720p y la prueba. | Jugable (30 FPS de promedio). Péguenme el resultado. | ⬜ |
+| 39 | Calidad automática | En un PC donde nunca se abrió el juego (o borrando `settings.cfg`), ábranlo. | Una tarjeta dice que está midiendo (hasta 10 s) y después avisa la calidad elegida; Opciones la muestra. | ⬜ |
+| 40 | Pantalla de carga | Cambien de lugar varias veces (el mapa, entrar al local, ir a la casa). | Sale la pantalla de carga con su barra; al entrar no hay tirones y nada de lo que se toque mientras carga pasa en el juego. | ⬜ |
+| 41 | Gráficos avanzados | Opciones → "Más…": cambien las sombras, la gente decorativa y la neblina. | Cambia al instante, la calidad pasa a "Personalizada", cada parte dice qué hace y, al cerrar y abrir el juego, sigue igual. | ⬜ |

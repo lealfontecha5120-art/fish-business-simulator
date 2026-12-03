@@ -65,6 +65,11 @@ var _recent: Array = []  # [cuadro, texto] de los nodos que aparecieron hace poc
 var _last_draw := -1
 var _last_surface := -1
 var _frame_index := 0
+## Lo que se dibujaba en el cuadro anterior (para decir qué se dibuja por primera vez cuando algo compila):
+## cada malla visible en la pantalla con su material, y lo nuevo de los últimos cuadros.
+var _drawn_before := {}
+var _seen_looks := {}
+var _new_looks: Array = []  # [cuadro, texto]
 
 
 func _on_node_added(n: Node) -> void:
@@ -177,6 +182,62 @@ func _prepare_place(place: String) -> String:
 	return GameState.get_local(local_id).scene_path
 
 
+## Clave de lo que hace falta preparar para dibujar un material: su sombreador o, en los de Godot, las
+## opciones que cambian el sombreador.
+static func _material_key(m: Material) -> String:
+	if m == null:
+		return "-"
+	if m is ShaderMaterial:
+		var sh := (m as ShaderMaterial).shader
+		return "shader:%s" % (sh.resource_path if sh and sh.resource_path != "" else str(sh.get_instance_id() if sh else 0))
+	if m is BaseMaterial3D:
+		var b := m as BaseMaterial3D
+		return "std:t%d s%d v%d a%d e%d c%d n%d b%d r%d" % [b.transparency, b.shading_mode, int(b.vertex_color_use_as_albedo),
+			int(b.albedo_texture != null), int(b.emission_enabled), b.cull_mode, int(b.no_depth_test), b.billboard_mode,
+			int(b.rim_enabled)]
+	return m.get_class()
+
+
+## Lo que se dibuja ahora en la pantalla: {instancia: "nodo (clase) <padre> malla|material"}, y anota en
+## _new_looks las combinaciones de malla y material que no se habían dibujado antes.
+func _drawn_now() -> Dictionary:
+	var out := {}
+	var cam := get_viewport().get_camera_3d()
+	for n in get_tree().root.find_children("*", "GeometryInstance3D", true, false):
+		var g := n as GeometryInstance3D
+		if not g.is_visible_in_tree():
+			continue
+		var on_screen := cam == null or cam.is_position_in_frustum(g.global_transform * g.get_aabb().get_center())
+		var mesh: Mesh = null
+		if g is MeshInstance3D:
+			mesh = (g as MeshInstance3D).mesh
+		elif g is CPUParticles3D:
+			mesh = (g as CPUParticles3D).mesh
+		elif g is MultiMeshInstance3D and (g as MultiMeshInstance3D).multimesh:
+			mesh = (g as MultiMeshInstance3D).multimesh.mesh
+		var mats: Array[String] = []
+		if g.material_override:
+			mats.append(_material_key(g.material_override))
+		elif mesh:
+			for i in mesh.get_surface_count():
+				var m: Material = (g as MeshInstance3D).get_active_material(i) if g is MeshInstance3D else mesh.surface_get_material(i)
+				mats.append(_material_key(m))
+		var fmt := ""
+		if mesh is ArrayMesh and (mesh as ArrayMesh).get_surface_count() > 0:
+			fmt = str((mesh as ArrayMesh).surface_get_format(0) & 0xFFFF)
+		var look := "%s fmt%s %s sh%d" % [g.get_class(), fmt, ",".join(mats), g.cast_shadow]
+		out[g.get_instance_id()] = look
+		var where := "%s:%s<%s%s" % [g.name, g.get_class(), g.get_parent().name if g.get_parent() else "", "" if on_screen else " (fuera de la pantalla)"]
+		if not _seen_looks.has(look):
+			_seen_looks[look] = true
+			_new_looks.append([_frame_index, "NUEVO %s [%s]" % [where, look]])
+		elif _drawn_before.get(g.get_instance_id(), look) != look:
+			_new_looks.append([_frame_index, "CAMBIA %s [%s]" % [where, look]])
+		elif not _drawn_before.has(g.get_instance_id()) and _frame_index > 2:
+			_new_looks.append([_frame_index, "APARECE %s [%s]" % [where, look]])
+	return out
+
+
 ## Lo que se le cambia a la escena antes de entrar (sin guardar ni cambiar de escena).
 func _configure(node: Node, place: String) -> void:
 	if node is WorkSite:
@@ -205,6 +266,7 @@ func _sample(frames: int) -> void:
 		_monitor_ms.append((Performance.get_monitor(Performance.TIME_PROCESS) + Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)) * 1000.0)
 		if _diag:
 			_frame_index += 1
+			_drawn_before = _drawn_now()
 			var draw := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW))
 			var surface := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SURFACE))
 			if _last_draw >= 0 and (draw != _last_draw or surface != _last_surface):
@@ -212,11 +274,16 @@ func _sample(frames: int) -> void:
 				for r: Array in _recent:
 					if int(r[0]) >= _frame_index - 3 and names.size() < 14:
 						names.append(str(r[1]))
-				print("COMPILA cuadro %d: al dibujar +%d, al preparar +%d · apareció: %s" % [_frame_index, draw - _last_draw,
-					surface - _last_surface, ", ".join(names)])
+				var looks: Array[String] = []
+				for r: Array in _new_looks:
+					if int(r[0]) >= _frame_index - 3 and looks.size() < 14:
+						looks.append(str(r[1]))
+				print("COMPILA cuadro %d: al dibujar +%d, al preparar +%d · apareció: %s · se dibuja por primera vez: %s" % [
+					_frame_index, draw - _last_draw, surface - _last_surface, ", ".join(names), " | ".join(looks)])
 			_last_draw = draw
 			_last_surface = surface
 			_recent = _recent.filter(func(r: Array) -> bool: return int(r[0]) >= _frame_index - 3)
+			_new_looks = _new_looks.filter(func(r: Array) -> bool: return int(r[0]) >= _frame_index - 3)
 
 
 ## Promedio, el 1 % más lento, el máximo y cuántos pasan de SLOW_FRAME_MS (tiempo real de cada cuadro),

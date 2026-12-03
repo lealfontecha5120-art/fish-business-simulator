@@ -149,9 +149,11 @@ func objective(text: String) -> void:
 		write("Objetivo: «%s»" % text)
 
 
-## La Prueba de rendimiento (o la calidad automática) está midiendo: lo que pasa no es del jugador.
+## La Prueba de rendimiento (o la calidad automática) está midiendo: lo que pasa no es del jugador. Solo mientras
+## mide (revisión de G3 a G8, ronda 2: con quick_test, abrir un lugar con F6 en el editor también se anotaba como
+## Prueba de rendimiento).
 static func _in_benchmark() -> bool:
-	return GameState.quick_test or Settings.measuring
+	return Settings.measuring
 
 
 ## La flecha dorada salió (el jugador no avanza hacia el objetivo).
