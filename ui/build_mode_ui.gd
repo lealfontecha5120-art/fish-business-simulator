@@ -109,7 +109,7 @@ func _set_category(c: int) -> void:
 func refresh() -> void:
 	if build == null:
 		return
-	_top.text = "%s    %s %s\n%s" % [tr("BUILD_TITLE"), tr("BUILD_MONEY"), GameState.format_money(GameState.money), Settings.key_text(tr("BUILD_HELP_PAD" if build.using_pad else "BUILD_HELP"), not build.using_pad)]
+	_top.text = "%s    %s %s\n%s" % [tr("BUILD_TITLE"), tr("BUILD_MONEY"), GameState.format_money(GameState.money), Settings.key_text(tr(_help_key()), not build.using_pad)]
 	_message.text = build.message
 	for i in _tabs.get_child_count():
 		(_tabs.get_child(i) as Button).modulate = UIStyle.COLOR_HIGHLIGHT if categories[i] == category else Color.WHITE
@@ -212,5 +212,12 @@ func _update_checklist() -> void:
 
 func _process(_delta: float) -> void:
 	if visible and build:
-		_top.text = "%s    %s %s\n%s" % [tr("BUILD_TITLE"), tr("BUILD_MONEY"), GameState.format_money(GameState.money), Settings.key_text(tr("BUILD_HELP_PAD" if build.using_pad else "BUILD_HELP"), not build.using_pad)]
+		_top.text = "%s    %s %s\n%s" % [tr("BUILD_TITLE"), tr("BUILD_MONEY"), GameState.format_money(GameState.money), Settings.key_text(tr(_help_key()), not build.using_pad)]
 		_message.text = build.message
+
+
+## La ayuda de arriba según el control que se está usando: mando, teclado sin ratón (Paso 7) o ratón.
+func _help_key() -> String:
+	if build.using_pad:
+		return "BUILD_HELP_PAD"
+	return "BUILD_HELP_KEYS" if build.using_keys else "BUILD_HELP"

@@ -48,6 +48,13 @@ func run() -> void:
 	_test_season_variety()
 	await _test_holy_week_usual_quantity()
 	await _test_shop_events()
+	# Paso 7: comodidad.
+	await _test_day_end_autosave()
+	await _test_build_undo_and_keys()
+	await _test_repeat_order()
+	await _test_assistant_orders()
+	await _test_assistant_keeps_queue_fish()
+	await _test_menus_keys_and_pad()
 	SaveGame.newer_version_loaded = 0
 	GameState.new_game()
 
@@ -431,8 +438,12 @@ func _test_menus_fit_steam_deck() -> void:
 		pause._close_options()
 	pause.resume()
 	await _close_site(site)
-	# Local en renovación y pescadería: tablero de tareas y empleados.
-	for mode: String in ["renovate", "renovate_done", "shop"]:
+	# Local en renovación y pescadería: tablero de tareas y empleados; los dos últimos también en inglés (más largo).
+	var old_locale := TranslationServer.get_locale()
+	for mode_lang: String in ["renovate", "renovate_done", "shop", "renovate_done:en", "shop:en"]:
+		var mode := mode_lang.get_slice(":", 0)
+		var lang := mode_lang.get_slice(":", 1) if mode_lang.contains(":") else old_locale
+		TranslationServer.set_locale(lang)
 		GameState.new_game()
 		var p := GameState.get_property("local_esperanza")
 		p["owned"] = true
@@ -442,11 +453,18 @@ func _test_menus_fit_steam_deck() -> void:
 				{"id": "steel_table", "x": 1.0, "z": -3.0, "rot": 0}, {"id": "register", "x": -1.5, "z": 1.5, "rot": 0}]
 		GameState.activity = "local_esperanza"
 		GameState.activity_mode = "shop" if mode == "shop" else "renovate"
+		if mode == "shop":
+			# Con los tres empleados (el ayudante contratado muestra sus órdenes en su fila).
+			GameState.reputation = 5.0
+			GameState.money = 1000.0
+			for e: String in ["aseador", "ayudante", "repartidor"]:
+				GameState.hire_employee(e)
 		site = await _open_site()
 		for key: String in (["staff", "wholesale"] if mode == "shop" else ["reno_board", "staff"]):
 			site.open_menu(key)
-			await _expect_fits(site.menus[key], "%s (%s)" % [key, mode], cut)
+			await _expect_fits(site.menus[key], "%s (%s, %s)" % [key, mode, lang], cut)
 		await _close_site(site)
+	TranslationServer.set_locale(old_locale)
 	# Menú principal: el panel, las ranuras, las opciones y los créditos.
 	var menu: Node = load("res://ui/main_menu.tscn").instantiate()
 	add_child(menu)
@@ -845,7 +863,8 @@ func _test_deliver_with_aim() -> void:
 	it.try_interact()
 	await get_tree().process_frame
 	# El pescado entregado puede estar ya liberado: preguntarle a la lista por él daba un error del motor.
-	check(it.held_item == null and (c.delivered > 0 or c.state == Customer.State.HAGGLING) and (not is_instance_valid(fish) or not cart.get_fish().has(fish)),
+	check(it.held_item == null and (c.delivered > 0 or c.state == Customer.State.HAGGLING)
+		and (not is_instance_valid(fish) or not cart.get_fish().has(fish)),
 		"al pulsar E el cliente recibe el pedido (lo compra o regatea; no vuelve a la carretilla ni cae al piso) %s" % [c.state])
 	# En la pescadería la mira no habla de carretilla.
 	var stock := ShopStock.new()
@@ -1600,3 +1619,626 @@ func _test_shop_events() -> void:
 		"el pedido del matrimonio en la pescadería dice que lo que falte se pide por el teléfono")
 	await _close_site(site)
 	GameState.new_game()
+
+
+# --- Paso 7: comodidad -------------------------------------------------------------------------
+
+const P7_SHOP_LAYOUT := [
+	{"id": "fridge", "x": 4.0, "z": -2.0, "rot": 0}, {"id": "display_small", "x": 2.0, "z": -0.5, "rot": 0},
+	{"id": "steel_table", "x": 1.0, "z": -3.0, "rot": 0}, {"id": "register", "x": -1.5, "z": 1.0, "rot": 0},
+]
+
+
+func _p7_key(code: Key) -> InputEventKey:
+	var ev := InputEventKey.new()
+	ev.physical_keycode = code
+	ev.keycode = code
+	ev.pressed = true
+	return ev
+
+
+func _p7_pad(button: JoyButton) -> InputEventJoypadButton:
+	var ev := InputEventJoypadButton.new()
+	ev.button_index = button
+	ev.pressed = true
+	return ev
+
+
+## Manda una tecla o un botón del mando (apretar y soltar) como si viniera del jugador.
+func _p7_push(ev: InputEvent) -> void:
+	var pad := Settings.using_pad
+	get_viewport().push_input(ev)
+	var up := ev.duplicate() as InputEvent
+	if up is InputEventKey:
+		(up as InputEventKey).pressed = false
+	elif up is InputEventJoypadButton:
+		(up as InputEventJoypadButton).pressed = false
+	get_viewport().push_input(up)
+	Settings.set_using_pad(pad)
+
+
+func _p7_focus_in(node: Node) -> bool:
+	var owner := get_viewport().gui_get_focus_owner()
+	return owner != null and node.is_ancestor_of(owner)
+
+
+func _p7_shop_property() -> void:
+	var p := GameState.get_property("local_esperanza")
+	p["owned"] = true
+	p["completed"] = true
+	p["furniture"] = P7_SHOP_LAYOUT.duplicate(true)
+
+
+## Al terminar el día la partida se guarda antes del resumen: si el juego se cierra ahí (o se va la luz), al
+## cargar se sigue con el día siguiente en el mismo lugar y con la plata del día, sin contar el día dos veces.
+## Las partidas de antes cargan en su día; en la demo, el último día no se guarda así.
+func _test_day_end_autosave() -> void:
+	print("-- Fase 12: autoguardado al terminar el día")
+	_clean_slot()
+	GameState.new_game()
+	var site: Node = await _open_site()
+	site.set("autosave", true)
+	GameState.money = 321.0
+	var day := GameState.day
+	var zone := GameState.zone_id
+	GameState.end_day()
+	await get_tree().process_frame
+	var money := GameState.money
+	check(FileAccess.file_exists(SaveGame.path) and site.menus["summary"].visible and not GameState.day_finished,
+		"al terminar el día se guarda la partida, antes del resumen")
+	check(site.menus["summary"]._tomorrow.text.contains(tr("SUMMARY_AUTOSAVE")), "el resumen dice que el día ya quedó guardado")
+	await _close_site(site)
+	GameState.new_game()
+	check(SaveGame.load_into_game() and GameState.day == day + 1 and GameState.zone_id == zone
+		and not GameState.day_finished and is_equal_approx(GameState.money, money),
+		"si el juego se cierra en el resumen, al cargar se sigue con el día siguiente (día %d, %s)"
+			% [GameState.day, GameState.format_money(GameState.money)])
+	check(GameState.history.size() == 1 and int(GameState.lifetime.get("days", 0)) == 1,
+		"ese día queda una sola vez en el libro de cuentas y en las estadísticas")
+	var finished := SaveGame.read_slot(SaveGame.slot)
+	finished["day_finished"] = true
+	finished["day"] = 4
+	var slot_line: String = load("res://ui/main_menu.gd").slot_text(1, finished, true)
+	check(slot_line.contains(tr("SLOT_INFO").get_slice("%d", 1).strip_edges() + " 5"),
+		"en la lista de partidas, la guardada al terminar el día 4 dice Día 5 (%s)" % slot_line)
+	check(load("res://ui/main_menu.gd").shown_day(finished) == 5,
+		"Continuar y las preguntas de reemplazar y borrar dicen el mismo día que la lista (5)")
+	# Al seguir, el lugar es el que proponía el resumen: después de un día en la casa, la calle (no otra vez la
+	# casa); con la pescadería sin lo necesario para abrir, la calle; con la obra sin terminar, la obra.
+	var resumed := GameState.to_save_dict()
+	var home := GameState.get_property("casa_esperanza")
+	home["owned"] = true
+	home["completed"] = true
+	GameState.activity = "casa_esperanza"
+	GameState.activity_mode = "home"
+	GameState.day_finished = true
+	# La lista de partidas dice el lugar que abre al seguir (la calle), no la casa del día que terminó
+	# (revisión del Paso 7, ronda 2).
+	var home_line: String = load("res://ui/main_menu.gd").slot_text(1, GameState.to_save_dict(), true)
+	check(home_line.contains(tr(GameState.get_zone().name_key)) and not home_line.contains(tr(GameState.get_local("casa_esperanza").name_key)),
+		"en la lista de partidas, la guardada al terminar un día en la casa dice el lugar de mañana (%s)" % home_line)
+	check(GameState.resume_finished_day() and GameState.activity == "" and GameState.activity_mode == "",
+		"después de un día en la casa sigue en la calle (%s)" % GameState.activity_mode)
+	var shop := GameState.get_property("local_esperanza")
+	shop["owned"] = true
+	shop["completed"] = true
+	shop["furniture"] = []
+	GameState.activity = "local_esperanza"
+	GameState.activity_mode = "shop"
+	GameState.day_finished = true
+	check(GameState.resume_finished_day() and GameState.activity == "", "con la pescadería sin muebles para abrir, sigue en la calle")
+	shop["completed"] = false
+	GameState.activity = "local_esperanza"
+	GameState.activity_mode = "renovate"
+	GameState.day_finished = true
+	check(GameState.resume_finished_day() and GameState.activity == "local_esperanza" and GameState.activity_mode == "renovate",
+		"con la obra sin terminar, sigue en la obra")
+	GameState.from_save_dict(resumed)
+	SaveGame.save()
+	GameState.new_game()
+	check(SaveGame.load_into_game() and GameState.day == day + 1, "la partida guardada al empezar el día carga en ese mismo día")
+	var old := GameState.to_save_dict()
+	for k: String in ["day_finished", "last_order", "assistant_order", "next_market_news", "next_place"]:
+		old.erase(k)
+	GameState.new_game()
+	GameState.from_save_dict(old)
+	check(GameState.day == day + 1 and not GameState.day_finished and GameState.last_order.is_empty()
+		and GameState.assistant_order == "line_deliveries", "una partida de antes (sin los datos nuevos) carga igual")
+	# Si no se pudo guardar al terminar el día, el resumen no dice que quedó guardado.
+	_clean_slot()
+	GameState.new_game()
+	site = await _open_site()
+	site.set("autosave", true)
+	var real_path := SaveGame.path
+	SaveGame.path = "user://carpeta_que_no_existe/partida.json"
+	GameState.end_day()
+	await get_tree().process_frame
+	SaveGame.path = real_path
+	var plan: String = site.menus["summary"]._tomorrow.text
+	check(plan.contains(tr("SUMMARY_AUTOSAVE_RETRY")) and not plan.contains(tr("SUMMARY_AUTOSAVE")),
+		"si no se pudo guardar al terminar el día, el resumen dice que se intentará otra vez")
+	await _close_site(site)
+	# Demo: el último día termina en el resumen y no se guarda como terminado.
+	_clean_slot()
+	GameState.new_game()
+	GameState.demo_override = true
+	GameState.day = GameState.balance.demo_days
+	site = await _open_site()
+	site.set("autosave", true)
+	GameState.end_day()
+	await get_tree().process_frame
+	check(not FileAccess.file_exists(SaveGame.path), "en la demo, el último día no se guarda al terminar (la demo termina en el resumen)")
+	GameState.demo_override = false
+	await _close_site(site)
+	_clean_slot()
+
+
+## Modo construir: deshacer la compra, la venta, el movimiento y el piso sin perder plata; lo recién comprado
+## se devuelve completo y lo de antes, al 80 %. Con el teclado solo (sin ratón) se elige, se coloca, se
+## cancela y se deshace.
+func _test_build_undo_and_keys() -> void:
+	print("-- Fase 12: modo construir: deshacer y teclado sin ratón")
+	GameState.new_game()
+	var p := GameState.get_property("local_esperanza")
+	p["owned"] = true
+	p["completed"] = true
+	GameState.activity = "local_esperanza"
+	GameState.activity_mode = "renovate"
+	var site: Node = await _open_site()
+	var build: BuildMode = site.build_mode
+	GameState.money = 1000.0
+	check(build.enter() and not build.can_undo(), "al entrar al modo construir no hay nada que deshacer")
+	var fridge := GameState.get_furniture("fridge")
+	build.select_item(fridge)
+	build.set_ghost_center(Vector2(4.0, -2.0))
+	check(build.place() and is_equal_approx(GameState.money, 1000.0 - fridge.price), "comprar la nevera cobra su precio")
+	check(build.undo() and build.placed.is_empty() and is_equal_approx(GameState.money, 1000.0)
+		and is_zero_approx(float(GameState.stats.get("furniture", 0.0))),
+		"deshacer la compra la quita y devuelve todo (no queda como gasto del día)")
+	build.select_item(fridge)
+	build.set_ghost_center(Vector2(4.0, -2.0))
+	build.place()
+	build.cancel()
+	check(is_equal_approx(build.sell(build.placed.back()), fridge.price) and is_equal_approx(GameState.money, 1000.0),
+		"vender lo recién comprado devuelve todo lo que costó")
+	check(build.undo() and build.placed.size() == 1 and is_equal_approx(GameState.money, 1000.0 - fridge.price),
+		"deshacer la venta la pone otra vez donde estaba (y la cobra)")
+	var placed_fridge: PlacedFurniture = build.placed.back()
+	var from := placed_fridge.center
+	build.pick_up(placed_fridge)
+	build.set_ghost_center(Vector2(-1.5, -3.0))
+	check(build.place() and not placed_fridge.center.is_equal_approx(from), "mover la nevera")
+	check(build.undo() and placed_fridge.center.is_equal_approx(from) and is_equal_approx(GameState.money, 1000.0 - fridge.price),
+		"deshacer el movimiento la devuelve a su lugar sin cobrar")
+	var floor_node := site.get_node("Room/Floor") as GreyboxBlock
+	var old_color := floor_node.color
+	var before_floor := GameState.money
+	check(build.apply_floor(GameState.get_furniture("floor_blue")) and GameState.money < before_floor, "cambiar el piso cobra")
+	check(build.undo() and is_equal_approx(GameState.money, before_floor) and floor_node.color == old_color
+		and str(GameState.get_property("local_esperanza").get("floor", "")) == "",
+		"deshacer el piso devuelve la plata y el color de antes")
+	check(build.undo() and build.placed.is_empty() and is_equal_approx(GameState.money, 1000.0),
+		"deshacer otra vez quita la nevera (la primera compra) y devuelve todo")
+	check(not build.undo() and build.message == tr("BUILD_UNDO_NOTHING"), "sin nada más, avisa que no hay qué deshacer")
+	build.select_item(fridge)
+	build.set_ghost_center(Vector2(4.0, -2.0))
+	build.place()
+	build.exit()
+	check(build.enter() and not build.can_undo(), "al salir y volver a entrar se empieza sin nada que deshacer")
+	var money := GameState.money
+	check(is_equal_approx(build.sell(build.placed.back()), snappedf(fridge.price * BuildMode.SELL_BACK, 0.01)),
+		"lo comprado antes de entrar se vende al 80 %")
+	check(build.undo() and build.placed.size() == 1 and is_equal_approx(GameState.money, money),
+		"deshacer esa venta devuelve la nevera y descuenta lo recibido")
+	# Teclado sin ratón.
+	build.cancel()
+	build._unhandled_input(_p7_key(KEY_PERIOD))
+	var first: FurnitureData = build.selected
+	check(build.using_keys and build.uses_center() and first != null,
+		"con el punto se elige un mueble, que sigue el centro de la pantalla (como con el mando)")
+	build.ui.refresh()
+	check(build.ui._top.text.ends_with(Settings.key_text(tr("BUILD_HELP_KEYS"), true)), "la ayuda de arriba explica las teclas")
+	build._unhandled_input(_p7_key(KEY_PERIOD))
+	check(build.selected != null and build.selected != first, "el punto pasa al mueble siguiente")
+	build._unhandled_input(_p7_key(KEY_COMMA))
+	check(build.selected == first, "la coma vuelve al anterior")
+	var category: int = build.ui.category
+	build._unhandled_input(_p7_key(KEY_PAGEDOWN))
+	check(build.ui.category != category, "Av Pág cambia de categoría")
+	build._unhandled_input(_p7_key(KEY_PAGEUP))
+	check(build.ui.category == category, "Re Pág vuelve a la categoría de antes")
+	build._unhandled_input(_p7_key(KEY_BACKSPACE))
+	check(build.selected == null and build.active, "Retroceso cancela (sin salir del modo construir)")
+	build.select_item(GameState.get_furniture("register"))
+	build.set_ghost_center(Vector2(-1.5, 1.0))
+	var count := build.placed.size()
+	build._unhandled_input(_p7_key(KEY_ENTER))
+	check(build.placed.size() == count + 1, "Enter coloca el mueble en el centro")
+	await get_tree().process_frame
+	Input.action_press("build_undo")
+	await get_tree().process_frame
+	Input.action_release("build_undo")
+	check(build.placed.size() == count, "Z deshace (quita la caja recién puesta)")
+	var motion := InputEventMouseMotion.new()
+	motion.position = Vector2(100, 100)
+	motion.screen_relative = Vector2(80, 0)
+	build._unhandled_input(motion)
+	check(not build.using_keys and not build.uses_center(), "al mover el ratón, el mueble vuelve a seguir el ratón")
+	var unnamed: Array[String] = []
+	for action: String in Settings.REBINDABLE_ACTIONS + Settings.RESERVED_ACTIONS + Settings.BUILD_FIXED_ACTIONS:
+		if tr("ACTION_" + action.to_upper()) == "ACTION_" + action.to_upper():
+			unnamed.append(action)
+	check(unnamed.is_empty(), "todas las acciones tienen nombre (para avisar con cuál choca una tecla) %s" % [unnamed])
+	check(Settings.binding_conflict("move_forward", _p7_key(KEY_ENTER)) == "build_place",
+		"avanzar no puede usar Enter (en el modo construir coloca el mueble)")
+	# La Z es fija (deshacer): el aviso no pide cambiarla primero, porque no se puede.
+	var panel := ControlsPanel.new()
+	add_child(panel)
+	panel._waiting_for = "move_forward"
+	panel.try_assign(_p7_key(KEY_Z))
+	check(panel._message.text == tr("CONTROLS_CONFLICT_FIXED") % tr("ACTION_BUILD_UNDO") and Settings.bindings.get("move_forward") == null,
+		"avanzar no puede usar la Z, y el aviso dice que esa tecla es fija (%s)" % panel._message.text)
+	panel.queue_free()
+	# Unas opciones de una versión anterior con avanzar en la Z (ahora fija): se descarta y vuelve a la W.
+	var real_path: String = Settings.save_path
+	var real_values: Dictionary = Settings.values.duplicate(true)
+	Settings.save_path = "user://prueba_teclas_viejas.cfg"
+	var old_cfg := ConfigFile.new()
+	old_cfg.set_value(Settings.CONTROLS_SECTION, "move_forward", Settings.event_to_dict(_p7_key(KEY_Z)))
+	old_cfg.set_value(Settings.CONTROLS_SECTION, "move_back", Settings.event_to_dict(_p7_key(KEY_K)))
+	old_cfg.save(Settings.save_path)
+	Settings.load_settings()
+	check(not Settings.bindings.has("move_forward") and Settings._primary_dict("move_forward") == Settings.event_to_dict(_p7_key(KEY_W))
+		and Settings._primary_dict("move_back") == Settings.event_to_dict(_p7_key(KEY_K)),
+		"una tecla vieja que ahora es fija se descarta al cargar (las demás se quedan)")
+	# Se avisa una vez, en el aviso de la mañana, y el archivo queda sin esa tecla (revisión del Paso 7, ronda 2).
+	var keys_note := Settings.dropped_keys_note()
+	var saved_cfg := ConfigFile.new()
+	saved_cfg.load(Settings.save_path)
+	check(keys_note.contains(tr("ACTION_MOVE_FORWARD")) and not keys_note.contains(tr("ACTION_MOVE_BACK"))
+		and not saved_cfg.has_section_key(Settings.CONTROLS_SECTION, "move_forward")
+		and saved_cfg.has_section_key(Settings.CONTROLS_SECTION, "move_back"),
+		"la tecla descartada se avisa (%s) y las opciones se guardan sin ella" % keys_note)
+	Settings.load_settings()
+	check(Settings.dropped_keys_note() == "", "al abrir otra vez el juego ya no hay aviso (sale una sola vez)")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Settings.save_path))
+	Settings.save_path = real_path
+	Settings.values = real_values
+	Settings.bindings.clear()
+	Settings._apply_bindings()
+	build.exit()
+	await _close_site(site)
+
+
+## "Repetir el último pedido" en el mayorista: lo comprado en el día queda como el último pedido (se guarda con
+## la partida) y al otro día se compra igual con un botón, hasta donde alcance la plata o el espacio.
+func _test_repeat_order() -> void:
+	print("-- Fase 12: repetir el último pedido del mayorista")
+	GameState.new_game()
+	GameState.money = 500.0
+	var site: Node = await _open_site()
+	site.open_menu("wholesale")
+	var menu: WholesaleMenu = site.menus["wholesale"]
+	check(not menu._repeat_row.visible, "el primer día no hay pedido para repetir")
+	menu._on_buy(GameState.get_species("mojarra"), 3)
+	menu._on_buy_ice()
+	menu._on_buy_lemons()
+	var expected := {"mojarra": 3, "ice": 1, "lemons": 1}
+	check(GameState.today_order == expected, "lo que se compra queda anotado como el pedido de hoy %s" % [GameState.today_order])
+	menu.close()
+	GameState.end_day()
+	check(GameState.last_order == expected and GameState.today_order.is_empty(), "al terminar el día queda como el último pedido")
+	var saved := GameState.to_save_dict()
+	GameState.last_order = {}
+	GameState.from_save_dict(saved)
+	check(GameState.last_order == expected, "el último pedido se guarda con la partida")
+	var damaged := saved.duplicate(true)
+	damaged["last_order"] = {"no_existe": 2, "mojarra": -1, "ice": 500, "bagre": "x"}
+	GameState.from_save_dict(damaged)
+	check(GameState.last_order == {"ice": 99}, "un pedido dañado en la partida se limpia (%s)" % [GameState.last_order])
+	GameState.from_save_dict(saved)
+	site.menus["summary"].close()
+	site.start_next_day()
+	for i in 3:
+		await get_tree().process_frame
+	site.open_menu("wholesale")
+	check(menu._repeat_row.visible and menu._repeat_label.text.contains(tr(GameState.get_species("mojarra").name_key) + " ×3"),
+		"al otro día el mayorista ofrece repetirlo (%s)" % menu._repeat_label.text)
+	var fish_before: int = site.cart.get_fish().size()
+	var ice_before: float = site.cart.ice_level
+	# Los limones que sobran quedan en la carretilla: repetir compra solo los que faltan para el pedido.
+	site.cart.lemons = 0
+	var lemons_before: int = site.cart.lemons
+	var money := GameState.money
+	menu._on_repeat()
+	check(site.cart.get_fish().size() == fish_before + 3 and site.cart.ice_level > ice_before and site.cart.lemons > lemons_before
+		and GameState.money < money, "con un botón se compra igual: 3 mojarras, el hielo y los limones")
+	check(GameState.today_order == expected, "y queda anotado otra vez como el pedido de hoy")
+	# Un doble clic no compra dos veces: el botón se apaga hasta la próxima visita (revisión del Paso 7, ronda 2).
+	fish_before = site.cart.get_fish().size()
+	money = GameState.money
+	menu._on_repeat()
+	check(menu._repeat_button.disabled and site.cart.get_fish().size() == fish_before and is_equal_approx(GameState.money, money)
+		and GameState.today_order == expected, "un doble clic en repetir no compra dos veces (el botón queda apagado)")
+	menu.close()
+	site.open_menu("wholesale")
+	check(not menu._repeat_button.disabled and menu._first_focus == menu._repeat_button,
+		"al volver a abrir el mayorista se puede repetir otra vez (y es lo primero con el mando)")
+	GameState.money = 0.5
+	fish_before = site.cart.get_fish().size()
+	menu._on_repeat()
+	check(site.cart.get_fish().size() == fish_before and menu._message.text.contains(tr("NOT_ENOUGH_MONEY"))
+		and not menu._repeat_button.disabled, "sin plata no compra nada y lo dice (y el botón sigue para cuando haya)")
+	# Con poca plata, primero el hielo: sin hielo, el pescado se daña en la tarde.
+	site.cart.ice_level = 0.0
+	GameState.money = GameState.balance.ice_bag_price + 1.0
+	menu._on_repeat()
+	check(site.cart.ice_level > 0.0, "con poca plata, repetir compra primero el hielo (%.0f %%)" % site.cart.ice_level)
+	# Repetir en dos visitas no duplica los limones (se compran hasta tener los de un pedido).
+	GameState.money = 500.0
+	var lemons_now: int = site.cart.lemons
+	for visit in 2:
+		menu.close()
+		site.open_menu("wholesale")
+		menu._on_repeat()
+	check(lemons_now >= GameState.balance.lemon_pack_size and site.cart.lemons == lemons_now and int(GameState.today_order.get("lemons", 0)) == 1,
+		"repetir dos veces no compra limones de más (%d limones, pedido de hoy %s)" % [site.cart.lemons, GameState.today_order])
+	# Si sobran limones no se compran, pero siguen en el pedido: mañana el pedido los trae (antes se perdían).
+	GameState.today_order = {}
+	site.cart.lemons = 30
+	menu.close()
+	site.open_menu("wholesale")
+	menu._on_repeat()
+	check(site.cart.lemons == 30 and int(GameState.today_order.get("lemons", 0)) == 1,
+		"con limones de sobra no los compra, pero siguen en el pedido de hoy (%s)" % [GameState.today_order])
+	var stock := ShopStock.new()
+	menu.cart = stock
+	check(menu.order_items().all(func(item: Array) -> bool: return item[0] != "ice"), "en la pescadería el pedido no lleva hielo")
+	check(menu._full_text() == tr("SHOP_STORAGE_FULL"), "en la pescadería, si no cabe más, dice que las neveras y vitrinas están llenas")
+	menu.cart = site.cart
+	stock.free()
+	check(menu._full_text() == tr("CART_FULL"), "en la calle dice que la carretilla está llena")
+	# Después de un día en la pescadería el último pedido no trae hielo: en la calle, repetir compra el que
+	# falta para llenar la carretilla.
+	GameState.last_order = {"mojarra": 2}
+	site.cart.ice_level = 0.0
+	menu.close()
+	site.open_menu("wholesale")
+	var bags := ceili(100.0 / GameState.balance.ice_per_bag)
+	var with_ice := menu.order_items().filter(func(item: Array) -> bool: return item[0] == "ice")
+	check(with_ice.size() == 1 and int(with_ice[0][1]) == bags and menu._repeat_label.text.contains(tr("WHOLESALE_ORDER_ICE")),
+		"en la calle, un pedido de la pescadería (sin hielo) lleva el hielo que falta (%s)" % menu._repeat_label.text)
+	menu._on_repeat()
+	check(site.cart.ice_level >= 99.0, "y repetir llena la carretilla de hielo (%.0f %%)" % site.cart.ice_level)
+	menu.close()
+	await _close_site(site)
+
+
+## Las órdenes del ayudante (solo la fila, o la fila y los domicilios) y el domiciliario que dice qué hace.
+func _test_assistant_orders() -> void:
+	print("-- Fase 12: órdenes del ayudante y el domiciliario")
+	GameState.new_game()
+	for m in GameState.missions:
+		GameState.missions_done.append(m.id)
+	GameState.money = 1000.0
+	GameState.reputation = 4.5
+	_p7_shop_property()
+	check(GameState.hire_employee("ayudante") and GameState.hire_employee("repartidor"), "se contratan el ayudante y el domiciliario")
+	GameState.advance_day(GameState.SHOP_CHOICE_PREFIX + "local_esperanza")
+	var site: Node = await _open_site()
+	for i in 20:
+		await get_tree().physics_frame
+	site.shop.auto_spawn = false
+	var desk: DeliveryDesk = site.delivery_desk
+	desk.auto_orders = false
+	desk.orders.clear()
+	check(desk.get_courier_text() == tr("STAFF_COURIER_IDLE"), "sin pedidos, el domiciliario dice que espera pedidos")
+	for i in 2:
+		site.shop_stock.buy_fish(GameState.get_species("mojarra"))
+	var order := {"species": "mojarra", "prep": FishOrder.Prep.WHOLE, "delivered": 0, "paid": 0.0, "restaurant": false,
+		"quantity": 1, "minutes_left": 90.0}
+	desk.orders.append(order)
+	check(desk.get_courier_text() == tr("STAFF_COURIER_WAITING") % 1, "con un pedido, dice que espera que se lo preparen")
+	GameState.assistant_order = "line"
+	check(not site.assistant.try_start(), "con la orden 'solo la fila', el ayudante no prepara domicilios")
+	GameState.assistant_order = "line_deliveries"
+	check(site.assistant.try_start() and not site.assistant.delivery.is_empty()
+		and site.assistant.get_status_text() == tr("STAFF_ASSISTANT_DELIVERY") % tr(GameState.get_species("mojarra").name_key),
+		"con 'la fila y los domicilios', sin nadie en la fila, el ayudante prepara el domicilio (y lo dice)")
+	check(site.get_objective_text() == tr("GOAL_SHOP_ASSISTANT_DELIVERY") % desk.order_text(order),
+		"el objetivo no le pide al jugador el domicilio que ya prepara el ayudante (%s)" % site.get_objective_text())
+	var second := {"species": "bagre", "prep": FishOrder.Prep.WHOLE, "delivered": 0, "paid": 0.0, "restaurant": false,
+		"quantity": 1, "minutes_left": 120.0}
+	desk.orders.append(second)
+	check(site.get_objective_text() == tr("GOAL_SHOP_DELIVERY") % desk.order_text(second),
+		"y si hay otro domicilio, le pide ese")
+	desk.orders.erase(second)
+	var completed := desk.completed
+	site.assistant.time_left = 0.0
+	site.assistant.finish()
+	check(desk.completed == completed + 1 and not desk.orders.has(order) and site.assistant.deliveries_prepared == 1
+		and site.assistant.state == ShopAssistant.State.IDLE, "el ayudante lo prepara y lo deja listo para el domiciliario")
+	check(desk.get_courier_text().begins_with(tr("STAFF_COURIER_AWAY").get_slice("%", 0)), "el domiciliario sale a entregar y dice cuándo vuelve (%s)" % desk.get_courier_text())
+	check(desk.get_board_text().contains(desk.get_courier_text()),
+		"mientras reparte no se ve (ni su letrero): el tablero de domicilios dice cuándo vuelve (%s)" % desk.get_board_text())
+	site.open_menu("staff")
+	var staff: StaffMenu = site.menus["staff"]
+	check(staff._order_buttons.size() == 2 and (staff._order_buttons["line_deliveries"] as Button).is_visible_in_tree()
+		and (staff._order_buttons["line_deliveries"] as Button).button_pressed and staff._message.text == tr("STAFF_ORDER_LINE_DELIVERIES_HELP"),
+		"en Empleados se ve la orden del ayudante (marcada la de ahora)")
+	(staff._order_buttons["line"] as Button).pressed.emit()
+	check(GameState.assistant_order == "line" and staff._message.text.contains(tr("STAFF_ORDER_LINE_HELP"))
+		and not (staff._order_buttons["line_deliveries"] as Button).button_pressed, "se cambia la orden con un botón (y dice lo que hace)")
+	check(staff._message.text == "%s %s" % [tr("STAFF_ORDER_SET") % tr("STAFF_ORDER_LINE"), tr("STAFF_ORDER_LINE_HELP")]
+		and tr("STAFF_ORDER_SET").ends_with("."), "el mensaje de la orden separa la orden de lo que hace con un punto (%s)" % staff._message.text)
+	var saved := GameState.to_save_dict()
+	GameState.assistant_order = "line_deliveries"
+	GameState.from_save_dict(saved)
+	check(GameState.assistant_order == "line", "la orden se guarda con la partida")
+	saved["assistant_order"] = "hacer_todo"
+	GameState.from_save_dict(saved)
+	check(GameState.assistant_order == "line_deliveries", "una orden desconocida en la partida vuelve a la de siempre")
+	staff.close()
+	await _close_site(site)
+
+
+## El ayudante no se lleva para un domicilio un pescado que la fila todavía necesita, aunque el domicilio pida otro
+## corte (revisión del Paso 7: la organizadora del matrimonio se quedaba sin uno).
+func _test_assistant_keeps_queue_fish() -> void:
+	print("-- Fase 12: el ayudante no se lleva el pescado que necesita la fila")
+	GameState.new_game()
+	for m in GameState.missions:
+		GameState.missions_done.append(m.id)
+	GameState.money = 1000.0
+	GameState.reputation = 4.5
+	_p7_shop_property()
+	GameState.hire_employee("ayudante")
+	GameState.hire_employee("repartidor")
+	GameState.advance_day(GameState.SHOP_CHOICE_PREFIX + "local_esperanza")
+	var site: Node = await _open_site()
+	site.shop.auto_spawn = false
+	var desk: DeliveryDesk = site.delivery_desk
+	desk.auto_orders = false
+	desk.orders.clear()
+	# El ayudante quieto: aquí se le pregunta directamente qué haría.
+	site.assistant.set_process(false)
+	site.assistant.set_physics_process(false)
+	var planner: Customer = site.shop_events.fire("wedding")
+	for i in 900:
+		await get_tree().physics_frame
+		if planner == null or (site.shop.queue.has(planner) and planner.state == Customer.State.WAITING):
+			break
+	if planner == null or planner.state != Customer.State.WAITING:
+		check(false, "la organizadora del matrimonio hace la fila")
+		await _close_site(site)
+		return
+	var species := GameState.get_species(planner.order.species_id)
+	for i in planner.remaining():
+		site.shop_stock.buy_fish(species)
+	var other_prep := FishOrder.Prep.WHOLE if planner.order.prep != FishOrder.Prep.WHOLE else FishOrder.Prep.CLEAN
+	var delivery := {"species": species.id, "prep": other_prep, "delivered": 0, "paid": 0.0, "restaurant": false,
+		"quantity": 1, "minutes_left": 90.0}
+	desk.orders.append(delivery)
+	check(site.assistant._spare_fish(species.id, site.assistant._queue_needs()) == 0 and not site.assistant._try_start_delivery(),
+		"con lo justo para el matrimonio (%d), el ayudante no se lleva uno para un domicilio de otro corte" % planner.remaining())
+	# También cuenta a quien todavía va caminando a la fila: ya pidió (revisión del Paso 7, ronda 2).
+	planner.state = Customer.State.TO_QUEUE
+	var walking_needs := int(site.assistant._queue_needs().get(species.id, 0))
+	planner.state = Customer.State.WAITING
+	check(walking_needs == planner.remaining(),
+		"mientras la clienta camina a la fila, el ayudante ya le guarda su pescado (%d de %d)" % [walking_needs, planner.remaining()])
+	site.shop_stock.buy_fish(species)
+	check(site.assistant._try_start_delivery() and not site.assistant.delivery.is_empty(), "con uno de sobra, sí prepara el domicilio")
+	await _close_site(site)
+
+
+## Todos los menús se manejan con el teclado y con el mando: al abrir, el foco queda en el menú; las flechas y
+## la cruceta no lo sacan del menú; Esc y B cierran (menos el resumen del día, que se cierra con su botón).
+func _test_menus_keys_and_pad() -> void:
+	print("-- Fase 12: todos los menús con teclado y con mando")
+	var problems: Array[String] = []
+	GameState.new_game()
+	GameState.unlocked_zones.assign(["barrio", "plaza"])
+	GameState.money = 500.0
+	var site: Node = await _open_site()
+	for key: String in ["tools", "map", "wholesale", "prices", "property"]:
+		await _p7_check_menu(site, key, problems)
+	await _close_site(site)
+	for mode: String in ["renovate", "shop"]:
+		GameState.new_game()
+		GameState.reputation = 4.5
+		GameState.money = 1000.0
+		_p7_shop_property()
+		if mode == "renovate":
+			GameState.get_property("local_esperanza")["completed"] = false
+		GameState.activity = "local_esperanza"
+		GameState.activity_mode = mode
+		site = await _open_site()
+		for key: String in (["staff", "wholesale", "reno_board"] if mode == "shop" else ["reno_board"]):
+			await _p7_check_menu(site, key, problems)
+		await _close_site(site)
+	# El resumen del día: el foco llega después de un momento (para no pasar el día con un salto) y no se
+	# cierra con Esc ni con B (se elige a dónde ir con su botón).
+	GameState.new_game()
+	site = await _open_site()
+	var summary: GameMenu = site.menus["summary"]
+	summary.show_summary(GameState.get_summary())
+	await get_tree().create_timer(summary.focus_delay + 0.2, true).timeout
+	if not _p7_focus_in(summary):
+		problems.append("summary: sin foco")
+	for ev: InputEvent in [_p7_key(KEY_DOWN), _p7_pad(JOY_BUTTON_DPAD_DOWN), _p7_key(KEY_UP), _p7_pad(JOY_BUTTON_DPAD_UP)]:
+		_p7_push(ev)
+		await get_tree().process_frame
+	if not _p7_focus_in(summary):
+		problems.append("summary: el foco se salió")
+	_p7_push(_p7_key(KEY_ESCAPE))
+	_p7_push(_p7_pad(JOY_BUTTON_B))
+	await get_tree().process_frame
+	if not summary.visible:
+		problems.append("summary: se cerró con Esc o B")
+	summary.close()
+	# La pausa.
+	var pause: Node = site.get_node("PauseMenu")
+	pause.open()
+	for i in 3:
+		await get_tree().process_frame
+	if not _p7_focus_in(pause):
+		problems.append("pausa: sin foco")
+	_p7_push(_p7_pad(JOY_BUTTON_B))
+	await get_tree().process_frame
+	if pause.is_open():
+		problems.append("pausa: B no la cierra")
+	pause.open()
+	await get_tree().process_frame
+	_p7_push(_p7_key(KEY_ESCAPE))
+	await get_tree().process_frame
+	if pause.is_open():
+		problems.append("pausa: Esc no la cierra")
+	await _close_site(site)
+	# El menú principal y la lista de partidas.
+	var main_menu: Node = load("res://ui/main_menu.tscn").instantiate()
+	add_child(main_menu)
+	for i in 3:
+		await get_tree().process_frame
+	if not _p7_focus_in(main_menu):
+		problems.append("menú principal: sin foco")
+	main_menu.open_slots("load")
+	for i in 3:
+		await get_tree().process_frame
+	if not _p7_focus_in(main_menu):
+		problems.append("partidas: sin foco")
+	_p7_push(_p7_pad(JOY_BUTTON_B))
+	await get_tree().process_frame
+	if main_menu._slots_root.visible:
+		problems.append("partidas: B no vuelve al menú")
+	main_menu.queue_free()
+	get_tree().paused = false
+	check(problems.is_empty(), "todos los menús se manejan con teclado y con mando (foco, flechas, Esc y B) %s" % [problems])
+
+
+func _p7_check_menu(site: Node, key: String, problems: Array[String]) -> void:
+	for close_ev: InputEvent in [_p7_key(KEY_ESCAPE), _p7_pad(JOY_BUTTON_B)]:
+		if key == "property":
+			site.open_property_menu("local_esperanza")
+		else:
+			site.open_menu(key)
+		var menu: GameMenu = site.menus[key]
+		for i in 3:
+			await get_tree().process_frame
+		if not menu.visible:
+			problems.append("%s: no abrió" % key)
+			return
+		if not _p7_focus_in(menu):
+			problems.append("%s: sin foco al abrir" % key)
+		for ev: InputEvent in [_p7_key(KEY_DOWN), _p7_key(KEY_DOWN), _p7_key(KEY_RIGHT), _p7_pad(JOY_BUTTON_DPAD_DOWN),
+				_p7_pad(JOY_BUTTON_DPAD_UP), _p7_key(KEY_TAB)]:
+			_p7_push(ev)
+			await get_tree().process_frame
+			if not _p7_focus_in(menu):
+				problems.append("%s: el foco se salió del menú (%s)" % [key, ev.as_text()])
+				menu.focus_first()
+		_p7_push(close_ev)
+		await get_tree().process_frame
+		if menu.visible:
+			problems.append("%s: %s no lo cierra" % [key, close_ev.as_text()])
+			menu.close()

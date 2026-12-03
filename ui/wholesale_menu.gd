@@ -2,6 +2,9 @@ class_name WholesaleMenu
 extends GameMenu
 ## Menú del mayorista: comprar pescado (precio del día) y bolsas de hielo.
 ## Lo comprado llega directo a la carretilla.
+## Fase 12, Paso 7: "Repetir el último pedido" compra de una vez lo del último día que se compró (los pescados
+## que hay en esta zona, el hielo y los limones), hasta donde alcance la plata y el espacio. Se usa una vez por
+## visita (un doble clic no compra dos veces).
 
 var cart: FishCart
 
@@ -10,6 +13,13 @@ var _info: Label
 var _message: Label
 var _ice_label: Label
 var _lemon_label: Label
+var _repeat_row: HBoxContainer
+var _repeat_label: Label
+var _repeat_button: Button
+## Ya se repitió el pedido en esta visita: el botón queda apagado hasta volver a abrir el menú.
+var _repeated := false
+## El primer botón de comprar: recibe el foco cuando se apaga el de repetir.
+var _first_buy: Control
 
 
 func _init() -> void:
@@ -21,6 +31,17 @@ func _build(column: VBoxContainer) -> void:
 	var subtitle := UIStyle.make_title("WHOLESALE_SUBTITLE", UIStyle.SIZE_DETAIL)
 	subtitle.modulate = UIStyle.COLOR_HIGHLIGHT
 	column.add_child(subtitle)
+
+	_repeat_row = HBoxContainer.new()
+	_repeat_row.add_theme_constant_override("separation", 22)
+	_repeat_label = make_label("", 640, false)
+	_repeat_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_repeat_row.add_child(_repeat_label)
+	_repeat_button = make_small_button("WHOLESALE_REPEAT")
+	_repeat_button.custom_minimum_size.x = 300
+	_repeat_button.pressed.connect(_on_repeat)
+	_repeat_row.add_child(_repeat_button)
+	column.add_child(_repeat_row)
 
 	_grid = GridContainer.new()
 	_grid.columns = 6
@@ -70,6 +91,7 @@ func refresh() -> void:
 		h.modulate = UIStyle.COLOR_HIGHLIGHT
 		_grid.add_child(h)
 	_first_focus = null
+	_first_buy = null
 	for s in GameState.get_zone_species():
 		var price := GameState.get_wholesale_price(s.id)
 		_grid.add_child(make_label(s.name_key, 170))
@@ -92,7 +114,130 @@ func refresh() -> void:
 		_grid.add_child(buy_five)
 		if _first_focus == null:
 			_first_focus = buy_one
+			_first_buy = buy_one
+	_update_repeat()
+	# Lo más rápido primero: con Enter (o A en el mando) se repite el pedido de siempre.
+	if _repeat_row.visible and not _repeated:
+		_first_focus = _repeat_button
 	_update_info()
+
+
+## Lo del último pedido que se puede comprar aquí: [[id, cantidad]] (pescados de esta zona, hielo y limones).
+## En la calle, si el último pedido no trajo hielo (fue en la pescadería, donde no hace falta), lleva el que
+## falta para llenar la carretilla: sin hielo, el pescado se daña en la tarde (revisión del Paso 7).
+func order_items() -> Array:
+	var items := []
+	for s in GameState.get_zone_species():
+		if int(GameState.last_order.get(s.id, 0)) > 0:
+			items.append([s.id, int(GameState.last_order[s.id])])
+	if cart and not cart is ShopStock:
+		var ice := int(GameState.last_order.get("ice", 0))
+		if ice == 0 and not items.is_empty():
+			ice = ceili(maxf(0.0, 100.0 - cart.ice_level) / maxf(GameState.balance.ice_per_bag, 1.0))
+		if ice > 0:
+			items.append(["ice", ice])
+	if int(GameState.last_order.get("lemons", 0)) > 0:
+		items.append(["lemons", int(GameState.last_order.lemons)])
+	return items
+
+
+## Lo que cuestan hoy, aquí, esos artículos (el pescado a su peso promedio).
+func order_cost(items: Array) -> float:
+	var cost := 0.0
+	for item: Array in items:
+		var key: String = item[0]
+		var count := int(item[1])
+		if key == "ice":
+			cost += GameState.balance.ice_bag_price * count
+		elif key == "lemons":
+			cost += GameState.balance.lemon_pack_price * count
+		else:
+			cost += GameState.get_wholesale_price(key) * GameState.get_species(key).average_weight() * count
+	return cost
+
+
+## "Mojarra ×6, Bagre ×4, Hielo ×2" (sin plurales: funciona igual en español y en inglés).
+func order_text(items: Array) -> String:
+	var parts: PackedStringArray = []
+	for item: Array in items:
+		var key: String = item[0]
+		var name := tr("WHOLESALE_ORDER_ICE") if key == "ice" else tr("WHOLESALE_ORDER_LEMONS") if key == "lemons" \
+			else tr(GameState.get_species(key).name_key)
+		parts.append("%s ×%d" % [name, int(item[1])])
+	return ", ".join(parts)
+
+
+func _update_repeat() -> void:
+	var items := order_items()
+	_repeat_row.visible = not items.is_empty() and cart != null
+	_repeat_button.disabled = _repeated
+	if items.is_empty():
+		return
+	_repeat_label.text = tr("WHOLESALE_REPEAT_ROW") % [order_text(items), GameState.format_money(order_cost(items))]
+
+
+## Compra otra vez el último pedido: primero el hielo (si la plata no alcanza para todo, que la carretilla no
+## quede sin hielo: sin él, el pescado se daña en la tarde), después el pescado y al final los limones, solo
+## hasta tener los de un pedido (repetir dos veces no los duplica). Si no cabe más pescado sigue con lo demás;
+## si se acaba la plata, para. Si compró algo, el botón se apaga hasta la próxima visita.
+func _on_repeat() -> void:
+	if _repeated:
+		return
+	var bought := []
+	var problem := FishCart.BuyResult.OK
+	var items := order_items()
+	items = items.filter(func(i: Array) -> bool: return i[0] == "ice") + items.filter(func(i: Array) -> bool: return i[0] != "ice")
+	for item: Array in items:
+		var key: String = item[0]
+		var count := int(item[1])
+		if key == "lemons":
+			var pack := maxi(GameState.balance.lemon_pack_size, 1)
+			count = mini(count, ceili(maxf(0.0, float(count * pack - cart.lemons)) / float(pack)))
+		var n := 0
+		var result := FishCart.BuyResult.OK
+		for i in count:
+			if key == "ice":
+				result = cart.buy_ice()
+			elif key == "lemons":
+				result = cart.buy_lemons()
+			else:
+				result = cart.buy_fish(GameState.get_species(key))
+			if result != FishCart.BuyResult.OK:
+				break
+			n += 1
+		if n > 0:
+			bought.append([key, n])
+			GameState.note_order(key, n)
+		# Los limones del pedido quedan en el pedido de hoy aunque hoy sobren: si no, mañana ya no vendrían.
+		if key == "lemons":
+			GameState.keep_in_order(key, int(item[1]))
+		if result == FishCart.BuyResult.NO_MONEY:
+			problem = result
+			break
+		if result == FishCart.BuyResult.NO_SPACE:
+			problem = result
+	var lines: PackedStringArray = []
+	if not bought.is_empty():
+		lines.append(tr("WHOLESALE_REPEATED") % order_text(bought))
+	if problem == FishCart.BuyResult.NO_SPACE:
+		lines.append(_full_text())
+	elif problem == FishCart.BuyResult.NO_MONEY:
+		lines.append(tr("NOT_ENOUGH_MONEY"))
+	if lines.is_empty():
+		lines.append(tr("WHOLESALE_REPEAT_NOTHING"))
+	_message.text = " ".join(lines)
+	if not bought.is_empty():
+		_repeated = true
+		var had_focus := _repeat_button.has_focus()
+		_repeat_button.disabled = true
+		if had_focus and _first_buy and is_instance_valid(_first_buy):
+			_first_buy.grab_focus()
+	_update_info()
+
+
+## "La carretilla está llena" o, en la pescadería, "Las neveras y vitrinas están llenas".
+func _full_text() -> String:
+	return tr("SHOP_STORAGE_FULL") if cart is ShopStock else tr("CART_FULL")
 
 
 func _update_info() -> void:
@@ -114,10 +259,11 @@ func _on_buy(species: FishSpecies, count: int) -> void:
 		if result != FishCart.BuyResult.OK:
 			break
 		bought += 1
+	GameState.note_order(species.id, bought)
 	if bought > 0:
 		_message.text = tr("WHOLESALE_BOUGHT") % [bought, tr(species.name_key)]
 	if result == FishCart.BuyResult.NO_SPACE:
-		_message.text = tr("CART_FULL")
+		_message.text = _full_text()
 	elif result == FishCart.BuyResult.NO_MONEY:
 		_message.text = tr("NOT_ENOUGH_MONEY")
 	_update_info()
@@ -126,6 +272,7 @@ func _on_buy(species: FishSpecies, count: int) -> void:
 func _on_buy_ice() -> void:
 	match cart.buy_ice():
 		FishCart.BuyResult.OK:
+			GameState.note_order("ice", 1)
 			_message.text = tr("WHOLESALE_ICE_BOUGHT")
 		FishCart.BuyResult.FULL_ICE:
 			_message.text = tr("WHOLESALE_ICE_FULL")
@@ -136,6 +283,7 @@ func _on_buy_ice() -> void:
 
 func _on_buy_lemons() -> void:
 	if cart.buy_lemons() == FishCart.BuyResult.OK:
+		GameState.note_order("lemons", 1)
 		_message.text = tr("WHOLESALE_LEMONS_BOUGHT")
 	else:
 		_message.text = tr("NOT_ENOUGH_MONEY")
@@ -144,4 +292,5 @@ func _on_buy_lemons() -> void:
 
 func open() -> void:
 	_message.text = ""
+	_repeated = false
 	super.open()

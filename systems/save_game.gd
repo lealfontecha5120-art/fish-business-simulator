@@ -318,6 +318,8 @@ static func load_into_game() -> bool:
 	if data.is_empty() or not GameState.from_save_dict(data):
 		return false
 	newer_version_loaded = last_read_version if last_read_version > GameState.SAVE_VERSION else 0
+	# Guardada al terminar el día (el juego se cerró en el resumen): sigue en el día siguiente (Paso 7).
+	GameState.resume_finished_day()
 	# Se le cuenta al jugador al empezar el día.
 	if restored_from_backup:
 		GameState.overnight_notes.append(TranslationServer.translate("SAVE_RESTORED_BACKUP"))

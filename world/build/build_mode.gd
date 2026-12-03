@@ -4,6 +4,8 @@ extends Node3D
 ## rejilla de 0.5 m, catálogo de muebles, vista previa (verde = cabe, rojo = no cabe),
 ## colocar, rotar (R), mover (clic sobre un mueble), vender (X, devuelve 80 %) y pisos.
 ## Mientras está activo, el reloj del día se detiene.
+## Fase 12, Paso 7: deshacer (Z o el gatillo izquierdo) lo hecho desde que se entró, del último al primero y
+## sin perder dinero; lo que se compró en esta misma vez se vende por lo mismo que costó.
 
 signal changed
 signal exited
@@ -32,6 +34,17 @@ var ghost_valid := false
 var moving: PlacedFurniture = null
 var placed: Array[PlacedFurniture] = []
 var message := ""
+## Lo hecho desde que se entró al modo construir, para deshacerlo (Paso 7): {type: "buy"/"sell"/"move"/
+## "floor", ...}. Los muebles se buscan por su número (meta "undo_id"), que se conserva al deshacer una venta.
+var _undo: Array[Dictionary] = []
+var _next_undo_id := 1
+## Dónde estaba el mueble que se está moviendo (para deshacer el movimiento).
+var _move_from := Vector2.ZERO
+var _move_rot := 0
+## Colores del piso y de las baldosas antes del primer piso nuevo (para deshacer el piso).
+var _default_floor_color := Color(0, 0, 0, 0)
+var _default_tile_colors := {}
+var _defaults_saved := false
 
 var ui: BuildModeUI
 var _grid: MeshInstance3D
@@ -93,6 +106,8 @@ func enter() -> bool:
 	if active or not can_build():
 		return false
 	active = true
+	_undo.clear()
+	_forget_bought_now()
 	# Empieza con el control que se estaba usando (mando o ratón).
 	using_pad = Settings.using_pad
 	camera.current = true
@@ -113,6 +128,9 @@ func exit() -> void:
 		return
 	cancel()
 	active = false
+	# Lo comprado en esta vez ya no se devuelve completo (ni se puede deshacer) la próxima vez.
+	_undo.clear()
+	_forget_bought_now()
 	camera.current = false
 	_set_ceiling_visible(true)
 	site.player.use_own_camera()
@@ -193,6 +211,8 @@ func place() -> bool:
 		_say(tr("BUILD_CANT_PLACE"))
 		return false
 	if moving:
+		if ghost_center != _move_from or ghost_rotation != _move_rot:
+			_undo.append({"type": "move", "id": _undo_id(moving), "center": _move_from, "rot": _move_rot})
 		moving.center = ghost_center
 		moving.rotation_steps = ghost_rotation
 		moving.apply_transform()
@@ -206,18 +226,32 @@ func place() -> bool:
 	if not GameState.spend(selected.price, "furniture"):
 		_say(tr("NOT_ENOUGH_MONEY"))
 		return false
-	_spawn(selected, ghost_center, ghost_rotation)
+	var bought := _spawn(selected, ghost_center, ghost_rotation)
+	# Comprado ahora: si se vende o se deshace en esta misma vez, se devuelve todo.
+	bought.set_meta("bought_now", true)
+	_undo.append({"type": "buy", "id": _undo_id(bought), "price": selected.price})
 	_save()
 	Audio.play("place", -4.0)
+	_warn_fish_money()
 	# Sigue con el mismo mueble elegido, para poner varios seguidos.
 	set_ghost_center(ghost_center)
 	return true
+
+
+## Paso 7: si después de comprar no alcanza para el pedido de pescado de siempre, se avisa (se puede
+## deshacer). Al medir el ritmo (Paso 5), quedarse sin pescado por amoblar hundía la reputación.
+func _warn_fish_money() -> void:
+	var need := GameState.last_order_cost(GameState.is_shop_open() == false)
+	if need > 0.0 and GameState.money < need:
+		_say(tr("BUILD_LOW_FISH_MONEY") % [GameState.format_money(GameState.money), GameState.format_money(need)])
 
 
 func pick_up(p: PlacedFurniture) -> void:
 	cancel()
 	moving = p
 	selected = p.data
+	_move_from = p.center
+	_move_rot = p.rotation_steps
 	ghost_rotation = p.rotation_steps
 	p.visible = false
 	p.collision_layer = 0
@@ -243,21 +277,26 @@ func _clear_ghost() -> void:
 	changed.emit()
 
 
-## Vende un mueble colocado (devuelve el 80 % de su precio).
+## Vende un mueble colocado: devuelve el 80 % de su precio, o todo si se compró en esta misma vez (Paso 7).
 func sell(p: PlacedFurniture) -> float:
 	if p == null or not placed.has(p):
 		return 0.0
 	# Una nevera o vitrina con pescado: solo se vende si el pescado cabe en las demás.
-	if ShopStock.slots_of(p.data) > 0:
-		var room := 0
-		for other in placed:
-			if other != p:
-				room += ShopStock.slots_of(other.data)
-		if stored_fish_count() > room:
-			_say(tr("BUILD_EMPTY_STORAGE_FIRST"))
-			return 0.0
-	var refund := snappedf(p.data.price * SELL_BACK, 0.01)
-	GameState.earn(refund, "furniture_sold")
+	if not _storage_fits_without(p):
+		_say(tr("BUILD_EMPTY_STORAGE_FIRST"))
+		return 0.0
+	var bought_now := bool(p.get_meta("bought_now", false))
+	var refund := p.data.price if bought_now else snappedf(p.data.price * SELL_BACK, 0.01)
+	if bought_now:
+		# Como si no se hubiera comprado: no queda ni el gasto ni una venta en las cuentas de hoy.
+		GameState.refund(refund, "furniture")
+	else:
+		GameState.earn(refund, "furniture_sold")
+	# Si se movía, vuelve a donde estaba antes de venderlo (para deshacer la venta).
+	var center := _move_from if moving == p else p.center
+	var rot := _move_rot if moving == p else p.rotation_steps
+	_undo.append({"type": "sell", "id": _undo_id(p), "data": p.data, "center": center, "rot": rot,
+		"refund": refund, "bought_now": bought_now})
 	placed.erase(p)
 	if moving == p:
 		moving = null
@@ -278,6 +317,7 @@ func apply_floor(f: FurnitureData) -> bool:
 	if not GameState.spend(cost, "furniture"):
 		_say(tr("NOT_ENOUGH_MONEY"))
 		return false
+	_undo.append({"type": "floor", "old": str(GameState.get_property(local.id).get("floor", "")), "cost": cost})
 	GameState.get_property(local.id)["floor"] = f.id
 	_paint_floor(f)
 	_say(tr("BUILD_FLOOR_DONE") % [tr(f.name_key), GameState.format_money(cost)])
@@ -286,6 +326,7 @@ func apply_floor(f: FurnitureData) -> bool:
 
 
 func _paint_floor(f: FurnitureData) -> void:
+	_save_floor_defaults()
 	var floor_node := site.get_node_or_null("Room/Floor") as GreyboxBlock
 	if floor_node:
 		floor_node.color = f.floor_color
@@ -294,6 +335,145 @@ func _paint_floor(f: FurnitureData) -> void:
 		if o.task == "tile" and o.done:
 			o.done_color = f.floor_color
 			o.apply_done()
+
+
+## Los colores del piso y de las baldosas antes del primer piso nuevo (para volver a ellos al deshacer).
+func _save_floor_defaults() -> void:
+	if _defaults_saved:
+		return
+	_defaults_saved = true
+	var floor_node := site.get_node_or_null("Room/Floor") as GreyboxBlock
+	if floor_node:
+		_default_floor_color = floor_node.color
+	for o in site.objects:
+		if o.task == "tile":
+			_default_tile_colors[o] = o.done_color
+
+
+# --- Deshacer (Fase 12, Paso 7) ------------------------------------------
+
+func can_undo() -> bool:
+	return not _undo.is_empty()
+
+
+## Deshace lo último que se hizo desde que se entró (sin perder dinero). Devuelve false si no había nada o
+## si no se pudo (por ejemplo, una nevera con pescado que no cabe en las demás).
+func undo() -> bool:
+	if _undo.is_empty():
+		_say(tr("BUILD_UNDO_NOTHING"))
+		return false
+	cancel()
+	var entry: Dictionary = _undo.back()
+	var done := false
+	match str(entry.type):
+		"buy":
+			done = _undo_buy(entry)
+		"sell":
+			done = _undo_sell(entry)
+		"move":
+			done = _undo_move(entry)
+		"floor":
+			done = _undo_floor(entry)
+	if done:
+		_undo.pop_back()
+		Audio.play("place", -6.0)
+	return done
+
+
+func _undo_buy(entry: Dictionary) -> bool:
+	var p := _placed_by_undo_id(int(entry.id))
+	if p == null:
+		return true
+	if not _storage_fits_without(p):
+		_say(tr("BUILD_EMPTY_STORAGE_FIRST"))
+		return false
+	placed.erase(p)
+	p.queue_free()
+	GameState.refund(float(entry.price), "furniture")
+	_save()
+	_say(tr("BUILD_UNDO_BUY") % [tr(p.data.name_key), GameState.format_money(float(entry.price))])
+	return true
+
+
+func _undo_sell(entry: Dictionary) -> bool:
+	var f: FurnitureData = entry.data
+	if not can_place(f, entry.center, int(entry.rot)):
+		_say(tr("BUILD_UNDO_BLOCKED"))
+		return false
+	var bought_now := bool(entry.get("bought_now", false))
+	var paid := GameState.spend(float(entry.refund), "furniture") if bought_now \
+		else GameState.take_back(float(entry.refund), "furniture_sold")
+	if not paid:
+		_say(tr("NOT_ENOUGH_MONEY"))
+		return false
+	var p := _spawn(f, entry.center, int(entry.rot))
+	p.set_meta("undo_id", int(entry.id))
+	if bought_now:
+		p.set_meta("bought_now", true)
+	_save()
+	_say(tr("BUILD_UNDO_SELL") % [tr(f.name_key), GameState.format_money(float(entry.refund))])
+	return true
+
+
+func _undo_move(entry: Dictionary) -> bool:
+	var p := _placed_by_undo_id(int(entry.id))
+	if p == null:
+		return true
+	if not can_place(p.data, entry.center, int(entry.rot), p):
+		_say(tr("BUILD_UNDO_BLOCKED"))
+		return false
+	p.center = entry.center
+	p.rotation_steps = int(entry.rot)
+	p.apply_transform()
+	_save()
+	_say(tr("BUILD_UNDO_MOVE") % tr(p.data.name_key))
+	return true
+
+
+func _undo_floor(entry: Dictionary) -> bool:
+	var old := str(entry.old)
+	GameState.get_property(local.id)["floor"] = old
+	var old_data := GameState.get_furniture(old)
+	if old_data:
+		_paint_floor(old_data)
+	else:
+		var floor_node := site.get_node_or_null("Room/Floor") as GreyboxBlock
+		if floor_node and _defaults_saved:
+			floor_node.color = _default_floor_color
+		for o: Variant in _default_tile_colors:
+			if is_instance_valid(o):
+				o.done_color = _default_tile_colors[o]
+				if o.done:
+					o.apply_done()
+	GameState.refund(float(entry.cost), "furniture")
+	_say(tr("BUILD_UNDO_FLOOR") % GameState.format_money(float(entry.cost)))
+	changed.emit()
+	return true
+
+
+func _undo_id(p: PlacedFurniture) -> int:
+	if not p.has_meta("undo_id"):
+		p.set_meta("undo_id", _next_undo_id)
+		_next_undo_id += 1
+	return int(p.get_meta("undo_id"))
+
+
+func _placed_by_undo_id(id: int) -> PlacedFurniture:
+	for p in placed:
+		if int(p.get_meta("undo_id", -1)) == id:
+			return p
+	return null
+
+
+## ¿Cabe el pescado guardado si se quita este mueble? (una nevera o vitrina con pescado).
+func _storage_fits_without(p: PlacedFurniture) -> bool:
+	if ShopStock.slots_of(p.data) <= 0:
+		return true
+	var room := 0
+	for other in placed:
+		if other != p:
+			room += ShopStock.slots_of(other.data)
+	return stored_fish_count() <= room
 
 
 func _spawn(f: FurnitureData, center: Vector2, rot: int) -> PlacedFurniture:
@@ -329,6 +509,17 @@ func _update_camera() -> void:
 
 ## true cuando se está usando el mando: el mueble se coloca en el centro de la pantalla.
 var using_pad := false
+## Paso 7: true cuando se construye con el teclado solo (coma, punto, Re Pág, Av Pág, Enter, Retroceso): como
+## con el mando, el mueble sigue el centro de la pantalla. El ratón lo apaga.
+var using_keys := false
+
+const CENTER_KEY_ACTIONS: Array[StringName] = [&"build_place", &"build_cancel", &"build_prev_item", &"build_next_item",
+	&"build_prev_category", &"build_next_category"]
+
+
+## ¿El mueble sigue el centro de la pantalla? (mando o teclado sin ratón).
+func uses_center() -> bool:
+	return using_pad or using_keys
 
 
 ## Punto del piso en el centro de la pantalla (cursor del mando).
@@ -339,7 +530,11 @@ func center_screen() -> Vector2:
 func _process(delta: float) -> void:
 	if not active:
 		return
-	if using_pad and selected:
+	# Deshacer (Z o el gatillo izquierdo): aquí y no en _unhandled_input, porque el gatillo manda muchos
+	# eventos mientras se aprieta y solo debe deshacer una vez.
+	if Input.is_action_just_pressed("build_undo"):
+		undo()
+	if uses_center() and selected:
 		var point: Variant = floor_point_at(center_screen())
 		if point != null:
 			set_ghost_center(Vector2(point.x, point.z))
@@ -374,11 +569,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not active:
 		return
 	var was_pad := using_pad
+	var was_keys := using_keys
 	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.3):
 		using_pad = true
+		using_keys = false
 	elif event is InputEventMouseMotion and (event as InputEventMouseMotion).screen_relative.length() > Settings.MOUSE_SWITCH_PIXELS:
 		using_pad = false
-	if was_pad != using_pad:
+		using_keys = false
+	elif event is InputEventKey and event.is_pressed() and CENTER_KEY_ACTIONS.any(func(a: StringName) -> bool: return event.is_action(a)):
+		using_keys = true
+		using_pad = false
+	if was_pad != using_pad or was_keys != using_keys:
 		ui.refresh()
 	# Mando: elegir mueble y categoría con la cruceta (antes que "salir", que usa la misma flecha).
 	if event.is_action_pressed("build_prev_item") or event.is_action_pressed("build_next_item"):
@@ -424,7 +625,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if moving:
 			sell(moving)
 		else:
-			sell(furniture_at(center_screen() if using_pad else get_viewport().get_mouse_position()))
+			sell(furniture_at(center_screen() if uses_center() else get_viewport().get_mouse_position()))
 	elif event.is_action_pressed("build_mode") or event.is_action_pressed("pause"):
 		exit()
 	else:
@@ -471,3 +672,9 @@ func _build_grid() -> void:
 	_grid.mesh = mesh
 	_grid.visible = false
 	add_child(_grid)
+
+
+func _forget_bought_now() -> void:
+	for p: PlacedFurniture in placed:
+		if is_instance_valid(p):
+			p.remove_meta("bought_now")

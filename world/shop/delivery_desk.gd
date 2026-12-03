@@ -17,6 +17,8 @@ var auto_orders := true
 var stock: ShopStock
 var _label: Label3D
 var _courier: Node3D
+## Letrero del domiciliario: dice qué está haciendo (Paso 7: órdenes claras).
+var _courier_label: Label3D
 var _courier_away := 0.0
 
 
@@ -58,7 +60,7 @@ static func create() -> DeliveryDesk:
 	courier.position = Vector3(2.0, 0, -0.5)
 	desk.add_child(courier)
 	var courier_label := NpcVisuals.build(courier, Color(0.95, 0.6, 0.1), CustomerType.Hat.NONE, Color(0.15, 0.15, 0.15), null, "domiciliario")
-	courier_label.text = "EMPLOYEE_COURIER"
+	courier_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	desk._courier = courier
 	# Su moto (G6): la de Kenney (CC0, la misma de la calle), a su lado y de lado a la pared. Sale con él a
 	# entregar (es hija del domiciliario) y no choca con nada.
@@ -71,6 +73,8 @@ static func create() -> DeliveryDesk:
 		moto.position = Vector3(0.75, -moto_mesh.get_aabb().position.y, 0.1)
 		moto.rotation.y = PI * 0.5
 		courier.add_child(moto)
+	desk._courier_label = courier_label
+	desk._update_courier_label()
 	return desk
 
 
@@ -214,10 +218,13 @@ func settle_day_end() -> float:
 	return total
 
 
-## El pedido más urgente (para la pista), o {} si no hay.
-func most_urgent() -> Dictionary:
+## El pedido más urgente (para la pista), o {} si no hay. `skip`: el que está preparando el ayudante (Paso 7),
+## que no cuenta si con ese pescado se completa.
+func most_urgent(skip: Dictionary = {}) -> Dictionary:
 	var best := {}
 	for o in orders:
+		if is_same(o, skip) and int(o.quantity) - int(o.delivered) <= 1:
+			continue
 		if best.is_empty() or o.minutes_left < best.minutes_left:
 			best = o
 	return best
@@ -240,8 +247,9 @@ func get_board_text() -> String:
 		if o.restaurant:
 			line = tr("DELIVERY_RESTAURANT_TAG") + " " + line
 		lines.append(line)
+	# El domiciliario no se ve mientras reparte (con su letrero): el tablero dice cuándo vuelve.
 	if _courier_away > 0.0:
-		lines.append(tr("DELIVERY_COURIER_AWAY"))
+		lines.append(get_courier_text())
 	return "\n".join(lines)
 
 
@@ -250,3 +258,18 @@ func _update_label() -> void:
 		_label.text = get_board_text()
 		# Blanco con contorno oscuro (G5: el naranja claro no se leía sobre la pared beige); sin pedidos, gris.
 		_label.modulate = Palette.color("cal_blanca") if not orders.is_empty() else Color(0.8, 0.8, 0.8)
+	_update_courier_label()
+
+
+## Qué hace el domiciliario: esperando pedidos, esperando que le preparen o entregando (vuelve en X min).
+func get_courier_text() -> String:
+	if _courier_away > 0.0:
+		return tr("STAFF_COURIER_AWAY") % maxi(ceili(_courier_away), 1)
+	if not orders.is_empty():
+		return tr("STAFF_COURIER_WAITING") % orders.size()
+	return tr("STAFF_COURIER_IDLE")
+
+
+func _update_courier_label() -> void:
+	if _courier_label:
+		_courier_label.text = get_courier_text()

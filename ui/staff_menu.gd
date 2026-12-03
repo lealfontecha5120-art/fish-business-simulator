@@ -2,10 +2,18 @@ class_name StaffMenu
 extends GameMenu
 ## Empleados de la pescadería: contratar y despedir. Se abre desde el tablero del local.
 ## Los empleados trabajan (y cobran) solo los días que la pescadería abre.
+## Fase 12, Paso 7: la orden del ayudante (solo la fila, o la fila y los domicilios), con lo que hace cada una.
+## Con el ayudante contratado, sus dos órdenes van en su fila, en vez de su descripción (así el menú cabe en la
+## Steam Deck con el texto grande), y lo que hace cada orden sale abajo, en el mensaje.
+
+## Las órdenes del ayudante (Fase 12, Paso 7) y sus textos.
+const ORDER_KEYS := {"line": "STAFF_ORDER_LINE", "line_deliveries": "STAFF_ORDER_LINE_DELIVERIES"}
+const ORDER_HELP_KEYS := {"line": "STAFF_ORDER_LINE_HELP", "line_deliveries": "STAFF_ORDER_LINE_DELIVERIES_HELP"}
 
 var _grid: GridContainer
 var _info: Label
 var _message: Label
+var _order_buttons := {}
 
 
 func _init() -> void:
@@ -39,20 +47,20 @@ func _build(column: VBoxContainer) -> void:
 func open() -> void:
 	_message.text = ""
 	super.open()
+	if GameState.has_employee_role(EmployeeData.Role.ASSISTANT):
+		_message.text = tr(ORDER_HELP_KEYS[GameState.assistant_order])
 
 
 func refresh() -> void:
 	for child in _grid.get_children():
 		child.queue_free()
+	_order_buttons.clear()
 	for header in ["STAFF_COL_NAME", "STAFF_COL_WAGE", "STAFF_COL_HIRE", ""]:
 		var h := make_label(header)
 		h.modulate = UIStyle.COLOR_HIGHLIGHT
 		_grid.add_child(h)
 	for e in GameState.employee_types:
-		var info := make_label("", 520, false)
-		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		info.text = "%s\n%s" % [tr(e.name_key), tr(e.description_key)]
-		_grid.add_child(info)
+		_grid.add_child(_employee_cell(e))
 		_grid.add_child(make_label(tr("STAFF_PER_DAY") % GameState.format_money(e.wage_per_day), 140, false))
 		_grid.add_child(make_label(GameState.format_money(e.hire_cost), 110, false))
 		var button := make_small_button("")
@@ -73,6 +81,47 @@ func refresh() -> void:
 			button.pressed.connect(_on_hire.bind(e.id))
 		_grid.add_child(button)
 	_info.text = tr("STAFF_INFO") % [GameState.format_money(GameState.money), GameState.format_money(GameState.total_wages())]
+
+
+## El nombre y lo que hace cada empleado; el ayudante contratado, en vez de su descripción, muestra sus dos
+## órdenes ("Orden: [Solo la fila] [La fila y los domicilios]").
+func _employee_cell(e: EmployeeData) -> Control:
+	if e.role != EmployeeData.Role.ASSISTANT or not GameState.is_hired(e.id):
+		var info := make_label("", 520, false)
+		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		info.text = "%s\n%s" % [tr(e.name_key), tr(e.description_key)]
+		return info
+	var cell := VBoxContainer.new()
+	cell.custom_minimum_size.x = 520
+	cell.add_child(make_label(tr(e.name_key), 0, false))
+	var title := make_label("STAFF_ORDERS_ASSISTANT", 0, true)
+	title.modulate = UIStyle.COLOR_HIGHLIGHT
+	cell.add_child(title)
+	var group := ButtonGroup.new()
+	for order: String in GameState.ASSISTANT_ORDERS:
+		var b := make_small_button(ORDER_KEYS[order])
+		b.toggle_mode = true
+		b.button_group = group
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.set_pressed_no_signal(order == GameState.assistant_order)
+		b.pressed.connect(_on_order.bind(order))
+		# Con el mando o el teclado, enfocar una orden dice lo que hace (como al pasar el ratón).
+		b.focus_entered.connect(_show_order_help.bind(order))
+		b.mouse_entered.connect(_show_order_help.bind(order))
+		cell.add_child(b)
+		_order_buttons[order] = b
+	return cell
+
+
+func _show_order_help(order: String) -> void:
+	_message.text = tr(ORDER_HELP_KEYS[order])
+
+
+func _on_order(order: String) -> void:
+	GameState.assistant_order = order
+	for o: String in _order_buttons:
+		(_order_buttons[o] as Button).set_pressed_no_signal(o == order)
+	_message.text = "%s %s" % [tr("STAFF_ORDER_SET") % tr(ORDER_KEYS[order]), tr(ORDER_HELP_KEYS[order])]
 
 
 func _on_hire(id: String) -> void:

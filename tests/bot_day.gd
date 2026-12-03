@@ -3,9 +3,9 @@ extends Node
 ## Compra, prepara y entrega pedidos, acepta regateos y bota pescado dañado, con un
 ## retraso por pescado que imita a un jugador humano. Los eventos ocurren al azar.
 ## Uso (rápido, sin ventana):
-##   godot --headless --fixed-fps 60 --path . res://tests/bot_day.tscn -- <días> <segundos> [barrio|plaza|giron|floridablanca|noruega|tienda|tienda_empleados]
+##   godot --headless --fixed-fps 60 --path . res://tests/bot_day.tscn -- <días> <segundos> [barrio|plaza|giron|floridablanca|noruega|tienda|tienda_empleados] [solo_fila]
 ## "tienda" abre la pescadería propia de La Esperanza ya amoblada; "tienda_empleados" además
-## con ayudante y domiciliario. Girón, Floridablanca y Noruega empiezan como a mitad o final
+## con ayudante y domiciliario ("solo_fila": con la orden de que el ayudante no prepare domicilios). Girón, Floridablanca y Noruega empiezan como a mitad o final
 ## del juego (con dinero, reputación y herramientas de esa etapa).
 
 var days := 2
@@ -19,6 +19,8 @@ var spawner: CustomerSpawner
 var player: Player
 var _busy := 0.0
 var _results: Array = []
+## Domicilios que el ayudante ya había preparado (para contar los de cada día).
+var _assistant_deliveries := 0
 
 
 func _ready() -> void:
@@ -49,6 +51,8 @@ func _ready() -> void:
 		if with_staff:
 			GameState.hire_employee("ayudante")
 			GameState.hire_employee("repartidor")
+			if args.size() > 3 and args[3] == "solo_fila":
+				GameState.assistant_order = "line"
 		GameState.advance_day(GameState.SHOP_CHOICE_PREFIX + "local_esperanza")
 		GameState.day = 1
 		site = load(GameState.get_local("local_esperanza").scene_path).instantiate()
@@ -90,9 +94,13 @@ func _on_day_ended(summary: Dictionary) -> void:
 		summary.haggles, summary.stolen, GameState.format_money(summary.fines), summary.reputation,
 		GameState.format_money(summary.money)])
 	if summary.get("activity_mode", "") == "shop":
-		print("    ayudante entregó %d · domicilios %d (%s) · cancelados %d · sueldos %s · inspección %d" % [
+		var prepared := 0
+		if site is RenovationSite and site.assistant:
+			prepared = site.assistant.deliveries_prepared - _assistant_deliveries
+			_assistant_deliveries = site.assistant.deliveries_prepared
+		print("    ayudante entregó %d · domicilios %d (%s; el ayudante preparó %d) · cancelados %d · sueldos %s · inspección %d" % [
 			summary.get("assistant_served", 0), summary.get("deliveries", 0), GameState.format_money(summary.get("delivery_revenue", 0.0)),
-			summary.get("deliveries_lost", 0), GameState.format_money(summary.get("wages", 0.0)), summary.get("shop_inspection", -1)])
+			prepared, summary.get("deliveries_lost", 0), GameState.format_money(summary.get("wages", 0.0)), summary.get("shop_inspection", -1)])
 	if _results.size() >= days:
 		get_tree().quit()
 		return

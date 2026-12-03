@@ -142,6 +142,10 @@ func _begin_day() -> void:
 		lines.append(tr("QUICK_TEST_NOTE"))
 	lines.append_array(GameState.overnight_notes)
 	GameState.overnight_notes.clear()
+	var keys_note := Settings.dropped_keys_note()
+	if keys_note != "":
+		lines.append(keys_note)
+		Settings.dropped_keys.clear()
 	var season := GameState.active_season()
 	if season:
 		lines.append(tr("SEASON_TODAY") % [tr(season.name_key), tr(season.description_key)])
@@ -154,7 +158,26 @@ func _begin_day() -> void:
 
 func _on_day_ended(summary: Dictionary) -> void:
 	_collect_day_end(summary)
+	menus["summary"].day_saved = _save_finished_day()
 	menus["summary"].show_summary(summary)
+
+
+## Fase 12, Paso 7: el día se guarda apenas termina (antes solo al pasar al día siguiente desde el resumen:
+## si el juego se cerraba en el resumen, se perdía el día). Esa partida lleva la marca day_finished: al
+## abrirla se sigue en el día siguiente, en el mismo lugar. El último día de la demo no se guarda así
+## (la demo termina en el resumen).
+## Devuelve false solo si se intentó guardar y no se pudo.
+func _save_finished_day() -> bool:
+	if not autosave or GameState.quick_test or GameState.is_demo_over():
+		return true
+	GameState.day_finished = true
+	var ok := SaveGame.save()
+	GameState.day_finished = false
+	if not ok:
+		# La partida de ayer sigue guardada; al pasar al día siguiente se intenta otra vez (y, si vuelve a
+		# fallar, se le avisa al jugador en la mañana).
+		push_warning("No se pudo guardar al terminar el día %d" % GameState.day)
+	return ok
 
 
 ## Pasa al día siguiente con lo elegido en el resumen (zona o "local:<id>").

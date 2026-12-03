@@ -185,6 +185,8 @@ var bindings := {}
 const LANGUAGES: Array[String] = ["es", "en"]
 
 var save_path := DEFAULT_SAVE_PATH
+## Acciones cuya tecla guardada se descartó al abrir porque ahora es fija: se avisa una vez, en la mañana.
+var dropped_keys: Array[String] = []
 var values := DEFAULTS.duplicate()
 ## Tope de FPS que manda sobre todo lo demás mientras se mide (prueba de rendimiento, calidad
 ## automática): -1 = ninguno, 0 = sin límite.
@@ -347,6 +349,7 @@ func save_now() -> void:
 
 func load_settings() -> void:
 	values = DEFAULTS.duplicate()
+	dropped_keys.clear()
 	var cfg := ConfigFile.new()
 	if cfg.load(save_path) != OK:
 		# Primera vez: los valores por defecto, ajustados a la pantalla y al idioma del sistema
@@ -358,8 +361,13 @@ func load_settings() -> void:
 	if cfg.has_section(CONTROLS_SECTION):
 		for action in cfg.get_section_keys(CONTROLS_SECTION):
 			var data: Variant = cfg.get_value(CONTROLS_SECTION, action)
+			# Una tecla guardada por una versión anterior que ahora es fija (por ejemplo, la Z, que desde la
+			# Fase 12 deshace en el modo construir) se descarta: esa acción vuelve a su tecla de fábrica.
 			if REBINDABLE_ACTIONS.has(action) and data is Dictionary:
-				bindings[action] = data
+				if fixed_key_owner(action, data) == "":
+					bindings[action] = data
+				else:
+					dropped_keys.append(action)
 	_apply_bindings()
 	for key: String in DEFAULTS:
 		if cfg.has_section_key(SECTION, key):
@@ -370,6 +378,9 @@ func load_settings() -> void:
 	# Quien ya jugaba eligió su calidad: la calidad automática es solo para la primera vez.
 	if not cfg.has_section_key(SECTION, "auto_quality_done"):
 		values["auto_quality_done"] = true
+	# Se guarda sin la tecla descartada: el aviso sale una sola vez.
+	if not dropped_keys.is_empty():
+		save_now()
 
 
 ## Las opciones guardadas antes de la Fase 12 G1 tienen el índice de la lista de antes (30, 60, 120, 144 y
@@ -386,6 +397,17 @@ static func migrated_fps_index(old_index: int) -> int:
 	var old_fps := OLD_FPS_LIMITS[clampi(old_index, 0, OLD_FPS_LIMITS.size() - 1)]
 	var new_index := FPS_LIMITS.find(old_fps)
 	return new_index if new_index >= 0 else FPS_LIMITS.find(0)
+
+
+## El aviso de las teclas guardadas que se descartaron por ser fijas ("" si no hay). Sale una vez, en el aviso
+## de la mañana (revisión del Paso 7: antes volvían a la de fábrica sin decir nada).
+func dropped_keys_note() -> String:
+	if dropped_keys.is_empty():
+		return ""
+	var names: PackedStringArray = []
+	for action in dropped_keys:
+		names.append(tr("ACTION_" + action.to_upper()))
+	return tr("CONTROLS_FIXED_RESET") % ", ".join(names)
 
 
 ## Valores de la primera vez: el idioma del sistema (español o inglés) y, en pantallas
@@ -677,15 +699,19 @@ func ensure_input_actions() -> void:
 	_action("build_mode", [_key(KEY_B), _joy(JOY_BUTTON_DPAD_UP)])
 	_action("build_rotate", [_key(KEY_R), _joy(JOY_BUTTON_Y)])
 	_action("build_sell", [_key(KEY_X), _key(KEY_DELETE), _joy(JOY_BUTTON_X)])
+	# Fase 12, Paso 7: deshacer en el modo construir (Z, también con Ctrl, o el gatillo izquierdo).
+	_action("build_undo", [_key(KEY_Z), _axis(JOY_AXIS_TRIGGER_LEFT, 1.0)])
 	_action("camera_left", [_key(KEY_Q), _joy(JOY_BUTTON_LEFT_SHOULDER)])
 	_action("camera_right", [_key(KEY_E), _joy(JOY_BUTTON_RIGHT_SHOULDER)])
-	# Modo construir con mando: A coloca, B cancela, cruceta elige mueble y categoría.
-	_action("build_place", [_joy(JOY_BUTTON_A)])
-	_action("build_cancel", [_joy(JOY_BUTTON_B)])
-	_action("build_prev_item", [_joy(JOY_BUTTON_DPAD_LEFT)])
-	_action("build_next_item", [_joy(JOY_BUTTON_DPAD_RIGHT)])
-	_action("build_prev_category", [_joy(JOY_BUTTON_DPAD_UP)])
-	_action("build_next_category", [_joy(JOY_BUTTON_DPAD_DOWN)])
+	# Modo construir con mando: A coloca, B cancela, cruceta elige mueble y categoría. Paso 7: también con
+	# el teclado solo (sin ratón): Enter coloca, Retroceso cancela, coma y punto eligen mueble y Re Pág y
+	# Av Pág la categoría.
+	_action("build_place", [_joy(JOY_BUTTON_A), _key(KEY_ENTER), _key(KEY_KP_ENTER)])
+	_action("build_cancel", [_joy(JOY_BUTTON_B), _key(KEY_BACKSPACE)])
+	_action("build_prev_item", [_joy(JOY_BUTTON_DPAD_LEFT), _key(KEY_COMMA)])
+	_action("build_next_item", [_joy(JOY_BUTTON_DPAD_RIGHT), _key(KEY_PERIOD)])
+	_action("build_prev_category", [_joy(JOY_BUTTON_DPAD_UP), _key(KEY_PAGEUP)])
+	_action("build_next_category", [_joy(JOY_BUTTON_DPAD_DOWN), _key(KEY_PAGEDOWN)])
 	_action("toggle_camera", [_key(KEY_V), _joy(JOY_BUTTON_Y)])
 	_action("pause", [_key(KEY_ESCAPE), _joy(JOY_BUTTON_START)])
 	_action("toggle_help", [_key(KEY_F1), _joy(JOY_BUTTON_DPAD_DOWN)])
@@ -800,7 +826,8 @@ const RESERVED_ACTIONS: Array[String] = ["pause", "toggle_fps", "stress_test", "
 
 ## Teclas fijas del modo construir (rotar, vender, girar la cámara) y las acciones reasignables
 ## que también funcionan ahí (salir y mover la cámara): no pueden compartir tecla.
-const BUILD_FIXED_ACTIONS: Array[String] = ["build_rotate", "build_sell", "camera_left", "camera_right"]
+const BUILD_FIXED_ACTIONS: Array[String] = ["build_rotate", "build_sell", "build_undo", "camera_left", "camera_right",
+	"build_place", "build_cancel", "build_prev_item", "build_next_item", "build_prev_category", "build_next_category"]
 const BUILD_MODE_ACTIONS: Array[String] = ["build_mode", "move_forward", "move_back", "move_left", "move_right"]
 
 
@@ -812,10 +839,18 @@ func binding_conflict(action: String, ev: InputEvent) -> String:
 	for other in REBINDABLE_ACTIONS:
 		if other != action and _primary_dict(other) == wanted:
 			return other
+	return fixed_key_owner(action, wanted)
+
+
+## La acción de tecla fija (pausa, F3... y, para las acciones que también funcionan en el modo construir, las
+## de ese modo) que ya usa esa tecla, o "". Esas no se pueden cambiar.
+func fixed_key_owner(action: String, wanted: Dictionary) -> String:
 	var fixed: Array = RESERVED_ACTIONS.duplicate()
 	if BUILD_MODE_ACTIONS.has(action):
 		fixed += BUILD_FIXED_ACTIONS
 	for other in fixed:
+		if not InputMap.has_action(other):
+			continue
 		for existing in InputMap.action_get_events(other):
 			if event_to_dict(existing) == wanted:
 				return other
@@ -988,6 +1023,10 @@ func get_pad_text(action: String) -> String:
 				return tr("PAD_LEFT_STICK")
 			if axis in [JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y]:
 				return tr("PAD_RIGHT_STICK")
+			if axis == JOY_AXIS_TRIGGER_LEFT:
+				return tr("PAD_LT")
+			if axis == JOY_AXIS_TRIGGER_RIGHT:
+				return tr("PAD_RT")
 	return ""
 
 

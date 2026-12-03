@@ -650,7 +650,12 @@ func _shop_objective() -> String:
 	if order:
 		return tr("GOAL_SHOP_ORDER") % order.get_text(self)
 	if delivery_desk and not delivery_desk.orders.is_empty():
-		return tr("GOAL_SHOP_DELIVERY") % delivery_desk.order_text(delivery_desk.most_urgent())
+		# El domicilio que ya está preparando el ayudante no se le pide al jugador (Paso 7).
+		var helping: Dictionary = assistant.delivery if assistant else {}
+		var next := delivery_desk.most_urgent(helping)
+		if next.is_empty():
+			return tr("GOAL_SHOP_ASSISTANT_DELIVERY") % delivery_desk.order_text(helping)
+		return tr("GOAL_SHOP_DELIVERY") % delivery_desk.order_text(next)
 	if inspection and not inspection.get_messes().is_empty():
 		# Con aseador no hace falta que el jugador limpie.
 		if cleaner:

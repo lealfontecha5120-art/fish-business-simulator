@@ -329,7 +329,8 @@ SHOP_LEVEL,nivel,level
 SHOP_INFO,Dinero: %s    Reputación: %.1f / 5,Money: %s    Reputation: %.1f / 5
 SHOP_BOUGHT,¡Compró: %s!,Bought: %s!
 STALL_SIGN,PESCADERÍA,FISH STALL
-SUMMARY_AUTOSAVE,La partida se guarda automáticamente al dormir,The game is saved automatically when you sleep
+SUMMARY_AUTOSAVE,El día ya quedó guardado (la partida se guarda sola al terminar cada día),Today is already saved (the game saves itself at the end of every day)
+SUMMARY_AUTOSAVE_RETRY,No se pudo guardar el día: se intentará otra vez al empezar mañana,Today could not be saved: the game will try again when tomorrow starts
 SUMMARY_NAPAS,Ñapas dadas: %d,Ñapas given: %d
 TOOLCAT_KNIFE,Cuchillo,Knife
 TOOLCAT_SCALER,Escamador,Scaler
@@ -452,7 +453,7 @@ TOOL_REPAIR_2,Taladro y espátula,Drill and trowel
 TOOL_REPAIR_3,Kit profesional de construcción,Professional construction kit
 BUILD_TITLE,MODO CONSTRUIR,BUILD MODE
 BUILD_MONEY,Dinero:,Money:
-BUILD_HELP,Elija un mueble abajo · Clic: colocar · R: rotar · Clic derecho: cancelar · Clic sobre un mueble: moverlo · X: vender (80 %) · WASD: mover cámara · Q/E: girar · Rueda: acercar · {build_mode}: salir,Pick an item below · Click: place · R: rotate · Right click: cancel · Click an item: move it · X: sell (80%) · WASD: move camera · Q/E: turn · Wheel: zoom · {build_mode}: exit
+BUILD_HELP,"Elija un mueble abajo · Clic: colocar · R: rotar · Clic derecho: cancelar · Clic sobre un mueble: moverlo · X: vender (80 %; lo recién comprado, todo) · Z: deshacer · WASD: mover cámara · Q/E: girar · Rueda: acercar · {build_mode}: salir","Pick an item below · Click: place · R: rotate · Right click: cancel · Click an item: move it · X: sell (80%; just bought: full price) · Z: undo · WASD: move camera · Q/E: turn · Wheel: zoom · {build_mode}: exit"
 BUILD_CHECKLIST,Para abrir la pescadería:,To open the fish shop:
 BUILD_ATTRACTIVENESS,Atractivo: %d puntos,Attractiveness: %d points
 BUILD_READY,¡Lista para abrir! Elija 'Abrir' en el resumen del día,Ready to open! Choose 'Open' in the day summary
@@ -564,12 +565,12 @@ HOWTO_FIRST_DAY,"1. Compre pescado y hielo al mayorista (el camión blanco, cruz
 2. Revise sus precios en la pizarra junto a la carretilla.
 3. Cuando llegue un cliente, ponga en la tabla el pescado que pide y {hold_lc} para prepararlo.
 4. Tome el pescado listo y entrégueselo.
-5. A las 14:00 termina el día: vea cuánto ganó y elija dónde trabajar mañana (la partida se guarda al dormir).
+5. A las 14:00 termina el día: vea cuánto ganó y elija dónde trabajar mañana (la partida se guarda sola al terminar el día).
 El objetivo de arriba a la derecha siempre dice qué hacer; si se pierde, una flecha dorada le señala qué usar.","1. Buy fish and ice from the wholesaler (the white truck across the street).
 2. Check your prices on the board next to the cart.
 3. When a customer arrives, put the fish they want on the board and {hold_lc} to prepare it.
 4. Take the ready fish and hand it over.
-5. At 14:00 the day ends: see how much you earned and choose where to work tomorrow (the game saves when you sleep).
+5. At 14:00 the day ends: see how much you earned and choose where to work tomorrow (the game saves itself when the day ends).
 The goal at the top right always tells you what to do; if you get lost, a golden arrow points at what to use."
 HOWTO_CONTROLS_TITLE,Controles,Controls
 HOWTO_CONTROLS,"{move_forward}/{move_left}/{move_back}/{move_right}: moverse · {sprint}: correr · {jump}: saltar · Ratón: mirar · {toggle_camera}: primera o tercera persona
@@ -641,9 +642,9 @@ STAFF_FIRED,%s ya no trabaja con usted,%s no longer works for you
 STAFF_ASSISTANT_IDLE,Ayudante: esperando clientes,Assistant: waiting for customers
 STAFF_ASSISTANT_WORKING,Ayudante: preparando %s,Assistant: preparing %s
 EMPLOYEE_ASSISTANT,Ayudante de mostrador,Counter assistant
-EMPLOYEE_ASSISTANT_DESC,"Atiende solo a los clientes de la fila con el pescado de las vitrinas y neveras. Es más lento que usted, pero no se cansa. Los regateos los decide usted.","Serves customers in line using fish from the cases and fridges. Slower than you, but never gets tired. You still decide on haggling."
+EMPLOYEE_ASSISTANT_DESC,"Atiende a los clientes de la fila con el pescado de las vitrinas y neveras y, cuando no hay nadie en la fila, prepara los domicilios (si prefiere hacerlos usted, podrá cambiarle la orden). Es más lento que usted, pero no se cansa. Los regateos los decide usted.","Serves customers in line using fish from the cases and fridges and, when nobody is in line, prepares deliveries (if you would rather do them yourself, you will be able to change the assistant's orders). Slower than you, but never gets tired. You still decide on haggling."
 EMPLOYEE_COURIER,Domiciliario con moto,Delivery rider with motorbike
-EMPLOYEE_COURIER_DESC,"Habilita los domicilios: llegan pedidos por teléfono, usted los prepara y los deja en la canasta de domicilios.","Enables home deliveries: orders come in by phone, you prepare them and leave them in the delivery basket."
+EMPLOYEE_COURIER_DESC,"Habilita los domicilios: llegan pedidos por teléfono, usted (o su ayudante) los prepara y los deja en la canasta de domicilios, y él los lleva.","Enables home deliveries: orders come in by phone, you (or your assistant) prepare them and leave them in the delivery basket, and the rider takes them."
 EMPLOYEE_UNKNOWN,No existe,Unknown
 EMPLOYEE_ALREADY_HIRED,Ya trabaja con usted,Already hired
 EMPLOYEE_NEEDS_SHOP,Necesita una pescadería lista,Needs a ready fish shop
@@ -665,7 +666,6 @@ DELIVERY_TITLE,DOMICILIOS,DELIVERIES
 DELIVERY_NONE,Sin pedidos por ahora,No orders right now
 DELIVERY_LINE,%s · %d min,%s · %d min
 DELIVERY_RESTAURANT_TAG,[Restaurante],[Restaurant]
-DELIVERY_COURIER_AWAY,El domiciliario está repartiendo,The rider is out delivering
 GOAL_SHOP_DELIVERY,Domicilio pendiente: %s. Prepárelo y déjelo en la canasta,Pending delivery: %s. Prepare it and leave it in the basket
 SUMMARY_DELIVERIES,Domicilios entregados: %d (%s) · cancelados: %d,Deliveries completed: %d (%s) · cancelled: %d
 SHOP_MESS_CLEAN,{hold}: limpiar escamas y sangre (%d %%),{hold}: clean scales and blood (%d %%)
@@ -794,6 +794,8 @@ CONTROLS_PRESS_KEY,Pulse una tecla...,Press a key...
 CONTROLS_PRESS_KEY_FOR,Pulse la tecla nueva para: %s (Esc cancela),Press the new key for: %s (Esc cancels)
 CONTROLS_CANCELLED,No se cambió nada,Nothing changed
 CONTROLS_CONFLICT,Esa tecla ya la usa: %s. Cambie esa primero,That key is already used by: %s. Change that one first
+CONTROLS_CONFLICT_FIXED,Esa tecla es fija: la usa %s. Elija otra,That key is fixed: %s uses it. Choose another one
+CONTROLS_FIXED_RESET,"Teclas que volvieron a las de fábrica porque la que tenían ahora es fija: %s. Puede cambiarlas en Opciones, Cambiar teclas.","Keys reset to default because the one you used is now fixed: %s. You can change them in Options, Change keys."
 CONTROLS_DONE,%s ahora usa: %s,%s now uses: %s
 KEY_MOUSE_LEFT,Clic izquierdo,Left click
 KEY_MOUSE_RIGHT,Clic derecho,Right click
@@ -839,7 +841,7 @@ KEYNAME_BACKSPACE,Retroceso,Backspace
 KEYNAME_CTRL,Ctrl,Ctrl
 HUD_PHOTO_MODE_OFF,Modo foto apagado (F10 lo vuelve a activar),Photo mode off (F10 turns it on again)
 HUD_SCREENSHOT_SAVED,Captura guardada en: %s,Screenshot saved to: %s
-BUILD_HELP_PAD,"Mando: cruceta ←/→ mueble, ↑/↓ categoría · A: colocar (o levantar el mueble del centro) · B: cancelar · Y: rotar · X: vender · LB/RB: girar · Start: salir","Gamepad: D-pad ←/→ item, ↑/↓ category · A: place (or pick up the item in the center) · B: cancel · Y: rotate · X: sell · LB/RB: turn · Start: exit"
+BUILD_HELP_PAD,"Mando: cruceta ←/→ mueble, ↑/↓ categoría · A: colocar (o levantar el mueble del centro) · B: cancelar · Y: rotar · X: vender · LT: deshacer · LB/RB: girar · Start: salir","Gamepad: D-pad ←/→ item, ↑/↓ category · A: place (or pick up the item in the center) · B: cancel · Y: rotate · X: sell · LT: undo · LB/RB: turn · Start: exit"
 PROMPT_STORE_FISH_SHOP,{interact}: guardar el pescado aquí,{interact}: store the fish here
 SHOP_STORAGE_FULL,Las neveras y vitrinas están llenas,The fridges and display cases are full
 BUILD_EMPTY_STORAGE_FIRST,No se puede vender: el pescado que tiene adentro no cabría en las demás neveras y vitrinas. Véndalo o páselo primero,Can't sell it: the fish inside wouldn't fit in your other fridges and cases. Sell or move it first
@@ -1005,3 +1007,37 @@ DECK_PRESET_NOTICE,"Nivel Steam Deck: calidad Media al 75 % con AMD FSR 1 y 40 F
 LOADING,Cargando…,Loading…
 LOCAL_NEEDS_FIRST_LOCAL,Es para una segunda pescadería. Primero termine de arreglar: %s,This one is for a second fish shop. First finish fixing up: %s
 MAP_REQUIRES_LOCAL,Para una segunda pescadería (antes arregle: %s),For a second fish shop (fix up first: %s)
+ACTION_BUILD_UNDO,Deshacer (modo construir),Undo (build mode)
+PAD_LT,LT,LT
+PAD_RT,RT,RT
+BUILD_UNDO_NOTHING,No hay nada que deshacer.,Nothing to undo.
+BUILD_UNDO_BUY,"Deshecho (%s): se devolvió todo, +%s.","Undone (%s): full refund, +%s."
+BUILD_UNDO_SELL,"Deshecho (%s): vuelve a su lugar, −%s.","Undone (%s): back in place, −%s."
+BUILD_UNDO_MOVE,Deshecho (%s): vuelve a donde estaba.,Undone (%s): back where it was.
+BUILD_UNDO_FLOOR,"Deshecho: vuelve el piso de antes, +%s.","Undone: the previous floor is back, +%s."
+BUILD_UNDO_BLOCKED,No se puede deshacer: algo ocupa ese lugar.,Can't undo: something is in the way.
+WHOLESALE_REPEAT,Repetir el último pedido,Repeat last order
+WHOLESALE_REPEAT_ROW,Último pedido: %s (≈ %s hoy),Last order: %s (≈ %s today)
+WHOLESALE_REPEATED,Pedido repetido: %s.,Order repeated: %s.
+WHOLESALE_REPEAT_NOTHING,Ya tiene lo del último pedido o no cabe más.,You already have your last order or there is no more room.
+WHOLESALE_ORDER_ICE,Hielo,Ice
+WHOLESALE_ORDER_LEMONS,Limones,Limes
+STAFF_ORDERS_ASSISTANT,Orden para el ayudante:,Orders for the assistant:
+STAFF_ORDER_LINE,Solo la fila,Only the line
+STAFF_ORDER_LINE_DELIVERIES,La fila y los domicilios,The line and deliveries
+STAFF_ORDER_LINE_HELP,Atiende a los clientes de la fila; los domicilios los prepara usted.,Serves customers in line; you prepare the deliveries.
+STAFF_ORDER_LINE_DELIVERIES_HELP,"Atiende a la fila y, cuando no hay a quién atender, prepara los domicilios con el pescado del local y los deja en la canasta.","Serves the line and, when nobody is waiting, prepares deliveries with the shop's fish and leaves them in the basket."
+STAFF_ORDER_SET,Orden del ayudante: %s.,Assistant's orders: %s.
+STAFF_ASSISTANT_DELIVERY,Ayudante: preparando un domicilio (%s),Assistant: preparing a delivery (%s)
+STAFF_COURIER_IDLE,Domiciliario: esperando pedidos,Delivery rider: waiting for orders
+STAFF_COURIER_WAITING,Domiciliario: pedidos por preparar (%d),Delivery rider: orders to prepare (%d)
+STAFF_COURIER_AWAY,Domiciliario: entregando (vuelve en %d min),Delivery rider: out delivering (back in %d min)
+BUILD_LOW_FISH_MONEY,Ojo: le quedan %s y su pedido de pescado de siempre cuesta unos %s (puede deshacer la compra).,Careful: you have %s left and your usual fish order costs about %s (you can undo the purchase).
+BUILD_HELP_KEYS,Teclado sin ratón: coma y punto: mueble · Re Pág/Av Pág: categoría · Enter: colocar (o levantar el mueble del centro) · Retroceso: cancelar · R: rotar · X: vender · Z: deshacer · WASD: mover cámara · Q/E: girar · {build_mode}: salir,Keyboard without mouse: comma and period: item · PgUp/PgDn: category · Enter: place (or pick up the item in the center) · Backspace: cancel · R: rotate · X: sell · Z: undo · WASD: move camera · Q/E: turn · {build_mode}: exit
+ACTION_BUILD_PLACE,Colocar mueble sin ratón (modo construir),Place item without mouse (build mode)
+ACTION_BUILD_CANCEL,Cancelar sin ratón (modo construir),Cancel without mouse (build mode)
+ACTION_BUILD_PREV_ITEM,Mueble anterior (modo construir),Previous item (build mode)
+ACTION_BUILD_NEXT_ITEM,Mueble siguiente (modo construir),Next item (build mode)
+ACTION_BUILD_PREV_CATEGORY,Categoría anterior (modo construir),Previous category (build mode)
+ACTION_BUILD_NEXT_CATEGORY,Categoría siguiente (modo construir),Next category (build mode)
+GOAL_SHOP_ASSISTANT_DELIVERY,Su ayudante está preparando el domicilio (%s). Atienda la fila o espere,Your assistant is preparing the delivery (%s). Serve the line or wait

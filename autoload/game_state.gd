@@ -75,6 +75,18 @@ var forecast: Weather = Weather.SUNNY
 ## Noticias del mayorista de hoy y de mañana: [{"type": "deal"/"shortage", "species": id}]
 var market_news: Array = []
 var next_market_news: Array = []
+## Fase 12, Paso 7: la partida también se guarda al terminar el día (antes del resumen) con esta marca;
+## al abrirla se sigue en el día siguiente, en el mismo lugar (ver resume_finished_day). Solo es true
+## mientras se escribe ese archivo.
+var day_finished := false
+## Fase 12, Paso 7: lo que se compró hoy en el mayorista ({id de especie: pescados, "ice": bolsas, "lemons":
+## paquetes}) y el último pedido de un día anterior, para "Repetir el último pedido".
+var today_order := {}
+var last_order := {}
+## Fase 12, Paso 7: la orden del ayudante: "line" (solo la fila) o "line_deliveries" (la fila y, cuando no
+## hay a quién atender, los domicilios).
+const ASSISTANT_ORDERS: Array[String] = ["line", "line_deliveries"]
+var assistant_order := "line_deliveries"
 ## Eventos en la calle de hoy: [{"type": "inspection"/"thief"/"tourist_bus", "minute": int, "fired": bool}]
 var street_events: Array = []
 ## Precio del mayorista hoy, por id de especie (US$/kg).
@@ -216,6 +228,10 @@ func new_game() -> void:
 	forecast = _roll_weather()
 	market_news = []
 	next_market_news = []
+	day_finished = false
+	today_order = {}
+	last_order = {}
+	assistant_order = "line_deliveries"
 	stats = _empty_stats()
 	day_running = false
 	game_active = true
@@ -250,6 +266,10 @@ func end_day() -> void:
 		return
 	day_running = false
 	tutorial["day_done"] = true
+	# El pedido de hoy queda como "el último pedido" (si hoy no se compró nada, sigue el de antes).
+	if not today_order.is_empty():
+		last_order = today_order.duplicate()
+	today_order = {}
 	next_market_news = _roll_market_news()
 	day_closing.emit()
 	_merge_day_into_lifetime()
@@ -522,6 +542,51 @@ func earn(amount: float, category: String) -> void:
 	stats[category] = stats.get(category, 0.0) + amount
 	money_changed.emit(money)
 
+
+## Anota una compra del mayorista en el pedido de hoy (Paso 7: "Repetir el último pedido").
+func note_order(key: String, count: int) -> void:
+	if count > 0:
+		today_order[key] = int(today_order.get(key, 0)) + count
+
+
+## Deja al menos `count` de eso en el pedido de hoy aunque no se haya comprado (los limones que sobraron: el
+## pedido de mañana los sigue trayendo).
+func keep_in_order(key: String, count: int) -> void:
+	if count > int(today_order.get(key, 0)):
+		today_order[key] = count
+
+
+## Lo que cuesta hoy, aquí, el último pedido del mayorista (los pescados de esta zona, el hielo y los
+## limones), o 0 si no hay. Para el aviso del modo construir y "Repetir el último pedido" (Paso 7).
+func last_order_cost(with_ice := true) -> float:
+	var cost := 0.0
+	for s in get_zone_species():
+		cost += get_wholesale_price(s.id) * s.average_weight() * int(last_order.get(s.id, 0))
+	if with_ice:
+		cost += balance.ice_bag_price * int(last_order.get("ice", 0))
+	cost += balance.lemon_pack_price * int(last_order.get("lemons", 0))
+	return cost
+
+
+## Deshace un gasto (Fase 12, Paso 7: deshacer en el modo construir): devuelve la plata y la quita de los
+## gastos de hoy, como si no se hubiera gastado.
+func refund(amount: float, category: String) -> void:
+	if not is_finite(amount) or amount <= 0.0:
+		return
+	money += amount
+	stats[category] = maxf(float(stats.get(category, 0.0)) - amount, 0.0)
+	money_changed.emit(money)
+
+
+## Deshace un ingreso (deshacer una venta en el modo construir): se devuelve lo recibido y se quita de los
+## ingresos de hoy. Si no alcanza la plata, no hace nada y devuelve false.
+func take_back(amount: float, category: String) -> bool:
+	if not is_finite(amount) or amount < 0.0 or not can_afford(amount):
+		return false
+	money -= amount
+	stats[category] = maxf(float(stats.get(category, 0.0)) - amount, 0.0)
+	money_changed.emit(money)
+	return true
 
 static func format_money(amount: float) -> String:
 	if amount < -0.005:
@@ -1340,6 +1405,11 @@ func to_save_dict() -> Dictionary:
 		"employees": employees.duplicate(), "lifetime": lifetime.duplicate(), "missions_done": missions_done.duplicate(),
 		"history": history.duplicate(true),
 		"hints": hints_seen.duplicate(),
+		# Fase 12, Paso 7: partida guardada al terminar el día (y las noticias de mañana, que ya salieron).
+		"day_finished": day_finished, "next_market_news": next_market_news.duplicate(true),
+		"last_order": last_order.duplicate(), "assistant_order": assistant_order,
+		# El lugar que abre al seguir una partida guardada al terminar el día (para la lista de partidas).
+		"next_place": next_place_entry() if day_finished else {},
 		# Hora exacta de guardado: "Continuar" abre la ranura que se guardó por última vez.
 		"saved_at": Time.get_unix_time_from_system(),
 	}
@@ -1367,6 +1437,17 @@ func from_save_dict(data: Dictionary) -> bool:
 	weather = clampi(int(_num(data.get("weather"), 0.0)), 0, 2) as Weather
 	forecast = clampi(int(_num(data.get("forecast"), 0.0)), 0, 2) as Weather
 	market_news = data.get("market_news", [])
+	var saved_next_news: Variant = data.get("next_market_news", [])
+	next_market_news = (saved_next_news as Array).duplicate(true) if saved_next_news is Array else []
+	day_finished = bool(data.get("day_finished", false))
+	var saved_order: Variant = data.get("last_order", {})
+	if saved_order is Dictionary:
+		for key: Variant in saved_order:
+			var count := int(_num((saved_order as Dictionary)[key], 0.0))
+			if count > 0 and (get_species(str(key)) or str(key) in ["ice", "lemons"]):
+				last_order[str(key)] = mini(count, 99)
+	var saved_assistant := str(data.get("assistant_order", "line_deliveries"))
+	assistant_order = saved_assistant if ASSISTANT_ORDERS.has(saved_assistant) else "line_deliveries"
 	for id in data.get("sell_prices", {}):
 		if get_species(id):
 			set_sell_price(id, _num(data["sell_prices"][id], get_species(id).reference_price_per_kg))
@@ -1416,6 +1497,41 @@ func from_save_dict(data: Dictionary) -> bool:
 		if get_tool(c, level):
 			tool_levels[c] = level
 	return true
+
+
+## Fase 12, Paso 7: una partida guardada al terminar el día (antes del resumen) sigue en el día siguiente,
+## en el lugar que proponía el resumen, como si se hubiera pasado de día sin elegir otro. Devuelve true si
+## pasó de día.
+func resume_finished_day() -> bool:
+	if not day_finished:
+		return false
+	day_finished = false
+	advance_day(default_next_choice())
+	return true
+
+
+## El lugar de mañana si no se elige otro, como lo anota el libro de cuentas ({place, mode}): lo que muestra la
+## lista de partidas de una partida guardada al terminar el día (revisión del Paso 7).
+func next_place_entry() -> Dictionary:
+	var choice := default_next_choice()
+	if choice.begins_with(LOCAL_CHOICE_PREFIX):
+		var local_id := choice.trim_prefix(LOCAL_CHOICE_PREFIX)
+		var l := get_local(local_id)
+		return {"place": local_id, "mode": "home" if l and l.kind == "home" else "renovate"}
+	if choice.begins_with(SHOP_CHOICE_PREFIX):
+		return {"place": choice.trim_prefix(SHOP_CHOICE_PREFIX), "mode": "shop"}
+	return {"place": choice, "mode": ""}
+
+
+## Dónde se trabaja mañana si no se elige otro lugar (lo que propone el resumen de la noche): la obra si el
+## local no está terminado, la pescadería si puede abrir y, si no, la calle de la zona (también después de un
+## día en la casa).
+func default_next_choice() -> String:
+	if activity_mode == "renovate" and not get_property(activity).completed:
+		return LOCAL_CHOICE_PREFIX + activity
+	if is_shop_open() and shop_readiness(activity).ready:
+		return SHOP_CHOICE_PREFIX + activity
+	return zone_id
 
 
 # --- Eventos ----------------------------------------------------------

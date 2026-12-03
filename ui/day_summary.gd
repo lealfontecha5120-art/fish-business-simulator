@@ -6,6 +6,9 @@ extends GameMenu
 signal next_day_requested(zone_id: String)
 
 var selected_zone := ""
+## Si el día quedó guardado al terminar (lo pone el lugar antes de mostrar el resumen; si falló, el resumen
+## dice que se intentará otra vez al empezar mañana).
+var day_saved := true
 
 var _title: Label
 var _body: Label
@@ -116,11 +119,7 @@ func _on_next_day() -> void:
 
 
 func show_summary(s: Dictionary) -> void:
-	selected_zone = GameState.zone_id
-	if GameState.activity_mode == "renovate" and not GameState.get_property(GameState.activity).completed:
-		selected_zone = GameState.LOCAL_CHOICE_PREFIX + GameState.activity
-	elif GameState.is_shop_open() and GameState.shop_readiness(GameState.activity).ready:
-		selected_zone = GameState.SHOP_CHOICE_PREFIX + GameState.activity
+	selected_zone = GameState.default_next_choice()
 	_message.text = ""
 	_body.add_theme_font_size_override("font_size", UIStyle.SIZE_TEXT)
 	_title.text = tr("SUMMARY_TITLE") % [s["day"], GameState.get_weekday_name(s["day"]),
@@ -272,7 +271,10 @@ func _refresh_plan() -> void:
 	var mission := GameState.next_mission()
 	if mission:
 		plan.append(mission_line(mission))
-	plan.append(tr("QUICK_TEST_NO_SAVE") if GameState.quick_test else tr("SUMMARY_AUTOSAVE"))
+	if GameState.quick_test:
+		plan.append(tr("QUICK_TEST_NO_SAVE"))
+	else:
+		plan.append(tr("SUMMARY_AUTOSAVE") if day_saved else tr("SUMMARY_AUTOSAVE_RETRY"))
 	if GameState.is_demo_over():
 		plan.remove_at(plan.size() - 1)  # en la demo, el último día no se guarda
 		plan.append("")

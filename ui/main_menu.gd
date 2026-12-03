@@ -238,8 +238,18 @@ static func slot_text(n: int, data: Dictionary, used: bool) -> String:
 		return TranslationServer.translate("SLOT_BROKEN" if used else "SLOT_EMPTY") % n
 	var place := str(data.get("activity", ""))
 	var entry := {"place": place if place != "" else str(data.get("zone_id", "barrio")), "mode": str(data.get("activity_mode", ""))}
-	return TranslationServer.translate("SLOT_INFO") % [n, int(data.get("day", 1)),
+	# Guardada al terminar el día: el lugar que abre al seguir, no el del día que terminó (revisión del Paso 7).
+	var next: Variant = data.get("next_place", {})
+	if bool(data.get("day_finished", false)) and next is Dictionary and str(next.get("place", "")) != "":
+		entry = {"place": str(next.place), "mode": str(next.get("mode", ""))}
+	return TranslationServer.translate("SLOT_INFO") % [n, shown_day(data),
 		GameState.format_money(float(data.get("money", 0.0))), GameState.history_place_name(entry)]
+
+
+## El día con que sigue una partida: si se guardó al terminar el día (Paso 7), el siguiente. Es el que se muestra
+## en Continuar, en la lista de partidas y en las preguntas de reemplazar y borrar.
+static func shown_day(data: Dictionary) -> int:
+	return int(data.get("day", 1)) + (1 if bool(data.get("day_finished", false)) else 0)
 
 
 func load_slot(n: int) -> void:
@@ -253,15 +263,13 @@ func load_slot(n: int) -> void:
 
 func choose_new_slot(n: int) -> void:
 	if SaveGame.slot_exists(n):
-		var day := int(SaveGame.read_slot(n).get("day", 1))
-		_ask(tr("SLOT_CONFIRM_REPLACE") % [n, day], _start_new_game.bind(n))
+		_ask(tr("SLOT_CONFIRM_REPLACE") % [n, shown_day(SaveGame.read_slot(n))], _start_new_game.bind(n))
 	else:
 		_start_new_game(n)
 
 
 func ask_delete_slot(n: int) -> void:
-	var day := int(SaveGame.read_slot(n).get("day", 1))
-	_ask(tr("SLOT_CONFIRM_DELETE") % [n, day], func() -> void:
+	_ask(tr("SLOT_CONFIRM_DELETE") % [n, shown_day(SaveGame.read_slot(n))], func() -> void:
 		SaveGame.delete_slot(n)
 		open_slots("load"))
 
@@ -324,7 +332,7 @@ func _refresh() -> void:
 	# Visible si hay alguna partida, aunque esté dañada (así se puede borrar).
 	_load_button.visible = _any_slot_used()
 	if not data.is_empty():
-		_continue_button.text = tr("MENU_CONTINUE_DAY") % int(data.get("day", 1))
+		_continue_button.text = tr("MENU_CONTINUE_DAY") % shown_day(data)
 		_grab_later(_continue_button)
 	else:
 		_grab_later(_new_button)

@@ -126,9 +126,12 @@ func _test_build_mode() -> void:
 		check(build.place(), "colocar %s" % tr(GameState.get_furniture(item[0]).name_key))
 	build.cancel()
 	check(GameState.shop_readiness(LOCAL).ready, "la pescadería queda lista para abrir")
+	# Fase 12, Paso 7: lo recién comprado se devuelve completo; al salir y volver a entrar, ya cuenta como usado.
+	build.exit()
+	check(build.enter(), "se puede volver a entrar al modo construir")
 	var refund := build.sell(build.placed.back())
 	check(is_equal_approx(refund, 90.0 * BuildMode.SELL_BACK) and not GameState.shop_readiness(LOCAL).ready,
-		"vender la caja devuelve el 80 % y ya no está lista")
+		"vender la caja (comprada antes de entrar) devuelve el 80 % y ya no está lista")
 	money = GameState.money
 	check(build.apply_floor(GameState.get_furniture("floor_blue")) and GameState.money < money
 		and (site.get_node("Room/Floor") as GreyboxBlock).color == GameState.get_furniture("floor_blue").floor_color,

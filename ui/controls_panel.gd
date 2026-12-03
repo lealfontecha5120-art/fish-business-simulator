@@ -122,7 +122,9 @@ func try_assign(event: InputEvent) -> bool:
 	var action := _waiting_for
 	var conflict := Settings.binding_conflict(action, event)
 	if conflict != "":
-		_message.text = tr("CONTROLS_CONFLICT") % tr("ACTION_" + conflict.to_upper())
+		# Si la usa una tecla fija (la pausa o una del modo construir), no se puede "cambiar esa primero".
+		var text_key := "CONTROLS_CONFLICT" if Settings.REBINDABLE_ACTIONS.has(conflict) else "CONTROLS_CONFLICT_FIXED"
+		_message.text = tr(text_key) % tr("ACTION_" + conflict.to_upper())
 	elif Settings.rebind(action, event):
 		_message.text = tr("CONTROLS_DONE") % [tr("ACTION_" + action.to_upper()), Settings.get_binding_text(action, false)]
 	_waiting_for = ""
