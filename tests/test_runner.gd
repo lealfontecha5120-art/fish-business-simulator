@@ -14,6 +14,27 @@ const TEST_SETTINGS_PATH := "user://test_settings_runner.cfg"
 
 var _passed := 0
 var _failed := 0
+## Errores de script durante las pruebas: una prueba que se cae a la mitad no llega a sus "check", y antes el
+## total salía limpio igual. Cada uno cuenta como un fallo (revisión del Paso 8, ronda 3).
+var _script_errors := ScriptErrorCounter.new()
+
+
+## Registro del motor que solo cuenta los errores de script; no cuenta los push_error ni los avisos que
+## algunas pruebas provocan a propósito (por ejemplo, las de partidas dañadas). El motor puede llamarlo
+## desde otro hilo.
+class ScriptErrorCounter extends Logger:
+	var count := 0
+	var _mutex := Mutex.new()
+
+	func _log_error(_function: String, _file: String, _line: int, _code: String, _rationale: String,
+			_editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type == ERROR_TYPE_SCRIPT:
+			_mutex.lock()
+			count += 1
+			_mutex.unlock()
+
+	func _log_message(_message: String, _error: bool) -> void:
+		pass
 
 
 func _ready() -> void:
@@ -41,6 +62,7 @@ func _wait_physics(frames: int) -> void:
 func _run_all() -> void:
 	# Con argumentos (por ejemplo "-- fase8") solo corren las suites que los contienen.
 	var only := OS.get_cmdline_user_args()
+	OS.add_logger(_script_errors)
 	# Los logros de las pruebas van a un archivo aparte (no tocan los del jugador).
 	GameState.achievements_path = "user://test_logros.json"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.achievements_path))
@@ -70,6 +92,10 @@ func _run_all() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.achievements_path))
 	Settings.flush()
 	_remove_test_files()
+	OS.remove_logger(_script_errors)
+	if _script_errors.count > 0:
+		_failed += _script_errors.count
+		printerr("  FALLO  %d errores de script: una prueba se cayó a la mitad (ver \"SCRIPT ERROR\" arriba)" % _script_errors.count)
 	print("== Resultado: %d OK, %d fallos ==" % [_passed, _failed])
 	get_tree().quit(1 if _failed > 0 else 0)
 

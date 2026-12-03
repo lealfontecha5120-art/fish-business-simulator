@@ -101,6 +101,13 @@ const DEFAULTS := {
 	"gfx_fog": 1,
 	"gfx_draw_distance": 1,
 	"gfx_crowd": 1,
+	# Accesibilidad (Fase 12, Paso 8): colores que se distinguen con daltonismo (azul y naranja en vez
+	# de verde y rojo), menos movimiento y sin destellos, subtítulos de los sonidos importantes y la
+	# velocidad de la cámara con el mando.
+	"colorblind": false,
+	"reduce_motion": false,
+	"subtitles": false,
+	"pad_sensitivity": 1.0,
 }
 
 ## Gráficos por calidad (Baja, Media, Alta, Ultra). Baja se queda liviana: sin MSAA, sombra de
@@ -172,6 +179,7 @@ const RANGES := {
 	"volume_music": [0.0, 1.0],
 	"volume_sfx": [0.0, 1.0],
 	"ui_scale": [0.85, 1.4],
+	"pad_sensitivity": [0.3, 3.0],
 }
 
 const CONTROLS_SECTION := "controls"
@@ -937,6 +945,8 @@ func _take_from_others(action: String) -> void:
 ## Cambia las marcas {acción} de un texto por su tecla actual, por ejemplo "{interact}: soltar" → "E: soltar"
 ## (con mando, "X: soltar"). También {hold} ("Mantenga clic" o "Mantenga X"), {tap} ("Haga clic" o
 ## "Pulse X"), {right_click} ("Clic derecho" o "RB") y sus versiones en minúscula (_lc).
+## Los botones del mando que no son de una acción reasignable van con {pad_lb}, {pad_rb}, {pad_lt},
+## {pad_rt}, {pad_back} y {pad_start}: siempre el nombre del botón ("RB", o "R1" en la Steam Deck).
 ## `force_keyboard`: siempre las teclas (por ejemplo, la página "Cómo jugar", que explica ambos).
 func key_text(text: String, force_keyboard := false) -> String:
 	if not "{" in text:
@@ -957,6 +967,8 @@ func key_text(text: String, force_keyboard := false) -> String:
 			"{right_click}": right if pad else _throw_text(false),
 			"{right_click_lc}": right if pad else _throw_text(true),
 		}
+		for token: String in PAD_TOKENS:
+			words[token] = pad_name(PAD_TOKENS[token])
 		for token: String in words:
 			text = text.replace(token, words[token])
 	return text
@@ -996,7 +1008,7 @@ func _throw_text(lowercase: bool) -> String:
 ## Un roce del panel táctil de la Steam Deck no las cambia.
 const MOUSE_SWITCH_PIXELS := 14.0
 
-## Nombre de cada botón del mando (como en un mando de Xbox o la Steam Deck).
+## Nombre de cada botón del mando (como en un mando de Xbox; en la Steam Deck, con sus nombres).
 const PAD_BUTTON_KEYS := {
 	JOY_BUTTON_A: "PAD_A", JOY_BUTTON_B: "PAD_B", JOY_BUTTON_X: "PAD_X", JOY_BUTTON_Y: "PAD_Y",
 	JOY_BUTTON_LEFT_SHOULDER: "PAD_LB", JOY_BUTTON_RIGHT_SHOULDER: "PAD_RB",
@@ -1007,6 +1019,25 @@ const PAD_BUTTON_KEYS := {
 }
 
 
+## En la Steam Deck los gatillos, los botones de arriba y los de en medio se llaman distinto que en un
+## mando de Xbox (L1 y no LB, el botón ☰ y no Start). Steam pone SteamDeck=1 al abrir el juego ahí.
+const DECK_BUTTON_KEYS := {
+	"PAD_LB": "PAD_DECK_L1", "PAD_RB": "PAD_DECK_R1", "PAD_LT": "PAD_DECK_L2", "PAD_RT": "PAD_DECK_R2",
+	"PAD_BACK": "PAD_DECK_VIEW", "PAD_START": "PAD_DECK_MENU",
+}
+var on_steam_deck := OS.get_environment("SteamDeck") == "1"
+## Marcas de los textos de ayuda que nombran un botón del mando (ver key_text).
+const PAD_TOKENS := {
+	"{pad_lb}": "PAD_LB", "{pad_rb}": "PAD_RB", "{pad_lt}": "PAD_LT", "{pad_rt}": "PAD_RT",
+	"{pad_back}": "PAD_BACK", "{pad_start}": "PAD_START",
+}
+
+
+## El nombre de un botón del mando (con el de la Steam Deck si el juego corre en ella).
+func pad_name(key: String) -> String:
+	return tr(DECK_BUTTON_KEYS.get(key, key) if on_steam_deck else key)
+
+
 ## El botón (o stick) del mando de una acción, por ejemplo "X" o "Stick izquierdo" ("" si no tiene).
 func get_pad_text(action: String) -> String:
 	if not InputMap.has_action(action):
@@ -1015,7 +1046,7 @@ func get_pad_text(action: String) -> String:
 		if ev is InputEventJoypadButton:
 			var key: String = PAD_BUTTON_KEYS.get((ev as InputEventJoypadButton).button_index, "")
 			if key != "":
-				return tr(key)
+				return pad_name(key)
 	for ev in InputMap.action_get_events(action):
 		if ev is InputEventJoypadMotion:
 			var axis := (ev as InputEventJoypadMotion).axis
@@ -1024,9 +1055,9 @@ func get_pad_text(action: String) -> String:
 			if axis in [JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y]:
 				return tr("PAD_RIGHT_STICK")
 			if axis == JOY_AXIS_TRIGGER_LEFT:
-				return tr("PAD_LT")
+				return pad_name("PAD_LT")
 			if axis == JOY_AXIS_TRIGGER_RIGHT:
-				return tr("PAD_RT")
+				return pad_name("PAD_RT")
 	return ""
 
 

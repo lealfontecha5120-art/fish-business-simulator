@@ -54,7 +54,7 @@ func _physics_process(delta: float) -> void:
 
 func show_result(score: int, passed: bool) -> void:
 	_label.text = tr("SHOP_INSPECTOR_RESULT") % score
-	_label.modulate = Color(0.5, 1.0, 0.5) if passed else Color(1.0, 0.45, 0.4)
+	_label.modulate = UIStyle.good(Color(0.5, 1.0, 0.5)) if passed else UIStyle.bad(Color(1.0, 0.45, 0.4))
 
 
 func get_interaction_text() -> String:

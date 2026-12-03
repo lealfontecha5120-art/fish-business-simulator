@@ -83,10 +83,13 @@ func _animate_in() -> void:
 	if panel == null:
 		return
 	modulate.a = 0.0
-	panel.pivot_offset = panel.size * 0.5
-	panel.scale = Vector2(0.96, 0.96)
 	var t := create_tween().set_parallel(true)
 	t.tween_property(self, "modulate:a", 1.0, 0.14)
+	# Con "Reducir movimiento y destellos" el menú solo aparece, sin el pequeño rebote.
+	if UIStyle.reduce_motion():
+		return
+	panel.pivot_offset = panel.size * 0.5
+	panel.scale = Vector2(0.96, 0.96)
 	t.tween_property(panel, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 

@@ -128,6 +128,8 @@ func get_height() -> float:
 func _process(delta: float) -> void:
 	if not visible or _target == null or not is_instance_valid(_target):
 		return
-	_time += delta
+	# Con "Reducir movimiento y destellos" la flecha se queda quieta (ni flota ni gira).
+	if not UIStyle.reduce_motion():
+		_time += delta
 	global_position = _target.global_position + Vector3(0, _height + sin(_time * 3.0) * BOB, 0)
 	_mesh.rotation.y = _time * 1.5

@@ -55,6 +55,17 @@ func run() -> void:
 	await _test_assistant_orders()
 	await _test_assistant_keeps_queue_fish()
 	await _test_menus_keys_and_pad()
+	# Paso 8: accesibilidad e idiomas.
+	_test_accessibility_settings()
+	await _test_access_page()
+	await _test_colorblind_and_motion()
+	await _test_colorblind_menus()
+	await _test_pad_sensitivity()
+	await _test_captions()
+	await _test_english_fits_deck()
+	_test_steam_deck_basics()
+	_test_map_lots_clear_of_names()
+	await _test_summary_width_140()
 	SaveGame.newer_version_loaded = 0
 	GameState.new_game()
 
@@ -479,6 +490,9 @@ func _test_menus_fit_steam_deck() -> void:
 	menu._options._graphics.visible = true
 	await _expect_fits(menu, "gráficos avanzados", cut)
 	menu._options._graphics.visible = false
+	menu._options._access.visible = true
+	await _expect_fits(menu._options._access, "accesibilidad", cut)
+	menu._options._access.visible = false
 	menu._close_options()
 	menu._open_credits()
 	await _expect_fits(menu, "créditos", cut)
@@ -520,8 +534,50 @@ func _expect_fits(node: Node, what: String, cut: Array[String]) -> void:
 		var r := panel.get_global_rect()
 		if not visible.grow(1.0).encloses(r):
 			cut.append("%s %s" % [what, r])
+		for clipped in _clipped_texts(panel):
+			cut.append("%s: texto cortado %s" % [what, clipped])
 		if node is GameMenu:
 			(node as GameMenu).close()
+
+
+## Botones y etiquetas que recortan su texto (clip_text o "…") y no les cabe (Paso 8: nada cortado
+## por ser más largo en inglés).
+func _clipped_texts(root: Node) -> Array[String]:
+	var out: Array[String] = []
+	for node in root.find_children("*", "Control", true, false):
+		var c := node as Control
+		if not c.is_visible_in_tree():
+			continue
+		var text := ""
+		var room := c.size.x
+		if c is Button:
+			var b := c as Button
+			if not b.clip_text and b.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING:
+				continue
+			text = tr(b.text)
+			if c is OptionButton:
+				var ob := c as OptionButton
+				text = tr(ob.get_item_text(ob.selected)) if ob.selected >= 0 else ""
+				room -= ob.get_theme_icon("arrow").get_width() + ob.get_theme_constant("arrow_margin")
+			room -= b.get_theme_stylebox("normal").get_minimum_size().x
+			if b.icon:
+				room -= b.icon.get_width() + b.get_theme_constant("h_separation")
+		elif c is Label:
+			var l := c as Label
+			if l.autowrap_mode != TextServer.AUTOWRAP_OFF or (not l.clip_text and l.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING):
+				continue
+			text = l.text if l.auto_translate_mode == Node.AUTO_TRANSLATE_MODE_DISABLED else tr(l.text)
+		else:
+			continue
+		if text == "":
+			continue
+		var font := c.get_theme_font("font")
+		var need := 0.0
+		for line in text.split("\n"):
+			need = maxf(need, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, c.get_theme_font_size("font_size")).x)
+		if need > room + 1.0:
+			out.append("«%s» (%d px de %d)" % [text, need, room])
+	return out
 
 
 # --- Paso 2: la primera hora -------------------------------------------------------------------
@@ -2242,3 +2298,393 @@ func _p7_check_menu(site: Node, key: String, problems: Array[String]) -> void:
 		if menu.visible:
 			problems.append("%s: %s no lo cierra" % [key, close_ev.as_text()])
 			menu.close()
+
+
+# --- Paso 8: accesibilidad e idiomas -----------------------------------------------------------
+
+## Las opciones nuevas: valores de fábrica, límites y opciones viejas (sin las claves nuevas) que cargan.
+func _test_accessibility_settings() -> void:
+	print("-- Fase 12: opciones de accesibilidad (daltonismo, movimiento, subtítulos, mando)")
+	check(Settings.DEFAULTS.colorblind == false and Settings.DEFAULTS.reduce_motion == false
+		and Settings.DEFAULTS.subtitles == false and is_equal_approx(Settings.DEFAULTS.pad_sensitivity, 1.0),
+		"de fábrica: colores de siempre, con movimiento, sin subtítulos y la cámara del mando a 1,0")
+	var path := "user://prueba_opciones_viejas.cfg"
+	var old := ConfigFile.new()
+	old.set_value(Settings.SECTION, "fov", 80.0)
+	old.set_value(Settings.SECTION, "ui_scale", 1.2)
+	old.save(path)
+	var s: Node = load("res://autoload/settings.gd").new()
+	s.save_path = path
+	s.load_settings()
+	check(is_equal_approx(s.get_value("fov"), 80.0) and s.get_value("colorblind") == false and s.get_value("subtitles") == false
+		and is_equal_approx(s.get_value("pad_sensitivity"), 1.0), "unas opciones de antes (sin las nuevas) cargan y las nuevas quedan de fábrica")
+	s.set_value("pad_sensitivity", 10.0)
+	var high := float(s.get_value("pad_sensitivity"))
+	s.set_value("pad_sensitivity", -2.0)
+	check(is_equal_approx(high, 3.0) and is_equal_approx(s.get_value("pad_sensitivity"), 0.3), "la sensibilidad del mando queda entre 0,3 y 3")
+	s.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var menu := OptionsMenu.new()
+	add_child(menu)
+	var labels: Array[String] = []
+	for l in menu.find_children("*", "Label", true, false):
+		labels.append((l as Label).text)
+	check(labels.has("OPT_COLORBLIND") and labels.has("OPT_REDUCE_MOTION") and labels.has("OPT_SUBTITLES")
+		and labels.has("OPT_PAD_SENSITIVITY") and labels.has("OPT_UI_SCALE"), "Opciones tiene daltonismo, movimiento, subtítulos, mando y tamaño del texto")
+	menu.free()
+
+
+## La página Accesibilidad se abre desde Opciones y se cierra con B (o Esc), y el foco vuelve a su botón.
+func _test_access_page() -> void:
+	var menu := OptionsMenu.new()
+	add_child(menu)
+	await get_tree().process_frame
+	menu._access_button.pressed.emit()
+	for i in 2:
+		await get_tree().process_frame
+	var focus_inside := menu._access.is_ancestor_of(get_viewport().gui_get_focus_owner()) if get_viewport().gui_get_focus_owner() else false
+	_p7_push(_p7_pad(JOY_BUTTON_B))
+	for i in 2:
+		await get_tree().process_frame
+	check(focus_inside and not menu._access.visible and menu.visible and get_viewport().gui_get_focus_owner() == menu._access_button,
+		"Accesibilidad se abre con el foco adentro, B la cierra y el foco vuelve a su botón (Opciones sigue abierta)")
+	menu.queue_free()
+	await get_tree().process_frame
+
+
+## Colores para daltonismo: verde y rojo de estado pasan a azul y naranja (y sin la opción quedan igual).
+## Menos movimiento: la flecha no flota, el minijuego no destella y los menús no rebotan.
+func _test_colorblind_and_motion() -> void:
+	print("-- Fase 12: colores para daltonismo y menos movimiento")
+	var ok := Color(0.3, 1.0, 0.45, 0.45)
+	var bad := Color(1.0, 0.3, 0.3, 0.45)
+	check(UIStyle.good(ok) == ok and UIStyle.bad(bad) == bad, "sin la opción, los colores de estado no cambian")
+	Settings.set_value("colorblind", true)
+	check(UIStyle.good(ok) == Color(UIStyle.COLOR_GOOD_CB, 0.45) and UIStyle.bad(bad) == Color(UIStyle.COLOR_BAD_CB, 0.45),
+		"con la opción, bien es azul y mal es naranja (con la misma transparencia)")
+	check(absf(UIStyle.COLOR_GOOD_CB.h - UIStyle.COLOR_BAD_CB.h) > 0.3, "azul y naranja: tonos opuestos")
+	var game := TimingMinigame.new()
+	add_child(game)
+	game.zone_center = 0.5
+	game.zone_width = 0.2
+	game.press(0.95)
+	check(game._zone.color == Color(UIStyle.COLOR_BAD_CB, 1.0), "con daltonismo, un error en el minijuego destella en naranja")
+	Settings.set_value("colorblind", false)
+	Settings.set_value("reduce_motion", true)
+	game._zone.color = Color(0.3, 0.8, 0.4)
+	game._flash = 0.0
+	game.press(0.5)
+	check(game._zone.color == Color(0.3, 0.8, 0.4) and game._flash == 0.0 and game.hits == 1,
+		"con menos movimiento, el minijuego no destella (el acierto se cuenta igual)")
+	game.free()
+	var target := Node3D.new()
+	add_child(target)
+	var arrow := GuideArrow.new()
+	add_child(arrow)
+	arrow.point_at(target)
+	var positions: Array[Vector3] = []
+	for i in 4:
+		await get_tree().process_frame
+		positions.append(arrow.global_position)
+	check(positions[0] == positions[3], "con menos movimiento, la flecha se queda quieta")
+	Settings.set_value("reduce_motion", false)
+	positions.clear()
+	for i in 4:
+		await get_tree().process_frame
+		positions.append(arrow.global_position)
+	check(positions[0] != positions[3], "sin la opción, la flecha flota")
+	arrow.free()
+	target.free()
+
+
+## Revisión del Paso 8: con colores para daltonismo también cambian la pizarra de precios (y su ayuda), los
+## pines del mapa, la escasez del mayorista y la ayuda del modo construir; sin la opción quedan como antes.
+func _test_colorblind_menus() -> void:
+	print("-- Fase 12: colores para daltonismo en la pizarra, el mapa, el mayorista y la ayuda")
+	GameState.new_game()
+	var site: Node = await _open_site()
+	var species: FishSpecies = GameState.get_zone_species()[0]
+	for cb: bool in [false, true]:
+		Settings.set_value("colorblind", cb)
+		var what := "con daltonismo" if cb else "sin la opción"
+		site.open_menu("prices")
+		var prices: PriceMenu = site.menus["prices"]
+		check(prices._help.text == ("PRICES_HELP_CB" if cb else "PRICES_HELP"),
+			"%s, la ayuda de la pizarra nombra sus colores (%s)" % [what, tr(prices._help.text)])
+		var reference := GameState.get_reference_price(species.id)
+		GameState.set_sell_price(species.id, reference * 2.0)
+		prices._update_row(species.id)
+		var expensive: Color = prices._price_labels[species.id].modulate
+		GameState.set_sell_price(species.id, reference)
+		prices._update_row(species.id)
+		var fair: Color = prices._price_labels[species.id].modulate
+		if cb:
+			check(expensive == Color(UIStyle.COLOR_BAD_CB, 1.0) and fair == Color(UIStyle.COLOR_GOOD_CB, 1.0),
+				"con daltonismo, en la pizarra lo muy caro sale naranja y lo justo azul")
+		else:
+			check(expensive == Color(1.0, 0.5, 0.45) and fair == Color(0.6, 1.0, 0.6),
+				"sin la opción, la pizarra sigue en rojo y verde")
+		prices.close()
+		GameState.market_news = [{"species": species.id, "type": "shortage"}]
+		site.open_menu("wholesale")
+		var wholesale: WholesaleMenu = site.menus["wholesale"]
+		var shortage: Label = null
+		for child in wholesale._grid.get_children():
+			if child is Label and (child as Label).text.contains(tr("WHOLESALE_TAG_SHORTAGE")):
+				shortage = child
+		check(shortage != null and shortage.modulate == (Color(UIStyle.COLOR_BAD_CB, 1.0) if cb else Color(1.0, 0.55, 0.45)),
+			"%s, la escasez del mayorista sale %s" % [what, "naranja" if cb else "roja"])
+		wholesale.close()
+		check(UIStyle.color_key("HOWTO_BUILD") == ("HOWTO_BUILD_CB" if cb else "HOWTO_BUILD")
+			and UIStyle.color_key("MINIGAME_HELP") == "MINIGAME_HELP",
+			"%s, la ayuda del modo construir dice los colores que se ven (el minijuego no cambia: su zona es siempre verde)" % what)
+	check(tr("HOWTO_BUILD_CB").contains("azul") and tr("PRICES_HELP_CB").contains("Naranja"), "las ayudas con daltonismo dicen azul y naranja")
+	var map := CityMapMenu.new()
+	add_child(map)  # Revisión del Paso 8, ronda 3: sin esto, select() se caía y la prueba del anillo no corría.
+	# Con reputación y plata de sobra, el local del barrio se puede comprar y el de la plaza todavía no (falta el permiso).
+	GameState.reputation = 5.0
+	GameState.money = 100000.0
+	var available := ""
+	var blocked := ""
+	for l in GameState.locals:
+		var problem := GameState.local_purchase_problem(l.id)
+		if problem in ["", "NOT_ENOUGH_MONEY"]:
+			if available == "":
+				available = l.id
+		elif problem != "LOCAL_ALREADY_OWNED" and blocked == "":
+			blocked = l.id
+	check(available != "" and blocked != "", "al empezar hay un local que se puede comprar y otro que todavía no")
+	check(map._pin_color(available) == Color(UIStyle.COLOR_GOOD_CB, 1.0) and map._pin_color(blocked) == Color(UIStyle.COLOR_BAD_CB, 1.0),
+		"con daltonismo, en el mapa lo que se puede comprar sale azul y lo que todavía no, naranja")
+	GameState.get_property(available).owned = true
+	var owned_cb := map._pin_color(available)
+	Settings.set_value("colorblind", false)
+	var owned := map._pin_color(available)
+	check(owned_cb == Color(0.95, 0.95, 0.95) and owned == Color(0.4, 0.7, 1.0),
+		"lo suyo sale blanco con daltonismo (el azul ya es \"se puede comprar\") y azul sin la opción")
+	GameState.get_property(available).owned = false
+	check(map._pin_color(available) == Color(0.4, 1.0, 0.5) and map._pin_color(blocked) == Color(1.0, 0.75, 0.4),
+		"sin la opción, el mapa sigue en verde y naranja claro")
+	# Ronda 2: el lote elegido conserva el color de su estado y lo marca un anillo (antes se pintaba dorado, casi
+	# igual al naranja de "todavía no").
+	for cb in [true, false]:
+		Settings.set_value("colorblind", cb)
+		map.select(blocked)
+		var chosen: Button = null
+		for pin: Node in map._map.get_children():
+			if pin is Button and not pin.is_queued_for_deletion() and (pin as Button).custom_minimum_size.x > 50.0:
+				chosen = pin
+		check(chosen != null and chosen.modulate == map._pin_color(blocked)
+			and map._map.selected_rect == Rect2(chosen.position, chosen.custom_minimum_size),
+			"%s: el lote elegido sigue con el color de \"todavía no\" y lo marca un anillo" % ("con daltonismo" if cb else "sin la opción"))
+	map.free()
+	await _close_site(site)
+	GameState.new_game()
+
+
+## La sensibilidad del mando cambia cuánto gira la cámara con el stick derecho.
+func _test_pad_sensitivity() -> void:
+	print("-- Fase 12: sensibilidad de la cámara con el mando")
+	GameState.new_game()
+	var site: Node = await _open_site()
+	var player: Player = site.player
+	var turns: Array[float] = []
+	for sens: float in [1.0, 2.0]:
+		Settings.set_value("pad_sensitivity", sens)
+		var before := player.rotation.y
+		Input.action_press("look_right", 1.0)
+		for i in 10:
+			await get_tree().physics_frame
+		Input.action_release("look_right")
+		await get_tree().physics_frame
+		turns.append(absf(angle_difference(before, player.rotation.y)))
+	Settings.set_value("pad_sensitivity", 1.0)
+	check(turns[0] > 0.0 and turns[1] > turns[0] * 1.6, "al doble de sensibilidad la cámara gira cerca del doble (%.3f y %.3f rad)" % turns)
+	await _close_site(site)
+
+
+## Subtítulos: los sonidos importantes salen escritos abajo (uno por sonido, por unos segundos), solo con
+## la opción; los de cada venta no.
+func _test_captions() -> void:
+	print("-- Fase 12: subtítulos de los sonidos importantes")
+	GameState.new_game()
+	var site: Node = await _open_site()
+	var hud: Node = site.hud
+	Audio._last_time.clear()
+	Audio.play("phone")
+	check(hud.get_captions().is_empty(), "sin la opción no salen subtítulos")
+	Settings.set_value("subtitles", true)
+	Audio._last_time.clear()
+	Audio.play("phone")
+	Audio.play("coins")
+	Audio._last_time.clear()
+	Audio.play("phone")
+	var shown: Array[String] = hud.get_captions()
+	check(shown.size() == 1 and shown[0] == tr("CAPTION_PHONE"), "con la opción, el teléfono sale escrito una vez (las monedas no) %s" % [shown])
+	for sound: String in ["whistle", "angry", "fine", "fanfare"]:
+		Audio.play(sound)
+	var consts: Dictionary = hud.get_script().get_script_constant_map()
+	shown = hud.get_captions()
+	check(shown.size() == consts.MAX_CAPTIONS and shown[-1] == tr("CAPTION_FANFARE"),
+		"se ven los %d más nuevos, el último abajo %s" % [consts.MAX_CAPTIONS, shown])
+	for key: String in Audio.CAPTIONS.values():
+		check(tr(key) != key and tr(key).begins_with("["), "%s tiene texto entre corchetes" % key)
+	hud._age_captions(float(consts.CAPTION_SECONDS) + 0.1)
+	await get_tree().process_frame
+	check(hud.get_captions().is_empty(), "a los pocos segundos se van")
+	Settings.set_value("subtitles", false)
+	await _close_site(site)
+
+
+## Los menús en inglés también caben en la Steam Deck al 120 % y ningún texto sale cortado.
+func _test_english_fits_deck() -> void:
+	Settings.set_value("language", "en")
+	await _test_menus_fit_steam_deck()
+	Settings.set_value("language", "es")
+
+
+## Steam Deck: la primera vez, pantalla completa y texto al 120 %; botones del mando con nombre; y en el
+## juego no hay donde escribir (no hace falta el teclado en pantalla).
+## Revisión del Paso 8, ronda 3: en el mapa, ningún lote tapa el nombre de su barrio (ni lo que pide para
+## abrirse), en español ni en inglés ("La Esperanza neighborhood" ocupa dos renglones), tampoco el elegido con
+## su anillo. Las medidas son las del dibujo (ui/city_map_view.gd y ui/city_map_menu.gd).
+func _test_map_lots_clear_of_names() -> void:
+	print("-- Fase 12: los lotes del mapa no tapan los nombres de los barrios")
+	GameState.new_game()
+	# La misma letra con la que se dibuja el mapa (la del proyecto).
+	var probe := Control.new()
+	var font := probe.get_theme_default_font()
+	probe.free()
+	var covered: Array[String] = []
+	for lang in ["es", "en"]:
+		TranslationServer.set_locale(lang)
+		for area in CityMapView.AREAS:
+			var area_rect: Rect2 = area[1]
+			var r := Rect2(area_rect.position * CityMapMenu.MAP_SIZE, area_rect.size * CityMapMenu.MAP_SIZE)
+			var text := tr(area[0])
+			var zone := GameState.get_zone(area[3])
+			if CityMapView.is_area_locked(area) and zone and zone.id == area[3]:
+				text += "\n" + tr("MAP_UNLOCK_INFO") % [zone.unlock_reputation, GameState.format_money(zone.unlock_cost)]
+			var text_size := font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 20, 20)
+			var label := Rect2(r.position + Vector2(10, 28 - font.get_ascent(20)), text_size)
+			for l in GameState.locals:
+				# El pin elegido mide 56 y el anillo lo agranda 8 por lado.
+				var pin := Rect2(l.map_position * CityMapMenu.MAP_SIZE - Vector2(28, 28), Vector2(56, 56)).grow(8.0)
+				if pin.intersects(label):
+					covered.append("%s: %s tapa \"%s\"" % [lang, l.id, text.replace("\n", " / ")])
+	TranslationServer.set_locale("es")
+	check(covered.is_empty(), "ningún lote, ni el elegido con su anillo, tapa el nombre de un barrio %s" % [covered])
+
+
+## Revisión del Paso 8, ronda 3: con el texto al 140 % (el máximo) en la Steam Deck, el resumen del día cabe a lo
+## ancho en español e inglés (la columna de resultados parte renglones); con el texto normal queda como antes.
+func _test_summary_width_140() -> void:
+	print("-- Fase 12: el resumen del día cabe a lo ancho con el texto al 140 %")
+	GameState.new_game()
+	var site: Node = await _open_site()
+	var summary: DaySummary = site.menus["summary"]
+	var root := get_tree().root
+	var old_size := root.size
+	var old_scale := root.content_scale_factor
+	root.size = Vector2i(1280, 800)
+	var results: Array[String] = []
+	var wide := false
+	var wrapped_normal := false
+	for ui_scale: float in [1.0, 1.4]:
+		for lang in ["es", "en"]:
+			# El idioma primero: cambiar una opción vuelve a poner el tamaño del texto guardado en Opciones.
+			Settings.set_value("language", lang)
+			root.content_scale_factor = ui_scale
+			summary.show_summary(GameState.get_summary())
+			for i in 5:
+				await get_tree().process_frame
+			var over := summary._over_width()
+			results.append("%s %d %%: %+.0f" % [lang, int(ui_scale * 100), over])
+			wide = wide or over > 0.0
+			if ui_scale == 1.0 and summary._body.autowrap_mode != TextServer.AUTOWRAP_OFF:
+				wrapped_normal = true
+			summary.close()
+	Settings.set_value("language", "es")
+	root.size = old_size
+	root.content_scale_factor = old_scale
+	check(not wide, "el resumen cabe a lo ancho en la Steam Deck, también con el texto al 140 %% (lo que sobra o falta: %s)" % [results])
+	check(not wrapped_normal, "con el texto normal la columna de resultados no parte renglones (queda como antes)")
+	await _close_site(site)
+	GameState.new_game()
+
+
+func _test_steam_deck_basics() -> void:
+	print("-- Fase 12: Steam Deck (primera vez, botones y sin campos de texto)")
+	var s: Node = load("res://autoload/settings.gd").new()
+	s.apply_first_run_defaults(1280, "en")
+	check(is_equal_approx(s.get_value("ui_scale"), 1.2) and s.get_value("window_mode") == Settings.WindowMode.BORDERLESS
+		and s.get_value("language") == "en", "en la pantalla de la Deck empieza en pantalla completa, con el texto al 120 %")
+	s.free()
+	for key in ["PAD_A", "PAD_B", "PAD_X", "PAD_Y", "PAD_LB", "PAD_RB", "PAD_LT", "PAD_RT", "PAD_START", "PAD_BACK"]:
+		check(tr(key) != key, "%s tiene nombre (%s)" % [key, tr(key)])
+	# Revisión del Paso 8: en la Steam Deck (Steam pone SteamDeck=1) los botones salen con sus nombres.
+	var was_deck: bool = Settings.on_steam_deck
+	Settings.on_steam_deck = false
+	var xbox := [Settings.get_pad_text("camera_left"), Settings.get_pad_text("throw"), Settings.get_pad_text("build_undo"),
+		Settings.get_pad_text("pause"), Settings.get_pad_text("tablet"), Settings.get_pad_text("interact")]
+	Settings.on_steam_deck = true
+	var deck := [Settings.get_pad_text("camera_left"), Settings.get_pad_text("throw"), Settings.get_pad_text("build_undo"),
+		Settings.get_pad_text("pause"), Settings.get_pad_text("tablet"), Settings.get_pad_text("interact")]
+	check(xbox == ["LB", "RB", "LT", "Start", "Back", "X"], "con un mando de Xbox, sus nombres %s" % [xbox])
+	check(deck == ["L1", "R1", "L2", tr("PAD_DECK_MENU"), tr("PAD_DECK_VIEW"), "X"] and tr("PAD_DECK_MENU") != "PAD_DECK_MENU",
+		"en la Steam Deck, los de la Deck (L1, R1, L2, Menú, Vista; A, B, X, Y son iguales) %s" % [deck])
+	var was_pad := Settings.using_pad
+	Settings.set_using_pad(true)
+	check(Settings.key_text("{right_click}: x") == "R1: x", "las ayudas con el mando usan esos nombres (R1 en vez del clic derecho)")
+	# Ronda 2: las ayudas que nombran botones sin acción reasignable (la ayuda en pantalla con el mando, la del
+	# modo construir y "Cómo jugar") también dicen los de la Deck, en los dos idiomas.
+	var locale := TranslationServer.get_locale()
+	var bad_words := RegEx.create_from_string("(^|[^A-Za-z])(LB|RB|LT|RT|Start|Back)([^A-Za-z]|$)")
+	for lang in ["es", "en"]:
+		TranslationServer.set_locale(lang)
+		var menu := tr("PAD_DECK_MENU")
+		var view := tr("PAD_DECK_VIEW")
+		Settings.on_steam_deck = false
+		var help_x := Settings.key_text(tr("HELP_PAD"))
+		var build_x := Settings.key_text(tr("BUILD_HELP_PAD"))
+		var howto_x := Settings.key_text(tr("HOWTO_CONTROLS"), true)
+		check(help_x.contains("RB: ") and help_x.contains("Start: ") and help_x.contains("Back: ")
+			and build_x.contains("LT: ") and build_x.contains("LB/RB: ") and build_x.contains("Start: ")
+			and howto_x.contains(", Back ") and howto_x.contains(", Start "),
+			"(%s) con un mando de Xbox, las ayudas dicen RB, LT, LB, Start y Back" % lang)
+		Settings.on_steam_deck = true
+		var help_d := Settings.key_text(tr("HELP_PAD"))
+		var build_d := Settings.key_text(tr("BUILD_HELP_PAD"))
+		var howto_d := Settings.key_text(tr("HOWTO_CONTROLS"), true)
+		check(help_d.contains("R1: ") and help_d.contains(menu + ": ") and help_d.contains(view + ": ")
+			and bad_words.search(help_d) == null and not help_d.contains("{"),
+			"(%s) en la Deck, la ayuda del mando dice R1, %s y %s: %s" % [lang, menu, view, help_d.replace("\n", " / ")])
+		check(build_d.contains("L2: ") and build_d.contains("L1/R1: ") and build_d.contains(menu + ": ")
+			and bad_words.search(build_d) == null and not build_d.contains("{"),
+			"(%s) en la Deck, la ayuda del modo construir dice L2, L1/R1 y %s" % [lang, menu])
+		check(howto_d.contains(", %s " % view) and howto_d.contains(", %s " % menu) and bad_words.search(howto_d.get_slice("\n", 3)) == null
+			and not howto_d.contains("{"), "(%s) en la Deck, \"Cómo jugar\" dice %s y %s para el mando" % [lang, view, menu])
+	TranslationServer.set_locale(locale)
+	Settings.set_using_pad(was_pad)
+	Settings.on_steam_deck = was_deck
+	var typing: Array[String] = []
+	for dir in ["res://ui", "res://world", "res://npc", "res://player", "res://autoload"]:
+		for path in _p8_files(dir):
+			var text := FileAccess.get_file_as_string(path)
+			for word in ["LineEdit", "TextEdit", "SpinBox"]:
+				if text.contains(word):
+					typing.append("%s (%s)" % [path, word])
+	check(typing.is_empty(), "no hay campos para escribir (si se agrega uno, debe abrir el teclado de Steam) %s" % [typing])
+
+
+func _p8_files(dir_path: String) -> Array[String]:
+	var out: Array[String] = []
+	var dir := DirAccess.open(dir_path)
+	if dir == null:
+		return out
+	for sub in dir.get_directories():
+		out.append_array(_p8_files(dir_path.path_join(sub)))
+	for f in dir.get_files():
+		if f.get_extension() in ["gd", "tscn"]:
+			out.append(dir_path.path_join(f))
+	return out

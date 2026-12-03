@@ -10,6 +10,11 @@ const COLOR_ACCENT := Color(0.12, 0.62, 0.72)
 const COLOR_ACCENT_DARK := Color(0.08, 0.45, 0.53)
 const COLOR_TEXT := Color(0.96, 0.97, 0.98)
 const COLOR_HIGHLIGHT := Color(0.95, 0.69, 0.2)
+## Colores de estado con "Colores para daltonismo" (Opciones, Fase 12 Paso 8): azul en vez de verde
+## (bien) y naranja en vez de rojo (mal), de la paleta de Okabe e Ito, que se distinguen con cualquier
+## tipo de daltonismo. Los estados además llevan ícono, número o texto.
+const COLOR_GOOD_CB := Color(0.45, 0.75, 1.0)
+const COLOR_BAD_CB := Color(1.0, 0.62, 0.15)
 
 ## Escala tipográfica: título, subtítulo, sección, texto y detalle.
 const SIZE_TITLE := 48
@@ -147,6 +152,36 @@ static func make_centered_panel(parent: Control, min_width := 480.0) -> VBoxCont
 	column.add_theme_constant_override("separation", 14)
 	panel.add_child(column)
 	return column
+
+
+static func colorblind() -> bool:
+	return bool(Settings.get_value("colorblind"))
+
+
+## Un verde de estado ("bien", "cabe", "ganancia"): con colores para daltonismo pasa a azul (con el
+## mismo alfa); si no, queda igual.
+static func good(normal: Color) -> Color:
+	return Color(COLOR_GOOD_CB, normal.a) if colorblind() else normal
+
+
+## Un rojo de estado ("mal", "no cabe", "pérdida"): con colores para daltonismo pasa a naranja.
+static func bad(normal: Color) -> Color:
+	return Color(COLOR_BAD_CB, normal.a) if colorblind() else normal
+
+
+## Los textos que nombran los colores de estado ("verde: precio justo") tienen una versión `_CB` con los
+## colores para daltonismo (azul y naranja). Da la clave que toca ahora (la de siempre si no hay versión).
+static func color_key(key: String) -> String:
+	var cb_key := key + "_CB"
+	if colorblind() and String(TranslationServer.translate(cb_key)) != cb_key:
+		return cb_key
+	return key
+
+
+## Menos movimiento y sin destellos (Opciones): sin flecha que flota, sin rebote de los menús y sin
+## el destello del minijuego.
+static func reduce_motion() -> bool:
+	return bool(Settings.get_value("reduce_motion"))
 
 
 ## Le da el foco a `control` un instante después (cuando ya está armado el menú), solo si sigue en

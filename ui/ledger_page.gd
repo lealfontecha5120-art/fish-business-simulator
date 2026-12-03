@@ -102,7 +102,7 @@ func _add_row(e: Dictionary) -> void:
 	detail.text = tr("LEDGER_ROW_DETAIL") % [_money(float(e.get("income", 0.0))), _money(float(e.get("expenses", 0.0))),
 		_money(profit), int(e.get("served", 0))]
 	detail.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
-	detail.modulate = ProfitChart.COLOR_GAIN if profit >= 0.0 else ProfitChart.COLOR_LOSS
+	detail.modulate = UIStyle.good(ProfitChart.COLOR_GAIN) if profit >= 0.0 else UIStyle.bad(ProfitChart.COLOR_LOSS)
 	_body.add_child(detail)
 
 

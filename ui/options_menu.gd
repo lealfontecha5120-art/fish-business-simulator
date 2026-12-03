@@ -13,6 +13,10 @@ var allow_performance_test := false
 ## Por debajo de este ancho (interfaz grande o ventana angosta) las opciones van en una columna.
 const WIDE_LAYOUT_WIDTH := 1600.0
 
+## "" es Opciones; "access" es la página Accesibilidad (Fase 12, Paso 8), que se abre desde Opciones:
+## tamaño del texto, mantener pulsado, colores para daltonismo, menos movimiento y subtítulos.
+var page := ""
+
 var _first_control: Control
 ## Cada control vuelve a leer su opción al abrir el menú (G1, ronda 1: después de la calidad automática,
 ## Opciones mostraba la calidad de antes).
@@ -21,9 +25,11 @@ var _controls: ControlsPanel
 ## Gráficos avanzados (G8): cada parte de los gráficos por separado.
 var _graphics: GraphicsPanel
 var _graphics_button: Button
+var _access: OptionsMenu
 var _grid: GridContainer
 var _panel: Control
 var _controls_button: Button
+var _access_button: Button
 
 
 func _ready() -> void:
@@ -39,7 +45,7 @@ func _ready() -> void:
 
 	var column := UIStyle.make_centered_panel(self, 1560.0)
 	_panel = column.get_parent() as Control
-	column.add_child(UIStyle.make_title("OPT_TITLE", UIStyle.SIZE_SUBTITLE))
+	column.add_child(UIStyle.make_title("OPT_ACCESS_TITLE" if page == "access" else "OPT_TITLE", UIStyle.SIZE_SUBTITLE))
 
 	var grid := GridContainer.new()
 	_grid = grid
@@ -47,10 +53,31 @@ func _ready() -> void:
 	grid.add_theme_constant_override("h_separation", 28)
 	grid.add_theme_constant_override("v_separation", 10)
 	column.add_child(grid)
+	if page == "access":
+		_build_access_page(grid, column)
+		return
 
 	var quality_items: Array[String] = []
 	quality_items.assign(Settings.QUALITY_KEYS)
 	_add_option(grid, "OPT_QUALITY", "quality", quality_items)
+	# Gráficos avanzados (G8): un botón corto al lado de la calidad (en la fila de botones de abajo ya no cabía en
+	# la Steam Deck con Accesibilidad y la Prueba de rendimiento).
+	var quality_box := grid.get_child(grid.get_child_count() - 1) as OptionButton
+	var quality_row := HBoxContainer.new()
+	quality_row.add_theme_constant_override("separation", 8)
+	quality_row.custom_minimum_size.x = quality_box.custom_minimum_size.x
+	grid.remove_child(quality_box)
+	quality_box.custom_minimum_size.x = 0
+	quality_box.size_flags_horizontal = SIZE_EXPAND_FILL
+	quality_row.add_child(quality_box)
+	var graphics := Button.new()
+	graphics.name = "GraphicsButton"
+	graphics.text = "OPT_GFX_MORE"
+	graphics.tooltip_text = "OPT_GFX_OPEN_HINT"
+	graphics.pressed.connect(func() -> void: _graphics.visible = true)
+	_graphics_button = graphics
+	quality_row.add_child(graphics)
+	grid.add_child(quality_row)
 	_add_option(grid, "OPT_WINDOW_MODE", "window_mode",
 		["OPT_WINDOWED", "OPT_FULLSCREEN", "OPT_BORDERLESS"])
 	_add_check(grid, "OPT_VSYNC", "vsync")
@@ -74,34 +101,29 @@ func _ready() -> void:
 			Settings.settings_changed.disconnect(update_upscaler))
 	_add_slider(grid, "OPT_FOV", "fov", 60.0, 100.0, 1.0, "%d°")
 	_add_slider(grid, "OPT_SENSITIVITY", "mouse_sensitivity", 0.1, 3.0, 0.1, "%.1f")
+	_add_slider(grid, "OPT_PAD_SENSITIVITY", "pad_sensitivity", 0.3, 3.0, 0.1, "%.1f")
 	_add_check(grid, "OPT_INVERT_Y", "invert_y")
 	_add_option(grid, "OPT_LANGUAGE", "language", ["LANG_ES", "LANG_EN"], ["es", "en"])
 	_add_check(grid, "OPT_SHOW_FPS", "show_fps")
 	_add_slider(grid, "OPT_VOLUME_MASTER", "volume_master", 0.0, 1.0, 0.05, "%d %%", 100.0)
 	_add_slider(grid, "OPT_VOLUME_MUSIC", "volume_music", 0.0, 1.0, 0.05, "%d %%", 100.0)
 	_add_slider(grid, "OPT_VOLUME_SFX", "volume_sfx", 0.0, 1.0, 0.05, "%d %%", 100.0)
-	_add_slider(grid, "OPT_UI_SCALE", "ui_scale", 0.85, 1.4, 0.05, "%d %%", 100.0)
-	_add_check(grid, "OPT_HOLD_TO_WORK", "hold_to_work")
 
-	# Controles y, desde el menú principal, la Prueba de rendimiento (G1: recorre cinco lugares y muestra los
-	# FPS para pegarlos en el chat), lado a lado: así Opciones no crece y sigue cabiendo en la Steam Deck.
+	# Cambiar teclas, Accesibilidad y, desde el menú principal, la Prueba de rendimiento (G1), lado a lado: así
+	# Opciones sigue cabiendo en la Steam Deck al 120 %. Gráficos avanzados (G8) va junto a la calidad.
 	var buttons := HBoxContainer.new()
 	buttons.name = "Buttons"
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 16)
 	column.add_child(buttons)
 	var controls := UIStyle.make_button("OPT_CONTROLS")
-	controls.size_flags_horizontal = SIZE_SHRINK_CENTER
 	controls.pressed.connect(func() -> void: _controls.visible = true)
 	_controls_button = controls
 	buttons.add_child(controls)
-	var graphics := UIStyle.make_button("OPT_GFX_OPEN")
-	graphics.name = "GraphicsButton"
-	graphics.size_flags_horizontal = SIZE_SHRINK_CENTER
-	graphics.tooltip_text = "OPT_GFX_OPEN_HINT"
-	graphics.pressed.connect(func() -> void: _graphics.visible = true)
-	_graphics_button = graphics
-	buttons.add_child(graphics)
+	var access := UIStyle.make_button("OPT_ACCESS")
+	access.pressed.connect(func() -> void: _access.visible = true)
+	_access_button = access
+	buttons.add_child(access)
 	if allow_performance_test:
 		var perf := UIStyle.make_button("OPT_PERF_TEST")
 		perf.name = "PerformanceTestButton"
@@ -132,6 +154,34 @@ func _ready() -> void:
 		refresh_values()
 		UIStyle.focus_later(_graphics_button))
 	add_child(_graphics)
+	_access = OptionsMenu.new()
+	_access.page = "access"
+	_access.visible = false
+	_access.closed.connect(func() -> void:
+		_access.visible = false
+		UIStyle.focus_later(_access_button))
+	add_child(_access)
+
+
+func _build_access_page(grid: GridContainer, column: VBoxContainer) -> void:
+	_add_slider(grid, "OPT_UI_SCALE", "ui_scale", 0.85, 1.4, 0.05, "%d %%", 100.0)
+	_add_check(grid, "OPT_HOLD_TO_WORK", "hold_to_work")
+	_add_check(grid, "OPT_COLORBLIND", "colorblind")
+	_add_check(grid, "OPT_REDUCE_MOTION", "reduce_motion")
+	_add_check(grid, "OPT_SUBTITLES", "subtitles")
+	var note := Label.new()
+	note.text = "OPT_ACCESS_NOTE"
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.custom_minimum_size.x = 700
+	note.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
+	column.add_child(note)
+	var back := UIStyle.make_button("MENU_BACK")
+	back.size_flags_horizontal = SIZE_SHRINK_CENTER
+	back.pressed.connect(func() -> void: closed.emit())
+	column.add_child(back)
+	visibility_changed.connect(_on_visibility_changed)
+	resized.connect(_fit_layout)
+	_fit_layout()
 
 
 func _on_visibility_changed() -> void:
@@ -140,6 +190,8 @@ func _on_visibility_changed() -> void:
 		_controls.visible = false
 	if not visible and _graphics:
 		_graphics.visible = false
+	if not visible and _access:
+		_access.visible = false
 	if visible:
 		refresh_values()
 		_fit_layout()
@@ -167,7 +219,8 @@ func _fit_layout() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if is_visible_in_tree() and not _controls.visible and not _graphics.visible and event.is_action_pressed("ui_cancel"):
+	if is_visible_in_tree() and not (_controls and _controls.visible) and not (_access and _access.visible) \
+			and not (_graphics and _graphics.visible) and event.is_action_pressed("ui_cancel"):
 		closed.emit()
 		get_viewport().set_input_as_handled()
 

@@ -71,6 +71,7 @@ func close() -> void:
 func refresh() -> void:
 	for child in _map.get_children():
 		child.queue_free()
+	_map.selected_rect = Rect2()
 	for i in GameState.locals.size():
 		var l := GameState.locals[i]
 		var pin := Button.new()
@@ -80,7 +81,11 @@ func refresh() -> void:
 		var pin_size := 56.0 if l.id == selected_id else 44.0
 		pin.custom_minimum_size = Vector2(pin_size, pin_size)
 		pin.position = l.map_position * MAP_SIZE - Vector2(pin_size, pin_size) * 0.5
-		pin.modulate = UIStyle.COLOR_HIGHLIGHT if l.id == selected_id else _pin_color(l.id)
+		# El elegido conserva el color de su estado y se marca con un anillo (revisión del Paso 8, ronda 2: el
+		# dorado de antes casi no se distinguía del naranja de "todavía no", con daltonismo y sin él).
+		pin.modulate = _pin_color(l.id)
+		if l.id == selected_id:
+			_map.selected_rect = Rect2(pin.position, pin.custom_minimum_size)
 		pin.pressed.connect(select.bind(l.id))
 		_map.add_child(pin)
 	_map.queue_redraw()
@@ -90,11 +95,12 @@ func refresh() -> void:
 func _pin_color(id: String) -> Color:
 	var p := GameState.get_property(id)
 	if p.owned:
-		return Color(0.4, 0.7, 1.0)
+		# Con colores para daltonismo el verde de "se puede comprar" pasa a azul: lo suyo va en blanco.
+		return Color(0.95, 0.95, 0.95) if UIStyle.colorblind() else Color(0.4, 0.7, 1.0)
 	if p.sold:
 		return Color(0.6, 0.6, 0.6)
-	return Color(0.4, 1.0, 0.5) if GameState.local_purchase_problem(id) in ["", "NOT_ENOUGH_MONEY"] \
-		else Color(1.0, 0.75, 0.4)
+	return UIStyle.good(Color(0.4, 1.0, 0.5)) if GameState.local_purchase_problem(id) in ["", "NOT_ENOUGH_MONEY"] \
+		else UIStyle.bad(Color(1.0, 0.75, 0.4))
 
 
 func select(id: String) -> void:

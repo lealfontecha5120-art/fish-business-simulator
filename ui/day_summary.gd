@@ -43,7 +43,7 @@ func _build(column: VBoxContainer) -> void:
 	columns.add_theme_constant_override("separation", 40)
 	column.add_child(columns)
 
-	_body = make_label("", 520, false)
+	_body = make_label("", BODY_WIDTH, false)
 	_body.add_theme_font_size_override("font_size", UIStyle.SIZE_TEXT)
 	columns.add_child(_body)
 
@@ -122,6 +122,8 @@ func show_summary(s: Dictionary) -> void:
 	selected_zone = GameState.default_next_choice()
 	_message.text = ""
 	_body.add_theme_font_size_override("font_size", UIStyle.SIZE_TEXT)
+	_body.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_body.custom_minimum_size.x = BODY_WIDTH
 	_title.text = tr("SUMMARY_TITLE") % [s["day"], GameState.get_weekday_name(s["day"]),
 		s.get("location_name", tr(GameState.get_zone(s["zone"]).name_key))]
 	if s.get("activity_mode", "") in ["renovate", "home"]:
@@ -402,6 +404,15 @@ func _fit_height() -> void:
 	await get_tree().process_frame
 	if not is_inside_tree():
 		return
+	# A lo ancho: si el resumen no cabe (texto al 140 % en la Steam Deck), la columna de resultados parte
+	# renglones en vez de salirse de la pantalla (revisión del Paso 8, ronda 3). Con el texto normal no cambia.
+	var over_w := _over_width()
+	if over_w > 0.0 and _body.autowrap_mode == TextServer.AUTOWRAP_OFF:
+		_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_body.custom_minimum_size.x = maxf(BODY_MIN_WIDTH, floorf(_body.size.x - over_w) - 4.0)  # 4: por el redondeo
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 	# Desde como está ahora (al elegir otro lugar no se vuelve a armar alto por un cuadro): si se pasa,
 	# se achica la lista; si sobra espacio, la lista vuelve a crecer hasta su alto normal.
 	var over := _over_height()
@@ -417,6 +428,15 @@ func _fit_height() -> void:
 
 ## Margen arriba y abajo del resumen (en la Steam Deck cada línea cuenta).
 const HEIGHT_MARGIN := 8.0
+## Ancho de la columna de resultados; si no cabe, se achica hasta BODY_MIN_WIDTH y parte renglones.
+const BODY_WIDTH := 520.0
+const BODY_MIN_WIDTH := 360.0
+
+
+## Cuánto se pasa el resumen del ancho que se ve (negativo si cabe).
+func _over_width() -> float:
+	var panel := _column.get_parent() as Control
+	return panel.get_combined_minimum_size().x - (get_viewport_rect().size.x - 2.0 * HEIGHT_MARGIN)
 
 
 ## Cuánto se pasa el resumen del alto que se ve (negativo si cabe).

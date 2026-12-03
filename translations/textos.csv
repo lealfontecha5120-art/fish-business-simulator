@@ -15,6 +15,7 @@ OPT_QUALITY_HIGH,Alta,High
 OPT_QUALITY_ULTRA,Ultra,Ultra
 OPT_QUALITY_CUSTOM,Personalizada,Custom
 OPT_GFX_OPEN,Gráficos avanzados,Advanced graphics
+OPT_GFX_MORE,Más…,More…
 OPT_GFX_OPEN_HINT,"Cada parte de los gráficos por separado (sombras, oclusión, bordes, partículas...), con lo que hace y cuánto pesa.","Each part of the graphics on its own (shadows, occlusion, edges, particles...), with what it does and how much it costs."
 OPT_GFX_TITLE,Gráficos avanzados,Advanced graphics
 OPT_GFX_QUALITY_NOW,"Calidad: %s. Al cambiar una parte queda en Personalizada; elegir otra calidad en Opciones vuelve a ponerlas todas.","Quality: %s. Changing any part switches to Custom; choosing another quality in Options resets them all."
@@ -176,6 +177,7 @@ WHOLESALE_ICE_BOUGHT,Hielo agregado a la carretilla,Ice added to the cart
 WHOLESALE_ICE_FULL,La carretilla ya tiene todo el hielo que cabe,The cart already has all the ice it can hold
 PRICES_TITLE,Pizarra de precios (por kilo),Price board (per kilo)
 PRICES_HELP,Verde: precio justo. Amarillo: algo caro. Rojo: muchos clientes no lo pagarán.,Green: fair price. Yellow: a bit expensive. Red: many customers won't pay it.
+PRICES_HELP_CB,Azul: precio justo. Amarillo: algo caro. Naranja: muchos clientes no lo pagarán.,Blue: fair price. Yellow: a bit expensive. Orange: many customers won't pay it.
 PRICES_COST,Costo hoy,Cost today
 PRICES_REFERENCE,Precio del barrio,Neighborhood price
 PRICES_YOURS,Su precio,Your price
@@ -576,10 +578,10 @@ HOWTO_CONTROLS_TITLE,Controles,Controls
 HOWTO_CONTROLS,"{move_forward}/{move_left}/{move_back}/{move_right}: moverse · {sprint}: correr · {jump}: saltar · Ratón: mirar · {toggle_camera}: primera o tercera persona
 {interact} o clic: agarrar, usar, entregar · Mantener clic: trabajar (escamar, limpiar, pintar) · {throw}: lanzar o decir que no · {offer_extra}: ñapa o cambiar color
 {tablet}: mapa de la ciudad · {build_mode}: modo construir (en su local o casa) · Esc: pausa · {toggle_help}: ayuda · F3: FPS
-Modo foto: F10 oculta la interfaz y F12 guarda una captura (en la carpeta ""capturas"" del juego). Con mando: stick izquierdo para moverse, derecho para mirar, X interactuar, A saltar, B ñapa, Y cámara, Back mapa, Start pausa y cruceta arriba para construir. En los menús: A aceptar y B volver.","{move_forward}/{move_left}/{move_back}/{move_right}: move · {sprint}: run · {jump}: jump · Mouse: look · {toggle_camera}: first or third person
+Modo foto: F10 oculta la interfaz y F12 guarda una captura (en la carpeta ""capturas"" del juego). Con mando: stick izquierdo para moverse, derecho para mirar, X interactuar, A saltar, B ñapa, Y cámara, {pad_back} mapa, {pad_start} pausa y cruceta arriba para construir. En los menús: A aceptar y B volver.","{move_forward}/{move_left}/{move_back}/{move_right}: move · {sprint}: run · {jump}: jump · Mouse: look · {toggle_camera}: first or third person
 {interact} or click: grab, use, hand over · Hold click: work (scale, clean, paint) · {throw}: throw or say no · {offer_extra}: ñapa or change color
 {tablet}: city map · {build_mode}: build mode (in your shop or home) · Esc: pause · {toggle_help}: help · F3: FPS
-Photo mode: F10 hides the interface and F12 saves a screenshot (in the game's ""capturas"" folder). With a gamepad: left stick to move, right stick to look, X interact, A jump, B ñapa, Y camera, Back map, Start pause and D-pad up to build. In menus: A to accept and B to go back."
+Photo mode: F10 hides the interface and F12 saves a screenshot (in the game's ""capturas"" folder). With a gamepad: left stick to move, right stick to look, X interact, A jump, B ñapa, Y camera, {pad_back} map, {pad_start} pause and D-pad up to build. In menus: A to accept and B to go back."
 HOWTO_STREET_TITLE,Vender en la calle,Selling on the street
 HOWTO_STREET,"Cada día va de 6:00 a 14:00 (unos 10 minutos). Compre pescado y hielo al mayorista; el hielo mantiene el pescado fresco. Fije sus precios en la pizarra. Bote el pescado dañado en la caneca: si el inspector lo encuentra, lo multa.","Each day runs from 6:00 to 14:00 (about 10 minutes). Buy fish and ice from the wholesaler; ice keeps fish fresh. Set your prices on the board. Throw spoiled fish in the bin: if the inspector finds it, you get fined."
 HOWTO_CUSTOMERS_TITLE,Atender clientes,Serving customers
@@ -590,6 +592,7 @@ HOWTO_LOCAL_TITLE,Su local,Your shop
 HOWTO_LOCAL,"Compre un local en el mapa ({tablet}) o en el letrero SE VENDE. Si está abandonado, elija 'Renovar': recoja basura, limpie, cambie baldosas y vidrios, arregle tubería y electricidad, y pinte. Al terminar puede quedárselo o venderlo.","Buy a shop on the map ({tablet}) or at the FOR SALE sign. If it's abandoned, choose 'Renovate': pick up trash, clean, replace tiles and glass, fix pipes and wiring, and paint. When finished you can keep it or sell it."
 HOWTO_BUILD_TITLE,Modo construir,Build mode
 HOWTO_BUILD,"En su local o casa pulse {build_mode}. Elija un mueble abajo; verde = cabe, rojo = no cabe. Clic coloca, R rota, clic sobre un mueble lo mueve, X lo vende. Para abrir la pescadería necesita nevera, vitrina, mesa de preparación, caja y lavaplatos.","In your shop or home press {build_mode}. Pick an item below; green = fits, red = doesn't. Click places, R rotates, click an item to move it, X sells it. To open the fish shop you need a fridge, a display case, a prep table, a register and a sink."
+HOWTO_BUILD_CB,"En su local o casa pulse {build_mode}. Elija un mueble abajo; azul = cabe, naranja = no cabe. Clic coloca, R rota, clic sobre un mueble lo mueve, X lo vende. Para abrir la pescadería necesita nevera, vitrina, mesa de preparación, caja y lavaplatos.","In your shop or home press {build_mode}. Pick an item below; blue = fits, orange = doesn't. Click places, R rotates, click an item to move it, X sells it. To open the fish shop you need a fridge, a display case, a prep table, a register and a sink."
 HOWTO_SHOP_TITLE,Su pescadería,Your fish shop
 HOWTO_SHOP,"Con el local listo, en el resumen del día pulse 'Abrir'. Pida pescado por el teléfono rojo: llega a las vitrinas y neveras (no necesita hielo). Para cambiar precios, {right_click_lc} en el teléfono (o use una pizarra de precios). Los clientes entran, miran las vitrinas y hacen fila en la caja. Más decoración = más clientes.","With the shop ready, press 'Open' in the end-of-day summary. Order fish with the red phone: it goes to the display cases and fridges (no ice needed). To change prices, {right_click_lc} the phone (or use a price board). Customers come in, look at the cases and queue at the register. More decoration = more customers."
 HOWTO_HOME_TITLE,Su casa,Your home
@@ -841,7 +844,7 @@ KEYNAME_BACKSPACE,Retroceso,Backspace
 KEYNAME_CTRL,Ctrl,Ctrl
 HUD_PHOTO_MODE_OFF,Modo foto apagado (F10 lo vuelve a activar),Photo mode off (F10 turns it on again)
 HUD_SCREENSHOT_SAVED,Captura guardada en: %s,Screenshot saved to: %s
-BUILD_HELP_PAD,"Mando: cruceta ←/→ mueble, ↑/↓ categoría · A: colocar (o levantar el mueble del centro) · B: cancelar · Y: rotar · X: vender · LT: deshacer · LB/RB: girar · Start: salir","Gamepad: D-pad ←/→ item, ↑/↓ category · A: place (or pick up the item in the center) · B: cancel · Y: rotate · X: sell · LT: undo · LB/RB: turn · Start: exit"
+BUILD_HELP_PAD,"Mando: cruceta ←/→ mueble, ↑/↓ categoría · A: colocar (o levantar el mueble del centro) · B: cancelar · Y: rotar · X: vender · {pad_lt}: deshacer · {pad_lb}/{pad_rb}: girar · {pad_start}: salir","Gamepad: D-pad ←/→ item, ↑/↓ category · A: place (or pick up the item in the center) · B: cancel · Y: rotate · X: sell · {pad_lt}: undo · {pad_lb}/{pad_rb}: turn · {pad_start}: exit"
 PROMPT_STORE_FISH_SHOP,{interact}: guardar el pescado aquí,{interact}: store the fish here
 SHOP_STORAGE_FULL,Las neveras y vitrinas están llenas,The fridges and display cases are full
 BUILD_EMPTY_STORAGE_FIRST,No se puede vender: el pescado que tiene adentro no cabría en las demás neveras y vitrinas. Véndalo o páselo primero,Can't sell it: the fish inside wouldn't fit in your other fridges and cases. Sell or move it first
@@ -942,10 +945,10 @@ PAD_DPAD_RIGHT,Cruceta →,D-pad →
 PAD_LEFT_STICK,Stick izquierdo,Left stick
 PAD_RIGHT_STICK,Stick derecho,Right stick
 HELP_PAD,"Stick izquierdo: moverse    Stick derecho: mirar    L3: correr    A: saltar    Y: cambiar cámara
-X: usar    {hold}: trabajar    RB: lanzar / no    B: ñapa
-Start: pausa    Back: mapa    Cruceta ↑: construir (en su local)    Cruceta ↓: ayuda","Left stick: move    Right stick: look    L3: run    A: jump    Y: switch camera
-X: use    {hold}: work    RB: throw / no    B: ñapa
-Start: pause    Back: map    D-pad ↑: build (in your shop)    D-pad ↓: help"
+X: usar    {hold}: trabajar    {pad_rb}: lanzar / no    B: ñapa
+{pad_start}: pausa    {pad_back}: mapa    Cruceta ↑: construir (en su local)    Cruceta ↓: ayuda","Left stick: move    Right stick: look    L3: run    A: jump    Y: switch camera
+X: use    {hold}: work    {pad_rb}: throw / no    B: ñapa
+{pad_start}: pause    {pad_back}: map    D-pad ↑: build (in your shop)    D-pad ↓: help"
 CTYPE_BODA,Organizadora de un matrimonio,Wedding planner
 EVENT_WEDDING,¡Viene la organizadora de un matrimonio! Va a encargar varios pescados para el almuerzo de la boda,A wedding planner is coming! She'll order several fish for the wedding lunch
 WEDDING_ORDER,"Pedido del matrimonio: %d × %s (%s). Tiene paciencia: si le falta pescado, cómprelo al mayorista","Wedding order: %d × %s (%s). She's patient: if you're short of fish, buy more from the wholesaler"
@@ -1010,6 +1013,12 @@ MAP_REQUIRES_LOCAL,Para una segunda pescadería (antes arregle: %s),For a second
 ACTION_BUILD_UNDO,Deshacer (modo construir),Undo (build mode)
 PAD_LT,LT,LT
 PAD_RT,RT,RT
+PAD_DECK_L1,L1,L1
+PAD_DECK_R1,R1,R1
+PAD_DECK_L2,L2,L2
+PAD_DECK_R2,R2,R2
+PAD_DECK_VIEW,Vista,View
+PAD_DECK_MENU,Menú,Menu
 BUILD_UNDO_NOTHING,No hay nada que deshacer.,Nothing to undo.
 BUILD_UNDO_BUY,"Deshecho (%s): se devolvió todo, +%s.","Undone (%s): full refund, +%s."
 BUILD_UNDO_SELL,"Deshecho (%s): vuelve a su lugar, −%s.","Undone (%s): back in place, −%s."
@@ -1041,3 +1050,15 @@ ACTION_BUILD_NEXT_ITEM,Mueble siguiente (modo construir),Next item (build mode)
 ACTION_BUILD_PREV_CATEGORY,Categoría anterior (modo construir),Previous category (build mode)
 ACTION_BUILD_NEXT_CATEGORY,Categoría siguiente (modo construir),Next category (build mode)
 GOAL_SHOP_ASSISTANT_DELIVERY,Su ayudante está preparando el domicilio (%s). Atienda la fila o espere,Your assistant is preparing the delivery (%s). Serve the line or wait
+OPT_PAD_SENSITIVITY,Sensibilidad del mando,Controller sensitivity
+OPT_COLORBLIND,Colores para daltonismo,Colorblind-friendly colors
+OPT_REDUCE_MOTION,Menos movimiento y destellos,Reduce motion and flashes
+OPT_SUBTITLES,Subtítulos de los sonidos,Captions for sounds
+CAPTION_PHONE,[Suena el teléfono],[Phone ringing]
+CAPTION_WHISTLE,[Silbido: ¡un ladrón!],[Whistle: a thief!]
+CAPTION_ANGRY,[Un cliente se va molesto],[A customer leaves upset]
+CAPTION_FINE,[Le cobran una multa],[You've been fined]
+CAPTION_FANFARE,[Fanfarria de celebración],[Celebration fanfare]
+OPT_ACCESS,Accesibilidad,Accessibility
+OPT_ACCESS_TITLE,Accesibilidad,Accessibility
+OPT_ACCESS_NOTE,"Los estados también llevan ícono, número o texto. Los subtítulos escriben abajo los sonidos que avisan de algo (el teléfono, un ladrón, una multa).","States also show an icon, a number or text. Captions write out the sounds that warn you about something (the phone, a thief, a fine)."

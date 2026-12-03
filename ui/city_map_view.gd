@@ -3,6 +3,9 @@ extends Control
 ## Dibujo del mapa de la ciudad (estilo Los Sims 4): barrios, río, calles y zonas bloqueadas.
 ## Los lotes son botones que agrega CityMapMenu encima del dibujo.
 
+## El lote elegido (lo pone CityMapMenu): se marca con un anillo, no con otro color.
+var selected_rect := Rect2()
+
 ## [clave del nombre, rectángulo relativo (0..1), color, zona (id de data/zones)]
 ## Una zona sin permiso se dibuja gris y dice qué necesita.
 const AREAS := [
@@ -46,3 +49,9 @@ func _draw() -> void:
 			label += "\n" + tr("MAP_UNLOCK_INFO") % [zone.unlock_reputation, GameState.format_money(zone.unlock_cost)]
 		draw_multiline_string(font, r.position + Vector2(10, 28), label, HORIZONTAL_ALIGNMENT_LEFT,
 			r.size.x - 20, 20, -1, Color(0.15, 0.12, 0.1))
+	# Anillo del lote elegido: oscuro por fuera y blanco por dentro, para que se vea sobre cualquier barrio y
+	# con cualquier color del lote (el botón va encima y lo deja alrededor).
+	if selected_rect.has_area():
+		var ring := selected_rect.grow(8.0)
+		draw_rect(ring, Color(0.1, 0.08, 0.06), false, 6.0)
+		draw_rect(ring.grow(-2.0), Color.WHITE, false, 3.0)

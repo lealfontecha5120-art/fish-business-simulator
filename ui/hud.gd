@@ -70,6 +70,10 @@ const READ_CHARS_PER_SECOND := 25.0
 const MIN_TOAST_SECONDS := 1.5
 const MAX_TOAST_QUEUE := 6
 var _toast_queue: Array[Dictionary] = []
+## Subtítulos en pantalla (tarjetas con metadatos "text" y "left": segundos que le quedan).
+var _captions: VBoxContainer
+const CAPTION_SECONDS := 3.5
+const MAX_CAPTIONS := 3
 var _toast_current := {}
 var _toast_shown_for := 0.0
 
@@ -134,6 +138,19 @@ func _ready() -> void:
 	_prompt_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_prompt_card.add_child(_prompt_box)
 	_prompt_card.visible = false
+
+	# Subtítulos de los sonidos importantes (Opciones, Fase 12 Paso 8): encima del aviso de abajo, el
+	# más nuevo abajo; cada uno dura unos segundos.
+	_captions = VBoxContainer.new()
+	_captions.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_captions.offset_left = -560
+	_captions.offset_right = 560
+	_captions.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_captions.alignment = BoxContainer.ALIGNMENT_END
+	_captions.add_theme_constant_override("separation", 6)
+	_captions.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_captions)
+	Audio.captioned.connect(show_caption)
 
 	# Avisos: arriba, centrados en el espacio libre a la izquierda del estado y el objetivo (si no,
 	# con el texto al 120 % se montaban debajo de la tarjeta de estado). Los largos saltan de línea.
@@ -454,6 +471,46 @@ func show_toast(text: String, seconds := 2.0, important := false, feedback := fa
 		_toast_queue.remove_at(maxi(common, 0))
 
 
+## Muestra un subtítulo ("[Suena el teléfono]"). Si ya está en pantalla, solo dura más.
+func show_caption(text: String) -> void:
+	for card in _captions.get_children():
+		if str(card.get_meta("text", "")) == text and not card.is_queued_for_deletion():
+			card.set_meta("left", CAPTION_SECONDS)
+			return
+	var card := _card(_captions, 10)
+	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	card.set_meta("text", text)
+	card.set_meta("left", CAPTION_SECONDS)
+	var label := _make_label(card, text, UIStyle.SIZE_TEXT)
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	var live := _captions.get_children().filter(func(c: Node) -> bool: return not c.is_queued_for_deletion())
+	while live.size() > MAX_CAPTIONS:
+		var oldest: Node = live.pop_front()
+		_captions.remove_child(oldest)
+		oldest.queue_free()
+
+
+## Textos de los subtítulos que se ven ahora (para las pruebas).
+func get_captions() -> Array[String]:
+	var out: Array[String] = []
+	for card in _captions.get_children():
+		if not card.is_queued_for_deletion():
+			out.append(str(card.get_meta("text", "")))
+	return out
+
+
+func _age_captions(delta: float) -> void:
+	# En el modo foto esperan, como los avisos.
+	if photo_mode:
+		return
+	for card in _captions.get_children():
+		var left := float(card.get_meta("left", 0.0)) - delta
+		card.set_meta("left", left)
+		if left <= 0.0 and not card.is_queued_for_deletion():
+			_captions.remove_child(card)
+			card.queue_free()
+
+
 ## Deja la pantalla sin avisos ni avisos en fila (al empezar el día, pruebas y capturas). Una explicación
 ## que no alcanzó a salir vuelve a poder salir después, cuando aplique (revisión 2: salía en la mañana,
 ## fuera de contexto).
@@ -670,6 +727,7 @@ func _process(delta: float) -> void:
 				_toast_card.visible = false
 			else:
 				_display_toast(_toast_queue.pop_front())
+	_age_captions(delta)
 	if _fps.visible:
 		_fps_timer -= delta
 		if _fps_timer <= 0.0:
@@ -689,6 +747,9 @@ func _place_cards() -> void:
 			lift = maxf(lift, stack.y + 16.0 + 14.0)
 	_prompt_anchor.offset_bottom = -lift
 	_prompt_anchor.offset_top = -lift - 100.0
+	# Los subtítulos, justo encima del aviso de abajo (o de donde iría).
+	_captions.offset_bottom = -lift - 110.0
+	_captions.offset_top = _captions.offset_bottom - _captions.get_combined_minimum_size().y
 	# Espacio libre arriba: desde el contador de FPS (si se ve) hasta el estado y el objetivo. El aviso
 	# va centrado en la pantalla si cabe; si no, centrado en ese espacio (y salta de línea).
 	var w := _root.size.x

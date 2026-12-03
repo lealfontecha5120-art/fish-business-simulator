@@ -123,7 +123,8 @@ func _physics_process(delta: float) -> void:
 		sprinting = Input.is_action_pressed("sprint")
 		var look := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 		if look != Vector2.ZERO:
-			var step := gamepad_look_speed * delta
+			# Sensibilidad del mando (Opciones, Fase 12 Paso 8): de 0,3 a 3 veces la velocidad de fábrica.
+			var step := gamepad_look_speed * float(Settings.get_value("pad_sensitivity")) * delta
 			_rotate_look(-look.x * step, -look.y * step * _invert_factor())
 		if Input.is_action_just_pressed("jump") and is_on_floor():
 			velocity.y = jump_velocity

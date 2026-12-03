@@ -70,6 +70,8 @@ func _test_pad_prompts() -> void:
 	# Ningún texto queda con una marca desconocida (ni en español ni en inglés)
 	var known: Array[String] = ["hold", "hold_lc", "tap", "tap_lc", "right_click", "right_click_lc"]
 	known.append_array(Settings.REBINDABLE_ACTIONS)
+	for token: String in Settings.PAD_TOKENS:
+		known.append(token.trim_prefix("{").trim_suffix("}"))
 	var unknown: Array[String] = []
 	var file := FileAccess.open("res://translations/textos.csv", FileAccess.READ)
 	while not file.eof_reached():

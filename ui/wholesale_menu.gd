@@ -99,10 +99,10 @@ func refresh() -> void:
 		match GameState.get_news_for(s.id):
 			"deal":
 				price_label.text += "  " + tr("WHOLESALE_TAG_DEAL")
-				price_label.modulate = Color(0.6, 1.0, 0.6)
+				price_label.modulate = UIStyle.good(Color(0.6, 1.0, 0.6))
 			"shortage":
 				price_label.text += "  " + tr("WHOLESALE_TAG_SHORTAGE")
-				price_label.modulate = Color(1.0, 0.55, 0.45)
+				price_label.modulate = UIStyle.bad(Color(1.0, 0.55, 0.45))
 		_grid.add_child(price_label)
 		_grid.add_child(make_label("%.2f–%.2f kg" % [s.min_weight_kg, s.max_weight_kg], 170, false))
 		_grid.add_child(make_label("≈ %s" % GameState.format_money(price * s.average_weight()), 120, false))

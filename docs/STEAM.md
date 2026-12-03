@@ -45,6 +45,19 @@ El juego ya tiene todo lo necesario **dentro del código** para Steam. Falta lo 
 - Idiomas: español e inglés (interfaz y textos). Sin voces.
 
 ## Steam Deck
-- El juego se puede jugar completo con los controles de la Deck. Las ayudas muestran los botones del mando (A, B, X, Y, LB, RB…) al usarlos.
+- El juego se puede jugar completo con los controles de la Deck. Las ayudas muestran los botones del mando al usarlos: con un mando de Xbox, A, B, X, Y, LB, RB…; en la Deck, los nombres de sus botones (L1, R1, Vista, Menú…).
 - La primera vez, en la pantalla de la Deck (1280×800) empieza en pantalla completa y con el texto al 120 %.
 - Para la revisión de Valve ("Steam Deck Verified"): en Steamworks se pide desde la página de la aplicación, después de publicar. Prueben antes en una Deck si pueden.
+
+### Lista para la revisión de Valve (Fase 12, Paso 8)
+Lo que Valve revisa para darle al juego el sello "Verificado" y cómo está:
+
+| Qué revisa Valve | Cómo está | Cómo se comprobó |
+|---|---|---|
+| **Texto legible a 1280×800** (las letras más chicas, de unos 9 píxeles o más) | La letra más chica del juego (la de los detalles) queda de unos 16 píxeles en la Deck con el texto al 120 %, que es como empieza ahí. Ningún menú corta su texto, en español ni en inglés | Una prueba abre todos los menús a 1280×800 con el texto al 120 %, en los dos idiomas, y revisa que quepan (`tests/fase12_tests.gd`, Pasos 2 y 8); capturas en `docs/fases/fase12/paso8/` |
+| **Botones del mando en pantalla** | Apenas se toca el mando, las ayudas en pantalla y los avisos muestran sus botones y no las teclas; con el teclado vuelven las teclas ("Cómo jugar" explica los dos, y "Cambiar teclas" muestra solo el teclado, porque los botones del mando no se cambian). Son **nombres escritos, no íconos dibujados**: con un mando de Xbox, A, B, X, Y, LB, RB, LT, RT, Back y Start; en la Deck (Steam pone `SteamDeck=1` al abrir el juego ahí), L1, R1, L2, R2, Vista y Menú, que es como se llaman sus botones (A, B, X, Y y la cruceta son iguales), también en la ayuda del mando, la del modo construir y "Cómo jugar". Valve pide que lo que se ve coincida con los botones de la Deck o con los de un mando de Xbox | Pruebas del mando (Fases 10 y 12; los nombres de la Deck, revisión del Paso 8). **Pendiente**: íconos dibujados con Steam Input, si Valve los pide |
+| **Todo con los controles por defecto** | Se juega completo con el mando: menús, tabla, modo construir, mapa, teléfono y la página del fin de la demo. No hace falta el panel táctil ni tocar la pantalla (un roce del panel no cambia la ayuda a "teclado") | Pruebas del mando y de los menús (cada menú abre con el foco adentro y se cierra con B) |
+| **Sin lanzadores externos** | El juego abre directo, sin lanzador ni cuenta aparte. El botón "Agregar a la lista de deseados" del final de la demo abre el overlay de Steam, no el navegador | — |
+| **Teclado en pantalla** | El juego no tiene campos para escribir (una prueba lo vigila). Si algún día se agrega uno (por ejemplo, el nombre de la partida), debe abrir el teclado de Steam (`showGamepadTextInput` de GodotSteam) | `tests/fase12_tests.gd` (Paso 8) |
+| **Pantalla y resolución** | 1280×800 (16:10) en pantalla completa; la interfaz se ajusta sola | Capturas a 1280×800 |
+| **Rendimiento** | Sin medir en una Deck: la calidad Baja es la pensada para ella (en el servidor, la plaza llena en Baja dibuja menos que en Media) | **Pendiente**: medir con F3 en una Deck |

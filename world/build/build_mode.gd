@@ -179,7 +179,7 @@ func set_ghost_center(world_xz: Vector2) -> void:
 	if ghost:
 		ghost.position = Vector3(ghost_center.x, 0.01, ghost_center.y)
 		ghost.rotation = Vector3(0, -ghost_rotation * PI * 0.5, 0)
-		FurnitureVisual.tint(ghost, GHOST_OK if ghost_valid else GHOST_BAD)
+		FurnitureVisual.tint(ghost, UIStyle.good(GHOST_OK) if ghost_valid else UIStyle.bad(GHOST_BAD))
 
 
 func rotate_ghost() -> void:

@@ -117,16 +117,22 @@ func press(at := -1.0) -> bool:
 	var pos := needle if at < 0.0 else at
 	var hit := absf(pos - zone_center) <= zone_width * 0.5 + GRACE
 	# Cada acierto suena un poco más agudo; el error, un golpe sordo (Fase 12, Paso 3).
+	# El destello de la zona (claro al acertar, rojo al fallar) no sale con "Reducir movimiento y
+	# destellos"; los aciertos se ven igual en los puntos y el texto, y se oyen.
+	var flash := not UIStyle.reduce_motion()
 	if hit:
 		hits += 1
-		_zone.color = Color(0.6, 1.0, 0.6)
+		if flash:
+			_zone.color = UIStyle.good(Color(0.6, 1.0, 0.6))
 		_new_zone()
 		Audio.play("done" if hits >= HITS_NEEDED else "step", -4.0, 0.02, 0.05, 1.0 + 0.15 * hits)
 	else:
 		hits = maxi(hits - 1, 0)
-		_zone.color = Color(1.0, 0.4, 0.35)
+		if flash:
+			_zone.color = UIStyle.bad(Color(1.0, 0.4, 0.35))
 		Audio.play("slap", -6.0, 0.0, 0.05, 0.7)
-	_flash = 0.25
+	if flash:
+		_flash = 0.25
 	if hits >= HITS_NEEDED:
 		var o := target
 		close()

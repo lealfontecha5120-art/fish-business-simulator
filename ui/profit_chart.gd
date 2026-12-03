@@ -66,7 +66,7 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	var slot := size.x / float(values.size())
 	for i in values.size():
-		draw_rect(bar_rect(i), COLOR_GAIN if values[i] >= 0.0 else COLOR_LOSS)
+		draw_rect(bar_rect(i), UIStyle.good(COLOR_GAIN) if values[i] >= 0.0 else UIStyle.bad(COLOR_LOSS))
 		if i < labels.size():
 			draw_string(font, Vector2(slot * i, size.y - 4.0), labels[i], HORIZONTAL_ALIGNMENT_CENTER, slot,
 				LABEL_SIZE, Color(1, 1, 1, 0.8))

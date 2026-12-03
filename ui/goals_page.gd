@@ -51,7 +51,7 @@ func refresh() -> void:
 		var done := GameState.missions_done.has(m.id)
 		var status := "✓" if done else GameState.goal_progress_text(m)
 		_row("%s   %s" % [tr(m.title_key), status], Settings.key_text(tr(m.description_key)) + "   " + tr("GOALS_REWARD") % GameState.format_money(m.reward),
-			Color(0.6, 1.0, 0.6) if done else Color.WHITE)
+			UIStyle.good(Color(0.6, 1.0, 0.6)) if done else Color.WHITE)
 	_section(tr("GOALS_ACHIEVEMENTS") % [GameState.achievements_unlocked.size(), GameState.achievements.size()])
 	for a in GameState.achievements:
 		var unlocked := GameState.achievements_unlocked.has(a.id)

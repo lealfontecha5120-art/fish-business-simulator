@@ -124,7 +124,7 @@ func refresh() -> void:
 		var done := mini(GameState.task_done_count(local.id, task), total)
 		var name_label := make_label(LocalData.TASK_KEYS[task], 300)
 		if done >= total:
-			name_label.modulate = Color(0.6, 1.0, 0.6)
+			name_label.modulate = UIStyle.good(Color(0.6, 1.0, 0.6))
 		_grid.add_child(name_label)
 		_grid.add_child(make_label("%d / %d" % [done, total], 110, false))
 		var cost := float(local.material_costs.get(task, 0.0))

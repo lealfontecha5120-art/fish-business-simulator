@@ -63,4 +63,5 @@ func set_value(p: float) -> void:
 		return
 	value = p
 	_fill.region_rect = Rect2(0, 0, maxf(1.0, round(WIDTH_PX * p)), HEIGHT_PX)
-	_fill.modulate = EMPTY.lerp(FULL, p)
+	# Con colores para daltonismo (Paso 8), naranja y azul en vez de rojo y verde.
+	_fill.modulate = UIStyle.bad(EMPTY).lerp(UIStyle.good(FULL), p)

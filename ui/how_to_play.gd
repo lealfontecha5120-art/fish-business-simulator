@@ -59,7 +59,7 @@ func _ready() -> void:
 func refresh() -> void:
 	for label: Label in _texts:
 		# Esta página explica el teclado y el mando: las teclas se muestran siempre.
-		label.text = Settings.key_text(tr(_texts[label]), true)
+		label.text = Settings.key_text(tr(UIStyle.color_key(_texts[label])), true)
 	if visible and is_inside_tree():
 		UIStyle.focus_later(_back)
 

@@ -6,6 +6,7 @@ extends GameMenu
 const STEP := 0.1
 
 var _grid: GridContainer
+var _help: Label
 var _price_labels := {}
 var _margin_labels := {}
 
@@ -16,10 +17,10 @@ func _init() -> void:
 
 func _build(column: VBoxContainer) -> void:
 	column.add_child(UIStyle.make_title("PRICES_TITLE", UIStyle.SIZE_SUBTITLE))
-	var help := UIStyle.make_title("PRICES_HELP", UIStyle.SIZE_DETAIL)
-	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	help.modulate = UIStyle.COLOR_HIGHLIGHT
-	column.add_child(help)
+	_help = UIStyle.make_title("PRICES_HELP", UIStyle.SIZE_DETAIL)
+	_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_help.modulate = UIStyle.COLOR_HIGHLIGHT
+	column.add_child(_help)
 	_grid = GridContainer.new()
 	_grid.columns = 7
 	_grid.add_theme_constant_override("h_separation", 18)
@@ -34,6 +35,8 @@ func _build(column: VBoxContainer) -> void:
 func refresh() -> void:
 	GameState.prices_reviewed = true
 	GameState.mark_tutorial("prices")
+	# Con colores para daltonismo la ayuda dice azul y naranja (revisión del Paso 8).
+	_help.text = UIStyle.color_key("PRICES_HELP")
 	for child in _grid.get_children():
 		child.queue_free()
 	_price_labels.clear()
@@ -80,13 +83,14 @@ func _update_row(species_id: String) -> void:
 	var reference := GameState.get_reference_price(species_id)
 	var price_label: Label = _price_labels[species_id]
 	price_label.text = GameState.format_money(price)
-	# Verde: precio justo. Amarillo: algo caro. Rojo: muchos clientes no lo pagarán.
+	# Verde: precio justo. Amarillo: algo caro. Rojo: muchos clientes no lo pagarán (con colores para
+	# daltonismo, azul y naranja en vez de verde y rojo).
 	if price <= reference:
-		price_label.modulate = Color(0.6, 1.0, 0.6)
+		price_label.modulate = UIStyle.good(Color(0.6, 1.0, 0.6))
 	elif price <= reference * 1.15:
 		price_label.modulate = Color(1.0, 0.9, 0.5)
 	else:
-		price_label.modulate = Color(1.0, 0.5, 0.45)
+		price_label.modulate = UIStyle.bad(Color(1.0, 0.5, 0.45))
 	var margin_label: Label = _margin_labels[species_id]
 	margin_label.text = "%s/kg" % GameState.format_money(price - cost)
-	margin_label.modulate = Color(0.6, 1.0, 0.6) if price > cost else Color(1.0, 0.5, 0.45)
+	margin_label.modulate = UIStyle.good(Color(0.6, 1.0, 0.6)) if price > cost else UIStyle.bad(Color(1.0, 0.5, 0.45))

@@ -7,6 +7,19 @@ extends Node
 ## sin repetir la misma dos veces seguidas, y además el tono varía un poco.
 
 const SFX_DIR := "res://audio/sfx/"
+## Subtítulos de los sonidos importantes (Opciones, Fase 12 Paso 8): los que avisan de algo que puede
+## pasar fuera de la vista (el teléfono, el silbido del ladrón, un cliente que se va molesto, una
+## multa) y la fanfarria de los logros. Los de cada venta o cada paso no llevan: serían demasiados.
+const CAPTIONS := {
+	"phone": "CAPTION_PHONE",
+	"whistle": "CAPTION_WHISTLE",
+	"angry": "CAPTION_ANGRY",
+	"fine": "CAPTION_FINE",
+	"fanfare": "CAPTION_FANFARE",
+}
+
+## Un sonido con subtítulo sonó y los subtítulos están encendidos (el HUD lo muestra abajo).
+signal captioned(text: String)
 const MUSIC := {
 	"cumbia": "res://audio/music/cumbia.ogg", "cumbia_b": "res://audio/music/cumbia_b.ogg",
 	"plaza": "res://audio/music/plaza.ogg", "colonial": "res://audio/music/colonial.ogg",
@@ -199,6 +212,8 @@ func play(sound: String, volume_db := 0.0, pitch_jitter := 0.06, min_interval :=
 	played.append(sound)
 	if played.size() > 50:
 		played.remove_at(0)
+	if CAPTIONS.has(sound) and bool(Settings.get_value("subtitles")):
+		captioned.emit(tr(CAPTIONS[sound]))
 	if silent:
 		return
 	var player: AudioStreamPlayer = null
