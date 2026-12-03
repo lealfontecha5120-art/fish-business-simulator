@@ -649,7 +649,7 @@ gente según la distancia y la calidad, y la memoria de reflejos.
 - Los FPS del servidor (dibujo por software) no cambian de forma que diga algo.
 
 #### Bordes (capturas en `docs/arte/antes_despues/fase12/G3/bordes/`)
-En las capturas con gente caminando (`G3/bordes/`), con MSAA 2× y 4× los postes, las rejas y las letras de los letreros quedan nítidos; FXAA suaviza un poco todo; TAA deja todo más borroso (las letras pequeñas de "La 33" y las rayas de la cortina se pierden) y, con la cámara o la gente en movimiento, deja estelas. ⟨FPS AA⟩
+En las capturas con gente caminando (`G3/bordes/`), con MSAA 2× y 4× los postes, las rejas y las letras de los letreros quedan nítidos; FXAA suaviza un poco todo; TAA deja todo más borroso (las letras pequeñas de "La 33" y las rayas de la cortina se pierden) y, con la cámara o la gente en movimiento, deja estelas. En el servidor, la plaza llena en Media con cada forma de suavizar: FXAA 258 llamadas, 336 MB y 3,1 FPS; MSAA 2× 258 llamadas, 350 MB y 2,9 FPS; MSAA 4× 258 llamadas, 403 MB y 1,8 FPS; TAA 258 llamadas, 360 MB y 2,5 FPS. Las llamadas de dibujo no cambian; la memoria y los FPS del servidor (dibujo por software) no dicen cuánto cuesta cada una en una tarjeta de video: con la Prueba de rendimiento en su PC se ve si MSAA pesa (si pesa, Gráficos avanzados → Bordes → FXAA).
 
 ### G4: personajes ✅
 #### Qué se hizo
@@ -763,16 +763,79 @@ al 120 %, la ayuda sigue al foco y todos sus textos existen en español e inglé
 
 ### G9: cierre del bloque ✅
 #### Antes y después (G0 → final, en el servidor, la máquina sin otras pruebas)
-⟨TABLA G9 DIBUJO⟩
+| Escena | Renderizador | Calidad | Llamadas de dibujo (sombras) | Objetos | Triángulos | Memoria de video (MB) | Objetos del motor | FPS en el servidor |
+|---|---|---|---|---|---|---|---|---|
+| plaza calle | Forward+ | medio | 254 (116) → **220** (68) (-13 %) | 914 → **879** | 224.301 → **296.266** | 312 → **329** (+5 %) | 4.311 → **4.830** | 2,4 → **2,7** |
+| plaza calle | Forward+ | bajo | 177 (39) → **170** (27) (-4 %) | 835 → **828** | 189.554 → **200.314** | 248 → **266** (+7 %) | 4.311 → **4.830** | 3,8 → **4,1** |
+| plaza llena | Forward+ | medio | 310 (155) → **258** (93) (-17 %) | 1.156 → **917** | 279.928 → **414.437** | 317 → **350** (+10 %) | 4.746 → **5.265** | 2,3 → **3,4** |
+| barrio calle | Forward+ | medio | 248 (116) → **212** (72) (-15 %) | 915 → **879** | 194.000 → **169.531** | 306 → **308** (+1 %) | 3.880 → **4.362** | 2,6 → **2,9** |
+| barrio calle | Forward+ | bajo | 170 (38) → **179** (39) (+5 %) | 836 → **845** | 126.750 → **143.237** | 242 → **244** (+1 %) | 3.885 → **4.359** | 3,9 → **4,5** |
+| plaza calle | OpenGL | medio | 258 (0) → **223** (0) (-14 %) | 914 → **879** | 224.429 → **296.394** | 77 → **106** (+38 %) | 4.304 → **4.823** | 2,6 → **2,8** |
+| plaza calle | OpenGL | bajo | 179 (0) → **172** (0) (-4 %) | 835 → **828** | 189.682 → **200.442** | 56 → **87** (+55 %) | 4.304 → **4.823** | 10,2 → **9,6** |
+| plaza llena | OpenGL | medio | 314 (0) → **261** (0) (-17 %) | 1.156 → **917** | 280.056 → **414.565** | 81 → **136** (+68 %) | 4.739 → **5.258** | 2,1 → **2,3** |
+| barrio calle | OpenGL | medio | 253 (0) → **217** (0) (-14 %) | 915 → **879** | 194.128 → **169.659** | 68 → **74** (+9 %) | 3.873 → **4.352** | 3,2 → **3,9** |
 
-⟨TABLA G9 CARGA⟩
+Carga y tirones (con ventana, en el servidor; compilaciones "al dibujar / al preparar la escena": las de al dibujar son los tirones de la primera vez):
 
-⟨EFECTOS⟩
+| Lugar | Carga (s) | Congelado más largo (ms) | Compilaciones al cargar | Al entrar (2 s) | En 60 s de juego | Memoria de video (MB) | Nodos |
+|---|---|---|---|---|---|---|---|
+| barrio | 11,20 → **15,40** | 9.250 | 16 / 35 → **29 / 47** | 0 / 0 → **0 / 0** | 1 / 1 → **0 / 0** | 306 → **315** (+3 %) | 1.027 → **1.190** |
+| plaza | 10,63 → **14,55** | 8.880 | 16 / 29 → **26 / 40** | 0 / 0 → **0 / 0** | 1 / 1 → **0 / 0** | 314 → **343** (+9 %) | 1.369 → **1.565** |
+| giron | 9,10 → **15,24** | 8.130 | 15 / 29 → **26 / 40** | 0 / 0 → **0 / 0** | 1 / 1 → **0 / 0** | 317 → **330** (+4 %) | 1.311 → **1.489** |
+| floridablanca | 10,45 → **14,29** | 9.067 | 16 / 29 → **26 / 40** | 0 / 0 → **0 / 0** | 1 / 1 → **0 / 0** | 307 → **323** (+5 %) | 1.109 → **1.305** |
+| noruega | 12,64 → **15,73** | 10.521 | 20 / 37 → **30 / 48** | 0 / 0 → **0 / 0** | 1 / 1 → **0 / 0** | 308 → **324** (+5 %) | 1.193 → **1.408** |
+| local | 9,18 → **12,07** | 5.688 | 12 / 32 → **24 / 52** | 0 / 0 → **0 / 0** | 0 / 0 → **0 / 0** | 632 → **188** (-70 %) | 888 → **1.080** |
+| pescaderia | 13,10 → **15,14** | 10.007 | 15 / 40 → **27 / 60** | 0 / 0 → **0 / 0** | 14 / 40 → **10 / 30** | 668 → **226** (-66 %) | 1.093 → **1.311** |
+| casa | 7,69 → **9,96** | 4.181 | 8 / 24 → **20 / 44** | 0 / 0 → **0 / 0** | 0 / 0 → **0 / 0** | 617 → **170** (-72 %) | 706 → **891** |
+| local_plaza | 6,89 → **10,82** | 4.869 | 8 / 24 → **20 / 44** | 0 / 0 → **0 / 0** | 0 / 0 → **0 / 0** | 624 → **179** (-71 %) | 622 → **807** |
 
-- **Llamadas de dibujo**: ⟨resumen⟩ (meta: no más de 10 % sobre G0 ni sobre 450).
-- **CPU del juego por cuadro** (sin dibujar, 60 s a velocidad normal): ⟨resumen⟩.
-- **Memoria de video**: ⟨resumen⟩ (meta: no más de 15 % sobre G0).
-- **Carga y tirones**: ⟨resumen⟩.
+CPU del juego por cuadro, sin dibujar (`--headless`, 60 s a velocidad normal):
+
+| Lugar | Carga (s) | Congelado más largo (ms) | Promedio (ms) | 1 % más lento (ms) | Peor cuadro (ms) | Cuadros de más de 50 ms (al entrar / en 60 s) |
+|---|---|---|---|---|---|---|
+| barrio | 0,37 → **0,45** | 329 | 0,53 → **0,53** (+0 %) | 1,2 → **1,2** | 21,8 → **19,9** | 0 / 0 → **0 / 0** |
+| plaza | 0,46 → **0,69** | 539 | 0,87 → **0,81** (-7 %) | 2,9 → **2,5** | 43,0 → **19,8** | 0 / 0 → **0 / 0** |
+| giron | 0,49 → **0,77** | 594 | 0,63 → **0,54** (-14 %) | 2,1 → **1,4** | 27,2 → **22,7** | 0 / 0 → **0 / 0** |
+| floridablanca | 0,31 → **0,54** | 403 | 0,90 → **0,78** (-13 %) | 3,3 → **7,5** | 31,4 → **27,1** | 0 / 0 → **0 / 0** |
+| noruega | 0,34 → **0,61** | 479 | 0,86 → **0,76** (-12 %) | 3,5 → **3,9** | 30,3 → **20,2** | 0 / 0 → **0 / 0** |
+| local | 0,15 → **0,29** | 174 | 0,32 → **0,31** (-3 %) | 0,8 → **0,7** | 3,8 → **5,4** | 0 / 0 → **0 / 0** |
+| pescaderia | 0,29 → **0,41** | 247 | 1,61 → **1,56** (-3 %) | 3,5 → **3,0** | 26,7 → **37,1** | 0 / 0 → **0 / 0** |
+| casa | 0,16 → **0,34** | 170 | 0,27 → **0,30** (+11 %) | 0,6 → **0,6** | 1,0 → **2,6** | 0 / 0 → **0 / 0** |
+| local_plaza | 0,11 → **0,25** | 130 | 0,29 → **0,27** (-7 %) | 0,7 → **0,6** | 2,7 → **2,5** | 0 / 0 → **0 / 0** |
+
+**La primera vez de cada efecto** (`tests/medir_efectos.tscn`, el barrio; compilaciones "al dibujar / al preparar"; final, con la pantalla de carga y el precalentado como en el juego):
+
+| Efecto | Media, G0 | Media, final | Baja, G0 | Baja, final |
+|---|---|---|---|---|
+| vuelta | 4 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| pescado | 2 / 2 | 2 / 2 | 0 / 1 | 0 / 1 |
+| cliente | 1 / 1 | 0 / 0 | 0 / 1 | 0 / 0 |
+| destellos | 0 / 1 | 0 / 1 | 0 / 1 | 0 / 1 |
+| confeti | 1 / 0 | 1 / 0 | 0 / 0 | 0 / 0 |
+| dinero | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| flecha | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| contorno | 3 / 6 | 2 / 5 | 0 / 5 | 0 / 4 |
+| manos | 2 / 5 | 2 / 5 | 0 / 4 | 0 / 4 |
+| lluvia | 1 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| **en total al dibujar** | **14** | **7** | **0** | **0** |
+
+- **Llamadas de dibujo**: plaza llena en Media **258** (G0: 310; -17 %); el único que sube es el barrio en Baja, +5 %
+  (170 → 179: el desgaste del piso y los frentes); el más alto, 261 de 450 (meta: no más de 10 % sobre G0 ni sobre 450). ✅
+- **CPU del juego por cuadro** (sin dibujar, 60 s a velocidad normal; meta: que no suba): baja en las zonas de 7 a
+  14 % (la plaza de 0,87 a 0,81 ms; Girón, Floridablanca y Noruega de 0,63 a 0,90 ms a 0,54 a 0,78 ms) y queda igual en
+  el barrio (0,53 ms) y los interiores (0,27 a 1,56 ms); la casa pasa de 0,27 a 0,30 ms, del tamaño del ruido de la
+  medición en el servidor. Ningún cuadro de más de 50 ms en los 60 s; el 1 % más lento sube en Floridablanca (de 3,3 a
+  7,5 ms, lejos de los 16,7 ms de 60 FPS).
+- **Memoria de video** (meta: no más de 15 % sobre G0): con Forward+, el renderizador del juego en los equipos de las
+  metas, la plaza llena pasa de 317 a 350 MB (**+10 %**), la calle de la plaza +5 a +7 % y el barrio +1 %; los
+  interiores bajan de unos 620 a 670 MB a 170 a 230 MB (-66 a -72 %, por el atlas de reflejos de D-233). Con OpenGL
+  (el respaldo para equipos sin Vulkan) sube más en proporción, porque ahí se parte de poco: la plaza llena de 81 a
+  136 MB (+68 %; la calle de la plaza +29 a +31 MB, el barrio +6 MB). Es la gente nueva de G4 (más triángulos y las
+  caras con expresiones en cada persona): queda en "Pendiente" (D-259).
+- **Carga y tirones**: al entrar, 0 compilaciones en todos los lugares; en el primer minuto de juego, **0 en las
+  zonas** (G0: 1 + 1 en cada una) y en la pescadería 10 al dibujar y 30 al preparar (G0: 14 y 40; ver G2). La carga
+  con ventana tarda de 10 a 16 s en el servidor (G0: de 7 a 13): lo que antes se compilaba jugando ahora se compila
+  detrás de la pantalla de carga (con una tarjeta de video son milisegundos).
 - Los FPS del servidor (dibujo por software, de 1 a 10) no dicen nada de un PC con tarjeta de video: las metas de
   60 FPS (GTX 1050), 40 en la Steam Deck y Baja a 720p con gráficos integrados se comprueban con la Prueba de
   rendimiento (G1) en esos equipos (ver "Pendiente").
@@ -851,6 +914,8 @@ su corrección. Los bajos y cómo se corrigieron:
   la Steam Deck, y pegar los resultados: con ellos se ajusta lo que haga falta en el orden acordado (luz rebotada,
   reflejos, distancia de sombras, oclusión a media resolución, partículas, gente decorativa, distancia de dibujo y,
   al final, la escala con FSR) y la calidad automática.
+- Con OpenGL (el respaldo para equipos sin Vulkan), la memoria de video de la plaza llena sube de 81 a 136 MB por la
+  gente nueva (D-259); si un equipo con OpenGL va justo, un nivel de detalle para la gente lejana.
 - Los packs de la lista de descargas mejorarían personas, muebles, botes, frutas, árboles e íconos.
 
 ## Paso 5: ritmo, progresión y balance ✅
@@ -1162,7 +1227,7 @@ Plaza llena (el peor caso de `tools/arte/medir.sh`): **310 de 450** llamadas de 
 - **Requisitos de la tienda desde las metas de rendimiento** (`docs/TIENDA_STEAM.md`, en español e inglés): mínimo
   GTX 1050 o R9 270X (Media a 1080p, 60 FPS) y, con Intel UHD 620 o Radeon Vega 8, Baja a 720p; recomendado GTX
   1060 o RX 580 (Alta a 1080p); la Steam Deck con su nivel propio a 40 FPS.
-- **Material de la tienda con los gráficos nuevos**: ⟨MARKETING⟩
+- **Material de la tienda con los gráficos nuevos**: las capturas de `marketing/capturas/` se tomaron otra vez con el juego final: la carretilla con su tabla de precios, la plaza, Girón, Noruega y la Feria (`tools/marketing/capture_marketing.tscn`), y cinco cuadros de las tomas del tráiler grabadas con el Movie Maker de Godot a 1920×1080 (la tabla, la fila desde detrás de la carretilla, el local abandonado, el mismo local arreglado y la pescadería con clientes); las cápsulas de `marketing/steam/` salen de ellas (`tools/marketing/capsulas.py`) y los íconos de los 16 logros (`marketing/logros/`, con su versión bloqueada) llevan de fondo un recorte de una captura teñido con el color del logro (`tools/marketing/iconos_logros.py`). El tráiler completo (las 12 tomas a 60 cuadros por segundo, en Ultra) se graba en su PC con `tools/marketing/grabar_trailer.sh`: en el servidor se grabaron solo las cinco tomas de las que salen capturas.
 
 ### Pruebas nuevas
 `tests/fase12_tests.gd` (sección del Paso 10): los días que quedan en el resumen; el aviso del último día; el resumen del último día sin plan de mañana y sin mapa (tampoco con la tecla del mapa); la página del fin de la demo (lo logrado, sin botón de la tienda sin Steam, el foco en "Volver al menú principal", Esc o B no la cierran; cabe en la Steam Deck en español e inglés); la partida de la demo en el juego completo; el botón de la tienda con un Steam de prueba (sin App ID o con el overlay apagado no sale; con todo, abre la página del juego completo); la variante de la demo del App ID; los 16 logros y la nube contra `docs/STEAM.md`. Revisión ronda 1: el último día de la demo se guarda y el juego completo sigue en el día 8; la demo no abre la suya terminada ni una del juego completo (la lista lo dice, "Continuar" las salta y cargarlas no hace nada); las opciones no van a la nube; las dos exportaciones dejan fuera `builds/`. Ronda 2: el resumen del último día de la demo dice si el día quedó guardado; si no se pudo, "Terminar la demo" lo intenta otra vez y, si vuelve a fallar, la página del final lo dice (y cabe en la Steam Deck con esa nota, en español e inglés); en la demo, el mapa dice "No está en la demo" en la casa y en el local de la plaza (y el menú del letrero SE VENDE también, por si algún día lo tienen), y el local del barrio se sigue comprando.
@@ -1220,12 +1285,16 @@ correcciones de los revisores), con la máquina sin otras pruebas.
 
 | | Paso 0 (línea base) | G0 (antes del bloque de gráficos) | Final |
 |---|---|---|---|
-| Pruebas automáticas | 2.083 bien, 0 fallos | — | ⟨PRUEBAS⟩ |
-⟨FILAS DIBUJO⟩
+| Pruebas automáticas | 2.083 bien, 0 fallos | — | **2.932 bien, 0 fallos** |
+| Llamadas de dibujo, plaza llena (Forward+, Media) | 310 | 310 | **258** (meta: no más de 341 ni de 450) |
+| Llamadas de dibujo, plaza llena (OpenGL, Media) | 314 | 314 | **261** |
+| Memoria de video, plaza llena (Media) | — | 317 MB | **350 MB** (+10 %; meta: no más de +15 %) |
+| CPU del juego por cuadro, plaza (sin dibujar) | — | 0,87 ms | **0,81 ms** (-7 %) |
+| Compilaciones de sombreadores en el primer minuto de juego (las 5 zonas) | — | 10 | **0** |
 | Errores en la partida completa del robot | 1.348 (desde el día 58) | — | **0** (y 0 avisos, en tres partidas) |
-| Juego exportado (prueba de humo) | no se medía | 6,1 MB (el paquete) | ⟨HUMO⟩ |
+| Juego exportado (prueba de humo) | no se medía | 6,1 MB (el paquete) | **6,0 MB** (el juego completo y la demo); los nueve lugares abren sin errores con el paquete exportado |
 
-⟨NOTAS MEDICION⟩
+- La medición final se hizo con `tools/arte/medir.sh` (todo), `tests/medir_efectos.tscn` y las cuatro formas de suavizar bordes, con la máquina sin otras pruebas; las tablas G0 → final están en G9.
 - Los FPS del servidor (de 1 a 10, sin tarjeta de video) no sirven para las metas; los de verdad se miden en su PC
   y en la Steam Deck con la **Prueba de rendimiento** (Opciones → Prueba de rendimiento; `docs/arte/medir_fps.md`).
 
@@ -1256,7 +1325,11 @@ detalle y la medición de antes del bloque de gráficos están en `docs/balance/
 - Falta un solo logro, "Empresario del mar" ($10.000), que es para después de Noruega.
 
 ### Material de la tienda, grabado otra vez con los gráficos nuevos
-⟨MATERIAL⟩
+Con los gráficos nuevos (después de G0 a G9 y de las correcciones de los revisores):
+- `marketing/capturas/` (10 imágenes de 1920×1080, sin interfaz: sirven para las dos páginas): `steam_carretilla.png`, `steam_clientes.png`, `steam_feria.png`, `steam_giron.png`, `steam_noruega.png`, `steam_pescaderia.png`, `steam_plaza.png`, `steam_reformado.png`, `steam_renovacion.png`, `steam_tabla.png`.
+- `marketing/steam/`: las cápsulas de la tienda, armadas con el logo sobre esas capturas.
+- `marketing/logros/`: los íconos de los 16 logros y su versión bloqueada, con un recorte de una captura de fondo.
+- El tráiler: el guion y las tomas siguen en `docs/TRAILER.md`; el borrador completo se graba en su PC (ver "Pendiente").
 
 ### Lo hecho en cada paso
 - **Bloque de gráficos y rendimiento (G0 a G9)**, hecho antes de los Pasos 5 a 11: la línea base y los 15
@@ -1484,8 +1557,9 @@ Cada paso tuvo un revisor que no hizo el trabajo; el detalle está en la secció
   ejemplo, cuando un restaurante pide una especie que se acabó). Ver con jugadores si se entiende por qué.
 - Gráficos (bloque G): los resultados de la Prueba de rendimiento en el PC mínimo, con gráficos integrados y en la Steam
   Deck (ver "Mediciones en su PC"); en la pescadería todavía se compilan sombreadores la primera vez que aparece
-  la gente del local (G2); la gente nueva cuesta el doble de triángulos (dentro de la meta); quien pasa junto a la
-  fila puede rozar un instante a quien espera; los packs de la lista de descargas mejorarían personas, muebles,
+  la gente del local (G2); la gente nueva cuesta el doble de triángulos (dentro de la meta con Forward+; con
+  OpenGL la plaza llena pasa de 81 a 136 MB de memoria de video, D-259); quien pasa junto a la fila puede rozar un
+  instante a quien espera; los packs de la lista de descargas mejorarían personas, muebles,
   botes, frutas, árboles e íconos.
 
 ### Lista de descargas (una sola, para el equipo)
