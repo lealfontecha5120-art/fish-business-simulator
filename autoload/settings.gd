@@ -59,8 +59,8 @@ const GFX_PRESETS := {
 ## Cuántos niveles tiene cada parte.
 const GFX_LEVELS := {"gfx_shadows": 4, "gfx_people_shadows": 4, "gfx_ao": 4, "gfx_bounce": 3, "gfx_aa": 3,
 	"gfx_glow": 2, "gfx_reflections": 2, "gfx_particles": 3, "gfx_fog": 2, "gfx_draw_distance": 3, "gfx_crowd": 2}
-## Distancia de dibujo del decorado: hasta dónde se dibuja lo que tiene un rango de visibilidad (fachadas lejanas,
-## matas, cables, partículas), multiplicado por esto. Las sombras de la gente siguen su propia opción.
+## Distancia de dibujo del decorado: hasta dónde se dibuja lo que tiene un rango de visibilidad (el empedrado,
+## las tablas del muelle, los pájaros, las partículas), multiplicado por esto. Las sombras de la gente siguen su propia opción.
 const DRAW_DISTANCE_BY_LEVEL: Array[float] = [0.75, 1.0, 1.35]
 ## Gente decorativa en "poca": qué parte de los vendedores de fondo se ve.
 const CROWD_FEW_SHARE := 0.4
@@ -645,8 +645,8 @@ func fog_on() -> bool:
 
 ## Distancia de dibujo (G8): cada pieza con rango de visibilidad guarda el suyo la primera vez y se le aplica
 ## el multiplicador. Las sombras de la gente no (tienen su opción) ni lo que no tiene rango.
-func _apply_draw_distance() -> void:
-	var scene := get_tree().current_scene
+func _apply_draw_distance(root: Node = null) -> void:
+	var scene := root if root else get_tree().current_scene
 	if scene == null:
 		return
 	var mult := DRAW_DISTANCE_BY_LEVEL[gfx("gfx_draw_distance")]
@@ -659,6 +659,14 @@ func _apply_draw_distance() -> void:
 				continue
 			g.set_meta(&"vis_end_base", g.visibility_range_end)
 		g.visibility_range_end = float(g.get_meta(&"vis_end_base")) * mult
+
+
+## La distancia de dibujo y la gente decorativa sobre lo que un lugar arma después de aplicar la calidad (los
+## vendedores de fondo, los kits con rango de visibilidad, los pájaros). WorkSite la llama al terminar de armarse
+## (revisión de G3 a G8: elegidas antes de entrar, no se aplicaban hasta cambiar otra opción).
+func apply_scene_parts(root: Node) -> void:
+	_apply_draw_distance(root)
+	_apply_crowd()
 
 
 ## Gente decorativa (G8): con "poca" se ve solo una parte de los vendedores de fondo (siempre los mismos).

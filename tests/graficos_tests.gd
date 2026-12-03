@@ -762,6 +762,22 @@ func _test_people_variety() -> void:
 			same_hue = false
 	check(combos.size() >= 12, "las vecinas habituales salen distintas (%d combinaciones de 40)" % combos.size())
 	check(same_hue, "la camisa sigue siendo del color del tipo de cliente (se lee qué tipo es)")
+	# Revisión de G3 a G8: con el tono que varía, ningún par de tipos de cliente se acerca de más.
+	var worst := INF
+	var worst_pair := ""
+	var types := GameState.customer_types
+	for a in types.size():
+		for b in range(a + 1, types.size()):
+			for i in 5:
+				for j in 5:
+					var x := _shaded(types[a].color, i / 4.0)
+					var y := _shaded(types[b].color, j / 4.0)
+					var dist := Vector3(x.r - y.r, x.g - y.g, x.b - y.b).length()
+					if dist < worst:
+						worst = dist
+						worst_pair = "%s y %s" % [types[a].id, types[b].id]
+	check(worst >= 0.09, "ningún par de tipos de cliente se confunde por el tono de la camisa (lo más cerca: %.3f, %s)" % [
+		worst, worst_pair])
 	var bald := 0
 	for style: String in ["habitual", "turista", "exigente", "boda", "influencer", "restaurantero", "asistente", ""]:
 		for i in 60:
@@ -1051,6 +1067,27 @@ func _test_gfx_scene_options() -> void:
 	check(env.fog_enabled and vendors.all(func(v: Node3D) -> bool: return v.visible), "al volver a Media, todo como estaba")
 	site.queue_free()
 	await get_tree().process_frame
+	# Revisión de G3 a G8: elegidas antes de entrar a la zona, también valen para lo que la zona arma al entrar.
+	Settings.set_value("gfx_crowd", 0)
+	Settings.set_value("gfx_draw_distance", 0)
+	var again := await _open_site("plaza")
+	await get_tree().process_frame
+	var mine := get_tree().get_nodes_in_group(Settings.CROWD_GROUP).filter(
+		func(v: Node) -> bool: return again.is_ancestor_of(v))
+	var seen := mine.filter(func(v: Node3D) -> bool: return v.visible).size()
+	var short := 0
+	var with_range := 0
+	for n in again.find_children("*", "GeometryInstance3D", true, false):
+		if n.has_meta(&"vis_end_base") and not n.is_in_group(Settings.PERSON_SHADOW_GROUP):
+			with_range += 1
+			if is_equal_approx(n.visibility_range_end, float(n.get_meta(&"vis_end_base")) * 0.75):
+				short += 1
+	check(mine.size() >= 3 and seen < mine.size() and with_range > 0 and short == with_range,
+		"elegidas antes de entrar, la gente decorativa (%d de %d) y la distancia de dibujo (%d de %d) se aplican al entrar" % [
+			seen, mine.size(), short, with_range])
+	Settings.set_value("quality", Settings.Quality.MEDIUM)
+	again.queue_free()
+	await get_tree().process_frame
 
 
 ## El panel de Gráficos avanzados se abre desde Opciones, muestra cada parte con su ayuda, se traduce y cabe
@@ -1155,6 +1192,12 @@ func _test_gfx_panel() -> void:
 	Settings.set_value("quality", Settings.Quality.MEDIUM)
 
 
+## La camisa de un tipo con el tono de `t` (0 = lo más oscura que sale, 1 = lo más clara).
+func _shaded(c: Color, t: float) -> Color:
+	var shade := lerpf(-NpcVisuals.SHADE_DARK, NpcVisuals.SHADE_LIGHT, t)
+	return c.lightened(shade) if shade > 0.0 else c.darkened(-shade)
+
+
 class MoodBodyG4 extends CharacterBody3D:
 	var mood: StringName = &""
 
@@ -1200,6 +1243,27 @@ func _test_workstation() -> void:
 		and not (case_root.get_node("CaseLight") as OmniLight3D).shadow_enabled,
 		"la vitrina tiene hielo picado y su luz (sin sombra)")
 	case_root.free()
+	# El letrero de la pescadería: el nombre en una sola línea, dentro del tablero y por encima de la franja
+	# (revisión de G3 a G8: se partía en "PESCAD" / "ERÍA" y la franja tapaba la segunda línea).
+	var sign_data := GameState.get_furniture("sign_shop")
+	var fits := true
+	for loc in ["es", "en"]:
+		TranslationServer.set_locale(loc)
+		var sign_root := FurnitureVisual.build(sign_data)
+		var text := sign_root.get_node_or_null("SignText") as Label3D
+		if text == null:
+			fits = false
+		else:
+			# El ancho del texto con su letra (el Label3D fuera de la escena todavía no arma su malla).
+			var font: Font = text.font if text.font else ThemeDB.fallback_font
+			var width := font.get_string_size(text.tr(text.text), HORIZONTAL_ALIGNMENT_LEFT, -1, text.font_size).x * text.pixel_size
+			var cap := float(text.font_size) * text.pixel_size * ArtText.BALOO_CAP
+			var board_w := float(sign_data.cells.x) * 0.5
+			fits = fits and text.autowrap_mode == TextServer.AUTOWRAP_OFF and not text.tr(text.text).contains("\n") \
+				and width <= board_w * 0.95 and text.position.y - cap * 0.6 > sign_data.height * 0.71
+		sign_root.free()
+	TranslationServer.set_locale("es")
+	check(fits, "el letrero de la pescadería dice su nombre en una línea, dentro del tablero y por encima de la franja")
 
 
 ## Globos de los clientes de la calle: el primero de la fila dice su pedido y su tipo; los demás solo el
@@ -1325,10 +1389,10 @@ func _test_art_pending_people() -> void:
 	await get_tree().process_frame
 
 
-## El local: tubo y tablero con forma (y arreglados quedan nuevos), la moto del domiciliario y la barra del
+## El local: tubo y tablero con forma (y arreglados quedan nuevos), el domiciliario sin moto adentro y la barra del
 ## modo construir que no va de lado a lado.
 func _test_art_pending_shop() -> void:
-	print("-- Gráficos G6: local abandonado, moto y modo construir")
+	print("-- Gráficos G6: local abandonado, domiciliario y modo construir")
 	GameState.game_active = false
 	GameState.new_game()
 	var local: RenovationSite = load("res://world/renovation/local_esperanza.tscn").instantiate()
@@ -1349,7 +1413,8 @@ func _test_art_pending_shop() -> void:
 	await get_tree().process_frame
 	var desk := DeliveryDesk.create()
 	add_child(desk)
-	check(desk.find_child("CourierMoto", true, false) is MeshInstance3D, "el domiciliario tiene su moto")
+	check(desk.find_child("CourierMoto", true, false) == null,
+		"el domiciliario espera sin moto dentro del local (quedaba en la puerta y se atravesaba)")
 	desk.queue_free()
 	var ui := BuildModeUI.new()
 	add_child(ui)

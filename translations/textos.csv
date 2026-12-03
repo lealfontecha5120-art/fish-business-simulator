@@ -46,7 +46,7 @@ OPT_GFX_MANY,Muchas,Many
 OPT_GFX_FOG,Neblina,Fog
 OPT_GFX_FOG_HINT,"La bruma de la distancia que da profundidad a la calle; con lluvia es más espesa. Cuesta muy poco: apagarla deja todo más nítido pero más plano.","Distance haze that gives the street depth; thicker in the rain. Very cheap: turning it off makes everything sharper but flatter."
 OPT_GFX_DRAW_DISTANCE,Distancia de dibujo,Draw distance
-OPT_GFX_DRAW_DISTANCE_HINT,"Hasta dónde se dibujan las matas, los cables, las fachadas lejanas y las partículas. Corta ahorra en la plaza; larga pesa más.","How far plants, cables, distant facades and particles are drawn. Short saves a lot in the market; long costs more."
+OPT_GFX_DRAW_DISTANCE_HINT,"Hasta dónde se dibujan algunas piezas lejanas (el empedrado, las tablas del muelle, los pájaros) y las partículas de ambiente. Corta ahorra un poco; larga pesa más.","How far some distant pieces (cobblestones, dock planks, birds) and ambient particles are drawn. Short saves a little; long costs more."
 OPT_GFX_SHORT,Corta,Short
 OPT_GFX_LONG,Larga,Long
 OPT_GFX_CROWD,Gente decorativa,Background people

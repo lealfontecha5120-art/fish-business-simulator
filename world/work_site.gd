@@ -64,6 +64,8 @@ func _ready() -> void:
 	birds = Birds.build(self, zone_id, player)
 	if birds:
 		birds.spawner = spawner
+	# Gráficos avanzados (G8): la distancia de dibujo y la gente decorativa también para lo que se acaba de armar.
+	Settings.apply_scene_parts(self)
 
 
 func _build_art_kit() -> void:

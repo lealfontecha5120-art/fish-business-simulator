@@ -2,8 +2,7 @@ class_name ShopFronts
 extends RefCounted
 ## Frentes de la ferretería y del local en venta (Fase 12, G6; n.º 12 de la lista de G0: entre casas con
 ## balcones eran cajas). Solo dibujo, en una malla por frente: los choques y los letreros no cambian.
-## - Ferretería: zócalo, cornisa, cortina metálica a medio subir y toldo inclinado a rayas (las herramientas de la
-##   vitrina ya estaban en la escena).
+## - Ferretería: zócalo, cornisa y toldo inclinado a rayas (las herramientas de la vitrina ya estaban en la escena).
 ## - Local en venta: zócalo y cornisa, cortina metálica cerrada en la puerta, manchas y grietas en el revoque.
 
 const ZINC := Color(0.549, 0.5804, 0.6118)
@@ -26,14 +25,9 @@ static func _tool_shop(shop: Node3D) -> void:
 	var base := front.color
 	# Zócalo y cornisa.
 	mb.add_box(Vector3(size.x + 0.04, 0.32, 0.06), Vector3(0, 0.16, face + 0.02), base.darkened(0.35))
-	mb.add_box(Vector3(size.x + 0.12, 0.12, 0.14), Vector3(0, size.y - 0.06, face + 0.05), Palette.color("cal_blanca"))
-	# Cortina metálica a medio subir, encima de la vitrina (con sus costillas).
-	var window := shop.get_node_or_null("Window") as GreyboxBlock
-	# Los bloques se apoyan en su posición (la base).
-	var top := window.position.y + window.size.y if window else 1.9
-	mb.add_box(Vector3(size.x * 0.86, 0.36, 0.05), Vector3(0, top + 0.2, face + 0.03), ZINC)
-	for k in 5:
-		mb.add_box(Vector3(size.x * 0.86, 0.015, 0.06), Vector3(0, top + 0.06 + k * 0.07, face + 0.035), ZINC.darkened(0.2))
+	# La cornisa va encima de la fachada y detrás del plano del letrero (face + 0,03): no tapa ninguna letra
+	# (revisión de G3 a G8: la de antes, más saliente, y una cortina tapaban "FERRETERÍA").
+	mb.add_box(Vector3(size.x + 0.12, 0.1, 0.04), Vector3(0, size.y + 0.05, face), Palette.color("cal_blanca"))
 	# Toldo inclinado a rayas (el de antes era una tabla plana): se esconde la tabla y se dibuja la lona.
 	var awning := shop.get_node_or_null("Awning") as GreyboxBlock
 	if awning:
@@ -72,7 +66,6 @@ static func _for_sale(local: Node3D) -> void:
 			mb.add_box(Vector3(d.x + 0.1, 0.012, 0.04), Vector3(door.position.x, 0.06 + k * 0.09, face + 0.04),
 				ZINC.darkened(0.32))
 		mb.add_box(Vector3(d.x + 0.1, 0.4, 0.035), Vector3(door.position.x, 0.2, face + 0.038), Palette.color("teja").darkened(0.25))
-		mb.add_box(Vector3(d.x + 0.2, 0.16, 0.1), Vector3(door.position.x, d.y + 0.08, face + 0.06), ZINC.darkened(0.35))
 	# Revoque gastado: manchas de humedad y grietas.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4242

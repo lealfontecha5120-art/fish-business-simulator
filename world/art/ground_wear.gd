@@ -2,14 +2,19 @@ class_name GroundWear
 extends RefCounted
 ## Desgaste de los pisos de las zonas (Fase 12, G6; n.º 6 de la lista de G0: el piso ocupaba media pantalla y era
 ## de un solo color). Sobre cada bloque de "Ground" se dibujan, según el piso:
-## - asfalto: parches de reparación, manchas de aceite, grietas y alguna tapa de alcantarilla;
+## - asfalto: parches de reparación, manchas de aceite y grietas (las tapas las pone BackdropKit);
 ## - andenes, plazas y muelle de piedra: juntas de baldosa, manchas, alguna grieta y hojas;
 ## - adoquín: las juntas de las piedras;
 ## - tablas: las juntas de las tablas.
 ## Todo plano, apenas encima del piso, en UNA malla por zona y sin sombra: una llamada de dibujo, sin choques.
 
-## Cuánto sube cada capa sobre el piso (para que no parpadeen entre ellas ni con el piso).
-const LIFT := {"joint": 0.003, "patch": 0.004, "stain": 0.005, "crack": 0.006, "leaf": 0.008}
+## Cuánto sube cada capa sobre el piso (para que no parpadeen entre ellas ni con el piso). Todo queda por debajo de
+## lo pintado (la línea amarilla, a 5 mm; los pasos de cebra y las tapas de BackdropKit, a 6 mm; las juntas del
+## pasillo de la plaza, a 3 mm): la pintura va encima del desgaste (revisión de G3 a G8: una grieta cruzaba la línea).
+const LIFT := {"joint": 0.001, "patch": 0.0015, "stain": 0.002, "crack": 0.0025, "leaf": 0.004}
+## Pisos que ya tienen su dibujo (las baldosas del pasillo de la plaza, las piedras de Girón, las tablas y las losas
+## de Noruega): sin juntas encima (se veían dos rejillas o tablas cortadas); solo manchas, grietas y hojas.
+const OWN_PATTERN: Array[String] = ["AisleTiles", "Cobbles", "Boardwalk", "Quay"]
 ## Bloques que no se tocan: el pasto (queda debajo de todo), el agua y las marcas pintadas.
 const SKIP_NAMES: Array[String] = ["Grass", "Water", "LaneMark", "LaneLine", "Crosswalk", "Zebra", "QuayEdge"]
 const LEAF_COLORS: Array[Color] = [Color(0.4824, 0.3529, 0.2353), Color(0.9098, 0.7137, 0.3529),
@@ -31,22 +36,32 @@ static func build(site: Node3D, seed_value := 0) -> MeshInstance3D:
 		# Los bloques se apoyan en su posición (la base): la cara de arriba queda en position.y + size.y.
 		var top := b.position.y + b.size.y
 		var rect := Rect2(b.position.x - b.size.x * 0.5, b.position.z - b.size.z * 0.5, b.size.x, b.size.z)
+		var own := _has_own_pattern(b)
 		match kind_of(b):
 			"asphalt":
 				_asphalt(mb, rng, rect, top, b.color)
 			"cobble":
-				_joints(mb, rect, top, b.color.darkened(0.25), 0.32, 0.32, 0.03)
+				if not own:
+					_joints(mb, rect, top, b.color.darkened(0.25), 0.32, 0.32, 0.03)
 				_stains(mb, rng, rect, top, b.color, 0.6)
 			"wood":
-				_joints(mb, rect, top, b.color.darkened(0.35), 0.0, 0.22, 0.02)
+				if not own:
+					_joints(mb, rect, top, b.color.darkened(0.35), 0.0, 0.22, 0.02)
 				_stains(mb, rng, rect, top, b.color, 0.5)
 			_:
-				_tiles(mb, rng, rect, top, b.color)
+				_tiles(mb, rng, rect, top, b.color, not own)
 	if mb.is_empty():
 		return null
 	var mi := mb.commit_to(ground, "GroundWear")
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mi
+
+
+static func _has_own_pattern(b: GreyboxBlock) -> bool:
+	for n in OWN_PATTERN:
+		if String(b.name).begins_with(n):
+			return true
+	return false
 
 
 static func _skip(b: GreyboxBlock) -> bool:
@@ -88,16 +103,12 @@ static func _asphalt(mb: MeshBuilder, rng: RandomNumberGenerator, rect: Rect2, t
 	# Grietas: trazos finos quebrados.
 	for i in int(area / 35.0):
 		_crack(mb, rng, _point(rng, rect, Vector2(2.0, 2.0)), top + LIFT.crack, base.darkened(0.4))
-	# Alguna tapa de alcantarilla.
-	for i in maxi(1, int(area / 300.0)):
-		var at := _point(rng, rect, Vector2(1.0, 1.0))
-		mb.add_flat_disc(Vector3(at.x, top + LIFT.stain, at.y), 0.34, base.lightened(0.18), 1.0, 0.0, 12)
-		mb.add_flat_disc(Vector3(at.x, top + LIFT.crack, at.y), 0.28, base.darkened(0.3), 1.0, 0.0, 12)
 
 
 ## Andenes, plazas y muelles de piedra: juntas de baldosa, manchas, grietas y hojas.
-static func _tiles(mb: MeshBuilder, rng: RandomNumberGenerator, rect: Rect2, top: float, base: Color) -> void:
-	_joints(mb, rect, top, base.darkened(0.14), 1.0, 1.0, 0.025)
+static func _tiles(mb: MeshBuilder, rng: RandomNumberGenerator, rect: Rect2, top: float, base: Color, joints := true) -> void:
+	if joints:
+		_joints(mb, rect, top, base.darkened(0.14), 1.0, 1.0, 0.025)
 	_stains(mb, rng, rect, top, base, 1.0)
 	var area := rect.get_area()
 	for i in int(area / 60.0):

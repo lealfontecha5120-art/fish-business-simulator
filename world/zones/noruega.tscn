@@ -917,7 +917,7 @@ size = Vector3(0.12, 2.9, 0.12)
 color = Color(0.2902, 0.3137, 0.3451, 1)
 
 [node name="Sign" type="Label3D" parent="Wholesaler"]
-position = Vector3(0, 3.42, 2.06)
+position = Vector3(0, 3.49, 2.06)
 pixel_size = 0.005
 font_size = 56
 outline_size = 14

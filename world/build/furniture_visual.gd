@@ -107,6 +107,10 @@ static func build(data: FurnitureData) -> Node3D:
 				label.name = "SignText"
 				label.text = "FURN_SIGN_SHOP_TEXT"
 				ArtText.apply(label, ArtText.Size.SIGN, w * 0.9)
+				# En una sola línea y más bajo que un letrero de calle (revisión de G3 a G8: con la letra de letrero
+				# se partía en "PESCAD" / "ERÍA" y la franja tapaba la segunda línea). Cabe en el tablero en los dos idiomas.
+				label.autowrap_mode = TextServer.AUTOWRAP_OFF
+				label.pixel_size *= 0.55
 				label.set_meta(&"art_text_done", true)
 				label.modulate = Palette.color("cal_blanca")
 				label.outline_size = 0

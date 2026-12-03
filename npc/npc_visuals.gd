@@ -138,6 +138,11 @@ const HAT_VARIANTS := {
 const STRIPES_STYLES: Array[String] = ["habitual", "regateador", "boda", "exigente", "influencer"]
 
 
+## Cuánto más oscura o más clara puede salir la camisa de un cliente (G4). Poco: con más, la señora del sancocho y
+## la influenciadora, o el matrimonio y el exigente, se parecían (revisión de G3 a G8).
+const SHADE_DARK := 0.05
+const SHADE_LIGHT := 0.06
+
 ## Cada persona de un tipo de cliente sale distinta (G4) sin perder lo que dice qué tipo es: la camisa
 ## sigue siendo del color del tipo (es un color de juego, D-098), pero con un tono un poco más claro u
 ## oscuro y a veces a rayas; el gorro o la pañoleta a veces no va y cambia de color.
@@ -145,7 +150,7 @@ const STRIPES_STYLES: Array[String] = ["habitual", "regateador", "boda", "exigen
 static func vary(look: Look, style: String) -> void:
 	if not (HAT_VARIANTS.has(style) or style == "restaurantero"):
 		return
-	var shade := look_rng.randf_range(-0.1, 0.12)
+	var shade := look_rng.randf_range(-SHADE_DARK, SHADE_LIGHT)
 	look.shirt = look.shirt.lightened(shade) if shade > 0.0 else look.shirt.darkened(-shade)
 	if style in STRIPES_STYLES and look_rng.randf() < 0.35:
 		look.extras.append("stripes")
