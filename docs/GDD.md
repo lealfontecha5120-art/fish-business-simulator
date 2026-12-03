@@ -1,6 +1,6 @@
 # Fish Business Simulator — Documento de Diseño (GDD)
 
-> Documento vivo. Versión 0.1 (Fase 0). Todo número marcado como *provisional* se ajusta en la Fase 3 con la hoja de balance.
+> Documento vivo. Versión 0.1 (Fase 0), actualizado en la Fase 13 con el segundo acto (sección 18). Todo número marcado como *provisional* se ajusta con la hoja de balance.
 
 ## 1. Ficha
 
@@ -19,6 +19,8 @@
 ## 2. Visión
 
 > Empiezas vendiendo pescado con una carretilla en las calles del Área Metropolitana de Bucaramanga y, a fuerza de trabajo, terminas con tu pescadería, tu casa y una empresa que llega hasta los puertos de Noruega.
+>
+> **Segundo acto** (Fases 13 a 15): con la pescadería terminada te mudas a Noruega, compras una finca con un galpón viejo y una banda que todavía funciona, y levantas, línea por línea, la mayor empresa de pescado del país (sección 18).
 
 ## 3. Pilares
 
@@ -37,8 +39,8 @@ Detalle importante de ambientación: Santander no tiene mar. El pescado llega de
 
 Temporadas con impacto en la demanda: **Semana Santa** (pico enorme: llegan más familias, cada cliente pide un pescado más —menos el regateador y la influenciadora—, se busca más bocachico y bagre y el mayorista sube los precios), la **Feria de Bucaramanga** (más gente, más buses de turistas y más ladrones), la **quincena** (el día de pago, cada 15 días: llega más gente y con más ganas de comprar; si cae en una fiesta, gana la fiesta), diciembre/fin de año, puentes festivos y temporada de lluvias. Se anuncian en el resumen unos días antes y en la barra de arriba el día que empiezan (Fase 12, Paso 6).
 
-### 4.2 Noruega (contenido avanzado)
-Se desbloquea cuando el negocio ya es una distribuidora. Es un puerto pesquero ficticio inspirado en Bergen, con clima frío, auroras, salmón, bacalao (skrei), arenque y cangrejo real. El jugador abre una sucursal y además puede **importar** productos noruegos a Colombia.
+### 4.2 Noruega (contenido avanzado y segundo acto)
+Un puerto pesquero ficticio inspirado en Bergen, con clima frío, auroras, salmón, bacalao (skrei), arenque y cangrejo real. Primero es una zona de calle a la que se viaja con la carretilla, con el permiso de exportación (D-050). Al terminar la pescadería, el jugador compra una **finca** en las afueras y empieza el **segundo acto**: el tycoon de la empresa de pescado (sección 18). La sucursal y la importación a Colombia de la versión 0.1 se reemplazaron por eso (D-260).
 
 ## 5. Bucles de juego
 
@@ -59,7 +61,7 @@ Se desbloquea cuando el negocio ya es una distribuidora. Es un puerto pesquero f
 | 4 | **Local propio** | Compra de terreno (menú estilo Sims), renovación (estilo House Flipper) y construcción |
 | 5 | **Pescadería grande + casa** | Cámara fría, empleados, inspecciones sanitarias, casa propia |
 | 6 | **Distribuidora** | Venta a restaurantes, delivery, sucursales en otras zonas |
-| 7 | **Internacional** | Noruega: sucursal y ruta de importación |
+| 7 | **Internacional** | Noruega: la calle con la carretilla y, al terminar la pescadería, la finca y la empresa (segundo acto, sección 18) |
 
 ## 7. Zonas y clientes
 
@@ -118,7 +120,7 @@ Satisfacción = f(tiempo de espera, calidad, precio vs. referencia de la zona, h
 | Sierra / corvina | Costa | Poco común | Postas |
 | Camarón | Costa | Poco común | Marisco, requiere más hielo |
 
-Noruega añade: salmón, bacalao (skrei), arenque, caballa, cangrejo real.
+Noruega añade: salmón, bacalao (skrei) y caballa en la calle; en la planta del segundo acto, además, arenque, trucha, fletán, gamba nórdica y cangrejo real (D-268).
 
 ### 8.2 Frescura y calidad
 - Cada pieza tiene un valor de **frescura (100 → 0)** que baja con el tiempo. Con calor baja más rápido; con hielo, vitrina o cámara fría, mucho más lento.
@@ -221,4 +223,32 @@ Presupuesto técnico: modelos low-poly, texturas ≤1K (atlas), máximo ~150 NPC
 
 **Lanzamiento 1.0 (Fases 8 y 9)**: empleados, delivery, distribuidora, zonas restantes, Noruega, misiones, logros de Steam y pulido.
 
+**Segundo acto (Fases 13 a 15)**: el tycoon de Noruega (sección 18).
+
 **Fuera de alcance**: multijugador, versión móvil y DLC.
+
+## 18. Segundo acto: la empresa de pescado en Noruega (Fases 13 a 15)
+
+> Diseño completo y números provisionales en [fases/FASE_13.md](fases/FASE_13.md); lo que sigue en
+> [FASE_14.md](fases/FASE_14.md) y [FASE_15.md](fases/FASE_15.md). Decisiones D-260 a D-280.
+
+- **La llegada**: con la pescadería abierta y el permiso de Noruega se ofrece la finca (*prov.* $1.500). Comprarla
+  es mudarse (el viaje es de ida). La pescadería queda con un encargado que manda una remesa cada noche y se puede
+  vender. Se conservan el dinero (en dólares), los logros, los récords, el libro de cuentas y las herramientas del
+  jugador.
+- **La banda industrial**: en el centro de la finca, una banda con estaciones en orden (recepción y pesaje,
+  eviscerado, corte, la máquina de la especie y empaque). En la banda viajan bandejas (una bandeja, una caja). Al
+  principio el jugador hace todo a mano (mirar la estación y mantener pulsado) y la primera caja se vende en menos de
+  un minuto; después contrata operarios que trabajan cada estación, y cada contratación y cada mejora le quita una
+  tarea. Los cuellos de botella se ven: bandejas acumuladas y un letrero naranja con ícono.
+- **Una máquina por especie**, en ocho líneas fijas de especies noruegas: la enlatadora de la caballa, el marinado
+  en frascos del arenque, el secadero y saladero del bacalao, el ahumadero de la trucha, la fileteadora con rayos X
+  del salmón, la sierra del fletán, el cocedor y la peladora de la gamba y los tanques del cangrejo real.
+- **La empresa crece por etapas**, cada una con su puerta y su precio a la vista: galpón en la finca, nave, planta
+  con muelle, complejo industrial, flota y acuicultura y exportadora. El final es "la mayor empresa de pescado de
+  Noruega", con una escena de cierre y el modo infinito; se puede vender la empresa y volver a empezar desde la finca
+  con socios que suben las ganancias.
+- **Tableros por línea** con cada mejora en "antes → después" (valor de la caja, velocidad de los operarios y de la
+  máquina, cuarto frío) y los camiones por hora para toda la planta. Ganancia por caja ×2 en cada línea nueva.
+- **Sin** averías, energía como recurso, ganancias mientras no se juega ni nada que pida apretar más. Pago único: todo
+  se gana jugando (D-010).
