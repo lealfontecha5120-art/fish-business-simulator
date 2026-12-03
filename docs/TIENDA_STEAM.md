@@ -117,14 +117,14 @@ Steam pide responder estas preguntas. Borrador para ajustar:
 El juego exportado ocupa unos 115 MB (el `.exe` con el paquete adentro; medido en el Paso 10 con la demo y el juego completo). Los requisitos recomendados son estimados: **confírmenlos** con las pruebas de FPS en sus computadores (en el servidor no hay tarjeta de video).
 
 ## Capturas (de 5 a 10, a 1920×1080)
-Las de `marketing/capturas/` se rehicieron con el juego de la Fase 12 (ver `marketing/README.md`). Para tomar más dentro del juego: calidad **Alta** o **Ultra**, **F10** oculta la interfaz y **F12** guarda la imagen. Sugeridas:
+Las de `marketing/capturas/` se rehicieron con el juego terminado de la Fase 12 (Paso 11): cinco de la calle y cinco cuadros del tráiler (ver `marketing/README.md`). Ninguna tiene interfaz, así que sirven para la página en español y en inglés. Para tomar más dentro del juego: calidad **Alta** o **Ultra**, **F10** oculta la interfaz y **F12** guarda la imagen. Sugeridas:
 1. La carretilla en el barrio con clientes en fila (`steam_carretilla.png`).
-2. Preparando un pescado en la tabla (primera persona, con las escamas que saltan).
-3. Un cliente regateando con la ñapa.
+2. Preparando un pescado en la tabla, en primera persona (`steam_tabla.png`; con las escamas que saltan queda mejor, tomada en su PC).
+3. Un cliente regateando con la ñapa (o la fila desde detrás de la carretilla, con el dinero que sube: `steam_clientes.png`).
 4. La plaza de mercado llena de puestos (`steam_plaza.png`).
-5. El local abandonado antes de arreglarlo y el mismo local arreglado.
+5. El local abandonado antes de arreglarlo (`steam_renovacion.png`) y el mismo local arreglado (`steam_reformado.png`, desde el mismo lugar).
 6. El modo construir desde arriba, amoblando la pescadería.
-7. La pescadería abierta con el ayudante y clientes en la fila.
+7. La pescadería abierta con el ayudante y clientes en la fila (`steam_pescaderia.png`).
 8. Girón (`steam_giron.png`) y el puerto de Noruega con las casas de colores (`steam_noruega.png`).
 9. La casa amoblada.
 10. La calle en la Feria de Bucaramanga, con banderines (`steam_feria.png`).

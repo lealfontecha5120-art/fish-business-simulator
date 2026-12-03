@@ -1,4 +1,4 @@
-# Ritmo de la partida (Fase 12, Paso 5)
+# Ritmo de la partida (Fase 12, Pasos 5 y 11)
 
 Qué se pidió: que siempre haya una meta cercana y algo nuevo cada 15 a 30 minutos, que ningún tramo pase de
 45 minutos sin novedad y que el dinero tenga en qué gastarse en cada etapa, ajustando solo valores en `data/`.
@@ -185,16 +185,103 @@ compras grandes se va en mejoras, empleados y muebles.
 - Contando solo lo nuevo quedan ahorros de 48 a 64 minutos (en la plaza antes del local, entre Girón y la casa
   y antes de Noruega; de uno a tres por semilla). Se dejaron así: en cada uno cae una meta de contar con su
   aviso y su premio y el resumen dice cuánto falta, y bajar más los precios acortaría esos ahorros pero dejaría
-  más plata sin uso después. Se vuelven a medir en el Paso 11, con los clientes, las temporadas y los eventos
-  del Paso 6.
+  más plata sin uso después. En el Paso 11, con los clientes, las temporadas y los eventos del Paso 6,
+  quedaron de 54 a 64 minutos (ver "Medición final con el juego terminado").
 - Falta probarlo con jugadores (Paso 9, `docs/PRUEBAS_JUGADORES.md`): ver si los tramos que el robot cubre con
   metas de contar se sienten como algo nuevo.
+
+## Medición final con el juego terminado (Paso 11)
+
+El mismo robot y las mismas tres semillas, con el juego final. Los Pasos 6 a 10 no tocaron los precios ni las
+misiones, pero agregaron clientes nuevos (el chef y la señora del sancocho pagan más y dejan mejor propina), la
+quincena, temporadas que cambian quién llega y eventos en la pescadería. Detalle día por día:
+[ritmo_final.md](ritmo_final.md), [ritmo_final_semilla7.md](ritmo_final_semilla7.md) y
+[ritmo_final_semilla3.md](ritmo_final_semilla3.md).
+
+| | Paso 5 (semilla 12) | Final (semilla 12) | Final (semilla 7) | Final (semilla 3) |
+|---|---|---|---|---|
+| Días jugados | 58 | 58 | 59 | 58 |
+| Horas de juego | 10:16 | 10:16 | 10:27 | 10:16 |
+| Novedades | 88 | 94 | 94 | 93 |
+| Momentos con novedad (uno cada) | 60 (10 min) | 59 (10 min) | 59 (11 min) | 57 (11 min) |
+| La mitad de las veces, en menos de | 10 min | 9 min | 9 min | 10 min |
+| Tramo más largo sin novedad | 35 min | 43 min | 54 min | 43 min |
+| Tramos de más de 45 min | 0 (ninguno) | 0 (ninguno) | 1 (54) | 0 (ninguno) |
+| Solo lo nuevo: momentos (uno cada) | 41 (15 min) | 39 (16 min) | 40 (16 min) | 39 (16 min) |
+| Solo lo nuevo: tramo más largo | 59 min | 54 min | 64 min | 64 min |
+| Solo lo nuevo: tramos de más de 45 min | 2 (54, 59) | 2 (54, 54) | 2 (54, 64) | 1 (64) |
+| Días con menos de $20 al cerrar | 0 | 0 | 0 | 0 |
+| Plata más alta guardada | $1452 | $2542 | $2874 | $2776 |
+| Permiso de la plaza | 0:22 (día 2) | 0:32 (día 3) | 0:43 (día 4) | 0:32 (día 3) |
+| Compra del local | 1:47 (día 10) | 1:47 (día 10) | 2:09 (día 12) | 1:58 (día 11) |
+| Pescadería abierta | 3:06 (día 18) | 3:06 (día 18) | 3:17 (día 19) | 3:06 (día 18) |
+| Casa propia | 6:30 (día 37) | 5:58 (día 34) | 6:09 (día 35) | 5:58 (día 34) |
+| Noruega | 9:54 (día 56) | 8:50 (día 50) | 8:50 (día 50) | 8:39 (día 49) |
+
+- **Se llega antes a todo**: la casa el día 34 o 35 (en el Paso 5, el 37) y Noruega el día 49 o 50, en 8 h 39 min
+  a 8 h 50 min (en el Paso 5, de 9 h 42 min a 9 h 54 min). La pescadería gana más con los clientes nuevos, como
+  anticipó la revisión del Paso 6. Los números del balance no se tocaron fuera del Paso 5.
+- **Contando todas las novedades** hay algo nuevo cada 10 u 11 minutos y la mitad de las veces pasan menos de 10.
+  Con dos semillas el tramo más largo es de 43 minutos. Con la semilla 7 hubo uno de **54 minutos** mientras
+  amueblaba la segunda pescadería, en Semana Santa: compró el local de la plaza el día 38 y el lavaplatos, lo único
+  nuevo de ese mobiliario, el día 43 (en el Paso 5, con la misma semilla, fueron 4 días y 43 minutos; con la
+  semilla 12, ahora, 2 días). Es el único tramo de más de 45 minutos en las tres corridas; no se cambió porque los
+  precios solo se tocan en el Paso 5 (queda en "Pendiente").
+- **Contando solo lo nuevo**, algo nuevo cada 16 minutos y uno o dos tramos de 54 a 64 minutos por semilla (en el
+  Paso 5, de 48 a 64): mientras se junta para la casa (54, semilla 12; en medio cae la meta de contar "Buena
+  atención"), el de la segunda pescadería (el mismo de arriba, semilla 7: ahí no cae nada) y, en las tres, la
+  última hora de la corrida, ya después de Noruega, cuando solo quedan las metas de contar ("Conocido en toda la
+  ciudad" y "Pescadería con historia") y vuelve la Feria.
+- **La plata**: ningún día cierra con menos de $20, y antes de Noruega lo más que se juntó fue de $1.370 a $1.442,
+  la noche del permiso. Después de Noruega el robot siguió de 8 a 9 días (hasta cumplir el salmón y las metas de
+  contar) y llegó a tener de $2.542 a $2.874: después de Noruega la plata se acumula (queda "Empresario del mar",
+  $10.000).
+- **Sin errores**: 0 errores y 0 avisos en el registro de las tres corridas. La memoria no crece: entre 128 y
+  158 MB según el lugar, y el último día lo mismo que el quinto (139 a 142 MB).
+- Se ganan 15 de los 16 logros (falta "Empresario del mar") y las 28 misiones.
+
+**Variedad de los días** (`tools/balance/variedad_dias.py`, la medición del Paso 6, con la semilla 12; el antes es
+el juego del Paso 5):
+
+**Días 5 a 20**
+| | Antes del Paso 6 | Paso 6 | Final |
+|---|---|---|---|
+| Días | 16 | 16 | 16 |
+| Cosas distintas por día (promedio) | 6.2 | 7.6 | 8.3 |
+| Eventos por día (promedio) | 0.75 | 0.81 | 1.25 |
+| Días con evento o temporada | 56 % | 56 % | 62 % |
+| Tipos de cliente por día (promedio) | 4.3 | 6.0 | 6.6 |
+| Parecido entre un día y el siguiente | 54 % | 56 % | 61 % |
+| Clases de cosas en todo el tramo | 20 | 20 | 21 |
+
+**Días en la pescadería hasta la casa** (semilla 12)
+| | Antes del Paso 6 | Paso 6 | Final |
+|---|---|---|---|
+| Días | 14 | 15 | 15 |
+| Cosas distintas por día (promedio) | 5.3 | 7.9 | 7.4 |
+| Eventos por día (promedio) | 0.00 | 0.53 | 0.07 |
+| Días con evento o temporada | 0 % | 47 % | 13 % |
+| Tipos de cliente por día (promedio) | 4.6 | 6.9 | 6.7 |
+| Parecido entre un día y el siguiente | 77 % | 65 % | 77 % |
+| Clases de cosas en todo el tramo | 11 | 17 | 16 |
+
+Con la semilla 12 la pescadería tuvo un solo evento antes de la casa (en el Paso 6, con la misma semilla, ocho):
+es suerte. Con las tres semillas hay 0,25 eventos por día en la pescadería, lo que dan sus probabilidades (la
+influenciadora, 15 % por día; el matrimonio, 8 %, el doble los viernes y sábados). Con las tres semillas, en la
+pescadería hasta la casa: 7,7 cosas distintas por día, 6,8 tipos de cliente, un evento o una temporada en el 31 %
+de los días (de 13 a 47 % según la semilla) y un parecido del 74 % entre un día y el siguiente. Después de la casa
+los días traen más tipos de cliente (7,4) y el 60 % tiene un evento o una temporada, pero se parecen igual (76 %):
+es el tramo que más pide algo nuevo después del Acceso Anticipado.
 
 ## Cómo repetir la medición
 
 ```bash
 # Antes (en una copia con los datos de antes) y después: unos 25 minutos cada una, sin ventana.
 godot --headless --fixed-fps 60 --path . res://tests/bot_campaign.tscn -- 220 4 12 res://docs/balance/ritmo_despues.md 4 seguir
+# Medición final (Paso 11): las semillas 12, 7 y 3, unos 18 minutos las tres a la vez.
+godot --headless --fixed-fps 60 --path . res://tests/bot_campaign.tscn -- 220 4 12 res://docs/balance/ritmo_final.md 4 seguir
+godot --headless --fixed-fps 60 --path . res://tests/bot_campaign.tscn -- 220 4 7 res://docs/balance/ritmo_final_semilla7.md 4 seguir
+godot --headless --fixed-fps 60 --path . res://tests/bot_campaign.tscn -- 220 4 3 res://docs/balance/ritmo_final_semilla3.md 4 seguir
 # Curvas y tabla, con las dos cuentas (necesita matplotlib):
 python3 tools/balance/curvas_ritmo.py
 ```

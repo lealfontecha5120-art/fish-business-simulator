@@ -1,6 +1,6 @@
 # Material para la tienda de Steam (borradores)
 
-Rehecho en la Fase 12 (Paso 10) con el juego actual: las capturas se tomaron de nuevo (la carretilla con su tabla de precios, la plaza, Girón, Noruega y la Feria, con los clientes de ahora) y las cápsulas salen de ellas; los íconos de los logros siguen iguales (los 16 logros no cambiaron). Se genera con:
+Rehecho al cerrar la Fase 12 (Paso 11) con el juego terminado: las capturas se tomaron de nuevo (la carretilla con su tabla de precios, la plaza, Girón, Noruega y la Feria, con los clientes de ahora), se agregaron cinco cuadros del tráiler final (la tabla, la fila desde detrás de la carretilla, el local abandonado, el mismo local arreglado y la pescadería con clientes) y las cápsulas salen de las capturas; los íconos de los logros siguen iguales (los 16 logros no cambiaron). Se genera con:
 - `tools/marketing/capture_marketing.tscn -- marketing/capturas` (y `-- marketing/capturas temporadas` para la Feria): capturas sin interfaz;
 - `tools/marketing/render_logo.tscn -- marketing/steam/logo.png 3`: el logo del juego (`ui/game_logo.gd`) en PNG;
 - `python3 tools/marketing/capsulas.py`: las cápsulas con ese logo sobre las capturas;
@@ -18,11 +18,11 @@ Son **borradores**: sirven para la página "Próximamente". Para el lanzamiento 
 | `steam/biblioteca_600x900.png` | Cápsula de la biblioteca | 600×900 |
 | `steam/biblioteca_fondo_3840x1240.png` | Fondo de la biblioteca (sin texto) | 3840×1240 |
 | `steam/biblioteca_logo_1280x720.png` | Logo de la biblioteca (fondo transparente) | 1280×720 |
-| `capturas/*.png` | Capturas del juego sin interfaz, incluida la calle en la Feria (`steam_feria.png`; se rehace con `-- <carpeta> temporadas`) | 1920×1080 |
+| `capturas/*.png` | Capturas del juego sin interfaz, incluida la calle en la Feria (`steam_feria.png`; se rehace con `-- <carpeta> temporadas`), y cinco cuadros del tráiler: `steam_tabla.png`, `steam_clientes.png`, `steam_renovacion.png`, `steam_reformado.png` y `steam_pescaderia.png` (se copian de `builds/trailer/cuadros/` después de `grabar_trailer.sh`: `tabla_100`, `clientes_50`, `renovacion_0`, `reformado_0` y `pescaderia_100`) | 1920×1080 |
 | `logros/*.png` | Íconos de los 16 logros: a color (desbloqueado) y `_bloqueado` en gris. Se rehacen con `python3 tools/marketing/iconos_logros.py` | 256×256 |
 
 - **Confirmen los tamaños en Steamworks** al subirlas: Steam los cambia a veces.
 - Para nuevas capturas dentro del juego: **F10** oculta la interfaz y **F12** guarda la imagen.
 - Fuentes del logo y de las cápsulas: **Baloo 2** y **Nunito** (licencia SIL Open Font License 1.1, uso comercial permitido; ver `docs/CREDITOS.md`).
 - El fondo de la biblioteca está agrandado desde 1920×1080. Para la versión final, conviene una captura a mayor resolución o una ilustración.
-- La carpeta tiene un archivo `.gdignore`: Godot no la importa y no entra en el `.exe` exportado (son unos 5 MB).
+- La carpeta tiene un archivo `.gdignore`: Godot no la importa y no entra en el `.exe` exportado (son unos 11 MB).

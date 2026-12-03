@@ -1,6 +1,6 @@
 # Fase 12: calidad para el Acceso Anticipado
 
-**Estado**: 🚧 en curso.
+**Estado**: ✅ terminada (Pasos 0 a 11). Nada se publicó ni se subió a Steam; lo que falta necesita su PC, su cuenta de Steam o personas (ver "Paso 11: cierre").
 **Rama**: `fase-12` (sale de `fase-11`, aprobada por el equipo). No se une a `main`, `fase-10` ni `fase-11`.
 **Objetivo**: subir la calidad del juego hasta dejarlo listo para salir en **Acceso Anticipado** en Steam (sin publicar nada).
 **Decisiones**: `docs/DECISIONES.md`, desde D-171, con las alternativas de cada una.
@@ -812,7 +812,7 @@ Medición completa con `tools/arte/medir.sh` sobre el juego con los Pasos 0 a 10
 - *Bajo*: la demo abría partidas del juego completo de cualquier día (y las seguía como demo, con lugares que la demo no tiene). Ahora no abre las que pasaron sus 7 días: en la lista dicen que se siguen en el juego completo, el botón Cargar no está y "Continuar" lleva a la última que sí puede abrir.
 - *Bajo*: el último día de la demo no se guardaba al terminar, así que en el juego completo se repetía el día 7. Ahora se guarda como los demás días y el juego completo sigue en el día 8 (la demo no la abre, por lo de arriba).
 - *Bajo*: la nube subía las opciones (`settings.cfg`): unas opciones de un PC (en ventana, en Ultra) le quitaban a la Steam Deck la pantalla completa y el texto al 120 % de la primera vez. Ahora la nube lleva solo las partidas y los logros (D-219); `docs/STEAM.md` y su prueba lo dicen. Las fotos de las obras tampoco viajan: en otra computadora el tablero de obras sale sin ellas, sin fallar.
-- *Sugerencia*: las capturas de la tienda eran todas de la calle. Se agregan cuadros del tráiler final (la pescadería por dentro con clientes, la tabla de cortar y el local abandonado), que se graba al cerrar la fase (Paso 11): el chef cambió de chaqueta en el Paso 6, así que el tráiler, las capturas y las cápsulas se rehacen una sola vez, con el juego terminado. No tienen texto de interfaz, así que sirven para las dos páginas; los letreros de la ciudad quedan en español a propósito (D-210).
+- *Sugerencia*: las capturas de la tienda eran todas de la calle. Se agregan cuadros del tráiler final (la tabla de cortar, la fila desde detrás de la carretilla, el local abandonado y el mismo local arreglado, y la pescadería por dentro con clientes), que se graba al cerrar la fase (Paso 11): el chef cambió de chaqueta en el Paso 6, así que el tráiler, las capturas y las cápsulas se rehacen una sola vez, con el juego terminado. No tienen texto de interfaz, así que sirven para las dos páginas; los letreros de la ciudad quedan en español a propósito (D-210).
 
 **Ronda 2 (no pasa por un medio del Paso 8; aquí, cuatro bajos).** El revisor comprobó que en la demo no hay forma de seguir jugando después del día 7 (cargar, "Continuar", el mapa, "Nueva partida" sobre una ranura), que una partida dañada o de una versión vieja abre bien en la demo, que la demo terminada sigue en el juego completo en el día 8, las 2.616 pruebas, las partidas viejas, las dos exportaciones con los cuadros del tráiler en `builds/` (5,8 MB cada una, todo abre sin errores) y la nube. Lo que encontró y cómo se corrigió:
 - *Bajo*: un renglón de `docs/STEAM.md` todavía decía que las opciones van a la nube. Ahora dice que van la partida y los logros, y que las opciones se quedan en cada computadora.
@@ -828,3 +828,355 @@ Medición completa con `tools/arte/medir.sh` sobre el juego con los Pasos 0 a 10
 - Grabar el tráiler final en su PC (60 cuadros por segundo, calidad Ultra) y revisarlo en un editor de video.
 - Capturas de la tienda con la interfaz en inglés y del modo construir: las de `marketing/capturas/` no tienen interfaz (sirven para las dos páginas). En su PC, con el juego en inglés y en Ultra, F12 guarda la pantalla con la interfaz (F10 la oculta).
 - Probar en Steam (con GodotSteam instalado) el botón de la lista de deseados del final de la demo, los logros y la nube.
+
+## Paso 11: cierre ✅
+
+### Resumen para el equipo
+El juego quedó listo para el Acceso Anticipado en todo lo que se puede hacer desde aquí: guarda de forma segura
+(una partida ya no se pierde por un corte de luz ni por un número dañado), la primera hora guía sin estorbar,
+el trabajo diario se siente y se oye, siempre hay una meta cercana (Noruega llega en unas 9 horas), los días
+cambian con clientes nuevos, la quincena y las temporadas, es más cómodo (autoguardado, deshacer, repetir el
+pedido), tiene opciones de accesibilidad e inglés completo, trae un kit para probar con jugadores y está
+preparado el lanzamiento (página de Steam, demo con final claro, tráiler, logros y nube). Nada se publicó ni se
+subió a Steam. Lo que falta necesita su PC, su cuenta de Steam o personas (ver "Pendiente" y la lista de
+pruebas al final).
+
+### Medición final contra la línea base del Paso 0
+Todo se midió en el servidor sobre el juego final (los Pasos 0 a 10 con las correcciones de los revisores).
+
+| | Paso 0 (línea base) | Final |
+|---|---|---|
+| Pruebas automáticas | 2.083 bien, 0 fallos | **2.644 bien, 0 fallos** (561 más, para lo nuevo de la fase), y ningún error de script (desde el Paso 8 cuentan como fallo, D-220) |
+| Plaza llena, Forward+ Media (límite 450) | **310** (155 de sombras) | **310** (155) |
+| Plaza llena, OpenGL | 314 | 314 |
+| Plaza calle, Forward+ Media / Baja | 259 (116) / 182 (39) | 254 (116) / 177 (39) |
+| Plaza calle, OpenGL | 263 | 258 (Baja: 179) |
+| Barrio calle, Forward+ Media / Baja | 253 (116) / 175 (38) | 248 (116) / 170 (38) |
+| Barrio calle, OpenGL | 258 | 253 |
+| Errores en la partida completa del robot | 1.348 (desde el día 58) | **0** (y 0 avisos, en tres partidas) |
+| Juego exportado (prueba de humo) | no se medía (en el Paso 9 se vio que salía magenta, D-214) | "Windows" y "Windows Demo" con el código final: 5,8 MB cada uno; el menú y los ocho lugares abren sin errores |
+
+- Las llamadas de dibujo (lo que se puede medir aquí del rendimiento) no subieron en ningún lugar: los clientes
+  nuevos usan los mismos cuerpos, y la demo, el registro, los subtítulos y los menús son interfaz que solo se
+  dibuja cuando aparece. En la calle y el barrio bajaron 5 desde el Paso 2.
+- La medición completa (`tools/arte/medir.sh`, 9 corridas) se hizo con las correcciones de la ronda 1 de los
+  Pasos 8 a 10; las de las rondas 2 y 3 solo cambian menús, textos y pruebas que no salen en esas escenas, y la
+  plaza llena, medida otra vez con el código final, dio lo mismo: 310 (155 de sombras), con los mismos objetos, triángulos y nodos.
+- Los FPS del servidor (de 1 a 4, sin tarjeta de video y con otras pruebas corriendo) no sirven; los de verdad
+  se miden en su PC con F3 (ver "Pendiente").
+
+### Partida completa con el robot
+
+El robot jugó **tres partidas completas** (semillas 12, 7 y 3) en las escenas de verdad, desde la carretilla del
+día 1 hasta después de Noruega, sobre el juego final: unos 58 días y 10 horas de juego cada una (18 minutos las
+tres a la vez, sin ventana). Se compara con los datos del Paso 0 jugados por el mismo robot (el de la
+lista de misiones del Paso 5); el detalle está en `docs/balance/RITMO.md`, sección "Medición final".
+
+| | Datos del Paso 0 | Final (tres semillas) |
+|---|---|---|
+| Errores en el registro | 1.348 (desde el día 58, del contorno dorado; con el robot del Paso 0) | **0** (y 0 avisos) |
+| Casa propia | día 52 (9 h 10 min) | día 34 o 35 (5 h 58 min a 6 h 9 min) |
+| Noruega | día 96 (17 h 3 min) | día 49 o 50 (8 h 39 min a 8 h 50 min) |
+| Algo nuevo cada | 25 minutos | 10 u 11 minutos |
+| Tramos de más de 45 minutos sin nada nuevo | 4 (hasta 194 minutos) | 1 en tres partidas (54 minutos, semilla 7) |
+| Días que cierran con menos de $20 | 0 | 0 |
+| Lo más que se junta antes de Noruega | $3.050 | $1.370 a $1.442 |
+| Memoria | — | entre 128 y 158 MB según el lugar, sin crecer: el último día, lo mismo que el quinto (139 a 142 MB) |
+| Logros y misiones | 15 logros, 17 misiones | 15 de 16 logros y las 28 misiones |
+
+- **Cero errores**: las tres partidas terminan sin un solo error ni aviso en el registro, y la memoria no crece:
+  sube y baja según el lugar de cada día, y el último día está donde
+  estaba el quinto.
+- **Más corta y con algo nuevo más seguido**: Noruega llega en menos de 9 horas (en el Paso 5, en unas 10; los
+  clientes nuevos del Paso 6 pagan más). El único tramo largo es el de la semilla 7: 54 minutos mientras amuebla la
+  segunda pescadería en Semana Santa (en el Paso 5 eran 43); queda en "Pendiente".
+- Falta un solo logro, "Empresario del mar" ($10.000), que es para después de Noruega.
+
+### Material de la tienda, grabado otra vez con el juego terminado
+En el Paso 6 cambió la ropa de algunos clientes (el chef ahora lleva chaqueta negra), así que al cerrar la fase se
+grabó todo de nuevo en el servidor, con el juego final (`marketing/README.md`):
+- **Capturas** (`marketing/capturas/`, 1920×1080, sin interfaz, así que sirven para la página en español y en
+  inglés): las cinco de la calle (la carretilla con su tabla de precios, la plaza, Girón, Noruega y la Feria) y
+  cinco cuadros del tráiler: la tabla, la fila vista desde detrás de la carretilla con el dinero que sube, el local
+  abandonado y el mismo local arreglado (desde el mismo lugar), y la pescadería con el ayudante y clientes. Son
+  diez, el máximo que sugiere `docs/TIENDA_STEAM.md`.
+- **Cápsulas** (`marketing/steam/`): salen otra vez de las capturas, con las medidas de Steam. Los íconos de los 16
+  logros no cambiaron.
+- **Tráiler**: las 12 tomas con el Movie Maker de Godot (1920×1080, 30 cuadros por segundo) y los dos borradores
+  de unos 50 segundos, en español y en inglés (`builds/trailer/trailer_es.mp4` y `trailer_en.mp4`, 50 segundos y unos 41 MB cada uno,
+  fuera de git). Las tiras con un cuadro de cada toma y la tarjeta final están en `docs/fases/fase12/paso11/`.
+- Pruebas: este paso no cambia código del juego (solo documentos, mediciones e imágenes); todas las pruebas pasan
+  sobre el juego final (2.644 bien, 0 fallos).
+
+### Lo hecho en cada paso
+- **Paso 0, preparar**: línea base (2083 pruebas, 310 llamadas de dibujo en la plaza llena), un robot que juega
+  la partida completa en las escenas de verdad (D-171) y la lista de problemas conocidos (entre ellos, 1.348
+  errores del contorno dorado desde el día 58).
+- **Paso 1, estabilidad y guardado seguro**: la partida se escribe en un temporal que se comprueba antes de
+  reemplazar a la anterior, que queda de copia (D-172), y las partidas viejas se migran; los logros, igual
+  (D-173); el juego avisa si abrió la copia o no pudo guardar (D-174); los números imposibles no entran al
+  dinero ni a la reputación (D-176); la memoria ya no crece día tras día (tope en el caché de mallas, D-177); los menús caben en la Steam Deck
+  (D-178); prueba de estrés de 60 días (D-179); versión 0.12.0 (D-180).
+- **Paso 2, la primera hora**: un primer cliente que sí compra (D-181), la primera venta se celebra (D-182),
+  una sola indicación a la vez (D-183), una flecha dorada cuando el jugador se pierde (D-184), cada error se
+  explica la primera vez (D-185) y "Cómo jugar" empieza por el primer día (D-186).
+- **Paso 3, el trabajo diario**: cada paso de la tabla responde al instante con sonido, un saltito y chispitas
+  (D-187); el ritmo sigue a las herramientas (D-188); la propina y la mejor venta del día se notan (D-189); el
+  minijuego es más justo y claro (D-190).
+- **Paso 4, sonido**: grabaciones CC0 de Kenney donde se pudo (D-191), una carpeta de reemplazos y la lista de
+  qué bajar (D-192, `docs/SONIDOS.md`), variaciones que no se repiten (D-193), música y ambiente por zona,
+  temporada y momento (D-194) y una mezcla con volúmenes medidos (D-195).
+- **Paso 5, ritmo y balance**: metas cercanas entre las compras grandes (misiones nuevas y precios en `data/`)
+  y el resumen de la noche dice qué pide la próxima misión, cuánto cuesta y su premio (D-196); medido con el
+  robot en tres semillas (D-197): de 17 a unas 10 horas hasta Noruega y algo nuevo cada 10 u 11 minutos (antes,
+  cada 25).
+- **Paso 6, variedad**: tres clientes nuevos (la señora del sancocho, el chef y el mercado de la semana) y la
+  quincena (D-199); las temporadas cambian quién llega, los eventos y cuánto se pide (D-198); el matrimonio y la
+  influenciadora también llegan a la pescadería (D-200).
+- **Paso 7, comodidad**: autoguardado al terminar el día (D-201); deshacer en el modo construir (D-202); repetir
+  el último pedido del mayorista (D-203); órdenes para el ayudante (D-204); todos los menús con teclado y con
+  mando (D-205).
+- **Paso 8, accesibilidad e idiomas**: página Accesibilidad (D-206) con colores para daltonismo (D-207), menos
+  movimiento y destellos (D-208), subtítulos de los sonidos importantes (D-209) y la sensibilidad del mando;
+  inglés revisado a mano y probado a 1280×800 con el texto al 120 % (D-210); en la Steam Deck, las ayudas
+  nombran sus botones (L1, R1, Vista, Menú); lista de la Steam Deck en `docs/STEAM.md`. Desde la revisión, una
+  prueba que se cae a la mitad cuenta como fallo (D-220).
+- **Paso 9, kit de pruebas con jugadores**: registro de la sesión solo si el jugador acepta y sin salir de la
+  computadora (D-211); F8 guarda un reporte de error (D-212); guía `docs/PRUEBAS_JUGADORES.md` con 10 preguntas
+  (D-213); la exportación de Windows se veía magenta y se corrigió, con una prueba de humo (D-214).
+- **Paso 10, lanzamiento**: página de Steam al día y de usted (D-215); la demo de 7 días con final claro e
+  invitación a la lista de deseados (D-216) y su propio App ID (D-217); tráiler de 50 segundos grabado con el
+  Movie Maker en español e inglés (D-218); capturas y cápsulas nuevas; la nube de Steam lleva solo las partidas y
+  los logros (D-219); los 16 logros y la nube comprobados contra `docs/STEAM.md`.
+- **Paso 11, cierre**: la medición final contra la línea base del Paso 0 (todas las pruebas, el rendimiento y
+  tres partidas completas del robot), el tráiler, las capturas y las cápsulas grabados otra vez con el juego
+  terminado, y este informe.
+
+### Decisiones importantes y por qué
+- **Medir con un robot que juega la partida entera en las escenas de verdad** (D-171, D-197), no con una
+  simulación de la economía: es lo único que encuentra lo que pasa el día 58 (los 1.348 errores del Paso 0) y
+  mide el ritmo como lo vive un jugador.
+- **Guardado en dos tiempos con copia** (D-172) y **números imposibles fuera** (D-176): la prioridad 1 es no
+  perder partidas. Un cierre a mitad de guardar ya no daña nada, y un NaN en la plata, que hacía perder la
+  partida y su copia en dos noches, ya no entra.
+- **Una sola indicación a la vez y un primer cliente seguro** (D-181, D-183): en la primera hora el jugador
+  nunca recibe dos instrucciones distintas, y su primera venta llega en unos 2 o 3 minutos.
+- **Sonidos reales solo de Kenney, bajados de GitHub** (D-191, D-192): desde el servidor no se llega a
+  kenney.nl ni a Freesound. Lo demás quedó sintetizado y en una lista de qué bajar; lo que se baje entra solo, con
+  el mismo volumen.
+- **Ritmo con lo que ya existía** (D-196): las misiones son la columna de la partida y solo se tocaron números en
+  `data/`. La partida a Noruega quedó en unas 9 horas con el juego final (unas 10 en el Paso 5), más corta que la meta
+  provisional del GDD (25–30 h):
+  se prefirió que nunca falte una meta cercana.
+- **Variedad con datos** (D-198, D-199): cada temporada dice en `data/seasons/` quién llega, qué eventos pasan y
+  cuánto se pide; sin código nuevo para cada una.
+- **Autoguardado al terminar el día, no a mitad** (D-201): es el momento más seguro (nada a medio vender) y el
+  menú dice el día que de verdad abre.
+- **Deshacer sin ganar plata** (D-202): lo recién comprado se devuelve completo solo mientras no se sale del
+  modo construir.
+- **Registro de la sesión opcional y local** (D-211): "No, gracias" es la respuesta fácil (foco y Esc), el archivo
+  queda en la computadora y el juego no tiene ninguna conexión a internet; F8 junta todo en una carpeta (D-212).
+- **Exportar los recursos como texto** (D-214): con la opción de fábrica el `.exe` salía magenta; lo encontró la
+  prueba de humo del juego exportado.
+- **Demo con final propio** (D-216, D-217): 7 días, una página final con lo logrado y la invitación; el botón de
+  la tienda solo sale con Steam y abre el overlay, nunca el navegador.
+- **Una prueba que se cae cuenta como fallo** (D-220): antes, una prueba que se caía a la mitad no llegaba a sus
+  comprobaciones y el total salía limpio igual; ahora cada error de script es un fallo, así que "0 fallos" quiere
+  decir que todas las pruebas llegaron al final.
+
+### Lo que encontraron los revisores y cómo se corrigió
+Cada paso tuvo un revisor que no hizo el trabajo; el detalle está en la sección de cada paso.
+
+- **Paso 1** (2 rondas): la primera no pasó por dos problemas medios: un NaN en la plata hacía perder la partida
+  y su copia en dos noches, y en la Steam Deck quedaban menús cortados. Se corrigieron (D-176, D-178) y la
+  segunda ronda pasó, con sus mismos experimentos (cierres a mitad de guardado, partidas de la Fase 10, estrés).
+- **Paso 2** (3 rondas; la última no pasó y se corrigió todo): medios: la explicación de "no hay lo que busco"
+  salía con la carretilla vacía, una explicación tapaba el aviso que se estaba leyendo y la ayuda decía "F1" con
+  mando; E no hacía nada en el medio del camión del mayorista (de la Fase 2). En la tercera, un problema alto que
+  venía de la Fase 4: desde detrás de la carretilla no se le podía entregar el pedido al primer cliente (los
+  vehículos guardados seguían chocando y una pared invisible atajaba la mira). Se corrigió con una prueba que usa
+  la mira de verdad.
+- **Paso 3** (2 rondas): un medio (con propina, las monedas de la mejor venta no sonaban) y bajos; la segunda
+  ronda pasó.
+- **Paso 4** (3 rondas; la última no pasó): la música tropezaba al dar la vuelta, el tono que sube a veces
+  bajaba, los packs de Kenney que pedía la lista sí estaban en GitHub, y en la tercera la música se cortaba
+  60 ms al turnar piezas y el tono de la tabla había pasado a un clic. Lo que había quedado peor se revirtió y se
+  hizo por otro camino, medido grabando la salida del juego.
+- **Paso 5** (2 rondas): comprar la segunda pescadería y venderla enseguida dejaba $310, y "ningún tramo de más
+  de 45 minutos" dependía de contar las metas de contar. Se corrigió (los premios por comprar algo listo no pasan
+  del 10 % de su precio; Noruega a $1.300 y antes de las metas de contar; el informe cuenta de las dos maneras) y
+  la segunda ronda pasó con otra partida completa del robot.
+- **Paso 6** (2 rondas, solo bajos): la víspera de la quincena se contradecía, en Semana Santa no había regateo,
+  los clientes nuevos se parecían a otros (el chef al restaurantero hasta la segunda ronda: ahora lleva chaqueta
+  negra), los avisos de temporada no decían lo que cambia y en Semana Santa algunos clientes compraban menos que
+  un día normal.
+- **Paso 7** (2 rondas): medios: Empleados no cabía en la Steam Deck con el ayudante contratado y "Repetir el
+  último pedido" con poca plata dejaba la carretilla sin hielo. Bajos de la segunda ronda: un doble clic compraba
+  dos veces, el ayudante tomaba el pescado de quien caminaba a la fila, faltaba el hielo en la calle después de un
+  día en la pescadería, los limones, dos mensajes, la lista de partidas y las cifras de domicilios de una sola
+  corrida.
+- **Paso 8** (3 rondas; la tercera pasó): la primera no pasó por un medio: con los colores para daltonismo, la pizarra de precios
+  seguía en verde y rojo y su ayuda decía "Verde… Rojo…" (la del modo construir, igual). Bajos: los pines del
+  mapa, el mayorista y el tablero de obras no cambiaban, y `docs/STEAM.md` prometía íconos del mando. Ahora todo
+  eso cambia con la opción, las ayudas dicen azul y naranja, y en la Steam Deck los botones se llaman como los
+  suyos (L1, R1, Vista, Menú). En la segunda, otro medio: en la Deck, la ayuda de controles, la del modo construir y "Cómo jugar" seguían
+  con los nombres de Xbox mientras los avisos decían R1, Vista y Menú; ahora todas usan los de la Deck. La tercera
+  pasó y sus bajos se corrigieron: una prueba que se caía sin que se contara (ahora el corredor cuenta cada error
+  de script como un fallo, D-220), el lote de la casa que en inglés tapaba el nombre del barrio en el mapa y el
+  resumen del día, que con el texto al 140 % era más ancho que la pantalla de la Deck.
+- **Paso 9** (3 rondas; la tercera pasó): en la primera, dos bajos: la guía decía que el reporte de F8 se podía apagar, y F8 no tenía tope (cada
+  pulsación hacía otra carpeta con su captura). Ahora quedan los últimos 20 reportes y otra F8 dentro de 2
+  segundos no hace otro. En la segunda y la tercera, bajos del tope: con el reloj del PC atrás, F8 podía borrar el reporte
+  recién hecho (o el anterior), y el tope del registro borraba cualquier archivo de su carpeta. Corregidos.
+- **Paso 10** (3 rondas; la tercera pasó): en la primera, un medio: los cuadros del tráiler entraban al juego exportado (el paquete pasaba de
+  5,8 a 29 MB); ahora quedan fuera y la prueba de humo lo confirma. Bajos: la demo abría partidas del juego
+  completo, su último día no se guardaba y la nube subía las opciones. Se corrigió todo (D-216, D-218, D-219).
+  En la segunda, bajos: el mapa de la demo no decía por qué no se puede comprar la casa (ahora dice "No está
+  en la demo"), el último día no avisaba si no se pudo guardar (ahora lo dice y lo intenta otra vez) y dos textos
+  de los documentos. En la tercera, solo un texto de los documentos.
+
+### Pendiente (lo que solo pueden hacer ustedes)
+**Descargas** (desde un PC con internet; anotar la licencia en `docs/CREDITOS.md` antes de usarlas)
+- Los sonidos de la lista de `docs/SONIDOS.md` (kenney.nl, sobre todo Impact Sounds, y Freesound con CC0) en
+  `assets/descargas/sonidos/`, con el nombre del sonido del juego; el generador los usa solos.
+- Música: si aparece cumbia libre (CC-BY, sin "NC") de buena calidad, puede reemplazar la del generador.
+- Los packs de Kenney y Quaternius que no se pudieron bajar en la Fase 11 (lista en `docs/fases/FASE_11.md`).
+
+**Steamworks** (pasos en `docs/STEAM.md`; nada se publicó desde aquí)
+- Cuenta, App ID del juego y de la demo, página en "Próximamente", los 16 logros con sus nombres de API, la nube
+  (Auto-Cloud con tres patrones: las partidas, sus copias y los logros) y GodotSteam.
+- Poner los App ID en Proyecto → Configuración (`steam_app_id`, `steam_app_id.demo` y
+  `steam_full_game_app_id`) e inscribir la demo en el Steam Next Fest.
+- Probar con Steam abierto: los logros, la nube y el botón de la lista de deseados del final de la demo.
+
+**Mediciones en su PC**
+- FPS con F3 en calidad Media a 1080p en una GTX 1050 (o el PC más débil que tengan), en la plaza llena, la
+  pescadería con clientes y Noruega (`docs/arte/medir_fps.md`); aquí solo se pueden contar las llamadas de dibujo.
+- Exportar el `.exe` de Windows y de la demo (`docs/EXPORTAR.md`) y abrirlos en un Windows de verdad.
+- Una Steam Deck: rendimiento, lectura del texto y si se entienden los nombres de los botones ("Vista" y "Menú"
+  tienen dibujos en la consola, no letras); íconos dibujados con Steam Input si Valve los pide para el sello
+  "Verificado".
+- Grabar el tráiler final a 60 cuadros por segundo en calidad Ultra (`tools/marketing/grabar_trailer.sh`) y
+  revisarlo en un editor de video.
+- Capturas de la tienda con la interfaz en inglés y del modo construir: las de `marketing/capturas/` no tienen
+  interfaz. En su PC, con el juego en inglés y en Ultra, F12 guarda la pantalla con la interfaz.
+- Escuchar el sonido y la música con parlantes y con audífonos (los sonidos de Kenney se eligieron sin oírlos).
+
+**Pruebas con personas**
+- Las pruebas con jugadores con `docs/PRUEBAS_JUGADORES.md`: si la primera hora se entiende, si las metas de
+  contar se sienten como algo nuevo, cuánto tarda una persona en cada compra, si las temporadas se notan y si se
+  entienden las órdenes del ayudante.
+- Los colores para daltonismo con jugadores que los necesiten.
+
+**Del juego (bajos, anotados en cada paso)**
+- Ritmo (Pasos 5 y 11): contando todas las novedades, con la semilla 7 queda un tramo de 54 minutos sin nada
+  nuevo mientras se amuebla la segunda pescadería en Semana Santa (el único de más de 45 minutos en las tres
+  partidas). Contando solo lo nuevo, quedan uno o dos tramos de 54 a 64 minutos por partida: mientras se junta
+  para la casa, ese mismo de la segunda pescadería y la última hora, ya después de Noruega. Los precios solo se
+  tocan en el Paso 5, así que no se cambiaron: ver con jugadores si esos tramos se sienten largos. La partida a
+  Noruega dura unas 9 horas (la meta provisional del GDD era de 25 a 30); después de Noruega el robot jugó solo
+  8 o 9 días.
+- Precios (Paso 2, no se cambió en el Paso 5): con los precios de fábrica, uno de cada cuatro clientes dice que
+  está caro; la primera vez el juego explica por qué. Ver con jugadores si molesta.
+- Partidas viejas (Paso 5): reciben de una vez las misiones nuevas que ya cumplieron (con los avisos juntos), y
+  la casa o el local de la plaza comprados a los precios viejos se venden al 90 % del precio nuevo. Contratar a
+  los dos primeros empleados y despedirlos enseguida deja $55 una sola vez.
+- Steam Deck (Paso 1): con el texto al 130–140 % los menús más largos se desplazan hacia abajo; con el mando, en
+  el tablero del local terminado (dos filas de botones) izquierda y derecha saltan de una fila a otra.
+- La flecha dorada solo está en la calle (Paso 2); se agrega en el local y la pescadería si las pruebas con
+  jugadores muestran que se pierden ahí.
+- El ayudante no ayuda con los otros pescados del cliente que el jugador está atendiendo (Paso 7, viene de
+  antes); las teclas del modo construir son fijas.
+- Mapa de la ciudad: el color del estado de cada lote (se puede comprar, todavía no, suyo) se nota poco sobre
+  el botón oscuro del lote (viene de la Fase 11); la tarjeta de la derecha dice el estado. Ver con jugadores si
+  hace falta pintar el botón entero.
+- De antes de la fase: la fuga de la tubería y el tablero eléctrico del local abandonado son cajas; el
+  domiciliario espera sin moto; los detalles bajos de arte de la Fase 11 (lista en el Paso 0).
+- Domicilios (Paso 7): aun con el ayudante en "La fila y los domicilios", en 4 días se cancelan de 2 a 7 (por
+  ejemplo, cuando un restaurante pide una especie que se acabó). Ver con jugadores si se entiende por qué.
+
+### Lista de pruebas (marquen ✅ o ❌)
+Para el juego exportado (`docs/EXPORTAR.md`) o desde el editor (F5). Los archivos del jugador quedan en
+`%APPDATA%\Godot\app_userdata\Fish Business Simulator\` (en Windows). Si algo sale ❌, F8 guarda un reporte con
+la captura, el registro y la partida de ese momento: mándenme la carpeta.
+
+**Abrir y guardar**
+
+| # | Prueba | Cómo probarlo | Qué debe pasar | ✅/❌ |
+|---|---|---|---|---|
+| 1 | El juego exportado abre | Exporten "Windows" (`docs/EXPORTAR.md`), copien el `.exe` a otra carpeta o a otro PC y ábranlo. | Menú principal con "v0.12.0-fase12", colores normales (nada magenta), sin ventanas de error. | ⬜ |
+| 2 | Partidas viejas | Con una partida de la Fase 10 u 11 en su PC: Continuar o Cargar. | Abre en su día, con su plata, sus locales y sus empleados. | ⬜ |
+| 3 | Cerrar a mitad del día | Jueguen unos minutos y cierren con Alt+F4. Abran otra vez y pulsen Continuar. | Abre al comienzo de ese día (solo se pierde lo de hoy), sin avisos de partida dañada. | ⬜ |
+| 4 | Guardado al terminar el día | Terminen un día y cierren el juego en el resumen de la noche. Ábranlo. | El menú dice "Continuar (día N)" con el día siguiente, y abre en el lugar que proponía el resumen. | ⬜ |
+| 5 | Partida dañada | Con una partida de dos días o más y el juego cerrado, abran `partida_1.json` con el Bloc de notas, borren la mitad y guarden. Abran el juego y continúen. | Abre la copia de respaldo y al empezar el día avisa que la partida estaba dañada. | ⬜ |
+
+**La primera hora**
+
+| # | Prueba | Cómo probarlo | Qué debe pasar | ✅/❌ |
+|---|---|---|---|---|
+| 6 | Primer día | Nueva partida, sin ayuda de nadie. | El objetivo dice qué hacer ("Primer día · paso 1 de 5"); el primer cliente compra; la primera venta se celebra (fanfarria, confeti y aviso). | ⬜ |
+| 7 | Flecha dorada | El día 1, quédense quietos lejos del camión del mayorista unos 10 segundos. | Una flecha dorada señala el camión. | ⬜ |
+| 8 | Errores explicados | Pongan un precio muy alto en la pizarra y dejen esperar a un cliente. | Una sola vez, un aviso explica qué pasó y qué hacer. | ⬜ |
+
+**El trabajo diario y el sonido**
+
+| # | Prueba | Cómo probarlo | Qué debe pasar | ✅/❌ |
+|---|---|---|---|---|
+| 9 | La tabla | Preparen un pescado: escamar, eviscerar, cortar y empacar. | Cada paso suena con un tono que sube, el pescado da un saltito y saltan chispitas; al empacar dice cuánto pesa. | ⬜ |
+| 10 | Música y ambiente | Jueguen un día en el barrio y otro en la plaza (y en Girón o Floridablanca si los tienen). | Cada zona tiene su música y su ambiente; los cambios no cortan; con lluvia, afuera se oye la lluvia. | ⬜ |
+| 11 | La mezcla | Escuchen con parlantes y con audífonos; prueben los volúmenes de Opciones. | Nada suena mucho más fuerte que lo demás; música, efectos y ambiente se ajustan por separado. | ⬜ |
+
+**Metas y variedad**
+
+| # | Prueba | Cómo probarlo | Qué debe pasar | ✅/❌ |
+|---|---|---|---|---|
+| 12 | Próxima misión | Terminen un día. | El resumen dice la próxima misión, qué pide, cuánto cuesta y su premio. | ⬜ |
+| 13 | Misiones y logros | Esc → Misiones y logros. | La lista se lee en orden, con el premio de cada misión. | ⬜ |
+| 14 | La quincena | Jueguen hasta el día 14 (o carguen una partida más avanzada). | La noche antes, el resumen la anuncia; ese día llega más gente. | ⬜ |
+| 15 | Clientes nuevos | Jueguen en la plaza o en la pescadería. | Llegan la señora del sancocho (delantal terracota, pide postas), el chef (chaqueta negra, filetes muy frescos) y el mercado de la semana (bolsa, 2 o 3 pescados). | ⬜ |
+
+**Comodidad**
+
+| # | Prueba | Cómo probarlo | Qué debe pasar | ✅/❌ |
+|---|---|---|---|---|
+| 16 | Deshacer | En la pescadería, B (modo construir), compren un mueble y pulsen Z. | El mueble se va y vuelve toda la plata. | ⬜ |
+| 17 | Repetir el pedido | Compren en el mayorista; al otro día pulsen "Repetir el último pedido". | Compra primero el hielo y después el mismo pescado, hasta donde alcancen la plata y el espacio. | ⬜ |
+| 18 | Órdenes del ayudante | Con el ayudante contratado, en Empleados elijan "Solo la fila". | El ayudante atiende la fila y ya no prepara domicilios. | ⬜ |
+| 19 | Construir con el teclado | En el modo construir, sin ratón: coma y punto (mueble), Re Pág y Av Pág (categoría), Enter (colocar), Retroceso (cancelar), Z (deshacer). | Todo funciona. | ⬜ |
+
+**Accesibilidad, idiomas y mando**
+
+| # | Prueba | Cómo probarlo | Qué debe pasar | ✅/❌ |
+|---|---|---|---|---|
+| 20 | Página Accesibilidad | Esc → Opciones → Accesibilidad: cambien el tamaño del texto (85 a 140 %), los colores para daltonismo, menos movimiento y los subtítulos. Cierren y abran el juego. | Cada opción hace lo que dice y se recuerda. | ⬜ |
+| 21 | Daltonismo | Con esa opción, miren la paciencia de los clientes y el mueble del modo construir. | El verde de "bien" pasa a azul y el rojo de "mal" a naranja. | ⬜ |
+| 22 | Subtítulos | Con esa opción, esperen una llamada en la pescadería o un ladrón en la calle. | Sale escrito, por ejemplo "[Suena el teléfono]", sin tapar nada importante. | ⬜ |
+| 23 | Inglés | Opciones → Idioma → English; jueguen 15 minutos y abran todos los menús. | Nada en español, nada cortado, nada que suene raro. | ⬜ |
+| 24 | Mando | Conecten un mando y jueguen un día sin teclado. | La ayuda muestra los botones del mando, todos los menús se usan con el mando y su sensibilidad de cámara se puede cambiar. | ⬜ |
+| 25 | Steam Deck (si tienen una) | Jueguen en la Deck. | El texto se lee; las ayudas, los avisos y "Cómo jugar" nombran los botones de la Deck (L1, R1, Vista, Menú) y nunca hace falta escribir. | ⬜ |
+
+**Kit de pruebas con jugadores**
+
+| # | Prueba | Cómo probarlo | Qué debe pasar | ✅/❌ |
+|---|---|---|---|---|
+| 26 | Permiso del registro | En un PC donde nunca se jugó (o borrando `settings.cfg`), pulsen Nueva partida. | Pregunta "¿Nos ayuda a mejorar el juego?" con el foco en "No, gracias"; Esc también dice que no. | ⬜ |
+| 27 | Registro de la sesión | Acepten, jueguen un día y cierren. Pueden probarlo sin internet. | Aparece `registro\sesion_<fecha>_<hora>.txt` con el tiempo de cada día, dónde se atascó y cómo se cerró el juego. | ⬜ |
+| 28 | F8 | Pulsen F8 en la calle, en la pausa y en el resumen. | Avisa "Reporte guardado" y crea `reportes\reporte_<fecha>_<hora>\` con `captura.png`, `registro.txt`, `version.txt`, `godot.log` y `partida.json`. | ⬜ |
+| 29 | La guía | Hagan una prueba con alguien de afuera siguiendo `docs/PRUEBAS_JUGADORES.md`. | Se puede hacer sin preguntarme nada. | ⬜ |
+
+**La demo y el lanzamiento**
+
+| # | Prueba | Cómo probarlo | Qué debe pasar | ✅/❌ |
+|---|---|---|---|---|
+| 30 | La demo | Exporten "Windows Demo" y jueguen los 7 días. | Cada noche dice los días que quedan; el día 7 avisa que es el último; el resumen del día 7 dice que el día quedó guardado; "Terminar la demo" abre una página con lo logrado y la invitación a la lista de deseados, y de ahí vuelve al menú. En el mapa, la casa y el local de la plaza dicen "No está en la demo". | ⬜ |
+| 31 | De la demo al juego completo | Con la partida de la demo, abran el juego completo y pulsen Continuar. | Sigue la misma partida, más allá del día 7 y con todo el mapa. | ⬜ |
+| 32 | Página de Steam | Lean `docs/TIENDA_STEAM.md` en español y en inglés. | Dice lo que hay en el juego, de usted y en inglés natural. | ⬜ |
+| 33 | Tráiler | Vean los borradores `trailer_es.mp4` y `trailer_en.mp4` (van con la entrega; no están en git) o grábenlo en su PC con `tools/marketing/grabar_trailer.sh` (ver `docs/TRAILER.md`). | Unos 50 segundos con el juego de hoy, textos claros y la invitación final. | ⬜ |
+| 34 | Imágenes de la tienda | Miren `marketing/capturas/`, `marketing/steam/` y `marketing/logros/`. | Muestran el juego de hoy y tienen las medidas de Steam. | ⬜ |
+| 35 | Logros y nube en Steam | Con Steamworks y GodotSteam listos (`docs/STEAM.md`): ganen "¡Primera venta!" y jueguen en dos PC con la misma cuenta. | El logro sale en Steam y la partida pasa de un PC al otro. | ⬜ |
+
+**Rendimiento**
+
+| # | Prueba | Cómo probarlo | Qué debe pasar | ✅/❌ |
+|---|---|---|---|---|
+| 36 | 60 FPS en el PC mínimo | En una GTX 1050 (o el PC más débil que tengan), calidad Media a 1080p, F3 en la plaza llena, en la pescadería con clientes y en Noruega (`docs/arte/medir_fps.md`). | 60 FPS. Si no llega, anoten los números y me los pasan. | ⬜ |
