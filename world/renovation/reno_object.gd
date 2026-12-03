@@ -104,9 +104,71 @@ func _shaped_mesh() -> Mesh:
 			_broken_tile(mb, rng)
 		"window":
 			_broken_glass(mb, rng)
+		"pipe", "electric":
+			_fixture(mb, done)
 		_:
 			return null
 	return mb.commit()
+
+
+## Tubo y tablero eléctrico (G6; antes eran cajas): dañados (oxidado, con fuga; la puerta abierta y los cables
+## sueltos) o arreglados (`repaired`). Caben en la misma caja de siempre (el choque no cambia).
+func _fixture(mb: MeshBuilder, repaired: bool) -> void:
+	if task == "pipe":
+		_pipe(mb, repaired)
+	else:
+		_electric(mb, repaired)
+
+
+## Tubo vertical contra la pared (la pared queda hacia -Z): uniones, un codo arriba que entra en la pared,
+## dos abrazaderas y, dañado, óxido y una mancha de humedad abajo.
+func _pipe(mb: MeshBuilder, repaired: bool) -> void:
+	var h := size.y
+	var r := minf(size.x, size.z) * 0.3
+	var metal := Color(0.82, 0.83, 0.85) if repaired else Color(0.5, 0.48, 0.47)
+	var joint := metal.darkened(0.15)
+	mb.add_cylinder(r, h * 0.9, Vector3(0, -h * 0.03, 0), metal)
+	for y: float in [-h * 0.3, h * 0.2]:
+		mb.add_cylinder(r * 1.3, 0.04, Vector3(0, y, 0), joint)
+	# Codo arriba que se mete en la pared.
+	mb.add_sphere(r * 1.15, Vector3(0, h * 0.42, 0), joint, Vector3.ONE, 8, 4)
+	mb.add_cylinder(r, size.z * 0.5, Vector3(0, h * 0.42, -size.z * 0.25), metal, Vector3(PI * 0.5, 0, 0))
+	for y: float in [-h * 0.12, h * 0.32]:
+		mb.add_box(Vector3(r * 2.6, 0.02, size.z * 0.5), Vector3(0, y, -size.z * 0.22), Palette.color("hierro"))
+	if not repaired:
+		# Óxido en las uniones y humedad oscura debajo de la fuga.
+		mb.add_cylinder(r * 1.32, 0.012, Vector3(0, -h * 0.3 + 0.016, 0), Palette.color("tierra"))
+		mb.add_sphere(1.0, Vector3(0, -h * 0.38, -size.z * 0.45), Color(0.3, 0.28, 0.26), Vector3(r * 2.2, h * 0.14, 0.004), 10, 4)
+
+
+## Tablero eléctrico contra la pared (la pared queda hacia -X): caja, puerta y tacos; dañado, la puerta
+## entreabierta, cables sueltos colgando y un aviso de peligro. Arreglado, cerrado y limpio.
+func _electric(mb: MeshBuilder, repaired: bool) -> void:
+	var t := size.x
+	var body := Color(0.86, 0.85, 0.8) if repaired else Color(0.55, 0.52, 0.42)
+	mb.add_box(Vector3(t * 0.5, size.y * 0.9, size.z * 0.9), Vector3(-t * 0.2, 0, 0), body)
+	if repaired:
+		mb.add_box(Vector3(0.012, size.y * 0.84, size.z * 0.84), Vector3(t * 0.06, 0, 0), body.lightened(0.05))
+		mb.add_box(Vector3(0.015, 0.06, 0.02), Vector3(t * 0.08, 0, size.z * 0.36), Palette.color("hierro"))
+		return
+	# Tacos (interruptores) a la vista.
+	for row in 2:
+		for k in 5:
+			var c := Color(0.15, 0.15, 0.17) if (k + row) % 3 else Palette.color("cal_blanca")
+			mb.add_box(Vector3(0.02, 0.06, 0.035), Vector3(t * 0.06, size.y * (0.18 - row * 0.2), -size.z * 0.3 + k * size.z * 0.13), c)
+	# La puerta entreabierta (girada desde la bisagra del borde).
+	var hinge := Vector3(t * 0.05, 0, size.z * 0.45)
+	var door_w := size.z * 0.85
+	var ang := -0.28
+	var center := hinge + Vector3(sin(-ang) * door_w * 0.5, 0, -cos(ang) * door_w * 0.5)
+	mb.add_box(Vector3(0.012, size.y * 0.84, door_w), center, body.darkened(0.08), Vector3(0, ang, 0))
+	# Aviso de peligro en la puerta (triángulo amarillo).
+	mb.add_prism(Vector3(0.1, 0.09, 0.01), center + Vector3(0.012, size.y * 0.22, 0), Palette.color("ocre"), Vector3(0, ang + PI * 0.5, 0))
+	# Cables sueltos colgando por debajo.
+	var cable_colors: Array[Color] = [Palette.color("teja"), Color(0.12, 0.12, 0.14), Palette.color("azul_anil")]
+	for k in 3:
+		var z := -size.z * 0.2 + k * size.z * 0.18
+		mb.add_cylinder(0.006, size.y * 0.32, Vector3(t * 0.02, -size.y * 0.58, z), cable_colors[k], Vector3(0.0, 0, 0.18 * (k - 1)))
 
 
 ## Ejes de la mancha o la grieta: el más delgado es el de la pared (o el piso).
@@ -278,6 +340,15 @@ func apply_done() -> void:
 		visible = false
 		collision_layer = 0
 	else:
+		# El tubo y el tablero quedan como piezas nuevas (G6).
+		if task in ["pipe", "electric"] and _mesh:
+			var fixed := MeshBuilder.new()
+			_fixture(fixed, true)
+			_mesh.mesh = fixed.commit()
+			_material.albedo_color = Color.WHITE
+			if _particles:
+				_particles.emitting = false
+			return
 		# Arreglado: vuelve a ser una pieza lisa del color nuevo (baldosa o vidrio nuevo, resane).
 		if _material.vertex_color_use_as_albedo and _mesh:
 			var box := BoxMesh.new()

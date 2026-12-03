@@ -669,17 +669,48 @@ static func build_fishmonger(parent: Node3D) -> void:
 	build_person(parent, look, false)
 
 
-## Hace que un objeto quede "en las manos" de una persona (sin física ni colisión).
+## Hace que un objeto quede "en las manos" de una persona (sin física ni colisión). G6: va en la mano
+## izquierda y la sigue (antes quedaba flotando a la altura de la cadera); mientras regatea, la persona lo
+## muestra al frente (NpcAnimator). Sin esqueleto (un modelo de un pack), queda delante como antes.
 static func hold_item(holder: Node3D, item: PickableItem) -> void:
 	item.is_held = false
 	item.freeze = true
 	item.collision_layer = 0
+	var hand := _hold_point(holder)
+	var parent: Node3D = hand if hand else holder
 	if item.get_parent():
-		item.reparent(holder)
+		item.reparent(parent, false)
 	else:
-		holder.add_child(item)
-	item.position = Vector3(0.3, 0.95, -0.25)
-	item.rotation = Vector3.ZERO
+		parent.add_child(item)
+	if hand:
+		# Atravesado en la palma, un poco hacia adelante (el pescado queda a lo largo del brazo extendido).
+		item.transform = Transform3D(Basis.from_euler(Vector3(0, PI * 0.5, 0)), Vector3(0, -0.03, -0.02))
+	else:
+		item.position = Vector3(0.3, 0.95, -0.25)
+		item.rotation = Vector3.ZERO
+
+
+## Punto de la mano izquierda que sigue al antebrazo (lo crea la primera vez), o null sin esqueleto.
+static func _hold_point(holder: Node3D) -> Node3D:
+	var skel := holder.get_node_or_null("Model/Skeleton") as Skeleton3D
+	if skel == null:
+		return null
+	var existing := skel.get_node_or_null("HoldAttachment/Hold") as Node3D
+	if existing:
+		return existing
+	var bone := skel.find_bone("ForearmL")
+	if bone < 0:
+		return null
+	var attach := BoneAttachment3D.new()
+	attach.name = "HoldAttachment"
+	attach.bone_name = "ForearmL"
+	skel.add_child(attach)
+	var point := Node3D.new()
+	point.name = "Hold"
+	attach.add_child(point)
+	# La mano izquierda en reposo (como NpcAnimator.HAND_L), en el espacio del hueso.
+	point.transform = skel.get_bone_global_rest(bone).affine_inverse() * Transform3D(Basis.IDENTITY, Vector3(-0.26, 0.78, -0.02))
+	return point
 
 
 ## Suelta un objeto al suelo para que el jugador lo pueda recoger.

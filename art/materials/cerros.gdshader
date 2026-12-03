@@ -18,6 +18,10 @@ uniform float base_haze = 0.1;
 uniform float base_height = 30.0;
 // Brillo del color propio (de noche baja).
 uniform float light = 1.0;
+// G6: de noche (1) la bruma baja (las siluetas quedan más oscuras que el cielo) y se encienden las ventanas
+// (las piezas marcadas con alfa 0,5 en el color de sus vértices). De día las ventanas son del color de la pared.
+uniform float night = 0.0;
+uniform vec4 window_color : source_color = vec4(1.0, 0.82, 0.5, 1.0);
 
 varying float world_y;
 
@@ -32,5 +36,10 @@ void vertex() {
 void fragment() {
 	float haze = haze_max * smoothstep(0.0, haze_far, length(VERTEX)) + haze_extra
 		+ base_haze * (1.0 - smoothstep(0.0, base_height, world_y));
+	haze *= mix(1.0, 0.45, night);
 	ALBEDO = mix(to_linear(COLOR.rgb) * light, haze_color.rgb, clamp(haze, 0.0, 1.0));
+	if (COLOR.a < 0.75) {
+		// Ventana: de noche, encendida (un poco por encima de 1: brilla en Alta y Ultra).
+		ALBEDO = mix(ALBEDO, window_color.rgb * 1.3, night);
+	}
 }

@@ -36,6 +36,10 @@ func run() -> void:
 	# G5: puesto de trabajo.
 	await _test_workstation()
 	await _test_short_bubbles()
+	# G6: pendientes de arte.
+	await _test_art_pending_street()
+	await _test_art_pending_people()
+	await _test_art_pending_shop()
 
 
 # --- G1 ----------------------------------------------------------------------------
@@ -892,4 +896,120 @@ func _test_short_bubbles() -> void:
 	check(bar != null and bar.visible and is_equal_approx(bar.value, 0.4), "la paciencia es una barra (40 %)")
 	check(not first._label.text.contains("%"), "sin el porcentaje de paciencia en el texto")
 	site.queue_free()
+	await get_tree().process_frame
+
+
+# --- G6 ----------------------------------------------------------------------------
+
+## La calle: sin la zona de pruebas, copas que se doblan, lonas de la plaza que se mecen, siluetas de noche con
+## ventanas, y con lluvia el piso mojado y charcos (que se secan al salir).
+func _test_art_pending_street() -> void:
+	print("-- Gráficos G6: calle, plaza, noche y lluvia")
+	var site := await _open_site("barrio")
+	check(site.get_node_or_null("TestZone") == null, "ya no están los bloques de la zona de pruebas del barrio")
+	check(float(ArtMaterials.foliage().get_shader_parameter("bend_height")) > 0.0, "las copas se doblan desde el tronco")
+	var far := site.get_node_or_null("Backdrop/Far") as MeshInstance3D
+	var colors: PackedColorArray = (far.mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+	var windows := 0
+	for c in colors:
+		if c.a < 0.75:
+			windows += 1
+	check(windows > 0, "las siluetas de la ciudad tienen ventanas")
+	var cycle := site.day_cycle
+	cycle.fixed_hour = 20.0
+	cycle.apply_weather()
+	var mat := far.material_override as ShaderMaterial
+	check(float(mat.get_shader_parameter("night")) == 1.0, "de noche se encienden las ventanas y bajan la bruma")
+	cycle.fixed_hour = -1.0
+	GameState.weather = GameState.Weather.RAIN
+	cycle.apply_weather()
+	var wet := ArtMaterials.is_wet() and ArtMaterials.vertex(ArtMaterials.Kind.MATTE).roughness < ArtMaterials.base(ArtMaterials.Kind.MATTE).roughness
+	for i in 6:
+		await get_tree().physics_frame
+	await get_tree().process_frame
+	check(wet, "con lluvia lo de afuera brilla mojado")
+	check(cycle.get_node_or_null("Puddles") != null, "con lluvia salen charcos")
+	GameState.weather = GameState.Weather.SUNNY
+	cycle.apply_weather()
+	site.queue_free()
+	await get_tree().process_frame
+	check(not ArtMaterials.is_wet(), "al salir de la zona (o si escampa) nada queda mojado")
+	var plaza := await _open_site("plaza")
+	var awnings := plaza.find_children("Awnings_*", "MeshInstance3D", true, false)
+	check(not awnings.is_empty() and (awnings[0] as MeshInstance3D).mesh.surface_get_material(0) is ShaderMaterial,
+		"las lonas de los puestos de la plaza se mecen con el viento")
+	check(plaza.get_node_or_null("PlazaKit/Outside") != null, "por los arcos de la plaza se ve una calle con casas")
+	plaza.queue_free()
+	await get_tree().process_frame
+
+
+## La gente: el pescado del regateo en la mano (sigue al brazo) y la mano izquierda del aseador en el trapero.
+func _test_art_pending_people() -> void:
+	print("-- Gráficos G6: pescado en la mano y trapero con las dos manos")
+	var site := await _open_site("barrio")
+	var c := site.spawner.spawn_passerby(true, "habitual")
+	await get_tree().process_frame
+	var fish := FishItem.create(GameState.get_species("mojarra"), 1.0, 100.0)
+	site.add_child(fish)
+	await get_tree().process_frame
+	NpcVisuals.hold_item(c, fish)
+	check(fish.get_parent() != null and fish.get_parent().name == "Hold" and fish.get_parent().get_parent() is BoneAttachment3D,
+		"el pescado del regateo va en la mano (no flotando)")
+	site.queue_free()
+	await get_tree().process_frame
+	var cleaner := MoodBodyG4.new()
+	add_child(cleaner)
+	NpcVisuals.build(cleaner, Color.WHITE, CustomerType.Hat.NONE, Color.BLACK, null, "aseador")
+	cleaner.mood = &"work_mop"
+	var anim := cleaner.get_node("Animator") as NpcAnimator
+	for k in 6:
+		anim._process(0.05)
+		await get_tree().process_frame
+	var skel := cleaner.get_node("Model/Skeleton") as Skeleton3D
+	var fore := skel.find_bone("ForearmL")
+	var hand_rest := NpcAnimator.HAND_L - Vector3(-0.235, 1.11, 0.0)
+	var left := skel.global_transform * (skel.get_bone_global_pose(fore) * hand_rest)
+	var stick := anim._mop_stick
+	var a := stick.global_position
+	var b := stick.global_transform * Vector3(0, -1.0, 0)
+	var on := Geometry3D.get_closest_point_to_segment(left, a, b)
+	check(left.distance_to(on) < 0.08, "la mano izquierda va en el palo del trapero (a %.0f cm)" % (left.distance_to(on) * 100.0))
+	cleaner.queue_free()
+	await get_tree().process_frame
+
+
+## El local: tubo y tablero con forma (y arreglados quedan nuevos), la moto del domiciliario y la barra del
+## modo construir que no va de lado a lado.
+func _test_art_pending_shop() -> void:
+	print("-- Gráficos G6: local abandonado, moto y modo construir")
+	GameState.game_active = false
+	GameState.new_game()
+	var local: RenovationSite = load("res://world/renovation/local_esperanza.tscn").instantiate()
+	local.autosave = false
+	add_child(local)
+	for i in 3:
+		await get_tree().process_frame
+	var pipe: RenoObject = null
+	for o in local.objects:
+		if o.task == "pipe":
+			pipe = o
+	var damaged: Mesh = pipe._mesh.mesh if pipe else null
+	check(pipe != null and damaged is ArrayMesh, "el tubo dañado tiene forma (ya no es una caja)")
+	if pipe:
+		pipe.apply_done()
+		check(pipe._mesh.mesh != damaged and pipe._mesh.mesh is ArrayMesh, "arreglado, el tubo queda nuevo (con su forma)")
+	local.queue_free()
+	await get_tree().process_frame
+	var desk := DeliveryDesk.create()
+	add_child(desk)
+	check(desk.find_child("CourierMoto", true, false) is MeshInstance3D, "el domiciliario tiene su moto")
+	desk.queue_free()
+	var ui := BuildModeUI.new()
+	add_child(ui)
+	ui.visible = true
+	await get_tree().process_frame
+	var panels := ui.find_children("*", "PanelContainer", true, false)
+	var full := panels.any(func(p: PanelContainer) -> bool: return p.size.x >= get_viewport().get_visible_rect().size.x - 1.0)
+	check(not panels.is_empty() and not full, "las barras del modo construir no van de lado a lado")
+	ui.queue_free()
 	await get_tree().process_frame

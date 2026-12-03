@@ -38,6 +38,9 @@ var rain_splash_near: CPUParticles3D
 var clouds: MeshInstance3D
 var _sky: ProceduralSkyMaterial
 var _night := false
+## G6: cada cuántos cuadros se mira el borde del andén bajo las salpicaduras cercanas, y si quedó parejo.
+var _curb_check := 0
+var _near_flat := true
 ## Minuto del día en que se puso el sol por última vez (G3): el sol se mueve de a un minuto de juego (un
 ## cuarto de grado, invisible), no en cada cuadro. Así el cielo, que se recalcula cada vez que el sol se
 ## mueve, no se recalcula en cada cuadro. -1 = ponerlo ya.
@@ -144,6 +147,9 @@ func apply_weather() -> void:
 	rain_splash_near.emitting = false
 	# Con lluvia hay más viento: los árboles, toldos y banderines se mueven más (Paso 6).
 	ArtMaterials.set_wind(1.8 if w == GameState.Weather.RAIN else 1.0)
+	# Y el piso se moja (G6): brilla más y salen charcos.
+	ArtMaterials.set_wet(w == GameState.Weather.RAIN)
+	_update_puddles.call_deferred(w == GameState.Weather.RAIN)
 	_night = false
 	_sun_minute = -1
 	_update_sun()
@@ -198,7 +204,20 @@ func _process(_delta: float) -> void:
 		# muelle), sobre ese piso si queda más alto que la calzada.
 		var ahead := follow.global_position - follow.global_basis.z * 2.0
 		var floor_y := _floor_at(ahead, follow)
-		rain_splash_near.emitting = floor_y > 0.05 and floor_y < 0.3  # pisos bajos (no la carretilla ni la gente)
+		var near := floor_y > 0.05 and floor_y < 0.3  # pisos bajos (no la carretilla ni la gente)
+		# G6: si la caja de las salpicaduras pasa por el borde del andén (el piso cambia de altura en alguna
+		# esquina), unas quedaban en el aire sobre la calzada: entonces no salen. Se mira cada 4 cuadros.
+		_curb_check -= 1
+		if near and _curb_check <= 0:
+			_curb_check = 4
+			_near_flat = true
+			var half := rain_splash_near.emission_box_extents
+			for corner: Vector3 in [Vector3(half.x, 0, half.z), Vector3(-half.x, 0, half.z), Vector3(half.x, 0, -half.z),
+					Vector3(-half.x, 0, -half.z)]:
+				if absf(_floor_at(ahead + corner, follow) - floor_y) > 0.04:
+					_near_flat = false
+					break
+		rain_splash_near.emitting = near and _near_flat
 		if rain_splash_near.emitting:
 			rain_splash_near.global_position = Vector3(ahead.x, floor_y + 0.02, ahead.z)
 
@@ -296,6 +315,72 @@ const BACKDROP_SKY_MIX := 0.5
 
 ## Los cerros del fondo (BackdropKit) toman el color de la neblina de esta hora y clima: con lluvia
 ## casi se pierden, al amanecer quedan tibios y de noche oscuros.
+## Charcos con lluvia (G6): manchas planas, oscuras y brillantes (reflejan el cielo) sobre el piso bajo
+## (calzada, andén, plaza), cerca de donde está el jugador, solo donde el piso es parejo (no cuelgan del borde
+## del andén). Siempre en los mismos lugares para la misma zona. Es solo dibujo.
+const PUDDLES := 14
+var _puddles: MeshInstance3D
+## Cada pedido de charcos tiene su número: si llega otro mientras se espera, el viejo no hace nada.
+var _puddle_request := 0
+
+
+func _update_puddles(raining: bool) -> void:
+	if _puddles and is_instance_valid(_puddles):
+		_puddles.queue_free()
+	_puddles = null
+	if not raining or follow == null or not is_inside_tree():
+		return
+	# Se buscan los pisos con rayos: se espera a que los choques de la escena ya estén puestos.
+	_puddle_request += 1
+	var request := _puddle_request
+	for i in 2:
+		await get_tree().physics_frame
+	if request != _puddle_request or not is_inside_tree() or follow == null or not follow.is_inside_tree() \
+			or _weather() != GameState.Weather.RAIN:
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 909
+	var mb := MeshBuilder.new()
+	var origin := follow.global_position
+	var placed := 0
+	for i in PUDDLES * 4:
+		if placed >= PUDDLES:
+			break
+		var p := origin + Vector3(rng.randf_range(-16.0, 16.0), 0.0, rng.randf_range(-9.0, 9.0))
+		var size := Vector2(rng.randf_range(0.5, 1.4), rng.randf_range(0.35, 0.9))
+		var y := _floor_at(p, follow)
+		if y < -0.05 or y > 0.3:
+			continue
+		var flat := true
+		for corner: Vector3 in [Vector3(size.x, 0, 0), Vector3(-size.x, 0, 0), Vector3(0, 0, size.y), Vector3(0, 0, -size.y)]:
+			if absf(_floor_at(p + corner * 0.5, follow) - y) > 0.01:
+				flat = false
+				break
+		if not flat:
+			continue
+		mb.add_sphere(1.0, Vector3(p.x, y + 0.004, p.z), Color(0.16, 0.19, 0.23),
+			Vector3(size.x * 0.5, 0.002, size.y * 0.5), 14, 3)
+		placed += 1
+	if mb.is_empty():
+		return
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.vertex_color_is_srgb = true
+	m.roughness = 0.04
+	m.metallic_specular = 0.9
+	# El ciclo del día no es un nodo 3D: la malla, hija suya, queda en las coordenadas del mundo.
+	_puddles = MeshInstance3D.new()
+	_puddles.name = "Puddles"
+	_puddles.mesh = mb.commit(m)
+	_puddles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_puddles)
+
+
+func _exit_tree() -> void:
+	# Al salir de la zona (a un interior, al menú) nada queda mojado.
+	ArtMaterials.set_wet(false)
+
+
 func tint_backdrop() -> void:
 	var far := get_parent().get_node_or_null("Backdrop/Far") as GeometryInstance3D
 	if far == null or not far.material_override is ShaderMaterial:
@@ -311,6 +396,7 @@ func tint_backdrop() -> void:
 	mat.set_shader_parameter("haze_color", haze)
 	# De noche apenas se ven: siluetas un poco más oscuras que el horizonte (no brillan).
 	mat.set_shader_parameter("light", NIGHT_BACKDROP_LIGHT if _night else 1.0)
+	mat.set_shader_parameter("night", 1.0 if _night else 0.0)
 	mat.set_shader_parameter("haze_extra", 0.3 if rain else 0.0)
 
 

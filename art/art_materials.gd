@@ -97,6 +97,26 @@ static func waves() -> ShaderMaterial:
 	return load(WAVES_PATH) as ShaderMaterial
 
 
+## Con lluvia (G6) lo de afuera se ve mojado: lo mate y lo barnizado brillan más. `wet` = false vuelve al
+## brillo de siempre (al salir de la zona o cuando deja de llover). Cambia los materiales compartidos.
+static var _wet := false
+
+
+static func set_wet(wet: bool) -> void:
+	if wet == _wet:
+		return
+	_wet = wet
+	for kind: Kind in [Kind.MATTE, Kind.VARNISH]:
+		var dry := base(kind)
+		var m := vertex(kind)
+		m.roughness = dry.roughness * (0.62 if wet else 1.0)
+		m.metallic_specular = minf(dry.metallic_specular + (0.15 if wet else 0.0), 1.0)
+
+
+static func is_wet() -> bool:
+	return _wet
+
+
 ## Cambia la fuerza del viento de todo (1 = día seco; la lluvia trae más viento).
 static func set_wind(factor: float) -> void:
 	for path: String in WIND_STRENGTH:

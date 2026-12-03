@@ -8,6 +8,10 @@ uniform float strength = 0.04;
 uniform float speed = 1.2;
 uniform float roughness_value = 0.85;
 uniform float specular_value = 0.2;
+// G6: las copas se doblan desde el tronco. Con bend_height > 0, el vaivén crece con la altura: nada en
+// bend_from (metros sobre el piso) y entero bend_height metros más arriba (y un poco más en la punta).
+uniform float bend_from = 0.0;
+uniform float bend_height = 0.0;
 
 void vertex() {
 	if (!OUTPUT_IS_SRGB) {
@@ -19,6 +23,10 @@ void vertex() {
 	// Vaivén lento de toda la copa y un temblor rápido de las hojas.
 	vec3 offset = vec3(sin(t + phase), 0.0, cos(t * 0.83 + phase * 1.3) * 0.6) * strength;
 	offset += vec3(sin(t * 3.7 + world.y * 2.3 + phase * 4.0), sin(t * 4.1 + phase * 3.0) * 0.4, cos(t * 3.3 + world.y * 1.7)) * strength * 0.3;
+	if (bend_height > 0.0) {
+		float k = clamp((world.y - bend_from) / bend_height, 0.0, 1.4);
+		offset *= k * 1.3;
+	}
 	VERTEX += (inverse(MODEL_MATRIX) * vec4(offset, 0.0)).xyz;
 }
 

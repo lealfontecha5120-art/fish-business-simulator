@@ -97,8 +97,22 @@ func _city(mb: MeshBuilder, zone: String) -> void:
 			var x := side * _rng.randf_range(100.0, 125.0)
 			var tone := Palette.color("acera").lerp(Palette.color("azul_cielo"), _rng.randf_range(0.2, 0.4))
 			mb.add_box(Vector3(10.0, h, w), Vector3(x, h * 0.5 - 1.0, z + w * 0.5), tone)
+			_windows(mb, x - side * 5.05, z, w, h, tone)
 			counts.silhouettes += 1
 			z += w + _rng.randf_range(0.5, 3.0)
+
+
+## Ventanas de una silueta (G6), en la cara que mira a la calle (en `face_x`): una de cada tres, por pisos de
+## 3 m. Van marcadas (alfa 0,5) para que el sombreador de los cerros las encienda de noche.
+func _windows(mb: MeshBuilder, face_x: float, z0: float, width: float, height: float, tone: Color) -> void:
+	var marked := Color(tone.r, tone.g, tone.b, 0.5)
+	var floors := int((height - 2.0) / 3.0)
+	var cols := int(width / 2.4)
+	for f in floors:
+		for c in cols:
+			if _rng.randf() > 0.34:
+				continue
+			mb.add_box(Vector3(0.1, 1.1, 1.0), Vector3(face_x, 1.0 + f * 3.0, z0 + 1.2 + c * 2.4), marked)
 
 
 ## Noruega: montañas con nieve detrás de las casas, al final del muelle y en la otra orilla.

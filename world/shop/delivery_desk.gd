@@ -58,6 +58,17 @@ static func create() -> DeliveryDesk:
 	var courier_label := NpcVisuals.build(courier, Color(0.95, 0.6, 0.1), CustomerType.Hat.NONE, Color(0.15, 0.15, 0.15), null, "domiciliario")
 	courier_label.text = "EMPLOYEE_COURIER"
 	desk._courier = courier
+	# Su moto (G6): la de Kenney (CC0, la misma de la calle), a su lado y de lado a la pared. Sale con él a
+	# entregar (es hija del domiciliario) y no choca con nada.
+	var moto_mesh := load(StreetProps.MOTORBIKE) as ArrayMesh
+	if moto_mesh:
+		var moto := MeshInstance3D.new()
+		moto.name = "CourierMoto"
+		moto.mesh = moto_mesh
+		moto.material_override = ArtMaterials.vertex(ArtMaterials.Kind.MATTE)
+		moto.position = Vector3(0.75, -moto_mesh.get_aabb().position.y, 0.1)
+		moto.rotation.y = PI * 0.5
+		courier.add_child(moto)
 	return desk
 
 

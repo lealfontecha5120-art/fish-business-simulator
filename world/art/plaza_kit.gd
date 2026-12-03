@@ -77,6 +77,64 @@ func decorate(site: Node3D) -> void:
 	for key: Vector2i in _flat:
 		var mi := (_flat[key] as MeshBuilder).commit_to(holder, "Stalls_%d_%d" % [key.x, key.y])
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Afuera, por los arcos del final del pasillo (G6): una calle con casas de colores (antes se veía una
+	# pared pálida y plana).
+	var outside := MeshBuilder.new()
+	for side: float in [-1.0, 1.0]:
+		_outside_street(outside, side)
+	var om := outside.commit_to(holder, "Outside")
+	om.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Lonas de los puestos, con el material que se mece con el viento (G6: antes quedaban quietas).
+	for key: Vector2i in _cloth:
+		var mi := (_cloth[key] as MeshBuilder).commit_to(holder, "Awnings_%d_%d" % [key.x, key.y], ArtMaterials.canvas())
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Lonas de los puestos por trozo de plaza (G6): van en su malla con el material que se mece.
+var _cloth := {}
+
+
+func _cloth_mb(at: Vector3) -> MeshBuilder:
+	var key := Vector2i(floori(at.x / CHUNK), floori(at.z / CHUNK))
+	if not _cloth.has(key):
+		_cloth[key] = MeshBuilder.new()
+	return _cloth[key]
+
+
+## Lo que se ve por el arco de un extremo (`side` -1 oeste, 1 este): la calle de afuera (andén y calzada) y
+## una fila de casas de 2 y 3 pisos con ventanas, puertas y tejado, de los colores de las fachadas. Solo se
+## ve por el arco: no tiene choque (nadie llega allá).
+func _outside_street(mb: MeshBuilder, side: float) -> void:
+	var x0 := side * 42.6
+	var facades: Array[String] = ["crema", "ocre", "coral", "rosa_colonial", "azul_cielo", "menta", "terracota", "lila"]
+	mb.add_box(Vector3(24.0, 0.1, 34.0), Vector3(x0 + side * 12.0, -0.06, 3.0), Palette.color("asfalto"))
+	mb.add_box(Vector3(3.0, 0.16, 34.0), Vector3(x0 + side * 1.5, 0.0, 3.0), Palette.color("acera"))
+	for k in 6:
+		mb.add_box(Vector3(0.25, 0.012, 2.2), Vector3(x0 + side * 9.0, 0.0, -10.0 + k * 5.6), Palette.color("cal_blanca"))
+	var z := -13.0
+	var i := 0
+	while z < 19.0:
+		var w := _rng.randf_range(5.0, 7.5)
+		var floors := 3 if i % 3 == 1 else 2
+		var h := floors * 3.0
+		var face_x := x0 + side * 16.0
+		var color := Palette.color(facades[(i + (3 if side > 0 else 0)) % facades.size()])
+		var cx := face_x + side * 4.0
+		mb.add_box(Vector3(8.0, h, w - 0.2), Vector3(cx, h * 0.5, z + w * 0.5), color)
+		# Tejado de teja que sale un poco al frente.
+		mb.add_box(Vector3(8.6, 0.25, w), Vector3(cx - side * 0.3, h + 0.12, z + w * 0.5), Palette.color("teja"))
+		# Puerta y ventanas en la cara que mira al mercado.
+		var fx := face_x - side * 0.03
+		mb.add_box(Vector3(0.06, 2.1, 0.9), Vector3(fx, 1.05, z + w * 0.3), Palette.color("madera_oscura"))
+		for f in floors:
+			for c in 2:
+				if f == 0 and c == 0:
+					continue
+				var wz := z + w * (0.3 + 0.4 * c)
+				mb.add_box(Vector3(0.06, 1.0, 1.1), Vector3(fx, 1.5 + f * 3.0, wz), Palette.color("azul_noche"))
+				mb.add_box(Vector3(0.08, 0.08, 1.2), Vector3(fx - side * 0.02, 0.97 + f * 3.0, wz), Palette.color("cal_blanca"))
+		z += w
+		i += 1
 
 
 func _mb(at: Vector3, casts: bool) -> MeshBuilder:
@@ -320,6 +378,7 @@ func _awning(b: GreyboxBlock) -> void:
 	b.detach_visual()
 	var c := b.position + Vector3(0, b.size.y * 0.5, 0)
 	var mb := _mb(c, false)
+	var cloth := _cloth_mb(c)
 	var color := _awning_color(b.color)
 	var white := Palette.color("cal_blanca")
 	# El frente (lado del pasillo) es el que queda más cerca de la mitad de la plaza (z = 3).
@@ -329,14 +388,14 @@ func _awning(b: GreyboxBlock) -> void:
 	var sw := b.size.x / stripes
 	for i in stripes:
 		var x := c.x - b.size.x * 0.5 + sw * (i + 0.5)
-		mb.add_box(Vector3(sw, 0.02, b.size.z), Vector3(x, c.y + 0.08, c.z), color if i % 2 == 0 else white, Vector3(slope, 0, 0))
+		cloth.add_box(Vector3(sw, 0.02, b.size.z), Vector3(x, c.y + 0.08, c.z), color if i % 2 == 0 else white, Vector3(slope, 0, 0))
 	# Flecos (triángulos colgando del borde del frente).
 	var edge_z := c.z + front * b.size.z * 0.5
 	var edge_y := c.y + 0.08 - 0.16 * b.size.z * 0.5
 	var n := int(b.size.x / 0.3)
 	for i in n:
 		var x := c.x - b.size.x * 0.5 + 0.15 + i * 0.3
-		mb.add_prism(Vector3(0.24, 0.12, 0.015), Vector3(x, edge_y - 0.06, edge_z), color if (i / 2) % 2 == 0 else white,
+		cloth.add_prism(Vector3(0.24, 0.12, 0.015), Vector3(x, edge_y - 0.06, edge_z), color if (i / 2) % 2 == 0 else white,
 			Vector3(PI, 0, 0))
 	# Parales: salen de las esquinas del mostrador (dentro de su choque: nadie los atraviesa).
 	var counter := b.get_parent().get_node_or_null(String(b.name).replace("Awning", "Counter")) as GreyboxBlock

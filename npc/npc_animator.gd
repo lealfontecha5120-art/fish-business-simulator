@@ -250,10 +250,13 @@ func _mood_pose(walking: bool) -> void:
 				_put("ForearmL", Vector3(1.4, -0.25, 0))
 				_put("Head", Vector3(-0.4, 0.15, 0))
 		&"haggle":
-			# Explica con la mano derecha mientras regatea.
+			# Explica con la mano derecha mientras regatea y con la izquierda muestra el pescado al frente
+			# (G6: lo tiene en esa mano, NpcVisuals.hold_item).
 			var talk := sin(_time * 5.0)
 			_put("ArmR", Vector3(0.55 + talk * 0.12, 0, 0.1))
 			_put("ForearmR", Vector3(1.0 + talk * 0.25, 0, 0))
+			_put("ArmL", Vector3(0.45, 0, -0.05))
+			_put("ForearmL", Vector3(1.05, 0, 0))
 			_plus("Head", Vector3(sin(_time * 3.0) * 0.06, 0, 0))
 		&"happy", &"paid", &"grumble":
 			if _mood_time < 0.7:
@@ -411,6 +414,10 @@ func _show_mop(show: bool) -> void:
 func _update_mop() -> void:
 	if _mop_stick == null or not _mop_stick.visible:
 		return
+	# G6: las dos manos en el palo. La derecha arriba, delante del pecho; el palo baja de ahí hasta la cabeza
+	# del trapero (que va y viene por el piso) y la izquierda lo agarra 30 cm más abajo. Las dos con
+	# cinemática inversa (antes la izquierda quedaba en el aire).
+	_hand_to(false, _skeleton.global_transform * MOP_RIGHT_HAND)
 	var bone: int = _bones.get("ForearmR", -1)
 	var hand := _skeleton.global_transform * (_skeleton.get_bone_global_pose(bone) * _mop_hand_local)
 	var forward := -_body.global_basis.z
@@ -419,7 +426,7 @@ func _update_mop() -> void:
 	var side := _body.global_basis.x
 	side.y = 0.0
 	side = side.normalized()
-	var target := _body.global_position + forward * 0.7 + side * sin(_time * MOP_SWAY_RATE) * 0.35
+	var target := _body.global_position + forward * 0.55 + side * sin(_time * MOP_SWAY_RATE) * 0.32
 	target.y = _body.global_position.y + 0.005
 	var dir := target - hand
 	var length := dir.length()
@@ -432,6 +439,46 @@ func _update_mop() -> void:
 	_mop_stick.global_transform = Transform3D(Basis(x_axis, y_axis * length, z_axis), hand)
 	_mop_head.global_position = target
 	_mop_head.global_rotation = Vector3(0, _body.global_rotation.y, 0)
+	_hand_to(true, hand + dir.normalized() * MOP_HAND_GAP)
+
+
+## Dónde va la mano derecha al trapear (en el espacio de la persona: delante del pecho, un poco a la
+## derecha) y a cuánto más abajo en el palo va la izquierda.
+const MOP_RIGHT_HAND := Vector3(0.0, 1.15, -0.24)
+const MOP_HAND_GAP := 0.2
+
+
+## Lleva una mano (izquierda o derecha) a `target` (en el mundo) girando el brazo y el antebrazo
+## (cinemática inversa de dos huesos, en el espacio del pecho). El codo apunta hacia atrás y afuera. Si no
+## alcanza, estira el brazo hacia allá. Es solo dibujo.
+func _hand_to(left: bool, target_global: Vector3) -> void:
+	var arm: int = _bones.get("ArmL" if left else "ArmR", -1)
+	var fore: int = _bones.get("ForearmL" if left else "ForearmR", -1)
+	if _skeleton == null or arm < 0 or fore < 0:
+		return
+	var chest := _skeleton.get_bone_parent(arm)
+	var chest_pose := _skeleton.get_bone_global_pose(chest) if chest >= 0 else Transform3D.IDENTITY
+	var target := chest_pose.affine_inverse() * (_skeleton.global_transform.affine_inverse() * target_global)
+	var shoulder := _skeleton.get_bone_rest(arm).origin
+	var elbow_rest := _skeleton.get_bone_rest(fore).origin
+	var l1 := elbow_rest.length()
+	var hand_rest := (HAND_L - Vector3(-0.235, 1.11, 0.0)) if left else (HAND_R - Vector3(0.235, 1.11, 0.0))
+	var l2 := hand_rest.length()
+	var to_target := target - shoulder
+	var d := clampf(to_target.length(), absf(l1 - l2) + 0.01, l1 + l2 - 0.005)
+	var dir := to_target.normalized()
+	var cos_a := clampf((l1 * l1 + d * d - l2 * l2) / (2.0 * l1 * d), -1.0, 1.0)
+	var pole := Vector3(-0.4 if left else 0.4, -0.3, 1.0).normalized()
+	var axis := dir.cross(pole)
+	if axis.length() < 0.001:
+		return
+	var upper := dir.rotated(axis.normalized(), acos(cos_a))
+	var elbow := shoulder + upper * l1
+	var lower := (shoulder + dir * d - elbow).normalized()
+	var q_arm := Quaternion(elbow_rest.normalized(), upper)
+	var q_fore := Quaternion(hand_rest.normalized(), q_arm.inverse() * lower)
+	_skeleton.set_bone_pose_rotation(arm, q_arm)
+	_skeleton.set_bone_pose_rotation(fore, q_fore)
 
 
 ## El trapeo va y viene de lado (vueltas por segundo en radianes).

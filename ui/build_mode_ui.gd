@@ -17,6 +17,10 @@ var _cards_scroll: ScrollContainer
 var _info: Label
 
 
+## Ancho del texto de arriba (la barra se ajusta a él; el texto salta de línea).
+const TOP_WIDTH := 940.0
+
+
 func _ready() -> void:
 	layer = 9
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -27,15 +31,19 @@ func _ready() -> void:
 	root.theme = UIStyle.get_theme()
 	add_child(root)
 
+	# G6: las barras no van de lado a lado: arriba una tarjeta centrada del ancho del texto y abajo una del
+	# ancho de las pestañas (antes, dos franjas enteras con mucho espacio vacío tapaban el local).
 	var top_panel := PanelContainer.new()
-	top_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	top_panel.offset_bottom = 110
+	top_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	top_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	top_panel.offset_top = 10
 	root.add_child(top_panel)
 	var top_box := VBoxContainer.new()
 	top_panel.add_child(top_box)
 	_top = Label.new()
 	_top.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_top.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_top.custom_minimum_size.x = TOP_WIDTH
 	top_box.add_child(_top)
 	_message = Label.new()
 	_message.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -58,8 +66,10 @@ func _ready() -> void:
 	side.add_child(_checklist)
 
 	var bottom := PanelContainer.new()
-	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	bottom.offset_top = -250
+	bottom.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	bottom.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	bottom.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	bottom.offset_bottom = -10
 	root.add_child(bottom)
 	var bottom_box := VBoxContainer.new()
 	bottom.add_child(bottom_box)

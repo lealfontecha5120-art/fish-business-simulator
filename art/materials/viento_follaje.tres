@@ -9,3 +9,5 @@ shader_parameter/strength = 0.05
 shader_parameter/speed = 1.2
 shader_parameter/roughness_value = 0.85
 shader_parameter/specular_value = 0.2
+shader_parameter/bend_from = 0.3
+shader_parameter/bend_height = 4.2
