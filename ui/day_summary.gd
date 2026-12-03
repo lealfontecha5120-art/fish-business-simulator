@@ -281,6 +281,8 @@ func _refresh_plan() -> void:
 		if GameState.is_zone_unlocked(z.id):
 			button.text = tr("ZONE_SELECTED") if z.id == selected_zone else tr("ZONE_WORK_HERE")
 			button.disabled = z.id == selected_zone
+			if button.disabled:
+				_mark_chosen(button)
 			button.pressed.connect(_select_zone.bind(z.id))
 		else:
 			button.text = tr("ZONE_UNLOCK") % _money(z.unlock_cost)
@@ -327,8 +329,23 @@ func _choice_button(choice: String, key: String) -> Button:
 	button.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
 	button.text = tr("ZONE_SELECTED") if selected_zone == choice else tr(key)
 	button.disabled = selected_zone == choice
+	if button.disabled:
+		_mark_chosen(button)
 	button.pressed.connect(_select_zone.bind(choice))
 	return button
+
+
+## El botón de lo elegido no se aprieta, pero no debe verse apagado (G6: era gris sobre gris, contraste de 4,1
+## a 1): letra clara y borde dorado, como lo que está seleccionado en el resto de los menús.
+static func _mark_chosen(button: Button) -> void:
+	var box := StyleBoxFlat.new()
+	box.bg_color = UIStyle.COLOR_ACCENT_DARK
+	box.border_color = UIStyle.COLOR_HIGHLIGHT
+	box.set_border_width_all(3)
+	box.set_corner_radius_all(8)
+	box.set_content_margin_all(8)
+	button.add_theme_stylebox_override("disabled", box)
+	button.add_theme_color_override("font_disabled_color", UIStyle.COLOR_TEXT)
 
 
 func _select_zone(zone_id: String) -> void:

@@ -19,9 +19,11 @@ static func create() -> ShopPhone:
 	phone.add_child(mesh)
 	var label := Label3D.new()
 	label.text = "SHOP_PHONE_LABEL"
-	label.position = Vector3(0, 0.35, 0)
+	label.position = Vector3(0, 0.3, 0)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	ArtText.apply(label, ArtText.Size.BUBBLE)
+	# Del tamaño de los avisos (G5): con el de los globos, desde la puerta era una manchita.
+	ArtText.apply(label, ArtText.Size.HINT, 1.4)
 	phone.add_child(label)
 	label.add_to_group(NpcVisuals.BUBBLE_GROUP)  # se oculta en el modo foto
 	return phone

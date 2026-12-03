@@ -18,6 +18,11 @@ const FLESH_SALMON := Color(0.933, 0.557, 0.525)
 const BLOOD_LINE := Color(0.71, 0.329, 0.227)
 const GUT_LINE := Color(0.6, 0.15, 0.15)
 const BONE := Color(0.93, 0.9, 0.82)
+## Grosor de las aletas (G5: con 6 a 8 mm parecían púas de papel; ahora tienen cuerpo y se pegan al cuerpo).
+const FIN := 0.013
+const FIN_THIN := 0.01
+## Alto de las aletas de arriba respecto a antes (G5: más bajas, menos espinosas).
+const DORSAL_SCALE := 0.8
 
 ## Forma de cada especie:
 ## - height / width: alto y grosor del cuerpo (fracción del largo);
@@ -42,9 +47,10 @@ const STYLES := {
 	"pargo": {"height": 0.36, "width": 0.13, "head": "steep", "tail": "fork", "dorsal": "spiny", "barbels": 0,
 		"pattern": "plain", "belly": 0.4, "fins": "skin", "eye": 0.26, "flesh": "white"},
 	"salmon": {"height": 0.25, "width": 0.13, "head": "round", "tail": "fork", "dorsal": "single", "barbels": 0,
-		"pattern": "top_spots", "belly": 0.45, "fins": "skin", "eye": 0.17, "flesh": "salmon", "adipose": true},
+		"pattern": "top_spots", "belly": 0.6, "fins": "skin", "eye": 0.17, "flesh": "salmon", "adipose": true,
+		"skin_mix": [Color(0.74, 0.78, 0.82), 0.6]},
 	"bacalao": {"height": 0.24, "width": 0.13, "head": "round", "tail": "square", "dorsal": "triple", "barbels": 1,
-		"pattern": "spots", "belly": 0.5, "fins": "skin", "eye": 0.18, "flesh": "white", "lateral_line": true},
+		"pattern": "spots", "belly": 0.64, "fins": "skin", "eye": 0.18, "flesh": "white", "lateral_line": true},
 	"caballa": {"height": 0.22, "width": 0.12, "head": "round", "tail": "deep_fork", "dorsal": "double", "barbels": 0,
 		"pattern": "waves", "belly": 0.65, "fins": "skin", "eye": 0.2, "flesh": "white", "finlets": true},
 }
@@ -64,6 +70,10 @@ static func build_whole(mb: MeshBuilder, species: FishSpecies, gutted: bool) -> 
 	var h: float = l * float(st.height)
 	var w: float = l * float(st.width)
 	var skin := species.color
+	# Piel plateada en el salmón (G5): con su color de juego entero parecía carne, no piel; la carne rosada
+	# se ve en las postas y los filetes.
+	if st.has("skin_mix"):
+		skin = skin.lerp(st.skin_mix[0], float(st.skin_mix[1]))
 	var belly := skin.lerp(Color(0.95, 0.94, 0.9), float(st.belly))
 	var back := skin.darkened(0.22)
 	var fins := _fin_color(st, skin)
@@ -80,13 +90,13 @@ static func build_whole(mb: MeshBuilder, species: FishSpecies, gutted: bool) -> 
 	_dorsal(mb, st, l, h, fins)
 	# Aleta anal, pectorales y pélvicas. Las de los lados van pegadas al cuerpo: con el pescado
 	# acostado, las de arriba quedaban paradas como espinas.
-	mb.add_prism(Vector3(l * 0.14, h * 0.22, 0.008), Vector3(l * 0.18, -h * 0.5, 0), fins, Vector3(0, 0, PI), 0.25)
+	mb.add_prism(Vector3(l * 0.14, h * 0.2, FIN), Vector3(l * 0.18, -h * 0.47, 0), fins, Vector3(0, 0, PI), 0.25)
 	var pectoral_z := skin_depth(-l * 0.2, -h * 0.1, l, h, w) + 0.002
 	var pelvic_z := skin_depth(-l * 0.05, -h * 0.4, l, h, w) + 0.002
 	for side in [-1.0, 1.0]:
-		mb.add_prism(Vector3(l * 0.11, h * 0.2, 0.006), Vector3(-l * 0.2, -h * 0.1, side * pectoral_z),
+		mb.add_prism(Vector3(l * 0.11, h * 0.2, FIN_THIN), Vector3(-l * 0.2, -h * 0.1, side * pectoral_z),
 			fins, Vector3(side * 0.12, 0, PI * 0.5 + 0.4), 0.3)
-		mb.add_prism(Vector3(l * 0.07, h * 0.16, 0.006), Vector3(-l * 0.05, -h * 0.45, side * pelvic_z),
+		mb.add_prism(Vector3(l * 0.07, h * 0.16, FIN_THIN), Vector3(-l * 0.05, -h * 0.45, side * pelvic_z),
 			fins, Vector3(side * 0.1, 0, PI * 0.55), 0.3)
 	_pattern(mb, st, l, h, w, skin)
 	_gills(mb, st, l, h, w, skin)
@@ -127,12 +137,12 @@ static func _tail(mb: MeshBuilder, st: Dictionary, l: float, h: float, fins: Col
 	var x := l * 0.47
 	if st.tail == "fan":
 		# Abanico (mojarra, corvina): un disco aplanado.
-		mb.add_sphere(1.0, Vector3(x, 0, 0), fins, Vector3(l * 0.1, h * 0.38, 0.006), 12, 6)
+		mb.add_sphere(1.0, Vector3(x, 0, 0), fins, Vector3(l * 0.1, h * 0.38, FIN * 0.5), 12, 6)
 		return
 	# Dos lóbulos en triángulo: horquilla, horquilla honda o casi recta (bacalao).
 	var spread: float = {"fork": 0.48, "deep_fork": 0.62, "square": 0.2}.get(st.tail, 0.48)
 	var tall: float = h * float({"fork": 0.52, "deep_fork": 0.62, "square": 0.4}.get(st.tail, 0.52))
-	var size := Vector3(l * (0.17 if st.tail == "square" else 0.14), tall, 0.008)
+	var size := Vector3(l * (0.17 if st.tail == "square" else 0.14), tall, FIN)
 	for side in [-1.0, 1.0]:
 		var rot := Vector3(0, 0, -PI * 0.5 + side * spread)
 		var ltr := 0.0 if side > 0 else 1.0
@@ -142,32 +152,33 @@ static func _tail(mb: MeshBuilder, st: Dictionary, l: float, h: float, fins: Col
 			# Puntas oscuras (bocachico): el mismo triángulo, más pequeño, en la punta del lóbulo.
 			var basis := Basis.from_euler(rot)
 			var apex := center + basis * Vector3((ltr - 0.5) * size.x, size.y * 0.5, 0)
-			var tip := Vector3(size.x * 0.45, size.y * 0.45, 0.011)
+			var tip := Vector3(size.x * 0.45, size.y * 0.45, FIN + 0.003)
 			mb.add_prism(tip, apex - basis * Vector3((ltr - 0.5) * tip.x, tip.y * 0.5, 0), fins.darkened(0.55), rot, ltr)
 
 
 static func _dorsal(mb: MeshBuilder, st: Dictionary, l: float, h: float, fins: Color) -> void:
-	var top := h * 0.47
+	var top := h * 0.44
+	h *= DORSAL_SCALE
 	match st.dorsal:
 		"spiny":
 			# Aleta de espinas (mojarra, pargo): membrana baja y puntas en serrucho hacia atrás.
 			var span := l * 0.44
 			var x0 := -l * 0.21
-			mb.add_box(Vector3(span, h * 0.1, 0.006), Vector3(x0 + span * 0.5, top + h * 0.03, 0), fins)
+			mb.add_box(Vector3(span, h * 0.1, FIN), Vector3(x0 + span * 0.5, top + h * 0.03, 0), fins)
 			for i in 6:
 				var sx := x0 + span * (float(i) + 0.5) / 6.0
 				var tall := h * (0.3 if i < 4 else 0.24)
-				mb.add_prism(Vector3(span / 6.0 * 1.35, tall, 0.007), Vector3(sx, top + tall * 0.5 - h * 0.02, 0), fins,
+				mb.add_prism(Vector3(span / 6.0 * 1.35, tall, FIN), Vector3(sx, top + tall * 0.5 - h * 0.02, 0), fins,
 					Vector3.ZERO, 0.85)
 		"double":
-			mb.add_prism(Vector3(l * 0.18, h * 0.32, 0.008), Vector3(-l * 0.1, top + h * 0.13, 0), fins, Vector3.ZERO, 0.3)
-			mb.add_prism(Vector3(l * 0.16, h * 0.22, 0.008), Vector3(l * 0.12, top + h * 0.06, 0), fins, Vector3.ZERO, 0.3)
+			mb.add_prism(Vector3(l * 0.18, h * 0.32, FIN), Vector3(-l * 0.1, top + h * 0.13, 0), fins, Vector3.ZERO, 0.3)
+			mb.add_prism(Vector3(l * 0.16, h * 0.22, FIN), Vector3(l * 0.12, top + h * 0.06, 0), fins, Vector3.ZERO, 0.3)
 		"triple":
 			for i in 3:
-				mb.add_prism(Vector3(l * 0.12, h * 0.26, 0.008), Vector3(-l * 0.14 + l * 0.14 * i, top + h * 0.09, 0),
+				mb.add_prism(Vector3(l * 0.12, h * 0.26, FIN), Vector3(-l * 0.14 + l * 0.14 * i, top + h * 0.09, 0),
 					fins, Vector3.ZERO, 0.4)
 		_:
-			mb.add_prism(Vector3(l * 0.24, h * 0.36, 0.008), Vector3(-l * 0.04, top + h * 0.14, 0), fins, Vector3.ZERO, 0.25)
+			mb.add_prism(Vector3(l * 0.24, h * 0.36, FIN), Vector3(-l * 0.04, top + h * 0.14, 0), fins, Vector3.ZERO, 0.25)
 	if st.get("adipose", false):
 		# Aletita adiposa del salmón, entre la dorsal y la cola.
 		mb.add_sphere(1.0, Vector3(l * 0.26, h * 0.42, 0), fins, Vector3(l * 0.03, h * 0.07, 0.006), 8, 4)
@@ -319,17 +330,18 @@ static func _barbels(mb: MeshBuilder, count: int, l: float, h: float, w: float, 
 		# Un bigote en la barbilla (bacalao).
 		mb.add_cylinder(0.003, l * 0.08, Vector3(-l * 0.42, -h * 0.32, 0), color, Vector3(0, 0, 0.5))
 		return
-	# Bagre: dos largos arriba y cuatro cortos en la barbilla.
+	# Bagre: dos largos y cuatro cortos en la barbilla, caídos hacia atrás y pegados a la cabeza (G5: antes
+	# salían hacia los lados y parecían patas de insecto). Más gruesos en la base.
 	var snout := Vector3(-l * 0.46, -h * 0.05, 0)
 	for side in [-1.0, 1.0]:
-		var long_len := l * 0.2
-		var dir := Vector3(0.75, -0.2, side * 0.62).normalized()
-		mb.add_cylinder(0.004, long_len, snout + dir * long_len * 0.5 + Vector3(0, 0, side * w * 0.3), color,
+		var long_len := l * 0.22
+		var dir := Vector3(0.9, -0.3, side * 0.28).normalized()
+		mb.add_cone(0.0018, 0.0055, long_len, snout + dir * long_len * 0.5 + Vector3(0, 0, side * w * 0.32), color,
 			_along(dir))
 		for k in 2:
-			var short_len := l * 0.1
-			var d2 := Vector3(0.2, -0.85, side * (0.3 + 0.3 * k)).normalized()
-			mb.add_cylinder(0.003, short_len, snout + Vector3(l * 0.03 * k, -h * 0.25, side * w * 0.15) + d2 * short_len * 0.5,
+			var short_len := l * 0.08
+			var d2 := Vector3(0.55, -0.8, side * (0.15 + 0.15 * k)).normalized()
+			mb.add_cone(0.0015, 0.004, short_len, snout + Vector3(l * 0.03 * k, -h * 0.25, side * w * 0.15) + d2 * short_len * 0.5,
 				color, _along(d2))
 
 

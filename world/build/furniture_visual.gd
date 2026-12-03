@@ -99,7 +99,20 @@ static func build(data: FurnitureData) -> Node3D:
 			_box(root, Vector3(0.06, h, 0.06), Vector3(-w * 0.4, h * 0.5, -0.065), _mat(Color(0.549, 0.5804, 0.6118), ArtMaterials.Kind.STEEL))
 			_box(root, Vector3(0.06, h, 0.06), Vector3(w * 0.4, h * 0.5, -0.065), _mat(Color(0.549, 0.5804, 0.6118), ArtMaterials.Kind.STEEL))
 			_box(root, Vector3(w, h * 0.35, 0.06), Vector3(0, h * 0.78, 0), main)
-			_box(root, Vector3(w * 0.8, h * 0.08, 0.07), Vector3(0, h * 0.8, 0), accent)
+			_box(root, Vector3(w * 0.8, h * 0.08, 0.07), Vector3(0, h * 0.67, 0), accent)
+			# El nombre en el tablero (G5): antes era un tablero sin letras. Cal blanca sobre el azul del
+			# tablero (contraste de 4,5 a 1 o más, D-137) y la franja amarilla debajo.
+			if data.id == "sign_shop":
+				var label := Label3D.new()
+				label.name = "SignText"
+				label.text = "FURN_SIGN_SHOP_TEXT"
+				ArtText.apply(label, ArtText.Size.SIGN, w * 0.9)
+				label.set_meta(&"art_text_done", true)
+				label.modulate = Palette.color("cal_blanca")
+				label.outline_size = 0
+				label.shaded = true
+				label.position = Vector3(0, h * 0.82, 0.032)
+				root.add_child(label)
 		FurnitureData.Shape.WALL:
 			_box(root, Vector3(w, h, 0.15), Vector3(0, h * 0.5, 0), main)
 		FurnitureData.Shape.DOOR:

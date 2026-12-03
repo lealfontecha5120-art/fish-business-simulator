@@ -42,7 +42,9 @@ static func create() -> DeliveryDesk:
 	label.name = "Label"
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.position = Vector3(0, 1.15, 0)
-	ArtText.apply(label, ArtText.Size.BUBBLE)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	# Más ancho (G5): las líneas se partían en "· 90" / "min".
+	ArtText.apply(label, ArtText.Size.BUBBLE, 2.6)
 	label.no_depth_test = true
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	desk.add_child(label)
@@ -246,4 +248,5 @@ func get_board_text() -> String:
 func _update_label() -> void:
 	if _label:
 		_label.text = get_board_text()
-		_label.modulate = Color(1.0, 0.85, 0.5) if not orders.is_empty() else Color(0.85, 0.85, 0.85)
+		# Blanco con contorno oscuro (G5: el naranja claro no se leía sobre la pared beige); sin pedidos, gris.
+		_label.modulate = Palette.color("cal_blanca") if not orders.is_empty() else Color(0.8, 0.8, 0.8)

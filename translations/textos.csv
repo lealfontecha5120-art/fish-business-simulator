@@ -481,6 +481,7 @@ FURN_BENCH,Banca de espera,Waiting bench
 FURN_LAMP,Lámpara de pie,Floor lamp
 FURN_AQUARIUM,Acuario decorativo,Decorative aquarium
 FURN_SIGN_SHOP,"Letrero ""Pescadería""","""Fish Shop"" sign"
+FURN_SIGN_SHOP_TEXT,PESCADERÍA,FISH SHOP
 FURN_PRICE_CHALK,Pizarra de precios,Price board
 FURN_WALL,Pared divisoria (1 m),Partition wall (1 m)
 FURN_DOOR,Puerta interior,Interior door
@@ -648,7 +649,7 @@ DELIVERY_EXPIRED,Se canceló un domicilio por demora: %s,A delivery was cancelle
 DELIVERY_PROMPT,Canasta de domicilios (%d pendientes). Deje aquí el pescado preparado,Delivery basket (%d pending). Leave prepared fish here
 DELIVERY_TITLE,DOMICILIOS,DELIVERIES
 DELIVERY_NONE,Sin pedidos por ahora,No orders right now
-DELIVERY_LINE,%s · %d min,%s · %d min
+DELIVERY_LINE,%s · %d min,%s · %d min
 DELIVERY_RESTAURANT_TAG,[Restaurante],[Restaurant]
 DELIVERY_COURIER_AWAY,El domiciliario está repartiendo,The rider is out delivering
 GOAL_SHOP_DELIVERY,Domicilio pendiente: %s. Prepárelo y déjelo en la canasta,Pending delivery: %s. Prepare it and leave it in the basket
