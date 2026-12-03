@@ -110,7 +110,7 @@ func _on_next_day() -> void:
 	if GameState.is_demo_over():
 		# Fin de la demo: vuelve al menú principal (la partida queda guardada).
 		get_tree().paused = false
-		get_tree().change_scene_to_file("res://ui/main_menu.tscn")
+		LoadingScreen.change_scene(get_tree(), "res://ui/main_menu.tscn")
 		return
 	next_day_requested.emit(selected_zone)
 

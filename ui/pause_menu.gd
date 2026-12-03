@@ -146,4 +146,4 @@ func _close_options() -> void:
 
 func _go_to_main_menu() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+	LoadingScreen.change_scene(get_tree(), MAIN_MENU_SCENE)

@@ -17,9 +17,14 @@ extends Node
 ## proceso y física, que en Godot guardan el máximo de cada segundo. Esa es la cifra de CPU que se compara
 ## entre pasos (con ventana, en el servidor el cuadro incluye el dibujo por software).
 ##
+## Desde G2 carga como el juego (LoadingScreen): la escena en segundo plano, se arma y se dibuja unos
+## cuadros con la muestra de lo que sale después (Warmup). "directo" carga como antes de G2 (todo de una vez,
+## sin precalentar), para comparar. En los dos dice el cuadro congelado más largo mientras carga (con la
+## carga en segundo plano la ventana sigue respondiendo; solo se congela al armar la escena).
+##
 ## Uso (un lugar por proceso, para medir la carga en frío):
-##   godot --path . --resolution 1280x720 --fixed-fps 60 res://tests/medir_carga.tscn -- <lugar> [calidad]
-##   godot --headless --path . --fixed-fps 60 res://tests/medir_carga.tscn -- <lugar> [calidad]
+##   godot --path . --resolution 1280x720 --fixed-fps 60 res://tests/medir_carga.tscn -- <lugar> [calidad] [directo]
+##   godot --headless --path . --fixed-fps 60 res://tests/medir_carga.tscn -- <lugar> [calidad] [directo]
 ## lugar: barrio, plaza, giron, floridablanca, noruega, local, pescaderia, casa o local_plaza.
 ## calidad: bajo, medio, alto o ultra (por defecto medio).
 
@@ -55,6 +60,9 @@ const HOME_FURNITURE := [
 ## Tiempo real de cada cuadro (ms) y los monitores de proceso y física (ms) en ese cuadro.
 var _frame_ms: Array[float] = []
 var _monitor_ms: Array[float] = []
+## Cuadros mientras carga (ms): el más largo es lo que la ventana se congela.
+var _load_frames: Array[float] = []
+var _last_frame_us := 0
 
 
 func _ready() -> void:
@@ -63,6 +71,7 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	var place: String = args[0] if args.size() > 0 else "barrio"
 	var quality := maxi(QUALITY_NAMES.find(args[1] if args.size() > 1 else "medio"), 0)
+	var direct := args.size() > 2 and args[2] == "directo"
 	var headless := DisplayServer.get_name() == "headless"
 	Settings.values["quality"] = quality
 	GameState.game_active = false
@@ -72,12 +81,25 @@ func _ready() -> void:
 	GameState.weather = GameState.Weather.SUNNY
 	await get_tree().process_frame
 	var before := _pipelines()
+	get_tree().process_frame.connect(_on_load_frame)
 	var start := Time.get_ticks_usec()
-	var site := _load_place(place)
+	var path := _prepare_place(place)
+	var site: Node
+	if direct:
+		site = load(path).instantiate()
+	else:
+		var packed: PackedScene = await LoadingScreen.load_in_background(get_tree(), path)
+		site = packed.instantiate()
+	_configure(site, place)
 	add_child(site)
 	await get_tree().process_frame
 	await get_tree().process_frame
+	if not direct:
+		await LoadingScreen.warm_up(get_tree(), site)
 	var load_s := float(Time.get_ticks_usec() - start) / 1000000.0
+	get_tree().process_frame.disconnect(_on_load_frame)
+	var frozen: float = _load_frames.max() if not _load_frames.is_empty() else 0.0
+	var mode := "directo" if direct else "pantalla de carga"
 	var after_load := _pipelines()
 	# Entrada: 2 s a velocidad normal (la gente aparece, los efectos empiezan).
 	await _sample(ENTRY_FRAMES)
@@ -92,28 +114,33 @@ func _ready() -> void:
 	var after_window := _pipelines()
 	var window := _stats()
 	if headless:
-		print("CARGA %s sin dibujo (%s): carga %.2f s · al entrar: CPU máx %.1f ms, cuadros de más de %d ms %d · 60 s: CPU %.2f ms por cuadro (1 %% más lento %.1f, máx %.1f), cuadros de más de %d ms %d · monitores proceso + física %.1f ms (máximo de cada segundo) · nodos %d · objetos %d" % [
-			place, QUALITY_NAMES[quality], load_s, entry.max, int(SLOW_FRAME_MS), entry.slow, window.avg,
+		print("CARGA %s sin dibujo (%s, %s): carga %.2f s (congelado más largo %.0f ms) · al entrar: CPU máx %.1f ms, cuadros de más de %d ms %d · 60 s: CPU %.2f ms por cuadro (1 %% más lento %.1f, máx %.1f), cuadros de más de %d ms %d · monitores proceso + física %.1f ms (máximo de cada segundo) · nodos %d · objetos %d" % [
+			place, QUALITY_NAMES[quality], mode, load_s, frozen, entry.max, int(SLOW_FRAME_MS), entry.slow, window.avg,
 			window.p99, window.max, int(SLOW_FRAME_MS), window.slow, window.monitor, get_tree().get_node_count(),
 			int(Performance.get_monitor(Performance.OBJECT_COUNT))])
 	else:
-		print("CARGA %s (%s, %s, %s): carga %.2f s · compilaciones al cargar %s · al entrar %s · en los 60 s %s · memoria de video %.0f MB (texturas %.0f) · nodos %d · objetos %d" % [
-			place, QUALITY_NAMES[quality], RenderingServer.get_current_rendering_method(), RenderingServer.get_video_adapter_name(),
-			load_s, _diff(before, after_load), _diff(after_load, after_entry), _diff(after_entry, after_window),
+		print("CARGA %s (%s, %s, %s, %s): carga %.2f s (congelado más largo %.0f ms) · compilaciones al cargar %s · al entrar %s · en los 60 s %s · memoria de video %.0f MB (texturas %.0f) · nodos %d · objetos %d" % [
+			place, QUALITY_NAMES[quality], mode, RenderingServer.get_current_rendering_method(), RenderingServer.get_video_adapter_name(),
+			load_s, frozen, _diff(before, after_load), _diff(after_load, after_entry), _diff(after_entry, after_window),
 			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
 			Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0,
 			get_tree().get_node_count(), int(Performance.get_monitor(Performance.OBJECT_COUNT))])
 	get_tree().quit()
 
 
-func _load_place(place: String) -> Node:
+func _on_load_frame() -> void:
+	var now := Time.get_ticks_usec()
+	if _last_frame_us > 0:
+		_load_frames.append((now - _last_frame_us) / 1000.0)
+	_last_frame_us = now
+
+
+## Deja el estado del juego listo para entrar a `place` y devuelve la ruta de su escena.
+func _prepare_place(place: String) -> String:
 	if place in ZONES:
 		GameState.zone_id = place
 		GameState.unlocked_zones = ["barrio", "plaza", place] as Array[String]
-		var site: WorkSite = load(GameState.get_zone(place).scene_path).instantiate()
-		site.change_scene_on_zone_change = false
-		site.autosave = false
-		return site
+		return GameState.get_zone(place).scene_path
 	var local_id := {"local": "local_esperanza", "pescaderia": "local_esperanza", "casa": "casa_esperanza",
 		"local_plaza": "local_plaza"}.get(place, "local_esperanza") as String
 	var p := GameState.get_property(local_id)
@@ -131,7 +158,16 @@ func _load_place(place: String) -> Node:
 			GameState.advance_day(GameState.LOCAL_CHOICE_PREFIX + local_id)
 		_:
 			GameState.advance_day(GameState.LOCAL_CHOICE_PREFIX + local_id)
-	var site: RenovationSite = load(GameState.get_local(local_id).scene_path).instantiate()
+	return GameState.get_local(local_id).scene_path
+
+
+## Lo que se le cambia a la escena antes de entrar (sin guardar ni cambiar de escena).
+func _configure(node: Node, place: String) -> void:
+	if node is WorkSite:
+		(node as WorkSite).change_scene_on_zone_change = false
+		(node as WorkSite).autosave = false
+		return
+	var site := node as RenovationSite
 	site.autosave = false
 	if place == "pescaderia":
 		# Pescado en las vitrinas desde el primer cuadro, para que la gente compre.
@@ -139,7 +175,6 @@ func _load_place(place: String) -> Node:
 			for s in GameState.get_zone_species():
 				for i in 3:
 					site.shop_stock.buy_fish(s), CONNECT_ONE_SHOT)
-	return site
 
 
 func _sample(frames: int) -> void:

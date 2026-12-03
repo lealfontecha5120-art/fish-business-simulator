@@ -63,6 +63,15 @@ const FAR_STEP := 0.2
 const STILL_FULL := 6.0
 const STILL_NEAR := 15.0
 const STILL_STEP := 0.1
+## Fuera de la pantalla también se anima como lejos (Fase 12, G2: no se simula lo que no se ve). La
+## persona cuenta como "en pantalla" si una esfera de este radio alrededor de su pecho toca lo que ve la
+## cámara: el margen cubre los brazos, el trapero y casi toda su sombra, y la pose se pone al día antes de
+## que asome por el borde.
+const VIEW_RADIUS := 1.6
+## Lo que ve la cámara en este cuadro (se calcula una vez por cuadro para toda la gente).
+static var _view_frame := -1
+static var _view_cam := 0
+static var _view_planes: Array[Plane] = []
 ## Dónde quedan las manos en la pose de reposo (en el espacio del modelo, como en NpcVisuals).
 const HAND_R := Vector3(0.26, 0.8, -0.02)
 const HAND_L := Vector3(-0.26, 0.8, -0.02)
@@ -90,15 +99,16 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _body == null or delta <= 0.0:
 		return
-	# Lejos de la cámara, o quieta, unas pocas veces por segundo (con el tiempo que pasó desde la
-	# última): los vendedores de fondo no mueven sus huesos en cada cuadro.
+	# Lejos de la cámara, quieta o fuera de la pantalla, unas pocas veces por segundo (con el tiempo que
+	# pasó desde la última): los vendedores de fondo no mueven sus huesos en cada cuadro.
 	_turn(delta)
 	var cam := _body.get_viewport().get_camera_3d() if _body.is_inside_tree() else null
 	var step := 0.0
 	if cam:
 		var dist2 := cam.global_position.distance_squared_to(_body.global_position)
 		var still := _body.global_position.distance_squared_to(_last) < 0.000001 and _mood == &""
-		if dist2 > FAR_DISTANCE * FAR_DISTANCE or (still and dist2 > STILL_NEAR * STILL_NEAR):
+		if dist2 > FAR_DISTANCE * FAR_DISTANCE or (still and dist2 > STILL_NEAR * STILL_NEAR) \
+				or not in_view(cam, _body.global_position + Vector3(0, 0.9, 0), VIEW_RADIUS):
 			step = FAR_STEP
 		elif still and dist2 > STILL_FULL * STILL_FULL:
 			step = STILL_STEP
@@ -131,6 +141,21 @@ func _process(delta: float) -> void:
 	_mood_pose(walking)
 	_apply()
 	_update_mop()
+
+
+## true si una esfera (centro y radio) toca lo que ve la cámara. Los planos de la cámara miran hacia
+## afuera: si el centro queda más allá del radio de alguno, no se ve.
+static func in_view(cam: Camera3D, center: Vector3, radius: float) -> bool:
+	var frame := Engine.get_process_frames()
+	var id := cam.get_instance_id()
+	if frame != _view_frame or id != _view_cam:
+		_view_frame = frame
+		_view_cam = id
+		_view_planes = cam.get_frustum()
+	for plane in _view_planes:
+		if plane.distance_to(center) > radius:
+			return false
+	return true
 
 
 ## Gira el cuerpo hacia donde camina o, quieta, hacia lo que mira (en cada cuadro).

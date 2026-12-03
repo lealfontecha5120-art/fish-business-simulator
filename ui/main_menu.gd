@@ -237,7 +237,7 @@ func load_slot(n: int) -> void:
 	SaveGame.select_slot(n)
 	if SaveGame.load_into_game():
 		# Al lugar de hoy: la zona, o el local / la pescadería / la casa si eso se eligió al dormir.
-		get_tree().change_scene_to_file(GameState.get_location_scene_path())
+		LoadingScreen.change_scene(get_tree(), GameState.get_location_scene_path())
 	else:
 		_refresh_slots()
 
@@ -326,7 +326,7 @@ func _on_continue() -> void:
 		return
 	SaveGame.select_slot(_latest)
 	if SaveGame.load_into_game():
-		get_tree().change_scene_to_file(GameState.get_location_scene_path())
+		LoadingScreen.change_scene(get_tree(), GameState.get_location_scene_path())
 	else:
 		_continue_button.text = tr("MENU_SAVE_BROKEN")
 		_continue_button.disabled = true
@@ -353,7 +353,7 @@ func _start_new_game(n: int) -> void:
 	SaveGame.select_slot(n)
 	GameState.new_game()
 	SaveGame.save()
-	get_tree().change_scene_to_file(GameState.get_zone().scene_path)
+	LoadingScreen.change_scene(get_tree(), GameState.get_zone().scene_path)
 
 
 func _open_credits() -> void:

@@ -165,7 +165,7 @@ func start_next_day(next_choice := "") -> void:
 		# La partida de ayer sigue guardada; se le avisa al jugador y se intenta otra vez esta noche.
 		GameState.overnight_notes.append(tr("SAVE_FAILED"))
 	if not is_current_location() and change_scene_on_zone_change:
-		get_tree().change_scene_to_file(GameState.get_location_scene_path())
+		LoadingScreen.change_scene(get_tree(), GameState.get_location_scene_path())
 		return
 	_begin_day()
 

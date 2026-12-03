@@ -25,6 +25,50 @@ static func _material(unshaded := false) -> StandardMaterial3D:
 	return m
 
 
+## Las partículas de ambiente que siguen saliendo todo el rato (flores, humo, polvo, moscas, el hielo)
+## solo se mueven mientras se ven (Fase 12, G2): fuera de la pantalla, o más lejos de lo que se dibujan,
+## se quedan quietas y no gastan CPU ni se suben a la tarjeta de video. `reach` es la caja (alrededor de
+## quien las echa) por donde andan.
+static func pause_offscreen(p: CPUParticles3D, reach: AABB) -> void:
+	var pause := OnScreenPause.new()
+	pause.name = "OnScreen"
+	pause.aabb = reach
+	p.add_child(pause)
+
+
+## Detiene a su padre (unas partículas) mientras no se ve: apenas sale de la pantalla (o vuelve) se entera
+## por la señal y, cada cuarto de segundo, mira si quedó más lejos de lo que se dibuja.
+class OnScreenPause extends VisibleOnScreenNotifier3D:
+	const CHECK_SECONDS := 0.25
+	var _check := 0.0
+
+	func _ready() -> void:
+		# Sigue andando aunque su padre esté detenido (si no, no podría volver a encenderlo).
+		process_mode = Node.PROCESS_MODE_ALWAYS
+		screen_entered.connect(_update)
+		screen_exited.connect(_update)
+		_update()
+
+	func _process(delta: float) -> void:
+		_check -= delta
+		if _check <= 0.0:
+			_check = CHECK_SECONDS
+			_update()
+
+	func _update() -> void:
+		var p := get_parent() as GeometryInstance3D
+		if p == null:
+			return
+		var on := is_on_screen()
+		if on and p.visibility_range_end > 0.0:
+			var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+			on = cam != null and cam.global_position.distance_to(p.global_position) \
+				< p.visibility_range_end + p.visibility_range_end_margin
+		var mode := Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+		if p.process_mode != mode:
+			p.process_mode = mode
+
+
 static func _base(name: String, amount: int, lifetime: float) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.name = name
@@ -75,6 +119,7 @@ static func petals(at: Vector3, radius: float) -> CPUParticles3D:
 	fade.add_point(0.6, Color(1, 1, 1, 1))
 	p.color_ramp = fade
 	p.preprocess = 7.0
+	pause_offscreen(p, AABB(Vector3(-radius - 1.5, -5.0, -radius - 1.5), Vector3(radius * 2.0 + 3.0, 6.0, radius * 2.0 + 3.0)))
 	return p
 
 
@@ -101,6 +146,7 @@ static func smoke(at: Vector3) -> CPUParticles3D:
 	p.color = Palette.color("acera").lightened(0.2)
 	p.color_ramp = _fade_curve()
 	p.preprocess = 4.0
+	pause_offscreen(p, AABB(Vector3(-1.5, -0.5, -1.5), Vector3(4.5, 4.5, 3.0)))
 	return p
 
 
@@ -152,6 +198,7 @@ static func dust(center: Vector3, extents: Vector3) -> CPUParticles3D:
 	p.color = Color(1.0, 0.95, 0.82, 0.5)
 	p.color_ramp = _fade_curve()
 	p.preprocess = 8.0
+	pause_offscreen(p, AABB(-extents - Vector3.ONE * 0.5, extents * 2.0 + Vector3.ONE))
 	return p
 
 
@@ -174,6 +221,7 @@ static func flies(at: Vector3) -> CPUParticles3D:
 	# Aparecen y se van poco a poco (antes vivían 0,6 s y parpadeaban).
 	p.color_ramp = _fade_curve()
 	p.preprocess = 1.0
+	pause_offscreen(p, AABB(Vector3(-1.3, -1.3, -1.3), Vector3(2.6, 2.6, 2.6)))
 	return p
 
 
@@ -276,6 +324,7 @@ static func ice_vapor(cart: Node, center: Vector3, extents: Vector3) -> CartIceF
 	p.color = Color(0.94, 0.97, 1.0, 0.1)
 	p.color_ramp = _fade_curve()
 	p.preprocess = 2.0
+	pause_offscreen(p, AABB(-extents - Vector3(0.4, 0.2, 0.4), extents * 2.0 + Vector3(0.8, 1.2, 0.8)))
 	return p
 
 
@@ -306,6 +355,7 @@ static func ice_drips(cart: Node, at: Vector3, extents: Vector3) -> CartIceFx:
 	p.initial_velocity_min = 0.0
 	p.initial_velocity_max = 0.1
 	p.color = Color(0.75, 0.88, 1.0, 0.8)
+	pause_offscreen(p, AABB(-extents - Vector3(0.3, 0.8, 0.3), extents * 2.0 + Vector3(0.6, 1.0, 0.6)))
 	return p
 
 

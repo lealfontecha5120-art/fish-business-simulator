@@ -18,6 +18,11 @@ func run() -> void:
 	_test_performance_report()
 	await _test_performance_run()
 	await _test_menus_for_performance()
+	# G2: CPU, carga en segundo plano y tirones.
+	await _test_loading_screen()
+	await _test_warmup()
+	await _test_offscreen_animation()
+	await _test_offscreen_particles()
 
 
 # --- G1 ----------------------------------------------------------------------------
@@ -223,3 +228,168 @@ func _test_menus_for_performance() -> void:
 		"el menú principal cuenta como menú (30 FPS) y sin la opción de la línea de comandos no empieza la prueba")
 	menu.queue_free()
 	await get_tree().process_frame
+
+
+# --- G2 ----------------------------------------------------------------------------
+
+func _open_site(zone: String) -> WorkSite:
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.zone_id = zone
+	var site: WorkSite = load(GameState.get_zone(zone).scene_path).instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	await get_tree().process_frame
+	site.spawner.auto_spawn = false
+	return site
+
+
+## Carga en otro hilo; mientras tapa, el juego queda en pausa y nada de lo que se toca llega al juego.
+func _test_loading_screen() -> void:
+	print("-- Gráficos G2: pantalla de carga")
+	var path := GameState.get_zone("plaza").scene_path
+	var packed := await LoadingScreen.load_in_background(get_tree(), path)
+	check(packed != null and packed.can_instantiate(), "la zona se carga en segundo plano")
+	var missing := await LoadingScreen.load_in_background(get_tree(), "res://no_existe/escena.tscn")
+	check(missing == null, "si no se puede cargar así, avisa (y la pantalla cambia de escena como antes)")
+	# Sin escena que cargar la pantalla solo tapa: sirve para probar la pausa y el final.
+	var screen := LoadingScreen.new()
+	add_child(screen)
+	check(get_tree().paused and LoadingScreen.busy, "mientras carga, el juego queda en pausa")
+	var menu := Control.new()
+	menu.add_to_group(GameMenu.GROUP)
+	add_child(menu)
+	screen._finish()
+	check(get_tree().paused and not LoadingScreen.busy, "si la escena nueva abrió un menú mientras cargaba, sigue en pausa")
+	menu.visible = false
+	screen._finish()
+	check(not get_tree().paused, "al terminar de cargar el juego sigue")
+	menu.queue_free()
+	screen.queue_free()
+	await get_tree().process_frame
+	check(not LoadingScreen.busy and not get_tree().paused, "no queda nada de la pantalla de carga")
+	get_tree().paused = false  # por si algo falló arriba: las demás pruebas necesitan el juego andando
+
+
+## La muestra de lo que sale después: todo lo que se ve por primera vez en el juego, frente a la cámara, sin
+## tocar nada del juego, y se quita toda.
+func _test_warmup() -> void:
+	print("-- Gráficos G2: precalentado de lo que sale después")
+	var site := await _open_site("barrio")
+	var money := GameState.money
+	var cart_fish := site.cart.get_fish().size()
+	var people := site.spawner.customers.size()
+	var outside := _fish_in(site).size()
+	var holder := Warmup.start(site)
+	check(holder != null and holder.process_mode == Node.PROCESS_MODE_ALWAYS,
+		"la muestra se arma y se mueve aunque el juego esté en pausa")
+	var fish := _fish_in(holder)
+	var species := GameState.get_zone_species().size()
+	check(fish.size() == species + 1 and fish.all(func(f: FishItem) -> bool:
+			return f.freeze and f.collision_layer == 0 and f.collision_mask == 0),
+		"cada pescado de la zona entero y unas postas en su bolsa, quietos y sin chocar (%d)" % fish.size())
+	check(fish.any(func(f: FishItem) -> bool: return f.is_packed()), "las postas van empacadas (la bolsa también se prepara)")
+	check(not holder.find_children("*", "Skeleton3D", true, false).is_empty(), "una persona con su esqueleto")
+	check(holder.find_children("*", "CPUParticles3D", true, false).size() >= 4, "destellos, confeti y lluvia")
+	check(not holder.find_children("*", "Label3D", true, false).is_empty(), "el dinero que sube")
+	check(holder.find_children("*", "", true, false).any(func(n: Node) -> bool: return n is GuideArrow), "la flecha dorada")
+	check(holder.get_meta(&"outline", null) is FocusOutline, "el contorno de lo que se mira")
+	var cam := site.player.get_active_camera()
+	check(cam.is_position_in_frustum(holder.global_position), "la muestra queda delante de la cámara")
+	await get_tree().process_frame
+	Warmup.finish(holder)
+	await get_tree().process_frame
+	check(not is_instance_valid(holder) and _fish_in(site).size() == outside, "al terminar se quita toda la muestra")
+	check(is_equal_approx(GameState.money, money) and site.cart.get_fish().size() == cart_fish
+		and site.spawner.customers.size() == people, "la muestra no cambia nada del juego (dinero, carretilla, gente)")
+	Warmup.finish(null)
+	check(true, "quitar una muestra que no hay no falla")
+	site.queue_free()
+	await get_tree().process_frame
+
+
+func _fish_in(node: Node) -> Array[FishItem]:
+	var out: Array[FishItem] = []
+	for n in node.find_children("*", "", true, false):
+		if n is FishItem:
+			out.append(n)
+	return out
+
+
+## Fuera de la pantalla la gente se anima como de lejos (unas pocas veces por segundo).
+func _test_offscreen_animation() -> void:
+	print("-- Gráficos G2: la gente que no se ve se anima menos seguido")
+	var cam := Camera3D.new()
+	add_child(cam)
+	cam.current = true
+	cam.global_transform = Transform3D.IDENTITY  # mira hacia -Z
+	await get_tree().process_frame
+	check(NpcAnimator.in_view(cam, Vector3(0, 1, -5), NpcAnimator.VIEW_RADIUS), "delante de la cámara se ve")
+	check(not NpcAnimator.in_view(cam, Vector3(0, 1, 6), NpcAnimator.VIEW_RADIUS), "detrás de la cámara no se ve")
+	check(not NpcAnimator.in_view(cam, Vector3(30, 1, -2), NpcAnimator.VIEW_RADIUS), "muy a un lado no se ve")
+	check(NpcAnimator.in_view(cam, Vector3(0, 1, 1.0), NpcAnimator.VIEW_RADIUS),
+		"justo detrás pero cerca cuenta como visible (el margen cubre brazos y sombra)")
+	var front := AnimatableBody3D.new()
+	front.sync_to_physics = false
+	add_child(front)
+	front.position = Vector3(0, 0, -4)
+	NpcVisuals.build(front, Color.RED, CustomerType.Hat.NONE, Color.WHITE)
+	var back := AnimatableBody3D.new()
+	back.sync_to_physics = false
+	add_child(back)
+	back.position = Vector3(0, 0, 6)
+	NpcVisuals.build(back, Color.BLUE, CustomerType.Hat.NONE, Color.WHITE)
+	await get_tree().process_frame
+	for i in 5:
+		front.position.x += 0.04
+		back.position.x += 0.04
+		await get_tree().process_frame
+	var front_anim := front.get_node("Animator") as NpcAnimator
+	var back_anim := back.get_node("Animator") as NpcAnimator
+	check(front_anim._far_wait == 0.0, "la persona que se ve se anima en cada cuadro")
+	check(back_anim._far_wait > 0.0, "la que queda detrás de la cámara, unas pocas veces por segundo")
+	front.queue_free()
+	back.queue_free()
+	cam.queue_free()
+	await get_tree().process_frame
+
+
+## Las partículas de ambiente que salen todo el rato se quedan quietas fuera de la pantalla; las de un
+## momento (confeti, destellos) y la lluvia, que va con el jugador, no.
+func _test_offscreen_particles() -> void:
+	print("-- Gráficos G2: partículas de ambiente fuera de la pantalla")
+	var extents := Vector3(2.0, 1.0, 1.5)
+	var paused: Array[CPUParticles3D] = [AmbientFx.petals(Vector3.ZERO, 1.1), AmbientFx.smoke(Vector3.ZERO),
+		AmbientFx.dust(Vector3.ZERO, extents), AmbientFx.flies(Vector3.ZERO),
+		AmbientFx.ice_vapor(null, Vector3.ZERO, Vector3(0.4, 0.05, 0.3)), AmbientFx.ice_drips(null, Vector3.ZERO, Vector3(0.4, 0.0, 0.05))]
+	var all_paused := true
+	for p in paused:
+		var enabler := p.get_node_or_null("OnScreen") as AmbientFx.OnScreenPause
+		# Donde nacen las partículas: la caja, la esfera o el punto de quien las echa.
+		var half := Vector3.ZERO
+		if p.emission_shape == CPUParticles3D.EMISSION_SHAPE_BOX:
+			half = p.emission_box_extents
+		elif p.emission_shape == CPUParticles3D.EMISSION_SHAPE_SPHERE:
+			half = Vector3.ONE * p.emission_sphere_radius
+		if enabler == null or not enabler.aabb.encloses(AABB(-half, half * 2.0)):
+			all_paused = false
+			print("   sin caja que cubra lo que echa: ", p.name)
+	check(all_paused, "flores, humo, polvo, moscas y el hielo se pausan fuera de la pantalla (con una caja que cubre lo que echan)")
+	# Fuera de la pantalla (sin dibujo, en las pruebas, nada está en pantalla) quedan detenidas y vuelven a
+	# moverse apenas se ven.
+	var holder := Node3D.new()
+	add_child(holder)
+	var petals := AmbientFx.petals(Vector3.ZERO, 1.0)
+	holder.add_child(petals)
+	await get_tree().process_frame
+	check(petals.process_mode == Node.PROCESS_MODE_DISABLED, "fuera de la pantalla las flores se quedan quietas")
+	var pause := petals.get_node("OnScreen") as AmbientFx.OnScreenPause
+	check(pause.process_mode == Node.PROCESS_MODE_ALWAYS and pause.can_process(), "quien las detiene sigue atento")
+	holder.queue_free()
+	var always: Array[CPUParticles3D] = [AmbientFx.confetti(), AmbientFx.sparkle(Color.WHITE), AmbientFx.rain_splash(),
+		AmbientFx.work_puffs(Color.WHITE)]
+	check(always.all(func(p: CPUParticles3D) -> bool: return p.get_node_or_null("OnScreen") == null),
+		"el confeti, los destellos, la lluvia y el polvo al limpiar no se pausan")
+	for p in paused + always:
+		p.free()

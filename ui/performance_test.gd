@@ -141,12 +141,16 @@ func _run_tour(index: int) -> void:
 	GameState.reputation = 4.0
 	GameState.weather = GameState.Weather.RAIN if tour[2] == "rain" else GameState.Weather.SUNNY
 	_overlay.text = tr("PERF_RUNNING") % [tr(name_key), index + 1, TOURS.size()]
+	# Se entra como en el juego (G2): la escena se carga en segundo plano y, ya armada, se dibuja unos
+	# cuadros con la muestra de lo que sale después (así no se cuentan tirones que el juego no tiene).
 	var start := Time.get_ticks_usec()
-	_site = _load_place(place)
+	var scene_path := _prepare_place(place)
+	var packed := await LoadingScreen.load_in_background(get_tree(), scene_path)
+	_site = (packed if packed else load(scene_path) as PackedScene).instantiate()
+	_configure(_site)
 	add_child(_site)
 	for i in SETTLE_FRAMES:
 		await get_tree().process_frame
-	var load_s := float(Time.get_ticks_usec() - start) / 1000000.0
 	# Siempre a media mañana y con el clima del recorrido (el día empieza a las 6:00).
 	GameState.time_minutes = 10.0 * 60.0
 	GameState.weather = GameState.Weather.RAIN if tour[2] == "rain" else GameState.Weather.SUNNY
@@ -154,6 +158,8 @@ func _run_tour(index: int) -> void:
 	if cycle and cycle.has_method("apply_weather"):
 		cycle.apply_weather()
 	_prepare(_site, place, int(tour[3]))
+	await LoadingScreen.warm_up(get_tree(), _site)
+	var load_s := float(Time.get_ticks_usec() - start) / 1000000.0
 	var player: Player = _site.get("player")
 	if player:
 		player.input_enabled = false
@@ -183,14 +189,12 @@ func _run_tour(index: int) -> void:
 	results.append(stats)
 
 
-func _load_place(place: String) -> Node:
+## Deja el juego listo para entrar a `place` y devuelve la ruta de su escena.
+func _prepare_place(place: String) -> String:
 	if place != "pescaderia":
 		GameState.zone_id = place
 		GameState.unlocked_zones = ["barrio", "plaza", place] as Array[String]
-		var site: WorkSite = load(GameState.get_zone(place).scene_path).instantiate()
-		site.change_scene_on_zone_change = false
-		site.autosave = false
-		return site
+		return GameState.get_zone(place).scene_path
 	var p := GameState.get_property("local_esperanza")
 	p["owned"] = true
 	p["completed"] = true
@@ -198,9 +202,16 @@ func _load_place(place: String) -> Node:
 	p["floor"] = "floor_white"
 	GameState.advance_day(GameState.SHOP_CHOICE_PREFIX + "local_esperanza")
 	GameState.weather = GameState.Weather.SUNNY
-	var shop: RenovationSite = load(GameState.get_local("local_esperanza").scene_path).instantiate()
-	shop.autosave = false
-	return shop
+	return GameState.get_local("local_esperanza").scene_path
+
+
+## Sin guardar ni cambiar de escena.
+static func _configure(site: Node) -> void:
+	if site is WorkSite:
+		(site as WorkSite).change_scene_on_zone_change = false
+		(site as WorkSite).autosave = false
+	elif site is RenovationSite:
+		(site as RenovationSite).autosave = false
 
 
 ## Gente y pescado, siempre igual (con la misma semilla).
