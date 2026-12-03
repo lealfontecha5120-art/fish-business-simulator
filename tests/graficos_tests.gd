@@ -1039,7 +1039,6 @@ func _check_wear_under_paint(site: Node3D, wear: MeshInstance3D, zone: String) -
 func _check_tool_shop_sign(site: Node3D) -> void:
 	var shop := site.get_node("ToolShop") as Node3D
 	var sign := shop.get_node("Sign") as Label3D
-	var awning := shop.get_node("Awning") as GreyboxBlock
 	await get_tree().process_frame
 	# Las mayúsculas: la línea va centrada en el letrero; la base queda a "ascenso" del borde de arriba de la línea.
 	var font: Font = sign.font
@@ -1048,21 +1047,32 @@ func _check_tool_shop_sign(site: Node3D) -> void:
 	var baseline := sign.position.y + line * 0.5 - ascent
 	var outline := sign.outline_size * 0.5 * sign.pixel_size
 	var caps_top := baseline + ArtText.cap_height_of(sign) + outline
-	var accent_top := (sign.transform * sign.get_aabb()).end.y
-	var edge := ShopFronts.valance_edge(awning)
-	var valance_bottom := edge.y - ShopFronts.VALANCE_HEIGHT
-	var ahead := edge.z - sign.position.z
+	var sign_box := sign.transform * sign.get_aabb()
+	var accent_top := sign_box.end.y
+	# Lo que de verdad se dibuja delante del letrero (la lona y el faldón; ronda 3: antes se calculaba con la
+	# fórmula y la prueba no fallaba si el dibujo volvía a lo de antes): cada vértice de la malla del frente que
+	# queda delante del letrero, más arriba que el pie de las letras y dentro de su ancho.
+	var front := shop.get_node("ShopFront") as MeshInstance3D
+	var pts: Array[Vector2] = []  # (alto, distancia delante del letrero)
+	var lowest := INF
+	for i in front.mesh.get_surface_count():
+		for v: Vector3 in front.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
+			var p := front.transform * v
+			if p.z > sign.position.z + 0.05 and p.y > baseline and absf(p.x - sign.position.x) < sign_box.size.x * 0.5:
+				pts.append(Vector2(p.y, p.z - sign.position.z))
+				lowest = minf(lowest, p.y)
 	var covered: Array[String] = []
 	# Los ojos del jugador a 1,6 m del piso, en la calle o en el andén (en el espacio de la ferretería).
 	for eye_y: float in [1.6 - shop.position.y, 1.6]:
 		for d: float in [2.5, 4.0, 6.0, 8.0, 12.0, 20.0, 30.0]:
-			if caps_top - (caps_top - eye_y) * ahead / d >= valance_bottom:
-				covered.append("mayúsculas a %.0f m" % d)
-			if d <= 8.0 and accent_top - (accent_top - eye_y) * ahead / d >= valance_bottom:
-				covered.append("tilde a %.0f m" % d)
-	check(covered.is_empty() and caps_top > baseline + 0.2,
-		"desde la calle, de cerca y de lejos, el toldo de la ferretería no tapa las letras (mayúsculas con contorno hasta %.2f m, tilde hasta %.2f m; faldón desde %.2f m; tapado: %s)" % [
-			caps_top, accent_top, valance_bottom, covered])
+			for pt in pts:
+				if caps_top - (caps_top - eye_y) * pt.y / d >= pt.x and not covered.has("mayúsculas a %.0f m" % d):
+					covered.append("mayúsculas a %.0f m" % d)
+				if d <= 8.0 and accent_top - (accent_top - eye_y) * pt.y / d >= pt.x and not covered.has("tilde a %.0f m" % d):
+					covered.append("tilde a %.0f m" % d)
+	check(covered.is_empty() and caps_top > baseline + 0.2 and pts.size() >= 8,
+		"desde la calle, de cerca y de lejos, el toldo de la ferretería no tapa las letras (mayúsculas con contorno hasta %.2f m, tilde hasta %.2f m; lo más bajo del toldo delante, %.2f m; tapado: %s)" % [
+			caps_top, accent_top, lowest, covered])
 
 
 ## Revisión de G3 a G8 (ronda 1): el toldo del mayorista de Noruega no corta "Mayorista de pescado" (la línea en el
@@ -1308,6 +1318,27 @@ func _test_gfx_panel() -> void:
 	_press_ui("ui_right")
 	var owner_wide := get_viewport().gui_get_focus_owner()
 	check(owner_wide == options._window_mode_box, "a 1080p, derecha desde \"Más…\" va a \"Modo de ventana\" (%s)" % [owner_wide.name if owner_wide else "nada"])
+	# Ronda 3: izquierda y derecha nunca sacan el foco de la lista (antes, desde "Modo de ventana" o, con una opción
+	# por fila, desde casi todas, iban a "Prueba de rendimiento" o "Accesibilidad"); desde "Modo de ventana", izquierda
+	# vuelve a "Más…".
+	options._window_mode_box.grab_focus()
+	_press_ui("ui_left")
+	var back_owner := get_viewport().gui_get_focus_owner()
+	check(back_owner == more, "a 1080p, izquierda desde \"Modo de ventana\" vuelve a \"Más…\" (%s)" % [back_owner.name if back_owner else "nada"])
+	var wide_out := _side_presses_leaving(options)
+	check(wide_out.is_empty(), "a 1080p, izquierda y derecha en cada opción dejan el foco en la lista %s" % [wide_out])
+	root.size = Vector2i(1280, 800)
+	root.content_scale_factor = 1.2
+	await get_tree().process_frame
+	options._fit_layout()
+	await get_tree().process_frame
+	var narrow_out := _side_presses_leaving(options, true)
+	check(options._grid.columns == 2 and narrow_out.is_empty(),
+		"en la Steam Deck al 120 %%, izquierda y derecha en cada opción no mueven el foco (antes iban a los botones de abajo) %s" % [narrow_out])
+	root.size = Vector2i(1920, 1080)
+	root.content_scale_factor = 1.0
+	await get_tree().process_frame
+	options._fit_layout()
 	# La vista ancha solo si cabe de verdad (revisión de G3 a G8, ronda 2): a 1080p con el texto al 110 y al 115 %,
 	# el panel no se sale de la pantalla (al 115 % quedaban 1670 de ancho y la vista ancha mide unos 1700).
 	var spill: Array[String] = []
@@ -1319,8 +1350,23 @@ func _test_gfx_panel() -> void:
 		var width := options.get_viewport_rect().size.x
 		var panel_w := options._panel.get_combined_minimum_size().x
 		if panel_w > width:
-			spill.append("%d %%: panel %.0f en %.0f" % [int(ui_scale * 100.0), panel_w, width])
+			spill.append("%d %%: panel %.0f en %.0f" % [roundi(ui_scale * 100.0), panel_w, width])
 	check(spill.is_empty(), "a 1080p, con el texto del 100 al 140 %%, Opciones cabe a lo ancho (sin barra para desplazarse de lado) %s" % [spill])
+	# Ronda 3: al cambiar el idioma con Opciones abierto se vuelve a medir (al 115 %, en inglés cabe a lo ancho y en
+	# español no).
+	root.content_scale_factor = 1.15
+	TranslationServer.set_locale("en")
+	await get_tree().process_frame
+	options._fit_layout()
+	await get_tree().process_frame
+	var en_columns := options._grid.columns
+	TranslationServer.set_locale("es")
+	for i in 5:
+		await get_tree().process_frame
+	var es_width := options.get_viewport_rect().size.x
+	var es_panel := options._panel.get_combined_minimum_size().x
+	check(es_panel <= es_width, "al pasar de inglés a español con Opciones abierto (texto al 115 %%), Opciones sigue cabiendo a lo ancho (panel %.0f en %.0f; en inglés, %d columnas)" % [
+		es_panel, es_width, en_columns])
 	root.content_scale_factor = 1.0
 	await get_tree().process_frame
 	options._fit_layout()
@@ -1328,6 +1374,26 @@ func _test_gfx_panel() -> void:
 	root.size = old_size
 	root.content_scale_factor = old_scale
 	Settings.set_value("quality", Settings.Quality.MEDIUM)
+
+
+## Pulsa izquierda y derecha desde cada opción de la lista de Opciones (menos los deslizadores, que las usan para su
+## valor) y devuelve las que sacan el foco de la lista. Con `stay`, además, las que lo mueven a otra opción.
+func _side_presses_leaving(options: OptionsMenu, stay := false) -> Array[String]:
+	var out: Array[String] = []
+	for i in range(1, options._grid.get_child_count(), 2):
+		var target := options._focus_target(options._grid.get_child(i) as Control)
+		if target == null or target is Slider:
+			continue
+		for action in ["ui_left", "ui_right"]:
+			target.grab_focus()
+			_press_ui(action)
+			var owner := get_viewport().gui_get_focus_owner()
+			var inside := owner != null and options._grid.is_ancestor_of(owner)
+			var moved: bool = owner != target and not (target.get_parent() == options._graphics_button.get_parent()
+				and action == "ui_right")
+			if not inside or (stay and moved):
+				out.append("%s → %s (%s)" % [target.name, owner.name if owner else "nada", action])
+	return out
 
 
 ## Pulsa y suelta una acción de la interfaz (como una flecha o la cruceta), por la ventana: mueve el foco de verdad.

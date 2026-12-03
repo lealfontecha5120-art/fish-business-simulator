@@ -264,6 +264,64 @@ func _fit_layout() -> void:
 	# hay nada a la derecha y el foco se queda (antes saltaba a los botones de abajo).
 	if _graphics_button and is_instance_valid(_window_mode_box):
 		_graphics_button.focus_neighbor_right = NodePath(".") if narrow else _graphics_button.get_path_to(_window_mode_box)
+	_set_side_neighbors(narrow)
+
+
+## Con otro idioma los textos cambian de ancho: se vuelve a medir si cabe a lo ancho (revisión de G3 a G8, ronda 3:
+## al pasar de inglés a español con Opciones abierto, con el texto al 115 %, la vista ancha se salía de la pantalla).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_inside_tree() and _grid:
+		_refit_later()
+
+
+## Los textos traducidos toman su ancho nuevo al dibujarse: se mide dos cuadros después.
+func _refit_later() -> void:
+	for i in 2:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	_fit_layout()
+
+
+## Izquierda y derecha con las flechas o la cruceta no sacan el foco de la lista hacia los botones de abajo (revisión
+## de G3 a G8, ronda 3: desde "Modo de ventana" o, con una opción por fila, desde casi todas, iban a "Prueba de
+## rendimiento" o a "Accesibilidad"). Con una opción por fila el foco se queda; en la vista ancha va a la opción de al
+## lado en la misma fila. Los deslizadores usan izquierda y derecha para su valor; la calidad y "Más…" ya tienen los
+## suyos.
+func _set_side_neighbors(narrow: bool) -> void:
+	var items: Array[Control] = []
+	for i in range(1, _grid.get_child_count(), 2):
+		items.append(_focus_target(_grid.get_child(i) as Control))
+	for i in items.size():
+		var c := items[i]
+		if c == null or c is Slider or c == _graphics_button:
+			continue
+		var left: Control = c
+		var right: Control = c
+		if not narrow and i % 2 == 0 and i + 1 < items.size() and items[i + 1] != null:
+			right = items[i + 1]
+		elif not narrow and i % 2 == 1 and items[i - 1] != null:
+			# A la izquierda de "Modo de ventana" está "Más…" (al lado de la calidad).
+			left = _graphics_button if _graphics_button and items[i - 1].get_parent() == _graphics_button.get_parent() else items[i - 1]
+		if _graphics_button and c.get_parent() == _graphics_button.get_parent():
+			# La calidad: a la derecha va "Más…" (lo pone _ready).
+			c.focus_neighbor_left = NodePath(".")
+			continue
+		c.focus_neighbor_left = c.get_path_to(left)
+		c.focus_neighbor_right = c.get_path_to(right)
+
+
+## El control de una fila de la lista que toma el foco (en la fila de un deslizador, el deslizador; en la de la
+## calidad, la lista de la calidad).
+func _focus_target(control: Control) -> Control:
+	if control == null:
+		return null
+	if control.focus_mode != FOCUS_NONE and not (control is Container):
+		return control
+	for child in control.get_children():
+		if child is Slider or child is OptionButton or child is BaseButton:
+			return child as Control
+	return null
 
 
 ## Cuatro columnas (dos opciones por fila) o dos (una opción por fila, filas un poco más juntas para que todo

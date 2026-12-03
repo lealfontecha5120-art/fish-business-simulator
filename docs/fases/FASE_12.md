@@ -586,6 +586,11 @@ de al dibujar son las que dan tirones la primera vez):
   bajan de 14 a 7 (la vuelta de la cámara, el cliente y la lluvia ya no compilan nada); quedan el pescado en la mano
   (2), el contorno (2), las manos con herramientas (2) y el confeti (1). En Baja, 0 antes y después.
 - **Pendiente**: en la pescadería todavía se compilan 12 + 36 en el primer minuto de juego (antes 14 + 40), con lo que aparece en el local después de entrar (clientes, empleados y pedidos).
+  Con `medir_que_compila=1` (desde la ronda 2 de la revisión dice qué se dibuja por primera vez, también fuera de la
+  pantalla): de los cinco momentos del primer minuto en que compila, dos coinciden con la llegada de un cliente (su
+  cuerpo, su sombra y su globo, todavía fuera de la pantalla) y en los otros tres no aparece ni cambia nada que se
+  dibuje; con la misma cantidad cada vez (2 al dibujar y 6 al preparar). No se arregla agregando cosas al
+  precalentado: queda para verlo en un PC con tarjeta de video (aquí cada compilación es por software).
 - Memoria de video: de 0 a 2 % más.
 
 #### Capturas
@@ -621,6 +626,27 @@ barrio ya cargado, en español y en inglés (`en/`).
 #### Pruebas nuevas (`tests/graficos_tests.gd`)
 Partículas por calidad (y las que avisan, iguales); el sol se mueve una vez por minuto de juego; la sombra de la
 gente según la distancia y la calidad, y la memoria de reflejos.
+
+#### Medición (G0 → G3, llamadas de dibujo en el servidor)
+| Escena | Renderizador | Calidad | Llamadas de dibujo (sombras) | Objetos | Triángulos | Memoria de video (MB) | Objetos del motor | FPS en el servidor |
+|---|---|---|---|---|---|---|---|---|
+| plaza calle | Forward+ | medio | 254 (116) → **204** (66) (-20 %) | 914 → **863** | 224.301 → **203.029** | 312 → **312** (+0 %) | 4.311 → **4.320** | 2,4 → **2,8** |
+| plaza calle | Forward+ | bajo | 177 (39) → **165** (27) (-7 %) | 835 → **823** | 189.554 → **187.801** | 248 → **248** (+0 %) | 4.311 → **4.320** | 3,8 → **4,2** |
+| plaza llena | Forward+ | medio | 310 (155) → **244** (89) (-21 %) | 1.156 → **1.089** | 279.928 → **256.281** | 317 → **317** (+0 %) | 4.746 → **4.755** | 2,3 → **2,2** |
+| barrio calle | Forward+ | medio | 248 (116) → **202** (70) (-19 %) | 915 → **869** | 194.000 → **151.413** | 306 → **306** (+0 %) | 3.880 → **3.891** | 2,6 → **2,7** |
+| barrio calle | Forward+ | bajo | 170 (38) → **170** (38) (+0 %) | 836 → **836** | 126.750 → **126.715** | 242 → **242** (+0 %) | 3.885 → **3.891** | 3,9 → **3,8** |
+| plaza calle | OpenGL | medio | 258 (0) → **207** (0) (-20 %) | 914 → **863** | 224.429 → **203.157** | 77 → **75** (-3 %) | 4.304 → **4.313** | 2,6 → **2,7** |
+| plaza calle | OpenGL | bajo | 179 (0) → **167** (0) (-7 %) | 835 → **823** | 189.682 → **187.929** | 56 → **56** (+0 %) | 4.304 → **4.313** | 10,2 → **9,3** |
+| plaza llena | OpenGL | medio | 314 (0) → **247** (0) (-21 %) | 1.156 → **1.089** | 280.056 → **256.409** | 81 → **81** (+0 %) | 4.739 → **4.748** | 2,1 → **1,4** |
+| barrio calle | OpenGL | medio | 253 (0) → **207** (0) (-18 %) | 915 → **869** | 194.128 → **151.541** | 68 → **68** (+0 %) | 3.873 → **3.889** | 3,2 → **2,7** |
+
+- **En Media, de 20 a 21 % menos llamadas de dibujo** en las zonas: la sombra del sol con 2 cortes en vez de 4 baja
+  las llamadas de sombras de 155 a 89 en la plaza llena (310 → **244** en total) y de 116 a 66-70 en la calle de la
+  plaza y del barrio. En Baja la sombra ya tenía un corte: solo baja la sombra de la gente lejana (177 → 165 en la
+  plaza; igual en el barrio, donde no hay gente lejos). Lo mismo con OpenGL (314 → 247).
+- Los triángulos bajan con los cortes de sombra (cada corte dibuja otra vez lo que proyecta sombra); la memoria de
+  video de las zonas no cambia (el atlas de reflejos más chico es de los interiores: ver G9).
+- Los FPS del servidor (dibujo por software) no cambian de forma que diga algo.
 
 #### Bordes (capturas en `docs/arte/antes_despues/fase12/G3/bordes/`)
 En las capturas con gente caminando (`G3/bordes/`), con MSAA 2× y 4× los postes, las rejas y las letras de los letreros quedan nítidos; FXAA suaviza un poco todo; TAA deja todo más borroso (las letras pequeñas de "La 33" y las rayas de la cortina se pierden) y, con la cámara o la gente en movimiento, deja estelas. ⟨FPS AA⟩
@@ -805,6 +831,20 @@ viejas que no carguen. Lo que encontró y cómo se corrigió:
 - *Bajos que quedan*: la prueba de las camisas pasa justa (0,093 contra 0,09): ese umbral es el que separa los
   tipos, así que falla si el tono los acerca más. La sospecha de que el desgaste parpadee de lejos con OpenGL no se
   vio en una captura del barrio en ese modo.
+
+**Ronda 3 (pasa: ni altos ni medios; tres bajos, corregidos).** Las tres baterías pasaron (graficos 1.301, fase12
+1.519 y fase11 1.326 bien), sin cierres. El revisor midió el modo construir en 120 casos (1080p y Steam Deck; 100, 120
+y 140 %; español e inglés; pescadería y casa; con y sin mueble; ratón, teclado y mando; un mensaje largo) sin que nada
+se monte, leyó "FERRETERÍA" entera desde 4, 8 y 12 m (con la tilde) y comprobó que cada prueba nueva falla si se quita
+su corrección. Los bajos y cómo se corrigieron:
+- Al cambiar el idioma con Opciones abierto no se volvía a medir el ancho (al 115 %, de inglés a español, la vista
+  ancha se salía): ahora se mide otra vez dos cuadros después del cambio (D-257), con su prueba.
+- Con las flechas o la cruceta, izquierda y derecha sacaban el foco de la lista hacia los botones de abajo (venía de
+  antes; en la Steam Deck, A ahí arrancaba la Prueba de rendimiento): ahora, con una opción por fila, el foco se queda
+  y, en la vista ancha, va a la opción de al lado en la misma fila ("Modo de ventana" vuelve a "Más…"). Una prueba
+  pulsa izquierda y derecha en cada opción a 1080p y en la Deck.
+- La prueba del toldo calculaba el faldón con la fórmula y no fallaba si el dibujo volvía a lo de antes: ahora mide
+  los vértices de la malla que de verdad se dibuja delante del letrero.
 
 #### Pendiente del bloque
 - Correr la Prueba de rendimiento en una GTX 1050 (Media, 1080p), en un PC con gráficos integrados (Baja, 720p) y en
@@ -1371,13 +1411,15 @@ Cada paso tuvo un revisor que no hizo el trabajo; el detalle está en la secció
 - **G1 y G2** (1 ronda, no pasó; todo corregido): Esc no cancelaba la Prueba de rendimiento y dejaba el juego en
   pausa, y la calidad automática medía con la sincronización vertical (con una pantalla de 60 Hz casi cualquier PC
   quedaba en Baja); medios y bajos del informe, la Steam Deck a 60 Hz y Opciones (ver G1).
-- **G3 a G8**: 2 rondas. La primera (G3 y G7 pasan; G4, G5, G6 y G8 no, por un alto y cinco medios; todo
+- **G3 a G8**: 3 rondas. La primera (G3 y G7 pasan; G4, G5, G6 y G8 no, por un alto y cinco medios; todo
   corregido, ver G9): el frente nuevo de la ferretería tapaba su letrero; dos partes de Gráficos avanzados no se
   aplicaban al entrar a una zona; la moto del domiciliario quedaba en la puerta de la pescadería; el precio del
   local en venta y la segunda línea del letrero de la pescadería quedaban tapados; el tono de las camisas acercaba
   dos pares de tipos de cliente. La segunda (sobre esas correcciones y el montaje) no pasó por dos medios: en el
   modo construir con el texto al 120 o 140 % la lista de la derecha se montaba sobre las otras tarjetas, y desde
-  más de 4 m el toldo de la ferretería seguía tapando la mitad de arriba de su letrero. Corregido, con pruebas.
+  más de 4 m el toldo de la ferretería seguía tapando la mitad de arriba de su letrero. Corregido, con pruebas. La
+  tercera pasó; sus tres bajos (Opciones al cambiar el idioma, izquierda y derecha con el mando en Opciones y una
+  prueba del toldo que no protegía) se corrigieron.
 - **Montaje de los Pasos 5 a 11 sobre el bloque de gráficos**: 1 ronda, no pasó por tres problemas medios; todo corregido, con pruebas nuevas. La batería
   `fase12` salía en rojo por un error de script (el foco tardío del resumen buscaba la escena después de salir de
   ella); "Más…" (Gráficos avanzados) no se alcanzaba con el mando en la Steam Deck (con el texto al 120 % el
