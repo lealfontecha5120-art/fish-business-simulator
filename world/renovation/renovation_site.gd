@@ -113,6 +113,7 @@ func _apply_interior_look() -> void:
 			mi.material_override = glass
 		if glass:
 			RenoObject.glow_glass(glass)
+	_dress_windows(windows)
 	for w in windows:
 		var light := OmniLight3D.new()
 		light.name = "Daylight"
@@ -177,6 +178,61 @@ func _apply_interior_look() -> void:
 	# El ambiente del interior se arma después de aplicar la calidad del día: se vuelve a aplicar
 	# para que tenga su oclusión (Media) y su luz rebotada (Alta) desde que se abre.
 	Settings.apply_world_quality()
+
+
+## Marco, travesaños, alféizar y dos reflejos en el vidrio de cada ventana (G7): antes eran rectángulos
+## celestes planos que parecían calcomanías. Todo en dos mallas por cuarto (madera y reflejos).
+func _dress_windows(windows: Array[Node3D]) -> void:
+	var wood := MeshBuilder.new()
+	var shine := MeshBuilder.new()
+	var room_center := Vector3.ZERO
+	var ceiling := get_node_or_null("Room/Ceiling") as Node3D
+	if ceiling:
+		room_center = to_local(ceiling.global_position)
+	var frame_color := Palette.color("madera_clara")
+	for w in windows:
+		var size: Vector3 = w.get("size") if w.get("size") is Vector3 else Vector3.ZERO
+		if size == Vector3.ZERO:
+			continue
+		var c := to_local(w.global_position)
+		# La ventana es delgada en X o en Z: ese es el lado de la pared.
+		var along_x := size.x >= size.z
+		var width := size.x if along_x else size.z
+		var height := size.y
+		var u := Vector3.RIGHT if along_x else Vector3.BACK
+		var n := Vector3.BACK if along_x else Vector3.RIGHT
+		var to_room := room_center - c
+		if (to_room.z if along_x else to_room.x) < 0.0:
+			n = -n
+		var basis := Basis(u, Vector3.UP, n)
+		if basis.determinant() < 0.0:
+			u = -u
+			basis = Basis(u, Vector3.UP, n)
+		var rot := basis.get_euler()
+		var t := 0.07  # grueso del marco
+		var d := 0.1  # cuánto sale de la pared hacia el cuarto
+		for side: float in [-1.0, 1.0]:
+			wood.add_box(Vector3(width + 2.0 * t, t, d), c + Vector3.UP * side * (height + t) * 0.5 + n * d * 0.4, frame_color, rot)
+			wood.add_box(Vector3(t, height, d), c + u * side * (width + t) * 0.5 + n * d * 0.4, frame_color, rot)
+		# Travesaños en cruz (cuatro vidrios) y el alféizar.
+		wood.add_box(Vector3(0.035, height, 0.035), c + n * 0.03, frame_color, rot)
+		wood.add_box(Vector3(width, 0.035, 0.035), c + n * 0.03, frame_color, rot)
+		wood.add_box(Vector3(width + 0.24, 0.05, 0.2), c - Vector3.UP * (height * 0.5 + t + 0.025) + n * 0.1,
+			frame_color.darkened(0.12), rot)
+		# Dos reflejos diagonales, claros, en los vidrios de la izquierda.
+		for k in 2:
+			var stripe := Vector3(0.05 if k == 0 else 0.03, height * (0.32 if k == 0 else 0.22), 0.004)
+			var at := c + u * (-width * (0.3 if k == 0 else 0.19)) + Vector3.UP * height * 0.12 + n * 0.022
+			shine.add_box(stripe, at, Color(1, 1, 1), (basis * Basis(Vector3.BACK, 0.62)).get_euler())
+	if not wood.is_empty():
+		var frames := wood.commit_to(self, "WindowFrames")
+		frames.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if not shine.is_empty():
+		var glow := StandardMaterial3D.new()
+		glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		glow.albedo_color = Color(0.95, 0.98, 1.0)
+		var lit := shine.commit_to(self, "WindowShine", glow)
+		lit.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _claim_location() -> void:

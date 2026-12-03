@@ -47,6 +47,11 @@ extends Resource
 @export var white := 4.0
 @export var saturation := 1.12
 @export var contrast := 1.04
+## Con lluvia (G7): el día se ve más oscuro y con más contraste (antes era una neblina lechosa casi tan clara
+## como un día de sol) y con menos color.
+@export var rain_exposure := 0.88
+@export var rain_contrast := 1.1
+@export var rain_saturation := 0.85
 
 @export_group("Neblina")
 ## Neblina de distancia (siempre suave; más espesa con lluvia).

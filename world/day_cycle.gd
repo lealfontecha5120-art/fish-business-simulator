@@ -171,11 +171,12 @@ func _apply_look(w: int) -> void:
 	env.ambient_light_sky_contribution = look.ambient_sky_contribution
 	_warmth = Vector2(-1, -1)
 	env.tonemap_mode = look.tonemap_mode
-	env.tonemap_exposure = look.exposure
+	var rain := w == GameState.Weather.RAIN
+	env.tonemap_exposure = look.exposure * (look.rain_exposure if rain else 1.0)
 	env.tonemap_white = look.white
 	env.adjustment_enabled = true
-	env.adjustment_saturation = look.saturation * (0.85 if w == GameState.Weather.RAIN else 1.0)
-	env.adjustment_contrast = look.contrast
+	env.adjustment_saturation = look.saturation * (look.rain_saturation if rain else 1.0)
+	env.adjustment_contrast = look.contrast * (look.rain_contrast if rain else 1.0)
 	# Neblina de distancia siempre (suave); más espesa con lluvia. El cielo no se empaña.
 	env.fog_enabled = true
 	env.fog_light_color = look.fog_color.lerp(look.sky_horizon[w], 0.5)
