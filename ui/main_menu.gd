@@ -449,6 +449,10 @@ func _build_moderator() -> void:
 	moderator_button.grow_vertical = GROW_DIRECTION_BEGIN
 	moderator_button.pressed.connect(open_moderator)
 	add_child(moderator_button)
+	# Revisión ronda 2: el botón se ve (y se alcanza con Tab) solo con la columna del menú a la vista. Antes, desde
+	# Opciones, Créditos o las ranuras, Tab llegaba al botón que seguía detrás y abría el panel debajo de la página.
+	_menu_root.visibility_changed.connect(func() -> void:
+		moderator_button.visible = _menu_root.visible)
 	# Con el mando y las flechas: abajo desde "Salir" (revisión: solo se llegaba con Tab o el ratón).
 	_quit_button.focus_neighbor_bottom = _quit_button.get_path_to(moderator_button)
 	moderator_button.focus_neighbor_top = moderator_button.get_path_to(_quit_button)
@@ -468,6 +472,9 @@ func _build_moderator() -> void:
 
 
 func open_moderator() -> void:
+	# Solo desde la columna del menú (con otra página encima no se abre debajo de ella).
+	if not _menu_root.visible:
+		return
 	_menu_root.visible = false
 	_slots_root.visible = false
 	_confirm_root.visible = false
