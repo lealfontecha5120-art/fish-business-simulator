@@ -519,23 +519,24 @@ func _test_offscreen_animation() -> void:
 	offsets.sort()
 	check(offsets.back() - offsets.front() > NpcAnimator.FAR_STEP * 0.4,
 		"cada persona se pone al día en su propio momento (de %.2f a %.2f s)" % [offsets.front(), offsets.back()])
-	var updated_frames := {}
-	var last_time: Array[float] = []
+	# Se avanza a mano a 60 cuadros por segundo (así no depende de lo cargada que esté la máquina): antes, las 12 se
+	# ponían al día en el mismo cuadro cada 0,2 s.
 	for a in crowd:
-		last_time.append(a._time)
-	var t0 := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - t0 < 450:
-		await get_tree().process_frame
-		for k in crowd.size():
-			if crowd[k]._time != last_time[k]:
-				last_time[k] = crowd[k]._time
-				updated_frames[Engine.get_process_frames()] = int(updated_frames.get(Engine.get_process_frames(), 0)) + 1
-	var most := 0
-	for f in updated_frames:
-		most = maxi(most, int(updated_frames[f]))
-	check(updated_frames.size() >= 4 and most < crowd.size(),
-		"las 12 personas fuera de la pantalla se ponen al día en %d cuadros distintos (lo más en un cuadro: %d)" % [
-			updated_frames.size(), most])
+		a.set_process(false)
+	var per_step: Array[int] = []
+	for step in 30:
+		var n := 0
+		for a in crowd:
+			var before_time := a._time
+			a._process(1.0 / 60.0)
+			if a._time != before_time:
+				n += 1
+		per_step.append(n)
+	var most: int = per_step.max()
+	var steps_with := per_step.filter(func(v: int) -> bool: return v > 0).size()
+	check(steps_with >= 6 and most <= 6,
+		"las 12 personas fuera de la pantalla se ponen al día en %d cuadros distintos de 30 (lo más en un cuadro: %d)" % [
+			steps_with, most])
 	for a in crowd:
 		a.get_parent().queue_free()
 	front.queue_free()
