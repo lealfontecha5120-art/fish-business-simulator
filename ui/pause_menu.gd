@@ -9,6 +9,8 @@ var _options: OptionsMenu
 var _how_to: HowToPlay
 var _goals: GoalsPage
 var ledger: LedgerPage
+## Modo moderador (systems/moderator.gd): cambiar de día, lugar o clima, la hora y los eventos (solo en ese modo).
+var moderator_panel: ModeratorPanel
 
 
 func _ready() -> void:
@@ -42,6 +44,11 @@ func _ready() -> void:
 	var ledger_button := UIStyle.make_button("MENU_LEDGER")
 	ledger_button.pressed.connect(_open_ledger)
 	column.add_child(ledger_button)
+	if GameState.moderator:
+		var moderator_button := UIStyle.make_button("MENU_MODERATOR")
+		moderator_button.name = "ModeratorButton"
+		moderator_button.pressed.connect(_open_moderator)
+		column.add_child(moderator_button)
 	var main_menu_button := UIStyle.make_button("MENU_MAIN_MENU_LOSE_DAY")
 	main_menu_button.custom_minimum_size.x = 520
 	main_menu_button.pressed.connect(_go_to_main_menu)
@@ -71,6 +78,16 @@ func _ready() -> void:
 	ledger.visible = false
 	ledger.closed.connect(_close_options)
 	add_child(ledger)
+	if GameState.moderator:
+		moderator_panel = ModeratorPanel.new()
+		moderator_panel.in_game = true
+		moderator_panel.visible = false
+		moderator_panel.closed.connect(_close_options)
+		moderator_panel.resume_requested.connect(resume)
+		moderator_panel.go_requested.connect(func() -> void:
+			get_tree().paused = false
+			LoadingScreen.change_scene(get_tree(), GameState.get_location_scene_path()))
+		add_child(moderator_panel)
 
 	visible = false
 
@@ -87,7 +104,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if not event.is_action_pressed("pause"):
 		return
-	if _options.visible or _how_to.visible or _goals.visible or ledger.visible:
+	if _options.visible or _how_to.visible or _goals.visible or ledger.visible \
+			or (moderator_panel and moderator_panel.visible):
 		_close_options()
 	elif visible:
 		resume()
@@ -111,6 +129,8 @@ func resume() -> void:
 	_how_to.visible = false
 	_goals.visible = false
 	ledger.visible = false
+	if moderator_panel:
+		moderator_panel.visible = false
 	get_tree().paused = false
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -136,11 +156,18 @@ func _open_ledger() -> void:
 	ledger.visible = true
 
 
+func _open_moderator() -> void:
+	_root.visible = false
+	moderator_panel.visible = true
+
+
 func _close_options() -> void:
 	_options.visible = false
 	_how_to.visible = false
 	_goals.visible = false
 	ledger.visible = false
+	if moderator_panel:
+		moderator_panel.visible = false
 	_root.visible = true
 	UIStyle.focus_later(_resume_button)
 

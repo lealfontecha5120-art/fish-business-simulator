@@ -139,7 +139,9 @@ func _begin_day() -> void:
 		GameState.get_weather_name(), GameState.get_location_name()]]
 	if not GameState.is_renovating():
 		lines.append_array(GameState.get_news_texts())
-	if GameState.quick_test:
+	if GameState.moderator:
+		lines.append(tr("MOD_DAY_NOTE"))
+	elif GameState.quick_test:
 		lines.append(tr("QUICK_TEST_NOTE"))
 	lines.append_array(GameState.overnight_notes)
 	GameState.overnight_notes.clear()

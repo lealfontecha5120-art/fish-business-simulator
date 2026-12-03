@@ -302,7 +302,7 @@ func _refresh_plan() -> void:
 	if mission:
 		plan.append(mission_line(mission))
 	if GameState.quick_test:
-		plan.append(tr("QUICK_TEST_NO_SAVE"))
+		plan.append(tr("MOD_NO_SAVE" if GameState.moderator else "QUICK_TEST_NO_SAVE"))
 	else:
 		plan.append(tr("SUMMARY_AUTOSAVE") if day_saved else tr("SUMMARY_AUTOSAVE_RETRY"))
 	if GameState.is_demo():

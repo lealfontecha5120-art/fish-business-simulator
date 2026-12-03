@@ -62,6 +62,12 @@ var game_active := false
 ## Prueba rápida: una escena abierta directamente con F6 desde el editor. Da dinero de
 ## prueba y NO guarda, para no dañar la partida real del equipo. No se guarda en el archivo.
 var quick_test := false
+## Modo moderador (systems/moderator.gd): va con quick_test (nada se guarda ni cuenta para los logros), con dinero
+## infinito si se pide y con las explicaciones de la primera vez (la prueba rápida no las muestra). No se guarda.
+var moderator := false
+var moderator_infinite_money := false
+## Lo que tiene el moderador con dinero infinito: la plata nunca baja de esto.
+const MODERATOR_MONEY := 99999.0
 var money := 0.0
 var day := 1
 ## Minutos desde la medianoche (360 = 06:00).
@@ -236,6 +242,8 @@ func new_game() -> void:
 	day_running = false
 	game_active = true
 	quick_test = false
+	moderator = false
+	moderator_infinite_money = false
 
 
 ## Empieza la jornada en la zona actual (lo llama la escena de la zona al cargar).
@@ -507,6 +515,8 @@ func ice_melt_multiplier() -> float:
 # --- Dinero --------------------------------------------------------------
 
 func can_afford(amount: float) -> bool:
+	if moderator and moderator_infinite_money:
+		return true
 	return money + 0.0001 >= amount
 
 
@@ -524,6 +534,7 @@ func _charge(amount: float, category: String) -> void:
 		push_warning("Cobro imposible ignorado (%s): %s" % [category, amount])
 		return
 	money -= amount
+	_moderator_top_up()
 	stats[category] = stats.get(category, 0.0) + amount
 	money_changed.emit(money)
 
@@ -584,9 +595,22 @@ func take_back(amount: float, category: String) -> bool:
 	if not is_finite(amount) or amount < 0.0 or not can_afford(amount):
 		return false
 	money -= amount
+	_moderator_top_up()
 	stats[category] = maxf(float(stats.get(category, 0.0)) - amount, 0.0)
 	money_changed.emit(money)
 	return true
+
+
+## Modo moderador con dinero infinito: la plata nunca baja de MODERATOR_MONEY (lo gastado sí se anota en el día).
+func _moderator_top_up() -> void:
+	if moderator and moderator_infinite_money and money < MODERATOR_MONEY:
+		money = MODERATOR_MONEY
+
+
+## El clima de hoy (y el pronóstico) por su número: 0 soleado, 1 nublado, 2 lluvia (lo usa el modo moderador).
+func set_weather_index(index: int) -> void:
+	weather = clampi(index, 0, WEATHER_KEYS.size() - 1) as Weather
+	forecast = weather
 
 static func format_money(amount: float) -> String:
 	if amount < -0.005:
@@ -955,7 +979,7 @@ func mood_tip_multiplier() -> float:
 ## Explica algo la primera vez que pasa (HINT_<ID>): un aviso importante, una sola vez por partida.
 ## Devuelve true si se mostró.
 func hint_once(id: String) -> bool:
-	if hints_seen.has(id) or quick_test:
+	if hints_seen.has(id) or (quick_test and not moderator):
 		return false
 	hints_seen.append(id)
 	# En la pescadería no hay carretilla, pizarra ni caneca: algunas explicaciones tienen su versión.

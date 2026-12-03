@@ -5,6 +5,10 @@ extends Control
 ## Fondo 3D (la calle del barrio); null sin pantalla.
 var backdrop: MenuBackdrop
 var _continue_button: Button
+## Modo moderador (systems/moderator.gd): un botón chico abajo a la izquierda, solo en las versiones de depuración o
+## con --moderador (no cambia la columna de botones del jugador).
+var moderator_button: Button
+var moderator_panel: ModeratorPanel
 var _load_button: Button
 var _new_button: Button
 var _menu_root: Control
@@ -101,6 +105,8 @@ func _ready() -> void:
 	version.offset_bottom = -16
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	add_child(version)
+	if Moderator.is_available():
+		_build_moderator()
 
 	_build_slots()
 	_build_confirm()
@@ -427,6 +433,40 @@ func answer_log_question(yes: bool) -> void:
 	_log_root.visible = false
 	if _log_scene != "":
 		LoadingScreen.change_scene(get_tree(), _log_scene)
+
+
+func _build_moderator() -> void:
+	moderator_button = Button.new()
+	moderator_button.name = "ModeratorButton"
+	moderator_button.text = "MENU_MODERATOR"
+	moderator_button.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
+	moderator_button.set_anchors_and_offsets_preset(PRESET_BOTTOM_LEFT)
+	moderator_button.offset_left = 20
+	moderator_button.offset_top = -64
+	moderator_button.offset_right = 260
+	moderator_button.offset_bottom = -16
+	moderator_button.grow_vertical = GROW_DIRECTION_BEGIN
+	moderator_button.pressed.connect(open_moderator)
+	add_child(moderator_button)
+	moderator_panel = ModeratorPanel.new()
+	moderator_panel.visible = false
+	moderator_panel.closed.connect(func() -> void:
+		moderator_panel.visible = false
+		_menu_root.visible = true
+		moderator_button.visible = true
+		_grab_later(moderator_button))
+	moderator_panel.go_requested.connect(func() -> void:
+		# Sin la pregunta del registro de la sesión: es para revisar el juego, no una partida.
+		LoadingScreen.change_scene(get_tree(), GameState.get_location_scene_path()))
+	add_child(moderator_panel)
+
+
+func open_moderator() -> void:
+	_menu_root.visible = false
+	_slots_root.visible = false
+	_confirm_root.visible = false
+	moderator_button.visible = false
+	moderator_panel.visible = true
 
 
 func _open_credits() -> void:

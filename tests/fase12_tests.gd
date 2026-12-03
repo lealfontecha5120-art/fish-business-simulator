@@ -83,8 +83,151 @@ func run() -> void:
 	_test_export_without_builds()
 	_test_steam_store_page()
 	_test_achievements_and_cloud_doc()
+	# Modo moderador (pedido después del Paso 11).
+	await _test_moderator()
 	SaveGame.newer_version_loaded = 0
 	GameState.new_game()
+
+
+## Modo moderador (pedido después del Paso 11): dinero infinito, cualquier día y lugar, el clima y todo abierto;
+## nada se guarda ni cuenta para los logros; el panel cabe en la Steam Deck al 120 % en los dos idiomas.
+func _test_moderator() -> void:
+	print("-- Fase 12: modo moderador")
+	check(Moderator.is_available(), "en el editor (versión de depuración) se ofrece el modo moderador")
+	var saves_before := _saves_snapshot()
+	var achievements_before := GameState.achievements_unlocked.duplicate()
+	GameState.game_active = false
+	GameState.new_game()
+	Moderator.apply(0, 15, 2, 5.0, true, true)
+	check(GameState.moderator and GameState.quick_test and GameState.day == 15 and GameState.weather == GameState.Weather.RAIN
+		and GameState.zone_id == "barrio" and GameState.activity == "" and is_equal_approx(GameState.reputation, 5.0),
+		"entra al barrio el día 15, con lluvia y reputación 5, como moderador (sin guardar)")
+	var season := GameState.active_season()
+	check(season != null and season.id == "feria_bucaramanga", "el día 15 es la Feria de Bucaramanga (%s)" % [season.id if season else "ninguna"])
+	check(GameState.tutorial.values().all(func(done: bool) -> bool: return done) and GameState.prices_reviewed,
+		"después del día 1 no sale la guía del primer día")
+	var best_tools := true
+	for c in ToolData.Category.values():
+		for t in GameState.tools:
+			if t.category == c and t.level > GameState.get_tool_level(c):
+				best_tools = false
+	check(GameState.zones.all(func(z: ZoneData) -> bool: return GameState.unlocked_zones.has(z.id))
+		and GameState.locals.all(func(l: LocalData) -> bool: return GameState.owns_local(l.id)) and best_tools,
+		"todo abierto: las cinco zonas, los locales y la casa, y las mejores herramientas")
+	check(GameState.spend(5000.0, "materials") and GameState.money >= GameState.MODERATOR_MONEY
+		and GameState.can_afford(1000000.0), "con dinero infinito se compra lo que sea y la plata no baja (%s)" % GameState.format_money(GameState.money))
+	GameState.lifetime["fish_sold"] = 100000
+	GameState.lifetime["served"] = 100000
+	GameState.check_goals()
+	check(GameState.achievements_unlocked == achievements_before, "no cuenta para los logros")
+	Moderator.apply(6, 3, 0, 5.0, true, false)
+	check(GameState.is_shop_open() and GameState.activity == "local_esperanza" and GameState.shop_readiness("local_esperanza").ready,
+		"la pescadería del barrio abre amoblada")
+	Moderator.apply(5, 3, 0, 5.0, true, false)
+	check(GameState.activity_mode == "renovate" and not bool(GameState.get_property("local_esperanza").completed)
+		and GameState.get_placed_furniture("local_esperanza").is_empty(), "el local del barrio vuelve a estar en obra")
+	Moderator.apply(7, 3, 0, 5.0, true, false)
+	check(GameState.activity == "local_plaza" and GameState.activity_mode == "renovate" and bool(GameState.get_property("local_plaza").completed)
+		and GameState.zone_id == "plaza", "el local de la plaza, listo para amoblar")
+	Moderator.apply(8, 3, 0, 5.0, true, false)
+	check(GameState.activity == "casa_esperanza" and GameState.activity_mode == "home" and GameState.home_has_bed("casa_esperanza"),
+		"la casa, con su cama")
+	Moderator.apply(0, 1, 0, 5.0, true, false)
+	check(not bool(GameState.tutorial.get("bought", true)) and not GameState.prices_reviewed, "el día 1 se ve con la guía del primer día")
+	Moderator.apply(4, 8, 1, 5.0, true, false)
+	var skrei := GameState.active_season()
+	check(GameState.zone_id == "noruega" and skrei != null and skrei.id == "skrei" and GameState.weather == GameState.Weather.CLOUDY,
+		"Noruega el día 8, nublado: el skrei")
+	# En la calle, con el guardado de cada noche encendido: los eventos pasan y nada se guarda.
+	Moderator.apply(0, 2, 0, 5.0, true, true)
+	var site: Node = load(GameState.get_location_scene_path()).instantiate()
+	site.set("change_scene_on_zone_change", false)
+	add_child(site)
+	for i in 3:
+		await get_tree().process_frame
+	var morning := str(site.hud._toast_current.get("text", ""))
+	check(morning.contains(tr("MOD_DAY_NOTE")), "el aviso de la mañana dice que es el modo moderador y que nada se guarda")
+	var pause := site.get_node_or_null("PauseMenu")
+	check(pause != null and pause.find_child("ModeratorButton", true, false) != null and pause.moderator_panel != null,
+		"en la pausa está el botón del modo moderador")
+	check(Moderator.events_here().size() == 6 and Moderator.trigger_event("rival"), "en la calle se pueden hacer pasar los seis eventos")
+	for i in 3:
+		await get_tree().process_frame
+	check(site.find_child("RivalStall", true, false) != null, "el evento pasa ahora (aparece el otro vendedor)")
+	var hour := GameState.time_minutes
+	Moderator.advance_hours(1.0)
+	check(GameState.time_minutes >= hour + 59.0, "una hora más adelanta el reloj")
+	Moderator.end_day_now()
+	for i in 3:
+		await get_tree().process_frame
+	check(not GameState.day_running and (site.menus["summary"] as Control).visible, "terminar el día abre el resumen")
+	site.start_next_day("")
+	for i in 3:
+		await get_tree().process_frame
+	check(GameState.day == 3 and _saves_snapshot() == saves_before, "nada se guarda: las partidas y los logros del jugador quedan iguales")
+	# El panel cabe en la Steam Deck al 120 %, en el menú principal y en la pausa, en español e inglés.
+	var root := get_tree().root
+	var old_size := root.size
+	var old_scale := root.content_scale_factor
+	root.size = Vector2i(1280, 800)
+	root.content_scale_factor = 1.2
+	var cut: Array[String] = []
+	for loc in ["es", "en"]:
+		TranslationServer.set_locale(loc)
+		for in_game in [false, true]:
+			var panel := ModeratorPanel.new()
+			panel.in_game = in_game
+			add_child(panel)
+			panel.visible = true
+			await _expect_fits(panel, "modo moderador %s%s" % [loc, " (pausa)" if in_game else ""], cut)
+			if in_game and panel.find_children("Event_*", "Button", true, false).size() != 6:
+				cut.append("pausa: faltan eventos")
+			panel.queue_free()
+	TranslationServer.set_locale("es")
+	root.size = old_size
+	root.content_scale_factor = old_scale
+	check(cut.is_empty(), "el panel del moderador cabe en la Steam Deck al 120 %%, con todos los eventos, en los dos idiomas %s" % [cut])
+	await _close_site(site)
+	var no_mod: Array[String] = []
+	for key in ["MENU_MODERATOR", "MOD_TITLE", "MOD_INTRO", "MOD_DAY_VALUE", "MOD_EVENT", "MOD_DAY_NOTE", "MOD_NO_SAVE",
+			"MOD_PLACE_RENOVATE", "MOD_PLACE_FURNISH", "MOD_PLACE_SHOP"] + Moderator.EVENT_KEYS.values():
+		for loc in ["es", "en"]:
+			TranslationServer.set_locale(loc)
+			if tr(key) == key:
+				no_mod.append("%s (%s)" % [key, loc])
+	TranslationServer.set_locale("es")
+	check(no_mod.is_empty(), "los textos del modo moderador están en español e inglés %s" % [no_mod])
+	# Una partida nueva (o cargar una) sale del modo moderador; el menú principal lo ofrece en una esquina, sin
+	# cambiar la columna de botones.
+	GameState.new_game()
+	check(not GameState.moderator and not GameState.quick_test and not GameState.moderator_infinite_money,
+		"una partida nueva sale del modo moderador")
+	var menu: Node = load("res://ui/main_menu.tscn").instantiate()
+	add_child(menu)
+	for i in 3:
+		await get_tree().process_frame
+	var corner := menu.get("moderator_button") as Button
+	check(corner != null and not menu._menu_root.is_ancestor_of(corner), "el menú principal ofrece el modo moderador en una esquina")
+	if corner:
+		menu.open_moderator()
+		await get_tree().process_frame
+		check(menu.moderator_panel.visible and not menu._menu_root.visible, "el botón abre el panel del moderador")
+		menu.moderator_panel.closed.emit()
+		await get_tree().process_frame
+		check(menu._menu_root.visible and not menu.moderator_panel.visible, "Volver regresa al menú principal")
+	menu.queue_free()
+	await get_tree().process_frame
+	GameState.new_game()
+
+
+## Lo que hay guardado del jugador (partidas, copias y logros): nombre → huella del contenido.
+func _saves_snapshot() -> Dictionary:
+	var out := {}
+	var dir := SaveGame.path.get_base_dir()
+	for f in DirAccess.get_files_at(dir):
+		if f.begins_with("partida") or f.begins_with("logros"):
+			out[f] = FileAccess.get_md5(dir.path_join(f))
+	return out
 
 
 func _write(file_path: String, text: String) -> void:

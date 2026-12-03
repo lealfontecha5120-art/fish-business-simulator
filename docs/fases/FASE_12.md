@@ -1562,6 +1562,29 @@ Cada paso tuvo un revisor que no hizo el trabajo; el detalle está en la secció
   instante a quien espera; los packs de la lista de descargas mejorarían personas, muebles,
   botes, frutas, árboles e íconos.
 
+### Extra: modo moderador (pedido después del Paso 11)
+Para recorrer todas las facetas del juego sin jugar semanas (D-258):
+- **Cómo se abre**: en el menú principal, abajo a la izquierda, "Modo moderador". Sale al jugar desde el editor de
+  Godot (F5) o en una exportación de depuración; en el juego exportado para los jugadores, solo si se abre con
+  `--moderador` (en Windows, un acceso directo con `--moderador` al final; en Steam, Propiedades → Opciones de
+  lanzamiento).
+- **Qué se elige**: el lugar (las cinco zonas, el local del barrio en obra o con la pescadería abierta y amoblada, el
+  local de la plaza para amoblar y la casa), el día (1 a 126; dice el día de la semana y la temporada o fiesta de ese
+  día en esa región: la quincena el 14, la Feria el 15, Semana Santa desde el 36, el skrei de Noruega desde el 8), el
+  clima, la reputación, **dinero infinito** y **todo abierto** (las cinco zonas, los locales y la casa comprados y las
+  mejores herramientas).
+- **En la partida** (Esc → Modo moderador): cambiar de día, lugar o clima (se vuelve a entrar al lugar), una hora
+  más, terminar el día (sale el resumen) o hacer que pase ahora un evento: en la calle la inspección, el ladrón, el bus
+  de turistas, la influenciadora, el pedido de un matrimonio u otro vendedor; en la pescadería abierta, la
+  influenciadora y el matrimonio. Del resumen se sigue al día siguiente como siempre.
+- **Seguro para las partidas**: va sobre la prueba rápida, así que nada se guarda (las tres partidas y su copia quedan
+  como estaban) y no cuenta para los logros; sí muestra las explicaciones de la primera vez. Una partida nueva o
+  cargar una partida sale del modo moderador.
+- Prueba nueva (`tests/fase12_tests.gd`, `_test_moderator`): el día con su temporada, todo abierto, el dinero que no
+  baja, sin logros, cada lugar (la pescadería amoblada, el local otra vez en obra, la casa con cama, el skrei en
+  Noruega), los eventos que pasan al momento, la hora y el fin del día, que nada se guarde con el guardado de la noche
+  encendido, el panel en la Steam Deck al 120 % en los dos idiomas (en el menú y en la pausa) y sus textos.
+
 ### Lista de descargas (una sola, para el equipo)
 Desde el servidor no se puede bajar nada de kenney.nl, quaternius.com ni freesound.org (están bloqueados); lo que
 hacía falta se hizo en el proyecto con la paleta o salió de los Starter Kits de Kenney en GitHub. Todo lo de esta
@@ -1702,3 +1725,9 @@ la captura, el registro y la partida de ese momento: mándenme la carpeta.
 | 39 | Calidad automática | En un PC donde nunca se abrió el juego (o borrando `settings.cfg`), ábranlo. | Una tarjeta dice que está midiendo (hasta 10 s) y después avisa la calidad elegida; Opciones la muestra. | ⬜ |
 | 40 | Pantalla de carga | Cambien de lugar varias veces (el mapa, entrar al local, ir a la casa). | Sale la pantalla de carga con su barra; al entrar no hay tirones y nada de lo que se toque mientras carga pasa en el juego. | ⬜ |
 | 41 | Gráficos avanzados | Opciones → "Más…": cambien las sombras, la gente decorativa y la neblina. | Cambia al instante, la calidad pasa a "Personalizada", cada parte dice qué hace y, al cerrar y abrir el juego, sigue igual. | ⬜ |
+
+**Modo moderador**
+
+| # | Prueba | Cómo probarlo | Qué debe pasar | ✅/❌ |
+|---|---|---|---|---|
+| 42 | Modo moderador | Desde el editor (F5) o con el juego abierto con `--moderador`: menú principal → "Modo moderador" (abajo a la izquierda). Elijan el barrio, el día 15 y lluvia; Entrar. En la partida, Esc → Modo moderador: "Que pase: ladrón" y después vayan a la pescadería abierta. | El día 15 dice que es la Feria; la plata no baja al comprar; el evento pasa al momento; la pescadería abre amoblada. Al volver al menú, sus partidas siguen como estaban. | ⬜ |

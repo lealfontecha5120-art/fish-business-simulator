@@ -1110,3 +1110,31 @@ DEMO_END_WISHLIST,"¿Le gustó? Agregue Fish Business Simulator a su lista de de
 DEMO_END_STORE,Agregar a la lista de deseados,Wishlist on Steam
 DEMO_END_BACK,Volver al menú principal,Back to main menu
 DEMO_END_SAVE_FAILED,No se pudo guardar el último día (¿disco lleno o archivo bloqueado?). En el juego completo la partida sigue desde la última vez que se guardó.,The last day could not be saved (disk full or file locked?). In the full game your save continues from the last time it was saved.
+MENU_MODERATOR,Modo moderador,Moderator mode
+MOD_TITLE,Modo moderador,Moderator mode
+MOD_INTRO,"Para recorrer el juego: dinero infinito, cualquier día y lugar, y todo abierto. Nada se guarda (sus partidas quedan intactas) y no cuenta para los logros.","To explore the game: infinite money, any day and place, and everything open. Nothing is saved (your games stay untouched) and nothing counts for achievements."
+MOD_PLACE,Lugar,Place
+MOD_DAY,Día,Day
+MOD_DAY_VALUE,Día %d · %s,Day %d · %s
+MOD_WEATHER,Clima,Weather
+MOD_REPUTATION,Reputación,Reputation
+MOD_INFINITE_MONEY,Dinero infinito,Infinite money
+MOD_UNLOCK_ALL,"Todo abierto (zonas, locales, casa y herramientas)","Everything open (zones, shops, house and tools)"
+MOD_START,Entrar,Enter
+MOD_GO,Ir a ese día y lugar,Go to that day and place
+MOD_PLACE_RENOVATE,%s (en obra),%s (under repair)
+MOD_PLACE_FURNISH,%s (para amoblar),%s (to furnish)
+MOD_PLACE_SHOP,%s (abierta),%s (open)
+MOD_NOW,Ahora,Right now
+MOD_HOUR,Una hora más,One hour later
+MOD_END_DAY,Terminar el día,End the day
+MOD_EVENT,Que pase: %s,Make it happen: %s
+MOD_NO_EVENTS,Aquí no hay eventos para hacer pasar,No events to trigger here
+MOD_EV_INSPECTION,inspección sanitaria,health inspection
+MOD_EV_THIEF,ladrón,thief
+MOD_EV_TOURIST_BUS,bus de turistas,tourist bus
+MOD_EV_INFLUENCER,influenciadora,influencer
+MOD_EV_WEDDING,pedido de un matrimonio,wedding order
+MOD_EV_RIVAL,otro vendedor,rival seller
+MOD_DAY_NOTE,"Modo moderador: nada se guarda ni cuenta para los logros. Esc → Modo moderador para cambiar de día, lugar o clima, adelantar la hora o hacer que pase un evento.","Moderator mode: nothing is saved and nothing counts for achievements. Esc → Moderator mode to change the day, place or weather, move the clock forward or trigger an event."
+MOD_NO_SAVE,Modo moderador: este día no se guarda (sus partidas quedan intactas),Moderator mode: this day is not saved (your games stay untouched)
