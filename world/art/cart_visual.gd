@@ -102,9 +102,11 @@ static func _cart(mb: MeshBuilder) -> void:
 		mb.add_cylinder(0.025, 0.8, Vector3(-1.15, 0.75, side * 0.35), steel, Vector3(0, 0, PI * 0.5), Vector3.ONE,
 			ArtMaterials.Kind.STEEL)
 		mb.add_cylinder(0.032, 0.18, Vector3(-1.5, 0.75, side * 0.35), Palette.color("hierro"), Vector3(0, 0, PI * 0.5))
-	_umbrella(mb, Vector3(0.92, 0.55, 0.0), 1.8, 1.15)
+	# El palo va en la esquina del frente, al costado (G5; n.º 5 de G0: en el centro, desde el puesto parecía
+	# clavado en el montón de pescado). La pesa cuelga del mismo palo, hacia afuera.
+	_umbrella(mb, Vector3(0.92, 0.55, 0.42), 1.8, 1.15)
 	_knife_rack(mb, Vector3(-0.83, 0.7, 0.0))
-	_hanging_scale(mb, Vector3(0.92, 1.72, 0.0))
+	_hanging_scale(mb, Vector3(0.92, 1.72, 0.42))
 
 
 ## Portacuchillos (G5): una barra en la punta de la bandeja (del lado de las manijas, fuera de la tabla) con

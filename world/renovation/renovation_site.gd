@@ -116,6 +116,8 @@ func _apply_interior_look() -> void:
 		if glass:
 			RenoObject.glow_glass(glass)
 	_dress_windows(windows)
+	if local and local.kind == "shop" and bool(GameState.get_property(local_id).get("completed", false)):
+		_tile_walls()
 	for w in windows:
 		var light := OmniLight3D.new()
 		light.name = "Daylight"
@@ -180,6 +182,65 @@ func _apply_interior_look() -> void:
 	# El ambiente del interior se arma después de aplicar la calidad del día: se vuelve a aplicar
 	# para que tenga su oclusión (Media) y su luz rebotada (Alta) desde que se abre.
 	Settings.apply_world_quality()
+
+
+## Zócalo de azulejo y afiches en la pescadería (G5 y G7; n.º 8 de G0: parecía una caja blanca vacía): hasta
+## 1,2 m de alto, azulejo blanco con juntas grises y una franja turquesa arriba, en cada tramo de pared (no en la
+## puerta), y dos afiches de pescado en la pared del fondo. Una malla, solo dibujo.
+const TILE_HEIGHT := 1.2
+const TILE_SIZE := 0.2
+
+
+func _tile_walls() -> void:
+	var walls := get_node_or_null("Walls")
+	if walls == null:
+		return
+	var mb := MeshBuilder.new()
+	var white := Palette.color("cal_blanca")
+	var joint := Palette.color("zinc").lightened(0.25)
+	var trim := Palette.color("turquesa")
+	var back_wall_z := 0.0
+	for node in walls.get_children():
+		var panel := node as RenoPaintPanel
+		if panel == null:
+			continue
+		var c := to_local(panel.global_position)
+		var size: Vector3 = panel.size
+		var along_x := size.x >= size.z
+		var length := size.x if along_x else size.z
+		# Cara de adentro: hacia el centro del cuarto.
+		var inward := Vector3(0, 0, -signf(c.z)) if along_x else Vector3(-signf(c.x), 0, 0)
+		var face := c + inward * ((size.z if along_x else size.x) * 0.5 + 0.006)
+		var u := Vector3.RIGHT if along_x else Vector3.BACK
+		var rot := Vector3(0, 0, 0) if along_x else Vector3(0, PI * 0.5, 0)
+		var base := Vector3(face.x, 0.0, face.z)
+		mb.add_box(Vector3(length, TILE_HEIGHT, 0.008), base + Vector3(0, TILE_HEIGHT * 0.5, 0), white, rot)
+		mb.add_box(Vector3(length, 0.07, 0.016), base + Vector3(0, TILE_HEIGHT + 0.035, 0) + inward * 0.004, trim, rot)
+		var rows := int(TILE_HEIGHT / TILE_SIZE)
+		for r in range(1, rows):
+			mb.add_box(Vector3(length, 0.008, 0.01), base + Vector3(0, r * TILE_SIZE, 0) + inward * 0.002, joint, rot)
+		var cols := int(length / TILE_SIZE)
+		for k in range(1, cols):
+			mb.add_box(Vector3(0.008, TILE_HEIGHT, 0.01), base + u * (-length * 0.5 + k * TILE_SIZE) + Vector3(0, TILE_HEIGHT * 0.5, 0)
+				+ inward * 0.002, joint, rot)
+		if along_x and c.z < back_wall_z:
+			back_wall_z = c.z
+			mb.set_meta(&"back_face", face.z)
+	# Dos afiches en la pared del fondo: marco, fondo de color y un pescado.
+	if mb.has_meta(&"back_face"):
+		var z := float(mb.get_meta(&"back_face")) + 0.01
+		var colors: Array[Color] = [Palette.color("azul_cielo"), Palette.color("coral")]
+		var fish: Array[Color] = [Palette.color("naranja_pez"), Palette.color("azul_anil")]
+		for i in 2:
+			var x := -2.2 + i * 4.4
+			mb.add_box(Vector3(0.74, 0.54, 0.02), Vector3(x, 1.95, z), Palette.color("madera_oscura"))
+			mb.add_box(Vector3(0.66, 0.46, 0.02), Vector3(x, 1.95, z + 0.006), colors[i])
+			mb.add_sphere(1.0, Vector3(x - 0.04, 1.95, z + 0.018), fish[i], Vector3(0.2, 0.09, 0.006), 10, 4)
+			mb.add_prism(Vector3(0.12, 0.14, 0.006), Vector3(x + 0.21, 1.95, z + 0.018), fish[i], Vector3(0, 0, -PI * 0.5))
+			mb.add_sphere(0.016, Vector3(x - 0.17, 1.97, z + 0.022), white, Vector3.ONE, 6, 3)
+	if not mb.is_empty():
+		var tiles := mb.commit_to(self, "WallTiles")
+		tiles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 ## Marco, travesaños, alféizar y dos reflejos en el vidrio de cada ventana (G7): antes eran rectángulos

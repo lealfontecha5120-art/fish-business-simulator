@@ -826,6 +826,9 @@ func _test_shop_spacing() -> void:
 	var b := site.shop.spawn_passerby(false, "turista") as ShopCustomer
 	check(site.shop.browse_spots.size() < 2 or a.browse_spot.distance_to(b.browse_spot) > 0.5,
 		"dos clientes miran vitrinas distintas (%s y %s; vitrinas %s)" % [a.browse_spot, b.browse_spot, site.shop.browse_spots])
+	var tiles := site.get_node_or_null("WallTiles") as MeshInstance3D
+	check(tiles != null and tiles.find_children("*", "CollisionObject3D", true, false).is_empty(),
+		"la pescadería tiene zócalo de azulejo y afiches (G5 y G7), sin choques")
 	site.queue_free()
 	GameState.game_active = false
 	await get_tree().process_frame
