@@ -15,7 +15,7 @@
 
 ## Cómo se mide
 - **Pruebas**: `godot --headless --path . res://tests/test_runner.tscn` (una batería a la vez: dos baterías en paralelo en copias del proyecto comparten la carpeta del usuario y se pisan los archivos de prueba).
-- **Rendimiento**: `tools/arte/medir.sh` (la misma medición de la Fase 11: plaza "calle" y "llena", barrio; Forward+ y OpenGL; Media y Baja). Los FPS de verdad se miden en el PC del jugador con F3 (`docs/arte/medir_fps.md`).
+- **Rendimiento**: `tools/arte/medir.sh` (la misma medición de la Fase 11: plaza "calle" y "llena", barrio; Forward+ y OpenGL; Media y Baja). Los FPS de verdad se miden en el PC del jugador con la Prueba de rendimiento (desde G1; antes con F3, `docs/arte/medir_fps.md`).
 - **Partida completa con el robot** (nuevo, `tests/bot_campaign.tscn`): juega desde la carretilla hasta la casa en las escenas de verdad, día por día, como un jugador normal (4 s por pescado), y escribe `docs/balance/PARTIDA_ROBOT.md` con el día y el dinero de cada etapa y dónde se atasca. Corre con el tiempo del juego acelerado ×4 (el robot y los clientes hacen lo mismo; solo termina antes):
   `godot --headless --fixed-fps 60 --path . res://tests/bot_campaign.tscn -- 150 4.0 12 res://docs/balance/PARTIDA_ROBOT.md 4`
 - **Prueba de estrés** (Paso 1, D-179): el mismo robot con `estres` sigue después de la casa rotando por todos los lugares, cada noche guarda la partida, la abre en un juego "nuevo", compara que quedó igual y arma la escena de cero, y anota memoria, objetos, nodos, nodos huérfanos y tiempo por cuadro de cada día (con `seguir`, solo sigue después de la casa):
@@ -429,3 +429,89 @@ Qué dice:
 `docs/arte/antes_despues/fase12/G0/`: las 5 zonas en 4 condiciones (día, amanecer, lluvia y noche) con 6 vistas
 (puesto, mayorista, calle, tercera persona y, nuevas, trabajando en la tabla y la carretilla), los 4 interiores de día
 y de noche (con la vitrina de la pescadería) y la interfaz.
+
+#### Los 15 problemas visuales más importantes (revisor independiente)
+Ordenados por cuánto se ven al jugar y por gravedad, con el paso del bloque que los arregla:
+
+| # | Problema | Se ve | Paso |
+|---|---|---|---|
+| 1 | Los textos sobre los clientes (pedido, tipo y paciencia) se montan, se cortan en el borde y tapan caras | mucho · grave | G5 |
+| 2 | El pescado no se ve apetitoso: aletas de papel, bigotes del bagre como patas, salmón lila, montón de cápsulas que se atraviesan | mucho · grave | G5 |
+| 3 | Las personas no tienen manos ni cara con ánimo (muñones, sin boca) | mucho · grave | G4 |
+| 4 | Los clientes parecen copias (todas las vecinas con blusa salmón y pañoleta amarilla), algunas calvas, zapatos de bloque | mucho · medio | G4 |
+| 5 | La carretilla parece de cartón: hielo y tabla como bloques blancos, el palo de la sombrilla clavado en el pescado | mucho · medio | G5 |
+| 6 | Pisos de un solo color (51 % a 80 % de la mitad de abajo de la imagen) | mucho · medio | G6 |
+| 7 | Con un menú abierto, el HUD asoma cortado por los bordes del panel | mucho · medio | G6 |
+| 8 | La pescadería es una caja blanca: vitrina sin luz, pescado repetido, letrero sin letras | mucho · medio | G5 y G7 |
+| 9 | Clientes metidos unos dentro de otros (en la fila de la pescadería y en Girón) | a ratos · grave | G4 |
+| 10 | La lluvia es una neblina lechosa y el piso sigue seco | a ratos · medio | G6 y G7 |
+| 11 | Los fondos terminan en bloques (zona de pruebas al fondo del barrio, pared plana en la plaza, conos iguales en Noruega) | a ratos · medio | G6 |
+| 12 | El local en venta, la ferretería y el local abandonado siguen hechos de cajas | a ratos · medio | G6 |
+| 13 | Ventanas de los interiores como calcomanías y los interiores iguales de día y de noche | a ratos · medio | G7 |
+| 14 | Floridablanca y Noruega lavadas y grises (poco contraste) | a ratos · medio | G7 |
+| 15 | Los árboles son bolas | a ratos · leve | G6 |
+
+Lo que ya se ve bien y no se toca: el HUD en tarjetas con íconos y el aviso de abajo con la tecla dibujada; el menú
+principal y los menús sencillos; la calle del barrio de día (nada quemado); el carácter de Girón y de Noruega; la
+pizarra de precios y los letreros grandes. Legibilidad (además del n.º 1 y el n.º 7): letras muy pequeñas en la
+pescadería ("LISTA DE TAREAS", "Teléfono"), DOMICILIOS en naranja claro sobre beige, "Caneca de basura" más grande
+que los pedidos, "✓ Elegida" gris sobre gris en el resumen, la lista de zonas cortada abajo, gastos del mismo color
+que las ganancias, "No cabe" solo con rojo (sin ícono) y FISKEGROSSIST sin una línea en español. Ningún texto del
+juego sin traducir.
+
+### G1: medir en el PC real ✅
+#### Qué se hizo
+- **Prueba de rendimiento** (D-222): en Opciones del menú principal ("Prueba de rendimiento", al lado de
+  "Controles") o al abrir el juego con `-- --benchmark` o `--prueba-rendimiento`. Recorre 30 s con la cámara fija el
+  barrio, la plaza llena, Girón, Noruega con lluvia y la pescadería con clientes (siempre la misma gente, a las
+  10:00); entra a cada lugar como el juego (desde G2: carga en segundo plano y precalentado, tapado por una pantalla).
+  Mide sin límite de FPS y sin sincronización vertical. Arriba dice el lugar y los segundos que faltan; Esc o B la
+  cancelan y nada más de lo que se toque llega al juego. El informe trae FPS de promedio, el 1 % más lento, el peor cuadro, los
+  tirones (cuadros de más de 50 ms) y la carga de cada lugar, la tarjeta de video y su controlador, el procesador,
+  el sistema, la resolución (y la de la imagen 3D), la escala, el método de escalado, la calidad, la sincronización
+  vertical, el límite de FPS y si cumple la meta de esas opciones (con un margen del 2 % por el ruido de la medición). Se guarda en `rendimiento/prueba_<fecha>.txt`
+  (carpeta del juego) y "Copiar resultado" lo deja listo para pegar. No se manda nada por internet.
+- **Calidad automática la primera vez** (D-223): por la tarjeta de video y una prueba de hasta 10 s sobre el fondo
+  del menú, sin sincronización vertical; avisa arriba ("Calidad gráfica: Media, elegida para su PC. Puede cambiarla en Opciones") y se cambia en
+  Opciones. A quien ya tenía el juego no se le cambia nada.
+- **Nivel Steam Deck** (D-224): se pone solo la primera vez en la Deck: Media al 75 % con FSR 1 hasta 1280×800,
+  40 FPS, sincronización vertical y ventana sin bordes; la primera vez avisa cómo poner la pantalla a 40 Hz.
+- **Límite de FPS** (D-225): 30, 40, 60, 120 o sin límite (las opciones guardadas con 144 pasan a sin límite);
+  en pausa y en los menús, 30 como mucho (salvo el minijuego de precisión y el modo construir); minimizado, 10.
+- `docs/arte/medir_fps.md` explica cómo correr la prueba, qué dice y qué enviar.
+
+#### Pruebas nuevas (`tests/graficos_tests.gd`)
+Límite de FPS con pausa, menús y ventana minimizada; migración de la lista de FPS de antes; calidad automática
+(qué calidad sugiere cada tarjeta, cuándo sostiene la meta y qué decide con lo medido); nivel Steam Deck; el informe
+en español y en inglés; un recorrido corto por los cinco lugares; el botón solo en el menú principal.
+
+#### Capturas
+`docs/arte/antes_despues/fase12/G1/`: la tarjeta de la calidad automática mientras mide y el aviso después, el aviso
+de arriba durante la prueba y el informe, en español y en inglés (con ventana en el servidor; allí, como la tarjeta
+es por software, elige Baja al 75 %).
+
+#### Rendimiento
+No cambia lo que se dibuja en el juego (la prueba es una escena aparte): las llamadas de dibujo y la CPU por cuadro
+quedan como en G0.
+
+#### Revisión independiente
+**Ronda 1: no pasa** (dos altos y cinco medios). Todo corregido:
+- **Alto**: Esc no cancelaba la prueba: abría la pausa del lugar, el juego quedaba en pausa (los lugares siguientes
+  se medían con la gente quieta) y al volver el menú principal no respondía; saliendo por la pausa quedaba sin tope
+  de FPS. Ahora un nodo al final de la raíz recibe todo antes que nadie: Esc o B cancelan y nada más llega al juego
+  (Tab, el modo construir...); mientras mide nada pausa; al salir por donde sea se quita la pausa, el tope forzado y
+  la medición, y el menú principal nunca empieza en pausa. La ayuda de teclas del lugar ("Esc: pausa") se oculta.
+- **Alto**: la calidad automática medía con la sincronización vertical de fábrica: con una pantalla de 60 Hz nunca
+  pasaba de 60 y quedaba Baja en casi cualquier PC. Ahora mide sin ella; si la pantalla no deja apagarla, sostener
+  su frecuencia cuenta.
+- **Medios**: el ratón quedaba escondido en el informe; Opciones mostraba la calidad de antes de la calidad
+  automática (ahora cada control vuelve a leer su opción al abrir); los 30 FPS de la pausa también caían en el
+  minijuego de precisión (la aguja saltaba el doble) y en el modo construir; el informe decía "no cumple" a un PC
+  clavado a 60 con 59,9 (ahora mide sin sincronización vertical y con un margen del 2 %); la Deck a 60 Hz con 40 FPS va
+  a tirones (ahora un aviso, la primera vez, dice cómo poner 40 Hz).
+- **Bajos**: las RX Vega 56/64 (dedicadas) empezaban en Baja; el aviso no decía que también bajó la escala 3D; la meta
+  decía "calidad Media" aunque se probara en Alta; minimizado (5 FPS) el juego andaba al 67 % (ahora 10); "núcleos"
+  eran hilos; una traducción con los "%" mal dejaba el informe vacío (ahora sale con un formato de respaldo).
+- Pruebas nuevas: cancelar con Esc (y que Tab no abra nada), salir por donde sea sin dejar pausa ni tope, el menú
+  principal sin pausa, Opciones al día, el minijuego y el modo construir sin los 30 FPS, minimizado sin atrasarse, el
+  margen de la meta, los "%" de cada traducción del informe, las Vega y la pantalla de 60 Hz.

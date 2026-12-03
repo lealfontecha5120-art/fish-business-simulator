@@ -31,6 +31,8 @@ var _pips: Pips
 
 
 func _init() -> void:
+	# Pausa el juego pero es de reflejos: con 30 FPS la aguja saltaba el doble y era más difícil (G1).
+	add_to_group(Settings.FULL_FPS_GROUP)
 	panel_width = 760.0
 
 

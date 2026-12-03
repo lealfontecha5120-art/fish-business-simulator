@@ -901,18 +901,19 @@ PERF_PLACE_NORUEGA,Noruega con lluvia,Norway in the rain
 PERF_PLACE_SHOP,Pescadería con clientes,Fish shop with customers
 PERF_REPORT_TITLE,Fish Business Simulator v%s · Prueba de rendimiento · %s,Fish Business Simulator v%s · Performance test · %s
 PERF_REPORT_GPU,"Tarjeta de video: %s (%s, %s) · controlador: %s","Graphics card: %s (%s, %s) · driver: %s"
-PERF_REPORT_CPU,Procesador: %s núcleos · sistema: %s,CPU: %s cores · system: %s
+PERF_REPORT_CPU,Procesador: %s hilos · sistema: %s,CPU: %s threads · system: %s
 PERF_REPORT_SETTINGS,"Opciones: %s · resolución %s (3D %s, escala %d %%, escalado: %s) · calidad %s · sincronización vertical: %s · límite de FPS: %s","Settings: %s · resolution %s (3D %s, scale %d%%, upscaling: %s) · quality %s · VSync: %s · FPS limit: %s"
 PERF_SCALING_NONE,ninguno,none
 PERF_SCALING_BILINEAR,básico,basic
 PERF_SCALING_FSR1,AMD FSR 1,AMD FSR 1
 PERF_SCALING_FSR2,AMD FSR 2,AMD FSR 2
+PERF_REPORT_MEASURED,Durante la prueba: sin límite de FPS y sin sincronización vertical (mide lo que da el PC).,During the test: no FPS limit and no VSync (it measures what the PC can do).
 PERF_YES,sí,on
 PERF_NO,no,off
 PERF_REPORT_HEADER,Resultados (%d s en cada lugar):,Results (%d s per place):
 PERF_REPORT_ROW,• %s: %.1f FPS de promedio · 1 %% más lento %.1f FPS · peor cuadro %.1f ms · tirones %d · carga %.1f s,• %s: %.1f FPS average · 1%% low %.1f FPS · worst frame %.1f ms · stutters %d · load %.1f s
 PERF_REPORT_TOTAL,• En total: %.1f FPS de promedio · 1 %% más lento (el peor lugar) %.1f FPS · peor cuadro %.1f ms · tirones %d,• Overall: %.1f FPS average · 1%% low (worst place) %.1f FPS · worst frame %.1f ms · stutters %d
-PERF_GOAL_PC,"Meta del PC mínimo (calidad Media, 1080p): %.0f FPS de promedio, el 1 %% más lento sobre %.0f y ningún tirón.","Minimum PC goal (Medium quality, 1080p): %.0f FPS average, 1%% low above %.0f and no stutters."
+PERF_GOAL_PC,"Meta: %.0f FPS de promedio, el 1 %% más lento sobre %.0f y ningún tirón (la del PC mínimo con calidad Media a 1080p).","Goal: %.0f FPS average, 1%% low above %.0f and no stutters (the minimum PC's goal at Medium quality, 1080p)."
 PERF_GOAL_DECK,Meta de la Steam Deck: %.0f FPS estables (el 1 %% más lento sobre %.0f) y ningún tirón.,Steam Deck goal: a steady %.0f FPS (1%% low above %.0f) and no stutters.
 PERF_GOAL_LOW,"Meta de la calidad Baja (720p, gráficos integrados): jugable, %.0f FPS de promedio y el 1 %% más lento sobre %.0f.","Low quality goal (720p, integrated graphics): playable, %.0f FPS average and 1%% low above %.0f."
 PERF_GOAL_MET,Resultado: cumple la meta.,Result: meets the goal.
@@ -925,4 +926,6 @@ PERF_COPIED,¡Copiado!,Copied!
 PERF_BACK,Volver al menú,Back to menu
 AUTO_QUALITY_RUNNING,Ajustando la calidad gráfica para su PC (unos segundos)…,Adjusting the graphics quality for your PC (a few seconds)…
 AUTO_QUALITY_DONE,"Calidad gráfica: %s, elegida para su PC. Puede cambiarla en Opciones.","Graphics quality: %s, chosen for your PC. You can change it in Options."
+AUTO_QUALITY_DONE_SCALE,"Calidad gráfica: %s, con la escala 3D al 75 %% y AMD FSR 1, elegida para su PC. Puede cambiarla en Opciones.","Graphics quality: %s, with the 3D scale at 75%% and AMD FSR 1, chosen for your PC. You can change it in Options."
+DECK_PRESET_NOTICE,"Nivel Steam Deck: calidad Media al 75 % con AMD FSR 1 y 40 FPS. Para que vayan parejos, ponga la pantalla a 40 Hz en el menú de acceso rápido (botón …) → Rendimiento.","Steam Deck level: Medium quality at 75% with AMD FSR 1 and 40 FPS. For smooth frames, set the screen to 40 Hz in the Quick Access Menu (… button) → Performance."
 LOADING,Cargando…,Loading…

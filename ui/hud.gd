@@ -565,6 +565,14 @@ func _update_tutorial() -> void:
 	_tutorial.text = tr("TUTORIAL_PROGRESS") % [current + 1, TUTORIAL_STEPS.size()]
 
 
+## Oculta la ayuda de teclas sin cambiar lo que eligió el jugador (la Prueba de rendimiento, G1: ahí Esc
+## cancela la prueba, no pausa).
+func hide_key_help() -> void:
+	_help.visible = false
+	_help_card.visible = false
+	_place_cards()
+
+
 ## Ayuda de teclas completa o recogida en una línea (F1). El día 1 empieza completa; después, recogida.
 func set_help_full(full: bool) -> void:
 	_help_full = full

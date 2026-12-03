@@ -14,6 +14,9 @@ var allow_performance_test := false
 const WIDE_LAYOUT_WIDTH := 1600.0
 
 var _first_control: Control
+## Cada control vuelve a leer su opción al abrir el menú (G1, ronda 1: después de la calidad automática,
+## Opciones mostraba la calidad de antes).
+var _refreshers: Array[Callable] = []
 var _controls: ControlsPanel
 var _grid: GridContainer
 var _panel: Control
@@ -118,10 +121,17 @@ func _on_visibility_changed() -> void:
 		# Si se cierran las opciones (por ejemplo con Start), el panel de teclas también.
 		_controls.visible = false
 	if visible:
+		refresh_values()
 		_fit_layout()
 		UIStyle.appear(self)
 	if visible and _first_control:
 		UIStyle.focus_later(_first_control)
+
+
+## Pone cada control con el valor guardado de su opción (sin volver a guardarla).
+func refresh_values() -> void:
+	for r in _refreshers:
+		r.call()
 
 
 ## Dos pares de opciones por fila si caben; si no (por ejemplo, con la interfaz al 140 %),
@@ -171,6 +181,10 @@ func _add_option(grid: GridContainer, label_key: String, setting: String,
 		Settings.set_value(setting, values[index] if not values.is_empty() else index))
 	grid.add_child(ob)
 	_remember_first(ob)
+	# `selected` no avisa (item_selected solo sale cuando lo cambia el jugador): no se vuelve a guardar.
+	_refreshers.append(func() -> void:
+		var now: Variant = Settings.get_value(setting)
+		ob.selected = values.find(now) if not values.is_empty() else int(now))
 
 
 func _add_check(grid: GridContainer, label_key: String, setting: String) -> void:
@@ -180,6 +194,7 @@ func _add_check(grid: GridContainer, label_key: String, setting: String) -> void
 	check.toggled.connect(func(on: bool) -> void: Settings.set_value(setting, on))
 	grid.add_child(check)
 	_remember_first(check)
+	_refreshers.append(func() -> void: check.set_pressed_no_signal(bool(Settings.get_value(setting))))
 
 
 ## Deslizador con su valor a la derecha. `display_mult` permite mostrar,
@@ -219,3 +234,6 @@ func _add_slider(grid: GridContainer, label_key: String, setting: String,
 	row.add_child(value_label)
 	grid.add_child(row)
 	_remember_first(slider)
+	_refreshers.append(func() -> void:
+		slider.set_value_no_signal(float(Settings.get_value(setting)))
+		value_label.text = fmt % (slider.value * display_mult))

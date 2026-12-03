@@ -28,6 +28,11 @@ var _latest := -1
 func _ready() -> void:
 	# Un menú: se dibuja a 30 FPS como la pausa (Settings, G1).
 	add_to_group("menu_screen")
+	# Nunca empieza en pausa (G1, ronda 1: si se llegaba desde una escena que quedó en pausa, el menú no
+	# respondía) ni con una medición a medias.
+	get_tree().paused = false
+	if Settings.measuring:
+		Settings.end_measuring()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Audio.play_music("cumbia")
 	Audio.play_ambience("")
@@ -123,6 +128,10 @@ func _ready() -> void:
 		start_performance_test.call_deferred()
 	elif not bool(Settings.get_value("auto_quality_done")) and backdrop:
 		_run_auto_quality.call_deferred()
+	elif Settings.deck_preset_applied:
+		# La primera vez en la Steam Deck: qué nivel quedó y cómo lograr 40 FPS parejos (G1, ronda 1).
+		Settings.deck_preset_applied = false
+		_show_notice(tr("DECK_PRESET_NOTICE"), 14.0)
 
 
 func _add_button(column: VBoxContainer, key: String, action: Callable) -> Button:
@@ -409,12 +418,20 @@ func _run_auto_quality() -> void:
 	show_auto_quality_notice(q)
 
 
-## Aviso de la calidad elegida (unos segundos arriba, sin tapar el menú).
+## Aviso de la calidad elegida (unos segundos arriba, sin tapar el menú). Si también se bajó la escala 3D,
+## lo dice.
 func show_auto_quality_notice(quality: int) -> void:
+	var key := "AUTO_QUALITY_DONE_SCALE" if AutoQuality.last_lower_scale else "AUTO_QUALITY_DONE"
+	_show_notice(tr(key) % tr(Settings.QUALITY_KEYS[clampi(quality, 0, 3)]), 10.0)
+
+
+func _show_notice(text: String, seconds: float) -> void:
 	var notice := Label.new()
 	notice.name = "AutoQualityNotice"
 	notice.theme = UIStyle.get_theme()
-	notice.text = tr("AUTO_QUALITY_DONE") % tr(Settings.QUALITY_KEYS[clampi(quality, 0, 3)])
+	notice.text = text
+	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	notice.custom_minimum_size.x = minf(1100.0, get_viewport_rect().size.x - 64.0)
 	notice.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	notice.set_anchors_and_offsets_preset(PRESET_CENTER_TOP)
@@ -425,6 +442,6 @@ func show_auto_quality_notice(quality: int) -> void:
 	notice.modulate = UIStyle.COLOR_HIGHLIGHT
 	add_child(notice)
 	var tween := notice.create_tween()
-	tween.tween_interval(10.0)
+	tween.tween_interval(seconds)
 	tween.tween_property(notice, "modulate:a", 0.0, 1.0)
 	tween.tween_callback(notice.queue_free)

@@ -39,6 +39,8 @@ var _furniture_root: Node3D
 
 
 func setup(p_site: RenovationSite) -> void:
+	# Pausa el juego pero se maneja con las manos: no se baja a 30 FPS (Settings.FULL_FPS_GROUP, G1).
+	add_to_group(Settings.FULL_FPS_GROUP)
 	site = p_site
 	local = site.local
 	process_mode = Node.PROCESS_MODE_ALWAYS

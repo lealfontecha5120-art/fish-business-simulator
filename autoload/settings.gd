@@ -26,7 +26,12 @@ const OLD_FPS_LIMITS: Array[int] = [30, 60, 120, 144, 0]
 ## En pausa y en los menús el juego no pasa de esto (gasta menos y calienta menos) y, con la ventana
 ## minimizada, casi no dibuja (Fase 12, G1).
 const MENU_FPS := 30
-const MINIMIZED_FPS := 5
+## Minimizado: 10 y no menos (G1, ronda 1): con 5, la física (60 pasos por segundo, como mucho 8 por cuadro)
+## no alcanzaba y el juego andaba al 67 % mientras la ventana estaba minimizada.
+const MINIMIZED_FPS := 10
+## Menús y modos que pausan el juego pero se juegan con las manos (el minijuego de precisión, el modo
+## construir): con ellos abiertos no se baja a 30 FPS (cambiaría la dificultad del minijuego).
+const FULL_FPS_GROUP := "full_fps"
 
 ## Claves de traducción de cada nivel de calidad (mismo orden que Quality).
 const QUALITY_KEYS: Array[String] = [
@@ -106,6 +111,10 @@ var values := DEFAULTS.duplicate()
 ## Tope de FPS que manda sobre todo lo demás mientras se mide (prueba de rendimiento, calidad
 ## automática): -1 = ninguno, 0 = sin límite.
 var fps_cap_override := -1
+## Se está midiendo (begin_measuring): sin tope de FPS y sin sincronización vertical.
+var measuring := false
+## El nivel Steam Deck se acaba de poner (la primera vez en la Deck): el menú principal lo avisa una vez.
+var deck_preset_applied := false
 ## El tope de FPS de la opción (0 = sin límite); el que se aplica depende de si hay pausa o menús.
 var _user_max_fps := 0
 
@@ -128,10 +137,37 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	var wanted := effective_max_fps(_user_max_fps, get_tree().paused or _in_menu_screen(), _window_minimized(),
-		fps_cap_override)
+	var wanted := effective_max_fps(_user_max_fps, _menu_or_pause(), _window_minimized(), fps_cap_override)
 	if Engine.max_fps != wanted:
 		Engine.max_fps = wanted
+
+
+## En pausa o en un menú, salvo con algo abierto que se juega con las manos (FULL_FPS_GROUP).
+func _menu_or_pause() -> bool:
+	if not (get_tree().paused or _in_menu_screen()):
+		return false
+	for node in get_tree().get_nodes_in_group(FULL_FPS_GROUP):
+		if node.get("active") == true or (node is CanvasItem and (node as CanvasItem).is_visible_in_tree()):
+			return false
+	return true
+
+
+## Para medir (la Prueba de rendimiento y la calidad automática): sin tope de FPS y sin sincronización
+## vertical, así se mide lo que da el PC y no lo que deja la pantalla (con 60 Hz nunca pasaría de 60).
+func begin_measuring() -> void:
+	measuring = true
+	fps_cap_override = 0
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+
+
+## Vuelve el tope y la sincronización vertical de las opciones.
+func end_measuring() -> void:
+	measuring = false
+	fps_cap_override = -1
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_vsync_mode(
+			DisplayServer.VSYNC_ENABLED if get_value("vsync") else DisplayServer.VSYNC_DISABLED)
 
 
 ## El tope de FPS que se aplica: el de la opción; en pausa y en los menús, 30 como mucho; con la ventana
@@ -286,6 +322,7 @@ static func is_steam_deck() -> bool:
 ## la pantalla, con tope de 40 FPS (la Deck puede poner su pantalla a 40 Hz y así van parejos) y la
 ## sincronización vertical encendida. Cuenta como la calidad automática de la primera vez.
 func apply_steam_deck_preset() -> void:
+	deck_preset_applied = true
 	values["quality"] = Quality.MEDIUM
 	values["render_scale"] = 0.75
 	values["upscaler"] = Upscaler.FSR1
@@ -330,16 +367,16 @@ func apply_all() -> void:
 func _apply_window() -> void:
 	_user_max_fps = FPS_LIMITS[int(get_value("fps_limit_index"))]
 	if is_inside_tree():
-		Engine.max_fps = effective_max_fps(_user_max_fps, get_tree().paused or _in_menu_screen(),
-			_window_minimized(), fps_cap_override)
+		Engine.max_fps = effective_max_fps(_user_max_fps, _menu_or_pause(), _window_minimized(), fps_cap_override)
 	if DisplayServer.get_name() == "headless":
 		return
 	var wanted := window_mode_for(int(get_value("window_mode")), DisplayServer.window_get_mode())
 	# Solo se cambia si hace falta: así mover un deslizador no parpadea ni restaura una ventana maximizada.
 	if wanted != DisplayServer.window_get_mode():
 		DisplayServer.window_set_mode(wanted)
+	# Mientras se mide, sin sincronización vertical (ver begin_measuring).
 	DisplayServer.window_set_vsync_mode(
-		DisplayServer.VSYNC_ENABLED if get_value("vsync") else DisplayServer.VSYNC_DISABLED)
+		DisplayServer.VSYNC_ENABLED if get_value("vsync") and not measuring else DisplayServer.VSYNC_DISABLED)
 
 
 ## El modo de ventana que corresponde a la opción. En "ventana", una ventana maximizada o

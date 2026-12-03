@@ -40,6 +40,8 @@ static func pause_offscreen(p: CPUParticles3D, reach: AABB) -> void:
 ## por la señal y, cada cuarto de segundo, mira si quedó más lejos de lo que se dibuja.
 class OnScreenPause extends VisibleOnScreenNotifier3D:
 	const CHECK_SECONDS := 0.25
+	## Sin pantalla, todas andan (las pruebas que revisan el pausado lo apagan un momento).
+	static var headless_always_on := true
 	var _check := 0.0
 
 	func _ready() -> void:
@@ -58,6 +60,12 @@ class OnScreenPause extends VisibleOnScreenNotifier3D:
 	func _update() -> void:
 		var p := get_parent() as GeometryInstance3D
 		if p == null:
+			return
+		# Sin pantalla nada está "en pantalla": se dejan andar todas (la medición de CPU mide lo peor, como
+		# en G0; G2, ronda 1).
+		if headless_always_on and DisplayServer.get_name() == "headless":
+			if p.process_mode != Node.PROCESS_MODE_INHERIT:
+				p.process_mode = Node.PROCESS_MODE_INHERIT
 			return
 		var on := is_on_screen()
 		if on and p.visibility_range_end > 0.0:

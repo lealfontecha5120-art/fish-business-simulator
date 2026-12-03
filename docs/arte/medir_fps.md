@@ -10,11 +10,12 @@ pegar el resultado en el chat.
 1. Cierre otros programas pesados (navegador con videos, juegos, grabadores).
 2. Abra el juego y vaya a **Opciones** desde el menú principal. Para medir el PC mínimo deje:
    - **Modo de ventana**: Pantalla completa (a 1080p si su pantalla es más grande, para comparar con la meta).
-   - **Calidad gráfica**: Media, **Escala de resolución 3D**: 100 % y **Sincronización vertical**: apagada
-     (la prueba quita sola el límite de FPS mientras mide; la sincronización vertical sí cuenta).
+   - **Calidad gráfica**: Media y **Escala de resolución 3D**: 100 % (la prueba quita sola el límite de FPS y la
+     sincronización vertical mientras mide, y las vuelve a poner al terminar).
 3. Pulse **Prueba de rendimiento**. Tarda unos 3 minutos: recorre cinco lugares, 30 segundos cada uno,
    siempre con la misma cámara: el barrio, la plaza de mercado llena, Girón, Noruega con lluvia y la
-   pescadería con clientes. **Esc** la cancela.
+   pescadería con clientes. **Esc** (o **B** en el mando) la cancela; mientras mide, nada más de lo que se toque
+   cambia lo que se ve.
 4. Al final sale el resultado: pulse **Copiar resultado** y péguelo en el chat. También queda guardado en
    un archivo de texto (la ruta sale debajo del resultado, en la carpeta `rendimiento` del juego).
 
@@ -29,7 +30,7 @@ Destino). El `--` va antes porque Godot usa `--benchmark` para otra cosa; tambi�
   escala 3D, el método de escalado, la calidad, la sincronización vertical y el límite de FPS.
 - Si cumple la meta de esas opciones:
   - **PC mínimo** (GTX 1050, calidad Media a 1080p): 60 FPS de promedio, el 1 % más lento por encima de 45 y
-    ningún tirón.
+    ningún tirón (hasta un 2 % por debajo todavía cumple: es el ruido de la medición).
   - **Steam Deck** (su propio nivel): 40 FPS estables.
   - **Calidad Baja** (720p con gráficos integrados, como Intel UHD 620 o Radeon Vega 8): jugable.
 
@@ -38,8 +39,9 @@ Destino). El `--` va antes porque Godot usa `--benchmark` para otra cosa; tambi�
   Alta) según la tarjeta de video y esa medición; avisa cuál eligió y se puede cambiar en Opciones.
 - En la Steam Deck elige el nivel **Steam Deck**: calidad Media dibujada al 75 % y agrandada con AMD FSR 1
   hasta los 1280×800 de la pantalla, con tope de 40 FPS. Para que vaya parejo, ponga la pantalla de la Deck
-  a 40 Hz (botón ··· → Rendimiento → Frecuencia de actualización).
-- En pausa y en los menús el juego no pasa de 30 FPS, y con la ventana minimizada casi no dibuja.
+  a 40 Hz (botón ··· → Rendimiento → Frecuencia de actualización); el juego lo avisa la primera vez.
+- En pausa y en los menús el juego no pasa de 30 FPS (salvo el minijuego de precisión y el modo construir, que se
+  juegan con el juego en pausa), y con la ventana minimizada casi no dibuja (10 FPS).
 
 ## Si no llega a la meta
 Pegue el resultado en el chat tal cual: con él se ajusta el juego (se baja primero lo que menos se nota) y la

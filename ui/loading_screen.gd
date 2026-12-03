@@ -20,6 +20,9 @@ signal loaded
 
 ## true mientras la pantalla tapa la escena.
 static var busy := false
+## Desde cuándo (ms). Una carga que lleva más de STALE_MS ya no frena otro cambio de escena: nunca se traba.
+static var _busy_since := 0
+const STALE_MS := 30000
 
 var target_path := ""
 var _bar: ProgressBar
@@ -28,8 +31,13 @@ var _root: Control
 
 ## Cambia a la escena de `path` con la pantalla de carga.
 static func change_scene(tree: SceneTree, path: String) -> void:
-	if DisplayServer.get_name() == "headless" or busy:
+	if DisplayServer.get_name() == "headless":
 		tree.change_scene_to_file(path)
+		return
+	if busy and Time.get_ticks_msec() - _busy_since < STALE_MS:
+		# Ya se está cargando un lugar: el segundo pedido se ignora (G2, ronda 1: antes cambiaba de escena
+		# directo y los dos lugares empezaban el día, cobrando el permiso dos veces).
+		push_warning("LoadingScreen: ya se está cargando un lugar; no se cambia a %s" % path)
 		return
 	var screen := LoadingScreen.new()
 	screen.target_path = path
@@ -63,10 +71,13 @@ static func warm_up(tree: SceneTree, scene: Node, frames := WARM_FRAMES, progres
 		if progress.is_valid():
 			progress.call(float(i + 1) / frames)
 	Warmup.finish(warm)
+	# Y una vuelta de la cámara: lo que hay alrededor (G2).
+	await Warmup.look_around(tree, scene)
 
 
 func _ready() -> void:
 	busy = true
+	_busy_since = Time.get_ticks_msec()
 	layer = 110
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().paused = true
@@ -152,6 +163,14 @@ func _finish() -> void:
 			menu_open = true
 	get_tree().paused = menu_open
 	loaded.emit()
+
+
+## Si la pantalla sale antes de terminar (no debería), no deja la carga marcada ni el juego en pausa.
+func _exit_tree() -> void:
+	if busy:
+		busy = false
+		if get_tree():
+			get_tree().paused = false
 
 
 ## Si algo falla al cargar en segundo plano, se cambia de escena como antes (nunca se queda trabado).

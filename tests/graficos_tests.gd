@@ -35,8 +35,11 @@ func _test_fps_limits() -> void:
 		"jugando, manda la opción")
 	check(Settings.effective_max_fps(0, true, false) == 30 and Settings.effective_max_fps(120, true, false) == 30
 		and Settings.effective_max_fps(30, true, false) == 30, "en pausa y en los menús, 30 como mucho")
-	check(Settings.effective_max_fps(0, false, true) == Settings.MINIMIZED_FPS and Settings.MINIMIZED_FPS <= 5,
-		"con la ventana minimizada casi no dibuja (%d FPS)" % Settings.MINIMIZED_FPS)
+	var steps := int(ProjectSettings.get_setting("physics/common/max_physics_steps_per_frame", 8))
+	var ticks := int(ProjectSettings.get_setting("physics/common/physics_ticks_per_second", 60))
+	check(Settings.effective_max_fps(0, false, true) == Settings.MINIMIZED_FPS and Settings.MINIMIZED_FPS <= 15
+		and Settings.MINIMIZED_FPS * steps >= ticks,
+		"con la ventana minimizada casi no dibuja (%d FPS) y el juego no se atrasa (la física alcanza)" % Settings.MINIMIZED_FPS)
 	check(Settings.effective_max_fps(30, true, true, 0) == 0, "mientras se mide (prueba de rendimiento), sin tope")
 	# En el juego: la pausa baja a 30 y al seguir vuelve el de la opción.
 	var old_index := int(Settings.get_value("fps_limit_index"))
@@ -49,6 +52,24 @@ func _test_fps_limits() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	check(paused_fps == 30 and Engine.max_fps == 0, "con el juego en pausa va a 30 FPS y al seguir vuelve a sin límite (%d → %d)" % [paused_fps, Engine.max_fps])
+	# El minijuego de precisión y el modo construir pausan el juego pero se juegan: no bajan a 30.
+	var minigame := Control.new()
+	minigame.add_to_group(Settings.FULL_FPS_GROUP)
+	add_child(minigame)
+	get_tree().paused = true
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var game_fps := Engine.max_fps
+	minigame.visible = false
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var hidden_fps := Engine.max_fps
+	get_tree().paused = false
+	minigame.free()
+	var build := BuildMode.new()
+	check(game_fps == 0 and hidden_fps == 30 and TimingMinigame.new().is_in_group(Settings.FULL_FPS_GROUP),
+		"con el minijuego o el modo construir abiertos no se baja a 30 FPS (%d; cerrado: %d)" % [game_fps, hidden_fps])
+	build.free()
 	Settings.set_value("fps_limit_index", old_index)
 
 
@@ -169,6 +190,30 @@ func _test_performance_report() -> void:
 	var en := PerformanceTest.build_report(good, info)
 	TranslationServer.set_locale("es")
 	check(en.contains("Graphics card") and en.contains("worst frame") and not en.contains("Tarjeta"), "el informe también sale en inglés")
+	# Una pantalla de 59,94 Hz o un cuadro tarde no hacen "no cumple" a un PC que va a 60.
+	var at_60 := good.duplicate(true)
+	at_60[0]["avg"] = 59.9
+	at_60[1]["avg"] = 59.9
+	check(PerformanceTest.build_report(at_60, info).contains(tr("PERF_GOAL_MET"))
+		and not PerformanceTest.meets_goal(PerformanceTest.goal_for(Settings.Quality.MEDIUM, false), 55.0, 50.0, 0),
+		"a 59,9 FPS cumple (margen del 2 %) y a 55 no")
+	check(text.contains(tr("PERF_REPORT_MEASURED")) and not text.contains("núcleos"),
+		"dice que se midió sin límite de FPS ni sincronización vertical (y hilos, no núcleos)")
+	# Una traducción con los "%" mal no deja el informe vacío.
+	check(PerformanceTest.placeholder_count("%s: %.1f FPS · 1 %% más lento %.1f") == 3
+		and PerformanceTest.format_line("CLAVE_SIN_TRADUCCION", ["A", 1.5]).contains("1.5")
+		and PerformanceTest.format_line("PERF_REPORT_HEADER", [30]).contains("30"),
+		"si una traducción trae mal los %, el renglón sale igual (formato de respaldo)")
+	var all_ok := true
+	for loc in ["es", "en"]:
+		TranslationServer.set_locale(loc)
+		for key: String in PerformanceTest.FALLBACK_FORMATS:
+			var expected := PerformanceTest.placeholder_count(PerformanceTest.FALLBACK_FORMATS[key])
+			if PerformanceTest.placeholder_count(tr(key)) != expected:
+				all_ok = false
+				print("   %s (%s) no tiene %d valores" % [key, loc, expected])
+	TranslationServer.set_locale("es")
+	check(all_ok, "las traducciones del informe tienen los mismos valores que su formato (español e inglés)")
 
 
 ## La prueba corre los cinco lugares (aquí, en un instante cada uno), guarda el informe y no toca la partida.
@@ -192,12 +237,57 @@ func _test_performance_run() -> void:
 	if panel:
 		panel.copy_report()
 		check(panel.copy_button.text == "PERF_COPIED", "al copiar, el botón lo dice")
-	check(not GameState.quick_test and Settings.fps_cap_override == -1, "al terminar deja todo como estaba (sin tope forzado)")
+	check(not GameState.quick_test and Settings.fps_cap_override == -1 and not Settings.measuring and not get_tree().paused,
+		"al terminar deja todo como estaba (sin tope forzado, sin pausa)")
 	if test.report_path != "":
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(test.report_path))
 	test.queue_free()
 	await get_tree().process_frame
 	GameState.new_game()
+	await _test_performance_cancel()
+
+
+## Esc cancela la prueba aunque el lugar tenga su pausa: nada de lo que se toca llega al juego y, al salir
+## por donde sea, no queda pausa, tope de FPS forzado ni el ratón escondido.
+func _test_performance_cancel() -> void:
+	print("-- Gráficos G1: cancelar la prueba de rendimiento")
+	var test: PerformanceTest = load(PerformanceTest.SCENE_PATH).instantiate()
+	test.tour_seconds = 30.0
+	test.exit_to_menu = false
+	add_child(test)
+	for i in 600:
+		await get_tree().process_frame
+		if test._site != null and not test._cover.visible:
+			break
+	check(test._site != null and Settings.measuring, "la prueba corre (sin tope ni sincronización vertical)")
+	var guard := get_tree().root.get_node_or_null("PruebaRendimientoEntrada")
+	check(guard != null and guard.get_index() == get_tree().root.get_child_count() - 1,
+		"lo que se toca llega primero a la prueba (va de último en la raíz)")
+	# Tab (el mapa) no llega al lugar.
+	var tab := InputEventKey.new()
+	tab.keycode = KEY_TAB
+	tab.physical_keycode = KEY_TAB
+	tab.pressed = true
+	get_viewport().push_input(tab)
+	await get_tree().process_frame
+	check(not get_tree().paused, "Tab y las demás teclas no abren nada en el lugar")
+	var esc := InputEventAction.new()
+	esc.action = "pause"
+	esc.pressed = true
+	get_viewport().push_input(esc)
+	await get_tree().process_frame
+	check(test._cancelled and not get_tree().paused, "Esc cancela la prueba (no abre la pausa del lugar)")
+	# Al salir de la escena (aquí, quitándola) todo vuelve a la normalidad.
+	get_tree().paused = true
+	Settings.fps_cap_override = 0
+	test.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(not get_tree().paused and Settings.fps_cap_override == -1 and not Settings.measuring and not GameState.quick_test
+		and get_tree().root.get_node_or_null("PruebaRendimientoEntrada") == null,
+		"al salir por donde sea: sin pausa, sin tope forzado y sin el guardián de la entrada")
+	GameState.new_game()
+	GameState.game_active = false
 
 
 ## El botón de la prueba está en Opciones del menú principal (no en la pausa) y el menú cuenta como menú.
@@ -228,6 +318,39 @@ func _test_menus_for_performance() -> void:
 		"el menú principal cuenta como menú (30 FPS) y sin la opción de la línea de comandos no empieza la prueba")
 	menu.queue_free()
 	await get_tree().process_frame
+	# Si se llega al menú principal desde una escena que quedó en pausa, el menú responde igual.
+	get_tree().paused = true
+	var menu2: Node = load("res://ui/main_menu.tscn").instantiate()
+	add_child(menu2)
+	await get_tree().process_frame
+	check(not get_tree().paused, "el menú principal nunca empieza en pausa")
+	menu2.queue_free()
+	await get_tree().process_frame
+	# Opciones muestra lo guardado aunque haya cambiado con el menú ya armado (la calidad automática).
+	var opts := OptionsMenu.new()
+	add_child(opts)
+	await get_tree().process_frame
+	opts.visible = false
+	var old_q := int(Settings.get_value("quality"))
+	var new_q := Settings.Quality.LOW if old_q != Settings.Quality.LOW else Settings.Quality.HIGH
+	Settings.values["quality"] = new_q
+	opts.visible = true
+	await get_tree().process_frame
+	var quality_box := opts._first_control as OptionButton
+	check(quality_box != null and quality_box.selected == new_q, "al abrir Opciones se ve la calidad que quedó (no la de antes)")
+	Settings.values["quality"] = old_q
+	opts.free()
+	# Las Vega integradas empiezan en Baja; las RX Vega 56 y 64 (dedicadas), no.
+	var L := Settings.Quality.LOW
+	check(AutoQuality.suggested(RenderingDevice.DEVICE_TYPE_OTHER, "AMD Radeon RX Vega 64") != L
+		and AutoQuality.suggested(RenderingDevice.DEVICE_TYPE_OTHER, "Radeon RX Vega 56") != L
+		and AutoQuality.suggested(RenderingDevice.DEVICE_TYPE_OTHER, "AMD Radeon(TM) Vega 8 Graphics") == L
+		and AutoQuality.suggested(RenderingDevice.DEVICE_TYPE_OTHER, "AMD Radeon RX Vega 10 Graphics") == L,
+		"las Vega integradas van a Baja y las RX Vega 56/64 no")
+	# Con una pantalla de 60 Hz que no deja apagar la sincronización vertical, sostener 60 cuenta.
+	check(AutoQuality.sustains(59.8, 50.0, 60.0) and not AutoQuality.sustains(59.8, 50.0) and not AutoQuality.sustains(50.0, 40.0, 60.0)
+		and AutoQuality.decide({Settings.Quality.MEDIUM: {"avg": 59.9, "low": 48.0}}, 60.0).quality == Settings.Quality.MEDIUM,
+		"con 60 Hz y 60 FPS clavados queda la calidad probada (no Baja)")
 
 
 # --- G2 ----------------------------------------------------------------------------
@@ -305,6 +428,14 @@ func _test_warmup() -> void:
 		and site.spawner.customers.size() == people, "la muestra no cambia nada del juego (dinero, carretilla, gente)")
 	Warmup.finish(null)
 	check(true, "quitar una muestra que no hay no falla")
+	# La vuelta de la cámara deja la cámara (y al jugador) como estaban.
+	# (el jugador puede asentarse con la física mientras tanto: se compara la cámara respecto de él y su giro)
+	var view_cam := site.get_viewport().get_camera_3d()
+	var cam_before := view_cam.transform
+	var player_yaw := site.player.rotation.y
+	await Warmup.look_around(get_tree(), site)
+	check(view_cam.transform.is_equal_approx(cam_before) and is_equal_approx(site.player.rotation.y, player_yaw),
+		"la vuelta de la cámara deja la cámara y al jugador como estaban")
 	site.queue_free()
 	await get_tree().process_frame
 
@@ -383,7 +514,12 @@ func _test_offscreen_particles() -> void:
 	var petals := AmbientFx.petals(Vector3.ZERO, 1.0)
 	holder.add_child(petals)
 	await get_tree().process_frame
+	check(petals.process_mode == Node.PROCESS_MODE_INHERIT,
+		"sin pantalla (la medición de CPU) andan todas: se mide lo peor, como en G0")
+	AmbientFx.OnScreenPause.headless_always_on = false
+	(petals.get_node("OnScreen") as AmbientFx.OnScreenPause)._update()
 	check(petals.process_mode == Node.PROCESS_MODE_DISABLED, "fuera de la pantalla las flores se quedan quietas")
+	AmbientFx.OnScreenPause.headless_always_on = true
 	var pause := petals.get_node("OnScreen") as AmbientFx.OnScreenPause
 	check(pause.process_mode == Node.PROCESS_MODE_ALWAYS and pause.can_process(), "quien las detiene sigue atento")
 	holder.queue_free()

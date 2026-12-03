@@ -100,6 +100,30 @@ static func start(site: Node) -> Node3D:
 	return holder
 
 
+## Cuadros de la vuelta de la cámara (de 90° en 90°): lo que está alrededor del jugador también se prepara
+## (en G0, la primera vuelta mirando alrededor daba 4 compilaciones al dibujar).
+const LOOK_STEPS := 4
+
+
+## Gira la cámara de `site` una vuelta completa, un cuadro por cada cuarto de vuelta, y la deja como estaba.
+## Solo la cámara (no el jugador): no cambia nada del juego.
+static func look_around(tree: SceneTree, site: Node) -> void:
+	if not (site is DaySite) or not site.is_inside_tree():
+		return
+	var cam := site.get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var local := cam.transform
+	var basis := cam.global_basis
+	for i in LOOK_STEPS - 1:
+		if not is_instance_valid(cam):
+			return
+		cam.global_basis = Basis(Vector3.UP, TAU * (i + 1) / LOOK_STEPS) * basis
+		await tree.process_frame
+	if is_instance_valid(cam):
+		cam.transform = local
+
+
 ## Quita la muestra (y el contorno).
 static func finish(holder: Node3D) -> void:
 	if holder == null or not is_instance_valid(holder):

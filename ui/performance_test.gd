@@ -60,6 +60,8 @@ const TOURS := [
 var tour_seconds := TOUR_SECONDS
 ## Si se abrió desde la línea de comandos (al terminar, el informe también sale por la consola).
 var from_cmdline := false
+## Al cancelar vuelve al menú principal (las pruebas automáticas lo apagan: cambiar de escena las quitaría).
+var exit_to_menu := true
 ## Resultados de cada recorrido: {name, avg, low, worst_ms, hitches, frames, load_s}.
 var results: Array[Dictionary] = []
 var report_text := ""
@@ -69,6 +71,9 @@ var _overlay: Label
 var _cancelled := false
 var _site: Node
 var _report_panel: Control
+var _guard: InputGuard
+## Tapa la vista mientras se arma cada lugar (la muestra del precalentado no se ve flotando).
+var _cover: ColorRect
 static var _cmdline_handled := false
 
 
@@ -86,10 +91,21 @@ static func mark_cmdline_handled() -> void:
 func _ready() -> void:
 	from_cmdline = OS.get_cmdline_user_args().has("--benchmark") or OS.get_cmdline_args().has("--prueba-rendimiento")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	Settings.fps_cap_override = 0  # sin tope: se mide lo que da el PC (la sincronización vertical sigue)
+	# Sin tope de FPS ni sincronización vertical: se mide lo que da el PC (G1, ronda 1).
+	Settings.begin_measuring()
+	# Lo que se toca llega primero aquí (ver InputGuard): Esc o B cancelan y nada más llega al juego.
+	_guard = InputGuard.new()
+	_guard.test = self
+	get_tree().root.add_child.call_deferred(_guard)
 	var layer := CanvasLayer.new()
 	layer.layer = 20
 	add_child(layer)
+	_cover = ColorRect.new()
+	_cover.color = Color(UIStyle.COLOR_PANEL, 1.0)
+	_cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cover.visible = false
+	layer.add_child(_cover)
 	_overlay = Label.new()
 	_overlay.theme = UIStyle.get_theme()
 	_overlay.position = Vector2(24, 20)
@@ -101,10 +117,27 @@ func _ready() -> void:
 	_run.call_deferred()
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and _report_panel == null:
+## Cancela la prueba (Esc o B): termina el recorrido de ahora y vuelve al menú principal.
+func cancel() -> void:
+	if _report_panel == null:
 		_cancelled = true
-		get_viewport().set_input_as_handled()
+
+
+## Pase lo que pase (termina, se cancela o se sale por otro lado), el juego queda como estaba: sin pausa,
+## con el tope de FPS y la sincronización vertical de las opciones, el ratón visible y nada guardado.
+func _exit_tree() -> void:
+	_restore()
+
+
+func _restore() -> void:
+	Settings.end_measuring()
+	if is_instance_valid(_guard):
+		_guard.queue_free()
+	_guard = null
+	if is_inside_tree():
+		get_tree().paused = false
+	GameState.quick_test = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _run() -> void:
@@ -115,10 +148,10 @@ func _run() -> void:
 	_cleanup_site()
 	GameState.new_game()
 	GameState.game_active = false
-	GameState.quick_test = false
-	Settings.fps_cap_override = -1
+	_restore()
 	if _cancelled:
-		get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+		if exit_to_menu:
+			get_tree().change_scene_to_file(MAIN_MENU_SCENE)
 		return
 	var info := system_info()
 	info["tour_seconds"] = tour_seconds
@@ -146,6 +179,7 @@ func _run_tour(index: int) -> void:
 	# Se entra como en el juego (G2): la escena se carga en segundo plano y, ya armada, se dibuja unos
 	# cuadros con la muestra de lo que sale después (así no se cuentan tirones que el juego no tiene).
 	var start := Time.get_ticks_usec()
+	_cover.visible = true
 	var scene_path := _prepare_place(place)
 	var packed := await LoadingScreen.load_in_background(get_tree(), scene_path)
 	_site = (packed if packed else load(scene_path) as PackedScene).instantiate()
@@ -169,11 +203,18 @@ func _run_tour(index: int) -> void:
 	var hud: Node = _site.get("hud")
 	if hud and hud.has_method("clear_toasts"):
 		hud.clear_toasts()
+	# La ayuda de teclas del lugar ("Esc: pausa") no sirve aquí: arriba dice "Esc: cancelar".
+	if hud and hud.has_method("hide_key_help"):
+		hud.hide_key_help()
+	_cover.visible = false
 	var path: Array = tour[4]
 	var frames: Array = []
 	var elapsed := 0.0
 	var last := Time.get_ticks_usec()
 	while elapsed < tour_seconds and not _cancelled:
+		# Nada pausa la medición (por ejemplo, un menú que se abriera solo).
+		if get_tree().paused:
+			get_tree().paused = false
 		if player:
 			_place_camera(player, path, elapsed / tour_seconds * TOUR_SECONDS)
 		await get_tree().process_frame
@@ -291,33 +332,74 @@ static func system_info() -> Dictionary:
 	}
 
 
+## Lo que se mide puede bajar de la meta por el ruido de la medición (un cuadro tarde, una pantalla de
+## 59,94 Hz): hasta un 2 % por debajo todavía cumple.
+const GOAL_TOLERANCE := 0.98
+
+## Formatos de respaldo (en inglés, para quien recibe el informe) si una traducción trae mal los "%".
+const FALLBACK_FORMATS := {
+	"PERF_REPORT_TITLE": "Performance test · version %s · %s",
+	"PERF_REPORT_GPU": "GPU: %s (%s) · API %s · driver %s",
+	"PERF_REPORT_CPU": "CPU: %s threads · system: %s",
+	"PERF_REPORT_SETTINGS": "Settings: %s · resolution %s (3D %s, scale %d%%, upscaling: %s) · quality %s · VSync: %s · FPS limit: %s",
+	"PERF_REPORT_HEADER": "Results (%d s per place):",
+	"PERF_REPORT_ROW": "%s: %.1f FPS average · 1%% low %.1f · worst frame %.1f ms · stutters %d · load %.2f s",
+	"PERF_REPORT_TOTAL": "Total: %.1f FPS average · 1%% low %.1f · worst frame %.1f ms · stutters %d",
+	"PERF_GOAL_PC": "Goal: %.0f FPS average, 1%% low above %.0f and no stutters.",
+	"PERF_GOAL_DECK": "Steam Deck goal: a steady %.0f FPS (1%% low above %.0f) and no stutters.",
+	"PERF_GOAL_LOW": "Low quality goal: %.0f FPS average and 1%% low above %.0f.",
+}
+
+
+## Traduce `key` y le pone `args`. Si la traducción no tiene los mismos "%" que `args` (un error al traducir),
+## usa el formato de respaldo: el informe nunca sale vacío (G1, ronda 1).
+static func format_line(key: String, args: Array) -> String:
+	var text := TranslationServer.translate(key)
+	if placeholder_count(text) != args.size():
+		text = FALLBACK_FORMATS.get(key, "")
+		if placeholder_count(text) != args.size():
+			text = key + " %s".repeat(args.size())
+	return text % args
+
+
+## Cuántos valores pide un texto con "%" (sin contar "%%").
+static func placeholder_count(text: String) -> int:
+	var re := RegEx.create_from_string("%[-+ 0#]*[0-9]*(?:\\.[0-9]+)?([sdifxXcvo%])")
+	var n := 0
+	for m in re.search_all(text):
+		if m.get_string(1) != "%":
+			n += 1
+	return n
+
+
 ## El texto del informe (en el idioma del juego), listo para pegar.
 static func build_report(rows: Array, info: Dictionary) -> String:
 	var tr_ := func(k: String) -> String: return TranslationServer.translate(k)
 	var lines: PackedStringArray = []
-	lines.append(tr_.call("PERF_REPORT_TITLE") % [info.version, info.date])
-	lines.append(tr_.call("PERF_REPORT_GPU") % [info.gpu, info.vendor, info.api,
-		info.driver if info.driver != "" else "—"])
-	lines.append(tr_.call("PERF_REPORT_CPU") % [info.cpu, info.os])
+	lines.append(format_line("PERF_REPORT_TITLE", [info.version, info.date]))
+	lines.append(format_line("PERF_REPORT_GPU", [info.gpu, info.vendor, info.api,
+		info.driver if info.driver != "" else "—"]))
+	lines.append(format_line("PERF_REPORT_CPU", [info.cpu, info.os]))
 	var scaling: String = tr_.call("PERF_SCALING_NONE")
 	if float(info.scale) < 0.999:
 		scaling = tr_.call(["PERF_SCALING_BILINEAR", "PERF_SCALING_FSR1", "PERF_SCALING_FSR2"][
 			{Viewport.SCALING_3D_MODE_BILINEAR: 0, Viewport.SCALING_3D_MODE_FSR: 1, Viewport.SCALING_3D_MODE_FSR2: 2}.get(int(info.scaling_mode), 0)])
-	lines.append(tr_.call("PERF_REPORT_SETTINGS") % [
+	lines.append(format_line("PERF_REPORT_SETTINGS", [
 		{"forward_plus": "Forward+ (Vulkan)", "mobile": "Mobile", "gl_compatibility": "OpenGL"}.get(info.method, info.method),
 		info.resolution, info.render_resolution, roundi(float(info.scale) * 100.0), scaling,
 		tr_.call(Settings.QUALITY_KEYS[clampi(int(info.quality), 0, 3)]) + (" · Steam Deck" if info.steam_deck else ""),
 		tr_.call("PERF_YES") if info.vsync else tr_.call("PERF_NO"),
-		tr_.call("OPT_UNLIMITED") if int(info.fps_limit) == 0 else str(info.fps_limit)])
+		tr_.call("OPT_UNLIMITED") if int(info.fps_limit) == 0 else str(info.fps_limit)]))
+	lines.append(tr_.call("PERF_REPORT_MEASURED"))
 	lines.append("")
-	lines.append(tr_.call("PERF_REPORT_HEADER") % int(info.get("tour_seconds", TOUR_SECONDS)))
+	lines.append(format_line("PERF_REPORT_HEADER", [int(info.get("tour_seconds", TOUR_SECONDS))]))
 	var total_frames := 0
 	var total_ms := 0.0
 	var worst_low := INF
 	var worst_ms := 0.0
 	var hitches := 0
 	for r: Dictionary in rows:
-		lines.append(tr_.call("PERF_REPORT_ROW") % [tr_.call(r.name), r.avg, r.low, r.worst_ms, int(r.hitches), r.load_s])
+		lines.append(format_line("PERF_REPORT_ROW", [tr_.call(r.name), r.avg, r.low, r.worst_ms, int(r.hitches), r.load_s]))
 		total_frames += int(r.frames)
 		total_ms += 1000.0 * float(r.frames) / maxf(float(r.avg), 0.001)
 		worst_low = minf(worst_low, float(r.low))
@@ -326,14 +408,18 @@ static func build_report(rows: Array, info: Dictionary) -> String:
 	if rows.is_empty():
 		return "\n".join(lines)
 	var avg := 1000.0 * total_frames / maxf(total_ms, 0.001)
-	lines.append(tr_.call("PERF_REPORT_TOTAL") % [avg, worst_low, worst_ms, hitches])
+	lines.append(format_line("PERF_REPORT_TOTAL", [avg, worst_low, worst_ms, hitches]))
 	lines.append("")
 	var goal := goal_for(int(info.quality), bool(info.steam_deck))
-	var ok: bool = avg >= float(goal.avg) and worst_low >= float(goal.low) \
-		and (int(goal.hitches) < 0 or hitches <= int(goal.hitches))
-	lines.append(tr_.call(goal.key) % [goal.avg, goal.low])
-	lines.append(tr_.call("PERF_GOAL_MET") if ok else tr_.call("PERF_GOAL_NOT_MET"))
+	lines.append(format_line(goal.key, [goal.avg, goal.low]))
+	lines.append(tr_.call("PERF_GOAL_MET") if meets_goal(goal, avg, worst_low, hitches) else tr_.call("PERF_GOAL_NOT_MET"))
 	return "\n".join(lines)
+
+
+## ¿Cumple la meta? Con el margen de GOAL_TOLERANCE para el promedio y el 1 % más lento.
+static func meets_goal(goal: Dictionary, avg: float, low: float, hitches: int) -> bool:
+	return avg >= float(goal.avg) * GOAL_TOLERANCE and low >= float(goal.low) * GOAL_TOLERANCE \
+		and (int(goal.hitches) < 0 or hitches <= int(goal.hitches))
 
 
 ## La meta que corresponde a las opciones (docs/arte/medir_fps.md).
@@ -360,9 +446,29 @@ static func save_report(text: String) -> String:
 
 func _show_report() -> void:
 	_overlay.text = ""
+	_cover.visible = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var panel := PerformanceReportPanel.new()
 	panel.report_text = report_text
 	panel.report_path = report_path
 	panel.back_pressed.connect(func() -> void: get_tree().change_scene_to_file(MAIN_MENU_SCENE))
 	_report_panel = panel
 	add_child(panel)
+
+
+## Recibe lo que se toca antes que nadie mientras corre la prueba (va de último en la raíz: Godot reparte la
+## entrada de atrás hacia adelante). Esc o B cancelan; nada más llega al juego (ni la pausa, ni el mapa, ni el
+## modo construir), así no cambia lo que se mide. Con el informe en pantalla ya no hace nada.
+class InputGuard extends Node:
+	var test: PerformanceTest
+
+	func _ready() -> void:
+		name = "PruebaRendimientoEntrada"
+		process_mode = Node.PROCESS_MODE_ALWAYS
+
+	func _input(event: InputEvent) -> void:
+		if test == null or not is_instance_valid(test) or test._report_panel != null:
+			return
+		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
+			test.cancel()
+		get_viewport().set_input_as_handled()
