@@ -7,8 +7,12 @@ extends Control
 signal closed
 ## Se pidió entrar o ir a otro día o lugar: quien abrió el panel cambia de escena.
 signal go_requested
-## Se pidió algo para ahora (la hora, el fin del día o un evento): quien abrió el panel sigue el juego.
+## Se pidió algo para ahora (la hora o un evento) y el día sigue: quien abrió el panel sigue el juego.
 signal resume_requested
+## El día terminó con una acción de "Ahora" (una hora más al final, o terminar el día): ya está el resumen, con su
+## pausa y el ratón libre; quien abrió el panel solo se cierra (revisión del modo moderador: si seguía el juego, el
+## resumen quedaba con el juego andando y el ratón capturado).
+signal summary_shown
 
 ## true en la pausa (con las acciones de "Ahora"); se pone antes de agregar el panel.
 var in_game := false
@@ -23,7 +27,9 @@ var _money: CheckButton
 var _unlock: CheckButton
 var _go: Button
 var _now_box: VBoxContainer
-var _events: HFlowContainer
+var _events: GridContainer
+## Botones de eventos por fila (con la cruceta, izquierda y derecha se quedan en la fila).
+const EVENT_COLUMNS := 3
 
 
 func _ready() -> void:
@@ -127,19 +133,25 @@ func _ready() -> void:
 		hour.name = "Hour"
 		hour.pressed.connect(func() -> void:
 			Moderator.advance_hours(1.0)
-			resume_requested.emit())
+			_after_now_action())
 		now_row.add_child(hour)
 		var end := UIStyle.make_button("MOD_END_DAY")
 		end.name = "EndDay"
 		end.pressed.connect(func() -> void:
 			Moderator.end_day_now()
-			resume_requested.emit())
+			_after_now_action())
 		now_row.add_child(end)
-		_events = HFlowContainer.new()
+		# Con la cruceta, izquierda y derecha se quedan en su fila (revisión: saltaba en zigzag).
+		hour.focus_neighbor_left = NodePath(".")
+		hour.focus_neighbor_right = hour.get_path_to(end)
+		end.focus_neighbor_left = end.get_path_to(hour)
+		end.focus_neighbor_right = NodePath(".")
+		_events = GridContainer.new()
 		_events.name = "Events"
-		_events.alignment = FlowContainer.ALIGNMENT_CENTER
+		_events.columns = EVENT_COLUMNS
 		_events.add_theme_constant_override("h_separation", 10)
 		_events.add_theme_constant_override("v_separation", 8)
+		_events.size_flags_horizontal = SIZE_SHRINK_CENTER
 		_now_box.add_child(_events)
 
 	var back := UIStyle.make_button("MENU_BACK")
@@ -166,6 +178,9 @@ func _add_row(grid: GridContainer, label_key: String, control: Control) -> void:
 ## Pone cada opción como está ahora: en la pausa, lo de hoy; en el menú principal, lo de siempre (el barrio, el
 ## día 1, soleado, reputación 5, dinero infinito y todo abierto).
 func refresh() -> void:
+	# Los nombres de los lugares, en el idioma de ahora (revisión: quedaban en el del primer armado).
+	for i in Moderator.PLACES.size():
+		_place.set_item_text(i, Moderator.place_name(i))
 	if in_game and GameState.moderator:
 		_place.selected = Moderator.current_place()
 		_day.value = GameState.day
@@ -208,17 +223,33 @@ func _rebuild_events() -> void:
 		none.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
 		_events.add_child(none)
 		return
+	var buttons: Array[Button] = []
 	for ev in here:
 		var b := Button.new()
 		b.name = "Event_" + ev
 		b.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 		b.text = tr("MOD_EVENT") % tr(Moderator.EVENT_KEYS[ev])
 		b.custom_minimum_size = Vector2(0, 48)
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
 		b.pressed.connect(func() -> void:
 			Moderator.trigger_event(ev)
-			resume_requested.emit())
+			_after_now_action())
 		_events.add_child(b)
+		buttons.append(b)
+	for i in buttons.size():
+		var first := i % EVENT_COLUMNS == 0
+		var last := i % EVENT_COLUMNS == EVENT_COLUMNS - 1 or i == buttons.size() - 1
+		buttons[i].focus_neighbor_left = NodePath(".") if first else buttons[i].get_path_to(buttons[i - 1])
+		buttons[i].focus_neighbor_right = NodePath(".") if last else buttons[i].get_path_to(buttons[i + 1])
+
+
+## Después de una acción de "Ahora": si el día sigue, se vuelve a jugar; si terminó, el resumen ya está encima.
+func _after_now_action() -> void:
+	if GameState.day_running:
+		resume_requested.emit()
+	else:
+		summary_shown.emit()
 
 
 func _on_go() -> void:

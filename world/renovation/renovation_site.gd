@@ -12,6 +12,9 @@ const PAINT_COLORS: Array[Color] = [
 const PAINT_COLOR_KEYS: Array[String] = ["COLOR_BONE", "COLOR_SKY", "COLOR_MINT", "COLOR_YELLOW",
 	"COLOR_TERRACOTTA", "COLOR_PINK"]
 const PHOTO_DIR := "user://fotos/"
+## Las fotos de una prueba rápida (F6 en el editor) o del modo moderador van aparte: nunca pisan las de la partida del
+## jugador (revisión del modo moderador: al entrar a un local se tomaba la foto de "antes" sobre la suya).
+const TEST_PHOTO_DIR := "user://fotos_prueba/"
 
 @export var local_id := "local_esperanza"
 
@@ -338,11 +341,16 @@ func _prepare_day() -> void:
 				o.site = self
 				objects.append(o)
 	var paint: Dictionary = GameState.get_property(local_id).get("paint", {})
+	# Un local terminado se ve terminado aunque su lista de tareas no lo diga (el modo moderador abre la pescadería
+	# sin pasar por la obra; en una partida normal, terminado ya quiere decir todo hecho y pintado).
+	var completed := bool(GameState.get_property(local_id).get("completed", false))
 	for o in objects:
-		if GameState.is_task_object_done(local_id, o.task, o.get_object_id()):
+		if completed or GameState.is_task_object_done(local_id, o.task, o.get_object_id()):
 			o.apply_done()
 		if o is RenoPaintPanel and paint.has(o.get_object_id()):
 			(o as RenoPaintPanel).set_paint(int(paint[o.get_object_id()]))
+		elif o is RenoPaintPanel and completed:
+			(o as RenoPaintPanel).set_paint(0)
 	_completion_announced = GameState.get_property(local_id).completed
 	_update_cobwebs()
 	# Los muebles y el piso van al final, para que el piso nuevo también pinte las baldosas.
@@ -728,14 +736,19 @@ func _shop_objective() -> String:
 # --- Fotos de antes y después -------------------------------------
 
 func photo_path(kind: String) -> String:
-	return PHOTO_DIR + "%s_%s.png" % [local_id, kind]
+	return photo_dir() + "%s_%s.png" % [local_id, kind]
+
+
+## La carpeta de las fotos: la de siempre o, en una prueba rápida o el modo moderador, una aparte.
+static func photo_dir() -> String:
+	return TEST_PHOTO_DIR if GameState.quick_test else PHOTO_DIR
 
 
 ## Toma una foto del local desde el punto $PhotoSpot y la guarda en user://fotos/.
 func capture_photo(kind: String) -> void:
 	if DisplayServer.get_name() == "headless" or not has_node("PhotoSpot"):
 		return
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(PHOTO_DIR))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(photo_dir()))
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(640, 360)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE

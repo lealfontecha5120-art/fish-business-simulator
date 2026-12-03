@@ -39,12 +39,14 @@ const HOME_FURNITURE := [
 ]
 
 
-## ¿Se ofrece el modo moderador? En el editor y en las exportaciones de depuración, siempre (menos en la demo); en
-## el juego exportado para los jugadores, solo si se abre con --moderador.
+## ¿Se ofrece el modo moderador? Nunca en la demo (ni con --moderador: abriría lo que la demo no tiene). En el editor
+## y en las exportaciones de depuración, siempre; en el juego exportado para los jugadores, solo con --moderador.
 static func is_available() -> bool:
+	if GameState.is_demo():
+		return false
 	if OS.get_cmdline_user_args().has(CMDLINE_FLAG) or OS.get_cmdline_args().has(CMDLINE_FLAG):
 		return true
-	return OS.is_debug_build() and not GameState.is_demo()
+	return OS.is_debug_build()
 
 
 ## Nombre de un lugar de la lista (para el panel).

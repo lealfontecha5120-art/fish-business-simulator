@@ -84,6 +84,7 @@ func _ready() -> void:
 		moderator_panel.visible = false
 		moderator_panel.closed.connect(_close_options)
 		moderator_panel.resume_requested.connect(resume)
+		moderator_panel.summary_shown.connect(_hide_keep_paused)
 		moderator_panel.go_requested.connect(func() -> void:
 			get_tree().paused = false
 			LoadingScreen.change_scene(get_tree(), GameState.get_location_scene_path()))
@@ -154,6 +155,12 @@ func _open_goals() -> void:
 func _open_ledger() -> void:
 	_root.visible = false
 	ledger.visible = true
+
+
+## Cierra la pausa sin quitarla ni capturar el ratón: el resumen del día ya está encima y lo maneja él.
+func _hide_keep_paused() -> void:
+	_close_options()
+	visible = false
 
 
 func _open_moderator() -> void:

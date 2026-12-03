@@ -9,6 +9,7 @@ var _continue_button: Button
 ## con --moderador (no cambia la columna de botones del jugador).
 var moderator_button: Button
 var moderator_panel: ModeratorPanel
+var _quit_button: Button
 var _load_button: Button
 var _new_button: Button
 var _menu_root: Control
@@ -88,7 +89,7 @@ func _ready() -> void:
 	_new_button = _add_button(column, "MENU_NEW_GAME", _on_new_game)
 	_add_button(column, "MENU_OPTIONS", _open_options)
 	_add_button(column, "MENU_CREDITS", _open_credits)
-	_add_button(column, "MENU_QUIT", func() -> void:
+	_quit_button = _add_button(column, "MENU_QUIT", func() -> void:
 		SessionLog.closing("Sale del juego desde el menú principal")
 		Settings.flush()
 		get_tree().quit())
@@ -448,6 +449,11 @@ func _build_moderator() -> void:
 	moderator_button.grow_vertical = GROW_DIRECTION_BEGIN
 	moderator_button.pressed.connect(open_moderator)
 	add_child(moderator_button)
+	# Con el mando y las flechas: abajo desde "Salir" (revisión: solo se llegaba con Tab o el ratón).
+	_quit_button.focus_neighbor_bottom = _quit_button.get_path_to(moderator_button)
+	moderator_button.focus_neighbor_top = moderator_button.get_path_to(_quit_button)
+	for side in ["focus_neighbor_left", "focus_neighbor_right", "focus_neighbor_bottom"]:
+		moderator_button.set(side, NodePath("."))
 	moderator_panel = ModeratorPanel.new()
 	moderator_panel.visible = false
 	moderator_panel.closed.connect(func() -> void:
@@ -495,6 +501,9 @@ func start_performance_test() -> void:
 ## lo que se hace; después dice qué calidad quedó y que se puede cambiar en Opciones.
 func _run_auto_quality() -> void:
 	_menu_root.visible = false
+	# El botón del moderador tampoco, mientras mide (revisión del modo moderador).
+	if moderator_button:
+		moderator_button.visible = false
 	var card := PanelContainer.new()
 	card.theme = UIStyle.get_theme()
 	card.set_anchors_and_offsets_preset(PRESET_CENTER)
@@ -517,8 +526,11 @@ func _run_auto_quality() -> void:
 		if is_instance_valid(bar):
 			bar.value = p)
 	card.queue_free()
-	_menu_root.visible = true
-	_refresh()
+	if not (moderator_panel and moderator_panel.visible):
+		_menu_root.visible = true
+		if moderator_button:
+			moderator_button.visible = true
+		_refresh()
 	show_auto_quality_notice(q)
 
 

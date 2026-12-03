@@ -270,7 +270,10 @@ func save_report() -> String:
 	info.store_line("Fish Business Simulator · %s" % version_line())
 	info.store_line("Tarjeta de video: %s (%s)" % [RenderingServer.get_video_adapter_name(), RenderingServer.get_current_rendering_method()])
 	info.store_line("Procesador: %s · %d núcleos" % [OS.get_processor_name(), OS.get_processor_count()])
-	info.store_line("Partida: ranura %d, %s, dinero %s" % [SaveGame.slot, context_line(), GameState.format_money(GameState.money)])
+	if GameState.moderator:
+		info.store_line("Modo moderador: no es la partida del jugador (nada se guarda); %s" % context_line())
+	else:
+		info.store_line("Partida: ranura %d, %s, dinero %s" % [SaveGame.slot, context_line(), GameState.format_money(GameState.money)])
 	info.close()
 	write("F8: reporte de error guardado en %s" % folder)
 	var log_copy := FileAccess.open(folder + "/registro.txt", FileAccess.WRITE)
@@ -285,7 +288,8 @@ func save_report() -> String:
 	if FileAccess.file_exists(engine_log):
 		DirAccess.copy_absolute(ProjectSettings.globalize_path(engine_log), ProjectSettings.globalize_path(folder + "/godot.log"))
 	var save := SaveGame.path
-	if FileAccess.file_exists(save):
+	# En el modo moderador la partida del jugador no tiene que ver con lo que se reporta: no se copia.
+	if FileAccess.file_exists(save) and not GameState.moderator:
 		DirAccess.copy_absolute(ProjectSettings.globalize_path(save), ProjectSettings.globalize_path(folder + "/partida.json"))
 	last_report = folder
 	_prune_reports(report_dir, KEEP_REPORTS, folder.get_file())

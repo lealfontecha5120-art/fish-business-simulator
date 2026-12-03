@@ -1564,10 +1564,10 @@ Cada paso tuvo un revisor que no hizo el trabajo; el detalle está en la secció
 
 ### Extra: modo moderador (pedido después del Paso 11)
 Para recorrer todas las facetas del juego sin jugar semanas (D-258):
-- **Cómo se abre**: en el menú principal, abajo a la izquierda, "Modo moderador". Sale al jugar desde el editor de
-  Godot (F5) o en una exportación de depuración; en el juego exportado para los jugadores, solo si se abre con
-  `--moderador` (en Windows, un acceso directo con `--moderador` al final; en Steam, Propiedades → Opciones de
-  lanzamiento).
+- **Cómo se abre**: en el menú principal, abajo a la izquierda, "Modo moderador" (con el mando: abajo desde "Salir").
+  Sale al jugar desde el editor de Godot (F5) o en una exportación de depuración; en el juego exportado para los
+  jugadores, solo si se abre con `--moderador` (en Windows, un acceso directo con `--moderador` al final; en Steam,
+  Propiedades → Opciones de lanzamiento). Nunca en la demo.
 - **Qué se elige**: el lugar (las cinco zonas, el local del barrio en obra o con la pescadería abierta y amoblada, el
   local de la plaza para amoblar y la casa), el día (1 a 126; dice el día de la semana y la temporada o fiesta de ese
   día en esa región: la quincena el 14, la Feria el 15, Semana Santa desde el 36, el skrei de Noruega desde el 8), el
@@ -1578,12 +1578,29 @@ Para recorrer todas las facetas del juego sin jugar semanas (D-258):
   de turistas, la influenciadora, el pedido de un matrimonio u otro vendedor; en la pescadería abierta, la
   influenciadora y el matrimonio. Del resumen se sigue al día siguiente como siempre.
 - **Seguro para las partidas**: va sobre la prueba rápida, así que nada se guarda (las tres partidas y su copia quedan
-  como estaban) y no cuenta para los logros; sí muestra las explicaciones de la primera vez. Una partida nueva o
+  como estaban) y no cuenta para los logros; las fotos de las obras van a una carpeta aparte; sí muestra las
+  explicaciones de la primera vez. Una partida nueva o
   cargar una partida sale del modo moderador.
 - Prueba nueva (`tests/fase12_tests.gd`, `_test_moderator`): el día con su temporada, todo abierto, el dinero que no
-  baja, sin logros, cada lugar (la pescadería amoblada, el local otra vez en obra, la casa con cama, el skrei en
-  Noruega), los eventos que pasan al momento, la hora y el fin del día, que nada se guarde con el guardado de la noche
-  encendido, el panel en la Steam Deck al 120 % en los dos idiomas (en el menú y en la pausa) y sus textos.
+  baja, sin logros, cada lugar (la pescadería amoblada y terminada, el local otra vez en obra, la casa con cama, el
+  skrei en Noruega), los eventos que pasan al momento, la hora y el fin del día con el botón del panel (queda el
+  resumen con el juego en pausa), que nada se guarde con el guardado de la noche encendido (comparando las partidas
+  y los logros de verdad; si el moderador guardara, la prueba falla), las fotos de las obras en su carpeta aparte, que
+  no se ofrezca en la demo, el botón del menú con el mando, el panel en la Steam Deck al 120 % en los dos idiomas (en el
+  menú y en la pausa) y sus textos. Capturas en `docs/fases/fase12/moderador/`.
+- **Revisión independiente, ronda 1: no pasó** (un alto y cuatro medios; sin cierres, y las partidas y los logros
+  quedaron intactos en todos los caminos). Todo se corrigió:
+  - *Alto*: al entrar a un local, el moderador tomaba la foto de "antes" (y al terminar una obra, la de "después")
+    sobre las del jugador en `user://fotos/`. Ahora las fotos de la prueba rápida y del moderador van a
+    `user://fotos_prueba/`.
+  - *Medios*: terminar el día desde el panel dejaba el resumen con el juego andando y el ratón capturado (ahora el
+    panel se cierra y el resumen queda con su pausa); la pescadería abierta salía amoblada pero con toda la obra sin
+    hacer (ahora un local terminado se ve terminado); el botón del menú principal no se alcanzaba con el mando (ahora,
+    abajo desde "Salir"); la prueba de "nada se guarda" miraba otros archivos y no podía fallar (ahora mira los de
+    verdad y falla si el moderador guarda).
+  - *Bajos*: no se ofrece en la demo, ni con `--moderador` (abriría lo que la demo no tiene); el botón se esconde
+    mientras se mide la calidad la primera vez; los lugares cambian de idioma; la cruceta se queda en su fila en
+    "Ahora"; F8 dice que es el modo moderador y no copia la partida del jugador.
 
 ### Lista de descargas (una sola, para el equipo)
 Desde el servidor no se puede bajar nada de kenney.nl, quaternius.com ni freesound.org (están bloqueados); lo que

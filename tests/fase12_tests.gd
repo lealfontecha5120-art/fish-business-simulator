@@ -94,7 +94,16 @@ func run() -> void:
 func _test_moderator() -> void:
 	print("-- Fase 12: modo moderador")
 	check(Moderator.is_available(), "en el editor (versión de depuración) se ofrece el modo moderador")
+	GameState.demo_override = true
+	check(not Moderator.is_available(), "en la demo no se ofrece (abriría lo que la demo no tiene)")
+	GameState.demo_override = false
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.money = 123.0
+	SaveGame.save()
+	GameState.check_goals()
 	var saves_before := _saves_snapshot()
+	check(saves_before.values().any(func(h: String) -> bool: return h != ""), "hay una partida del jugador guardada para comparar")
 	var achievements_before := GameState.achievements_unlocked.duplicate()
 	GameState.game_active = false
 	GameState.new_game()
@@ -120,9 +129,20 @@ func _test_moderator() -> void:
 	GameState.lifetime["served"] = 100000
 	GameState.check_goals()
 	check(GameState.achievements_unlocked == achievements_before, "no cuenta para los logros")
+	check(RenovationSite.photo_dir() == RenovationSite.TEST_PHOTO_DIR and RenovationSite.photo_dir() != RenovationSite.PHOTO_DIR,
+		"las fotos de las obras del moderador van a otra carpeta (no pisan las del jugador)")
 	Moderator.apply(6, 3, 0, 5.0, true, false)
 	check(GameState.is_shop_open() and GameState.activity == "local_esperanza" and GameState.shop_readiness("local_esperanza").ready,
 		"la pescadería del barrio abre amoblada")
+	var shop_site: Node = load(GameState.get_location_scene_path()).instantiate()
+	shop_site.set("change_scene_on_zone_change", false)
+	shop_site.set("autosave", false)
+	add_child(shop_site)
+	for i in 3:
+		await get_tree().process_frame
+	var undone: Array = shop_site.objects.filter(func(o: RenoObject) -> bool: return not o.done)
+	check(not shop_site.objects.is_empty() and undone.is_empty(), "la pescadería abierta del moderador se ve terminada (sin vidrios rotos, basura ni manchas: %d sin hacer)" % undone.size())
+	await _close_site(shop_site)
 	Moderator.apply(5, 3, 0, 5.0, true, false)
 	check(GameState.activity_mode == "renovate" and not bool(GameState.get_property("local_esperanza").completed)
 		and GameState.get_placed_furniture("local_esperanza").is_empty(), "el local del barrio vuelve a estar en obra")
@@ -157,10 +177,14 @@ func _test_moderator() -> void:
 	var hour := GameState.time_minutes
 	Moderator.advance_hours(1.0)
 	check(GameState.time_minutes >= hour + 59.0, "una hora más adelanta el reloj")
-	Moderator.end_day_now()
+	pause.open()
+	pause.call("_open_moderator")
+	await get_tree().process_frame
+	(pause.moderator_panel.find_child("EndDay", true, false) as Button).pressed.emit()
 	for i in 3:
 		await get_tree().process_frame
-	check(not GameState.day_running and (site.menus["summary"] as Control).visible, "terminar el día abre el resumen")
+	check(not GameState.day_running and (site.menus["summary"] as Control).visible and get_tree().paused and not pause.visible,
+		"terminar el día desde el panel deja el resumen con el juego en pausa (antes el juego seguía andando detrás)")
 	site.start_next_day("")
 	for i in 3:
 		await get_tree().process_frame
@@ -200,14 +224,25 @@ func _test_moderator() -> void:
 	# Una partida nueva (o cargar una) sale del modo moderador; el menú principal lo ofrece en una esquina, sin
 	# cambiar la columna de botones.
 	GameState.new_game()
-	check(not GameState.moderator and not GameState.quick_test and not GameState.moderator_infinite_money,
-		"una partida nueva sale del modo moderador")
+	check(not GameState.moderator and not GameState.quick_test and not GameState.moderator_infinite_money
+		and RenovationSite.photo_dir() == RenovationSite.PHOTO_DIR, "una partida nueva sale del modo moderador (y sus fotos vuelven a su carpeta)")
 	var menu: Node = load("res://ui/main_menu.tscn").instantiate()
 	add_child(menu)
 	for i in 3:
 		await get_tree().process_frame
 	var corner := menu.get("moderator_button") as Button
 	check(corner != null and not menu._menu_root.is_ancestor_of(corner), "el menú principal ofrece el modo moderador en una esquina")
+	if corner:
+		var quit: Button = menu._quit_button
+		quit.grab_focus()
+		var down := InputEventAction.new()
+		down.action = "ui_down"
+		down.pressed = true
+		get_viewport().push_input(down)
+		var up := down.duplicate() as InputEventAction
+		up.pressed = false
+		get_viewport().push_input(up)
+		check(get_viewport().gui_get_focus_owner() == corner, "con el mando o las flechas, abajo desde \"Salir\" llega al botón del moderador")
 	if corner:
 		menu.open_moderator()
 		await get_tree().process_frame
@@ -220,13 +255,17 @@ func _test_moderator() -> void:
 	GameState.new_game()
 
 
-## Lo que hay guardado del jugador (partidas, copias y logros): nombre → huella del contenido.
+## Lo que hay guardado del jugador (la partida, cada ranura con su copia y su temporal, y los logros): ruta →
+## huella del contenido ("" si no existe). Usa las rutas que de verdad se usan (en las pruebas, las del corredor).
 func _saves_snapshot() -> Dictionary:
+	var paths: Array[String] = [SaveGame.path, SaveGame.backup_path(), SaveGame.temp_path(), GameState.achievements_path,
+		GameState.achievements_path + ".tmp"]
+	for n in range(1, SaveGame.SLOTS + 1):
+		var slot := SaveGame.path_for_slot(n)
+		paths.append_array([slot, slot + ".bak", slot + ".tmp"])
 	var out := {}
-	var dir := SaveGame.path.get_base_dir()
-	for f in DirAccess.get_files_at(dir):
-		if f.begins_with("partida") or f.begins_with("logros"):
-			out[f] = FileAccess.get_md5(dir.path_join(f))
+	for p in paths:
+		out[p] = FileAccess.get_md5(p) if FileAccess.file_exists(p) else ""
 	return out
 
 
