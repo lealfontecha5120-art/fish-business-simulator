@@ -12,6 +12,7 @@ enum Kind {
 	HIRED,            ## tiene al menos `target` empleados
 	MONEY,            ## tiene `target` dólares
 	TOOLS,            ## compró `target` mejoras en la ferretería
+	ACT,              ## llegó al acto `target` (2 = compró la finca en Noruega)
 }
 
 @export var id := ""
@@ -28,3 +29,6 @@ enum Kind {
 @export var reward := 0.0
 ## Nombre del logro en Steamworks (solo logros; se conecta en la Fase 9).
 @export var steam_api_name := ""
+## Acto de la misión (1 = Colombia, 2 = la empresa en Noruega): solo se cumple y se muestra en su acto. Los
+## logros cuentan en cualquier acto.
+@export var act := 1

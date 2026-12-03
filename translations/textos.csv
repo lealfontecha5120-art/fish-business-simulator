@@ -1138,3 +1138,152 @@ MOD_EV_WEDDING,pedido de un matrimonio,wedding order
 MOD_EV_RIVAL,otro vendedor,rival seller
 MOD_DAY_NOTE,"Modo moderador: nada se guarda ni cuenta para los logros. Esc → Modo moderador para cambiar de día, lugar o clima, adelantar la hora o hacer que pase un evento.","Moderator mode: nothing is saved and nothing counts for achievements. Esc → Moderator mode to change the day, place or weather, move the clock forward or trigger an event."
 MOD_NO_SAVE,Modo moderador: este día no se guarda (sus partidas quedan intactas),Moderator mode: this day is not saved (your games stay untouched)
+PLANT_NAME,La finca,The farm
+FISH_HERRING,Arenque,Herring
+LINE_MACKEREL,Caballa en lata,Canned mackerel
+LINE_HERRING,Arenque en frascos,Pickled herring
+MACHINE_CANNER,Enlatadora,Canning machine
+MACHINE_PICKLER,Marinadora,Pickling machine
+UPG_MACHINE_CANNER,Selladora más rápida,Faster can sealer
+UPG_MACHINE_PICKLER,Llenadora más rápida,Faster jar filler
+MINIGAME_SEAL,sellar la lata,seal the can
+MINIGAME_BRINE,echar la salmuera,pour the brine
+ST_RECEPTION,Recepción y pesaje,Receiving and weighing
+ST_GUTTING,Eviscerado,Gutting
+ST_CUTTING,Corte,Cutting
+ST_FILLETING,Fileteado,Filleting
+ST_CANNER,Enlatadora,Canning machine
+ST_PICKLER,Marinadora,Pickling machine
+ST_PACKING,Empaque y carga,Packing and loading
+PLANT_LINE_CLOSED,Esa línea todavía está cerrada,That line is still closed
+PLANT_MACHINE_ALONE,La máquina trabaja sola,The machine works on its own
+PLANT_ALREADY_HIRED,Ya tiene operario,It already has a worker
+PLANT_LEARN_FIRST,Primero hágala usted una vez,Do it yourself once first
+FINCA_ALREADY,Ya tiene la finca,You already have the farm
+FINCA_NOT_IN_DEMO,La finca no está en la demo,The farm is not in the demo
+FINCA_NEEDS_NORWAY,Necesita el permiso de Noruega,You need the Norway permit
+FINCA_NEEDS_SHOP,Necesita su pescadería abierta,You need your fish shop open
+PLANT_PROMPT_WORK,{hold}: %s (%d%%),{hold}: %s (%d%%)
+PLANT_PROMPT_WAITING,%s: esperando una bandeja,%s: waiting for a tray
+PLANT_PROMPT_BLOCKED,%s: esperando lugar más adelante,%s: waiting for room further on
+PLANT_PROMPT_OPERATOR,%s: trabaja un operario (%d%%) · {hold}: ayudar,%s: a worker is on it (%d%%) · {hold}: help
+PLANT_PROMPT_MACHINE,{interact} con la aguja en verde: %s (+10 %%) · %d%%,{interact} with the needle in the green: %s (+10 %%) · %d%%
+PLANT_PROMPT_MACHINE_IDLE,"%s: trabaja sola, esperando una bandeja","%s: works on its own, waiting for a tray"
+PLANT_PROMPT_BOARD,{interact}: tablero de la línea (operarios y mejoras),{interact}: line board (workers and upgrades)
+PLANT_PROMPT_OFFICE,{interact}: oficina (la empresa y sus pescaderías),{interact}: office (the company and your fish shops)
+PLANT_PROMPT_COLD,Cuarto frío: %d de %d cajas,Cold room: %d of %d boxes
+PLANT_PROMPT_TRUCK_AWAY,El camión vuelve en %d s,The truck is back in %d s
+PLANT_PROMPT_TRUCK_LOADING,El camión está cargando cajas,The truck is loading boxes
+PLANT_PROMPT_TRUCK_WAITING,El camión espera cajas del cuarto frío,The truck is waiting for boxes from the cold room
+PLANT_PROMPT_DOOR,"{interact}: abrir la línea %d, %s (%s)","{interact}: open line %d, %s (%s)"
+PLANT_PROMPT_DOOR_LATER,"Línea %d, %s: primero abra la línea %d","Line %d, %s: open line %d first"
+SIGN_NO_OPERATOR,Sin operario,No worker
+SIGN_SLOW,No da abasto,Can't keep up
+SIGN_COLD_FULL,Cuarto frío lleno,Cold room full
+SIGN_COLD_ROOM,Cuarto frío,Cold room
+SIGN_LOADING_DOCK,Patio de carga,Loading dock
+SIGN_CABIN,Cabaña,Cabin
+SIGN_OFFICE,Oficina,Office
+SIGN_LINE,Línea %d: %s,Line %d: %s
+SIGN_DOOR,Línea %d: %s · %s,Line %d: %s · %s
+HUD_PLANT_STATUS,Cajas hoy: %d · %s,Boxes today: %d · %s
+OBJ_PLANT_WORK,Trabaje la bandeja en %s ({hold}),Work the tray at %s ({hold})
+OBJ_PLANT_MACHINE,"La %s trabaja sola: ayúdela con {interact} cuando la aguja esté en verde, o espere","The %s works on its own: help it with {interact} when the needle is in the green, or wait"
+OBJ_PLANT_TRUCK,La caja va al cuarto frío y el camión se la lleva,The box goes to the cold room and the truck takes it
+OBJ_PLANT_HIRE,Contrate un operario para %s en el tablero de la línea (%s),Hire a worker for %s at the line board (%s)
+OBJ_PLANT_HIRE_SAVE,Junte %s para un operario de %s (o siga a mano),Save %s for a worker at %s (or keep going by hand)
+OBJ_PLANT_SLOW,%s no da abasto: ayude ahí o mejórela en el tablero,%s can't keep up: help there or upgrade it at the board
+OBJ_PLANT_COLD_FULL,El cuarto frío está lleno: mejore el cuarto frío o los camiones en el tablero,The cold room is full: upgrade the cold room or the trucks at the board
+OBJ_PLANT_UPGRADE,Hay una mejora que le alcanza en el tablero de la línea: %s (%s),There's an upgrade you can afford at the line board: %s (%s)
+OBJ_PLANT_DOOR,"Abra la línea %d, %s, en su puerta (%s)","Open line %d, %s, at its door (%s)"
+OBJ_PLANT_SAVE_DOOR,"Junte %s para abrir la línea %d, %s","Save %s to open line %d, %s"
+OBJ_PLANT_RUNNING,La planta trabaja sola: ayude en la estación que no da abasto o mejore en el tablero,The plant runs itself: help at the station that can't keep up or upgrade at the board
+PLANT_WELCOME,Bienvenido a su finca en Noruega. La banda vieja todavía funciona: llegó la primera bandeja de caballa.,Welcome to your farm in Norway. The old line still works: the first tray of mackerel is here.
+PLANT_FIRST_SALE,¡Primera caja vendida! %s,First box sold! %s
+PLANT_TRUCK_LEFT,El camión se llevó %d cajas: %s,The truck took %d boxes: %s
+PLANT_HIRED,Contrató un operario para %s,You hired a worker for %s
+PLANT_LINE_OPENED,¡Línea %d abierta: %s!,Line %d open: %s!
+PLANT_MACHINE_HIT,¡Justo! +10 %% a esta caja,Right on! +10 %% for this box
+PLANT_MACHINE_MISS,Casi: inténtelo otra vez,Almost: try again
+PLANT_LEARNED,Ya sabe hacer %s: puede contratar un operario en el tablero,You know how to do %s now: you can hire a worker at the board
+BOARD_TITLE,Tablero: %s,Board: %s
+BOARD_OPERATORS,Operarios (sueldo: %s por día cada uno),Workers (wage: %s per day each)
+BOARD_HIRE,Contratar · %s,Hire · %s
+BOARD_HIRED,Trabajando,Working
+BOARD_MACHINE_ALONE,La máquina trabaja sola,The machine works on its own
+BOARD_UPGRADES,Mejoras de la línea,Line upgrades
+BOARD_PLANT,Toda la planta,The whole plant
+UPG_VALUE,Valor de la caja,Box value
+UPG_OPERATORS,Velocidad de los operarios,Worker speed
+UPG_COLD,Cuarto frío,Cold room
+UPG_TRUCKS,Camiones,Trucks
+BOARD_PER_BOX,%s por caja,%s per box
+BOARD_CAPACITY,%d cajas,%d boxes
+BOARD_TRIP,vuelve en %d s,back in %d s
+BOARD_PAYS_WITH,se paga con %d cajas,pays for itself in %d boxes
+BOARD_BUY,Comprar · %s,Buy · %s
+BOARD_MAXED,Al máximo,Maxed out
+BOARD_TODAY,Hoy: %d cajas · %s · la caja vale %s,Today: %d boxes · %s · a box is worth %s
+DOOR_TITLE,Abrir la línea %d: %s,Open line %d: %s
+DOOR_TEXT,"Su máquina: %s. Cada caja deja %s, el doble que la línea anterior. Llega con su banda y sus cinco estaciones; los operarios se contratan aparte.","Its machine: %s. Each box makes %s, twice the previous line. It comes with its belt and its five stations; workers are hired separately."
+DOOR_OPEN,Abrir · %s,Open · %s
+OFFICE_TITLE,La empresa,The company
+OFFICE_LINES,Líneas,Lines
+OFFICE_LINE_ROW,%s: %d cajas hoy · %s por caja · %d operarios,%s: %d boxes today · %s per box · %d workers
+OFFICE_LINE_CLOSED,%s: cerrada (puerta: %s),%s: closed (door: %s)
+OFFICE_TRUCKS,Camiones: %s cada viaje de %d cajas,Trucks: %s per trip of %d boxes
+OFFICE_SHOPS,Pescaderías en Colombia,Fish shops in Colombia
+OFFICE_SHOP_ROW,%s: remesa de %s por noche,%s: sends %s every night
+OFFICE_SELL,Vender · %s,Sell · %s
+OFFICE_SELL_CONFIRM,¿Vender %s por %s? Su remesa se termina.,Sell %s for %s? Its nightly money stops.
+OFFICE_SOLD,Vendió %s por %s,You sold %s for %s
+OFFICE_NO_SHOPS,Ya no tiene pescaderías en Colombia.,You no longer have fish shops in Colombia.
+SUMMARY_PLANT_LINE,"%s: %d cajas hechas, %d vendidas: %s","%s: %d boxes made, %d sold: %s"
+SUMMARY_PLANT_SLOW,   Lo que más la frenó: %s,   What slowed it most: %s
+SUMMARY_PLANT_SLOW_NO_OPERATOR,"   Lo que más la frenó: %s, que no tiene operario","   What slowed it most: %s, which has no worker"
+SUMMARY_PLANT_SLOW_COLD,   Lo que más la frenó: el cuarto frío lleno (mejore el cuarto frío o los camiones),   What slowed it most: the cold room was full (upgrade the cold room or the trucks)
+SUMMARY_PLANT_NO_SLOW,   Ninguna estación la frenó,   No station slowed it down
+SUMMARY_PLANT_TRIPS,Viajes del camión: %d,Truck trips: %d
+SUMMARY_PLANT_REMITTANCE,Remesa de las pescaderías: %s,Money sent by your fish shops: %s
+SUMMARY_PLANT_WAGES,Sueldos de los operarios: %s,Worker wages: %s
+SUMMARY_PLANT_HIRING,Contratar operarios: %s,Hiring workers: %s
+SUMMARY_PLANT_INVESTED,Mejoras y puertas (inversión): %s,Upgrades and doors (investment): %s
+SUMMARY_PLANT_TOMORROW,"Mañana: la finca, como siempre.","Tomorrow: the farm, as usual."
+SUMMARY_FINCA_OFFER,La finca en Noruega: %s. Ahí empieza su empresa de pescado.,The farm in Norway: %s. Your fish company starts there.
+SUMMARY_FINCA_SEE,Ver la finca,See the farm
+SUMMARY_FINCA_BOUGHT,Mañana: su finca en Noruega.,Tomorrow: your farm in Norway.
+FINCA_TITLE,Una finca en Noruega,A farm in Norway
+FINCA_TEXT,"Una finca en las afueras del puerto, con un galpón viejo y una banda que todavía funciona. Ahí empieza su empresa de pescado: primero lo hace todo a mano, después contrata operarios, mejora la planta y abre líneas nuevas.","A farm on the edge of the port, with an old shed and a conveyor line that still works. Your fish company starts there: first you do everything by hand, then you hire workers, upgrade the plant and open new lines."
+FINCA_KEEP,"Se lleva: su dinero, sus logros, sus récords y sus herramientas.","You take with you: your money, your achievements, your records and your tools."
+FINCA_STAYS,"Se queda en Colombia: su pescadería, con un encargado que le manda %s cada noche (la puede vender desde la finca), su reputación y sus empleados.","Stays in Colombia: your fish shop, run by a manager who sends you %s every night (you can sell it from the farm), your reputation and your staff."
+FINCA_ONE_WAY,"El viaje es de ida: desde mañana trabaja en la finca. Para seguir en Colombia, use otra partida.","It's a one-way trip: from tomorrow you work at the farm. To keep playing in Colombia, use another save slot."
+FINCA_BUY,Comprar la finca y mudarse · %s,Buy the farm and move · %s
+FINCA_BOUGHT,¡La finca es suya! Mañana empieza en Noruega.,The farm is yours! Tomorrow you start in Norway.
+MISSION_FINCA,Una nueva vida,A new life
+MISSION_FINCA_DESC,Compre la finca en Noruega: se ofrece en el resumen de la noche,Buy the farm in Norway: it's offered in the end-of-day summary
+MISSION_PLANT_FIRST_BOX,La primera caja,The first box
+MISSION_PLANT_FIRST_BOX_DESC,Venda la primera caja de caballa en lata,Sell your first box of canned mackerel
+MISSION_PLANT_FIRST_OPERATOR,Manos a la banda,Hands on the line
+MISSION_PLANT_FIRST_OPERATOR_DESC,Contrate su primer operario,Hire your first worker
+MISSION_PLANT_CREW,Equipo completo,Full crew
+MISSION_PLANT_CREW_DESC,Tenga un operario en cada estación de la línea 1,Have a worker at every station of line 1
+MISSION_PLANT_BOXES_100,Cien cajas,A hundred boxes
+MISSION_PLANT_BOXES_100_DESC,Venda 100 cajas,Sell 100 boxes
+MISSION_PLANT_PURCHASES,La planta en marcha,The plant gets going
+MISSION_PLANT_PURCHASES_DESC,"Haga 15 compras en la planta: operarios, mejoras o puertas","Make 15 purchases at the plant: workers, upgrades or doors"
+MISSION_PLANT_LINE2,La segunda línea,The second line
+MISSION_PLANT_LINE2_DESC,Abra la línea del arenque,Open the herring line
+MISSION_PLANT_CREW2,Dos líneas en marcha,Two lines running
+MISSION_PLANT_CREW2_DESC,Tenga un operario en cada estación de las dos líneas,Have a worker at every station of both lines
+MISSION_PLANT_BOXES_1000,Mil cajas,A thousand boxes
+MISSION_PLANT_BOXES_1000_DESC,Venda 1.000 cajas,"Sell 1,000 boxes"
+ACH_FINCA,Nueva vida en Noruega,A new life in Norway
+ACH_FINCA_DESC,Compre la finca en Noruega.,Buy the farm in Norway.
+ACH_PLANT_CREW,Dueño de la banda,Owner of the line
+ACH_PLANT_CREW_DESC,Tenga un operario en cada estación de una línea.,Have a worker at every station of a line.
+ACH_TWO_LINES,Dos líneas,Two lines
+ACH_TWO_LINES_DESC,Abra la segunda línea de la planta.,Open the plant's second line.
+ACH_THOUSAND_BOXES,Mil cajas,A thousand boxes
+ACH_THOUSAND_BOXES_DESC,Venda 1.000 cajas en la planta.,"Sell 1,000 boxes at the plant."
+GOALS_MISSIONS_COLOMBIA,Misiones en Colombia (%d de %d),Missions in Colombia (%d of %d)
+MOD_PLACE_FINCA,La finca en Noruega (la empresa),The farm in Norway (the company)

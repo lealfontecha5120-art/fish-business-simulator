@@ -19,6 +19,8 @@ signal notify(text: String)
 signal notify_important(text: String)
 ## Se cumplió una misión o se desbloqueó un logro.
 signal goal_completed(goal: GoalData, is_achievement: bool)
+## Se compró algo en la planta (operario, mejora, puerta) o se vendió una pescadería desde la finca.
+signal plant_changed
 
 enum Weather { SUNNY, CLOUDY, RAIN }
 
@@ -37,13 +39,32 @@ const ACHIEVEMENTS_DIR := "res://data/achievements/"
 const SEASONS_DIR := "res://data/seasons/"
 ## Estadísticas del día que se suman a las acumuladas de la partida al terminar cada día.
 const LIFETIME_DAY_KEYS: Array[String] = ["fish_sold", "served", "kg_sold", "napas", "haggles", "deliveries",
-	"inspections_passed", "messes_cleaned", "assistant_served"]
+	"inspections_passed", "messes_cleaned", "assistant_served", "boxes_sold"]
 ## Prefijo de la opción "renovar un local" al elegir el día siguiente.
 const LOCAL_CHOICE_PREFIX := "local:"
 ## Prefijo de la opción "abrir la pescadería" de un local.
 const SHOP_CHOICE_PREFIX := "shop:"
-## Versión del formato de la partida guardada (para migraciones futuras).
-const SAVE_VERSION := 1
+## Versión del formato de la partida guardada. La 2 (Fase 13) agrega el acto y la empresa de Noruega; las
+## partidas de la versión 1 cargan como primer acto sin perder nada (D-280).
+const SAVE_VERSION := 2
+## El segundo acto (Fase 13): la finca en Noruega con su planta. Es el lugar de todos los días del acto 2.
+const PLANT_ID := "finca"
+const PLANT_MODE := "plant"
+const PLANT_SCENE := "res://world/tycoon/finca.tscn"
+## Opción del día siguiente en el acto 2 (siempre la finca: el viaje es de ida, D-263).
+const PLANT_CHOICE := "plant:finca"
+const LINES_DIR := "res://data/lines/"
+const PLANT_BALANCE_PATH := "res://data/plant_balance.tres"
+## Comodidad de la cabaña de la finca (para el ánimo de la mañana, como los muebles de la casa).
+const CABIN_COMFORT := 6
+## 1 = Colombia (de la carretilla a la pescadería); 2 = la empresa en Noruega.
+var act := 1
+## La planta del acto 2 (null en el acto 1).
+var plant: Plant = null
+var plant_balance: PlantBalance
+var lines_data: Array[LineData] = []
+## Lo demás del acto 2: {"shops": {id del local: remesa por noche}, "moved_day": día de la mudanza}.
+var company := {}
 
 var balance: GameBalance
 var species: Array[FishSpecies] = []
@@ -180,6 +201,9 @@ func _load_data() -> void:
 	tools.assign(_load_dir(TOOLS_DIR))
 	tools.sort_custom(func(a: ToolData, b: ToolData) -> bool:
 		return a.category < b.category or (a.category == b.category and a.level < b.level))
+	plant_balance = load(PLANT_BALANCE_PATH)
+	lines_data.assign(_load_dir(LINES_DIR))
+	lines_data.sort_custom(func(a: LineData, b: LineData) -> bool: return a.order < b.order)
 
 
 func _load_dir(path: String) -> Array:
@@ -240,6 +264,9 @@ func new_game() -> void:
 	assistant_order = "line_deliveries"
 	stats = _empty_stats()
 	day_running = false
+	act = 1
+	_set_plant(null)
+	company = {}
 	game_active = true
 	quick_test = false
 	moderator = false
@@ -253,7 +280,14 @@ func start_day() -> void:
 	day_flow_bonus = 1.0
 	day_price_factor = 1.0
 	_apply_wholesale_prices()
-	if is_at_property():
+	if is_plant():
+		# La finca (acto 2): sin eventos de la calle; los operarios cobran en la mañana, como los empleados.
+		street_events = []
+		plant.start_day()
+		var wages := plant.daily_wages()
+		if wages > 0.0:
+			_charge(wages, "wages")
+	elif is_at_property():
 		# En la pescadería también llegan la organizadora de un matrimonio y la influenciadora (Paso 6).
 		street_events = _roll_shop_events() if is_shop_open() else []
 		if is_shop_open():
@@ -280,6 +314,12 @@ func end_day() -> void:
 	today_order = {}
 	next_market_news = _roll_market_news()
 	day_closing.emit()
+	if is_plant():
+		# El último camión se lleva lo del cuarto frío y llegan las remesas de las pescaderías (D-262).
+		plant.end_day()
+		var remittance := total_remittance()
+		if remittance > 0.0:
+			earn(remittance, "remittance")
 	_merge_day_into_lifetime()
 	check_goals()
 	var summary := get_summary()
@@ -319,6 +359,9 @@ func record_history(summary: Dictionary) -> void:
 		"profit": snappedf(float(summary.get("profit", 0.0)), 0.01),
 		"served": int(summary.get("served", 0)), "reputation": snappedf(reputation, 0.01),
 	})
+	if is_plant():
+		# Lo que pagaron los camiones (para el premio de las misiones del acto 2, D-277).
+		history[history.size() - 1]["sales"] = snappedf(float(summary.get("plant_sales", 0.0)), 0.01)
 	while history.size() > HISTORY_MAX:
 		history.remove_at(0)
 
@@ -326,6 +369,8 @@ func record_history(summary: Dictionary) -> void:
 ## Nombre del lugar de un día del libro de cuentas (zona, local, pescadería o casa).
 func history_place_name(entry: Dictionary) -> String:
 	var place := str(entry.get("place", ""))
+	if place == PLANT_ID:
+		return tr("PLANT_NAME")
 	var l := get_local(place)
 	if l:
 		if str(entry.get("mode", "")) == "shop" and l.renovated_name_key != "":
@@ -339,7 +384,10 @@ func history_place_name(entry: Dictionary) -> String:
 ## Después la escena de la zona debe llamar a start_day().
 func advance_day(next_choice := "") -> void:
 	day += 1
-	if next_choice.begins_with(LOCAL_CHOICE_PREFIX):
+	if is_plant():
+		# En el acto 2 todos los días son en la finca (el viaje es de ida, D-263).
+		_go_to_plant()
+	elif next_choice.begins_with(LOCAL_CHOICE_PREFIX):
 		var local_id := next_choice.trim_prefix(LOCAL_CHOICE_PREFIX)
 		if owns_local(local_id):
 			activity = local_id
@@ -392,6 +440,8 @@ func _empty_stats() -> Dictionary:
 		"deliveries": 0, "deliveries_lost": 0, "delivery_revenue": 0.0,
 		"shop_inspection": -1, "inspections_passed": 0, "messes_cleaned": 0,
 		"fish_sold": 0, "mission_rewards": 0.0, "influencer_review": 0, "wedding": 0, "rival": 0,
+		"plant_sales": 0.0, "remittance": 0.0, "plant_hiring": 0.0, "plant_upgrades": 0.0, "property_sold": 0.0,
+		"boxes_sold": 0,
 	}
 
 
@@ -402,6 +452,12 @@ func get_summary() -> Dictionary:
 	s["income"] += s["reno_rewards"] + s["delivery_revenue"] + s["mission_rewards"]
 	s["expenses"] = s["fish_cost"] + s["ice_cost"] + s["permit"] + s["fines"] + s["materials"] \
 		+ s["wages"] + s["staff_hiring"]
+	if is_plant():
+		# La finca: lo que pagaron los camiones y las remesas; los operarios contratados hoy son gasto del día
+		# (como contratar en la pescadería). Las mejoras son inversión, como las de la ferretería.
+		s["income"] += s["plant_sales"] + s["remittance"]
+		s["expenses"] += s["plant_hiring"]
+		s["plant"] = plant_day_summary()
 	s["profit"] = s["income"] - s["expenses"]
 	s["money"] = money
 	s["reputation"] = reputation
@@ -414,6 +470,23 @@ func get_summary() -> Dictionary:
 	s["weather"] = weather
 	s["weekday"] = get_weekday()
 	return s
+
+
+## Lo de la finca para el resumen de la noche: por línea abierta, las cajas, lo que pagaron y qué la frenó.
+func plant_day_summary() -> Dictionary:
+	var result := {"lines": [], "trips": plant.today_trips, "remittance": stats.get("remittance", 0.0)}
+	for li in plant.lines.size():
+		var line := plant.lines[li]
+		if not line.open:
+			continue
+		var bottleneck := plant.bottleneck(li)
+		var entry := {"index": li, "boxes": line.today_boxes, "sold": line.today_sold, "sales": line.today_sales,
+			"bottleneck": bottleneck.get("kind", "none")}
+		if bottleneck.get("kind", "") == "station":
+			entry["station"] = bottleneck["station"]
+			entry["station_has_operator"] = bottleneck.get("operator", true)
+		result["lines"].append(entry)
+	return result
 
 
 ## El pescado que quedó en la carretilla pasa la noche.
@@ -435,6 +508,9 @@ func apply_overnight_to_cart() -> void:
 
 ## Si el jugador quedó sin dinero ni pescado, un vecino le presta para no quedar atascado.
 func _check_rescue_loan() -> void:
+	if is_plant():
+		# En la finca nunca se queda atascado: la banda se trabaja a mano y el pescado llega sin pagarlo antes.
+		return
 	var cheapest := INF
 	for s in species:
 		cheapest = minf(cheapest, s.wholesale_price_per_kg * (1.0 + balance.wholesale_daily_variation) * s.max_weight_kg)
@@ -739,6 +815,8 @@ func is_shop_open() -> bool:
 
 
 func get_location_name() -> String:
+	if is_plant():
+		return tr("PLANT_NAME")
 	if is_at_property():
 		var l := get_local(activity)
 		if l and l.renovated_name_key != "" and get_property(l.id).completed:
@@ -749,6 +827,8 @@ func get_location_name() -> String:
 
 ## Escena donde transcurre el día de hoy (zona de venta o local en renovación).
 func get_location_scene_path() -> String:
+	if is_plant():
+		return PLANT_SCENE
 	if is_at_property() and get_local(activity):
 		return get_local(activity).scene_path
 	return get_zone().scene_path
@@ -927,6 +1007,11 @@ func shop_readiness(local_id: String) -> Dictionary:
 
 ## La noche: la energía se recupera (del todo si hay cama propia) y el ánimo depende de la casa.
 func _sleep() -> void:
+	if is_plant():
+		# En la finca se duerme en la cabaña (tiene cama).
+		energy = 100.0
+		mood = clampf(balance.mood_base + CABIN_COMFORT * balance.mood_per_comfort, 0.0, 100.0)
+		return
 	var home := best_home()
 	energy = 100.0 if home != "" and home_has_bed(home) else balance.energy_rented_room
 	mood = clampf(balance.mood_base + (home_comfort(home) * balance.mood_per_comfort if home != "" else 0.0), 0.0, 100.0)
@@ -1208,6 +1293,8 @@ func goal_progress(g: GoalData) -> Array[float]:
 			current = money
 		GoalData.Kind.TOOLS:
 			current = float(lifetime.get("tools_count", 0))
+		GoalData.Kind.ACT:
+			current = act
 	return [current, g.target]
 
 
@@ -1226,12 +1313,30 @@ func goal_progress_text(g: GoalData) -> String:
 	return "%d/%d" % [int(minf(p[0], p[1])), int(p[1])]
 
 
-## La próxima misión sin cumplir (en orden), o null.
+## La próxima misión sin cumplir de este acto (en orden), o null.
 func next_mission() -> GoalData:
 	for m in missions:
-		if not missions_done.has(m.id):
+		if m.act == act and not missions_done.has(m.id):
 			return m
 	return null
+
+
+## El premio de una misión. En el acto 2 es medio día de ganancia de la empresa: la mitad del promedio de lo que
+## pagaron los camiones en los últimos días en la finca, con un mínimo (D-277).
+func mission_reward(m: GoalData) -> float:
+	if m.act < 2:
+		return m.reward
+	var total := 0.0
+	var n := 0
+	for i in range(history.size() - 1, -1, -1):
+		var e: Dictionary = history[i]
+		if str(e.get("place", "")) == PLANT_ID:
+			total += float(e.get("sales", 0.0))
+			n += 1
+			if n >= plant_balance.mission_reward_days:
+				break
+	var share := total / n * plant_balance.mission_reward_share if n > 0 else 0.0
+	return snappedf(maxf(plant_balance.mission_reward_min, share), 1.0)
 
 
 ## Revisa misiones y logros: paga los premios y avisa. Se llama en los momentos clave.
@@ -1240,10 +1345,12 @@ func check_goals() -> void:
 		return
 	var missions_now: Array[GoalData] = []
 	for m in missions:
-		if not missions_done.has(m.id) and is_goal_met(m):
+		# Las misiones de un acto solo cuentan en ese acto (las de contar de Colombia no se cumplen en la finca).
+		if m.act == act and not missions_done.has(m.id) and is_goal_met(m):
+			var reward := mission_reward(m)
 			missions_done.append(m.id)
-			if m.reward > 0.0:
-				earn(m.reward, "mission_rewards")
+			if reward > 0.0:
+				earn(reward, "mission_rewards")
 			missions_now.append(m)
 			goal_completed.emit(m, false)
 	_report_goals(missions_now, false)
@@ -1268,7 +1375,7 @@ func _report_goals(goals: Array[GoalData], are_achievements: bool) -> void:
 		if are_achievements:
 			report(tr("ACHIEVEMENT_UNLOCKED") % tr(goals[i].title_key))
 		else:
-			report(tr("MISSION_DONE") % [tr(goals[i].title_key), format_money(goals[i].reward)])
+			report(tr("MISSION_DONE") % [tr(goals[i].title_key), format_money(mission_reward(goals[i]))])
 	var rest := goals.size() - shown
 	if rest <= 0:
 		return
@@ -1277,7 +1384,7 @@ func _report_goals(goals: Array[GoalData], are_achievements: bool) -> void:
 		return
 	var rewards := 0.0
 	for i in range(shown, goals.size()):
-		rewards += goals[i].reward
+		rewards += mission_reward(goals[i])
 	report(tr("MISSIONS_DONE_MORE") % [rest, format_money(rewards)])
 
 
@@ -1411,6 +1518,192 @@ func get_next_goal_text() -> String:
 	return tr("GOAL_NEXT_NONE")
 
 
+# --- Acto 2: la empresa en Noruega (Fase 13) --------------------------------
+
+func is_plant() -> bool:
+	return act >= 2
+
+
+func _set_plant(p: Plant) -> void:
+	if plant and plant.sold.is_connected(_on_plant_sold):
+		plant.sold.disconnect(_on_plant_sold)
+	plant = p
+	if plant:
+		plant.sold.connect(_on_plant_sold)
+
+
+func _on_plant_sold(amount: float, boxes: int) -> void:
+	stats["boxes_sold"] = int(stats.get("boxes_sold", 0)) + boxes
+	earn(amount, "plant_sales")
+	check_goals()
+
+
+func _go_to_plant() -> void:
+	activity = PLANT_ID
+	activity_mode = PLANT_MODE
+	zone_id = "noruega"
+	if not unlocked_zones.has(zone_id):
+		unlocked_zones.append(zone_id)
+
+
+## ¿Tiene una pescadería abierta (un local arreglado, con lo necesario para abrir)?
+func has_open_shop() -> bool:
+	for l in locals:
+		if l.kind == "shop" and owns_local(l.id) and get_property(l.id).completed and shop_readiness(l.id).ready:
+			return true
+	return false
+
+
+## ¿Se ofrece la finca? Con la pescadería abierta y el permiso de Noruega (D-261), aunque no alcance la plata.
+func finca_offered() -> bool:
+	return not is_plant() and not is_demo() and is_zone_unlocked("noruega") and has_open_shop()
+
+
+## "" si se puede comprar la finca; si no, la clave del motivo.
+func finca_problem() -> String:
+	if is_plant():
+		return "FINCA_ALREADY"
+	if is_demo():
+		return "FINCA_NOT_IN_DEMO"
+	if not is_zone_unlocked("noruega"):
+		return "FINCA_NEEDS_NORWAY"
+	if not has_open_shop():
+		return "FINCA_NEEDS_SHOP"
+	if not can_afford(plant_balance.finca_price):
+		return "NOT_ENOUGH_MONEY"
+	return ""
+
+
+## Lo que manda cada noche una pescadería que queda con un encargado: la mitad del promedio de lo que ganó en sus
+## últimos días abiertos (D-262). 0 si nunca abrió o perdía plata.
+func shop_remittance(local_id: String) -> float:
+	var total := 0.0
+	var n := 0
+	for i in range(history.size() - 1, -1, -1):
+		var e: Dictionary = history[i]
+		if str(e.get("place", "")) == local_id and str(e.get("mode", "")) == "shop":
+			total += float(e.get("profit", 0.0))
+			n += 1
+			if n >= plant_balance.remittance_days:
+				break
+	if n == 0:
+		return 0.0
+	return snappedf(maxf(total / n, 0.0) * plant_balance.remittance_share, 0.01)
+
+
+## Compra la finca y se muda a Noruega (el viaje es de ida, D-263): desde el día siguiente se juega en la finca.
+## Las pescaderías quedan con un encargado y mandan su remesa cada noche.
+func buy_finca() -> bool:
+	if finca_problem() != "":
+		return false
+	_charge(plant_balance.finca_price, "property_bought")
+	var shops := {}
+	for l in locals:
+		if l.kind == "shop" and owns_local(l.id) and get_property(l.id).completed:
+			shops[l.id] = shop_remittance(l.id)
+	company = {"shops": shops, "moved_day": day}
+	act = 2
+	_set_plant(Plant.create(plant_balance, lines_data))
+	_go_to_plant()
+	SessionLog.write("Compra la finca en Noruega: empieza el acto 2 (remesas %s)" % [shops])
+	plant_changed.emit()
+	check_goals()
+	return true
+
+
+## Remesa de todas las pescaderías que siguen siendo suyas.
+func total_remittance() -> float:
+	var total := 0.0
+	var shops: Dictionary = company.get("shops", {})
+	for id in shops:
+		total += float(shops[id])
+	return total
+
+
+## Vende una pescadería que quedó en Colombia (desde la oficina de la finca): paga lo de siempre y su remesa
+## termina. Devuelve lo que se recibió.
+func sell_remote_shop(local_id: String) -> float:
+	var shops: Dictionary = company.get("shops", {})
+	if not is_plant() or not shops.has(local_id):
+		return 0.0
+	var value := sell_local(local_id)
+	if value > 0.0:
+		shops.erase(local_id)
+		plant_changed.emit()
+	return value
+
+
+func buy_plant_upgrade(li: int, kind: String) -> bool:
+	if not is_plant() or li < 0 or li >= plant.lines.size() or not plant.lines[li].open or plant.is_maxed(li, kind):
+		return false
+	if not spend(plant.upgrade_cost(li, kind), "plant_upgrades"):
+		return false
+	plant.apply_upgrade(li, kind)
+	_plant_bought()
+	return true
+
+
+func buy_trucks() -> bool:
+	if not is_plant() or plant.trucks_maxed():
+		return false
+	if not spend(plant.trucks_cost(), "plant_upgrades"):
+		return false
+	plant.truck_level += 1
+	_plant_bought()
+	return true
+
+
+func hire_operator(li: int, si: int) -> bool:
+	if not is_plant() or plant.hire_problem(li, si) != "":
+		return false
+	if not spend(plant.hire_cost(li), "plant_hiring"):
+		return false
+	plant.hire(li, si)
+	lifetime["plant_operators"] = maxi(int(lifetime.get("plant_operators", 0)), plant.operators_total())
+	_plant_bought()
+	return true
+
+
+## Abre la puerta de la línea siguiente (las puertas van en orden).
+func open_plant_line(li: int) -> bool:
+	if not is_plant() or li != plant.next_door():
+		return false
+	if not spend(plant.lines[li].data.door_cost(), "plant_upgrades"):
+		return false
+	plant.open_line(li)
+	lifetime["plant_lines"] = plant.open_lines()
+	_plant_bought()
+	return true
+
+
+func _plant_bought() -> void:
+	lifetime["plant_upgrades_count"] = int(lifetime.get("plant_upgrades_count", 0)) + 1
+	plant_changed.emit()
+	check_goals()
+
+
+func company_save_dict() -> Dictionary:
+	if not is_plant():
+		return {}
+	return {"shops": (company.get("shops", {}) as Dictionary).duplicate(), "moved_day": company.get("moved_day", day),
+		"plant": plant.to_dict()}
+
+
+func _read_company(data: Dictionary) -> void:
+	act = 2
+	var shops := {}
+	var saved_shops: Variant = data.get("shops", {})
+	if saved_shops is Dictionary:
+		for id: Variant in saved_shops:
+			var l := get_local(str(id))
+			if l and l.kind == "shop" and owns_local(l.id):
+				shops[l.id] = clampf(_num((saved_shops as Dictionary)[id], 0.0), 0.0, 1.0e6)
+	company = {"shops": shops, "moved_day": clampi(int(_num(data.get("moved_day"), day)), 1, day)}
+	var saved_plant: Variant = data.get("plant", {})
+	_set_plant(Plant.from_dict(saved_plant if saved_plant is Dictionary else {}, plant_balance, lines_data))
+	_go_to_plant()
+
+
 # --- Guardar y cargar ---------------------------------------------------
 
 ## Todo lo necesario para continuar la partida al día siguiente (se guarda en JSON).
@@ -1419,7 +1712,7 @@ func to_save_dict() -> Dictionary:
 	for c in tool_levels:
 		levels[str(c)] = tool_levels[c]
 	return {
-		"version": SAVE_VERSION, "money": money, "day": day, "reputation": reputation,
+		"version": SAVE_VERSION, "act": act, "company": company_save_dict(), "money": money, "day": day, "reputation": reputation,
 		"zone_id": zone_id, "unlocked_zones": unlocked_zones.duplicate(),
 		"weather": int(weather), "forecast": int(forecast),
 		"market_news": market_news.duplicate(true), "sell_prices": sell_prices.duplicate(),
@@ -1520,6 +1813,10 @@ func from_save_dict(data: Dictionary) -> bool:
 		var level := int(_num(data["tool_levels"][key], 1.0))
 		if get_tool(c, level):
 			tool_levels[c] = level
+	# Versión 2 (Fase 13): el acto y la empresa. Las partidas de antes no lo tienen: son del acto 1.
+	if int(_num(data.get("act"), 1.0)) >= 2:
+		var saved_company: Variant = data.get("company", {})
+		_read_company(saved_company if saved_company is Dictionary else {})
 	return true
 
 
@@ -1538,6 +1835,8 @@ func resume_finished_day() -> bool:
 ## lista de partidas de una partida guardada al terminar el día (revisión del Paso 7).
 func next_place_entry() -> Dictionary:
 	var choice := default_next_choice()
+	if choice == PLANT_CHOICE:
+		return {"place": PLANT_ID, "mode": PLANT_MODE}
 	if choice.begins_with(LOCAL_CHOICE_PREFIX):
 		var local_id := choice.trim_prefix(LOCAL_CHOICE_PREFIX)
 		var l := get_local(local_id)
@@ -1551,6 +1850,8 @@ func next_place_entry() -> Dictionary:
 ## local no está terminado, la pescadería si puede abrir y, si no, la calle de la zona (también después de un
 ## día en la casa).
 func default_next_choice() -> String:
+	if is_plant():
+		return PLANT_CHOICE
 	if activity_mode == "renovate" and not get_property(activity).completed:
 		return LOCAL_CHOICE_PREFIX + activity
 	if is_shop_open() and shop_readiness(activity).ready:

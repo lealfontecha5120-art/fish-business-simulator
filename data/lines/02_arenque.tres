@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="LineData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/line_data.gd" id="1_line"]
+[ext_resource type="Resource" path="res://data/plant_species/arenque.tres" id="2_species"]
+
+[resource]
+script = ExtResource("1_line")
+id = "arenque"
+order = 2
+name_key = "LINE_HERRING"
+species = ExtResource("2_species")
+machine_key = "MACHINE_PICKLER"
+machine_upgrade_key = "UPG_MACHINE_PICKLER"
+minigame_key = "MINIGAME_BRINE"
+station_keys = PackedStringArray("ST_RECEPTION", "ST_GUTTING", "ST_FILLETING", "ST_PICKLER", "ST_PACKING")
+station_seconds = PackedFloat32Array(10, 14, 16, 22, 10)
+machine_station = 3
+base_profit = 12.0
+door_boxes = 60
+tray_fish = 5
+machine_color = Color(0.5, 0.62, 0.6, 1)
+product_color = Color(0.7, 0.82, 0.78, 1)

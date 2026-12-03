@@ -295,6 +295,10 @@ static func migrate(data: Dictionary) -> Dictionary:
 		# Antes de la versión 1 (Fases 4 a 6) no se guardaba la versión ni algunos campos nuevos.
 		if not data.has("unlocked_zones"):
 			data["unlocked_zones"] = ["barrio"]
+	if version < 2:
+		# La versión 2 (Fase 13) agrega el segundo acto: las partidas de antes son del primero (D-280).
+		data["act"] = 1
+		data["company"] = {}
 	if version < GameState.SAVE_VERSION:
 		data["version"] = GameState.SAVE_VERSION
 	return data

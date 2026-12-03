@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="LineData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/line_data.gd" id="1_line"]
+[ext_resource type="Resource" path="res://data/species/caballa.tres" id="2_species"]
+
+[resource]
+script = ExtResource("1_line")
+id = "caballa"
+order = 1
+name_key = "LINE_MACKEREL"
+species = ExtResource("2_species")
+machine_key = "MACHINE_CANNER"
+machine_upgrade_key = "UPG_MACHINE_CANNER"
+minigame_key = "MINIGAME_SEAL"
+station_keys = PackedStringArray("ST_RECEPTION", "ST_GUTTING", "ST_CUTTING", "ST_CANNER", "ST_PACKING")
+station_seconds = PackedFloat32Array(10, 15, 14, 20, 10)
+machine_station = 3
+base_profit = 6.0
+door_boxes = 0
+tray_fish = 4
+machine_color = Color(0.56, 0.6, 0.66, 1)
+product_color = Color(0.78, 0.8, 0.84, 1)

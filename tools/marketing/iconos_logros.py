@@ -7,12 +7,14 @@ del juego (marketing/capturas/), suavizado y teñido con el color del logro, par
 gráficos nuevos; el dibujo va encima, igual que antes. Si falta la captura, el fondo es el degradado.
 
 Uso (desde la carpeta del proyecto):
-    python3 tools/marketing/iconos_logros.py
+    python3 tools/marketing/iconos_logros.py            (todos)
+    python3 tools/marketing/iconos_logros.py finca ...  (solo esos logros, por su id)
 Salida: marketing/logros/<NOMBRE_DE_STEAM>.png y <NOMBRE_DE_STEAM>_bloqueado.png
 """
 import math
 import os
 import re
+import sys
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
@@ -218,7 +220,46 @@ def draw_feria(d):
     fish(d, 128, 176, 96, (150, 175, 190))
 
 
+def draw_finca(d):
+    # La finca en Noruega (Fase 13): un galpón rojo con nieve en el techo y un pescado en la puerta.
+    poly(d, [(46, 120), (128, 64), (210, 120)], (245, 245, 250))
+    poly(d, [(58, 122), (128, 76), (198, 122)], (190, 60, 50))
+    rect(d, 62, 120, 194, 200, (190, 60, 50))
+    rect(d, 104, 146, 152, 200, (245, 240, 220))
+    fish(d, 128, 172, 40, (60, 110, 160))
+
+
+def draw_plant_crew(d):
+    # Una banda con cuatro operarios con su gorra.
+    rect(d, 40, 160, 216, 178, (70, 80, 90), radius=6)
+    for i, x in enumerate((64, 104, 152, 192)):
+        ellipse(d, x - 16, 98, x + 16, 130, (240, 200, 160))
+        rect(d, x - 18, 92, x + 18, 104, (40, 110, 200), radius=6)
+        rect(d, x - 20, 130, x + 20, 162, (40, 110, 200), radius=8)
+
+
+def draw_two_lines(d):
+    # Dos bandas paralelas con sus bandejas.
+    for y, c in ((90, (250, 205, 70)), (160, (80, 200, 170))):
+        rect(d, 36, y, 220, y + 22, (70, 80, 90), radius=6)
+        for x in (60, 112, 164):
+            rect(d, x, y - 14, x + 36, y + 2, c, radius=4)
+    text(d, 128, 210, "2", 48)
+
+
+def draw_thousand_boxes(d):
+    # Una pila de cajas con "1000".
+    for x, y in ((56, 132), (128, 132), (92, 76)):
+        rect(d, x, y, x + 72, y + 60, (200, 150, 90), radius=6)
+        rect(d, x + 4, y + 26, x + 68, y + 32, (150, 100, 50))
+    text(d, 128, 214, "1000", 44)
+
+
 DRAWINGS = {
+    "finca": ((190, 60, 50), draw_finca),
+    "plant_crew": ((40, 110, 200), draw_plant_crew),
+    "two_lines": ((40, 150, 140), draw_two_lines),
+    "thousand_boxes": ((150, 100, 50), draw_thousand_boxes),
     "first_sale": ((70, 170, 110), draw_first_sale),
     "hundred_fish": ((40, 120, 170), draw_hundred_fish),
     "napa": ((230, 170, 40), draw_napa),
@@ -248,6 +289,9 @@ PHOTOS = {
     "all_colombia": ("steam_giron.png", 0.6, 0.45), "viking": ("steam_noruega.png", 0.5, 0.45),
     "tycoon": ("steam_plaza.png", 0.6, 0.5), "profit_streak": ("steam_clientes.png", 0.35, 0.5),
     "record_day": ("steam_tabla.png", 0.4, 0.5), "feria": ("steam_feria.png", 0.5, 0.45),
+    # Fase 13: hasta que haya capturas de la finca, los del segundo acto usan la de Noruega.
+    "finca": ("steam_noruega.png", 0.35, 0.45), "plant_crew": ("steam_noruega.png", 0.55, 0.5),
+    "two_lines": ("steam_noruega.png", 0.65, 0.45), "thousand_boxes": ("steam_noruega.png", 0.45, 0.55),
 }
 
 
@@ -310,7 +354,10 @@ def read_achievements():
 def main():
     os.makedirs(OUT, exist_ok=True)
     made = 0
+    only = set(sys.argv[1:])
     for gid, api in read_achievements():
+        if only and gid not in only:
+            continue
         if gid not in DRAWINGS:
             print("Falta el dibujo de", gid)
             continue

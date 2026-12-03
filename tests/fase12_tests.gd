@@ -1648,7 +1648,9 @@ func _test_missions_pacing() -> void:
 	var orders := {}
 	var stats := ["shop_days", "kg_norway", "days", "best_day_profit", "profit_streak_best", "tools_count"]
 	stats.append_array(GameState.LIFETIME_DAY_KEYS)
-	for m: GoalData in GameState.missions:
+	# Solo las del primer acto (las del acto 2, Fase 13, se prueban en fase13_tests.gd).
+	var act1: Array[GoalData] = GameState.missions.filter(func(m: GoalData) -> bool: return m.act == 1)
+	for m: GoalData in act1:
 		if orders.has(m.order):
 			problems.append("orden repetido %d (%s y %s)" % [m.order, orders[m.order], m.id])
 		orders[m.order] = m.id
@@ -1670,7 +1672,7 @@ func _test_missions_pacing() -> void:
 			GoalData.Kind.LOCAL_OWNED:
 				if m.target_id != "" and GameState.get_local(m.target_id) == null:
 					problems.append("local desconocido %s en %s" % [m.target_id, m.id])
-	check(problems.is_empty() and GameState.missions.size() >= 25, "las %d misiones están completas y en orden %s" % [GameState.missions.size(), problems])
+	check(problems.is_empty() and act1.size() >= 25, "las %d misiones están completas y en orden %s" % [act1.size(), problems])
 	# Cada línea de los textos tiene sus columnas (una coma sin comillas partía el inglés: "Serve 2,000...").
 	var csv := FileAccess.open("res://translations/textos.csv", FileAccess.READ)
 	var columns := csv.get_csv_line().size()
@@ -1682,7 +1684,7 @@ func _test_missions_pacing() -> void:
 	check(broken.is_empty(), "cada texto tiene sus %d columnas (español e inglés) %s" % [columns, broken])
 	# Las compras grandes que piden las misiones, en el orden en que se muestran, y lo que cuestan.
 	var costs := {}
-	for m: GoalData in GameState.missions:
+	for m: GoalData in act1:
 		if m.kind == GoalData.Kind.ZONE:
 			costs[m.id] = GameState.get_zone(m.target_id).unlock_cost
 		elif m.kind == GoalData.Kind.LOCAL_OWNED and m.target_id != "":
@@ -1696,10 +1698,13 @@ func _test_missions_pacing() -> void:
 	# versión 4), o 2.400 clientes mientras se ahorraba para Noruega (revisión del Paso 5).
 	# Revisión 2: "Rey del salmón" (vender en Noruega) va justo después del permiso: la noche en que se compraba
 	# Noruega el resumen mostraba una meta de contar y no qué hacer allá.
-	var ids := GameState.missions.map(func(m: GoalData) -> String: return m.id)
-	var tail: Array = GameState.missions.slice(ids.find("home") + 1)
+	# Fase 13: "Una nueva vida" (comprar la finca en Noruega) va justo después de "Rey del salmón", antes de las
+	# metas de contar: es la compra que cierra el primer acto (D-261) y no la tapa ninguna meta de contar.
+	var ids := act1.map(func(m: GoalData) -> String: return m.id)
+	var tail: Array = act1.slice(ids.find("home") + 1)
 	var first_stat := tail.find_custom(func(m: GoalData) -> bool: return m.kind == GoalData.Kind.STAT)
-	var blocking := tail.slice(maxi(first_stat, 0)).filter(func(m: GoalData) -> bool: return m.kind != GoalData.Kind.STAT).map(
+	var blocking := tail.slice(maxi(first_stat, 0)).filter(func(m: GoalData) -> bool:
+		return m.kind != GoalData.Kind.STAT and m.kind != GoalData.Kind.ACT).map(
 		func(m: GoalData) -> String: return m.id)
 	check(first_stat > 0 and blocking.is_empty() and tail.size() >= 5 and ids.find("salmon") == ids.find("norway") + 1,
 		"después de la casa van las compras, Noruega incluida; enseguida Rey del salmón y después las metas de contar (ninguna tapa una compra) %s" % [blocking])
@@ -3658,7 +3663,8 @@ func _test_achievements_and_cloud_doc() -> void:
 		if m:
 			table[m.get_string(1)] = m.get_string(2)
 	var problems: Array[String] = []
-	check(GameState.achievements.size() == 16 and table.size() == 16, "16 logros en el juego y en docs/STEAM.md (%d y %d)" % [GameState.achievements.size(), table.size()])
+	# 16 del primer acto y, desde la Fase 13, 4 del segundo.
+	check(GameState.achievements.size() == 20 and table.size() == 20, "20 logros en el juego y en docs/STEAM.md (%d y %d)" % [GameState.achievements.size(), table.size()])
 	for a in GameState.achievements:
 		if not table.has(a.steam_api_name):
 			problems.append("%s no está en docs/STEAM.md" % a.steam_api_name)

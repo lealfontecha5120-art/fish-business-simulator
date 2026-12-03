@@ -1,0 +1,213 @@
+{
+	"activity": "",
+	"activity_mode": "",
+	"cart_state": {
+		"fish": [
+			{
+				"freshness": 88.0,
+				"species": "salmon",
+				"steps": [],
+				"weight": 2.2
+			}
+		],
+		"ice": 40.0,
+		"lemons": 2
+	},
+	"day": 57,
+	"employees": [],
+	"energy": 100.0,
+	"forecast": 2,
+	"history": [
+		{
+			"day": 18,
+			"expenses": 90.0,
+			"income": 220.0,
+			"mode": "shop",
+			"place": "local_esperanza",
+			"profit": 130.0,
+			"reputation": 4.0,
+			"served": 40,
+			"weekday": 0
+		},
+		{
+			"day": 19,
+			"expenses": 90.0,
+			"income": 230.0,
+			"mode": "shop",
+			"place": "local_esperanza",
+			"profit": 140.0,
+			"reputation": 4.0,
+			"served": 41,
+			"weekday": 1
+		},
+		{
+			"day": 20,
+			"expenses": 90.0,
+			"income": 240.0,
+			"mode": "shop",
+			"place": "local_esperanza",
+			"profit": 150.0,
+			"reputation": 4.0,
+			"served": 42,
+			"weekday": 2
+		},
+		{
+			"day": 21,
+			"expenses": 90.0,
+			"income": 250.0,
+			"mode": "shop",
+			"place": "local_esperanza",
+			"profit": 160.0,
+			"reputation": 4.0,
+			"served": 43,
+			"weekday": 3
+		},
+		{
+			"day": 22,
+			"expenses": 90.0,
+			"income": 260.0,
+			"mode": "shop",
+			"place": "local_esperanza",
+			"profit": 170.0,
+			"reputation": 4.0,
+			"served": 44,
+			"weekday": 4
+		},
+		{
+			"day": 23,
+			"expenses": 90.0,
+			"income": 270.0,
+			"mode": "shop",
+			"place": "local_esperanza",
+			"profit": 180.0,
+			"reputation": 4.0,
+			"served": 45,
+			"weekday": 5
+		}
+	],
+	"lifetime": {
+		"days": 23,
+		"fish_sold": 900,
+		"served": 850
+	},
+	"market_news": [],
+	"missions_done": [
+		"first_sales",
+		"reputation_3",
+		"first_tool",
+		"napas",
+		"plaza",
+		"regulars",
+		"first_local",
+		"renovated",
+		"shop_days",
+		"first_hire",
+		"two_employees",
+		"deliveries",
+		"pro_tools",
+		"giron",
+		"home",
+		"floridablanca",
+		"second_shop",
+		"tools_all",
+		"norway",
+		"salmon"
+	],
+	"money": 2310.0,
+	"mood": 40.0,
+	"prices_reviewed": false,
+	"properties": {
+		"casa_esperanza": {
+			"completed": true,
+			"done": {},
+			"floor": "",
+			"furniture": [
+				{
+					"id": "bed_double",
+					"rot": 0,
+					"x": 3.0,
+					"z": -2.3
+				}
+			],
+			"owned": true,
+			"paint": {},
+			"rewarded": [],
+			"sold": false
+		},
+		"local_esperanza": {
+			"completed": true,
+			"done": {},
+			"floor": "floor_white",
+			"furniture": [
+				{
+					"id": "fridge",
+					"rot": 0,
+					"x": 4.0,
+					"z": -2.0
+				},
+				{
+					"id": "display_large",
+					"rot": 0,
+					"x": 1.0,
+					"z": -0.5
+				},
+				{
+					"id": "steel_table",
+					"rot": 0,
+					"x": 1.0,
+					"z": -3.0
+				},
+				{
+					"id": "register",
+					"rot": 0,
+					"x": -1.5,
+					"z": 1.5
+				}
+			],
+			"owned": true,
+			"paint": {},
+			"rewarded": [],
+			"sold": false
+		}
+	},
+	"reputation": 4.2,
+	"saved_at": 1796340964.23889,
+	"sell_prices": {
+		"bacalao": 10.0,
+		"bagre": 8.0,
+		"bocachico": 4.4,
+		"caballa": 6.0,
+		"cachama": 4.6,
+		"corvina": 9.5,
+		"mojarra": 5.0,
+		"pargo": 13.0,
+		"salmon": 14.0
+	},
+	"tool_levels": {
+		"0": 1,
+		"1": 1,
+		"2": 1,
+		"3": 1,
+		"4": 1,
+		"5": 1,
+		"6": 1,
+		"7": 1
+	},
+	"tutorial": {
+		"bought": false,
+		"day_done": false,
+		"prepared": false,
+		"prices": false,
+		"sold": false
+	},
+	"unlocked_zones": [
+		"barrio",
+		"plaza",
+		"giron",
+		"floridablanca",
+		"noruega"
+	],
+	"version": 1,
+	"weather": 1,
+	"zone_id": "noruega"
+}
