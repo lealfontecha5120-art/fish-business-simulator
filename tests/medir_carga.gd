@@ -25,6 +25,7 @@ extends Node
 ## Uso (un lugar por proceso, para medir la carga en frío):
 ##   godot --path . --resolution 1280x720 --fixed-fps 60 res://tests/medir_carga.tscn -- <lugar> [calidad] [directo]
 ##   godot --headless --path . --fixed-fps 60 res://tests/medir_carga.tscn -- <lugar> [calidad] [directo]
+## Con medir_que_compila=1 en el entorno, además dice qué apareció cada vez que se compila algo jugando.
 ## lugar: barrio, plaza, giron, floridablanca, noruega, local, pescaderia, casa o local_plaza.
 ## calidad: bajo, medio, alto o ultra (por defecto medio).
 
@@ -56,6 +57,21 @@ const HOME_FURNITURE := [
 	{"id": "plant", "x": 3.75, "z": 2.75, "rot": 0}, {"id": "bookshelf", "x": 0.75, "z": -3.0, "rot": 0},
 	{"id": "lamp", "x": 4.0, "z": 0.25, "rot": 0},
 ]
+
+## Con la variable de entorno medir_que_compila=1 (G2): cada vez que se compila algo mientras se juega, dice
+## qué nodos aparecieron en los últimos cuadros (para saber qué falta en el precalentado).
+var _diag := OS.get_environment("medir_que_compila") != ""
+var _recent: Array = []  # [cuadro, texto] de los nodos que aparecieron hace poco
+var _last_draw := -1
+var _last_surface := -1
+var _frame_index := 0
+
+
+func _on_node_added(n: Node) -> void:
+	if n is VisualInstance3D or n is CanvasItem:
+		var parent := n.get_parent()
+		_recent.append([_frame_index, "%s:%s<%s" % [n.name, n.get_class(), parent.name if parent else ""]])
+
 
 ## Tiempo real de cada cuadro (ms) y los monitores de proceso y física (ms) en ese cuadro.
 var _frame_ms: Array[float] = []
@@ -179,12 +195,28 @@ func _configure(node: Node, place: String) -> void:
 
 func _sample(frames: int) -> void:
 	var last := Time.get_ticks_usec()
+	if _diag and not get_tree().node_added.is_connected(_on_node_added):
+		get_tree().node_added.connect(_on_node_added)
 	for i in frames:
 		await get_tree().process_frame
 		var now := Time.get_ticks_usec()
 		_frame_ms.append((now - last) / 1000.0)
 		last = now
 		_monitor_ms.append((Performance.get_monitor(Performance.TIME_PROCESS) + Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)) * 1000.0)
+		if _diag:
+			_frame_index += 1
+			var draw := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW))
+			var surface := int(Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SURFACE))
+			if _last_draw >= 0 and (draw != _last_draw or surface != _last_surface):
+				var names: Array[String] = []
+				for r: Array in _recent:
+					if int(r[0]) >= _frame_index - 3 and names.size() < 14:
+						names.append(str(r[1]))
+				print("COMPILA cuadro %d: al dibujar +%d, al preparar +%d · apareció: %s" % [_frame_index, draw - _last_draw,
+					surface - _last_surface, ", ".join(names)])
+			_last_draw = draw
+			_last_surface = surface
+			_recent = _recent.filter(func(r: Array) -> bool: return int(r[0]) >= _frame_index - 3)
 
 
 ## Promedio, el 1 % más lento, el máximo y cuántos pasan de SLOW_FRAME_MS (tiempo real de cada cuadro),

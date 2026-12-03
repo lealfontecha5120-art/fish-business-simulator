@@ -2,6 +2,9 @@
 gris (bloqueado), de 256x256 px. Se dibujan con figuras simples, con los colores de la paleta del
 juego (cada color se lleva al más cercano de art/palette.tres), letras Baloo 2 con borde azul
 noche y un marco crema redondeado, como el logo (docs/ESTILO.md).
+Desde el cierre del bloque de gráficos (Fase 12) el fondo de cada ícono es un recorte de una captura
+del juego (marketing/capturas/), suavizado y teñido con el color del logro, para que se vean los
+gráficos nuevos; el dibujo va encima, igual que antes. Si falta la captura, el fondo es el degradado.
 
 Uso (desde la carpeta del proyecto):
     python3 tools/marketing/iconos_logros.py
@@ -11,7 +14,7 @@ import math
 import os
 import re
 
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 SIZE = 256
 S = 4  # se dibuja 4 veces más grande y se reduce (bordes suaves)
@@ -235,9 +238,38 @@ DRAWINGS = {
 }
 
 
-def background(color):
+## Captura de fondo de cada logro y el centro del recorte (de 0 a 1 en x e y de la captura).
+PHOTOS = {
+    "first_sale": ("steam_carretilla.png", 0.5, 0.55), "hundred_fish": ("steam_tabla.png", 0.5, 0.6),
+    "napa": ("steam_clientes.png", 0.5, 0.5), "five_stars": ("steam_plaza.png", 0.5, 0.45),
+    "renovated": ("steam_reformado.png", 0.5, 0.5), "shop_open": ("steam_pescaderia.png", 0.5, 0.5),
+    "boss": ("steam_pescaderia.png", 0.35, 0.5), "delivery": ("steam_carretilla.png", 0.3, 0.5),
+    "spotless": ("steam_reformado.png", 0.65, 0.55), "home": ("steam_giron.png", 0.4, 0.4),
+    "all_colombia": ("steam_giron.png", 0.6, 0.45), "viking": ("steam_noruega.png", 0.5, 0.45),
+    "tycoon": ("steam_plaza.png", 0.6, 0.5), "profit_streak": ("steam_clientes.png", 0.35, 0.5),
+    "record_day": ("steam_tabla.png", 0.4, 0.5), "feria": ("steam_feria.png", 0.5, 0.45),
+}
+
+
+def photo_fill(gid, color):
+    """El recorte cuadrado de la captura del logro, suavizado, más oscuro y teñido con su color (o None)."""
+    name, cx, cy = PHOTOS.get(gid, ("", 0.5, 0.5))
+    path = os.path.join(ROOT, "marketing", "capturas", name)
+    if not name or not os.path.exists(path):
+        return None
+    src = Image.open(path).convert("RGB")
+    side = int(min(src.size) * 0.62)
+    x0 = int(min(max(cx * src.size[0] - side / 2, 0), src.size[0] - side))
+    y0 = int(min(max(cy * src.size[1] - side / 2, 0), src.size[1] - side))
+    crop = src.crop((x0, y0, x0 + side, y0 + side)).resize((W, W), Image.LANCZOS)
+    crop = crop.filter(ImageFilter.GaussianBlur(3 * S))
+    tint = Image.new("RGB", (W, W), color)
+    return Image.blend(crop, tint, 0.5).convert("RGBA")
+
+
+def background(color, gid=""):
     """Cuadro del color del logro (de la paleta), más claro arriba, con marco crema redondeado y
-    borde azul noche, como el emblema del logo."""
+    borde azul noche, como el emblema del logo. Con captura, el fondo es el recorte teñido."""
     color = snap(color)
     img = Image.new("RGBA", (W, W), DARK + (255,))
     d = ImageDraw.Draw(img)
@@ -248,6 +280,9 @@ def background(color):
         y0 = 12 + (SIZE - 24) * i / 48
         d.rounded_rectangle([P(12, 12), P(SIZE - 12, SIZE - 12)], radius=34 * S, fill=None)
         d.rectangle([P(12, y0), P(SIZE - 12, y0 + (SIZE - 24) / 48 + 1)], fill=c)
+    photo = photo_fill(gid, color)
+    if photo is not None:
+        img = photo
     # Esquinas redondeadas: se recorta con una máscara.
     mask = Image.new("L", (W, W), 0)
     ImageDraw.Draw(mask).rounded_rectangle([P(10, 10), P(SIZE - 10, SIZE - 10)], radius=36 * S, fill=255)
@@ -280,7 +315,7 @@ def main():
             print("Falta el dibujo de", gid)
             continue
         color, draw = DRAWINGS[gid]
-        img, d = background(color)
+        img, d = background(color, gid)
         draw(d)
         icon = img.resize((SIZE, SIZE), Image.LANCZOS)
         flat = Image.new("RGB", (SIZE, SIZE), DARK)

@@ -76,7 +76,8 @@ static func _asphalt(mb: MeshBuilder, rng: RandomNumberGenerator, rect: Rect2, t
 		var size := Vector3(rng.randf_range(1.0, 3.0), 0.002, rng.randf_range(0.8, 2.2))
 		size.z = minf(size.z, rect.size.y - 0.2)
 		var at := _point(rng, rect, Vector2(size.x, size.z))
-		var c := base.darkened(0.12) if rng.randf() < 0.6 else base.lightened(0.07)
+		# Sutiles: de lejos se leen como parches, no como cuadros pintados.
+		var c := base.darkened(0.08) if rng.randf() < 0.65 else base.lightened(0.04)
 		mb.add_flat_quad(Vector3(at.x, top + LIFT.patch, at.y), Vector2(size.x, size.z), rng.randf_range(-0.08, 0.08), c)
 	# Manchas de aceite: óvalos oscuros.
 	for i in int(area / 22.0):
