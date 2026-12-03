@@ -23,6 +23,10 @@ func run() -> void:
 	await _test_warmup()
 	await _test_offscreen_animation()
 	await _test_offscreen_particles()
+	# G3: rendimiento de la tarjeta de video.
+	_test_particles_by_quality()
+	await _test_sun_steps()
+	_test_person_shadows_and_memory()
 
 
 # --- G1 ----------------------------------------------------------------------------
@@ -529,3 +533,78 @@ func _test_offscreen_particles() -> void:
 		"el confeti, los destellos, la lluvia y el polvo al limpiar no se pausan")
 	for p in paused + always:
 		p.free()
+
+
+# --- G3 ----------------------------------------------------------------------------
+
+## Las partículas de ambiente siguen la calidad: en Baja menos de la mitad, en Media las de siempre y en Ultra
+## un poco más; el confeti y los destellos (avisan de algo) no cambian.
+func _test_particles_by_quality() -> void:
+	print("-- Gráficos G3: partículas según la calidad")
+	var old_quality: int = Settings.values["quality"]
+	var p := AmbientFx.petals(Vector3.ZERO, 1.0)
+	add_child(p)
+	var amounts := []
+	for q in [Settings.Quality.LOW, Settings.Quality.MEDIUM, Settings.Quality.ULTRA]:
+		Settings.values["quality"] = q
+		Settings.apply_world_quality()
+		amounts.append(p.amount)
+	Settings.values["quality"] = old_quality
+	Settings.apply_world_quality()
+	check(amounts[0] < amounts[1] and amounts[1] == int(p.get_meta(&"base_amount")) and amounts[2] > amounts[1],
+		"flores: menos en Baja, las de siempre en Media y más en Ultra (%s)" % str(amounts))
+	check(Settings.scaled_amount(3, 0.1) == 1, "nunca quedan en cero")
+	var confetti := AmbientFx.confetti()
+	var sparkle := AmbientFx.sparkle(Color.WHITE)
+	check(not confetti.is_in_group(Settings.PARTICLE_GROUP) and not sparkle.is_in_group(Settings.PARTICLE_GROUP),
+		"el confeti y los destellos no cambian con la calidad")
+	confetti.free()
+	sparkle.free()
+	p.queue_free()
+
+
+## El sol (y con él el cielo, que se recalcula cada vez que el sol se mueve) cambia de a un minuto de juego.
+func _test_sun_steps() -> void:
+	print("-- Gráficos G3: el sol se mueve de a un minuto de juego")
+	var site := await _open_site("barrio")
+	var cycle := site.day_cycle
+	GameState.day_running = false
+	GameState.time_minutes = 9.0 * 60.0
+	cycle.apply_weather()
+	var start := cycle.sun.global_basis
+	GameState.time_minutes = 9.0 * 60.0 + 0.5
+	cycle._update_sun()
+	var half := cycle.sun.global_basis
+	GameState.time_minutes = 9.0 * 60.0 + 1.0
+	cycle._update_sun()
+	var minute := cycle.sun.global_basis
+	check(start.is_equal_approx(half) and not start.is_equal_approx(minute),
+		"en medio minuto de juego el sol no se mueve; al minuto, sí")
+	check(cycle.rain.is_in_group(Settings.PARTICLE_GROUP) and int(cycle.rain.get_meta(&"base_amount")) == cycle.RAIN_DROPS,
+		"la lluvia sigue la calidad (sus gotas de Media)")
+	site.queue_free()
+	await get_tree().process_frame
+
+
+## La sombra de la gente llega hasta una distancia según la calidad; los reflejos de los interiores reservan
+## lugar para pocas sondas (antes 64: cientos de MB de memoria de video que no se usaban).
+func _test_person_shadows_and_memory() -> void:
+	print("-- Gráficos G3: sombras de la gente y memoria de los reflejos")
+	var holder := Node3D.new()
+	add_child(holder)
+	var model := NpcVisuals.build_person(holder, NpcVisuals.Look.random("habitual"), false)
+	var shadow := model.get_node("Shadow") as GeometryInstance3D
+	var old_quality: int = Settings.values["quality"]
+	var ranges := []
+	for q in [Settings.Quality.LOW, Settings.Quality.MEDIUM, Settings.Quality.HIGH, Settings.Quality.ULTRA]:
+		Settings.values["quality"] = q
+		Settings.apply_world_quality()
+		ranges.append(shadow.visibility_range_end)
+	Settings.values["quality"] = old_quality
+	Settings.apply_world_quality()
+	check(shadow.is_in_group(Settings.PERSON_SHADOW_GROUP) and ranges[0] > 0.0 and ranges[0] < ranges[1]
+		and ranges[1] < ranges[2] and ranges[3] == 0.0,
+		"la sombra de la gente llega más lejos con más calidad y en Ultra no tiene límite (%s)" % str(ranges))
+	check(int(ProjectSettings.get_setting("rendering/reflections/reflection_atlas/reflection_count")) <= 8,
+		"los reflejos reservan lugar para pocas sondas (los interiores usan una)")
+	holder.queue_free()

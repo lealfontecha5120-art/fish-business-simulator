@@ -235,6 +235,8 @@ static func build_person(parent: Node3D, look: Look, turn_with_movement := true)
 	shadow.position.y = 0.85
 	shadow.scale = Vector3(1.0, 1.0, 0.7)
 	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	# Lejos no proyecta sombra (G3: hasta dónde, según la calidad).
+	Settings.follow_person_shadow(shadow)
 	model.add_child(shadow)
 	model.set_meta(&"top", top * s)
 	# Lo que lleva en las manos (el animador lo usa para no ponerle la bolsa encima de otra cosa).

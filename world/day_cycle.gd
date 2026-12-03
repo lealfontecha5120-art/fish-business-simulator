@@ -13,6 +13,10 @@ const NOON_LIGHT := Color(1.0, 0.97, 0.92)
 const MAX_ELEVATION_DEGREES := 78.0
 ## Luz propia de las nubes de día (no se ven grises del lado de la sombra).
 const CLOUD_GLOW := Color(0.42, 0.46, 0.52)
+## Gotas de lluvia y salpicaduras en calidad Media (G3: las demás calidades las multiplican).
+const RAIN_DROPS := 1400
+const RAIN_SPLASHES := 110
+const RAIN_SPLASHES_NEAR := 20
 
 @export var sun: DirectionalLight3D
 @export var world_environment: WorldEnvironment
@@ -34,6 +38,10 @@ var rain_splash_near: CPUParticles3D
 var clouds: MeshInstance3D
 var _sky: ProceduralSkyMaterial
 var _night := false
+## Minuto del día en que se puso el sol por última vez (G3): el sol se mueve de a un minuto de juego (un
+## cuarto de grado, invisible), no en cada cuadro. Así el cielo, que se recalcula cada vez que el sol se
+## mueve, no se recalcula en cada cuadro. -1 = ponerlo ya.
+var _sun_minute := -1
 var _cloud_material: StandardMaterial3D
 
 
@@ -127,15 +135,17 @@ func apply_weather() -> void:
 		env.fog_enabled = w == GameState.Weather.RAIN
 		env.fog_light_color = Color(0.6, 0.63, 0.68)
 		env.fog_density = 0.012
-	rain.amount = 600 if int(Settings.get_value("quality")) == Settings.Quality.LOW else 1400
+	# Cuántas gotas y salpicaduras: las de Media, según la calidad (G3; en Baja, menos de la mitad).
+	Settings.follow_quality(rain, RAIN_DROPS)
+	Settings.follow_quality(rain_splash, RAIN_SPLASHES)
+	Settings.follow_quality(rain_splash_near, RAIN_SPLASHES_NEAR)
 	rain.emitting = w == GameState.Weather.RAIN
 	rain_splash.emitting = rain.emitting
-	rain_splash.amount = 50 if int(Settings.get_value("quality")) == Settings.Quality.LOW else 110
-	rain_splash_near.amount = 10 if int(Settings.get_value("quality")) == Settings.Quality.LOW else 20
 	rain_splash_near.emitting = false
 	# Con lluvia hay más viento: los árboles, toldos y banderines se mueven más (Paso 6).
 	ArtMaterials.set_wind(1.8 if w == GameState.Weather.RAIN else 1.0)
 	_night = false
+	_sun_minute = -1
 	_update_sun()
 	tint_backdrop()
 
@@ -207,6 +217,11 @@ func _update_sun() -> void:
 	if sun == null:
 		return
 	var hour := _hour()
+	var minute := floori(hour * 60.0)
+	if minute == _sun_minute:
+		return
+	_sun_minute = minute
+	hour = minute / 60.0
 	if look and ZoneLook.is_night(hour):
 		_set_night(true)
 		# Luna: luz fría y baja desde el este.

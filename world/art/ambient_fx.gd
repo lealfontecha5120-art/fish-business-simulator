@@ -77,10 +77,15 @@ class OnScreenPause extends VisibleOnScreenNotifier3D:
 			p.process_mode = mode
 
 
-static func _base(name: String, amount: int, lifetime: float) -> CPUParticles3D:
+static func _base(name: String, amount: int, lifetime: float, follow_quality := true) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.name = name
-	p.amount = amount
+	# La cantidad de las de ambiente sigue la calidad (G3): `amount` es la de Media. Las que avisan de algo
+	# (confeti, destellos) salen siempre iguales.
+	if follow_quality:
+		Settings.follow_quality(p, amount)
+	else:
+		p.amount = amount
 	p.lifetime = lifetime
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	p.visibility_range_end = FAR
@@ -371,7 +376,7 @@ static func ice_drips(cart: Node, at: Vector3, extents: Vector3) -> CartIceFx:
 ## Confeti de la primera venta (Fase 12, Paso 2): un estallido corto de papelitos con los colores de la
 ## paleta que cae y se borra solo. Es solo dibujo.
 static func confetti() -> CPUParticles3D:
-	var p := _base("Confetti", 90, 2.2)
+	var p := _base("Confetti", 90, 2.2, false)
 	var quad := QuadMesh.new()
 	quad.size = Vector2(0.13, 0.09)
 	quad.material = _material(true)
@@ -406,7 +411,7 @@ static func confetti() -> CPUParticles3D:
 ## Chispitas cortas al terminar algo (un paso en la tabla, una mancha limpia, hielo nuevo): pocas
 ## piezas del color de lo que se hizo que saltan y se borran solas (Fase 12, Paso 3). Solo dibujo.
 static func sparkle(color: Color, amount := 14) -> CPUParticles3D:
-	var p := _base("Sparkle", amount, 0.6)
+	var p := _base("Sparkle", amount, 0.6, false)
 	var quad := QuadMesh.new()
 	quad.size = Vector2(0.035, 0.035)
 	quad.material = _material(true)

@@ -71,6 +71,30 @@ const SHADOW_DISTANCE_BY_QUALITY: Array[float] = [40.0, 45.0, 70.0, 110.0]
 const SOFT_SHADOWS_BY_QUALITY: Array[RenderingServer.ShadowQuality] = [RenderingServer.SHADOW_QUALITY_HARD,
 	RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM,
 	RenderingServer.SHADOW_QUALITY_SOFT_HIGH]
+## Cuántas partículas de ambiente por calidad (G3), sobre las de siempre (las de Media): en Baja menos de la
+## mitad (como la lluvia de antes: 600 gotas de 1400) y en Ultra un poco más (lluvia y flores más tupidas).
+## El confeti, los destellos y el polvo al trabajar no cambian: avisan de algo.
+const PARTICLES_BY_QUALITY: Array[float] = [0.45, 1.0, 1.0, 1.3]
+## Grupo de las partículas que siguen la calidad (con su cantidad de Media en el metadato "base_amount").
+const PARTICLE_GROUP := "quality_particles"
+## Oclusión ambiental (SSAO) y luz rebotada (SSIL) por calidad (G3): en Media la oclusión es la más liviana
+## (casi no se nota la diferencia y es lo que más cuesta en una tarjeta modesta), en Alta las de siempre y en
+## Ultra las mejores, a resolución completa (en las demás, a media resolución, donde no se nota).
+const SSAO_QUALITY_BY_QUALITY: Array[RenderingServer.EnvironmentSSAOQuality] = [
+	RenderingServer.ENV_SSAO_QUALITY_VERY_LOW, RenderingServer.ENV_SSAO_QUALITY_LOW,
+	RenderingServer.ENV_SSAO_QUALITY_MEDIUM, RenderingServer.ENV_SSAO_QUALITY_HIGH]
+const SSIL_QUALITY_BY_QUALITY: Array[RenderingServer.EnvironmentSSILQuality] = [
+	RenderingServer.ENV_SSIL_QUALITY_VERY_LOW, RenderingServer.ENV_SSIL_QUALITY_LOW,
+	RenderingServer.ENV_SSIL_QUALITY_MEDIUM, RenderingServer.ENV_SSIL_QUALITY_HIGH]
+## Hasta dónde proyecta sombra la gente (metros desde la cámara; 0 = hasta donde llega la sombra del sol).
+## Más lejos la sombra de una persona ocupa unos pocos píxeles y cada una cuesta una llamada de dibujo por
+## cada corte de la sombra del sol (G3).
+const PERSON_SHADOW_RANGE_BY_QUALITY: Array[float] = [15.0, 30.0, 45.0, 0.0]
+## Grupo de las cápsulas que dan la sombra de cada persona (NpcVisuals).
+const PERSON_SHADOW_GROUP := "person_shadow"
+const SHADOW_MODE_BY_QUALITY: Array[DirectionalLight3D.ShadowMode] = [DirectionalLight3D.SHADOW_ORTHOGONAL,
+	DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS,
+	DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS]
 
 ## Cómo se agranda la imagen 3D cuando la escala de resolución es menor que 100 % (Paso 8): básico,
 ## AMD FSR 1 o AMD FSR 2 (el más nítido; solo en Forward+, el renderizador normal del juego). Con la
@@ -392,11 +416,50 @@ static func window_mode_for(option: int, current: DisplayServer.WindowMode) -> D
 	return DisplayServer.WINDOW_MODE_WINDOWED
 
 
+## Proporción de partículas de ambiente de la calidad actual (ver PARTICLES_BY_QUALITY).
+func particle_ratio() -> float:
+	return PARTICLES_BY_QUALITY[clampi(int(get_value("quality")), 0, PARTICLES_BY_QUALITY.size() - 1)]
+
+
+## Cantidad de partículas para `base` (la de Media) con la proporción `ratio` (al menos 1).
+static func scaled_amount(base: int, ratio: float) -> int:
+	return maxi(1, roundi(base * ratio))
+
+
+## Marca unas partículas para que sigan la calidad: `base` es su cantidad en Media.
+func follow_quality(p: CPUParticles3D, base: int) -> void:
+	p.set_meta(&"base_amount", base)
+	p.add_to_group(PARTICLE_GROUP)
+	p.amount = scaled_amount(base, particle_ratio())
+
+
+## Hasta dónde proyecta sombra la gente con la calidad actual (0 = sin límite).
+func person_shadow_range() -> float:
+	return PERSON_SHADOW_RANGE_BY_QUALITY[clampi(int(get_value("quality")), 0, PERSON_SHADOW_RANGE_BY_QUALITY.size() - 1)]
+
+
+## Marca la cápsula de sombra de una persona para que siga la calidad.
+func follow_person_shadow(shadow: GeometryInstance3D) -> void:
+	shadow.add_to_group(PERSON_SHADOW_GROUP)
+	shadow.visibility_range_end = person_shadow_range()
+	shadow.visibility_range_end_margin = 2.0
+
+
 ## Aplica la calidad gráfica a la escena actual. Las escenas 3D llaman a esto
 ## al cargar. Busca el sol en el grupo "sun" y el ambiente en "world_environment".
 func apply_world_quality() -> void:
 	if not is_inside_tree():
 		return
+	var shadow_range := person_shadow_range()
+	for node in get_tree().get_nodes_in_group(PERSON_SHADOW_GROUP):
+		(node as GeometryInstance3D).visibility_range_end = shadow_range
+	var ratio := particle_ratio()
+	for node in get_tree().get_nodes_in_group(PARTICLE_GROUP):
+		var p := node as CPUParticles3D
+		if p and p.has_meta(&"base_amount"):
+			var amount := scaled_amount(int(p.get_meta(&"base_amount")), ratio)
+			if p.amount != amount:
+				p.amount = amount
 	var q := int(get_value("quality"))
 	var vp := get_viewport()
 	var method := RenderingServer.get_current_rendering_method()
@@ -422,12 +485,16 @@ func apply_world_quality() -> void:
 		if sun == null:
 			continue
 		sun.shadow_enabled = true
-		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == Quality.LOW \
-			else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+		# Cortes de la sombra del sol (G3): cada cosa que proyecta sombra se dibuja otra vez por cada corte en
+		# el que cae. En Media, 2 cortes (el primero, de 9 m, deja nítido el puesto y la fila); desde Alta, 4.
+		sun.directional_shadow_mode = SHADOW_MODE_BY_QUALITY[q]
+		sun.directional_shadow_split_1 = 0.2 if q == Quality.MEDIUM else 0.1
 		sun.directional_shadow_max_distance = SHADOW_DISTANCE_BY_QUALITY[q]
 		sun.directional_shadow_blend_splits = q >= Quality.MEDIUM
 		sun.shadow_blur = 1.0 if q >= Quality.MEDIUM else 0.0
 
+	RenderingServer.environment_set_ssao_quality(SSAO_QUALITY_BY_QUALITY[q], q < Quality.ULTRA, 0.5, 2, 50.0, 300.0)
+	RenderingServer.environment_set_ssil_quality(SSIL_QUALITY_BY_QUALITY[q], q < Quality.ULTRA, 0.5, 4, 50.0, 300.0)
 	for node in get_tree().get_nodes_in_group("world_environment"):
 		var world_env := node as WorldEnvironment
 		if world_env == null or world_env.environment == null:

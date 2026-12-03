@@ -57,3 +57,4 @@ demo=false
 
 renderer/rendering_method="forward_plus"
 rendering_device/fallback_to_opengl3=true
+reflections/reflection_atlas/reflection_count=4
