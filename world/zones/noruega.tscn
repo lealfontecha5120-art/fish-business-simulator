@@ -706,6 +706,7 @@ outline_size = 14
 modulate = Color(0.95, 0.95, 1, 1)
 text = "ZONE_SIGN_NORWAY"
 metadata/art_text = "sign"
+metadata/art_text_sub = "hint"
 
 [node name="Mountain123" parent="Decor" instance=ExtResource("2_block")]
 position = Vector3(-60, 0, -60)
@@ -924,6 +925,7 @@ modulate = Color(1, 0.9, 0.45, 1)
 text = "WHOLESALE_SIGN_NORWAY"
 metadata/art_text = "sign"
 metadata/art_text_width = 4.2
+metadata/art_text_sub = "hint"
 
 [node name="Hint" type="Label3D" parent="Wholesaler"]
 position = Vector3(0, 1.75, 0.9)

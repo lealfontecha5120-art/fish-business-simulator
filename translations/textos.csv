@@ -624,10 +624,14 @@ FISH_COD,Bacalao,Cod
 FISH_MACKEREL,Caballa,Mackerel
 WHOLESALE_SIGN_GIRON,MAYORISTA DE GIRÓN,GIRÓN WHOLESALER
 WHOLESALE_SIGN_FLORIDA,DISTRIBUIDORA DEL MAR,SEA DISTRIBUTORS
-WHOLESALE_SIGN_NORWAY,FISKEGROSSIST,FISH WHOLESALER
+WHOLESALE_SIGN_NORWAY,"FISKEGROSSIST
+Mayorista de pescado","FISKEGROSSIST
+Fish wholesaler"
 ZONE_SIGN_GIRON,Catedral de San Juan,Saint John Cathedral
 ZONE_SIGN_FLORIDA,C. C. CAÑAVERAL,CAÑAVERAL MALL
-ZONE_SIGN_NORWAY,FISKEHALLEN,FISH HALL
+ZONE_SIGN_NORWAY,"FISKEHALLEN
+Lonja de pescado","FISKEHALLEN
+Fish hall"
 HUD_TRAVEL_SOLD_FISH,Antes de viajar le vendió el pescado de la carretilla al mayorista: %s,Before traveling you sold the fish in your cart to the wholesaler: %s
 MAP_UNLOCK_INFO,Rep. %.1f · %s,Rep. %.1f · %s
 MAP_UNLOCKED,Permiso comprado,Permit bought
