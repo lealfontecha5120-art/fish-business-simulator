@@ -84,6 +84,36 @@ func _window_strip(s: GreyboxBlock) -> void:
 	mb.add_box(Vector3(s.size.x, 0.06, 0.05), c + Vector3(0, s.size.y * 0.5 - 0.03, 0), alu)
 	mb.add_box(Vector3(s.size.x, 0.05, 0.05), c + Vector3(0, s.size.y * 0.15, 0), alu)
 	mb.add_box(Vector3(s.size.x + 0.1, 0.06, 0.1), c + Vector3(0, -s.size.y * 0.5 - 0.03, f * 0.03), alu)
+	_window_life(mb, s, c, f, n, step)
+
+
+## Vida en las ventanas (G7; n.º 14 de G0: la misma franja de vidrio en todos los pisos): cortinas de colores en
+## algunas ventanas, matas en algunos alféizares y, en el primer piso, un toldo a rayas sobre el local.
+const CURTAINS: Array[String] = ["coral", "ocre", "lila", "azul_cielo", "crema", "rosa_colonial"]
+const AWNINGS: Array[String] = ["teja", "verde_colonial", "azul_anil", "coral"]
+
+
+func _window_life(mb: MeshBuilder, s: GreyboxBlock, c: Vector3, f: float, n: int, step: float) -> void:
+	if s.position.y < 1.0:
+		var color := Palette.color(AWNINGS[counts.windows % AWNINGS.size()])
+		var stripes := maxi(4, int(s.size.x / 0.5))
+		var w := s.size.x / stripes
+		for k in stripes:
+			var tone := color if k % 2 == 0 else Palette.color("cal_blanca")
+			mb.add_box(Vector3(w, 0.03, 0.9), c + Vector3(-s.size.x * 0.5 + w * (k + 0.5), s.size.y * 0.5 + 0.25, f * 0.45), tone,
+				Vector3(f * 0.3, 0, 0))
+		return
+	for i in n:
+		var x := -s.size.x * 0.5 + (i + 0.5) * step
+		var roll := _rng.randf()
+		if roll < 0.35:
+			var curtain := Palette.color(CURTAINS[_rng.randi() % CURTAINS.size()])
+			var drop := s.size.y * _rng.randf_range(0.35, 0.75)
+			mb.add_box(Vector3(step * 0.82, drop, 0.012), c + Vector3(x, s.size.y * 0.5 - drop * 0.5 - 0.06, f * 0.012), curtain)
+		elif roll < 0.5:
+			var leaf := Palette.color("follaje")
+			mb.add_box(Vector3(step * 0.5, 0.14, 0.14), c + Vector3(x, -s.size.y * 0.5 + 0.07, f * 0.1), Palette.color("teja"))
+			mb.add_sphere(0.16, c + Vector3(x, -s.size.y * 0.5 + 0.24, f * 0.1), leaf, Vector3(1.4, 0.8, 0.8), 6, 3)
 
 
 ## Torre: placas de entrepiso, balcones (en una de cada tres torres), aviso del local del primer
