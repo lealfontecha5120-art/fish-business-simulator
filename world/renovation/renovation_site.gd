@@ -25,6 +25,8 @@ var assistant: ShopAssistant
 var delivery_desk: DeliveryDesk
 var cleaner: ShopCleaner
 var inspection: ShopInspection
+## Fase 12, Paso 6: los eventos que llegan como clientes (matrimonio e influenciadora), también en la pescadería.
+var shop_events: EventDirector
 ## Celda junto a la mesa de preparación (donde se trabaja), o null.
 var prep_spot: Variant = null
 ## Mesa de preparación donde está la tabla (el ayudante trabaja a su lado).
@@ -333,6 +335,11 @@ func _setup_shop() -> void:
 		inspection.name = "ShopInspection"
 		add_child(inspection)
 		inspection.setup(self, shop, shop_stock)
+		shop_events = EventDirector.new()
+		shop_events.name = "ShopEvents"
+		shop_events.spawner = shop
+		shop_events.cart = shop_stock
+		add_child(shop_events)
 		(shop_stock.get_node("CuttingBoard") as CuttingBoard).step_done.connect(_on_prep_step)
 	shop.clear_all()
 	_refresh_shop_layout(GameState.get_property(local_id).get("stock", {}))

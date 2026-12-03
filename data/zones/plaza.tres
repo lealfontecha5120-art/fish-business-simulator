@@ -16,7 +16,10 @@ customer_weights = {
 "regateador": 2.5,
 "exigente": 1.0,
 "turista": 1.0,
-"restaurantero": 1.6
+"restaurantero": 1.6,
+"sancocho": 1.2,
+"semanal": 1.0,
+"chef": 0.3
 }
 species_demand = {
 "bagre": 2.5,

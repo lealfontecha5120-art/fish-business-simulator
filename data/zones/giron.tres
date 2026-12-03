@@ -18,7 +18,10 @@ customer_weights = {
 "turista": 3.0,
 "exigente": 1.2,
 "regateador": 1.0,
-"restaurantero": 1.2
+"restaurantero": 1.2,
+"sancocho": 0.6,
+"semanal": 0.4,
+"chef": 0.6
 }
 species_demand = {
 "bocachico": 1.8,

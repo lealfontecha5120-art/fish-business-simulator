@@ -44,6 +44,10 @@ func run() -> void:
 	# Paso 5: ritmo, progresión y balance.
 	_test_missions_pacing()
 	_test_mission_purchases()
+	# Paso 6: variedad.
+	_test_season_variety()
+	await _test_holy_week_usual_quantity()
+	await _test_shop_events()
 	SaveGame.newer_version_loaded = 0
 	GameState.new_game()
 
@@ -1423,4 +1427,176 @@ func _test_many_goals_at_once() -> void:
 		"%d misiones cumplidas de una vez caben en la fila de avisos (%d avisos)" % [GameState.missions_done.size() - before, notices.size()])
 	GameState.notify.disconnect(listen)
 	GameState.new_game()
+	GameState.new_game()
+
+
+# --- Paso 6: variedad ----------------------------------------------------------------------------
+
+## Las temporadas cambian cómo se juega (quién llega, cuánto pide, qué eventos pasan); la quincena es un día
+## de pago, y si cae con una fiesta gana la fiesta; los clientes nuevos están en las zonas con sus textos.
+func _test_season_variety() -> void:
+	print("-- Fase 12: variedad (temporadas, quincena y clientes nuevos)")
+	GameState.new_game()
+	var quincena := -1
+	var both := -1
+	var santa := -1
+	for d in range(1, 200):
+		var ids := GameState.seasons.filter(func(s: SeasonData) -> bool: return s.region == "colombia" and s.is_active_on(d)).map(
+			func(s: SeasonData) -> String: return s.id)
+		if ids == ["quincena"] and quincena == -1:
+			quincena = d
+		if ids.has("quincena") and ids.size() > 1 and both == -1:
+			both = d
+		if ids.has("semana_santa") and santa == -1:
+			santa = d
+	var on_both := GameState.active_season(both, "colombia")
+	check(quincena > 0 and GameState.active_season(quincena, "colombia").id == "quincena" and both > 0 and on_both.id != "quincena",
+		"la quincena es un día de pago cada 15 días, y si cae con una fiesta gana la fiesta (día %d: %s)" % [both, on_both.id if on_both else "-"])
+	check(tr("SEASON_QUINCENA") != "SEASON_QUINCENA" and tr("SEASON_QUINCENA_DESC") != "SEASON_QUINCENA_DESC", "la quincena tiene su nombre y su explicación")
+	# Clientes nuevos con su nombre y en las zonas.
+	var missing := []
+	for id in ["sancocho", "chef", "semanal"]:
+		var t := GameState.get_customer_type(id)
+		if t == null or tr(t.name_key) == t.name_key:
+			missing.append(id)
+	check(missing.is_empty() and float(GameState.get_zone("barrio").customer_weights.get("sancocho", 0.0)) > 0.0
+		and float(GameState.get_zone("floridablanca").customer_weights.get("chef", 0.0)) > 0.0,
+		"hay clientes con pedidos distintos (señora del sancocho, chef, mercado de la semana) en las zonas %s" % [missing])
+	# En Semana Santa llegan más familias que compran para la semana, y cada cliente pide un poco más.
+	var spawner := CustomerSpawner.new()
+	GameState.zone_id = "barrio"
+	var share := func(day: int) -> float:
+		GameState.day = day
+		var hits := 0
+		for i in 3000:
+			if spawner.pick_customer_type().id in ["semanal", "sancocho"]:
+				hits += 1
+		return hits / 3000.0
+	var plain := 3
+	var normal_share: float = share.call(plain)
+	var santa_share: float = share.call(santa)
+	GameState.day = santa
+	var bonus := GameState.season_quantity_bonus()
+	GameState.day = plain
+	check(santa_share > normal_share * 1.8 and bonus == 1 and GameState.season_quantity_bonus() == 0,
+		"en Semana Santa llegan más familias (%.0f %% contra %.0f %%) y piden un pescado más" % [santa_share * 100, normal_share * 100])
+	# El regateador no pide uno más: así en Semana Santa sigue regateando y pidiendo la ñapa (revisión del Paso 6).
+	GameState.day = santa
+	var extra_habitual := CustomerSpawner.season_extra(GameState.get_customer_type("habitual"))
+	var extra_haggler := CustomerSpawner.season_extra(GameState.get_customer_type("regateador"))
+	var extra_influencer := CustomerSpawner.season_extra(GameState.get_customer_type("influencer"))
+	GameState.day = plain
+	check(extra_habitual == 1 and extra_haggler == 0 and extra_influencer == 0,
+		"en Semana Santa el regateador y la influenciadora siguen pidiendo uno (regateo y ñapa toda la semana)")
+	spawner.free()
+	# Cada cliente se reconoce por cómo se ve, no solo por el nombre del globo (revisión del Paso 6).
+	var plain_looks := []
+	for t in GameState.customer_types:
+		if NpcVisuals.Look.random(t.id).extras.is_empty():
+			plain_looks.append(t.id)
+	var sancocho_look := NpcVisuals.Look.random("sancocho")
+	var chef_look := NpcVisuals.Look.random("chef")
+	# El chef y el restaurantero llevan chaqueta de cocina y gorro: la del chef es negra (el color del tipo)
+	# y la del restaurantero blanca, para no confundirlos de lejos (revisión del Paso 6, ronda 2).
+	var chef_jacket := GameState.get_customer_type("chef").color.get_luminance()
+	var owner_jacket := GameState.get_customer_type("restaurantero").color.get_luminance()
+	check(plain_looks.is_empty() and sancocho_look.extras.has("apron") and not sancocho_look.extras.has("market_bag")
+		and chef_look.extras.has("chef_jacket") and chef_jacket < 0.35 and owner_jacket > 0.75
+		and chef_look.apron_color.get_luminance() > 0.75
+		and NpcVisuals.Look.random("semanal").extras.has("market_bag"),
+		"cada tipo de cliente tiene su ropa: delantal la del sancocho, chaqueta negra y delantal blanco el chef (el restaurantero va de blanco), bolsa el del mercado (sin ropa propia: %s)" % [plain_looks])
+	# En la Feria hay más ladrones (la ciudad está llena de gente).
+	var feria := -1
+	for d in range(1, 120):
+		var s := GameState.active_season(d, "colombia")
+		if s and s.id == "feria_bucaramanga":
+			feria = d
+			break
+	var thieves := func(day: int) -> int:
+		GameState.day = day
+		var n := 0
+		for i in 2000:
+			if GameState._roll_street_events().any(func(e: Dictionary) -> bool: return e.type == "thief"):
+				n += 1
+		return n
+	var normal_thieves: int = thieves.call(plain)
+	var feria_thieves: int = thieves.call(feria)
+	check(feria_thieves > normal_thieves * 1.6, "en la Feria hay más ladrones (%d contra %d de 2000 días)" % [feria_thieves, normal_thieves])
+	GameState.new_game()
+
+
+## En Semana Santa cada cliente pide uno más, pero si no alcanza lleva lo que pensaba llevar: antes bajaba a uno,
+## y con la carretilla variada el mercado de la semana compraba menos que un día normal (revisión del Paso 6, ronda 2).
+func _test_holy_week_usual_quantity() -> void:
+	print("-- Fase 12: en Semana Santa, si no alcanza para el de más, lleva lo de siempre")
+	GameState.new_game()
+	var santa := -1
+	for d in range(1, 200):
+		var season := GameState.active_season(d, "colombia")
+		if season and season.id == "semana_santa":
+			santa = d
+			break
+	GameState.day = santa
+	var site: Node = await _open_site()
+	var spawner: CustomerSpawner = site.spawner
+	spawner.auto_spawn = false
+	spawner.clear_all()
+	# Dos pescados frescos de cada especie de la zona, baratos (nadie se va por el precio).
+	var species := GameState.get_zone_species()
+	for s in species:
+		GameState.set_sell_price(s.id, GameState.get_reference_price(s.id) * 0.5)
+		for i in 2:
+			site.cart.store_fish(FishItem.create(s, 0.5, 95.0))
+	var stocked := species.all(func(s: FishSpecies) -> bool: return site.cart.stock_of(s.id) == 2)
+	var counts := {}
+	for i in 40:
+		var c := spawner.spawn_passerby(true, "semanal")
+		spawner.on_customer_decide(c)
+		if spawner.queue.has(c):
+			counts[c.quantity] = int(counts.get(c.quantity, 0)) + 1
+			spawner.queue.erase(c)
+		spawner.customers.erase(c)
+		c.queue_free()
+	# Pide 2 o 3 y en Semana Santa 3 o 4: no hay 3 de nada, así que el que pensaba llevar 2 lleva 2.
+	check(stocked and int(counts.get(2, 0)) >= 10 and not counts.has(3) and not counts.has(4),
+		"en Semana Santa, con 2 de cada especie, el mercado de la semana lleva sus 2 en vez de bajar a uno (%s)" % [counts])
+	await _close_site(site)
+	GameState.new_game()
+
+
+## En la pescadería también llegan la organizadora de un matrimonio y la influenciadora (y nada de la calle,
+## como el ladrón); el pedido del matrimonio dice que el pescado que falte se pide por el teléfono.
+func _test_shop_events() -> void:
+	print("-- Fase 12: eventos en la pescadería")
+	GameState.new_game()
+	GameState.money = 3000.0
+	GameState.reputation = 5.0
+	var p := GameState.get_property("local_esperanza")
+	p["owned"] = true
+	p["completed"] = true
+	p["furniture"] = [{"id": "fridge", "x": 4.0, "z": -2.0, "rot": 0}, {"id": "display_small", "x": 2.0, "z": -0.5, "rot": 0},
+		{"id": "steel_table", "x": 1.0, "z": -3.0, "rot": 0}, {"id": "register", "x": -1.5, "z": 1.5, "rot": 0}]
+	GameState.day = 12
+	var kinds := {}
+	for i in 300:
+		for e: Dictionary in GameState._roll_shop_events():
+			kinds[e.type] = true
+	check(kinds.keys().all(func(k: String) -> bool: return k in ["wedding", "influencer"]) and kinds.has("wedding") and kinds.has("influencer"),
+		"en la pescadería pueden llegar el matrimonio y la influenciadora (y nada de la calle) %s" % [kinds.keys()])
+	GameState.advance_day(GameState.SHOP_CHOICE_PREFIX + "local_esperanza")
+	var site: RenovationSite = await _open_site()
+	site.shop.auto_spawn = false
+	for s in GameState.get_zone_species():
+		site.shop_stock.buy_fish(s)
+	var planner: Customer = site.shop_events.fire("wedding")
+	# Entra, mira las vitrinas un momento (1,5 a 3,5 s) y hace la fila.
+	for i in 600:
+		await get_tree().physics_frame
+		if planner == null or site.shop.queue.has(planner):
+			break
+	check(site.shop_events != null and planner != null and site.shop.queue.has(planner) and planner.quantity >= 2,
+		"en la pescadería la organizadora del matrimonio hace la fila con su pedido de varios pescados")
+	check(tr("WEDDING_ORDER_SHOP").contains("teléfono"),
+		"el pedido del matrimonio en la pescadería dice que lo que falte se pide por el teléfono")
+	await _close_site(site)
 	GameState.new_game()

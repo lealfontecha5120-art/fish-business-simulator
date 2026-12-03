@@ -23,6 +23,14 @@ extends Resource
 ## Multiplicadores por especie: cuánto la piden (id → multiplicador) y su precio en el mayorista.
 @export var species_demand := {}
 @export var species_wholesale := {}
+## Si dos temporadas caen el mismo día, gana la de mayor prioridad (las fiestas, antes que la quincena).
+@export var priority := 0
+## Fase 12, Paso 6 (que la temporada cambie cómo se juega): multiplica a quién llega (tipo de cliente → ×), la
+## probabilidad de cada evento del día ("thief", "wedding", "influencer", "rival", "inspection" → ×) y cuántos
+## pescados más pide cada cliente (las familias de Semana Santa compran para varios días).
+@export var customer_weights := {}
+@export var event_chances := {}
+@export var quantity_bonus := 0
 ## Decoración de la calle mientras dura: "" (ninguna), "bunting" (banderines) o
 ## "fish_racks" (secaderos de pescado). Ver world/season_decor.gd.
 @export var decor := ""

@@ -21,4 +21,9 @@ species_demand = {
 species_wholesale = {
 "bacalao": 0.7
 }
+priority = 10
+customer_weights = {
+"restaurantero": 2.0,
+"chef": 1.5
+}
 decor = "fish_racks"

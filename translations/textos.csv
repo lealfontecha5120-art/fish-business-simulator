@@ -214,6 +214,9 @@ CTYPE_REGATEADOR,Regateador,Haggler
 CTYPE_TURISTA,Turista,Tourist
 CTYPE_RESTAURANTERO,Restaurantero,Restaurant owner
 CTYPE_EXIGENTE,Cliente exigente,Picky customer
+CTYPE_SANCOCHO,Señora del sancocho,Fish stew cook
+CTYPE_CHEF,Chef de restaurante,Restaurant chef
+CTYPE_SEMANAL,Mercado de la semana,Weekly shopper
 CUSTOMER_GRUMBLE,Bueno... está bien,Well... fine
 CUSTOMER_HAGGLE_NO,"Entonces no, gracias","No deal, then"
 CUSTOMER_WANTS_FRESHER,Lo quiere más fresco (solo acepta pescado fresco),Wants it fresher (only accepts fresh fish)
@@ -841,11 +844,13 @@ PROMPT_STORE_FISH_SHOP,{interact}: guardar el pescado aquí,{interact}: store th
 SHOP_STORAGE_FULL,Las neveras y vitrinas están llenas,The fridges and display cases are full
 BUILD_EMPTY_STORAGE_FIRST,No se puede vender: el pescado que tiene adentro no cabría en las demás neveras y vitrinas. Véndalo o páselo primero,Can't sell it: the fish inside wouldn't fit in your other fridges and cases. Sell or move it first
 SEASON_SEMANA_SANTA,Semana Santa,Holy Week
-SEASON_SEMANA_SANTA_DESC,"Es la semana en que más pescado se come en Colombia: llega mucha más gente, sobre todo por bocachico y bagre, y pagan un poco más. El mayorista sube los precios.","It's the week Colombians eat the most fish: many more customers come, especially for bocachico and catfish, and they pay a bit more. The wholesaler raises prices."
+SEASON_SEMANA_SANTA_DESC,"Es la semana en que más pescado se come en Colombia: llega mucha más gente, sobre todo por bocachico y bagre; casi todos llevan un pescado más y pagan un poco más. El mayorista sube los precios.","It's the week Colombians eat the most fish: many more customers come, especially for bocachico and catfish; most buy one extra fish and pay a bit more. The wholesaler raises prices."
 SEASON_FERIA,Feria de Bucaramanga,Bucaramanga Fair
-SEASON_FERIA_DESC,La ciudad está de fiesta: hay más gente en la calle y llegan muchos buses de turistas.,The city is celebrating: more people on the streets and lots of tourist buses.
+SEASON_FERIA_DESC,"La ciudad está de fiesta: hay más gente en la calle y llegan muchos buses de turistas. También hay el doble de ladrones en la calle: cuide la carretilla.","The city is celebrating: more people on the streets and lots of tourist buses. There are also twice as many thieves on the street, so keep an eye on your cart."
 SEASON_SKREI,Temporada del bacalao (skrei),Cod season (skrei)
 SEASON_SKREI_DESC,El bacalao migra a la costa: el mayorista lo vende barato y la gente lo pide mucho más.,Cod migrates to the coast: the wholesaler sells it cheap and people ask for it much more.
+SEASON_QUINCENA,Quincena,Payday
+SEASON_QUINCENA_DESC,Día de pago: llega más gente y con más ganas de comprar.,Payday: more people come and they're keener to buy.
 SEASON_TODAY,¡Hoy es %s! %s,Today is %s! %s
 SEASON_STARTS_TOMORROW,Mañana empieza: %s. %s,Starting tomorrow: %s. %s
 SEASON_CONTINUES,Mañana sigue: %s,Continues tomorrow: %s
@@ -944,6 +949,8 @@ EVENT_WEDDING,¡Viene la organizadora de un matrimonio! Va a encargar varios pes
 WEDDING_ORDER,"Pedido del matrimonio: %d × %s (%s). Tiene paciencia: si le falta pescado, cómprelo al mayorista","Wedding order: %d × %s (%s). She's patient: if you're short of fish, buy more from the wholesaler"
 WEDDING_DONE,¡Pedido del matrimonio entregado! La organizadora lo recomendará: sube su reputación,Wedding order delivered! The planner will recommend you: your reputation goes up
 WEDDING_LOST,La organizadora del matrimonio se fue sin su pedido: baja su reputación,The wedding planner left without her order: your reputation drops
+WEDDING_ORDER_SHOP,"Pedido del matrimonio: %d × %s (%s). Tiene paciencia: si le falta pescado, pídalo al mayorista por el teléfono","Wedding order: %d × %s (%s). She's patient: if you're short of fish, order more from the wholesaler on the phone"
+WEDDING_TOO_EXPENSIVE_SHOP,La organizadora del matrimonio vio sus precios y se fue: muy caros para el matrimonio,The wedding planner saw your prices and left: too expensive for the wedding
 EVENT_RIVAL,Llegó otro vendedor de pescado a la cuadra con precios bajos: hoy los clientes aceptan pagar menos. Revise sus precios en la pizarra,Another fish seller set up on your street with low prices: today customers will pay less. Check your prices on the board
 RIVAL_SIGN,¡PESCADO BARATO!,CHEAP FISH!
 SUMMARY_WEDDING_DONE,Entregó el pedido del matrimonio (+ reputación),You delivered the wedding order (+ reputation)

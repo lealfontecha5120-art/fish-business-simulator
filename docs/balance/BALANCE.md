@@ -278,6 +278,26 @@ Tabla completa en [PARTIDA_COMPLETA.md](PARTIDA_COMPLETA.md) (`tools/campaign_re
 | Semana Santa | Colombia | día 36, y cada 42 días | 7 días | ×1.6 | ×1.1 | ×1.15 | bocachico ×1.6, bagre ×1.3 |
 | Feria de Bucaramanga | Colombia | día 15, y cada 42 días | 3 días | ×1.25 | ×1.05 | igual | buses de turistas ×2.5 |
 | Temporada del bacalao | Noruega | día 8, y cada 42 días | 7 días | ×1.15 | igual | bacalao ×0.7 | bacalao ×1.8 |
+| Quincena (Fase 12, Paso 6) | Colombia | día 14, y cada 15 días | 1 día | ×1.25 | ×1.05 | igual | igual |
+
+**Cómo cambian el juego** (Fase 12, Paso 6; `customer_weights`, `event_chances` y `quantity_bonus` de cada temporada):
+
+| Temporada | Quién llega | Eventos | Pedidos |
+|---|---|---|---|
+| Semana Santa | Mercado de la semana ×3, señora del sancocho ×2,5, turistas ×0,7 | Matrimonios ×0,3 (casi no hay bodas) | Cada cliente pide un pescado más, menos el regateador (así sigue regateando y pidiendo la ñapa) y la influenciadora (prueba uno); si no alcanza para el de más, lleva lo que pensaba llevar |
+| Feria de Bucaramanga | Turistas ×2 | Ladrones ×2, influenciadora ×1,5 | igual |
+| Temporada del bacalao | Restauranteros ×2, chefs ×1,5 | igual | igual |
+| Quincena | Mercado de la semana ×1,5 | igual | igual |
+
+Si dos temporadas caen el mismo día, gana la de mayor prioridad: las fiestas (10) antes que la quincena (0).
+
+**Clientes nuevos** (`data/customers/`, Fase 12, Paso 6):
+
+| Cliente | Qué pide | Paciencia | Paga | Propina | Dónde llega más |
+|---|---|---|---|---|---|
+| Señora del sancocho | Postas de bocachico, bagre o cachama; 1 o 2 | ×1,5 | ×1,0 | ×1,3 | Barrio y plaza |
+| Chef de restaurante | Filetes de pargo o corvina, muy frescos (calidad buena o mejor) | ×0,8 | ×1,25 | ×1,2 | Floridablanca y Noruega |
+| Mercado de la semana | 2 o 3 enteros o limpios del mismo | ×1,4 | ×0,95 | ×0,9 | Plaza |
 
 El simulador de la partida completa las tiene en cuenta (más gente y precios algo más altos esos días): adelantan la partida cerca de 1 h.
 

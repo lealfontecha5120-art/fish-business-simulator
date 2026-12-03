@@ -206,6 +206,26 @@ class Look:
 				l.pants = Color(0.2, 0.2196, 0.2471)
 				l.long_sleeves = true
 				l.hairstyle = "short"
+			"sancocho":
+				# Señora que viene por el pescado del sancocho: delantal de cocina terracota (la vecina habitual
+				# trae bolsa de mercado).
+				l.lower = "skirt"
+				l.hairstyle = NpcVisuals._pick(["bun", "long"])
+				l.extras = ["apron"]
+				l.apron_color = Color(0.7098, 0.3294, 0.2275)
+			"chef":
+				# Chef de restaurante: chaqueta negra (el color del tipo, en los datos) con botones claros y
+				# delantal blanco; el restaurantero va todo de blanco.
+				l.extras = ["chef_jacket", "apron"]
+				l.apron_color = WHITE
+				l.pants = Color(0.2, 0.2196, 0.2471)
+				l.long_sleeves = true
+				l.hairstyle = "short"
+			"semanal":
+				# El mercado de la semana: bolsa de mercado, pantalón y manga larga (sombrero en los datos).
+				l.lower = "pants"
+				l.extras = ["market_bag"]
+				l.long_sleeves = true
 			"turista":
 				l.lower = "shorts"
 				l.extras = ["backpack", "camera", "sunglasses", "print_shirt"]
@@ -522,9 +542,11 @@ static func _add_extras(mb: MeshBuilder, l: Look) -> void:
 				mb.add_box(Vector3(0.33, 0.44, 0.012), Vector3(0, 0.64, -0.15), l.apron_color, Vector3(-0.08, 0, 0))
 			"chef_jacket":
 				mb.bone = Bone.CHEST
+				# Botones oscuros en la chaqueta blanca y claros en la negra.
+				var button := WHITE if l.shirt.get_luminance() < 0.5 else Color(0.2, 0.2196, 0.2471)
 				for k in 3:
 					for side: float in [-1.0, 1.0]:
-						mb.add_sphere(0.012, Vector3(0.05 * side, 1.3 - k * 0.09, -0.145), Color(0.2, 0.2196, 0.2471), Vector3.ONE, 6, 3)
+						mb.add_sphere(0.012, Vector3(0.05 * side, 1.3 - k * 0.09, -0.145), button, Vector3.ONE, 6, 3)
 			"backpack":
 				mb.bone = Bone.CHEST
 				mb.add_box(Vector3(0.28, 0.36, 0.14), Vector3(0, 1.17, 0.19), Color(0.7098, 0.3294, 0.2275))

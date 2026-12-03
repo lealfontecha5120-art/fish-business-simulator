@@ -18,7 +18,10 @@ customer_weights = {
 "exigente": 3.0,
 "restaurantero": 2.0,
 "turista": 0.5,
-"regateador": 0.5
+"regateador": 0.5,
+"sancocho": 0.5,
+"semanal": 0.4,
+"chef": 1.5
 }
 species_demand = {
 "cachama": 1.4,

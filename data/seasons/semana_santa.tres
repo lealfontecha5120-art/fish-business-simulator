@@ -22,5 +22,15 @@ species_demand = {
 species_wholesale = {
 
 }
+priority = 10
+customer_weights = {
+"semanal": 3.0,
+"sancocho": 2.5,
+"turista": 0.7
+}
+event_chances = {
+"wedding": 0.3
+}
+quantity_bonus = 1
 decor = "bunting"
 decor_colors = Array[Color]([Color(0.42, 0.2, 0.55, 1), Color(0.95, 0.95, 0.95, 1)])

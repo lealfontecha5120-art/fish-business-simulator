@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CustomerType" format=3]
+
+[ext_resource type="Script" path="res://data/customer_type.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = "semanal"
+name_key = "CTYPE_SEMANAL"
+color = Color(0.35, 0.6, 0.45, 1)
+hat = 3
+hat_color = Color(0.85, 0.75, 0.5, 1)
+patience_multiplier = 1.4
+price_tolerance_multiplier = 0.95
+tip_multiplier = 0.9
+min_quality = 2
+prep_weights = Array[float]([0.6, 0.4, 0.0, 0.0])
+quantity_min = 2
+quantity_max = 3

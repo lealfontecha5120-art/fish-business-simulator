@@ -140,6 +140,10 @@ func is_open() -> bool:
 	return register_spot != null
 
 
+func is_shop() -> bool:
+	return true
+
+
 func path_between(from: Vector3, to: Vector3) -> PackedVector3Array:
 	var result := PackedVector3Array()
 	var cells := grid.get_id_path(cell_of(from), cell_of(to))

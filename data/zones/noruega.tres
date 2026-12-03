@@ -18,7 +18,9 @@ customer_weights = {
 "exigente": 2.0,
 "turista": 2.0,
 "restaurantero": 1.5,
-"regateador": 0.3
+"regateador": 0.3,
+"semanal": 0.3,
+"chef": 1.0
 }
 species_demand = {
 "salmon": 1.5,

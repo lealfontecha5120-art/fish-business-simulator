@@ -594,3 +594,65 @@ La lista de misiones con las metas cercanas, el resumen del día con la próxima
 - Contratar a los dos primeros empleados y despedirlos enseguida deja $55 una sola vez.
 - El robot compra primero las mejoras más baratas (el triciclo llega tarde), no decora y no sube los precios: una persona puede ir más rápido o más lento.
 - La partida a Noruega quedó más corta que la meta provisional del GDD (25–30 h): ver D-196. Lo que pasa después de Noruega no se midió.
+
+## Paso 6: variedad ✅
+
+### Qué se hizo
+- **Clientes con pedidos distintos** (D-199, `data/customers/`): la **señora del sancocho** (postas de bocachico, bagre o cachama; paciente y con buena propina), el **chef de restaurante** (filetes de pargo o corvina muy frescos; paga más y espera menos) y el **mercado de la semana** (2 o 3 pescados enteros o limpios del mismo; paga un poco menos). Cada zona tiene sus pesos: la señora del sancocho llega más al barrio y a la plaza, el chef a Floridablanca y a Noruega, y el mercado de la semana a la plaza.
+- **La quincena** (D-199): un día de pago cada 15 días (desde el día 14). Llega un 25 % más de gente, con un poco más de ganas de comprar, y más clientes del mercado de la semana. Se anuncia como las otras temporadas: en el resumen de la noche anterior y en el aviso de la mañana. Si cae el mismo día que una fiesta, gana la fiesta (`priority` nuevo en `data/seasons/`).
+- **Temporadas que cambian cómo se juega** (D-198): cada temporada puede cambiar quién llega, qué tan seguido pasa cada evento y cuánto pide cada cliente (`customer_weights`, `event_chances` y `quantity_bonus` en `data/seasons/`). En Semana Santa llegan familias que compran para la semana y señoras del sancocho, casi no hay matrimonios y cada cliente pide un pescado más (menos el regateador, que así sigue regateando y pidiendo la ñapa, y la influenciadora); en la Feria hay el doble de turistas y de ladrones y más influenciadoras; en la temporada del bacalao, más restauranteros y chefs. La tabla está en `docs/balance/BALANCE.md`.
+- **Eventos también en la pescadería** (D-200): la organizadora de un matrimonio y la influenciadora llegan también a la pescadería, con la misma probabilidad que en la calle y según la temporada. El pedido del matrimonio dice que lo que falte se pide por el teléfono. Los eventos que solo tienen sentido en la calle (ladrón, competencia, bus de turistas) siguen allá.
+- **Medir la variedad**: el robot de la partida completa anota cada día lo que tuvo de distinto (eventos, noticias del mercado, temporada, lluvia y los tipos de cliente que hicieron la fila), y `tools/balance/variedad_dias.py` compara dos corridas.
+
+### Antes y después (robot, misma semilla)
+Dos partidas del robot de la carretilla a la casa (semilla 12, 36 días cada una): "antes" con el juego del Paso 5 y "después" con este paso (`docs/balance/variedad_antes.md` y `variedad_despues.md`, con sus `.json`). Se midió antes de los últimos ajustes del Paso 5 (precios de la casa y de las misiones, que no cambian quién llega ni qué eventos pasan); el Paso 11 vuelve a medir con el juego final. "Cosas distintas" cuenta, en cada día, los eventos, las noticias del mercado, la temporada, la lluvia y cada tipo de cliente que llegó; "parecido" es qué parte de esas cosas se repite al día siguiente (sin contar la lluvia).
+
+**Días 5 a 20** (la plaza y el comienzo de la pescadería):
+
+| | Antes | Después |
+|---|---|---|
+| Cosas distintas por día (promedio) | 6,2 | 7,6 |
+| Tipos de cliente por día (promedio) | 4,3 | 6,0 |
+| Eventos por día (promedio) | 0,75 | 0,81 |
+| Días con un evento o una temporada | 56 % | 56 % |
+| Parecido entre un día y el siguiente | 54 % | 56 % |
+
+**Días en la pescadería** (18 antes, 17 después):
+
+| | Antes | Después |
+|---|---|---|
+| Cosas distintas por día (promedio) | 5,3 | 7,9 |
+| Tipos de cliente por día (promedio) | 4,6 | 6,8 |
+| Eventos por día (promedio) | 0 | 0,47 |
+| Días con un evento o una temporada | 17 % | 47 % |
+| Parecido entre un día y el siguiente | 78 % | 65 % |
+| Clases de cosas distintas en todo el tramo | 12 | 19 |
+
+Lo que más cambió es la pescadería: antes no pasaba ningún evento allá (de la hora 4 a la 12 de la partida los días se parecían mucho) y ahora casi la mitad de los días traen un matrimonio, una influenciadora o una temporada, y llegan más tipos de cliente. En los días 5 a 20, cada día trae más cosas distintas (más tipos de cliente), pero el parecido entre un día y el siguiente casi no cambia (54 % y 56 %): los clientes nuevos llegan casi todos los días, así que también se repiten. Lo que hace distinto un día de otro en ese tramo siguen siendo los eventos, las noticias del mercado y las temporadas.
+
+Ejemplo del día 20 (en la pescadería): antes, exigente, habitual, regateador, turista, oferta de corvina y escasez de pargo; después, la organizadora del matrimonio con su pedido, habitual, regateador, mercado de la semana y turista.
+
+### Pruebas nuevas
+- `tests/fase12_tests.gd`: la quincena cae cada 15 días y, si coincide con una fiesta, gana la fiesta; tiene su nombre y su explicación en los dos idiomas; los clientes nuevos llegan en sus zonas; en Semana Santa llegan más familias y piden un pescado más, pero el regateador y la influenciadora no, y si no alcanza para el de más, el cliente lleva lo que pensaba llevar; cada tipo de cliente tiene su ropa (delantal terracota la señora del sancocho, chaqueta negra y delantal blanco el chef, que no se confunde con el restaurantero de blanco, bolsa de mercado el mercado de la semana); en la Feria hay más ladrones (en 2.000 días simulados); en la pescadería pueden llegar el matrimonio y la influenciadora, y nada de la calle; la organizadora del matrimonio hace la fila con su pedido de varios pescados y su pedido dice que lo que falte se pide por el teléfono.
+
+### Capturas (`docs/fases/fase12/paso6/`)
+Semana Santa en la plaza, desde detrás de la carretilla (familias que piden varios pescados), el aviso de la quincena en la mañana y la organizadora del matrimonio en la pescadería (`tests/capture_variedad.tscn`). `4_ropa_clientes.jpg`: los tipos de cliente con su ropa, después de la ronda 2 (el chef de chaqueta negra junto al restaurantero de blanco).
+
+### Rendimiento
+Plaza llena (el peor caso de `tools/arte/medir.sh`): **310 de 450** llamadas de dibujo (Forward+, Media; 155 de sombras) y 314 (OpenGL), lo mismo que en el Paso 5 (los clientes nuevos no suman llamadas). La medición completa, con todos los pasos, está en el Paso 10. Los FPS del servidor (0,8 y 1,0, sin tarjeta de video y con otras pruebas corriendo) no sirven; se miden en el PC con F3.
+
+### Revisión independiente
+**Ronda 1 (Pasos 6 y 7 juntos): en el Paso 6, solo bajos.** Lo que encontró y cómo se corrigió:
+- La víspera de la quincena, el resumen se contradecía ("Mañana empieza: Quincena. Hoy pagaron la quincena…"): la explicación ya no dice "hoy" ("Día de pago: llega más gente y con más ganas de comprar.").
+- En Semana Santa no había regateo ni ñapa en toda la semana: cada cliente pedía un pescado más y el regateo (con su ñapa) solo pasa cuando el cliente lleva uno. Ahora el regateador y la influenciadora no piden uno más (`CustomerSpawner.season_extra`, con su prueba).
+- Los clientes nuevos se parecían a otros (la señora del sancocho llevaba el mismo pañuelo que la vecina habitual, el mercado de la semana no llevaba bolsa y el chef no tenía chaqueta): ahora cada uno tiene su ropa (delantal terracota, bolsa de mercado, chaqueta blanca con delantal oscuro), y una prueba revisa que ningún tipo de cliente quede sin ropa propia.
+- El GDD no hablaba de los clientes nuevos ni de la quincena: ya están en la tabla de clientes y en las temporadas.
+- Opinión de balance (no es un error): con los clientes nuevos, el chef y la señora del sancocho, en una corrida del robot la pescadería ganó un 15 % más por día ($108 → $125). Se vuelve a medir con la partida completa en el Paso 11; los números del balance no se tocan fuera del Paso 5.
+
+**Ronda 2 (Pasos 6 y 7 juntos): PASA, solo bajos.** Comprobó las correcciones de la ronda 1 (la víspera de la quincena, el regateo en Semana Santa, la ropa de la señora del sancocho y del mercado de la semana, el GDD). Lo que encontró en el Paso 6 y cómo se corrigió:
+- Los avisos de temporada no decían lo que cambia para el jugador: el de Semana Santa ahora dice que casi todos llevan un pescado más y el de la Feria que hay el doble de ladrones en la calle ("cuide la carretilla"), en los dos idiomas.
+- En Semana Santa, con la carretilla variada (2 o 3 de cada especie), el mercado de la semana y el restaurantero compraban menos que un día normal: pedían 3 o 4, no alcanzaba y el pedido bajaba a uno. Ahora, si no alcanza para el de más, el cliente lleva lo que pensaba llevar y solo si tampoco alcanza baja a uno (`world/customer_spawner.gd`, con su prueba).
+- El chef y el restaurantero se veían casi iguales (los dos con chaqueta blanca de cocina; solo cambiaba el delantal, que en la fila apenas se nota): ahora el chef lleva chaqueta negra con botones claros y delantal blanco, y el restaurantero sigue de blanco. La prueba de la ropa revisa que una chaqueta sea oscura y la otra clara.
+
+### Pendiente
+- Probar con jugadores (Paso 9) si la variedad se nota y si las temporadas piden prepararse distinto.

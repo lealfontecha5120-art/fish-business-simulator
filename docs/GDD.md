@@ -35,7 +35,7 @@ Ciudad ficticia inspirada en Bucaramanga, Floridablanca, Girón y Piedecuesta. L
 
 Detalle importante de ambientación: Santander no tiene mar. El pescado llega del río Magdalena (Barrancabermeja) y de la costa Caribe en camiones refrigerados. Esto justifica el sistema de **mayorista + frescura + hielo**.
 
-Temporadas con impacto en la demanda: **Semana Santa** (pico enorme), diciembre/fin de año, puentes festivos y temporada de lluvias.
+Temporadas con impacto en la demanda: **Semana Santa** (pico enorme: llegan más familias, cada cliente pide un pescado más —menos el regateador y la influenciadora—, se busca más bocachico y bagre y el mayorista sube los precios), la **Feria de Bucaramanga** (más gente, más buses de turistas y más ladrones), la **quincena** (el día de pago, cada 15 días: llega más gente y con más ganas de comprar; si cae en una fiesta, gana la fiesta), diciembre/fin de año, puentes festivos y temporada de lluvias. Se anuncian en el resumen unos días antes y en la barra de arriba el día que empiezan (Fase 12, Paso 6).
 
 ### 4.2 Noruega (contenido avanzado)
 Se desbloquea cuando el negocio ya es una distribuidora. Es un puerto pesquero ficticio inspirado en Bergen, con clima frío, auroras, salmón, bacalao (skrei), arenque y cangrejo real. El jugador abre una sucursal y además puede **importar** productos noruegos a Colombia.
@@ -96,6 +96,9 @@ clientes_por_hora = flujo_base_zona
 | Turista | Media | Medio | Paga más por preparados |
 | Restaurantero | Baja | Alto | Compra por kilos y exige calidad |
 | Exigente | Baja | Alto | Revisa frescura e higiene y deja reseña |
+| Señora del sancocho | Alta | Medio | Viene por bocachico, bagre o cachama, casi siempre en postas, y deja buena propina |
+| Chef de restaurante | Baja | Alto | Pide pargo o corvina en filete y paga hasta un 25 % más; poca paciencia |
+| Mercado de la semana | Alta | Bajo | Compra 2 o 3 pescados enteros o limpios para toda la semana |
 | Ladrón ocasional | — | — | Evento raro. Se previene con vitrina o empleado |
 
 Satisfacción = f(tiempo de espera, calidad, precio vs. referencia de la zona, higiene, corte correcto). Afecta reputación y propinas.

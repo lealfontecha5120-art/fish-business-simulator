@@ -16,7 +16,9 @@ customer_weights = {
 "regateador": 2.0,
 "exigente": 1.0,
 "turista": 0.3,
-"restaurantero": 0.4
+"restaurantero": 0.4,
+"sancocho": 1.0,
+"semanal": 0.6
 }
 species_demand = {
 "mojarra": 1.2,

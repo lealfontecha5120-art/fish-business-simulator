@@ -87,11 +87,22 @@ func spawn_tourist_bus(count: int) -> void:
 func pick_customer_type() -> CustomerType:
 	var weights_by_id: Dictionary = GameState.get_zone().customer_weights
 	var types := GameState.customer_types
-	var weights := types.map(func(t: CustomerType) -> float: return float(weights_by_id.get(t.id, 0.0)))
+	# La temporada cambia quién llega (Paso 6: en Semana Santa, más familias que compran para la semana).
+	var weights := types.map(func(t: CustomerType) -> float:
+		return float(weights_by_id.get(t.id, 0.0)) * GameState.season_customer_weight(t.id))
 	return types[Economy.weighted_index(weights)]
 
 
 # --- Decidir y hacer la fila ----------------------------------------------
+
+## Cuánto pescado de más pide este tipo de cliente por la temporada de hoy (en Semana Santa, uno). La
+## influenciadora no (prueba uno) ni el regateador: regatea y pide la ñapa cuando lleva uno, y si pidiera dos
+## no habría regateo ni ñapa en toda la semana.
+static func season_extra(ctype: CustomerType) -> int:
+	if ctype and (ctype.id == "influencer" or ctype.haggles):
+		return 0
+	return GameState.season_quantity_bonus()
+
 
 func on_customer_decide(c: Customer) -> void:
 	if not c.wants_to_buy or not GameState.day_running:
@@ -105,11 +116,16 @@ func on_customer_decide(c: Customer) -> void:
 		if is_influencer:
 			GameState.report(tr("INFLUENCER_LEFT_QUEUE"))
 		return
-	var quantity := randi_range(c.ctype.quantity_min, c.ctype.quantity_max) if c.ctype else 1
+	var base_quantity := randi_range(c.ctype.quantity_min, c.ctype.quantity_max) if c.ctype else 1
+	var quantity := base_quantity + season_extra(c.ctype)
 	var order := make_order(c.ctype, quantity)
 	if c.first_buyer:
 		quantity = 1
 		order = _easy_order(c.ctype)
+	# Si no alcanza para el de más de la temporada, primero lo que pensaba llevar y después uno.
+	if order == null and quantity > base_quantity and base_quantity > 1:
+		quantity = base_quantity
+		order = make_order(c.ctype, quantity)
 	if order == null and quantity > 1:
 		quantity = 1
 		order = make_order(c.ctype, 1)
@@ -526,10 +542,17 @@ func _start_wedding_order(c: Customer) -> void:
 	if GameState.get_sell_price(best.id) > c.max_price_per_kg:
 		c.say("CUSTOMER_TOO_EXPENSIVE")
 		GameState.stats["too_expensive"] += 1
-		_wedding_lost(c, "WEDDING_TOO_EXPENSIVE")
+		_wedding_lost(c, "WEDDING_TOO_EXPENSIVE_SHOP" if is_shop() else "WEDDING_TOO_EXPENSIVE")
 		return
 	add_to_queue(c, FishOrder.new(best.id, prep as FishOrder.Prep), quantity)
-	GameState.report(tr("WEDDING_ORDER") % [quantity, tr(best.name_key), tr(FishOrder.PREP_KEYS[prep])])
+	# En la pescadería el pescado que falta se pide por el teléfono (Paso 6: el matrimonio también llega allá).
+	GameState.report(tr("WEDDING_ORDER_SHOP" if is_shop() else "WEDDING_ORDER") % [quantity, tr(best.name_key),
+		tr(FishOrder.PREP_KEYS[prep])])
+
+
+## ¿Es la fila de una pescadería (con vitrinas y teléfono) y no la de la carretilla?
+func is_shop() -> bool:
+	return false
 
 
 ## La influenciadora publica su reseña: buena (1), normal (0) o mala (-1).

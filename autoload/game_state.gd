@@ -156,6 +156,8 @@ func _load_data() -> void:
 	missions.sort_custom(func(a: GoalData, b: GoalData) -> bool: return a.order < b.order)
 	achievements.assign(_load_dir(ACHIEVEMENTS_DIR))
 	seasons.assign(_load_dir(SEASONS_DIR))
+	# Si dos caen el mismo día, gana la de mayor prioridad (active_season devuelve la primera activa).
+	seasons.sort_custom(func(a: SeasonData, b: SeasonData) -> bool: return a.priority > b.priority)
 	achievements.sort_custom(func(a: GoalData, b: GoalData) -> bool: return a.order < b.order)
 	tools.assign(_load_dir(TOOLS_DIR))
 	tools.sort_custom(func(a: ToolData, b: ToolData) -> bool:
@@ -228,7 +230,8 @@ func start_day() -> void:
 	day_price_factor = 1.0
 	_apply_wholesale_prices()
 	if is_at_property():
-		street_events = []
+		# En la pescadería también llegan la organizadora de un matrimonio y la influenciadora (Paso 6).
+		street_events = _roll_shop_events() if is_shop_open() else []
 		if is_shop_open():
 			_charge(get_local(activity).utilities_per_day, "permit")
 			if total_wages() > 0.0:
@@ -1035,6 +1038,24 @@ func season_price_tolerance() -> float:
 	return s.price_tolerance_multiplier if s else 1.0
 
 
+## Fase 12, Paso 6: cuánto más llega un tipo de cliente por la temporada de hoy.
+func season_customer_weight(type_id: String) -> float:
+	var s := active_season()
+	return float(s.customer_weights.get(type_id, 1.0)) if s else 1.0
+
+
+## Fase 12, Paso 6: cuánto más probable es un evento por la temporada de hoy.
+func season_event_chance(event_type: String) -> float:
+	var s := active_season()
+	return float(s.event_chances.get(event_type, 1.0)) if s else 1.0
+
+
+## Fase 12, Paso 6: cuántos pescados más pide cada cliente por la temporada de hoy.
+func season_quantity_bonus() -> int:
+	var s := active_season()
+	return s.quantity_bonus if s else 0
+
+
 ## Multiplicador de demanda de una especie por la temporada de hoy.
 func season_species_demand(species_id: String) -> float:
 	var s := active_season()
@@ -1414,21 +1435,39 @@ func _roll_street_events() -> Array:
 	var result := []
 	var start := balance.day_start_hour * 60
 	var end := balance.day_end_hour * 60
-	if randf() < balance.inspection_chance:
+	if randf() < balance.inspection_chance * season_event_chance("inspection"):
 		result.append({"type": "inspection", "minute": randi_range(start + 60, end - 60), "fired": false})
-	if reputation + 0.0001 >= balance.influencer_min_reputation and randf() < balance.influencer_chance:
+	if reputation + 0.0001 >= balance.influencer_min_reputation and randf() < balance.influencer_chance * season_event_chance("influencer"):
 		result.append({"type": "influencer", "minute": randi_range(start + 60, end - 150), "fired": false})
-	if randf() < balance.thief_chance:
+	if randf() < balance.thief_chance * season_event_chance("thief"):
 		result.append({"type": "thief", "minute": randi_range(start + 45, end - 45), "fired": false})
-	# Matrimonio: temprano, para que alcance el tiempo de comprar y preparar; más los viernes y sábados.
-	var wedding_chance := balance.wedding_chance * (2.0 if get_weekday() in [4, 5] else 1.0)
-	if day >= balance.wedding_min_day and reputation + 0.0001 >= balance.wedding_min_reputation and randf() < wedding_chance:
+	if _wedding_today():
 		result.append({"type": "wedding", "minute": randi_range(start + 30, start + 180), "fired": false})
-	if day >= balance.rival_min_day and randf() < balance.rival_chance:
+	if day >= balance.rival_min_day and randf() < balance.rival_chance * season_event_chance("rival"):
 		result.append({"type": "rival", "minute": randi_range(start + 60, start + 240), "fired": false})
 	var season := active_season()
 	if randf() < get_zone().tourist_bus_chance * (season.tourist_bus_multiplier if season else 1.0):
 		result.append({"type": "tourist_bus", "minute": randi_range(start + 90, end - 120), "fired": false})
+	return result
+
+
+## Matrimonio: temprano, para que alcance el tiempo de comprar y preparar; más los viernes y sábados (y según
+## la temporada).
+func _wedding_today() -> bool:
+	var chance := balance.wedding_chance * (2.0 if get_weekday() in [4, 5] else 1.0) * season_event_chance("wedding")
+	return day >= balance.wedding_min_day and reputation + 0.0001 >= balance.wedding_min_reputation and randf() < chance
+
+
+## Fase 12, Paso 6: los eventos de la pescadería son los que llegan como clientes (la organizadora de un
+## matrimonio y la influenciadora); la inspección del local va aparte.
+func _roll_shop_events() -> Array:
+	var result := []
+	var start := balance.day_start_hour * 60
+	var end := balance.day_end_hour * 60
+	if reputation + 0.0001 >= balance.influencer_min_reputation and randf() < balance.influencer_chance * season_event_chance("influencer"):
+		result.append({"type": "influencer", "minute": randi_range(start + 60, end - 150), "fired": false})
+	if _wedding_today():
+		result.append({"type": "wedding", "minute": randi_range(start + 30, start + 180), "fired": false})
 	return result
 
 

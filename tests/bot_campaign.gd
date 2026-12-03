@@ -86,6 +86,8 @@ var _seen := {}
 var _visit_zone := ""
 ## Segunda pescadería (si una misión la pidió y ya se compró).
 var _second_shop := ""
+## Paso 6: tipos de cliente que llegaron hoy (para ver si un día se parece a otro).
+var _day_types := {}
 
 
 func _open_menus() -> String:
@@ -187,6 +189,10 @@ func _process(delta: float) -> void:
 	_dbg_frames += 1
 	if GameState.day_running and not get_tree().paused:
 		_play_seconds += delta  # delta ya viene con la velocidad: son segundos de juego a velocidad normal
+		if spawner and _dbg_frames % 30 == 0:
+			for c in spawner.queue:
+				if c.ctype:
+					_day_types[c.ctype.id] = true
 	if OS.has_environment("BOT_DEBUG") and _dbg_frames % 600 == 0:
 		print("DBG f=%d running=%s paused=%s t=%.1f site=%s cart=%s menus=%s" % [_dbg_frames, GameState.day_running, get_tree().paused,
 			GameState.time_minutes, site.name if site else "null", cart != null, _open_menus()])
@@ -586,6 +592,10 @@ func _day_variety() -> Array:
 		things.append("temporada:" + season.id)
 	if GameState.weather == GameState.Weather.RAIN:
 		things.append("lluvia")
+	# Paso 6: quién llegó (tipos de cliente que hicieron la fila).
+	for id: String in _day_types:
+		things.append("cliente:" + id)
+	_day_types.clear()
 	return things
 
 
