@@ -1165,9 +1165,15 @@ func _test_gfx_panel() -> void:
 	TranslationServer.set_locale("es")
 	check(no_hint.is_empty(), "calidad, ventana, sincronización, límite de FPS, escala, escalado y campo de visión tienen su ayuda en los dos idiomas %s" % [no_hint])
 	# En la Steam Deck al 120 % Opciones va siempre con una opción por fila (el ancho sale 1600 o 1599,9999 según el
-	# redondeo) y la línea de ayuda no se muestra; "Más…" se alcanza con el mando desde la calidad y vuelve.
+	# redondeo) y la línea de ayuda no se muestra; "Más…" se alcanza con el mando desde la calidad y vuelve. (Cambiar
+	# una opción vuelve a poner el tamaño de la interfaz de las opciones: se pone otra vez el de la Deck.)
+	root.size = Vector2i(1280, 800)
+	root.content_scale_factor = 1.2
+	await get_tree().process_frame
+	options._fit_layout()
 	check(options._grid.columns == 2 and not options._help.visible,
-		"en la Steam Deck al 120 % Opciones va con una opción por fila y sin la línea de ayuda")
+		"en la Steam Deck al 120 % Opciones va con una opción por fila y sin la línea de ayuda (columnas " + str(options._grid.columns)
+		+ ", línea " + str(options._help.visible) + ", ancho " + str(options.get_viewport_rect().size.x) + ")")
 	var quality_ob := options._first_control as OptionButton
 	var more := options.find_child("GraphicsButton", true, false) as Button
 	check(quality_ob.get_node_or_null(quality_ob.focus_neighbor_right) == more
@@ -1279,14 +1285,16 @@ func _test_short_bubbles() -> void:
 	var empty_cb := cb_bar._fill.modulate
 	cb_bar.set_value(1.0)
 	var full_cb := cb_bar._fill.modulate
+	var expected_full := UIStyle.good(PatienceBar.FULL)
 	Settings.set_value("colorblind", false)
 	cb_bar.set_value(0.0)
 	var empty_normal := cb_bar._fill.modulate
 	Settings.set_value("colorblind", was_cb)
 	cb_bar.queue_free()
-	check(full_cb.is_equal_approx(UIStyle.good(PatienceBar.FULL)) and full_cb.b > full_cb.g
+	check(full_cb.is_equal_approx(expected_full) and full_cb.b > full_cb.g
 		and empty_cb.r > empty_cb.b and not empty_cb.is_equal_approx(empty_normal),
-		"con colores para daltonismo la barra de paciencia va de naranja a azul")
+		"con colores para daltonismo la barra de paciencia va de naranja a azul (%s → %s; sin la opción, %s)" % [
+			empty_cb, full_cb, empty_normal])
 	var site := await _open_site("barrio")
 	var spawner := site.spawner
 	var first := spawner.spawn_passerby(true, "habitual")
