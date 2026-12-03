@@ -18,6 +18,11 @@ Nada se envía por internet: los archivos se quedan en la computadora del jugado
    algo para grabar la pantalla y la voz.
 4. Elijan jugadores que no conozcan el juego. Cinco personas encuentran la mayoría de los problemas; mejor si
    alguna juega poco en computador y alguna juega con mando.
+5. **Prueba de rendimiento de cada PC** (después de la sesión, no antes: la primera vez el juego elige solo la
+   calidad y eso también se prueba): en el menú principal, Opciones → **Prueba de rendimiento** (unos 3
+   minutos). Al final pulsen **Copiar resultado** y péguenlo en la hoja del jugador (también queda en la
+   carpeta `rendimiento` del juego). Con ese resultado se sabe si su PC llega a la meta y qué bajar si no
+   (ver `docs/arte/medir_fps.md`). Si el probador juega en su casa, pídanle que la corra y les mande el texto.
 
 ## 2. Cómo hacer la prueba
 
@@ -135,6 +140,9 @@ Después de 3 a 5 jugadores, hagan una tabla con una fila por problema y cuánto
 
 | Problema | Jugadores | Gravedad (1 a 3) | Dónde (minuto, objetivo) |
 |---|---|---|---|
+
+Junten también los resultados de la Prueba de rendimiento (uno por PC, con la tarjeta de video): si algún PC
+no llega a la meta de su calidad, péguenlos en el chat para ajustar los gráficos.
 
 Ordenen por jugadores × gravedad: lo de arriba se arregla primero. Lo que solo le pasó a uno se anota, pero
 no se cambia el juego por eso solo. Guarden las hojas y los registros en una carpeta por fecha de prueba.

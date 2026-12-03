@@ -43,6 +43,7 @@ func run() -> void:
 	await _test_sound_mix()
 	# Paso 5: ritmo, progresión y balance.
 	_test_missions_pacing()
+	_test_factory_prices_rarely_expensive()
 	_test_mission_purchases()
 	# Paso 6: variedad.
 	_test_season_variety()
@@ -55,6 +56,8 @@ func run() -> void:
 	await _test_assistant_orders()
 	await _test_assistant_keeps_queue_fish()
 	await _test_menus_keys_and_pad()
+	await _test_big_text_scrolls_to_focus()
+	await _test_board_rows_with_pad()
 	# Paso 8: accesibilidad e idiomas.
 	_test_accessibility_settings()
 	await _test_access_page()
@@ -515,6 +518,87 @@ func _test_menus_fit_steam_deck() -> void:
 	root.content_scale_factor = old_scale
 	get_tree().paused = false
 	check(cut.is_empty(), "en 1280×800 con el texto al 120 %% todo cabe en la pantalla %s" % [cut])
+	GameState.new_game()
+
+
+## Con el texto al 140 % en la Steam Deck los menús largos no caben: con el mando o el teclado, el panel se
+## desplaza solo hasta el botón enfocado (pendiente del Paso 1, resuelto en el Paso 7).
+func _test_big_text_scrolls_to_focus() -> void:
+	print("-- Fase 12: con el texto al 140 % los menús largos se desplazan hasta lo enfocado")
+	var root := get_tree().root
+	var old_size := root.size
+	var old_scale := root.content_scale_factor
+	root.size = Vector2i(1280, 800)
+	root.content_scale_factor = 1.4
+	GameState.new_game()
+	GameState.unlocked_zones.assign(["barrio", "plaza"])
+	var site: Node = await _open_site()
+	var hidden: Array[String] = []
+	site.menus["summary"].show_summary(GameState.get_summary())
+	for key: String in ["summary", "tools", "wholesale"]:
+		if key != "summary":
+			site.open_menu(key)
+		var menu: Control = site.menus[key]
+		for i in 3:
+			await get_tree().process_frame
+		var buttons: Array = menu.find_children("*", "Button", true, false).filter(
+			func(b: Button) -> bool: return b.is_visible_in_tree() and not b.disabled and b.focus_mode != Control.FOCUS_NONE)
+		if buttons.is_empty():
+			continue
+		var last := buttons.back() as Button
+		last.grab_focus()
+		for i in 3:
+			await get_tree().process_frame
+		if not root.get_visible_rect().grow(1.0).encloses(last.get_global_rect()):
+			hidden.append("%s: %s" % [key, last.get_global_rect()])
+		(menu as GameMenu).close()
+		await get_tree().process_frame
+	await _close_site(site)
+	root.size = old_size
+	root.content_scale_factor = old_scale
+	get_tree().paused = false
+	check(hidden.is_empty(), "al enfocar el último botón del resumen, la ferretería y el mayorista, queda a la vista %s" % [hidden])
+	GameState.new_game()
+
+
+## En el tablero del local terminado, si los botones van en dos filas, izquierda y derecha no saltan de una
+## fila a otra con el mando (pendiente del Paso 1, resuelto en el Paso 7).
+func _test_board_rows_with_pad() -> void:
+	print("-- Fase 12: tablero de dos filas con el mando")
+	var root := get_tree().root
+	var old_size := root.size
+	var old_scale := root.content_scale_factor
+	root.size = Vector2i(1280, 800)
+	root.content_scale_factor = 1.2
+	GameState.new_game()
+	var p := GameState.get_property("local_esperanza")
+	p["owned"] = true
+	p["completed"] = true
+	GameState.activity = "local_esperanza"
+	GameState.activity_mode = "renovate"
+	var site: Node = await _open_site()
+	site.open_menu("reno_board")
+	for i in 4:
+		await get_tree().process_frame
+	var board = site.menus["reno_board"]
+	var shown: Array = board._row.get_children().filter(func(b: Control) -> bool: return b.visible)
+	var rows := {}
+	for b: Control in shown:
+		rows[roundi(b.position.y)] = true
+	var ok := true
+	for i in shown.size():
+		var b := shown[i] as Control
+		var right := b.get_node_or_null(b.focus_neighbor_right) as Control
+		var left := b.get_node_or_null(b.focus_neighbor_left) as Control
+		for n: Control in [left, right]:
+			if n == null or absf(n.position.y - b.position.y) > 4.0:
+				ok = false
+	board.close()
+	await _close_site(site)
+	root.size = old_size
+	root.content_scale_factor = old_scale
+	get_tree().paused = false
+	check(ok, "izquierda y derecha se quedan en su fila (%d botones en %d filas)" % [shown.size(), rows.size()])
 	GameState.new_game()
 
 
@@ -1338,6 +1422,33 @@ func _tonal_fraction(x: PackedFloat32Array) -> float:
 
 
 # --- Paso 5: ritmo, progresión y balance --------------------------------------------------------
+
+## Con los precios de fábrica (el precio de referencia) casi nadie dice "caro": antes, con la tolerancia desde
+## 0,95, cerca de 1 de cada 5 clientes del barrio lo decía sin que el jugador hubiera tocado nada. Se calcula
+## con los pesos de cada tipo de cliente en cada zona y su multiplicador de precio (sin mejoras ni temporada).
+func _test_factory_prices_rarely_expensive() -> void:
+	print("-- Fase 12: con los precios de fábrica casi nadie dice caro")
+	var b := GameState.balance
+	var worst := 0.0
+	var any := 0.0
+	for z: ZoneData in GameState.zones:
+		var total := 0.0
+		var expensive := 0.0
+		for t: CustomerType in GameState.customer_types:
+			var w := float(z.customer_weights.get(t.id, 0.0))
+			if w <= 0.0:
+				continue
+			# Dice "caro" si lo máximo que paga (tolerancia × su multiplicador) queda bajo el precio de referencia.
+			var limit := 1.0 / maxf(t.price_tolerance_multiplier, 0.01)
+			var p := clampf((limit - b.price_tolerance_min) / (b.price_tolerance_max - b.price_tolerance_min), 0.0, 1.0)
+			total += w
+			expensive += w * p
+		if total > 0.0:
+			worst = maxf(worst, expensive / total)
+			any += expensive
+	check(worst <= 0.1 and any > 0.0,
+		"con los precios de fábrica dice caro como mucho 1 de cada 10 en cualquier zona (lo más: %.0f %%); algunos regateadores sí" % (worst * 100.0))
+
 
 ## Las misiones (con las nuevas del Paso 5) están completas y en orden: textos en español e inglés, un orden
 ## distinto cada una, una meta que el juego sabe contar y lo que piden existe; las metas grandes van en orden de

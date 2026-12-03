@@ -144,6 +144,25 @@ func refresh() -> void:
 	if visible:
 		_fit_width()
 	_sell.text = tr("RENO_SELL") % GameState.format_money(GameState.sale_value(local.id))
+	# Después de acomodar los botones (en el cuadro que viene se sabe en qué fila quedó cada uno).
+	if is_inside_tree() and not get_tree().process_frame.is_connected(_link_row_focus):
+		get_tree().process_frame.connect(_link_row_focus, CONNECT_ONE_SHOT)
+
+
+## Con mando, si los botones quedan en dos filas (la Steam Deck al 120 % o más), izquierda y derecha se quedan
+## en su fila (antes, en la punta de una fila saltaban a la otra); arriba y abajo cambian de fila.
+func _link_row_focus() -> void:
+	if not is_instance_valid(_row):
+		return
+	var shown: Array = _row.get_children().filter(func(b: Control) -> bool: return b.visible)
+	for i in shown.size():
+		var b := shown[i] as Control
+		var left := shown[i - 1] as Control if i > 0 else null
+		var right := shown[i + 1] as Control if i < shown.size() - 1 else null
+		var same_row := func(other: Control) -> bool:
+			return other != null and absf(other.position.y - b.position.y) < 4.0
+		b.focus_neighbor_left = b.get_path_to(left if same_row.call(left) else b)
+		b.focus_neighbor_right = b.get_path_to(right if same_row.call(right) else b)
 
 
 func _on_sell() -> void:

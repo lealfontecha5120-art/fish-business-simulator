@@ -56,7 +56,9 @@ extends Resource
 @export var customer_patience_seconds := 70.0
 @export var customer_speed := 1.4
 ## Lo máximo que un cliente acepta pagar, como múltiplo del precio de referencia (rango aleatorio).
-@export var price_tolerance_min := 0.95
+## Con los precios de fábrica casi nadie dice "caro" (Fase 12, Paso 5: con 0,95 lo decía cerca de 1 de cada 5
+## clientes del barrio sin que el jugador hubiera tocado los precios); solo algunos regateadores y pocos más.
+@export var price_tolerance_min := 1.0
 @export var price_tolerance_max := 1.3
 ## Probabilidad de cada preparación: entero, limpio, postas, filete.
 @export var prep_weights: Array[float] = [0.25, 0.4, 0.2, 0.15]
