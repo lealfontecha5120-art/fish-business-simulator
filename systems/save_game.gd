@@ -41,14 +41,15 @@ static func slot_exists(n: int) -> bool:
 	return FileAccess.file_exists(p) or FileAccess.file_exists(p + ".bak") or FileAccess.file_exists(p + ".tmp")
 
 
-## La ranura que se guardó por última vez y se puede abrir (-1 si no hay ninguna).
+## La ranura que se guardó por última vez y se puede abrir (-1 si no hay ninguna). Con `can_open`, solo
+## entre las partidas que esa función acepta (la demo salta las que ya pasaron sus días).
 ## Usa la hora exacta guardada en la partida; las partidas viejas, la hora del archivo.
-static func latest_slot() -> int:
+static func latest_slot(can_open := Callable()) -> int:
 	var best := -1
 	var best_time := -1.0
 	for n in range(1, SLOTS + 1):
 		var data := read_slot(n)
-		if data.is_empty():
+		if data.is_empty() or (can_open.is_valid() and not can_open.call(data)):
 			continue
 		var p := path_for_slot(n)
 		var t := float(data.get("saved_at", FileAccess.get_modified_time(p if FileAccess.file_exists(p) else p + ".bak")))

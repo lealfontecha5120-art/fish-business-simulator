@@ -140,7 +140,9 @@ func _update_card() -> void:
 	_buy.visible = not p.owned and not p.sold
 	_buy.text = tr("LOCAL_BUY") % GameState.format_money(l.price)
 	_buy.disabled = problem != ""
-	if problem in ["LOCAL_NEEDS_REPUTATION"]:
+	if problem == "DEMO_LOCKED":
+		_message.text = tr("DEMO_LOCKED")
+	elif problem in ["LOCAL_NEEDS_REPUTATION"]:
 		_message.text = tr("LOCAL_NEEDS_REPUTATION") % l.required_reputation
 	elif problem == "LOCAL_NEEDS_ZONE":
 		_message.text = tr("TOOL_NEEDS_ZONE") % tr(GameState.get_zone(l.requires_zone_permit).name_key)

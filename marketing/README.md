@@ -1,10 +1,11 @@
 # Material para la tienda de Steam (borradores)
 
-Rehecho al cierre de la Fase 11 con el estilo nuevo. Se genera con:
+Rehecho en la Fase 12 (Paso 10) con el juego actual: las capturas se tomaron de nuevo (la carretilla con su tabla de precios, la plaza, Girón, Noruega y la Feria, con los clientes de ahora) y las cápsulas salen de ellas; los íconos de los logros siguen iguales (los 16 logros no cambiaron). Se genera con:
 - `tools/marketing/capture_marketing.tscn -- marketing/capturas` (y `-- marketing/capturas temporadas` para la Feria): capturas sin interfaz;
 - `tools/marketing/render_logo.tscn -- marketing/steam/logo.png 3`: el logo del juego (`ui/game_logo.gd`) en PNG;
 - `python3 tools/marketing/capsulas.py`: las cápsulas con ese logo sobre las capturas;
-- `python3 tools/marketing/iconos_logros.py`: los íconos de los logros.
+- `python3 tools/marketing/iconos_logros.py`: los íconos de los logros;
+- `tools/marketing/grabar_trailer.sh`: las tomas del tráiler con el Movie Maker de Godot y el borrador montado en español y en inglés (guion en `docs/TRAILER.md`; queda en `builds/trailer/`, que no se sube a git).
 
 Son **borradores**: sirven para la página "Próximamente". Para el lanzamiento conviene un diseño hecho a mano o por un diseñador.
 

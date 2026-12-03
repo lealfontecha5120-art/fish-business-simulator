@@ -214,13 +214,16 @@ func _refresh_slots() -> void:
 		info.custom_minimum_size.x = 560
 		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		info.text = slot_text(n, data, used)
+		var blocked := slots_mode == "load" and demo_blocks(data)
+		if blocked:
+			info.text += "\n" + tr("SLOT_DEMO_FULL_GAME") % GameState.balance.demo_days
 		row.add_child(info)
 		var main := Button.new()
 		main.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 		main.custom_minimum_size = Vector2(200, 50)
 		if slots_mode == "load":
 			main.text = tr("SLOT_LOAD")
-			main.disabled = data.is_empty()
+			main.disabled = data.is_empty() or blocked
 			main.pressed.connect(load_slot.bind(n))
 		else:
 			main.text = tr("SLOT_REPLACE") if used else tr("SLOT_START")
@@ -254,6 +257,12 @@ static func slot_text(n: int, data: Dictionary, used: bool) -> String:
 		GameState.format_money(float(data.get("money", 0.0))), GameState.history_place_name(entry)]
 
 
+## En la demo, una partida que sigue después del último día de la demo (del juego completo, o la de la demo
+## ya terminada) no se abre: se sigue en el juego completo (revisión del Paso 10).
+static func demo_blocks(data: Dictionary) -> bool:
+	return GameState.is_demo() and not data.is_empty() and shown_day(data) > GameState.balance.demo_days
+
+
 ## El día con que sigue una partida: si se guardó al terminar el día (Paso 7), el siguiente. Es el que se muestra
 ## en Continuar, en la lista de partidas y en las preguntas de reemplazar y borrar.
 static func shown_day(data: Dictionary) -> int:
@@ -261,6 +270,8 @@ static func shown_day(data: Dictionary) -> int:
 
 
 func load_slot(n: int) -> void:
+	if demo_blocks(SaveGame.read_slot(n)):
+		return
 	SaveGame.select_slot(n)
 	if SaveGame.load_into_game():
 		# Al lugar de hoy: la zona, o el local / la pescadería / la casa si eso se eligió al dormir.
@@ -336,7 +347,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Actualiza Continuar (la partida más reciente) y Cargar partida.
 func _refresh() -> void:
-	_latest = SaveGame.latest_slot()
+	# En la demo, "Continuar" lleva a la última partida que la demo puede abrir.
+	_latest = SaveGame.latest_slot(func(data: Dictionary) -> bool: return not demo_blocks(data))
 	var data := SaveGame.read_slot(_latest) if _latest != -1 else {}
 	_continue_button.visible = not data.is_empty()
 	_continue_button.disabled = false

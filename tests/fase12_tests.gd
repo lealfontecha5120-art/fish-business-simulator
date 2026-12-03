@@ -72,6 +72,14 @@ func run() -> void:
 	await _test_bug_report()
 	_test_no_network()
 	_test_export_settings()
+	# Paso 10: preparar el lanzamiento.
+	await _test_demo_end()
+	_test_demo_save_full_game()
+	await _test_demo_last_day_saved()
+	await _test_demo_locked_lots()
+	_test_export_without_builds()
+	_test_steam_store_page()
+	_test_achievements_and_cloud_doc()
 	SaveGame.newer_version_loaded = 0
 	GameState.new_game()
 
@@ -1820,7 +1828,7 @@ func _test_day_end_autosave() -> void:
 	check(plan.contains(tr("SUMMARY_AUTOSAVE_RETRY")) and not plan.contains(tr("SUMMARY_AUTOSAVE")),
 		"si no se pudo guardar al terminar el día, el resumen dice que se intentará otra vez")
 	await _close_site(site)
-	# Demo: el último día termina en el resumen y no se guarda como terminado.
+	# Demo: el último día también se guarda al terminar (revisión del Paso 10: el juego completo sigue en el día 8).
 	_clean_slot()
 	GameState.new_game()
 	GameState.demo_override = true
@@ -1829,9 +1837,39 @@ func _test_day_end_autosave() -> void:
 	site.set("autosave", true)
 	GameState.end_day()
 	await get_tree().process_frame
-	check(not FileAccess.file_exists(SaveGame.path), "en la demo, el último día no se guarda al terminar (la demo termina en el resumen)")
-	GameState.demo_override = false
+	check(FileAccess.file_exists(SaveGame.path) and bool(SaveGame.read().get("day_finished", false)),
+		"en la demo, el último día también se guarda al terminar (el juego completo sigue en el día siguiente)")
+	check(site.menus["summary"]._tomorrow.text.contains(tr("SUMMARY_AUTOSAVE")), "y su resumen dice que el día quedó guardado")
 	await _close_site(site)
+	# Revisión del Paso 10, ronda 2: si no se pudo guardar el último día de la demo, el resumen lo dice y
+	# "Terminar la demo" lo intenta otra vez; si vuelve a fallar, la página del final lo dice.
+	for second_try_works in [true, false]:
+		_clean_slot()
+		GameState.new_game()
+		GameState.day = GameState.balance.demo_days
+		site = await _open_site()
+		site.set("autosave", true)
+		var real := SaveGame.path
+		SaveGame.path = "user://carpeta_que_no_existe/partida.json"
+		GameState.end_day()
+		await get_tree().process_frame
+		var demo_summary: DaySummary = site.menus["summary"]
+		check(demo_summary._tomorrow.text.contains(tr("DEMO_SAVE_RETRY")) and not demo_summary._tomorrow.text.contains(tr("SUMMARY_AUTOSAVE")),
+			"si no se pudo guardar el último día de la demo, el resumen dice que se intentará otra vez al terminarla")
+		if second_try_works:
+			SaveGame.path = real
+		demo_summary._on_next_day()
+		SaveGame.path = real
+		var end_page := demo_summary.demo_end
+		if second_try_works:
+			check(end_page != null and end_page.visible and not end_page._save_note.visible and FileAccess.file_exists(SaveGame.path)
+				and bool(SaveGame.read().get("day_finished", false)),
+				"\"Terminar la demo\" lo guarda otra vez (el juego completo sigue en el día siguiente) y la página no avisa nada")
+		else:
+			check(end_page != null and end_page.visible and end_page._save_note.visible and not FileAccess.file_exists(SaveGame.path),
+				"si vuelve a fallar, la página del fin de la demo dice que no se pudo guardar el último día")
+		await _close_site(site)
+	GameState.demo_override = false
 	_clean_slot()
 
 
@@ -2995,3 +3033,352 @@ func _test_export_settings() -> void:
 			var exclude := str(presets.get_value(section, "exclude_filter", ""))
 			check(exclude.contains("tests/*") and exclude.contains("docs/*"), "%s: no lleva las pruebas ni los documentos" % presets.get_value(section, "name"))
 	check(names.has("Windows") and names.has("Windows Demo"), "hay versión de Windows y demo (%s)" % [names])
+
+
+# --- Paso 10: la demo, Steam y la nube --------------------------------------------------------------
+
+## Steam de mentira para probar el overlay de la tienda (GodotSteam pide el App ID y un flag).
+class P10FakeSteam:
+	var calls: Array = []
+	var overlay := true
+
+	func activateGameOverlayToStore(app_id: int = 0, flag: int = 0) -> void:
+		calls.append([app_id, flag])
+
+	func isOverlayEnabled() -> bool:
+		return overlay
+
+	func run_callbacks() -> void:
+		pass
+
+
+## La demo (Paso 10): el resumen dice cuántos días quedan; el último día lo avisa al empezar; su resumen
+## no planea mañana (ni el mapa ni dónde trabajar) y su botón lleva a la página del fin de la demo, con
+## lo logrado, el juego completo y la lista de deseados, que cabe en la Steam Deck en español e inglés.
+func _test_demo_end() -> void:
+	print("-- Fase 12: el final de la demo")
+	GameState.new_game()
+	GameState.demo_override = true
+	var days := GameState.balance.demo_days
+	var site: Node = await _open_site()
+	var summary: DaySummary = site.menus["summary"]
+	GameState.day = 2
+	summary.show_summary(GameState.get_summary())
+	check(summary._tomorrow.text.contains(tr("DEMO_DAYS_LEFT") % (days - 2)) and summary._zones_scroll.visible
+		and summary._map_button.visible, "en la demo, el resumen dice cuántos días quedan y deja elegir dónde trabajar")
+	summary.close()
+	GameState.day = days - 1
+	GameState.end_day()
+	await get_tree().process_frame
+	check(summary.visible and summary._tomorrow.text.contains(tr("DEMO_TOMORROW_LAST")) and summary._next_button.text == "SUMMARY_NEXT_DAY",
+		"el penúltimo día avisa que mañana es el último")
+	summary.close()
+	site.start_next_day("barrio")
+	check(GameState.day == days and site.hud.get_toast_text().contains(tr("DEMO_LAST_DAY")),
+		"el último día lo dice el aviso de la mañana (%s)" % site.hud.get_toast_text().replace("\n", " / "))
+	GameState.lifetime["served"] = 57
+	GameState.end_day()
+	await get_tree().process_frame
+	check(summary.visible and summary._plan_title.text == "DEMO_END_PLAN_TITLE" and summary._tomorrow.text.begins_with(tr("DEMO_END"))
+		and summary._tomorrow.text.contains(tr("SUMMARY_AUTOSAVE")) and not summary._zones_scroll.visible and not summary._zones_title.visible and not summary._map_button.visible
+		and summary._next_button.text == "DEMO_END_BUTTON",
+		"el resumen del último día no planea mañana: dice que terminó la demo, que el día quedó guardado y su botón la termina")
+	summary._focus_blocked_until = 0
+	var tablet := InputEventAction.new()
+	tablet.action = "tablet"
+	tablet.pressed = true
+	summary._input(tablet)
+	check(not site.menus["map"].visible, "al final de la demo la tecla del mapa no abre el mapa")
+	summary._on_next_day()
+	var page: DemoEndPage = summary.demo_end
+	check(page != null and page.visible and not summary.visible and get_tree().paused, "\"Terminar la demo\" abre la página del fin de la demo")
+	if page == null:
+		GameState.demo_override = false
+		await _close_site(site)
+		return
+	check(page._stats.text.contains(str(days)) and page._stats.text.contains("57") and page._stats.text.contains(GameState.format_money(GameState.money)),
+		"la página dice lo que logró: días, clientes y dinero (%s)" % page._stats.text.replace("\n", " / "))
+	check(not page._store_button.visible, "sin Steam no sale el botón de la tienda (solo la invitación escrita)")
+	check(page._back_button.pressed.get_connections().any(func(c: Dictionary) -> bool: return (c.callable as Callable).get_method() == "_back_to_menu"),
+		"\"Volver al menú principal\" está conectado")
+	await get_tree().create_timer(page.focus_delay + 0.1, true).timeout
+	check(get_viewport().gui_get_focus_owner() == page._back_button, "el foco llega a \"Volver al menú principal\" (con mando o teclado)")
+	var ev := InputEventAction.new()
+	ev.action = "ui_cancel"
+	ev.pressed = true
+	page._unhandled_input(ev)
+	check(page.visible, "Esc o B no la cierran (hay que elegir)")
+	var root := get_tree().root
+	var old_size := root.size
+	var old_scale := root.content_scale_factor
+	root.size = Vector2i(1280, 800)
+	root.content_scale_factor = 1.2
+	var cut: Array[String] = []
+	page.save_failed = true
+	for lang in ["es", "en"]:
+		Settings.set_value("language", lang)
+		root.content_scale_factor = 1.2  # Cambiar una opción vuelve a poner el tamaño del texto de Opciones.
+		page.open()
+		await _expect_fits(page, "fin de la demo con la nota de que no se guardó (%s)" % lang, cut)
+	page.save_failed = false
+	Settings.set_value("language", "es")
+	root.size = old_size
+	root.content_scale_factor = old_scale
+	check(cut.is_empty(), "la página del fin de la demo cabe en la Steam Deck en español e inglés %s" % [cut])
+	for key in ["DEMO_END_TITLE", "DEMO_END_FULL", "DEMO_END_WISHLIST", "DEMO_END_STORE", "DEMO_END_BACK"]:
+		TranslationServer.set_locale("en")
+		var en := tr(key)
+		TranslationServer.set_locale("es")
+		check(en != key and en != tr(key), "%s está en inglés y en español" % key)
+	check(tr("DEMO_END_WISHLIST").contains("lista de deseados"), "la invitación habla de la lista de deseados de Steam")
+	GameState.demo_override = false
+	await _close_site(site)
+	GameState.new_game()
+
+
+## La partida de la demo sigue en el juego completo: es la misma partida, en la misma carpeta; sin la
+## demo se carga y se sigue jugando sin el límite de días ni de lugares.
+func _test_demo_save_full_game() -> void:
+	print("-- Fase 12: la partida de la demo sigue en el juego completo")
+	_clean_slot()
+	GameState.new_game()
+	GameState.demo_override = true
+	GameState.day = GameState.balance.demo_days - 1
+	GameState.money = 4321.0
+	GameState.lifetime["served"] = 75
+	check(SaveGame.save(), "en la demo la partida se guarda")
+	GameState.demo_override = false
+	GameState.new_game()
+	check(SaveGame.load_into_game() and GameState.day == GameState.balance.demo_days - 1 and is_equal_approx(GameState.money, 4321.0)
+		and int(GameState.lifetime.get("served", 0)) == 75, "el juego completo carga la partida de la demo")
+	GameState.day = GameState.balance.demo_days + 3
+	GameState.reputation = 5.0
+	check(not GameState.is_demo_over() and GameState.zone_unlock_problem("giron") != "DEMO_LOCKED"
+		and GameState.local_purchase_problem("casa_esperanza") != "DEMO_LOCKED", "y sigue sin el límite de días ni de lugares de la demo")
+	_clean_slot()
+	GameState.new_game()
+
+
+## Revisión del Paso 10, ronda 2: en la demo, el mapa dice por qué no se puede comprar (y el menú del letrero SE
+## VENDE, por si algún día la casa o el local de la plaza tienen uno: hoy solo lo tiene el local del barrio)
+## lo que no está en la demo (la casa y el local de la plaza), aunque alcance la plata y la reputación.
+func _test_demo_locked_lots() -> void:
+	print("-- Fase 12: en la demo, el mapa dice qué no está en la demo")
+	GameState.new_game()
+	GameState.demo_override = true
+	GameState.reputation = 5.0
+	GameState.money = 100000.0
+	GameState.unlocked_zones = ["barrio", "plaza"] as Array[String]
+	var map := CityMapMenu.new()
+	add_child(map)
+	var for_sale := PropertyMenu.new()
+	add_child(for_sale)
+	var locked: Array[String] = []
+	for l in GameState.locals:
+		if not GameState.DEMO_LOCALS.has(l.id):
+			locked.append(l.id)
+	check(locked.size() >= 2, "hay lotes que no están en la demo (%s)" % [locked])
+	for id in locked:
+		map.open()
+		map.select(id)
+		var map_ok := map._buy.disabled and map._message.text == tr("DEMO_LOCKED")
+		map.close()
+		for_sale.open_for(id)
+		check(map_ok and for_sale._buy.disabled and for_sale._message.text == tr("DEMO_LOCKED"),
+			"%s: en el mapa (y en el menú del letrero), \"Comprar\" apagado y \"%s\"" % [id, tr("DEMO_LOCKED")])
+		for_sale.close()
+	map.open()
+	map.select(GameState.DEMO_LOCALS[0])
+	check(not map._buy.disabled and map._message.text == "", "el local del barrio sí se compra en la demo")
+	map.close()
+	map.free()
+	for_sale.free()
+	get_tree().paused = false
+	GameState.demo_override = false
+	GameState.new_game()
+
+
+## Revisión del Paso 10: el último día de la demo se guarda al terminar (con el juego completo se sigue en el
+## día 8) y la demo no abre partidas que ya pasaron sus días: ni la suya terminada ni una del juego completo.
+func _test_demo_last_day_saved() -> void:
+	print("-- Fase 12: el último día de la demo se guarda y la demo no abre partidas de más días")
+	var days := GameState.balance.demo_days
+	for n in range(1, SaveGame.SLOTS + 1):
+		SaveGame.select_slot(n)
+		_clean_slot()
+	# Ranura 1: la demo terminada (el último día, guardado al terminar como lo deja el resumen).
+	SaveGame.select_slot(1)
+	GameState.new_game()
+	GameState.demo_override = true
+	var site: Node = await _open_site()
+	GameState.day = days
+	site.set("autosave", true)
+	var saved: bool = site._save_finished_day()
+	site.set("autosave", false)
+	await _close_site(site)
+	var menu_script: GDScript = load("res://ui/main_menu.gd")
+	var demo_done := SaveGame.read_slot(1)
+	check(saved and int(demo_done.get("day", 0)) == days and bool(demo_done.get("day_finished", false))
+		and menu_script.shown_day(demo_done) == days + 1, "el último día de la demo se guarda al terminar (sigue en el día %d)" % (days + 1))
+	# Ranura 2: una partida de la demo en el día 3; ranura 3: una del juego completo en el día 12 (la más reciente).
+	GameState.new_game()
+	GameState.day = 3
+	SaveGame.select_slot(2)
+	SaveGame.save()
+	GameState.new_game()
+	GameState.day = 12
+	SaveGame.select_slot(3)
+	SaveGame.save()
+	check(menu_script.demo_blocks(SaveGame.read_slot(1)) and menu_script.demo_blocks(SaveGame.read_slot(3))
+		and not menu_script.demo_blocks(SaveGame.read_slot(2)),
+		"la demo no abre la suya terminada (día %d) ni la del juego completo (día 12); la del día 3 sí" % (days + 1))
+	var menu: Node = load("res://ui/main_menu.tscn").instantiate()
+	add_child(menu)
+	for i in 3:
+		await get_tree().process_frame
+	check(SaveGame.latest_slot() == 3 and menu._latest == 2 and menu._continue_button.text == tr("MENU_CONTINUE_DAY") % 3,
+		"en la demo, Continuar lleva a la última partida que la demo puede abrir (%s)" % menu._continue_button.text)
+	menu.open_slots("load")
+	await get_tree().process_frame
+	var rows: Array = menu._slots_box.get_children()
+	var note := tr("SLOT_DEMO_FULL_GAME") % days
+	check(rows.size() == 3 and (rows[0].get_child(1) as Button).disabled and (rows[0].get_child(0) as Label).text.contains(note)
+		and not (rows[1].get_child(1) as Button).disabled and not (rows[1].get_child(0) as Label).text.contains(note)
+		and (rows[2].get_child(1) as Button).disabled and (rows[2].get_child(0) as Label).text.contains(note),
+		"en la lista, esas dos no se cargan y dicen que se siguen en el juego completo")
+	SaveGame.select_slot(2)
+	menu.load_slot(3)
+	check(SaveGame.slot == 2, "cargar una de esas en la demo no hace nada")
+	menu.queue_free()
+	await get_tree().process_frame
+	# El juego completo abre todas; la de la demo terminada sigue en el día 8.
+	GameState.demo_override = false
+	check(not menu_script.demo_blocks(SaveGame.read_slot(1)) and not menu_script.demo_blocks(SaveGame.read_slot(3)),
+		"el juego completo abre todas las partidas")
+	SaveGame.select_slot(1)
+	GameState.new_game()
+	check(SaveGame.load_into_game() and GameState.day == days + 1 and not GameState.is_demo_over(),
+		"con el juego completo, la partida de la demo sigue en el día %d (día %d)" % [days + 1, GameState.day])
+	for n in range(1, SaveGame.SLOTS + 1):
+		SaveGame.select_slot(n)
+		_clean_slot()
+	SaveGame.select_slot(1)
+	GameState.new_game()
+
+
+## Revisión del Paso 10: las versiones exportadas no llevan builds/ (los cuadros del tráiler subían el paquete de
+## 5,8 a 29 MB) y la grabación del tráiler deja builds/ fuera de lo que importa Godot.
+func _test_export_without_builds() -> void:
+	print("-- Fase 12: la exportación no lleva los cuadros del tráiler")
+	var cfg := ConfigFile.new()
+	check(cfg.load("res://export_presets.cfg") == OK, "se lee export_presets.cfg")
+	var presets: Array[String] = []
+	var missing: Array[String] = []
+	for section in cfg.get_sections():
+		if section.begins_with("preset.") and not section.ends_with(".options"):
+			presets.append(str(cfg.get_value(section, "name", section)))
+			if not str(cfg.get_value(section, "exclude_filter", "")).contains("builds/*"):
+				missing.append(str(cfg.get_value(section, "name", section)))
+	check(presets.size() >= 2 and missing.is_empty(), "las versiones %s dejan fuera builds/ %s" % [presets, missing])
+	check(FileAccess.get_file_as_string("res://tools/marketing/grabar_trailer.sh").contains("touch builds/.gdignore"),
+		"grabar_trailer.sh pone builds/.gdignore (Godot no importa los cuadros)")
+
+
+## Al final de la demo, el botón de la tienda abre la página del juego completo en el overlay de Steam:
+## solo con Steam abierto, el overlay activo y el App ID del juego completo. La demo exportada usa su
+## propio App ID (fish_business/steam_app_id.demo).
+func _test_steam_store_page() -> void:
+	print("-- Fase 12: la página de la tienda en el overlay de Steam")
+	check(not SteamService.can_open_store() and not SteamService.open_store_page(), "sin Steam no se abre nada")
+	var fake := P10FakeSteam.new()
+	var old_steam: Object = SteamService._steam
+	var old_available := SteamService.available
+	var old_id: Variant = ProjectSettings.get_setting(SteamService.FULL_GAME_APP_ID_SETTING, 0)
+	SteamService._steam = fake
+	SteamService.available = true
+	ProjectSettings.set_setting(SteamService.FULL_GAME_APP_ID_SETTING, 0)
+	check(not SteamService.can_open_store(), "sin el App ID del juego completo tampoco")
+	ProjectSettings.set_setting(SteamService.FULL_GAME_APP_ID_SETTING, 1234560)
+	fake.overlay = false
+	check(not SteamService.can_open_store(), "con el overlay de Steam apagado tampoco (el botón no haría nada)")
+	fake.overlay = true
+	check(SteamService.can_open_store() and SteamService.open_store_page() and fake.calls == [[1234560, 0]],
+		"con Steam abre la página del juego completo en el overlay (%s)" % [fake.calls])
+	SteamService._steam = old_steam
+	SteamService.available = old_available
+	ProjectSettings.set_setting(SteamService.FULL_GAME_APP_ID_SETTING, old_id)
+	var cfg := ConfigFile.new()
+	check(cfg.load("res://project.godot") == OK and cfg.has_section_key("fish_business", "steam_app_id.demo")
+		and cfg.has_section_key("fish_business", "steam_full_game_app_id"),
+		"la demo tiene su propio App ID y el del juego completo en la configuración del proyecto")
+	ProjectSettings.set_setting("fish_business/p10_prueba", 5)
+	ProjectSettings.set_setting("fish_business/p10_prueba." + OS.get_name().to_lower(), 9)
+	check(SteamService.setting_int("fish_business/p10_prueba") == 9 and SteamService.setting_int("fish_business/no_existe") == 0,
+		"el App ID se lee con la variante de la característica (así la demo exportada usa el suyo)")
+	ProjectSettings.set_setting("fish_business/p10_prueba." + OS.get_name().to_lower(), null)
+	ProjectSettings.set_setting("fish_business/p10_prueba", null)
+
+
+## Los 16 logros y la nube de Steam, como dice docs/STEAM.md: los mismos nombres de API y títulos que
+## el juego, sus textos en español e inglés y sus íconos; la nube lleva las partidas y los logros (los archivos
+## que escribe el juego) y nunca las opciones (son de cada computadora: revisión del Paso 10), el registro de la
+## sesión ni los reportes.
+func _test_achievements_and_cloud_doc() -> void:
+	print("-- Fase 12: logros y nube según docs/STEAM.md")
+	var doc := FileAccess.get_file_as_string("res://docs/STEAM.md")
+	var table := {}
+	var regex := RegEx.create_from_string("^\\| (ACH_[A-Z_]+) \\| (.+?) \\|$")
+	for line in doc.split("\n"):
+		var m := regex.search(line.strip_edges())
+		if m:
+			table[m.get_string(1)] = m.get_string(2)
+	var problems: Array[String] = []
+	check(GameState.achievements.size() == 16 and table.size() == 16, "16 logros en el juego y en docs/STEAM.md (%d y %d)" % [GameState.achievements.size(), table.size()])
+	for a in GameState.achievements:
+		if not table.has(a.steam_api_name):
+			problems.append("%s no está en docs/STEAM.md" % a.steam_api_name)
+		elif table[a.steam_api_name] != tr(a.title_key):
+			problems.append("%s: «%s» en el documento y «%s» en el juego" % [a.steam_api_name, table[a.steam_api_name], tr(a.title_key)])
+		for key in [a.title_key, a.description_key]:
+			for lang in ["es", "en"]:
+				TranslationServer.set_locale(lang)
+				if tr(key) == key or tr(key).strip_edges() == "":
+					problems.append("%s sin texto en %s" % [key, lang])
+			TranslationServer.set_locale("es")
+		for icon in ["res://marketing/logros/%s.png", "res://marketing/logros/%s_bloqueado.png"]:
+			if not FileAccess.file_exists(icon % a.steam_api_name):
+				problems.append("falta el ícono " + (icon % a.steam_api_name).get_file())
+	check(problems.is_empty(), "cada logro coincide con docs/STEAM.md, tiene textos en español e inglés y sus dos íconos %s" % [problems])
+	# Nube: los patrones del documento son los archivos que escribe el juego.
+	var cloud := ""
+	for line in doc.split("\n"):
+		if line.contains("Auto-Cloud"):
+			cloud = line
+	# Los nombres de fábrica (las pruebas usan otros para no tocar los del jugador), leídos del código.
+	var save_base := _p10_default("res://systems/save_game.gd", "base").get_file()
+	var achievements := _p10_default("res://autoload/game_state.gd", "achievements_path").get_file()
+	var settings := Settings.DEFAULT_SAVE_PATH.get_file()
+	var missing: Array[String] = []
+	for slot in range(1, SaveGame.SLOTS + 1):
+		var file := "%s_%d.json" % [save_base, slot]
+		for file_name: String in [file, file + ".bak"]:
+			if not (file_name.match("partida_*.json") or file_name.match("partida_*.json.bak")):
+				missing.append(file_name)
+	for pattern in ["`partida_*.json`", "`partida_*.json.bak`", "`%s`" % achievements]:
+		if not cloud.contains(pattern):
+			missing.append(pattern)
+	check(cloud != "" and missing.is_empty() and achievements == "logros.json",
+		"la nube de docs/STEAM.md lleva las 3 partidas con sus copias y los logros %s" % [missing])
+	check(settings == "settings.cfg" and not cloud.contains(settings) and doc.contains("**No** suban las opciones (`%s`)" % settings),
+		"las opciones no van a la nube (en la Steam Deck, unas opciones del PC quitarían la pantalla completa y el texto grande)")
+	for folder: String in [SessionLog.LOG_DIR, SessionLog.REPORT_DIR]:
+		var dir_name := folder.get_file()
+		check(not cloud.contains("`%s" % dir_name) and doc.contains("`%s/`" % dir_name), "la nube no lleva %s/ (y el documento lo dice)" % dir_name)
+	check(not ProjectSettings.get_setting("application/config/use_custom_user_dir", false),
+		"la carpeta del juego es Godot/app_userdata/<nombre> (la que dice docs/STEAM.md)")
+
+
+## El valor de fábrica de una variable de texto de un script (`var nombre := "..."`).
+func _p10_default(script_path: String, var_name: String) -> String:
+	var m := RegEx.create_from_string("(?m)^(static )?var %s := \"([^\"]*)\"" % var_name).search(FileAccess.get_file_as_string(script_path))
+	return m.get_string(2) if m else ""

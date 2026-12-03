@@ -819,8 +819,9 @@ ACTION_BUILD_MODE,Modo construir,Build mode
 ACTION_TOGGLE_HELP,Ayuda en pantalla,On-screen help
 DEMO_LOCKED,No está en la demo,Not in the demo
 DEMO_TAG,DEMO,DEMO
-DEMO_END,"¡Fin de la demo! Gracias por jugar. El juego completo trae Girón, Floridablanca, Noruega, la casa, empleados y mucho más: agréguelo a su lista de deseos en Steam.","End of the demo! Thanks for playing. The full game has Girón, Floridablanca, Norway, your house, staff and much more: add it to your Steam wishlist."
-DEMO_END_BUTTON,Volver al menú,Back to menu
+DEMO_END,"Este fue el último día de la demo. ¡Gracias por jugar! Pulse ""Terminar la demo"" para ver lo que logró y lo que trae el juego completo.","This was the last day of the demo. Thanks for playing! Press ""Finish the demo"" to see what you achieved and what the full game has."
+DEMO_END_BUTTON,Terminar la demo,Finish the demo
+DEMO_SAVE_RETRY,"No se pudo guardar el día: se intentará otra vez al pulsar ""Terminar la demo""","Today could not be saved: the game will try again when you press ""Finish the demo"""
 MENU_CREDITS,Créditos,Credits
 CREDITS_TITLE,Créditos,Credits
 CREDITS_TEAM,"Fish Business Simulator: un juego hecho en Colombia por un equipo de dos personas, con ayuda de Claude (Anthropic) para el código, el diseño y la documentación.","Fish Business Simulator: a game made in Colombia by a team of two, with help from Claude (Anthropic) for code, design and documentation."
@@ -906,6 +907,7 @@ SLOT_INFO,Partida %d — Día %d · %s · %s,Game %d — Day %d · %s · %s
 SLOT_EMPTY,Partida %d — vacía,Game %d — empty
 SLOT_BROKEN,Partida %d — dañada (no se puede abrir),Game %d — damaged (can't be opened)
 SLOT_LOAD,Cargar,Load
+SLOT_DEMO_FULL_GAME,Ya pasó los %d días de la demo: siga esta partida en el juego completo.,This game is past the demo's %d days: continue it in the full game.
 SLOT_START,Empezar aquí,Start here
 SLOT_REPLACE,Reemplazar,Replace
 SLOT_DELETE,Borrar,Delete
@@ -1070,3 +1072,31 @@ OPT_SESSION_LOG,Registro de la sesión (solo en esta computadora),Session log (o
 BUG_REPORT_SAVED,"Reporte guardado (captura, registro y versión) en: %s","Report saved (screenshot, log and version) to: %s"
 BUG_REPORT_FAILED,No se pudo guardar el reporte,The report could not be saved
 ACTION_BUG_REPORT,Reportar un error (tecla fija),Report a bug (fixed key)
+DEMO_END_PLAN_TITLE,Fin de la demo,End of the demo
+DEMO_DAYS_LEFT,Demo: quedan %d días.,Demo: %d days left.
+DEMO_TOMORROW_LAST,Demo: mañana es el último día.,Demo: tomorrow is the last day.
+DEMO_LAST_DAY,Hoy es el último día de la demo.,Today is the last day of the demo.
+DEMO_END_TITLE,¡Gracias por jugar la demo!,Thanks for playing the demo!
+DEMO_END_STATS,"Días jugados: %d
+Clientes atendidos: %d
+Pescado vendido: %.1f kg
+Misiones cumplidas: %d
+Dinero: %s","Days played: %d
+Customers served: %d
+Fish sold: %.1f kg
+Missions completed: %d
+Money: %s"
+DEMO_END_FULL_TITLE,En el juego completo,In the full game
+DEMO_END_FULL,"• Arregle el local abandonado y abra su propia pescadería, con vitrinas y neveras
+• Contrate un ayudante, un domiciliario y un aseador
+• Despache domicilios y pedidos de restaurantes
+• Venda en Girón, Floridablanca y, al final, en Noruega
+• Compre su casa, viva las temporadas y las fiestas y gane 16 logros","• Fix up the abandoned shop and open your own fish shop, with display cases and fridges
+• Hire a helper, a delivery rider and a cleaner
+• Send out home deliveries and restaurant orders
+• Sell in Girón, Floridablanca and, at the end, in Norway
+• Buy your house, live through the seasons and festivals and earn 16 achievements"
+DEMO_END_WISHLIST,"¿Le gustó? Agregue Fish Business Simulator a su lista de deseados en Steam: Steam le avisa cuando salga. Su partida de la demo se puede seguir en el juego completo, en esta computadora.",Enjoyed it? Add Fish Business Simulator to your Steam wishlist and Steam will let you know when it's out. You can keep playing your demo save in the full game on this computer.
+DEMO_END_STORE,Agregar a la lista de deseados,Wishlist on Steam
+DEMO_END_BACK,Volver al menú principal,Back to main menu
+DEMO_END_SAVE_FAILED,No se pudo guardar el último día (¿disco lleno o archivo bloqueado?). En el juego completo la partida sigue desde la última vez que se guardó.,The last day could not be saved (disk full or file locked?). In the full game your save continues from the last time it was saved.

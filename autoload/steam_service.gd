@@ -6,6 +6,8 @@ extends Node
 ## Pasos completos en docs/STEAM.md.
 
 const APP_ID_SETTING := "fish_business/steam_app_id"
+## App ID del juego completo: la demo abre su página de la tienda al final (lista de deseados).
+const FULL_GAME_APP_ID_SETTING := "fish_business/steam_full_game_app_id"
 
 ## true si Steam está abierto y conectado.
 var available := false
@@ -26,7 +28,7 @@ func _ready() -> void:
 
 
 func _try_init() -> void:
-	var app_id := int(ProjectSettings.get_setting(APP_ID_SETTING, 0))
+	var app_id := setting_int(APP_ID_SETTING)
 	if app_id <= 0 or not Engine.has_singleton("Steam"):
 		return
 	_steam = Engine.get_singleton("Steam")
@@ -72,6 +74,36 @@ func _process(_delta: float) -> void:
 func _on_goal_completed(goal: GoalData, is_achievement: bool) -> void:
 	if is_achievement:
 		unlock(goal)
+
+
+## ¿Se puede abrir la página del juego completo en la tienda? Solo con Steam abierto, su overlay
+## activo y el App ID del juego completo puesto (en el editor, las pruebas y sin Steam: no).
+func can_open_store() -> bool:
+	return available and full_game_app_id() > 0 and _steam.has_method("activateGameOverlayToStore") \
+		and (not _steam.has_method("isOverlayEnabled") or bool(_steam.call("isOverlayEnabled")))
+
+
+func full_game_app_id() -> int:
+	return setting_int(FULL_GAME_APP_ID_SETTING)
+
+
+## Un número de la configuración del proyecto, con las variantes por característica: la demo exportada
+## (característica "demo") usa `steam_app_id.demo`, su propio App ID en Steam.
+static func setting_int(setting: String) -> int:
+	return int(ProjectSettings.get_setting_with_override(setting)) if ProjectSettings.has_setting(setting) else 0
+
+
+## Abre la página del juego completo en el overlay de Steam (donde se agrega a la lista de deseados).
+## Nunca abre el navegador ni otro programa. Devuelve false si no se pudo.
+func open_store_page() -> bool:
+	if not can_open_store():
+		return false
+	# GodotSteam pide (app_id) o (app_id, flag) según la versión; el flag 0 solo muestra la página.
+	var args := [full_game_app_id()]
+	if _arg_names(_steam, "activateGameOverlayToStore").size() >= 2:
+		args.append(0)
+	_steam.callv("activateGameOverlayToStore", args)
+	return true
 
 
 ## Desbloquea un logro en Steam (si hay Steam).

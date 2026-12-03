@@ -70,7 +70,9 @@ func refresh() -> void:
 	else:
 		_buy.text = tr("LOCAL_BUY") % GameState.format_money(l.price)
 		_buy.disabled = problem != ""
-		if problem == "LOCAL_NEEDS_REPUTATION":
+		if problem == "DEMO_LOCKED":
+			_message.text = tr("DEMO_LOCKED")
+		elif problem == "LOCAL_NEEDS_REPUTATION":
 			_message.text = tr("LOCAL_NEEDS_REPUTATION") % l.required_reputation
 		elif problem == "LOCAL_NEEDS_FIRST_LOCAL":
 			_message.text = tr("LOCAL_NEEDS_FIRST_LOCAL") % tr(GameState.get_local(l.requires_completed_local).name_key)

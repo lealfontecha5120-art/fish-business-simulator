@@ -9,6 +9,9 @@ var selected_zone := ""
 ## Si el día quedó guardado al terminar (lo pone el lugar antes de mostrar el resumen; si falló, el resumen
 ## dice que se intentará otra vez al empezar mañana).
 var day_saved := true
+## Guarda otra vez el día terminado (lo pone el lugar). Sirve en el último día de la demo, que no tiene
+## mañana: si guardar falló, se intenta otra vez al pulsar "Terminar la demo" (revisión del Paso 10).
+var retry_save: Callable
 
 var _title: Label
 var _body: Label
@@ -22,6 +25,10 @@ const ZONES_MIN_HEIGHT := 140.0
 var _next_button: Button
 var _map_button: Button
 var _message: Label
+var _plan_title: Label
+var _zones_title: Label
+## Página del fin de la demo (se crea al terminar el último día de la demo).
+var demo_end: DemoEndPage
 
 
 func _init() -> void:
@@ -56,6 +63,7 @@ func _build(column: VBoxContainer) -> void:
 	plan_title.add_theme_font_override("font", UIStyle.font_title(700))
 	plan_title.modulate = UIStyle.COLOR_HIGHLIGHT
 	right.add_child(plan_title)
+	_plan_title = plan_title
 	_tomorrow = make_label("", 0, false)
 	_tomorrow.add_theme_font_size_override("font_size", UIStyle.SIZE_TEXT)
 	_tomorrow.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -63,6 +71,7 @@ func _build(column: VBoxContainer) -> void:
 	var zones_title := make_label("SUMMARY_WHERE")
 	zones_title.modulate = UIStyle.COLOR_HIGHLIGHT
 	right.add_child(zones_title)
+	_zones_title = zones_title
 	# Con muchas zonas y propiedades la lista se desplaza (rueda del ratón o mando). 300 de alto: con el
 	# texto al 120 % en la Steam Deck el resumen cabe entero en la pantalla.
 	var zones_scroll := ScrollContainer.new()
@@ -99,7 +108,8 @@ func _build(column: VBoxContainer) -> void:
 ## La tecla del mapa (Tab o Back) también abre el mapa desde el resumen, como dice su botón.
 ## Va en _input porque Tab también sirve para pasar de botón y la interfaz se lo quedaría.
 func _input(event: InputEvent) -> void:
-	if not visible or not event.is_action_pressed("tablet") or Time.get_ticks_msec() < _focus_blocked_until:
+	if not visible or not event.is_action_pressed("tablet") or Time.get_ticks_msec() < _focus_blocked_until \
+			or GameState.is_demo_over():
 		return
 	var top := _top_other_menu()
 	if top and top.is_greater_than(self):
@@ -111,9 +121,14 @@ func _input(event: InputEvent) -> void:
 func _on_next_day() -> void:
 	close()
 	if GameState.is_demo_over():
-		# Fin de la demo: vuelve al menú principal (la partida queda guardada).
-		get_tree().paused = false
-		LoadingScreen.change_scene(get_tree(), "res://ui/main_menu.tscn")
+		if not day_saved and retry_save.is_valid():
+			day_saved = retry_save.call()
+		# Fin de la demo: lo logrado, el juego completo y la lista de deseados; de ahí, al menú principal.
+		if demo_end == null:
+			demo_end = DemoEndPage.new()
+			get_parent().add_child(demo_end)
+		demo_end.save_failed = not day_saved
+		demo_end.open()
 		return
 	next_day_requested.emit(selected_zone)
 
@@ -243,6 +258,19 @@ static func mission_line(mission: GoalData) -> String:
 
 
 func _refresh_plan() -> void:
+	# Último día de la demo: no hay mañana que planear; el botón lleva a la página del fin de la demo.
+	var demo_over := GameState.is_demo_over()
+	_plan_title.text = "DEMO_END_PLAN_TITLE" if demo_over else "SUMMARY_PLAN"
+	for c: Control in [_zones_title, _zones_scroll, _map_button]:
+		c.visible = not demo_over
+	if demo_over:
+		# También aquí dice si el día quedó guardado (con el juego completo se sigue en el día siguiente).
+		_tomorrow.text = tr("DEMO_END")
+		if not GameState.quick_test:
+			_tomorrow.text += "\n\n" + tr("SUMMARY_AUTOSAVE" if day_saved else "DEMO_SAVE_RETRY")
+		_next_button.text = "DEMO_END_BUTTON"
+		_fit_height.call_deferred()
+		return
 	var tomorrow := GameState.day + 1
 	var plan: PackedStringArray = [tr("SUMMARY_TOMORROW") % [GameState.get_weekday_name(tomorrow),
 		GameState.get_weather_name(GameState.forecast)]]
@@ -277,11 +305,10 @@ func _refresh_plan() -> void:
 		plan.append(tr("QUICK_TEST_NO_SAVE"))
 	else:
 		plan.append(tr("SUMMARY_AUTOSAVE") if day_saved else tr("SUMMARY_AUTOSAVE_RETRY"))
-	if GameState.is_demo_over():
-		plan.remove_at(plan.size() - 1)  # en la demo, el último día no se guarda
-		plan.append("")
-		plan.append(tr("DEMO_END"))
-	_next_button.text = "DEMO_END_BUTTON" if GameState.is_demo_over() else "SUMMARY_NEXT_DAY"
+	if GameState.is_demo():
+		var left := GameState.balance.demo_days - GameState.day
+		plan.append(tr("DEMO_TOMORROW_LAST") if left == 1 else tr("DEMO_DAYS_LEFT") % left)
+	_next_button.text = "SUMMARY_NEXT_DAY"
 	_map_button.text = Settings.key_text(tr("SUMMARY_OPEN_MAP"))
 	_tomorrow.text = "\n".join(plan)
 	_fit_height.call_deferred()

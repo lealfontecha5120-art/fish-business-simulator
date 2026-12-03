@@ -96,6 +96,7 @@ func _build_menus() -> void:
 	add_child(layer)
 	var summary := DaySummary.new()
 	summary.next_day_requested.connect(start_next_day)
+	summary.retry_save = _save_finished_day
 	menus = {"summary": summary, "tools": ToolShopMenu.new(), "map": CityMapMenu.new()}
 	menus.merge(_create_menus())
 	for m: GameMenu in menus.values():
@@ -149,6 +150,8 @@ func _begin_day() -> void:
 	var season := GameState.active_season()
 	if season:
 		lines.append(tr("SEASON_TODAY") % [tr(season.name_key), tr(season.description_key)])
+	if GameState.is_demo_over():
+		lines.append(tr("DEMO_LAST_DAY"))
 	# Los avisos de ayer ya no sirven: el aviso de la mañana sale primero.
 	hud.clear_toasts()
 	hud.show_toast("\n".join(lines), 5.0)
@@ -164,11 +167,11 @@ func _on_day_ended(summary: Dictionary) -> void:
 
 ## Fase 12, Paso 7: el día se guarda apenas termina (antes solo al pasar al día siguiente desde el resumen:
 ## si el juego se cerraba en el resumen, se perdía el día). Esa partida lleva la marca day_finished: al
-## abrirla se sigue en el día siguiente, en el mismo lugar. El último día de la demo no se guarda así
-## (la demo termina en el resumen).
+## abrirla se sigue en el día siguiente, en el mismo lugar. El último día de la demo también se guarda así:
+## con el juego completo se sigue en el día 8 (la demo no abre esa partida; revisión del Paso 10).
 ## Devuelve false solo si se intentó guardar y no se pudo.
 func _save_finished_day() -> bool:
-	if not autosave or GameState.quick_test or GameState.is_demo_over():
+	if not autosave or GameState.quick_test:
 		return true
 	GameState.day_finished = true
 	var ok := SaveGame.save()
