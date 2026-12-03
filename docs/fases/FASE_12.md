@@ -1598,6 +1598,17 @@ Para recorrer todas las facetas del juego sin jugar semanas (D-258):
     hacer (ahora un local terminado se ve terminado); el botón del menú principal no se alcanzaba con el mando (ahora,
     abajo desde "Salir"); la prueba de "nada se guarda" miraba otros archivos y no podía fallar (ahora mira los de
     verdad y falla si el moderador guarda).
+- **Revisión independiente, ronda 2: pasa** (sin altos ni medios, dos bajos). Comprobó las correcciones de la ronda 1
+  con los archivos reales del jugador (las partidas 1 y 3 con sus copias, los logros y las fotos quedaron iguales en
+  todos los caminos, con pantalla y sin ella), los nueve lugares con los días 1, 15, 36 y 126 y los tres climas, los
+  eventos, el resumen, la Steam Deck al 120 y 140 % en los dos idiomas y 17 mutaciones de la prueba. Los dos bajos se
+  corrigieron:
+  - Con Tab se llegaba al botón del moderador detrás de Opciones, Créditos o las ranuras, y abría el panel debajo de
+    la página. Ahora el botón se ve solo con la columna del menú a la vista y no abre nada con otra página encima.
+  - La prueba no cubría cuatro correcciones de la ronda 1. Ahora también revisa que F8 en el modo moderador lo diga y
+    no copie la partida del jugador, que los lugares cambien de idioma al volver a abrir el panel, que la pescadería
+    abierta tenga las paredes pintadas y que izquierda y derecha no saquen el foco de la fila de eventos (y lo del
+    botón con Opciones abierta).
   - *Bajos*: no se ofrece en la demo, ni con `--moderador` (abriría lo que la demo no tiene); el botón se esconde
     mientras se mide la calidad la primera vez; los lugares cambian de idioma; la cruceta se queda en su fila en
     "Ahora"; F8 dice que es el modo moderador y no copia la partida del jugador.

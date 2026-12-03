@@ -142,6 +142,9 @@ func _test_moderator() -> void:
 		await get_tree().process_frame
 	var undone: Array = shop_site.objects.filter(func(o: RenoObject) -> bool: return not o.done)
 	check(not shop_site.objects.is_empty() and undone.is_empty(), "la pescadería abierta del moderador se ve terminada (sin vidrios rotos, basura ni manchas: %d sin hacer)" % undone.size())
+	var walls: Array = shop_site.objects.filter(func(o: RenoObject) -> bool: return o is RenoPaintPanel)
+	check(not walls.is_empty() and walls.all(func(w: RenoPaintPanel) -> bool: return w.color_index != -1),
+		"y con las paredes pintadas (revisión ronda 2: %d paredes)" % walls.size())
 	await _close_site(shop_site)
 	Moderator.apply(5, 3, 0, 5.0, true, false)
 	check(GameState.activity_mode == "renovate" and not bool(GameState.get_property("local_esperanza").completed)
@@ -174,6 +177,11 @@ func _test_moderator() -> void:
 	for i in 3:
 		await get_tree().process_frame
 	check(site.find_child("RivalStall", true, false) != null, "el evento pasa ahora (aparece el otro vendedor)")
+	# F8 en el modo moderador: dice que es el modo moderador y no copia la partida del jugador (revisión ronda 2).
+	var report := SessionLog.save_report()
+	var version_text := FileAccess.get_file_as_string(report + "/version.txt") if report != "" else ""
+	check(report != "" and FileAccess.file_exists(SaveGame.path) and not FileAccess.file_exists(report + "/partida.json")
+		and version_text.contains("Modo moderador"), "F8 en el modo moderador lo dice y no copia la partida del jugador")
 	var hour := GameState.time_minutes
 	Moderator.advance_hours(1.0)
 	check(GameState.time_minutes >= hour + 59.0, "una hora más adelanta el reloj")
@@ -206,6 +214,26 @@ func _test_moderator() -> void:
 			await _expect_fits(panel, "modo moderador %s%s" % [loc, " (pausa)" if in_game else ""], cut)
 			if in_game and panel.find_children("Event_*", "Button", true, false).size() != 6:
 				cut.append("pausa: faltan eventos")
+			if in_game:
+				# Izquierda y derecha recorren los eventos de su fila sin saltar a otra (revisión ronda 2).
+				var events: Array = panel.find_children("Event_*", "Button", true, false)
+				for i in events.size():
+					var b := events[i] as Button
+					var left := b.get_node_or_null(b.focus_neighbor_left)
+					var right := b.get_node_or_null(b.focus_neighbor_right)
+					if left == null or right == null or (left != b and left != events[i - 1]) \
+							or (right != b and (i + 1 >= events.size() or right != events[i + 1])):
+						cut.append("eventos: el foco del %d salta de fila" % i)
+			else:
+				# Los lugares cambian de idioma al volver a abrir el panel (revisión ronda 2).
+				var place := panel.find_child("Place", true, false) as OptionButton
+				var before := place.get_item_text(0)
+				TranslationServer.set_locale("en" if loc == "es" else "es")
+				panel.visible = false
+				panel.visible = true
+				if place.get_item_text(0) != Moderator.place_name(0) or place.get_item_text(0) == before:
+					cut.append("los lugares no cambian de idioma (%s, %s)" % [before, place.get_item_text(0)])
+				TranslationServer.set_locale(loc)
 			panel.queue_free()
 	TranslationServer.set_locale("es")
 	root.size = old_size
@@ -232,6 +260,15 @@ func _test_moderator() -> void:
 		await get_tree().process_frame
 	var corner := menu.get("moderator_button") as Button
 	check(corner != null and not menu._menu_root.is_ancestor_of(corner), "el menú principal ofrece el modo moderador en una esquina")
+	if corner:
+		# Con otra página encima (Opciones), el botón no se ve ni se alcanza con Tab (revisión ronda 2).
+		menu._open_options()
+		await get_tree().process_frame
+		menu.open_moderator()
+		check(not corner.visible and not menu.moderator_panel.visible, "con Opciones abierta el botón del moderador no está ni abre el panel debajo")
+		menu._close_options()
+		await get_tree().process_frame
+		check(corner.visible, "al volver de Opciones el botón vuelve")
 	if corner:
 		var quit: Button = menu._quit_button
 		quit.grab_focus()
