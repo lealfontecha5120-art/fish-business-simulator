@@ -43,6 +43,7 @@ func run() -> void:
 	await _test_hud_hidden_by_menus()
 	# G8: opciones gráficas completas.
 	_test_gfx_presets()
+	await _test_gfx_scene_options()
 	await _test_gfx_panel()
 
 
@@ -905,6 +906,41 @@ func _test_gfx_presets() -> void:
 	Settings.save_path = old_path
 	Settings.load_settings()
 	Settings.set_value("quality", old_q)
+
+
+## Neblina, distancia de dibujo y gente decorativa se aplican en la escena al instante; los clientes nunca se
+## esconden.
+func _test_gfx_scene_options() -> void:
+	print("-- Gráficos G8: neblina, distancia de dibujo y gente decorativa")
+	Settings.set_value("quality", Settings.Quality.MEDIUM)
+	var site := await _open_site("plaza")
+	await get_tree().process_frame
+	var vendors := get_tree().get_nodes_in_group(Settings.CROWD_GROUP)
+	var customer := site.spawner.spawn_passerby(false, "habitual")
+	await get_tree().process_frame
+	check(vendors.size() >= 3 and vendors.all(func(v: Node3D) -> bool: return v.visible), "en Media se ve toda la gente decorativa (%d)" % vendors.size())
+	Settings.set_value("gfx_crowd", 0)
+	var shown := vendors.filter(func(v: Node3D) -> bool: return v.visible).size()
+	check(shown > 0 and shown < vendors.size() and customer.visible, "con Poca se ve una parte (%d de %d) y los clientes siguen" % [shown, vendors.size()])
+	var ranged: GeometryInstance3D = null
+	for n in site.find_children("*", "GeometryInstance3D", true, false):
+		if n.has_meta(&"vis_end_base") and not n.is_in_group(Settings.PERSON_SHADOW_GROUP):
+			ranged = n
+			break
+	Settings.set_value("gfx_draw_distance", 0)
+	check(ranged != null and is_equal_approx(ranged.visibility_range_end, float(ranged.get_meta(&"vis_end_base")) * 0.75),
+		"distancia de dibujo corta: lo que tiene rango se dibuja hasta el 75 %")
+	Settings.set_value("gfx_draw_distance", 1)
+	check(ranged != null and is_equal_approx(ranged.visibility_range_end, float(ranged.get_meta(&"vis_end_base"))),
+		"y vuelve a la de siempre")
+	Settings.set_value("gfx_fog", 0)
+	var env := (site.get_node("WorldEnvironment") as WorldEnvironment).environment
+	site.day_cycle.apply_weather()
+	check(not env.fog_enabled, "sin neblina aunque empiece el día (el clima no la vuelve a poner)")
+	Settings.set_value("quality", Settings.Quality.MEDIUM)
+	check(env.fog_enabled and vendors.all(func(v: Node3D) -> bool: return v.visible), "al volver a Media, todo como estaba")
+	site.queue_free()
+	await get_tree().process_frame
 
 
 ## El panel de Gráficos avanzados se abre desde Opciones, muestra cada parte con su ayuda, se traduce y cabe

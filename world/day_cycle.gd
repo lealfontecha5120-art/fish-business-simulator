@@ -177,8 +177,9 @@ func _apply_look(w: int) -> void:
 	env.adjustment_enabled = true
 	env.adjustment_saturation = look.saturation * (look.rain_saturation if rain else 1.0)
 	env.adjustment_contrast = look.contrast * (look.rain_contrast if rain else 1.0)
-	# Neblina de distancia siempre (suave); más espesa con lluvia. El cielo no se empaña.
-	env.fog_enabled = true
+	# Neblina de distancia siempre (suave); más espesa con lluvia. El cielo no se empaña. Se puede apagar en
+	# Gráficos avanzados (G8).
+	env.fog_enabled = Settings.fog_on()
 	env.fog_light_color = look.fog_color.lerp(look.sky_horizon[w], 0.5)
 	env.fog_density = look.fog_rain_density if w == GameState.Weather.RAIN else look.fog_density
 	env.fog_sun_scatter = look.fog_sun_scatter

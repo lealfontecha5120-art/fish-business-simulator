@@ -41,7 +41,7 @@ const QUALITY_KEYS: Array[String] = [
 ## Cada parte de los gráficos por separado (G8). Con una calidad (Baja a Ultra) cada parte toma el nivel de
 ## esa calidad; con "Personalizada", el que eligió el jugador en Opciones → Gráficos avanzados.
 const GFX_KEYS: Array[String] = ["gfx_shadows", "gfx_people_shadows", "gfx_ao", "gfx_bounce", "gfx_aa", "gfx_glow",
-	"gfx_reflections", "gfx_particles"]
+	"gfx_reflections", "gfx_particles", "gfx_fog", "gfx_draw_distance", "gfx_crowd"]
 ## Nivel de cada parte en Baja, Media, Alta y Ultra.
 const GFX_PRESETS := {
 	"gfx_shadows": [0, 1, 2, 3],  # sombra del sol: resolución, bordes suaves, cortes y distancia
@@ -52,10 +52,20 @@ const GFX_PRESETS := {
 	"gfx_glow": [0, 1, 1, 1],  # resplandor de lámparas y pantallas
 	"gfx_reflections": [0, 1, 1, 1],  # reflejos de los interiores (vidrio y acero)
 	"gfx_particles": [0, 1, 1, 2],  # partículas de ambiente: pocas, normales, muchas
+	"gfx_fog": [1, 1, 1, 1],  # neblina de distancia: apagada o encendida (parte del ambiente de cada zona)
+	"gfx_draw_distance": [0, 1, 1, 2],  # distancia de dibujo del decorado: corta, normal, larga
+	"gfx_crowd": [0, 1, 1, 1],  # gente decorativa (los vendedores de fondo; nunca los clientes): poca o toda
 }
 ## Cuántos niveles tiene cada parte.
 const GFX_LEVELS := {"gfx_shadows": 4, "gfx_people_shadows": 4, "gfx_ao": 4, "gfx_bounce": 3, "gfx_aa": 3,
-	"gfx_glow": 2, "gfx_reflections": 2, "gfx_particles": 3}
+	"gfx_glow": 2, "gfx_reflections": 2, "gfx_particles": 3, "gfx_fog": 2, "gfx_draw_distance": 3, "gfx_crowd": 2}
+## Distancia de dibujo del decorado: hasta dónde se dibuja lo que tiene un rango de visibilidad (fachadas lejanas,
+## matas, cables, partículas), multiplicado por esto. Las sombras de la gente siguen su propia opción.
+const DRAW_DISTANCE_BY_LEVEL: Array[float] = [0.75, 1.0, 1.35]
+## Gente decorativa en "poca": qué parte de los vendedores de fondo se ve.
+const CROWD_FEW_SHARE := 0.4
+## Grupo de la gente decorativa (los vendedores de fondo de la plaza y de los eventos).
+const CROWD_GROUP := "decorative_people"
 
 ## Valores por defecto. Cualquier opción nueva se agrega aquí.
 const DEFAULTS := {
@@ -88,6 +98,9 @@ const DEFAULTS := {
 	"gfx_glow": 1,
 	"gfx_reflections": 1,
 	"gfx_particles": 1,
+	"gfx_fog": 1,
+	"gfx_draw_distance": 1,
+	"gfx_crowd": 1,
 }
 
 ## Gráficos por calidad (Baja, Media, Alta, Ultra). Baja se queda liviana: sin MSAA, sombra de
@@ -146,6 +159,9 @@ const RANGES := {
 	"gfx_glow": [0, 1],
 	"gfx_reflections": [0, 1],
 	"gfx_particles": [0, 2],
+	"gfx_fog": [0, 1],
+	"gfx_draw_distance": [0, 2],
+	"gfx_crowd": [0, 1],
 	"window_mode": [0, 2],
 	"fps_limit_index": [0, 4],
 	"render_scale": [0.5, 1.0],
@@ -580,6 +596,46 @@ func apply_world_quality() -> void:
 	# Sondas de reflejo de los interiores (vidrio y acero de la pescadería).
 	for node in get_tree().get_nodes_in_group("reflection_probe"):
 		(node as ReflectionProbe).visible = reflections_on()
+	# Neblina de distancia (G8): parte del ambiente de las zonas; se puede apagar en Personalizada.
+	for node in get_tree().get_nodes_in_group("world_environment"):
+		var we := node as WorldEnvironment
+		if we and we.environment and we.environment.has_meta(&"zone_look"):
+			we.environment.fog_enabled = fog_on()
+	_apply_draw_distance()
+	_apply_crowd()
+
+
+## ¿Va la neblina de distancia? (G8)
+func fog_on() -> bool:
+	return gfx("gfx_fog") == 1
+
+
+## Distancia de dibujo (G8): cada pieza con rango de visibilidad guarda el suyo la primera vez y se le aplica
+## el multiplicador. Las sombras de la gente no (tienen su opción) ni lo que no tiene rango.
+func _apply_draw_distance() -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	var mult := DRAW_DISTANCE_BY_LEVEL[gfx("gfx_draw_distance")]
+	for node in scene.find_children("*", "GeometryInstance3D", true, false):
+		var g := node as GeometryInstance3D
+		if g.is_in_group(PERSON_SHADOW_GROUP):
+			continue
+		if not g.has_meta(&"vis_end_base"):
+			if g.visibility_range_end <= 0.0:
+				continue
+			g.set_meta(&"vis_end_base", g.visibility_range_end)
+		g.visibility_range_end = float(g.get_meta(&"vis_end_base")) * mult
+
+
+## Gente decorativa (G8): con "poca" se ve solo una parte de los vendedores de fondo (siempre los mismos).
+func _apply_crowd() -> void:
+	var people := get_tree().get_nodes_in_group(CROWD_GROUP)
+	var few := gfx("gfx_crowd") == 0
+	for i in people.size():
+		var person := people[i] as Node3D
+		if person:
+			person.visible = not few or fmod(float(i) * CROWD_FEW_SHARE, 1.0) < CROWD_FEW_SHARE
 
 
 ## ¿Van los reflejos de los interiores? (G8)

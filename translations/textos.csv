@@ -42,6 +42,16 @@ OPT_GFX_PARTICLES,Partículas,Particles
 OPT_GFX_PARTICLES_HINT,"Cuánta lluvia, flores, polvo y humo hay en el aire. Las que avisan de algo (destellos, confeti) no cambian.","How much rain, petals, dust and smoke fill the air. The ones that signal something (sparkles, confetti) do not change."
 OPT_GFX_FEW,Pocas,Few
 OPT_GFX_MANY,Muchas,Many
+OPT_GFX_FOG,Neblina,Fog
+OPT_GFX_FOG_HINT,"La bruma de la distancia que da profundidad a la calle; con lluvia es más espesa. Cuesta muy poco: apagarla deja todo más nítido pero más plano.","Distance haze that gives the street depth; thicker in the rain. Very cheap: turning it off makes everything sharper but flatter."
+OPT_GFX_DRAW_DISTANCE,Distancia de dibujo,Draw distance
+OPT_GFX_DRAW_DISTANCE_HINT,"Hasta dónde se dibujan las matas, los cables, las fachadas lejanas y las partículas. Corta ahorra en la plaza; larga pesa más.","How far plants, cables, distant facades and particles are drawn. Short saves a lot in the market; long costs more."
+OPT_GFX_SHORT,Corta,Short
+OPT_GFX_LONG,Larga,Long
+OPT_GFX_CROWD,Gente decorativa,Background people
+OPT_GFX_CROWD_HINT,"Los vendedores de los puestos del fondo. Con Poca se ve menos de la mitad. Los clientes no cambian nunca.","Vendors at the stalls in the background. With Few, fewer than half are shown. Customers never change."
+OPT_GFX_FEW_PEOPLE,Poca,Few
+OPT_GFX_ALL_PEOPLE,Toda,All
 OPT_WINDOW_MODE,Modo de ventana,Window mode
 OPT_WINDOWED,Ventana,Windowed
 OPT_FULLSCREEN,Pantalla completa,Fullscreen

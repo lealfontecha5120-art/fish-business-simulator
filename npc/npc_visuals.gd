@@ -645,6 +645,8 @@ static func _add_extras(mb: MeshBuilder, l: Look) -> void:
 
 ## Vendedor de fondo (quieto): persona con camisa de color al azar.
 static func build_vendor(parent: Node3D) -> void:
+	# Gente decorativa (G8): la opción "Gente decorativa" puede esconder una parte.
+	parent.add_to_group(Settings.CROWD_GROUP)
 	var shirts: Array[Color] = [Color(0.7098, 0.3294, 0.2275), Color(0.1176, 0.6157, 0.7098), Color(0.9608, 0.7725, 0.2588), Color(0.5176, 0.7529, 0.3843)]
 	var look := Look.random("")
 	look.shirt = _pick(shirts)
