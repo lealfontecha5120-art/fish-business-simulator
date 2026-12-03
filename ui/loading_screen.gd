@@ -96,6 +96,15 @@ func _ready() -> void:
 	_bar.custom_minimum_size = Vector2(minf(560.0, get_viewport().get_visible_rect().size.x * 0.6), 22)
 	_bar.max_value = 1.0
 	_bar.show_percentage = false
+	# Turquesa de la interfaz sobre el azul del panel (el gris de Godot casi no se veía).
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = UIStyle.COLOR_ACCENT
+	fill.set_corner_radius_all(6)
+	var back := StyleBoxFlat.new()
+	back.bg_color = UIStyle.COLOR_BUTTON
+	back.set_corner_radius_all(6)
+	_bar.add_theme_stylebox_override("fill", fill)
+	_bar.add_theme_stylebox_override("background", back)
 	box.add_child(_bar)
 	if target_path != "":
 		_run.call_deferred()
