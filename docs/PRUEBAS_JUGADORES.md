@@ -97,6 +97,7 @@ En Windows, todo está en esta carpeta (péguenla en la barra del Explorador de 
 | `reportes\reporte_<fecha>_<hora>\` | Lo que guardó cada F8: `captura.png`, `registro.txt`, `version.txt`, `godot.log` y `partida.json` (la partida de ese momento). Se guardan los últimos 20. |
 | `partida_1.json` (2 y 3) | Las partidas guardadas (con sus copias `.bak`). |
 | `capturas\` | Las capturas de F12 (modo foto). |
+| `rendimiento\prueba_<fecha>.txt` | El resultado de cada Prueba de rendimiento (Opciones → Prueba de rendimiento). |
 
 Al terminar, pregúntenle al jugador si les deja copiar la carpeta `registro` y las de `reportes`. Si dice que
 no, no las copien.

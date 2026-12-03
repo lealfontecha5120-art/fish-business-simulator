@@ -38,6 +38,9 @@ var _next_stuck := STUCK_SECONDS
 var _day_msec := -1
 var _day_paused := 0.0
 var _closing_written := false
+## true mientras corre la Prueba de rendimiento (G1): sus "días" no son del jugador y no se anotan (revisión del
+## montaje de los Pasos 5 a 11: ensuciaban el registro con cinco días falsos).
+var _benchmark_noted := false
 ## Aviso de F8: una tarjeta arriba a la izquierda (ahí no hay nada del HUD ni de los avisos).
 var _toast_card: PanelContainer
 var _toast: Label
@@ -133,6 +136,8 @@ func place_name() -> String:
 ## El objetivo de la pantalla (lo llama el lugar cada 0,3 s). Se anota cuando cambia; los números
 ## (minutos que faltan, cuántos clientes) no cuentan como cambio.
 func objective(text: String) -> void:
+	if _in_benchmark():
+		return
 	var key := RegEx.create_from_string("[0-9]+").sub(text, "#", true)
 	if key == _objective_key:
 		return
@@ -144,8 +149,15 @@ func objective(text: String) -> void:
 		write("Objetivo: «%s»" % text)
 
 
+## La Prueba de rendimiento (o la calidad automática) está midiendo: lo que pasa no es del jugador.
+static func _in_benchmark() -> bool:
+	return GameState.quick_test or Settings.measuring
+
+
 ## La flecha dorada salió (el jugador no avanza hacia el objetivo).
 func arrow(target: Node) -> void:
+	if _in_benchmark():
+		return
 	write("Sale la flecha dorada sobre «%s» (objetivo: «%s»)" % [target.name if target else "?", _objective])
 
 
@@ -153,7 +165,10 @@ func _process(delta: float) -> void:
 	if _toast_left > 0.0:
 		_toast_left -= delta
 		_toast_card.visible = _toast_left > 0.0
-	if _file == null or not GameState.day_running:
+	if _benchmark_noted and not _in_benchmark():
+		_benchmark_noted = false
+		write("Termina la Prueba de rendimiento")
+	if _file == null or not GameState.day_running or _in_benchmark():
 		return
 	if get_tree().paused:
 		_day_paused += delta
@@ -165,6 +180,12 @@ func _process(delta: float) -> void:
 
 
 func _on_day_started(day: int) -> void:
+	if _in_benchmark():
+		if not _benchmark_noted:
+			_benchmark_noted = true
+			write("Empieza la Prueba de rendimiento (sus recorridos no son días de juego)")
+		_day_msec = -1
+		return
 	_day_msec = Time.get_ticks_msec()
 	_day_paused = 0.0
 	write("Empieza el día %d en %s (dinero %s, reputación %.1f)" % [day, GameState.get_location_name(),
@@ -172,7 +193,7 @@ func _on_day_started(day: int) -> void:
 
 
 func _on_day_ended(summary: Dictionary) -> void:
-	if _day_msec < 0:
+	if _day_msec < 0 or _in_benchmark():
 		return
 	var seconds := (Time.get_ticks_msec() - _day_msec) / 1000.0
 	write("Termina el día %d: duró %d min %02d s (%d s en pausa o menús) · ganancia %s · atendidos %d" % [

@@ -110,6 +110,9 @@ func close() -> void:
 
 
 func _on_focus_delay_done() -> void:
+	# El lugar pudo cambiar mientras esperaba (el temporizador vence fuera de la escena): no hay a quién darle el foco.
+	if not is_inside_tree():
+		return
 	# Si mientras tanto se abrió otro menú encima (por ejemplo, el mapa), el foco es de ese.
 	var top := _top_other_menu()
 	if top and top.is_greater_than(self):

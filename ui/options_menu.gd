@@ -28,9 +28,9 @@ var _graphics_button: Button
 var _access: OptionsMenu
 var _grid: GridContainer
 var _panel: Control
-## Ayuda corta de la opción de pantalla enfocada o señalada (G8). Solo con la vista ancha (en el PC y en la Steam
-## Deck hasta el texto al 120 %): con el texto más grande Opciones pasa a una columna y no cabe una línea más; ahí
-## queda el globo del ratón.
+## Ayuda corta de la opción de pantalla enfocada o señalada (G8). Solo con la vista ancha (un PC a 1080p con el
+## texto normal): con una opción por fila (la Steam Deck, o el texto grande) no cabe una línea más y queda el globo
+## del ratón.
 var _help: Label
 var _controls_button: Button
 var _access_button: Button
@@ -84,6 +84,12 @@ func _ready() -> void:
 	grid.add_child(quality_row)
 	_hint(quality_box, "OPT_QUALITY_HINT")
 	_hint(graphics, "OPT_GFX_OPEN_HINT")
+	# Con el mando y las flechas: derecha desde la calidad va a "Más…" y de ahí izquierda vuelve (la búsqueda
+	# automática del foco se lo saltaba con una opción por fila, como en la Steam Deck).
+	(func() -> void:
+		if is_instance_valid(quality_box) and is_instance_valid(graphics):
+			quality_box.focus_neighbor_right = quality_box.get_path_to(graphics)
+			graphics.focus_neighbor_left = graphics.get_path_to(quality_box)).call_deferred()
 	_add_option(grid, "OPT_WINDOW_MODE", "window_mode",
 		["OPT_WINDOWED", "OPT_FULLSCREEN", "OPT_BORDERLESS"])
 	_hint(grid.get_child(grid.get_child_count() - 1), "OPT_WINDOW_MODE_HINT")
@@ -238,7 +244,9 @@ func refresh_values() -> void:
 func _fit_layout() -> void:
 	if _grid == null or not is_inside_tree():
 		return
-	var narrow := get_viewport_rect().size.x < WIDE_LAYOUT_WIDTH
+	# Con margen: a 1280×800 con el texto al 120 % (la Steam Deck) el ancho sale 1600 o 1599,9999 según el
+	# redondeo, y tiene que ser siempre la vista de una opción por fila.
+	var narrow := get_viewport_rect().size.x < WIDE_LAYOUT_WIDTH + 0.5
 	_grid.columns = 2 if narrow else 4
 	_panel.custom_minimum_size.x = 860.0 if narrow else 1560.0
 	# Una opción por fila: filas un poco más juntas para que todo quepa en la Steam Deck al 120 %.

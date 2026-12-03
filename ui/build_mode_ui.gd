@@ -54,8 +54,9 @@ func _ready() -> void:
 	side.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
 	side.offset_left = -360
 	side.offset_right = -10
-	side.offset_top = -180
-	side.offset_bottom = 120
+	# Un poco más arriba que el centro: con el texto al 140 % la tarjeta del catálogo (abajo) crece y lo tapaba.
+	side.offset_top = -215
+	side.offset_bottom = 85
 	side.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	root.add_child(side)
 	_checklist = Label.new()

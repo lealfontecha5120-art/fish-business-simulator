@@ -113,10 +113,10 @@ juego debe ir a 60 FPS en calidad Media a 1080p; con gráficos integrados se jue
 | Sistema operativo | Windows 10 de 64 bits | Windows 10/11 de 64 bits |
 | Procesador | Intel i5-3550 / AMD Ryzen 5 2500X | Intel i5-8400 / AMD Ryzen 5 2600 |
 | Memoria | 8 GB de RAM | 16 GB de RAM |
-| Gráficos | NVIDIA GTX 1050 / AMD RX 560 (con Intel UHD 620 o Radeon Vega 8: calidad Baja a 720p) | NVIDIA GTX 1060 / AMD RX 580 |
+| Gráficos | NVIDIA GTX 1050 / AMD R9 270X (con Intel UHD 620 o Radeon Vega 8: calidad Baja a 720p) | NVIDIA GTX 1060 / AMD RX 580 |
 | API gráfica | Vulkan, DirectX 12 u OpenGL 3.3 | Vulkan o DirectX 12 |
 | Almacenamiento | 300 MB disponibles | 300 MB disponibles |
-| Lo que se espera | Calidad Media a 1080p, 60 FPS | Calidad Alta a 1080p, 60 FPS |
+| Lo que se espera | Calidad Media a 1080p, 60 FPS (la meta del juego) | Calidad Alta a 1080p (estimado, por confirmar) |
 
 **Steam Deck**: nivel propio (calidad Media al 75 % con AMD FSR 1), 40 FPS estables; para que vayan parejos, la
 pantalla a 40 Hz.
@@ -128,20 +128,21 @@ pantalla a 40 Hz.
 | OS | Windows 10 64-bit | Windows 10/11 64-bit |
 | Processor | Intel i5-3550 / AMD Ryzen 5 2500X | Intel i5-8400 / AMD Ryzen 5 2600 |
 | Memory | 8 GB RAM | 16 GB RAM |
-| Graphics | NVIDIA GTX 1050 / AMD RX 560 (Intel UHD 620 or Radeon Vega 8: Low quality at 720p) | NVIDIA GTX 1060 / AMD RX 580 |
+| Graphics | NVIDIA GTX 1050 / AMD R9 270X (Intel UHD 620 or Radeon Vega 8: Low quality at 720p) | NVIDIA GTX 1060 / AMD RX 580 |
 | Graphics API | Vulkan, DirectX 12 or OpenGL 3.3 | Vulkan or DirectX 12 |
 | Storage | 300 MB available space | 300 MB available space |
-| Expected | Medium quality at 1080p, 60 FPS | High quality at 1080p, 60 FPS |
+| Expected | Medium quality at 1080p, 60 FPS | High quality at 1080p |
 
 Steam Deck: its own preset (Medium quality at 75% with AMD FSR 1), a steady 40 FPS; for even frame pacing, set
 the screen to 40 Hz.
 
 El juego exportado ocupa unos 115 MB (el `.exe` con el paquete adentro; medido en el Paso 10 con la demo y el
 juego completo). **Confirmen** estos requisitos con la Prueba de rendimiento (Opciones → Prueba de rendimiento)
-en un PC con GTX 1050, en uno con gráficos integrados y en la Steam Deck: en el servidor no hay tarjeta de video.
+en un PC con GTX 1050, en uno con gráficos integrados, en la Steam Deck y en uno como el recomendado (GTX 1060
+en calidad Alta): en el servidor no hay tarjeta de video. Las metas medidas son las del mínimo, la Deck y Baja.
 
 ## Capturas (de 5 a 10, a 1920×1080)
-Las de `marketing/capturas/` se rehicieron con el juego terminado de la Fase 12 (Paso 11): cinco de la calle y cinco cuadros del tráiler (ver `marketing/README.md`). Ninguna tiene interfaz, así que sirven para la página en español y en inglés. Para tomar más dentro del juego: calidad **Alta** o **Ultra**, **F10** oculta la interfaz y **F12** guarda la imagen. Sugeridas:
+Las de `marketing/capturas/` se rehicieron con los gráficos nuevos al cerrar la Fase 12: cinco de la calle y cinco cuadros de las tomas del tráiler (ver `marketing/README.md`). Ninguna tiene interfaz, así que sirven para la página en español y en inglés. Para tomar más dentro del juego: calidad **Alta** o **Ultra**, **F10** oculta la interfaz y **F12** guarda la imagen. Sugeridas:
 1. La carretilla en el barrio con clientes en fila (`steam_carretilla.png`).
 2. Preparando un pescado en la tabla, en primera persona (`steam_tabla.png`; con las escamas que saltan queda mejor, tomada en su PC).
 3. Un cliente regateando con la ñapa (o la fila desde detrás de la carretilla, con el dinero que sube: `steam_clientes.png`).

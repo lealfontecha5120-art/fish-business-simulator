@@ -1127,10 +1127,15 @@ func _test_gfx_panel() -> void:
 				no_hint.append("%s (%s)" % [key, loc])
 	TranslationServer.set_locale("es")
 	check(no_hint.is_empty(), "calidad, ventana, sincronización, límite de FPS, escala, escalado y campo de visión tienen su ayuda en los dos idiomas %s" % [no_hint])
-	# En la Steam Deck al 120 % Opciones todavía va a lo ancho (y cabe con la línea, como se comprobó arriba); con el
-	# texto más grande pasa a una columna y la línea se esconde (no cabría).
-	check(options._help.visible == (options.get_viewport_rect().size.x >= OptionsMenu.WIDE_LAYOUT_WIDTH),
-		"la línea de ayuda de Opciones solo sale con la vista ancha")
+	# En la Steam Deck al 120 % Opciones va siempre con una opción por fila (el ancho sale 1600 o 1599,9999 según el
+	# redondeo) y la línea de ayuda no se muestra; "Más…" se alcanza con el mando desde la calidad y vuelve.
+	check(options._grid.columns == 2 and not options._help.visible,
+		"en la Steam Deck al 120 % Opciones va con una opción por fila y sin la línea de ayuda")
+	var quality_ob := options._first_control as OptionButton
+	var more := options.find_child("GraphicsButton", true, false) as Button
+	check(quality_ob.get_node_or_null(quality_ob.focus_neighbor_right) == more
+		and more.get_node_or_null(more.focus_neighbor_left) == quality_ob,
+		"con el mando, derecha desde la calidad va a \"Más…\" y de ahí izquierda vuelve")
 	root.content_scale_factor = 1.4
 	await get_tree().process_frame
 	options._fit_layout()
@@ -1201,6 +1206,23 @@ func _test_workstation() -> void:
 ## pedido; la paciencia es una barra de color debajo (antes eran tres líneas que se montaban).
 func _test_short_bubbles() -> void:
 	print("-- Gráficos G5: globos cortos con barra de paciencia")
+	# Con los colores para daltonismo (Paso 8) la barra va de naranja (vacía) a azul (llena), no de rojo a verde.
+	var bar := PatienceBar.new()
+	add_child(bar)
+	var was_cb := bool(Settings.get_value("colorblind"))
+	Settings.set_value("colorblind", true)
+	bar.set_value(0.0)
+	var empty_cb := bar._fill.modulate
+	bar.set_value(1.0)
+	var full_cb := bar._fill.modulate
+	Settings.set_value("colorblind", false)
+	bar.set_value(0.0)
+	var empty_normal := bar._fill.modulate
+	Settings.set_value("colorblind", was_cb)
+	bar.queue_free()
+	check(full_cb.is_equal_approx(UIStyle.good(PatienceBar.FULL)) and full_cb.b > full_cb.g
+		and empty_cb.r > empty_cb.b and not empty_cb.is_equal_approx(empty_normal),
+		"con colores para daltonismo la barra de paciencia va de naranja a azul")
 	var site := await _open_site("barrio")
 	var spawner := site.spawner
 	var first := spawner.spawn_passerby(true, "habitual")

@@ -598,7 +598,8 @@ func _test_board_rows_with_pad() -> void:
 	root.size = old_size
 	root.content_scale_factor = old_scale
 	get_tree().paused = false
-	check(ok, "izquierda y derecha se quedan en su fila (%d botones en %d filas)" % [shown.size(), rows.size()])
+	# Revisión del montaje: la prueba tiene que ver de verdad dos filas (si los botones cupieran en una, no probaría nada).
+	check(ok and rows.size() >= 2, "izquierda y derecha se quedan en su fila (%d botones en %d filas)" % [shown.size(), rows.size()])
 	GameState.new_game()
 
 
@@ -3031,6 +3032,20 @@ func _test_session_log_contents() -> void:
 	check(SessionLog.path != first_session and FileAccess.file_exists(first_session) and FileAccess.file_exists(SessionLog.path)
 		and sessions.size() == SessionLog.KEEP_LOGS and Array(left).has("LEEME.txt") and Array(left).has("notas_de_la_prueba.txt"),
 		"la sesión siguiente no borra la anterior (se van primero los \"del futuro\": quedan %d registros) y lo que no es un registro queda" % sessions.size())
+	# La Prueba de rendimiento (G1) no anota días ni objetivos en el registro del jugador (revisión del montaje de
+	# los Pasos 5 a 11: eran cinco "Empieza el día" falsos): una línea al empezar y otra al terminar.
+	SessionLog._open()
+	GameState.quick_test = true
+	GameState.day_started.emit(GameState.day)
+	SessionLog.objective("Venda 3 pescados más")
+	GameState.day_ended.emit(GameState.get_summary())
+	GameState.quick_test = false
+	await get_tree().process_frame
+	GameState.day_started.emit(GameState.day)
+	var bench_text := _p9_log_text()
+	check(bench_text.contains("Empieza la Prueba de rendimiento") and bench_text.contains("Termina la Prueba de rendimiento")
+		and not bench_text.contains("Objetivo: «Venda") and bench_text.count("Empieza el día") == 1,
+		"la Prueba de rendimiento no anota días ni objetivos en el registro (solo cuándo empieza y termina)")
 	Settings.set_value("session_log", 0)
 	_p9_dirs(false)
 	GameState.new_game()

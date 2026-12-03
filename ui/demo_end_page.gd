@@ -76,4 +76,5 @@ func refresh() -> void:
 func _back_to_menu() -> void:
 	SessionLog.write("Sale al menú principal desde el fin de la demo")
 	get_tree().paused = false
-	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+	# Con la pantalla de carga, como las demás vueltas al menú (G2).
+	LoadingScreen.change_scene(get_tree(), MAIN_MENU_SCENE)
