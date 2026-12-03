@@ -120,7 +120,9 @@ func _run() -> void:
 	if _cancelled:
 		get_tree().change_scene_to_file(MAIN_MENU_SCENE)
 		return
-	report_text = build_report(results, system_info())
+	var info := system_info()
+	info["tour_seconds"] = tour_seconds
+	report_text = build_report(results, info)
 	report_path = save_report(report_text)
 	if from_cmdline:
 		print(report_text)
@@ -308,7 +310,7 @@ static func build_report(rows: Array, info: Dictionary) -> String:
 		tr_.call("PERF_YES") if info.vsync else tr_.call("PERF_NO"),
 		tr_.call("OPT_UNLIMITED") if int(info.fps_limit) == 0 else str(info.fps_limit)])
 	lines.append("")
-	lines.append(tr_.call("PERF_REPORT_HEADER"))
+	lines.append(tr_.call("PERF_REPORT_HEADER") % int(info.get("tour_seconds", TOUR_SECONDS)))
 	var total_frames := 0
 	var total_ms := 0.0
 	var worst_low := INF

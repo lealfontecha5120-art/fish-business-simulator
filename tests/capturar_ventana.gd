@@ -50,10 +50,13 @@ func _capture_performance_test(keeper: Node) -> void:
 	keeper.add_child(test)
 	# El aviso de arriba en el primer recorrido.
 	var waited := 0
+	var shot := false
 	while test.results.is_empty() and waited < 4000:
 		await get_tree().process_frame
 		waited += 1
-		if waited == 40:
+		# El aviso de arriba ya dice el lugar y los segundos que faltan (después de la carga).
+		if not shot and test._overlay.text.contains(" s · "):
+			shot = true
 			await _shot("prueba_midiendo")
 	while test._report_panel == null and waited < 8000:
 		await get_tree().process_frame
@@ -68,8 +71,11 @@ func _capture_auto_quality(keeper: Node) -> void:
 	Settings.values["auto_quality_done"] = false
 	var menu: Node = load("res://ui/main_menu.tscn").instantiate()
 	keeper.add_child(menu)
-	for i in 6:
+	# Apenas sale la tarjeta de la medición (el menú se esconde mientras mide).
+	var tries := 0
+	while (menu.get("_menu_root") as Control).visible and tries < 200:
 		await get_tree().process_frame
+		tries += 1
 	await _shot("calidad_automatica_midiendo")
 	var waited := 0
 	while menu.get_node_or_null("AutoQualityNotice") == null and waited < 3000:
@@ -86,6 +92,11 @@ func _capture_loading(_keeper: Node) -> void:
 	GameState.new_game()
 	GameState.quick_test = true
 	GameState.zone_id = "barrio"
+	# La pantalla de carga reemplaza la escena actual: se le da otra (vacía) para que esta herramienta siga.
+	var dummy := Node.new()
+	dummy.name = "EscenaQueSeVa"
+	get_tree().root.add_child(dummy)
+	get_tree().current_scene = dummy
 	LoadingScreen.change_scene(get_tree(), GameState.get_zone("barrio").scene_path)
 	await get_tree().process_frame
 	await get_tree().process_frame

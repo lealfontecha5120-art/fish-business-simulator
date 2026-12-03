@@ -909,7 +909,7 @@ PERF_SCALING_FSR1,AMD FSR 1,AMD FSR 1
 PERF_SCALING_FSR2,AMD FSR 2,AMD FSR 2
 PERF_YES,sí,on
 PERF_NO,no,off
-PERF_REPORT_HEADER,Resultados (30 s en cada lugar):,Results (30 s per place):
+PERF_REPORT_HEADER,Resultados (%d s en cada lugar):,Results (%d s per place):
 PERF_REPORT_ROW,• %s: %.1f FPS de promedio · 1 %% más lento %.1f FPS · peor cuadro %.1f ms · tirones %d · carga %.1f s,• %s: %.1f FPS average · 1%% low %.1f FPS · worst frame %.1f ms · stutters %d · load %.1f s
 PERF_REPORT_TOTAL,• En total: %.1f FPS de promedio · 1 %% más lento (el peor lugar) %.1f FPS · peor cuadro %.1f ms · tirones %d,• Overall: %.1f FPS average · 1%% low (worst place) %.1f FPS · worst frame %.1f ms · stutters %d
 PERF_GOAL_PC,"Meta del PC mínimo (calidad Media, 1080p): %.0f FPS de promedio, el 1 %% más lento sobre %.0f y ningún tirón.","Minimum PC goal (Medium quality, 1080p): %.0f FPS average, 1%% low above %.0f and no stutters."
