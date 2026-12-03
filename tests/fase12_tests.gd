@@ -450,6 +450,10 @@ func _test_menus_fit_steam_deck() -> void:
 	menu.close_slots()
 	menu._open_options()
 	await _expect_fits(menu, "opciones", cut)
+	# Gráficos avanzados (G8), encima de Opciones.
+	menu._options._graphics.visible = true
+	await _expect_fits(menu, "gráficos avanzados", cut)
+	menu._options._graphics.visible = false
 	menu._close_options()
 	menu._open_credits()
 	await _expect_fits(menu, "créditos", cut)

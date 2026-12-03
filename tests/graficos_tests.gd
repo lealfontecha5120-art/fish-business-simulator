@@ -40,6 +40,9 @@ func run() -> void:
 	await _test_art_pending_street()
 	await _test_art_pending_people()
 	await _test_art_pending_shop()
+	# G8: opciones gráficas completas.
+	_test_gfx_presets()
+	await _test_gfx_panel()
 
 
 # --- G1 ----------------------------------------------------------------------------
@@ -823,6 +826,118 @@ func _test_shop_spacing() -> void:
 	site.queue_free()
 	GameState.game_active = false
 	await get_tree().process_frame
+
+
+## Cada calidad pone cada parte en su nivel; cambiar una parte deja "Personalizada" y se aplica al instante;
+## las opciones guardadas antes de G8 toman las partes de su calidad.
+func _test_gfx_presets() -> void:
+	print("-- Gráficos G8: calidades y partes de los gráficos")
+	var old_q := int(Settings.get_value("quality"))
+	Settings.set_value("quality", Settings.Quality.HIGH)
+	var ok := true
+	for k in Settings.GFX_KEYS:
+		if Settings.gfx(k) != int(Settings.GFX_PRESETS[k][Settings.Quality.HIGH]) or int(Settings.get_value(k)) != Settings.gfx(k):
+			ok = false
+	check(ok, "con Alta, cada parte queda en el nivel de Alta (y se copia para Personalizada)")
+	Settings.set_value("gfx_aa", 0)
+	check(int(Settings.get_value("quality")) == Settings.Quality.CUSTOM and Settings.gfx("gfx_aa") == 0
+		and Settings.gfx("gfx_shadows") == 2, "cambiar una parte deja la calidad en Personalizada y las demás como estaban")
+	check(get_viewport().msaa_3d == Viewport.MSAA_DISABLED, "se aplica al instante (bordes con FXAA: sin MSAA)")
+	Settings.set_value("gfx_aa", 2)
+	check(get_viewport().msaa_3d == Viewport.MSAA_4X, "MSAA 4× al elegirlo")
+	Settings.set_value("gfx_particles", 2)
+	check(is_equal_approx(Settings.particle_ratio(), 1.3), "partículas: muchas (130 %)")
+	Settings.set_value("gfx_people_shadows", 0)
+	check(is_equal_approx(Settings.person_shadow_range(), 15.0), "sombras de la gente hasta 15 m")
+	Settings.set_value("quality", Settings.Quality.LOW)
+	check(Settings.gfx("gfx_aa") == 0 and Settings.gfx("gfx_glow") == 0 and int(Settings.get_value("gfx_particles")) == 0,
+		"elegir Baja vuelve a poner todas las partes en Baja")
+	# Un cambio que deja la parte igual que en la calidad elegida no la vuelve Personalizada.
+	Settings.set_value("gfx_shadows", 0)
+	check(int(Settings.get_value("quality")) == Settings.Quality.LOW, "poner una parte en el nivel que ya tenía no cambia la calidad")
+	check(Settings.QUALITY_KEYS.size() == 5 and Settings.QUALITY_KEYS[Settings.Quality.CUSTOM] == "OPT_QUALITY_CUSTOM",
+		"la lista de calidades tiene Personalizada")
+	# Opciones guardadas antes de G8 (sin las partes): toman las de su calidad.
+	var old_path := Settings.save_path
+	var path := "user://test_opciones_g8.cfg"
+	var cfg := ConfigFile.new()
+	cfg.set_value(Settings.SECTION, "quality", Settings.Quality.ULTRA)
+	cfg.set_value(Settings.SECTION, "auto_quality_done", true)
+	cfg.save(path)
+	Settings.save_path = path
+	Settings.load_settings()
+	check(int(Settings.get_value("quality")) == Settings.Quality.ULTRA and int(Settings.get_value("gfx_ao")) == 3
+		and int(Settings.get_value("gfx_particles")) == 2, "unas opciones viejas en Ultra cargan con las partes de Ultra")
+	cfg.set_value(Settings.SECTION, "quality", 7)
+	cfg.save(path)
+	Settings.load_settings()
+	check(int(Settings.get_value("quality")) == Settings.Quality.CUSTOM and Settings.gfx("gfx_shadows") >= 0,
+		"una calidad fuera de la lista queda en un valor válido")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	Settings.save_path = old_path
+	Settings.load_settings()
+	Settings.set_value("quality", old_q)
+
+
+## El panel de Gráficos avanzados se abre desde Opciones, muestra cada parte con su ayuda, se traduce y cabe
+## entero en la Steam Deck con el texto al 120 %.
+func _test_gfx_panel() -> void:
+	print("-- Gráficos G8: panel de Gráficos avanzados")
+	var root := get_tree().root
+	var old_size := root.size
+	var old_scale := root.content_scale_factor
+	root.size = Vector2i(1280, 800)
+	root.content_scale_factor = 1.2
+	var options := OptionsMenu.new()
+	options.allow_performance_test = true
+	add_child(options)
+	await get_tree().process_frame
+	var button := options.find_child("GraphicsButton", true, false) as Button
+	check(button != null, "Opciones tiene Gráficos avanzados")
+	button.pressed.emit()
+	for i in 3:
+		await get_tree().process_frame
+	var panel := options._graphics
+	check(panel.visible and panel._grid.get_child_count() == GraphicsPanel.ROWS.size() * 2, "el panel muestra las %d partes" % GraphicsPanel.ROWS.size())
+	var visible_rect := root.get_visible_rect()
+	var fits := true
+	for scroll in options.find_children("PanelScroll", "ScrollContainer", true, false):
+		if (scroll as Control).is_visible_in_tree():
+			var r := ((scroll as Node).get_child(0).get_child(0) as Control).get_global_rect()
+			if not visible_rect.grow(1.0).encloses(r):
+				fits = false
+				print("   no cabe: ", r)
+	check(fits, "Opciones y Gráficos avanzados caben enteros en 1280×800 con el texto al 120 %")
+	# La ayuda dice lo de la parte enfocada.
+	var ao := panel.find_child("gfx_ao", true, false) as Control
+	ao.focus_entered.emit()
+	check(panel._help.text == "OPT_GFX_AO_HINT", "la ayuda de abajo dice qué hace la parte enfocada")
+	# Cambiar algo en el panel deja Personalizada y Opciones lo muestra al volver.
+	Settings.set_value("quality", Settings.Quality.MEDIUM)
+	panel.refresh()
+	(panel.find_child("gfx_glow", true, false) as CheckButton).button_pressed = false
+	panel.closed.emit()
+	await get_tree().process_frame
+	var quality_box := options._first_control as OptionButton
+	check(int(Settings.get_value("quality")) == Settings.Quality.CUSTOM and quality_box.selected == Settings.Quality.CUSTOM,
+		"apagar el resplandor deja Personalizada y la lista de Opciones lo muestra")
+	# Todos los textos del panel existen en español y en inglés.
+	var missing: Array[String] = []
+	for loc in ["es", "en"]:
+		TranslationServer.set_locale(loc)
+		for row: Array in GraphicsPanel.ROWS:
+			for key: String in [row[1], row[1] + "_HINT"] + (row[2] as Array):
+				if key.begins_with("OPT_") and tr(key) == key:
+					missing.append("%s (%s)" % [key, loc])
+		for key in ["OPT_GFX_TITLE", "OPT_GFX_OPEN", "OPT_GFX_OPEN_HINT", "OPT_QUALITY_CUSTOM"]:
+			if tr(key) == key:
+				missing.append("%s (%s)" % [key, loc])
+	TranslationServer.set_locale("es")
+	check(missing.is_empty(), "todos los textos del panel están en español y en inglés %s" % [missing])
+	options.free()
+	root.size = old_size
+	root.content_scale_factor = old_scale
+	Settings.set_value("quality", Settings.Quality.MEDIUM)
 
 
 class MoodBodyG4 extends CharacterBody3D:

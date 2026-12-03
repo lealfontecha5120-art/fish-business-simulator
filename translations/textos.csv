@@ -13,6 +13,35 @@ OPT_QUALITY_LOW,Baja,Low
 OPT_QUALITY_MEDIUM,Media,Medium
 OPT_QUALITY_HIGH,Alta,High
 OPT_QUALITY_ULTRA,Ultra,Ultra
+OPT_QUALITY_CUSTOM,Personalizada,Custom
+OPT_GFX_OPEN,Gráficos avanzados,Advanced graphics
+OPT_GFX_OPEN_HINT,"Cada parte de los gráficos por separado (sombras, oclusión, bordes, partículas...), con lo que hace y cuánto pesa.","Each part of the graphics on its own (shadows, occlusion, edges, particles...), with what it does and how much it costs."
+OPT_GFX_TITLE,Gráficos avanzados,Advanced graphics
+OPT_GFX_QUALITY_NOW,"Calidad: %s. Al cambiar una parte queda en Personalizada; elegir otra calidad en Opciones vuelve a ponerlas todas.","Quality: %s. Changing any part switches to Custom; choosing another quality in Options resets them all."
+OPT_GFX_SHADOWS,Sombras del sol,Sun shadows
+OPT_GFX_SHADOWS_HINT,"Más alta: sombras más nítidas, de bordes suaves y hasta más lejos. Es de lo que más pesa en una tarjeta de video modesta.","Higher: sharper, softer-edged shadows that reach farther. One of the heaviest settings on a modest graphics card."
+OPT_GFX_PEOPLE_SHADOWS,Sombras de la gente,People's shadows
+OPT_GFX_PEOPLE_SHADOWS_HINT,"Hasta qué distancia da sombra cada persona. Con la plaza llena pesa bastante; de lejos casi no se nota.","How far away each person casts a shadow. With a full market it costs a lot; far away it is barely noticeable."
+OPT_GFX_NEAR_15,Hasta 15 m,Up to 15 m
+OPT_GFX_NEAR_30,Hasta 30 m,Up to 30 m
+OPT_GFX_NEAR_45,Hasta 45 m,Up to 45 m
+OPT_GFX_ALL,Todas,All
+OPT_GFX_AO,Oclusión ambiental,Ambient occlusion
+OPT_GFX_AO_HINT,"Sombra suave en los rincones y debajo de las cosas. Baja cuesta poco; Alta se calcula a resolución completa y pesa más.","Soft shadow in corners and under objects. Low is cheap; High is computed at full resolution and costs more."
+OPT_GFX_OFF,Apagada,Off
+OPT_GFX_BOUNCE,Luz rebotada,Bounced light
+OPT_GFX_BOUNCE_HINT,"La luz que rebota en las paredes de colores y tiñe lo de al lado. Pesa más que la oclusión.","Light bouncing off colored walls and tinting what is next to them. Costs more than ambient occlusion."
+OPT_GFX_NORMAL,Normal,Normal
+OPT_GFX_AA,Suavizado de bordes,Anti-aliasing
+OPT_GFX_AA_HINT,"FXAA casi no cuesta pero suaviza un poco todo; MSAA 2× y 4× dejan los bordes limpios y pesan más. Con AMD FSR 2 no hace falta.","FXAA is almost free but softens everything a little; MSAA 2× and 4× give clean edges and cost more. Not needed with AMD FSR 2."
+OPT_GFX_GLOW,Resplandor,Glow
+OPT_GFX_GLOW_HINT,"Brillo alrededor de lámparas, pantallas y lo que reluce. Cuesta poco.","A soft halo around lamps, screens and shiny things. Cheap."
+OPT_GFX_REFLECTIONS,Reflejos en interiores,Indoor reflections
+OPT_GFX_REFLECTIONS_HINT,"El vidrio de las vitrinas y el acero de las mesas reflejan el cuarto. Ocupa memoria de video.","Display-case glass and steel tables reflect the room. Uses video memory."
+OPT_GFX_PARTICLES,Partículas,Particles
+OPT_GFX_PARTICLES_HINT,"Cuánta lluvia, flores, polvo y humo hay en el aire. Las que avisan de algo (destellos, confeti) no cambian.","How much rain, petals, dust and smoke fill the air. The ones that signal something (sparkles, confetti) do not change."
+OPT_GFX_FEW,Pocas,Few
+OPT_GFX_MANY,Muchas,Many
 OPT_WINDOW_MODE,Modo de ventana,Window mode
 OPT_WINDOWED,Ventana,Windowed
 OPT_FULLSCREEN,Pantalla completa,Fullscreen

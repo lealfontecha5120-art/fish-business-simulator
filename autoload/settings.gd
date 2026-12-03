@@ -12,7 +12,7 @@ signal input_device_changed(pad: bool)
 ## true si lo último que se usó fue un mando (las ayudas muestran sus botones).
 var using_pad := false
 
-enum Quality { LOW, MEDIUM, HIGH, ULTRA }
+enum Quality { LOW, MEDIUM, HIGH, ULTRA, CUSTOM }
 enum WindowMode { WINDOWED, FULLSCREEN, BORDERLESS }
 
 const DEFAULT_SAVE_PATH := "user://settings.cfg"
@@ -35,8 +35,27 @@ const FULL_FPS_GROUP := "full_fps"
 
 ## Claves de traducción de cada nivel de calidad (mismo orden que Quality).
 const QUALITY_KEYS: Array[String] = [
-	"OPT_QUALITY_LOW", "OPT_QUALITY_MEDIUM", "OPT_QUALITY_HIGH", "OPT_QUALITY_ULTRA",
+	"OPT_QUALITY_LOW", "OPT_QUALITY_MEDIUM", "OPT_QUALITY_HIGH", "OPT_QUALITY_ULTRA", "OPT_QUALITY_CUSTOM",
 ]
+
+## Cada parte de los gráficos por separado (G8). Con una calidad (Baja a Ultra) cada parte toma el nivel de
+## esa calidad; con "Personalizada", el que eligió el jugador en Opciones → Gráficos avanzados.
+const GFX_KEYS: Array[String] = ["gfx_shadows", "gfx_people_shadows", "gfx_ao", "gfx_bounce", "gfx_aa", "gfx_glow",
+	"gfx_reflections", "gfx_particles"]
+## Nivel de cada parte en Baja, Media, Alta y Ultra.
+const GFX_PRESETS := {
+	"gfx_shadows": [0, 1, 2, 3],  # sombra del sol: resolución, bordes suaves, cortes y distancia
+	"gfx_people_shadows": [0, 1, 2, 3],  # hasta dónde da sombra la gente: 15, 30, 45 m o todas
+	"gfx_ao": [0, 1, 2, 3],  # oclusión ambiental: apagada, baja, media, alta (a resolución completa)
+	"gfx_bounce": [0, 0, 1, 2],  # luz rebotada: apagada, normal, alta
+	"gfx_aa": [0, 1, 2, 2],  # bordes: FXAA, MSAA 2×, MSAA 4×
+	"gfx_glow": [0, 1, 1, 1],  # resplandor de lámparas y pantallas
+	"gfx_reflections": [0, 1, 1, 1],  # reflejos de los interiores (vidrio y acero)
+	"gfx_particles": [0, 1, 1, 2],  # partículas de ambiente: pocas, normales, muchas
+}
+## Cuántos niveles tiene cada parte.
+const GFX_LEVELS := {"gfx_shadows": 4, "gfx_people_shadows": 4, "gfx_ao": 4, "gfx_bounce": 3, "gfx_aa": 3,
+	"gfx_glow": 2, "gfx_reflections": 2, "gfx_particles": 3}
 
 ## Valores por defecto. Cualquier opción nueva se agrega aquí.
 const DEFAULTS := {
@@ -60,6 +79,15 @@ const DEFAULTS := {
 	"volume_sfx": 0.8,
 	"ui_scale": 1.0,
 	"hold_to_work": true,
+	# Gráficos por partes (G8): los de Media. Con una calidad de Baja a Ultra se copian de esa calidad.
+	"gfx_shadows": 1,
+	"gfx_people_shadows": 1,
+	"gfx_ao": 1,
+	"gfx_bounce": 0,
+	"gfx_aa": 1,
+	"gfx_glow": 1,
+	"gfx_reflections": 1,
+	"gfx_particles": 1,
 }
 
 ## Gráficos por calidad (Baja, Media, Alta, Ultra). Baja se queda liviana: sin MSAA, sombra de
@@ -75,6 +103,8 @@ const SOFT_SHADOWS_BY_QUALITY: Array[RenderingServer.ShadowQuality] = [Rendering
 ## mitad (como la lluvia de antes: 600 gotas de 1400) y en Ultra un poco más (lluvia y flores más tupidas).
 ## El confeti, los destellos y el polvo al trabajar no cambian: avisan de algo.
 const PARTICLES_BY_QUALITY: Array[float] = [0.45, 1.0, 1.0, 1.3]
+## Proporción de partículas por nivel de "Partículas" (G8): pocas, normales y muchas.
+const PARTICLES_BY_LEVEL: Array[float] = [0.45, 1.0, 1.3]
 ## Grupo de las partículas que siguen la calidad (con su cantidad de Media en el metadato "base_amount").
 const PARTICLE_GROUP := "quality_particles"
 ## Oclusión ambiental (SSAO) y luz rebotada (SSIL) por calidad (G3): en Media la oclusión es la más liviana
@@ -107,7 +137,15 @@ const SMALL_SCREEN_WIDTH := 1440
 
 ## Límites válidos para las opciones numéricas: [mínimo, máximo].
 const RANGES := {
-	"quality": [0, 3],
+	"quality": [0, 4],
+	"gfx_shadows": [0, 3],
+	"gfx_people_shadows": [0, 3],
+	"gfx_ao": [0, 3],
+	"gfx_bounce": [0, 2],
+	"gfx_aa": [0, 2],
+	"gfx_glow": [0, 1],
+	"gfx_reflections": [0, 1],
+	"gfx_particles": [0, 2],
 	"window_mode": [0, 2],
 	"fps_limit_index": [0, 4],
 	"render_scale": [0.5, 1.0],
@@ -243,6 +281,13 @@ func set_value(key: String, value: Variant) -> void:
 		push_warning("Opción desconocida: %s" % key)
 		return
 	values[key] = _sanitize(key, value)
+	# Elegir una calidad (Baja a Ultra) pone cada parte en su nivel: "Personalizada" empieza desde ahí.
+	if key == "quality":
+		_sync_gfx_to_preset()
+	# Cambiar una parte a mano deja la calidad en "Personalizada" (si no coincide con la calidad elegida).
+	elif key in GFX_KEYS and int(values["quality"]) != Quality.CUSTOM \
+			and int(values[key]) != int(GFX_PRESETS[key][int(values["quality"])]):
+		values["quality"] = Quality.CUSTOM
 	apply_all()
 	_request_save()
 	settings_changed.emit()
@@ -304,6 +349,8 @@ func load_settings() -> void:
 		if cfg.has_section_key(SECTION, key):
 			values[key] = _sanitize(key, cfg.get_value(SECTION, key))
 	_migrate_fps_limit(cfg)
+	# Las opciones de antes de G8 no tienen las partes: toman las de su calidad.
+	_sync_gfx_to_preset()
 	# Quien ya jugaba eligió su calidad: la calidad automática es solo para la primera vez.
 	if not cfg.has_section_key(SECTION, "auto_quality_done"):
 		values["auto_quality_done"] = true
@@ -348,6 +395,7 @@ static func is_steam_deck() -> bool:
 func apply_steam_deck_preset() -> void:
 	deck_preset_applied = true
 	values["quality"] = Quality.MEDIUM
+	_sync_gfx_to_preset()
 	values["render_scale"] = 0.75
 	values["upscaler"] = Upscaler.FSR1
 	values["fps_limit_index"] = FPS_LIMITS.find(40)
@@ -416,9 +464,26 @@ static func window_mode_for(option: int, current: DisplayServer.WindowMode) -> D
 	return DisplayServer.WINDOW_MODE_WINDOWED
 
 
-## Proporción de partículas de ambiente de la calidad actual (ver PARTICLES_BY_QUALITY).
+## Con una calidad de Baja a Ultra, cada parte de los gráficos toma el nivel de esa calidad.
+func _sync_gfx_to_preset() -> void:
+	var q := int(values.get("quality", Quality.MEDIUM))
+	if q < 0 or q >= Quality.CUSTOM:
+		return
+	for k in GFX_KEYS:
+		values[k] = int(GFX_PRESETS[k][q])
+
+
+## Nivel de una parte de los gráficos (G8): el de la calidad elegida o, en "Personalizada", el del jugador.
+func gfx(key: String) -> int:
+	var q := int(get_value("quality"))
+	if q >= 0 and q < Quality.CUSTOM:
+		return int(GFX_PRESETS[key][q])
+	return clampi(int(get_value(key)), 0, int(GFX_LEVELS[key]) - 1)
+
+
+## Proporción de partículas de ambiente (ver PARTICLES_BY_LEVEL).
 func particle_ratio() -> float:
-	return PARTICLES_BY_QUALITY[clampi(int(get_value("quality")), 0, PARTICLES_BY_QUALITY.size() - 1)]
+	return PARTICLES_BY_LEVEL[gfx("gfx_particles")]
 
 
 ## Cantidad de partículas para `base` (la de Media) con la proporción `ratio` (al menos 1).
@@ -435,7 +500,7 @@ func follow_quality(p: CPUParticles3D, base: int) -> void:
 
 ## Hasta dónde proyecta sombra la gente con la calidad actual (0 = sin límite).
 func person_shadow_range() -> float:
-	return PERSON_SHADOW_RANGE_BY_QUALITY[clampi(int(get_value("quality")), 0, PERSON_SHADOW_RANGE_BY_QUALITY.size() - 1)]
+	return PERSON_SHADOW_RANGE_BY_QUALITY[gfx("gfx_people_shadows")]
 
 
 ## Marca la cápsula de sombra de una persona para que siga la calidad.
@@ -460,7 +525,10 @@ func apply_world_quality() -> void:
 			var amount := scaled_amount(int(p.get_meta(&"base_amount")), ratio)
 			if p.amount != amount:
 				p.amount = amount
-	var q := int(get_value("quality"))
+	var shadows := gfx("gfx_shadows")
+	var aa := gfx("gfx_aa")
+	var ao := gfx("gfx_ao")
+	var bounce := gfx("gfx_bounce")
 	var vp := get_viewport()
 	var method := RenderingServer.get_current_rendering_method()
 	var render_scale := float(get_value("render_scale"))
@@ -471,14 +539,14 @@ func apply_world_quality() -> void:
 	# Bordes: FXAA en Baja (casi gratis); MSAA desde Media (más nítido que TAA y sin estelas
 	# en lo que se mueve). FXAA no existe en el renderizador "Compatibility". Con FSR 2 no hace
 	# falta ninguno (FSR 2 suaviza los bordes él mismo).
-	vp.msaa_3d = Viewport.MSAA_DISABLED if fsr2 else MSAA_BY_QUALITY[q]
+	vp.msaa_3d = Viewport.MSAA_DISABLED if fsr2 else [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][aa]
 	if method != "gl_compatibility":
-		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q == Quality.LOW and not fsr2 \
+		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if aa == 0 and not fsr2 \
 			else Viewport.SCREEN_SPACE_AA_DISABLED
 	# Sombras sin escalones: más resolución, bordes suaves y 4 cortes desde Media, con menos
 	# distancia (lo lejano casi no se nota y así cada píxel de sombra cubre menos).
-	RenderingServer.directional_shadow_atlas_set_size(SHADOW_ATLAS_BY_QUALITY[q], true)
-	RenderingServer.directional_soft_shadow_filter_set_quality(SOFT_SHADOWS_BY_QUALITY[q])
+	RenderingServer.directional_shadow_atlas_set_size(SHADOW_ATLAS_BY_QUALITY[shadows], true)
+	RenderingServer.directional_soft_shadow_filter_set_quality(SOFT_SHADOWS_BY_QUALITY[shadows])
 
 	for node in get_tree().get_nodes_in_group("sun"):
 		var sun := node as DirectionalLight3D
@@ -487,28 +555,36 @@ func apply_world_quality() -> void:
 		sun.shadow_enabled = true
 		# Cortes de la sombra del sol (G3): cada cosa que proyecta sombra se dibuja otra vez por cada corte en
 		# el que cae. En Media, 2 cortes (el primero, de 9 m, deja nítido el puesto y la fila); desde Alta, 4.
-		sun.directional_shadow_mode = SHADOW_MODE_BY_QUALITY[q]
-		sun.directional_shadow_split_1 = 0.2 if q == Quality.MEDIUM else 0.1
-		sun.directional_shadow_max_distance = SHADOW_DISTANCE_BY_QUALITY[q]
-		sun.directional_shadow_blend_splits = q >= Quality.MEDIUM
-		sun.shadow_blur = 1.0 if q >= Quality.MEDIUM else 0.0
+		sun.directional_shadow_mode = SHADOW_MODE_BY_QUALITY[shadows]
+		sun.directional_shadow_split_1 = 0.2 if shadows == Quality.MEDIUM else 0.1
+		sun.directional_shadow_max_distance = SHADOW_DISTANCE_BY_QUALITY[shadows]
+		sun.directional_shadow_blend_splits = shadows >= Quality.MEDIUM
+		sun.shadow_blur = 1.0 if shadows >= Quality.MEDIUM else 0.0
 
-	RenderingServer.environment_set_ssao_quality(SSAO_QUALITY_BY_QUALITY[q], q < Quality.ULTRA, 0.5, 2, 50.0, 300.0)
-	RenderingServer.environment_set_ssil_quality(SSIL_QUALITY_BY_QUALITY[q], q < Quality.ULTRA, 0.5, 4, 50.0, 300.0)
+	# Oclusión por nivel (baja, media o alta; la alta a resolución completa) y luz rebotada (normal a media
+	# resolución, alta completa).
+	RenderingServer.environment_set_ssao_quality(SSAO_QUALITY_BY_QUALITY[ao], ao < 3, 0.5, 2, 50.0, 300.0)
+	RenderingServer.environment_set_ssil_quality(SSIL_QUALITY_BY_QUALITY[2 if bounce <= 1 else 3], bounce <= 1,
+		0.5, 4, 50.0, 300.0)
 	for node in get_tree().get_nodes_in_group("world_environment"):
 		var world_env := node as WorldEnvironment
 		if world_env == null or world_env.environment == null:
 			continue
-		# Oclusión ambiental desde Alta; en las zonas con ambiente nuevo (ZoneLook), desde Media.
+		# Oclusión ambiental: desde el nivel medio en todas; el bajo, en las zonas con ambiente nuevo (ZoneLook).
 		var look := world_env.environment.has_meta(&"zone_look")
-		world_env.environment.ssao_enabled = q >= Quality.HIGH or (look and q >= Quality.MEDIUM)
-		# Luz rebotada de pantalla (SSIL) solo en Alta y Ultra: cuesta más que la oclusión.
-		world_env.environment.ssil_enabled = look and q >= Quality.HIGH
-		world_env.environment.glow_enabled = q >= Quality.MEDIUM
+		world_env.environment.ssao_enabled = ao >= 2 or (look and ao >= 1)
+		# Luz rebotada de pantalla (SSIL): cuesta más que la oclusión.
+		world_env.environment.ssil_enabled = look and bounce >= 1
+		world_env.environment.glow_enabled = gfx("gfx_glow") == 1
 		world_env.environment.sdfgi_enabled = false
-	# Sondas de reflejo de los interiores (vidrio y acero de la pescadería): desde Media.
+	# Sondas de reflejo de los interiores (vidrio y acero de la pescadería).
 	for node in get_tree().get_nodes_in_group("reflection_probe"):
-		(node as ReflectionProbe).visible = q >= Quality.MEDIUM
+		(node as ReflectionProbe).visible = reflections_on()
+
+
+## ¿Van los reflejos de los interiores? (G8)
+func reflections_on() -> bool:
+	return gfx("gfx_reflections") == 1
 
 
 ## Modo de escalado de la imagen 3D: nada al 100 %; si no, el elegido (FSR 2 solo en Forward+,

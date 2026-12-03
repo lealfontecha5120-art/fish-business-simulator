@@ -173,7 +173,7 @@ func _apply_interior_look() -> void:
 		probe.intensity = 0.7
 		probe.update_mode = ReflectionProbe.UPDATE_ONCE
 		probe.add_to_group("reflection_probe")
-		probe.visible = int(Settings.get_value("quality")) >= Settings.Quality.MEDIUM
+		probe.visible = Settings.reflections_on()
 		add_child(probe)
 	# El ambiente del interior se arma después de aplicar la calidad del día: se vuelve a aplicar
 	# para que tenga su oclusión (Media) y su luz rebotada (Alta) desde que se abre.

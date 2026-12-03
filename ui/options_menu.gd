@@ -18,6 +18,9 @@ var _first_control: Control
 ## Opciones mostraba la calidad de antes).
 var _refreshers: Array[Callable] = []
 var _controls: ControlsPanel
+## Gráficos avanzados (G8): cada parte de los gráficos por separado.
+var _graphics: GraphicsPanel
+var _graphics_button: Button
 var _grid: GridContainer
 var _panel: Control
 var _controls_button: Button
@@ -92,6 +95,13 @@ func _ready() -> void:
 	controls.pressed.connect(func() -> void: _controls.visible = true)
 	_controls_button = controls
 	buttons.add_child(controls)
+	var graphics := UIStyle.make_button("OPT_GFX_OPEN")
+	graphics.name = "GraphicsButton"
+	graphics.size_flags_horizontal = SIZE_SHRINK_CENTER
+	graphics.tooltip_text = "OPT_GFX_OPEN_HINT"
+	graphics.pressed.connect(func() -> void: _graphics.visible = true)
+	_graphics_button = graphics
+	buttons.add_child(graphics)
 	if allow_performance_test:
 		var perf := UIStyle.make_button("OPT_PERF_TEST")
 		perf.name = "PerformanceTestButton"
@@ -114,12 +124,22 @@ func _ready() -> void:
 		_controls.visible = false
 		UIStyle.focus_later(_controls_button))
 	add_child(_controls)
+	_graphics = GraphicsPanel.new()
+	_graphics.visible = false
+	_graphics.closed.connect(func() -> void:
+		_graphics.visible = false
+		# La calidad pudo quedar en "Personalizada": la lista de Opciones lo muestra.
+		refresh_values()
+		UIStyle.focus_later(_graphics_button))
+	add_child(_graphics)
 
 
 func _on_visibility_changed() -> void:
 	if not visible and _controls:
 		# Si se cierran las opciones (por ejemplo con Start), el panel de teclas también.
 		_controls.visible = false
+	if not visible and _graphics:
+		_graphics.visible = false
 	if visible:
 		refresh_values()
 		_fit_layout()
@@ -147,7 +167,7 @@ func _fit_layout() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if is_visible_in_tree() and not _controls.visible and event.is_action_pressed("ui_cancel"):
+	if is_visible_in_tree() and not _controls.visible and not _graphics.visible and event.is_action_pressed("ui_cancel"):
 		closed.emit()
 		get_viewport().set_input_as_handled()
 

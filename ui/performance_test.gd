@@ -387,7 +387,7 @@ static func build_report(rows: Array, info: Dictionary) -> String:
 	lines.append(format_line("PERF_REPORT_SETTINGS", [
 		{"forward_plus": "Forward+ (Vulkan)", "mobile": "Mobile", "gl_compatibility": "OpenGL"}.get(info.method, info.method),
 		info.resolution, info.render_resolution, roundi(float(info.scale) * 100.0), scaling,
-		tr_.call(Settings.QUALITY_KEYS[clampi(int(info.quality), 0, 3)]) + (" · Steam Deck" if info.steam_deck else ""),
+		tr_.call(Settings.QUALITY_KEYS[clampi(int(info.quality), 0, Settings.QUALITY_KEYS.size() - 1)]) + (" · Steam Deck" if info.steam_deck else ""),
 		tr_.call("PERF_YES") if info.vsync else tr_.call("PERF_NO"),
 		tr_.call("OPT_UNLIMITED") if int(info.fps_limit) == 0 else str(info.fps_limit)]))
 	lines.append(tr_.call("PERF_REPORT_MEASURED"))
