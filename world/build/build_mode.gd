@@ -166,6 +166,7 @@ func rotate_ghost() -> void:
 	if selected:
 		ghost_rotation = (ghost_rotation + 1) % 4
 		set_ghost_center(ghost_center)
+		Audio.play("rotate", -4.0)
 
 
 ## ¿Cabe este mueble aquí? (dentro del local, sin tapar la puerta ni otros muebles).
@@ -220,6 +221,7 @@ func pick_up(p: PlacedFurniture) -> void:
 	p.collision_layer = 0
 	_make_ghost()
 	set_ghost_center(p.center)
+	Audio.play("grab", -8.0)
 
 
 ## Deja de colocar o de mover (el mueble movido vuelve a su lugar).
@@ -260,7 +262,7 @@ func sell(p: PlacedFurniture) -> float:
 		_clear_ghost()
 	p.queue_free()
 	_save()
-	Audio.play("coins", -4.0)
+	Audio.play("coins", -2.0)
 	_say(tr("BUILD_SOLD") % [tr(p.data.name_key), GameState.format_money(refund)])
 	return refund
 

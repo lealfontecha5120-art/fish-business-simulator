@@ -103,7 +103,7 @@ func new_order(restaurant := -1) -> Dictionary:
 	}
 	orders.append(order)
 	GameState.report(tr("DELIVERY_NEW_RESTAURANT" if restaurant == 1 else "DELIVERY_NEW") % order_text(order))
-	Audio.play("phone", -6.0, 0.0)
+	Audio.play("phone", -4.0, 0.0)
 	orders_changed.emit()
 	return order
 

@@ -29,6 +29,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Audio.play_music("cumbia")
 	Audio.play_ambience("")
+	Audio.set_rain(false)
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	theme = UIStyle.get_theme()
 	# Las versiones anteriores tenían una sola partida: pasa a la ranura 1.

@@ -296,7 +296,7 @@ func _sell_fish(c: Customer, fish: FishItem, pay: float, tip: float) -> void:
 ## La primera venta de la partida se celebra: fanfarria, confeti sobre el cliente y un aviso que no se
 ## tapa (Fase 12, Paso 2).
 func _celebrate_first_sale(c: Customer, amount: float) -> void:
-	Audio.play("fanfare", -3.0, 0.0)
+	Audio.celebrate()
 	GameState.notify_important.emit(tr("FIRST_SALE") % GameState.format_money(amount))
 	var burst := AmbientFx.confetti()
 	get_parent().add_child(burst)
@@ -352,6 +352,7 @@ func _after_delivery(c: Customer, satisfaction: float, reputation: float) -> voi
 		GameState.stats["wedding"] = 1
 		GameState.change_reputation(GameState.balance.wedding_rep_bonus)
 		GameState.report(tr("WEDDING_DONE"))
+		Audio.duck()
 		Audio.play("fanfare", -4.0, 0.0)
 	_leave_queue(c, "CUSTOMER_HAPPY" if satisfaction >= 0.85 else "CUSTOMER_OK")
 
@@ -456,6 +457,7 @@ func _influencer_review(c: Customer, result: int) -> void:
 		GameState.change_reputation(b.influencer_rep_good)
 		GameState.day_flow_bonus = b.influencer_flow_bonus
 		GameState.report(tr("INFLUENCER_GOOD"))
+		Audio.duck()
 		Audio.play("fanfare", -4.0, 0.0)
 	elif result == 0:
 		GameState.change_reputation(b.influencer_rep_good * 0.3)

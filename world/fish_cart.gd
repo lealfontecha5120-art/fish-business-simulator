@@ -244,7 +244,7 @@ func buy_ice() -> BuyResult:
 	if not GameState.spend(GameState.balance.ice_bag_price, "ice_cost"):
 		return BuyResult.NO_MONEY
 	add_ice(GameState.balance.ice_per_bag)
-	Audio.play("ice", -4.0)
+	Audio.play("ice", -2.0)
 	return BuyResult.OK
 
 

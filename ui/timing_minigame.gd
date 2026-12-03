@@ -119,7 +119,7 @@ func press(at := -1.0) -> bool:
 		hits += 1
 		_zone.color = Color(0.6, 1.0, 0.6)
 		_new_zone()
-		Audio.play("done" if hits >= HITS_NEEDED else "click", -4.0, 0.02, 0.05, 1.0 + 0.15 * hits)
+		Audio.play("done" if hits >= HITS_NEEDED else "step", -4.0, 0.02, 0.05, 1.0 + 0.15 * hits)
 	else:
 		hits = maxi(hits - 1, 0)
 		_zone.color = Color(1.0, 0.4, 0.35)

@@ -271,3 +271,74 @@ Ronda 2: **pasó** (las ocho correcciones quedaron bien; nada alto ni medio). Ta
 
 ### Pendiente
 - Nada de este paso.
+
+## Paso 4: sonido ✅
+
+### Qué se hizo
+- **Grabaciones reales donde se pudo** (D-191): desde el servidor solo responde GitHub, así que se usaron sonidos CC0 de Kenney bajados de ahí. De los kits oficiales: colocar un mueble (4 tomas) y rotarlo, el fondo de pájaros e insectos de Floridablanca y Girón y tres motos que pasan por la calle del barrio. De los packs RPG Audio e Interface Sounds (revisión 2): monedas, cortar, agarrar, empacar, el pescado al apoyarlo, botones, "listo" y multa. De Music Jingles (revisión 3): las fanfarrias de misiones y logros, del inicio y del cierre del día (tambor metálico). Levantar un mueble ahora también suena. Los originales están en `assets/descargas/kenney/` y en `docs/CREDITOS.md`.
+- **Lista de qué bajar** (`docs/SONIDOS.md`): para cada sonido del juego, qué buscar y dónde (packs de Kenney y búsquedas en Freesound con licencia CC0). Lo que se baje se pone en `assets/descargas/sonidos/` con el nombre del sonido del juego y el generador lo usa solo, con el mismo volumen (D-192).
+- **Generador mejorado** (`tools/audio/generar_sonidos.py`): 2 a 4 variaciones de los 14 sonidos que más se repiten, con timbres y largos distintos, elegidas sin repetir la última y con un cambio leve de tono (D-193); ambientes nuevos de lluvia, ciudad (Floridablanca) y plaza colonial con campana (Girón), y todos de 30 a 40 s; música nueva: una segunda cumbia, la de la plaza, la de Floridablanca, la de Girón, la de la Feria, la de Semana Santa, una segunda nórdica y una tranquila para el resumen del día (D-194). Cada pieza da la vuelta sin tropezar (dura justo sus compases).
+- **Música y ambiente por zona y momento** (D-194): cada zona tiene dos piezas que se turnan por día y también dentro del día, con un fundido cruzado de 2 s; la Feria y la Semana Santa tienen la suya; al terminar el día suena la del resumen. Cada zona tiene su ambiente y, si llueve y se está afuera, la lluvia suena encima.
+- **Mezcla** (D-195): buses de música, efectos, ambiente e interfaz; volúmenes parejos (tabla de abajo); la música baja 10 dB por 2,5 s en las celebraciones.
+
+### Volúmenes antes y después
+Medidos en los archivos (la parte que suena, en dB; el servidor no tiene salida de audio, así que la mezcla se revisó con números y espectrogramas, no de oído):
+
+| Grupo | Antes del Paso 4 | Después |
+|---|---|---|
+| Efectos (23 antes, 25 ahora) | de -12,8 (cliente bravo) a -29,3 (empacar): 16,5 dB de diferencia | de -14,2 (silbato) a -27,9 (empacar; con la ponderación K, más parecida a lo que se oye, -24,4 dentro del juego) |
+| Ambientes (4 antes, 7 ahora) | de -19,5 (pescadería) a -28,0 (mercado) | de -25,2 a -26,9 |
+| Música (2 antes, 10 ahora) | -16,9 y -18,6 | de -17,1 a -18,6; la del resumen, -20,0 (más tranquila a propósito) |
+| Dentro del juego (archivo más el volumen de cada llamada) | de -18 (silbato) a -30 (empacar y fregar) | avisos de -18,2 a -24,5; trabajo de -22,7 a -28,5 (ponderación K: -19,2 a -25,8); las tomas de un sonido, parejas (cortar: -23,0 a -22,7) |
+
+### Pruebas nuevas
+- `tests/fase12_tests.gd`: los 4 buses van al general; los sonidos que se repiten tienen de 2 a 4 variaciones (casi todos) y la misma no suena dos veces seguidas; monedas, listo y multa tienen sus grabaciones; las dos piezas de la zona se turnan dentro del día; en la casa se oye la calle más bajita; colocar y rotar un mueble tienen su sonido; el tono que sube usa siempre la misma toma; **cada sonido que pide el código existe** (revisa todos los `Audio.play`); la música cambia con el día, la Feria, la Semana Santa y Noruega; cada zona tiene sus dos piezas; en la casa suena la de su zona aunque ayer se haya trabajado en Noruega; cada zona tiene su ambiente; la lluvia suena afuera y no adentro; al terminar el día suena la música del resumen; al celebrar la música baja y vuelve.
+- `tests/fase6_tests.gd`: rotar y levantar un mueble suenan.
+- A mano (en una copia): con dos sonidos en `assets/descargas/sonidos/` el generador los pone con el mismo volumen del sintetizado (-18,2 y -18,3 dB), borra la variación sintetizada que sobra e ignora un nombre que el juego no tiene. Dos corridas seguidas del generador dejan los 69 archivos idénticos (revisión 3).
+- Revisión 3: al turnar las piezas hay un fundido cruzado (dos reproductores en el bus de música); el tono de los pasos y del minijuego tiene nota (1,00 de la energía en su frecuencia; el clic de los botones, 0,26); la prueba de sonidos que faltan también mira las dos opciones de una condición, los que pide `audio.gd` por dentro y `STEP_SOUNDS`.
+- Con el script del revisor (`bucle_musica.py`), las 10 piezas dan la vuelta con un número exacto de pulsos (desfase de 0 a 7 ms, el ruido de la medición; antes hasta -189 ms o un pulso entero).
+
+### Rendimiento
+`tools/arte/medir.sh`: plaza llena 308 llamadas de dibujo (Forward+, Media) y 312 (OpenGL), igual que el Paso 2 (el sonido no dibuja nada; hay dos nodos más: el reproductor de la lluvia y el segundo de música). Los archivos de sonido pesan 4,0 MB en total.
+
+### Revisión independiente
+Ronda 1 (junto con el Paso 3): **no pasó** (dos medios y ocho bajos). Se corrigió:
+- (Medio) La música tropezaba cada vez que daba la vuelta: para empalmar se cortaba un trozo del comienzo y el último compás quedaba corto (de -65 a -189 ms, o un pulso entero en la cumbia B) → cada pieza dura justo sus compases y lo que suena después del final se suma al comienzo.
+- (Medio) Con las variaciones, el tono que sube con cada paso de la tabla y con cada acierto del minijuego a veces bajaba → cuando se pide un tono, suena siempre la primera toma.
+- (Bajo) La lluvia seguía sonando a -40 dB en el menú y adentro → al irse se detiene.
+- (Bajo) En la casa después de un día en Noruega sonaba la música nórdica → se elige por la región de hoy.
+- (Bajo) La música era por región, no por zona → cada zona tiene sus dos piezas (3 nuevas: plaza, Floridablanca y Girón).
+- (Bajo) Reemplazos: la música real puesta en `audio/music/` se perdía al correr el generador; las pruebas exigían 4 tomas; cada corrida cambiaba los 64 archivos → la música también va en `assets/descargas/sonidos/`; las pruebas aceptan de 1 a 4 tomas; el generador solo reescribe lo que cambió.
+- (Bajo) El cliente feliz tenía una sola toma → tres.
+- (Bajo) Los volúmenes medidos eran de los archivos; dentro del juego empacar y fregar quedaban en -30 dB → se ajustó el volumen de cada llamada (tabla de arriba).
+- (Bajo) Varias variaciones eran casi iguales → cambian de timbre y de largo.
+- (Bajo) Mercado, puerto y lluvia daban la vuelta cada 18 s → 38 s (el mercado, con más voces de hombres, mujeres y niños, cerca y lejos).
+
+Ronda 2: **no pasó** (un medio y ocho bajos). Se corrigió todo:
+- (Medio) Los packs de Kenney que pedía la lista de qué bajar (RPG Audio e Interface Sounds) sí estaban copiados en GitHub → se bajaron de copias confiables (la de RPG Audio es la del repositorio oficial de Godot, idéntica archivo por archivo a otra que trae el texto CC0; la de Interface Sounds trae la licencia original) y 8 sonidos más del juego son grabaciones reales. Impact Sounds no tiene una copia confiable: queda en la lista de qué bajar.
+- (Bajo) "colonial" era a la vez música y ambiente y una música real terminaba en el ambiente de Girón → la música de reemplazo lleva el prefijo `musica_`.
+- (Bajo) La música y los ambientes reales quedaban en mono a 22 050 Hz → quedan en estéreo y con su frecuencia.
+- (Bajo) La guía decía que las pruebas aceptaban de 1 a 4 tomas y no era así, y el generador borraba `.import` de variaciones que volvía a escribir → las pruebas toman un sonido con varias tomas para probar que no se repite, la guía dice lo que piden, y solo se borran las variaciones que sobran.
+- (Bajo) Los ambientes bajaban 2 o 3 dB en cada vuelta y las motos pasaban siempre en el mismo segundo → empalme de igual potencia, voces y carros en todo el largo, y la calle dura 75 s con tres motos.
+- (Bajo) La música del día se repetía unas 15 veces → las dos piezas de la zona se turnan dentro del día.
+- (Bajo) El puerto quedaba más bajo que los otros ambientes y las tomas de un mismo sonido variaban hasta 4,5 dB → todos los ambientes de -25,2 a -26,8 dB y las tomas igualadas por volumen.
+- (Bajo) El tono que sube sonaba idéntico cada vez → varía un poco (±2 %) sin dejar de subir.
+- (Bajo, opcional) El local en obra y la casa no tenían ambiente → se oye la calle de afuera, más bajita.
+
+Ronda 3 (la última): **no pasó** (tres medios y siete bajos). Como era la última ronda, lo que había quedado peor se revirtió y se hizo por otro camino:
+- (Medio) Al turnar las piezas dentro del día, la que terminaba se cortaba en seco y quedaba 60 ms en silencio (lo trajo la ronda 2) → la siguiente empieza 2 s antes de que termine la que suena y una sube mientras la otra baja (dos reproductores). Medido grabando la salida del juego en los 5 cambios de zona: sin corte ni silencio; lo único por debajo de -60 dB es una pausa de 20 ms que la cumbia B tiene antes de un golpe (también cuando suena sola).
+- (Medio) El tono que sube en la tabla y el minijuego había pasado al clic de Kenney, que casi no tiene tono → se volvió al tono sintetizado, ahora como sonido propio (`step`, una nota de 1300 Hz); el clic queda para los botones.
+- (Medio) Music Jingles sí estaba en GitHub, en dos copias con el texto CC0 → los 85 archivos son idénticos (md5) entre las dos; las fanfarrias de misiones, logros, zonas nuevas y primera venta (2 tomas), el inicio y el cierre del día son de tambor metálico (una escalera que sube y la misma que baja). Impact Sounds tiene una copia (sin otra para comparar): `docs/SONIDOS.md` ahora lo dice así.
+- (Bajo) Volúmenes: las tomas de un sonido quedaban hasta 3,2 dB distintas y algunas por debajo del objetivo por el tope de pico → todas las tomas con el mismo volumen; un limitador baja solo el golpe de las que pasarían del tope (0,89, para que el formato no pase de 1,0) y lo que aun así falta lo anota el generador en `audio/volumen_grabaciones.gd`, que el juego suma al tocarlas (sin pasar de 0 dB). La documentación tiene los números medidos de nuevo (tabla de arriba).
+- (Bajo) El zumbido de la pescadería subía 3 dB en cada vuelta → el zumbido da vueltas exactas en el bucle y solo el rumor se empalma (alrededor de la vuelta: -25,8 a -25,2 dB, como el resto).
+- (Bajo) Girón y Floridablanca daban la vuelta cada 28 s y la campana sonaba unas 43 veces al día → 58 s con la grabación de Kenney completa (cerrada en bucle); la campana suena una vez por vuelta (unas 10 al día) y los pitos en momentos al azar.
+- (Bajo) Las tres tomas de los botones eran muy distintas (un tic, un pitido y un golpe grave) → dos tics cortos parecidos (`click_001` y `click_002`).
+- (Bajo) Las grabaciones reales se pasaban a 22 050 Hz y perdían brillo → quedan con su frecuencia (44 100 o 48 000 Hz); también los reemplazos del equipo.
+- (Bajo) La prueba de sonidos que faltan no veía las dos opciones de una condición, lo que pide `audio.gd` por dentro ni `STEP_SOUNDS` → ahora sí (y no confunde una lista como `["dirt", "paint"]` con sonidos).
+- (Bajo) Las tomas sintetizadas de escamar, fregar y hielo cambiaban sobre todo de ritmo → también de timbre (el filtro cambia de 35 a 40 % entre tomas).
+
+### Pendiente
+- Bajar los sonidos que faltan de `docs/SONIDOS.md` desde un PC con internet (kenney.nl, sobre todo Impact Sounds, y Freesound) y ponerlos en `assets/descargas/sonidos/`; anotarlos antes en `docs/CREDITOS.md`.
+- Escuchar en el PC los sonidos de Kenney, que se eligieron por su nombre y sus medidas (sin oírlos).
+- Escuchar la mezcla en el PC, con parlantes y con audífonos.
+- Música: si aparece cumbia libre (CC-BY, sin "NC") de buena calidad, cambiarla por la del generador.

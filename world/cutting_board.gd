@@ -20,6 +20,12 @@ const STEP_SOUNDS := {
 	FishOrder.Step.SCALE: "scale", FishOrder.Step.GUT: "gut", FishOrder.Step.STEAKS: "chop",
 	FishOrder.Step.FILLET: "chop", FishOrder.Step.PACK: "pack",
 }
+## Volumen de cada sonido de trabajo en el juego (Fase 12, Paso 4, revisión 1): parejos entre sí
+## (empacar y escamar son ruidos agudos y suaves: van un poco más arriba).
+const STEP_VOLUME := {
+	FishOrder.Step.SCALE: -4.5, FishOrder.Step.GUT: -6.0, FishOrder.Step.STEAKS: -6.0,
+	FishOrder.Step.FILLET: -6.0, FishOrder.Step.PACK: -2.5,
+}
 
 var _sound_timer := 0.0
 ## Paso al que corresponde `progress` (si el pedido cambia a medio paso, se reinicia).
@@ -190,7 +196,8 @@ func speed_factor(step: int) -> float:
 func _on_step_finished(step: int) -> void:
 	var order := get_front_order()
 	var ready := fish.is_packed() or (order != null and fish.is_ready_for(order))
-	Audio.play("done" if ready else "click", -6.0, 0.02, 0.05, 1.0 + 0.1 * fish.steps.size())
+	# "step": un tono con nota (revisión 3 del Paso 4: el clic de los botones casi no tiene tono y no se oía subir).
+	Audio.play("done" if ready else "step", -6.0, 0.02, 0.05, 1.0 + 0.1 * fish.steps.size())
 	fish.pop()
 	var burst := AmbientFx.sparkle(STEP_COLORS.get(step, Color.WHITE))
 	add_child(burst)
@@ -236,7 +243,7 @@ func work(delta: float) -> void:
 	if _sound_timer <= 0.0:
 		# Con mejores herramientas el golpe suena más seguido (la mejora se oye, Fase 12, Paso 3).
 		_sound_timer = 0.35 / speed_factor(step)
-		Audio.play(STEP_SOUNDS.get(step, "chop"), -6.0)
+		Audio.play(STEP_SOUNDS.get(step, "chop"), STEP_VOLUME.get(step, -6.0))
 	progress += delta * speed_multiplier * GameState.work_speed_multiplier() / step_duration(step)
 	if progress >= 1.0:
 		progress = 0.0

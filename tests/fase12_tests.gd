@@ -38,6 +38,9 @@ func run() -> void:
 	await _test_sale_rewards()
 	_test_minigame_fair()
 	await _test_cleaner_quiet()
+
+	# Paso 4: sonido.
+	await _test_sound_mix()
 	SaveGame.newer_version_loaded = 0
 	GameState.new_game()
 
@@ -879,7 +882,7 @@ func _test_step_feedback() -> void:
 	site.player.interactor.give_to(board)
 	Audio.played.clear()
 	board.work(board.step_duration(FishOrder.Step.SCALE) * 1.01)
-	check(Audio.played.has("click") and fish._visual_root.scale.x > 1.05 and not board.find_children("Sparkle", "CPUParticles3D", false, false).is_empty(),
+	check(Audio.played.has("step") and fish._visual_root.scale.x > 1.05 and not board.find_children("Sparkle", "CPUParticles3D", false, false).is_empty(),
 		"al terminar de escamar: sonido, saltito del pescado y chispitas en el mismo cuadro")
 	while board.get_current_step() != FishOrder.Step.PACK and board.needs_work():
 		board.work(board.step_duration(board.get_current_step()) * 1.01)
@@ -962,7 +965,7 @@ func _test_minigame_fair() -> void:
 	game.zone_width = 0.2
 	Audio.played.clear()
 	var edge := game.press(0.5 + 0.1 + TimingMinigame.GRACE * 0.75)
-	check(edge and game.hits == 1 and game._pips.filled == 1 and Audio.played.has("click"), "pulsar justo en el borde de la zona cuenta, suena y se marca un punto")
+	check(edge and game.hits == 1 and game._pips.filled == 1 and Audio.played.has("step"), "pulsar justo en el borde de la zona cuenta, suena y se marca un punto")
 	game.zone_center = 0.5
 	Audio._last_time.erase("slap")  # la prueba anterior compró pescado (mismo sonido) hace un instante
 	var miss := game.press(0.95)
@@ -983,3 +986,251 @@ func _test_cleaner_quiet() -> void:
 	mine.add_progress(1.0, true)
 	check(not by_cleaner and Audio.played.has("done"), "lo que limpia el aseador no suena 'listo'; lo que limpia el jugador, sí")
 	await get_tree().process_frame
+
+
+
+# --- Paso 4: sonido ------------------------------------------------------------------------------
+
+## Buses separados, variaciones de los efectos que se repiten, música según la zona, la temporada y el
+## día (y la del resumen), el ambiente de cada zona, la lluvia encima y la música que baja al celebrar.
+func _test_sound_mix() -> void:
+	print("-- Fase 12: sonido (buses, variaciones, música, ambientes, lluvia, celebraciones)")
+	var buses_ok := ["Music", "SFX", "Ambience", "UI"].all(func(b: String) -> bool:
+		var i := AudioServer.get_bus_index(b)
+		return i != -1 and AudioServer.get_bus_send(i) == "Master")
+	check(buses_ok, "hay buses de música, efectos, ambiente e interfaz, todos al general")
+	# De 2 a 4 tomas (si el equipo cambia alguno por un sonido real con menos tomas, igual pasa: ver docs/SONIDOS.md).
+	var repeated := ["chop", "scale", "gut", "pack", "scrub", "slap", "click", "coins", "ice", "hammer", "register", "grab", "place", "happy"]
+	var few := repeated.filter(func(s: String) -> bool: return Audio.variants_of(s).size() < 2)
+	var ok_counts := repeated.all(func(s: String) -> bool: return Audio.variants_of(s).size() in [1, 2, 3, 4])
+	check(ok_counts and few.size() <= 3, "los efectos que se repiten tienen de 2 a 4 variaciones (con menos: %s)" % [few])
+	# La misma toma no suena dos veces seguidas (con un sonido que tenga varias, sean cuales sean).
+	var several: String = repeated.filter(func(s: String) -> bool: return Audio.variants_of(s).size() >= 2)[0]
+	Audio._last_time.erase(several)
+	Audio.play(several)
+	var first := Audio.last_path
+	Audio._last_time.erase(several)
+	Audio.play(several)
+	check(first != Audio.last_path, "la misma variación no suena dos veces seguidas (%s)" % several)
+	# Las grabaciones de Kenney (RPG Audio e Interface Sounds) tienen sus tomas.
+	check(Audio.variants_of("coins").size() >= 2 and Audio.variants_of("done").size() >= 2 and ResourceLoader.exists("res://audio/sfx/fine.ogg"),
+		"monedas, listo y multa tienen sus grabaciones")
+	# Grabaciones reales (Kenney, CC0): colocar muebles en 4 variaciones y rotar.
+	check(Audio.variants_of("place").size() >= 1 and ResourceLoader.exists("res://audio/sfx/rotate.ogg"),
+		"colocar y rotar un mueble tienen su sonido (las grabaciones de Kenney)")
+	# El tono que sube con cada paso o cada acierto usa siempre la misma toma (con otra, el tono se perdería).
+	var same := true
+	for i in range(1, 7):  # como la tabla (1,1; 1,2...) y el minijuego (1,15; 1,3...)
+		Audio._last_time.erase("step")
+		Audio.play("step", 0.0, 0.0, 0.0, 1.0 + 0.1 * i)
+		same = same and Audio.last_path == Audio.variants_of("step")[0]
+	check(same, "el tono que sube usa siempre la misma toma")
+	# Revisión 3: ese tono tiene nota (casi toda la energía en una frecuencia), para que se oiga subir.
+	var step_wave := _decode_ogg_mono("res://audio/sfx/step.ogg")
+	check(step_wave.size() > 100 and _tonal_fraction(step_wave) > 0.6,
+		"el tono de los pasos y del minijuego tiene nota (%.2f de la energía en su frecuencia)" % _tonal_fraction(step_wave))
+	var missing := _missing_sounds()
+	check(missing.is_empty(), "cada sonido que pide el juego existe %s" % [missing])
+	# Música según el lugar, la temporada y el día.
+	GameState.new_game()
+	var feria := -1
+	var santa := -1
+	for d in range(1, 400):
+		var season := GameState.active_season(d, "colombia")
+		if season and season.id == "feria_bucaramanga" and feria == -1:
+			feria = d
+		if season and season.id == "semana_santa" and santa == -1:
+			santa = d
+	var plain := 1
+	while GameState.active_season(plain, "colombia") or GameState.active_season(plain + 1, "colombia"):
+		plain += 1
+	GameState.day = plain
+	var a := Audio.music_for_today()
+	GameState.day = plain + 1
+	var b := Audio.music_for_today()
+	check([a, b].has("cumbia") and [a, b].has("cumbia_b"), "en Colombia, dos cumbias que se turnan por día")
+	GameState.day = feria
+	var music_feria := Audio.music_for_today()
+	GameState.day = santa
+	var music_santa := Audio.music_for_today()
+	check(feria > 0 and santa > 0 and music_feria == "feria" and music_santa == "semana_santa", "la Feria y la Semana Santa tienen su música")
+	GameState.unlocked_zones.assign(["barrio", "noruega"])
+	GameState.zone_id = "noruega"
+	check(Audio.music_for_today().begins_with("nordic"), "en Noruega, la música nórdica")
+	# Cada zona tiene sus dos piezas; en la casa, la de su zona aunque ayer se haya trabajado en Noruega.
+	GameState.day = plain
+	var by_zone := {}
+	for z in ["barrio", "plaza", "giron", "floridablanca", "noruega"]:
+		GameState.zone_id = z
+		by_zone[z] = [Audio.music_for_today()]
+		GameState.day = plain + 1
+		by_zone[z].append(Audio.music_for_today())
+		GameState.day = plain
+	var all_tracks: Array = by_zone.values().reduce(func(acc: Array, pair: Array) -> Array: return acc + pair, [])
+	check(by_zone.keys().all(func(z: String) -> bool: return by_zone[z][0] != by_zone[z][1])
+		and all_tracks.all(func(t: String) -> bool: return Audio.MUSIC.has(t) and ResourceLoader.exists(Audio.MUSIC[t]))
+		and by_zone["plaza"].has("plaza") and by_zone["giron"].has("colonial") and by_zone["floridablanca"].has("ciudad"),
+		"cada zona tiene su música (dos piezas que se turnan) %s" % [by_zone])
+	var home := GameState.get_property("casa_esperanza")
+	home["owned"] = true
+	home["completed"] = true
+	GameState.zone_id = "noruega"
+	GameState.activity = "casa_esperanza"
+	GameState.activity_mode = "home"
+	check(Audio.music_for_today().begins_with("cumbia"), "en la casa suena la música de su zona, aunque ayer se trabajó en Noruega")
+	GameState.activity = ""
+	GameState.activity_mode = ""
+	# Ambiente de cada zona y lluvia en la calle (no adentro).
+	var ambiences := {}
+	GameState.unlocked_zones.assign(["barrio", "plaza", "giron", "floridablanca", "noruega"])
+	for z in ["barrio", "plaza", "giron", "floridablanca", "noruega"]:
+		GameState.zone_id = z
+		Audio.set_location_mood()
+		ambiences[z] = Audio.current_ambience
+	check(ambiences == {"barrio": "street", "plaza": "market", "giron": "colonial", "floridablanca": "city", "noruega": "harbor"},
+		"cada zona tiene su ambiente (calle, mercado, plaza colonial, ciudad y puerto) %s" % [ambiences])
+	GameState.zone_id = "barrio"
+	GameState.weather = GameState.Weather.RAIN
+	Audio.set_location_mood()
+	var rain_street := Audio.raining
+	var p := GameState.get_property("local_esperanza")
+	p["owned"] = true
+	p["completed"] = true
+	GameState.activity = "local_esperanza"
+	GameState.activity_mode = "home"
+	Audio.set_location_mood()
+	check(rain_street and not Audio.raining, "con lluvia, en la calle suena la lluvia encima del ambiente; adentro no")
+	check(Audio.current_ambience == "street" and Audio._ambience_db < Audio.AMBIENCE_DB - 5.0,
+		"en la casa (y en el local en obra) se oye la calle de afuera, más bajita")
+	# Las dos piezas de la zona se turnan dentro del día (al terminar cada vuelta).
+	GameState.activity = ""
+	GameState.activity_mode = ""
+	GameState.zone_id = "plaza"
+	GameState.weather = GameState.Weather.SUNNY
+	var list := Audio.music_list_for_today()
+	Audio.play_music_list(list)
+	var start := Audio.current_music
+	Audio.next_piece()
+	var next := Audio.current_music
+	Audio.next_piece()
+	check(list.size() == 2 and next == list[1] and start == list[0] and Audio.current_music == list[0],
+		"las dos piezas de la zona se turnan dentro del día %s" % [list])
+	# Revisión 3: al turnar, la que entra sube mientras la otra baja (sin cortes ni silencio).
+	check(Audio.MUSIC_CROSSFADE >= 1.0 and Audio._music_b != null and Audio._music_b.bus == "Music",
+		"al turnar las piezas hay un fundido cruzado en el bus de música (dos reproductores)")
+	GameState.activity = "casa_esperanza"
+	GameState.activity_mode = "home"
+	# Al terminar el día suena la música del resumen.
+	GameState.day_ended.emit(GameState.get_summary())
+	check(Audio.current_music == "resumen", "al terminar el día suena la música del resumen")
+	# En las celebraciones la música baja un momento y vuelve.
+	Audio.duck(0.1)
+	await get_tree().create_timer(0.25).timeout
+	var low := Audio._duck.volume_db
+	await get_tree().create_timer(1.2).timeout
+	check(low < -5.0 and is_equal_approx(Audio._duck.volume_db, 0.0), "al celebrar la música baja un momento y vuelve")
+	GameState.new_game()
+	Audio.set_rain(false)
+
+
+## Sonidos que pide el código (Audio.play("nombre"...)) y que no están en audio/sfx.
+func _missing_sounds() -> Array:
+	var missing := []
+	# Revisión 3: también las dos opciones de una condición ("done" if listo else "step"), los que pide
+	# audio.gd por dentro (play("fanfare")) y las listas de sonidos (STEP_SOUNDS).
+	var calls := RegEx.create_from_string("Audio\\.play\\(")
+	var own_calls := RegEx.create_from_string("[^.\\w]play\\(")
+	var lists := RegEx.create_from_string("const [A-Z_]*SOUNDS[^=]*=\\s*\\{([^}]*)\\}")
+	var names := RegEx.create_from_string("\"([a-z0-9_]+)\"")
+	var inner_lists := RegEx.create_from_string("\\[[^\\]]*\\]")
+	var folders := ["res://autoload", "res://world", "res://ui", "res://npc", "res://player", "res://systems"]
+	while not folders.is_empty():
+		var folder: String = folders.pop_back()
+		for sub in DirAccess.get_directories_at(folder):
+			folders.append(folder.path_join(sub))
+		for file in DirAccess.get_files_at(folder):
+			if not file.ends_with(".gd"):
+				continue
+			var code := FileAccess.get_file_as_string(folder.path_join(file))
+			var parts: Array[String] = []
+			for m in calls.search_all(code):
+				parts.append(inner_lists.sub(_first_argument(code, m.get_end()), "", true))
+			if file == "audio.gd":
+				for m in own_calls.search_all(code):
+					parts.append(inner_lists.sub(_first_argument(code, m.get_end()), "", true))
+			for m in lists.search_all(code):
+				parts.append(m.get_string(1))
+			for part in parts:
+				for n in names.search_all(part):
+					var sound := n.get_string(1)
+					if not ResourceLoader.exists(Audio.SFX_DIR + sound + ".ogg") and not missing.has(sound):
+						missing.append(sound)
+	return missing
+
+
+## El primer argumento de una llamada que empieza en `start` (hasta la primera coma o el paréntesis que cierra,
+## fuera de paréntesis, corchetes y textos).
+func _first_argument(code: String, start: int) -> String:
+	var depth := 0
+	var in_text := false
+	var i := start
+	while i < code.length():
+		var c := code[i]
+		if in_text:
+			if c == "\\":
+				i += 1
+			elif c == "\"":
+				in_text = false
+		elif c == "\"":
+			in_text = true
+		elif c in ["(", "[", "{"]:
+			depth += 1
+		elif c in [")", "]", "}"]:
+			if depth == 0:
+				break
+			depth -= 1
+		elif c == "," and depth == 0:
+			break
+		i += 1
+	return code.substr(start, i - start)
+
+
+## Las muestras de un .ogg en mono (para medir el sonido en las pruebas).
+func _decode_ogg_mono(path: String) -> PackedFloat32Array:
+	var stream := AudioStreamOggVorbis.load_from_file(ProjectSettings.globalize_path(path))
+	var out := PackedFloat32Array()
+	if stream == null:
+		return out
+	var playback := stream.instantiate_playback()
+	playback.start(0.0)
+	var frames := int(stream.get_length() * AudioServer.get_mix_rate()) + 64
+	var chunk := playback.mix_audio(1.0, frames)
+	for f in chunk:
+		out.append((f.x + f.y) * 0.5)
+	return out
+
+
+## Qué parte de la energía está cerca de la frecuencia más fuerte (1 = una nota pura; un golpe o ruido, poco).
+func _tonal_fraction(x: PackedFloat32Array) -> float:
+	if x.size() < 64:
+		return 0.0
+	var n := mini(x.size(), 2048)
+	var best := 0.0
+	var total := 0.0
+	var powers: Array[float] = []
+	for k in range(1, n / 2):
+		var re := 0.0
+		var im := 0.0
+		for i in n:
+			var w := 0.5 - 0.5 * cos(TAU * i / n)
+			re += x[i] * w * cos(TAU * k * i / n)
+			im -= x[i] * w * sin(TAU * k * i / n)
+		var pw := re * re + im * im
+		powers.append(pw)
+		total += pw
+		best = maxf(best, pw)
+	var peak := powers.find(best)
+	var near := 0.0
+	for k in range(maxi(0, peak - 3), mini(powers.size(), peak + 4)):
+		near += powers[k]
+	return near / maxf(total, 1e-12)

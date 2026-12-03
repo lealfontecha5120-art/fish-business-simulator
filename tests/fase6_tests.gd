@@ -104,12 +104,13 @@ func _test_build_mode() -> void:
 	build.set_ghost_center(Vector2(9.0, 0.0))
 	check(not build.ghost_valid, "no se puede poner fuera del local")
 	build.rotate_ghost()
-	check(build.ghost_rotation == 1, "R rota el mueble")
+	check(build.ghost_rotation == 1 and Audio.played.back() == "rotate", "R rota el mueble (y suena)")
 	build.cancel()
 	check(build.selected == null and build.ghost == null, "clic derecho cancela")
 
 	var vitrina: PlacedFurniture = build.placed[0]
 	build.pick_up(vitrina)
+	check(Audio.played.back() == "grab", "levantar un mueble para moverlo suena")
 	build.set_ghost_center(Vector2(2.5, 1.5))
 	check(build.place() and vitrina.center.is_equal_approx(build.ghost_center) and is_equal_approx(GameState.money, money - 240.0),
 		"mover un mueble no cobra otra vez")
