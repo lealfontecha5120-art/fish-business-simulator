@@ -2,7 +2,8 @@ class_name ShopFronts
 extends RefCounted
 ## Frentes de la ferretería y del local en venta (Fase 12, G6; n.º 12 de la lista de G0: entre casas con
 ## balcones eran cajas). Solo dibujo, en una malla por frente: los choques y los letreros no cambian.
-## - Ferretería: zócalo, cornisa, cortina metálica a medio subir, toldo inclinado a rayas y productos en la vitrina.
+## - Ferretería: zócalo, cornisa, cortina metálica a medio subir y toldo inclinado a rayas (las herramientas de la
+##   vitrina ya estaban en la escena).
 ## - Local en venta: zócalo y cornisa, cortina metálica cerrada en la puerta, manchas y grietas en el revoque.
 
 const ZINC := Color(0.549, 0.5804, 0.6118)
@@ -33,15 +34,6 @@ static func _tool_shop(shop: Node3D) -> void:
 	mb.add_box(Vector3(size.x * 0.86, 0.36, 0.05), Vector3(0, top + 0.2, face + 0.03), ZINC)
 	for k in 5:
 		mb.add_box(Vector3(size.x * 0.86, 0.015, 0.06), Vector3(0, top + 0.06 + k * 0.07, face + 0.035), ZINC.darkened(0.2))
-	# Productos detrás del vidrio: tarros de pintura y herramientas colgadas.
-	if window:
-		var colors: Array[Color] = [Palette.color("coral"), Palette.color("azul_anil"), Palette.color("ocre"),
-			Palette.color("verde_colonial"), Palette.color("teja")]
-		var wy := window.position.y
-		for i in 5:
-			var x := -window.size.x * 0.4 + i * window.size.x * 0.2
-			mb.add_cylinder(0.08, 0.16, Vector3(x, wy + 0.1, face - 0.06), colors[i])
-			mb.add_box(Vector3(0.03, 0.22, 0.02), Vector3(x + 0.08, wy + 0.55, face - 0.06), ZINC.darkened(0.3))
 	# Toldo inclinado a rayas (el de antes era una tabla plana): se esconde la tabla y se dibuja la lona.
 	var awning := shop.get_node_or_null("Awning") as GreyboxBlock
 	if awning:

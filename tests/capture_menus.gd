@@ -1,5 +1,5 @@
 extends Node
-## Herramienta: capturas del menú principal, opciones, cambiar teclas, accesibilidad y créditos.
+## Herramienta: capturas del menú principal, opciones, cambiar teclas, accesibilidad, gráficos avanzados y créditos.
 ## Uso (necesita pantalla o Xvfb): godot --path . res://tests/capture_menus.tscn -- <carpeta> [tamaño de la interfaz]
 
 var _out := ""
@@ -50,6 +50,11 @@ func _ready() -> void:
 	await _frames(10)
 	_save("accesibilidad")
 	menu._options._access.visible = false
+	# Gráficos avanzados (Fase 12, G8).
+	menu._options._graphics.visible = true
+	await _frames(10)
+	_save("graficos_avanzados")
+	menu._options._graphics.visible = false
 	menu._close_options()
 	menu._open_credits()
 	await _frames(10)
