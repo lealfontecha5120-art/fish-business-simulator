@@ -1,10 +1,10 @@
 # Material para la tienda de Steam (borradores)
 
-Rehecho al cerrar la Fase 12 (Paso 11) con el juego terminado: las capturas se tomaron de nuevo (la carretilla con su tabla de precios, la plaza, Girón, Noruega y la Feria, con los clientes de ahora), se agregaron cinco cuadros del tráiler final (la tabla, la fila desde detrás de la carretilla, el local abandonado, el mismo local arreglado y la pescadería con clientes) y las cápsulas salen de las capturas; los íconos de los logros siguen iguales (los 16 logros no cambiaron). Se genera con:
+Rehecho al cerrar la Fase 12 con los gráficos nuevos (después del bloque de gráficos G0 a G9): las capturas se tomaron de nuevo (la carretilla con su tabla de precios, la plaza, Girón, Noruega y la Feria), con cinco cuadros de las tomas del tráiler (la tabla, la fila desde detrás de la carretilla, el local abandonado, el mismo local arreglado y la pescadería con clientes); las cápsulas salen de las capturas, y los íconos de los 16 logros llevan de fondo un recorte de una captura, teñido con el color del logro, con su dibujo encima. Se genera con:
 - `tools/marketing/capture_marketing.tscn -- marketing/capturas` (y `-- marketing/capturas temporadas` para la Feria): capturas sin interfaz;
 - `tools/marketing/render_logo.tscn -- marketing/steam/logo.png 3`: el logo del juego (`ui/game_logo.gd`) en PNG;
 - `python3 tools/marketing/capsulas.py`: las cápsulas con ese logo sobre las capturas;
-- `python3 tools/marketing/iconos_logros.py`: los íconos de los logros;
+- `python3 tools/marketing/iconos_logros.py`: los íconos de los logros (con las capturas ya tomadas: les sirven de fondo);
 - `tools/marketing/grabar_trailer.sh`: las tomas del tráiler con el Movie Maker de Godot y el borrador montado en español y en inglés (guion en `docs/TRAILER.md`; queda en `builds/trailer/`, que no se sube a git).
 
 Son **borradores**: sirven para la página "Próximamente". Para el lanzamiento conviene un diseño hecho a mano o por un diseñador.
