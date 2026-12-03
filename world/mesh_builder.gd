@@ -216,6 +216,57 @@ func add_flat_rect(center: Vector3, size: Vector2, color: Color, kind := ArtMate
 	_count += 4
 
 
+## Rectángulo plano mirando hacia arriba, girado `angle` radianes alrededor de Y (como rotation.y; marcas y
+## grietas del piso, G6).
+func add_flat_quad(center: Vector3, size: Vector2, angle: float, color: Color, kind := ArtMaterials.Kind.MATTE) -> void:
+	var points: Array[Vector3] = []
+	var hx := size.x * 0.5
+	var hz := size.y * 0.5
+	for corner: Vector2 in [Vector2(-hx, -hz), Vector2(hx, -hz), Vector2(hx, hz), Vector2(-hx, hz)]:
+		var r := corner.rotated(-angle)
+		points.append(center + Vector3(r.x, 0, r.y))
+	_flat_fan(points, center, color, kind, false)
+
+
+## Óvalo plano mirando hacia arriba (manchas del piso, G6): `segments` triángulos.
+func add_flat_disc(center: Vector3, radius: float, color: Color, stretch := 1.0, angle := 0.0, segments := 8,
+		kind := ArtMaterials.Kind.MATTE) -> void:
+	var points: Array[Vector3] = []
+	for i in segments:
+		var a := -PI + TAU * i / segments
+		var r := Vector2(cos(a) * radius, sin(a) * radius * stretch).rotated(-angle)
+		points.append(center + Vector3(r.x, 0, r.y))
+	_flat_fan(points, center, color, kind, true)
+
+
+## Polígono plano y convexo (puntos en orden de ángulo creciente, como add_flat_rect): en abanico.
+func _flat_fan(points: Array[Vector3], center: Vector3, color: Color, kind: int, use_center: bool) -> void:
+	var st := _surface(kind)
+	var base: int = _counts[kind]
+	var verts: Array[Vector3] = points.duplicate()
+	if use_center:
+		verts.push_front(center)
+	for v in verts:
+		st.set_color(color)
+		st.set_normal(Vector3.UP)
+		if bone >= 0:
+			st.set_bones(PackedInt32Array([bone, 0, 0, 0]))
+			st.set_weights(_one_weight)
+		st.add_vertex(v)
+	if use_center:
+		for i in points.size():
+			st.add_index(base)
+			st.add_index(base + 1 + i)
+			st.add_index(base + 1 + (i + 1) % points.size())
+	else:
+		for i in range(1, points.size() - 1):
+			st.add_index(base)
+			st.add_index(base + i)
+			st.add_index(base + i + 1)
+	_counts[kind] = base + verts.size()
+	_count += verts.size()
+
+
 ## Tira de cuadros entre dos líneas de puntos (por ejemplo, la cresta y el pie de un cerro): un
 ## cuadro por cada par de puntos seguidos. Arriba y abajo pueden tener colores distintos.
 func add_strip(tops: PackedVector3Array, bottoms: PackedVector3Array, top_color: Color, bottom_color: Color,

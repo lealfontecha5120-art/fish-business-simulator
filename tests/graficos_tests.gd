@@ -41,6 +41,7 @@ func run() -> void:
 	await _test_art_pending_people()
 	await _test_art_pending_shop()
 	await _test_hud_hidden_by_menus()
+	await _test_ground_wear()
 	# G8: opciones gráficas completas.
 	_test_gfx_presets()
 	await _test_gfx_scene_options()
@@ -855,6 +856,38 @@ func _test_hud_hidden_by_menus() -> void:
 	site.hud.set_photo_mode(false)
 	site.queue_free()
 	await get_tree().process_frame
+
+
+## El piso de cada zona tiene desgaste (G6): una malla, sin sombra ni choques, plana y apenas encima del piso.
+func _test_ground_wear() -> void:
+	print("-- Gráficos G6: desgaste de los pisos")
+	for zone in ["barrio", "plaza", "giron", "floridablanca", "noruega"]:
+		var site := await _open_site(zone)
+		var wear := site.get_node_or_null("Ground/GroundWear") as MeshInstance3D
+		var ok := wear != null and wear.mesh != null and wear.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF \
+			and wear.find_children("*", "CollisionObject3D", true, false).is_empty()
+		var tris := 0
+		var flat := true
+		if ok:
+			for i in wear.mesh.get_surface_count():
+				var arrays := wear.mesh.surface_get_arrays(i)
+				tris += (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+				var ys: PackedFloat32Array = []
+				for v: Vector3 in arrays[Mesh.ARRAY_VERTEX]:
+					ys.append(v.y)
+				# Plano: ninguna marca sube más de 1 cm sobre su piso ni se hunde bajo el piso más bajo.
+				if ys.size() > 0 and (Array(ys).max() > 0.5 or Array(ys).min() < -0.2):
+					flat = false
+		check(ok and flat and tris > 200 and tris < 20000,
+			"%s: el piso tiene desgaste (una malla de %d triángulos, plana, sin sombra ni choques)" % [zone, tris])
+		if zone == "barrio":
+			# Frentes de la ferretería y del local en venta (G6): solo dibujo; los choques no cambian.
+			var fronts: Array = [site.get_node_or_null("ToolShop/ShopFront"), site.get_node_or_null("LocalForSale/ShopFront")]
+			var awning := site.get_node_or_null("ToolShop/Awning") as GreyboxBlock
+			check(fronts.all(func(f: Node) -> bool: return f is MeshInstance3D and f.find_children("*", "CollisionObject3D", true, false).is_empty())
+				and awning != null and not awning.visible, "la ferretería y el local en venta tienen su frente (sin choques nuevos)")
+		site.queue_free()
+		await get_tree().process_frame
 
 
 ## Cada calidad pone cada parte en su nivel; cambiar una parte deja "Personalizada" y se aplica al instante;

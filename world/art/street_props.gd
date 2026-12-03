@@ -221,14 +221,22 @@ func _tree(pos: Vector3) -> void:
 	# ancha, también por debajo del borde (el guayacán florecido casi no tiene hojas).
 	_foliage_mb(pos).add_sphere(1.0, pos + Vector3(0, 3.45, 0), leaf, Vector3(0.75, 0.18, 0.5), 10, 4)
 	var shades: Array[Color] = [bloom.lightened(0.1), bloom, bloom.darkened(0.08), bloom.lightened(0.03)]
-	for i in 90:
+	# G6 (n.º 15 de G0: parecía un racimo de crispetas): menos racimos de flor y más grandes, aplanados, con
+	# huecos entre ellos y unas flores sueltas alrededor.
+	for i in 30:
 		var a := rng.randf() * TAU
 		var r := sqrt(rng.randf())
-		var at := Vector3(cos(a) * r * 1.5, 3.2 + (1.0 - r * r) * 0.48 + rng.randf_range(-0.1, 0.1), sin(a) * r * 1.05)
+		var at := Vector3(cos(a) * r * 1.45, 3.25 + (1.0 - r * r) * 0.42 + rng.randf_range(-0.08, 0.08), sin(a) * r * 1.0)
 		var shade := shades[i % 4]
-		if i % 11 == 5:
+		if i % 7 == 3:
 			shade = leaf.lightened(0.1)
-		_foliage_mb(pos).add_sphere(rng.randf_range(0.12, 0.2), pos + at, shade, Vector3.ONE, 6, 3)
+		var size := rng.randf_range(0.2, 0.3)
+		_foliage_mb(pos).add_sphere(size, pos + at, shade, Vector3(1.0, 0.7, 1.0), 6, 3)
+		_foliage_mb(pos).add_sphere(size * 0.8, pos + at - Vector3(0, size * 0.25, 0), shade.darkened(0.18), Vector3(1.0, 0.5, 1.0), 6, 2)
+	for i in 14:
+		var a := rng.randf() * TAU
+		var at := Vector3(cos(a) * rng.randf_range(1.5, 1.8), rng.randf_range(2.9, 3.5), sin(a) * rng.randf_range(1.05, 1.3))
+		_foliage_mb(pos).add_sphere(0.07, pos + at, shades[i % 4], Vector3.ONE, 5, 2)
 	_petals.append(pos + Vector3(0, 2.9, 0))
 	_solid(Vector3(0.3, 2.4, 0.3), pos + Vector3(0, 1.2, 0))
 

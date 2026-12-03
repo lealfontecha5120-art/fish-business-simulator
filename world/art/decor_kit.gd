@@ -139,11 +139,20 @@ func _crown(b: GreyboxBlock) -> void:
 	var dark := Palette.color("follaje")
 	var light := Palette.color("follaje_claro")
 	var r := b.size.x * 0.42
-	mb.add_sphere(r, c, dark, Vector3(1.0, 0.85, 1.0), 10, 5)
-	for i in 4:
-		var a := TAU * (i + _rng.randf()) / 4.0
-		var p := c + Vector3(cos(a) * r * 0.55, _rng.randf_range(-0.1, 0.35) * r, sin(a) * r * 0.55)
-		mb.add_sphere(r * _rng.randf_range(0.55, 0.7), p, light if i % 2 == 0 else dark.lightened(0.08), Vector3(1.0, 0.85, 1.0), 8, 4)
+	# G6 (n.º 15 de G0: "los árboles son bolas"): un corazón más chico y oscuro y siete grupos de hojas
+	# alrededor, separados (dejan huecos), en dos verdes, con la cara de abajo más oscura; las ramas del tronco
+	# se ven por los huecos.
+	mb.add_sphere(r * 0.72, c, dark.darkened(0.12), Vector3(1.0, 0.8, 1.0), 8, 4)
+	for i in 7:
+		var a := TAU * (i + _rng.randf_range(-0.2, 0.2)) / 7.0
+		var lift := _rng.randf_range(-0.25, 0.4) if i < 6 else 0.55
+		var spread := r * (0.78 if i < 6 else 0.1)
+		var p := c + Vector3(cos(a) * spread, lift * r, sin(a) * spread)
+		var cluster := r * _rng.randf_range(0.42, 0.58)
+		var tone := light if i % 2 == 0 else dark.lightened(0.06)
+		mb.add_sphere(cluster, p, tone, Vector3(1.0, 0.78, 1.0), 7, 4)
+		# La parte de abajo del grupo, en sombra.
+		mb.add_sphere(cluster * 0.82, p - Vector3(0, cluster * 0.28, 0), tone.darkened(0.22), Vector3(1.0, 0.6, 1.0), 7, 3)
 
 
 ## Tronco: cilindro un poco más ancho abajo, con dos ramas.
@@ -346,16 +355,40 @@ func _snow_pile(b: GreyboxBlock) -> void:
 
 
 ## Montaña: pico de roca con faldas y gorro de nieve (en el mismo espacio que el bloque).
+## Un cerro de pocas caras (7), un poco torcido; devuelve dónde quedó la punta.
+func _faceted_cone(mb: MeshBuilder, width: float, height: float, base: Vector3, color: Color, depth: float,
+		lean: Vector3, rng: RandomNumberGenerator) -> Vector3:
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.0
+	cone.bottom_radius = width
+	cone.height = height
+	cone.radial_segments = 7
+	cone.rings = 1
+	var xform := Transform3D(Basis.from_euler(lean + Vector3(0, rng.randf() * TAU, 0)).scaled(Vector3(1.0, 1.0, depth)),
+		base + Vector3(0, height * 0.5, 0))
+	mb.add(cone, xform, color)
+	return xform * Vector3(0, height * 0.5, 0)
+
+
 func _mountain(b: GreyboxBlock) -> void:
 	b.detach_visual()
 	var c := b.position
 	var mb := _mb(c, false)
 	var rock := Palette.color("roca")
-	var h := b.size.y * 1.25
-	mb.add_cone(0.0, b.size.x * 0.6, h, c + Vector3(0, h * 0.5, 0), rock, Vector3.ZERO, Vector3(1.0, 1.0, b.size.z / b.size.x))
-	# La nieve es un poco más ancha y alta que la punta de roca (si coinciden, parpadean).
-	mb.add_cone(0.0, b.size.x * 0.6 * 0.33, h * 0.32, c + Vector3(0, h * 0.85, 0), Palette.color("blanco_nordico"), Vector3.ZERO,
-		Vector3(1.0, 1.0, b.size.z / b.size.x))
-	mb.add_cone(0.0, b.size.x * 0.35, h * 0.6, c + Vector3(b.size.x * 0.4, h * 0.3, 2.0), rock.darkened(0.1), Vector3.ZERO,
-		Vector3(1.0, 1.0, 0.6))
+	# G6 (n.º 11 de G0: una fila de conos casi iguales): cada montaña con su alto, su ancho, la punta corrida
+	# y pocas caras (se ve tallada), y a veces un segundo pico; la nieve solo en las altas.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(absf(c.x) * 13.0 + absf(c.z) * 7.0) + 11
+	var h := b.size.y * 1.25 * rng.randf_range(0.75, 1.25)
+	var w := b.size.x * 0.6 * rng.randf_range(0.85, 1.2)
+	var depth := b.size.z / b.size.x
+	var lean := Vector3(rng.randf_range(-0.18, 0.18), 0, 0)
+	var peak := _faceted_cone(mb, w, h, c, rock, depth, lean, rng)
+	if h > b.size.y * 1.15:
+		mb.add_cone(0.0, w * 0.33, h * 0.3, peak - Vector3(0, h * 0.13, 0), Palette.color("blanco_nordico"), lean,
+			Vector3(1.0, 1.0, depth))
+	if rng.randf() < 0.6:
+		var side := 1.0 if rng.randf() < 0.5 else -1.0
+		var h2 := h * rng.randf_range(0.45, 0.7)
+		_faceted_cone(mb, w * 0.6, h2, c + Vector3(side * w * 0.65, 0, 2.0), rock.darkened(0.1), 0.6, -lean * 0.5, rng)
 

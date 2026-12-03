@@ -55,6 +55,9 @@ func _ready() -> void:
 	if art_kit:
 		_build_art_kit()
 	_build_zone_kit()
+	# Desgaste de los pisos y frentes de la ferretería y del local en venta (G6): antes de unir los bloques (los lee).
+	GroundWear.build(self, hash(zone_id))
+	ShopFronts.decorate(self)
 	StaticMerger.merge_greybox(self)
 	_mark_photo_hidden_labels()
 	# Ambiente (Paso 6): palomas (gaviotas en Noruega) que se espantan con la gente.
