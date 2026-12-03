@@ -1,0 +1,71 @@
+class_name PlantStation
+extends StaticBody3D
+## Una estación de la banda de la finca (Fase 13). Las de trabajo se hacen mirándolas y manteniendo pulsado
+## (como limpiar en la pescadería); la máquina trabaja sola y se la ayuda con su minijuego: pulsar cuando la aguja
+## está en la zona verde termina la bandeja al momento y le suma +10 % a la caja (fallar no quita nada).
+
+var site: Node
+var line := 0
+var index := 0
+var machine := false
+## Segundos sin poder volver a intentar el minijuego después de fallar (para que apretar sin parar no sirva).
+const MISS_COOLDOWN := 0.8
+var _cooldown := 0.0
+
+
+func _plant() -> Plant:
+	return GameState.plant
+
+
+func _process(delta: float) -> void:
+	_cooldown = maxf(_cooldown - delta, 0.0)
+
+
+func station_name() -> String:
+	var data: LineData = _plant().lines[line].data
+	return tr(data.station_keys[index])
+
+
+func get_interaction_text() -> String:
+	var p := _plant()
+	if p == null or not p.lines[line].open:
+		return ""
+	var st: Plant.Station = p.lines[line].stations[index]
+	var percent := int(st.progress * 100.0)
+	if machine:
+		if p.machine_ready(line):
+			return tr("PLANT_PROMPT_MACHINE") % [tr(p.lines[line].data.minigame_key), percent]
+		return tr("PLANT_PROMPT_MACHINE_IDLE") % station_name()
+	if st.finished:
+		return tr("PLANT_PROMPT_BLOCKED") % station_name()
+	if not st.busy() and st.queue.is_empty():
+		return tr("PLANT_PROMPT_WAITING") % station_name()
+	if st.operator:
+		return tr("PLANT_PROMPT_OPERATOR") % [station_name(), percent]
+	return tr("PLANT_PROMPT_WORK") % [station_name(), percent]
+
+
+func interact(_player: Node) -> void:
+	if not machine or not GameState.day_running or _cooldown > 0.0:
+		return
+	if not _plant().machine_ready(line):
+		return
+	var hit: bool = site.machine_gauge_in_zone() if site else false
+	if hit and _plant().machine_hit(line):
+		site.on_machine_hit(self)
+	else:
+		_cooldown = MISS_COOLDOWN
+		if site:
+			site.on_machine_miss(self)
+
+
+func needs_work() -> bool:
+	return not machine and GameState.day_running and _plant() != null and _plant().can_work(line, index)
+
+
+func work(delta: float) -> void:
+	if not needs_work():
+		return
+	var mult: float = site.manual_multiplier() if site else 1.0
+	if _plant().work(line, index, delta, mult) and site:
+		site.on_manual_tray_done(self)

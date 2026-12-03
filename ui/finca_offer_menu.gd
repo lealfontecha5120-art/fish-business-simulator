@@ -1,0 +1,95 @@
+class_name FincaOfferMenu
+extends GameMenu
+## La finca en Noruega (Fase 13, D-261 a D-263): se ofrece en el resumen de la noche cuando la pescadería está
+## abierta y el permiso de Noruega comprado. Dice qué es, qué se lleva el jugador y qué se queda en Colombia (la
+## pescadería con su encargado y su remesa) y que el viaje es de ida. Comprarla es mudarse: desde el día siguiente
+## se juega en la finca. La compra se guarda enseguida (con la partida del día que terminó).
+
+## Se pide guardar la partida después de comprar (lo pone la escena: es el guardado de la noche).
+var save_now: Callable
+var _text: Label
+var _stays: Label
+var _buy: Button
+var _message: Label
+
+
+func _init() -> void:
+	panel_width = 860.0
+
+
+func _build(column: VBoxContainer) -> void:
+	column.add_child(UIStyle.make_title("FINCA_TITLE", UIStyle.SIZE_SUBTITLE))
+	_text = make_label("FINCA_TEXT")
+	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_text.custom_minimum_size.x = 760
+	column.add_child(_text)
+	var keep := make_label("FINCA_KEEP")
+	keep.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	keep.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
+	column.add_child(keep)
+	_stays = make_label("", 0, false)
+	_stays.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_stays.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
+	column.add_child(_stays)
+	var one_way := make_label("FINCA_ONE_WAY")
+	one_way.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	one_way.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
+	one_way.modulate = UIStyle.COLOR_HIGHLIGHT
+	column.add_child(one_way)
+	_message = make_label("", 0, false)
+	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_message.modulate = UIStyle.COLOR_HIGHLIGHT
+	column.add_child(_message)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 16)
+	column.add_child(row)
+	_buy = UIStyle.make_button("")
+	_buy.name = "Buy"
+	_buy.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+	_buy.pressed.connect(_on_buy)
+	row.add_child(_buy)
+	var back := UIStyle.make_button("MENU_BACK")
+	back.name = "Back"
+	back.pressed.connect(close)
+	row.add_child(back)
+	_first_focus = back
+
+
+func refresh() -> void:
+	var remittance := 0.0
+	for l in GameState.locals:
+		if l.kind == "shop" and GameState.owns_local(l.id) and GameState.get_property(l.id).completed:
+			remittance += GameState.shop_remittance(l.id)
+	_stays.text = tr("FINCA_STAYS") % GameState.format_money(remittance)
+	_buy.text = tr("FINCA_BUY") % GameState.format_money(GameState.plant_balance.finca_price)
+	var problem := GameState.finca_problem()
+	_buy.disabled = problem != ""
+	if GameState.is_plant():
+		_message.text = tr("FINCA_BOUGHT")
+	elif problem != "":
+		_message.text = tr(problem)
+	else:
+		_message.text = ""
+	_first_focus = _buy if not _buy.disabled else (find_child("Back", true, false) as Control)
+
+
+func _on_buy() -> void:
+	if not GameState.buy_finca():
+		refresh()
+		return
+	Audio.play("fanfare", -3.0)
+	if save_now.is_valid():
+		save_now.call()
+	refresh()
+	close()
+
+
+func close() -> void:
+	super.close()
+	# El resumen de la noche, si está abierto debajo, muestra el plan de mañana (la finca).
+	for m in get_tree().get_nodes_in_group(GROUP):
+		if m is DaySummary and (m as Control).visible:
+			var summary := m as DaySummary
+			summary.selected_zone = GameState.default_next_choice()
+			summary._refresh_plan()

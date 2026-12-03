@@ -1322,7 +1322,7 @@ func next_mission() -> GoalData:
 
 
 ## El premio de una misión. En el acto 2 es medio día de ganancia de la empresa: la mitad del promedio de lo que
-## pagaron los camiones en los últimos días en la finca, con un mínimo (D-277).
+## pagaron los camiones en los últimos días en la finca, o el premio de la misión si es más (es su mínimo, D-277).
 func mission_reward(m: GoalData) -> float:
 	if m.act < 2:
 		return m.reward
@@ -1336,7 +1336,7 @@ func mission_reward(m: GoalData) -> float:
 			if n >= plant_balance.mission_reward_days:
 				break
 	var share := total / n * plant_balance.mission_reward_share if n > 0 else 0.0
-	return snappedf(maxf(plant_balance.mission_reward_min, share), 1.0)
+	return snappedf(maxf(maxf(m.reward, plant_balance.mission_reward_min), share), 1.0)
 
 
 ## Revisa misiones y logros: paga los premios y avisa. Se llama en los momentos clave.
@@ -1345,8 +1345,9 @@ func check_goals() -> void:
 		return
 	var missions_now: Array[GoalData] = []
 	for m in missions:
-		# Las misiones de un acto solo cuentan en ese acto (las de contar de Colombia no se cumplen en la finca).
-		if m.act == act and not missions_done.has(m.id) and is_goal_met(m):
+		# Las misiones de un acto solo cuentan en ese acto (las de contar de Colombia no se cumplen en la finca); la
+		# que pide llegar al acto siguiente ("Una nueva vida") se cumple justo al pasar.
+		if (m.act == act or m.kind == GoalData.Kind.ACT) and not missions_done.has(m.id) and is_goal_met(m):
 			var reward := mission_reward(m)
 			missions_done.append(m.id)
 			if reward > 0.0:
@@ -1609,6 +1610,17 @@ func buy_finca() -> bool:
 	plant_changed.emit()
 	check_goals()
 	return true
+
+
+## La finca sin pasar por la mudanza (la escena abierta desde el editor, las pruebas y el modo moderador): el acto
+## 2 con una planta nueva y sin pescaderías en Colombia.
+func enter_plant_directly() -> void:
+	act = 2
+	if plant == null:
+		_set_plant(Plant.create(plant_balance, lines_data))
+	if not company.has("shops"):
+		company = {"shops": {}, "moved_day": day}
+	_go_to_plant()
 
 
 ## Remesa de todas las pescaderías que siguen siendo suyas.

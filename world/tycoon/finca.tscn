@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/tycoon/plant_site.gd" id="1_site"]
+[ext_resource type="PackedScene" path="res://player/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://ui/hud.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://ui/pause_menu.tscn" id="4_pause"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_finca"]
+sky_top_color = Color(0.42, 0.58, 0.82, 1)
+sky_horizon_color = Color(0.84, 0.89, 0.95, 1)
+ground_horizon_color = Color(0.84, 0.89, 0.95, 1)
+
+[sub_resource type="Sky" id="Sky_finca"]
+sky_material = SubResource("ProceduralSkyMaterial_finca")
+
+[sub_resource type="Environment" id="Environment_finca"]
+background_mode = 2
+sky = SubResource("Sky_finca")
+ambient_light_source = 3
+ambient_light_color = Color(0.82, 0.87, 0.95, 1)
+ambient_light_sky_contribution = 0.5
+tonemap_mode = 2
+tonemap_exposure = 0.95
+tonemap_white = 1.6
+glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.84, 0.89, 0.95, 1)
+fog_density = 0.004
+
+[node name="Finca" type="Node3D"]
+script = ExtResource("1_site")
+player_spawn = Vector3(-7.6, 0.2, 1.3)
+player_spawn_yaw_degrees = 0.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." groups=["world_environment"]]
+environment = SubResource("Environment_finca")
+
+[node name="Sun" type="DirectionalLight3D" parent="." groups=["sun"]]
+rotation = Vector3(-0.55, 0.7, 0)
+light_color = Color(1, 0.94, 0.86, 1)
+light_energy = 1.1
+shadow_enabled = true
+
+[node name="ShedLightA" type="OmniLight3D" parent="."]
+position = Vector3(-6, 5.2, -2)
+light_color = Color(1, 0.95, 0.85, 1)
+light_energy = 1.4
+omni_range = 12.0
+
+[node name="ShedLightB" type="OmniLight3D" parent="."]
+position = Vector3(5, 5.2, -2)
+light_color = Color(1, 0.95, 0.85, 1)
+light_energy = 1.4
+omni_range = 12.0
+
+[node name="ShedLightC" type="OmniLight3D" parent="."]
+position = Vector3(-6, 5.2, -8)
+light_color = Color(1, 0.95, 0.85, 1)
+light_energy = 1.2
+omni_range = 12.0
+
+[node name="ShedLightD" type="OmniLight3D" parent="."]
+position = Vector3(5, 5.2, -8)
+light_color = Color(1, 0.95, 0.85, 1)
+light_energy = 1.2
+omni_range = 12.0
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 0.2, 1.3)
+
+[node name="HUD" parent="." instance=ExtResource("3_hud")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("4_pause")]

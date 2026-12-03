@@ -12,6 +12,6 @@ kind = 0
 stat = "plant_operators"
 target = 4.0
 target_id = ""
-reward = 0.0
+reward = 80.0
 steam_api_name = ""
 act = 2

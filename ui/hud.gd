@@ -599,10 +599,18 @@ func set_objective(text: String) -> void:
 func get_help_text() -> String:
 	# Con mando, la ayuda muestra sus botones (los del mando no se reasignan).
 	if Settings.using_pad:
-		return Settings.key_text(Settings.adapt_hold_text(tr("HELP_PAD")))
+		# En la finca (acto 2, Fase 13) no hay ñapa ni modo construir, y Tab abre la oficina.
+		return Settings.key_text(Settings.adapt_hold_text(tr("HELP_PAD_PLANT" if GameState.is_plant() else "HELP_PAD")))
 	var b := func(action: String) -> String: return Settings.get_binding_text(action, false)
 	var move: Array[String] = [b.call("move_forward"), b.call("move_left"), b.call("move_back"), b.call("move_right")]
 	var move_text := "".join(move) if move.all(func(k: String) -> bool: return k.length() == 1) else "/".join(move)
+	if GameState.is_plant():
+		return "\n".join([
+			tr("HELP_MOVE") % [move_text, b.call("sprint"), b.call("jump")],
+			tr("HELP_CAMERA") % b.call("toggle_camera"),
+			Settings.adapt_hold_text(tr("HELP_INTERACT_PLANT") % Settings.get_bindings_text("interact")),
+			tr("HELP_SYSTEM_PLANT") % [b.call("tablet"), b.call("toggle_help")],
+		])
 	return "\n".join([
 		tr("HELP_MOVE") % [move_text, b.call("sprint"), b.call("jump")],
 		tr("HELP_CAMERA") % b.call("toggle_camera"),
@@ -685,6 +693,8 @@ func _update_status() -> void:
 	_season.get_parent().visible = season != null
 	_season.text = tr(season.name_key) if season else ""
 	_reputation.text = "%s %.1f / 5" % [tr("HUD_REPUTATION"), GameState.reputation]
+	# En la finca la reputación no cuenta: se quedó con la pescadería (D-263).
+	_reputation.get_parent().visible = not GameState.is_plant()
 	var halves := energy_mood.split(" · ")
 	_energy.text = halves[0] if halves.size() == 2 else energy_mood
 	_mood.text = halves[1] if halves.size() == 2 else ""
@@ -701,6 +711,14 @@ func _update_status() -> void:
 		_cart_label.text = tr("HUD_RENOVATION") % int(GameState.renovation_progress(GameState.activity) * 100)
 		_ice_label.text = ""
 		_cart_icon.kind = HudIcon.Kind.RENOVATION
+	elif GameState.is_plant() and GameState.plant:
+		# La finca (Fase 13): las cajas de hoy y lo que pagaron los camiones.
+		var boxes := 0
+		for line in GameState.plant.lines:
+			boxes += line.today_boxes
+		_cart_label.text = tr("HUD_PLANT_STATUS") % [boxes, GameState.format_money(float(GameState.stats.get("plant_sales", 0.0)))]
+		_ice_label.text = ""
+		_cart_icon.kind = HudIcon.Kind.FISH
 	_cart_card.visible = _cart_label.text != ""
 	_ice_label.visible = _ice_label.text != ""
 	_ice_icon.visible = _ice_label.visible

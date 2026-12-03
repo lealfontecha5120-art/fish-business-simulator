@@ -70,6 +70,8 @@ var truck_boxes: Array[Dictionary] = []
 var _truck_idle := 0.0
 ## Ventas del día por camión (para el resumen).
 var today_trips := 0
+## Número de la próxima bandeja (cada una tiene el suyo, "id", para que el dibujo la siga por la banda).
+var _next_tray_id := 1
 
 
 ## Una planta nueva: la primera línea abierta (con su primera bandeja esperando en la recepción) y las demás
@@ -93,7 +95,8 @@ static func create(plant_balance: PlantBalance, datas: Array[LineData]) -> Plant
 
 
 func _new_tray() -> Dictionary:
-	return {"fresh": 100.0, "bonus": 0.0}
+	_next_tray_id += 1
+	return {"id": _next_tray_id, "fresh": 100.0, "bonus": 0.0}
 
 
 # --- Avanzar el tiempo ---------------------------------------------------
@@ -688,7 +691,8 @@ func _read_tray(t: Variant) -> Dictionary:
 		return {}
 	var td := t as Dictionary
 	var bonus := _num(td.get("bonus"), 0.0)
-	return {"fresh": clampf(_num(td.get("fresh"), 100.0), 0.0, 100.0),
+	_next_tray_id += 1
+	return {"id": _next_tray_id, "fresh": clampf(_num(td.get("fresh"), 100.0), 0.0, 100.0),
 		"bonus": balance.machine_bonus if bonus > 0.0 else 0.0}
 
 

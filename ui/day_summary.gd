@@ -141,6 +141,9 @@ func show_summary(s: Dictionary) -> void:
 	_body.custom_minimum_size.x = BODY_WIDTH
 	_title.text = tr("SUMMARY_TITLE") % [s["day"], GameState.get_weekday_name(s["day"]),
 		s.get("location_name", tr(GameState.get_zone(s["zone"]).name_key))]
+	if s.get("activity_mode", "") == GameState.PLANT_MODE:
+		_show_plant_summary(s)
+		return
 	if s.get("activity_mode", "") in ["renovate", "home"]:
 		_show_renovation_summary(s)
 		return
@@ -230,6 +233,48 @@ func _show_renovation_summary(s: Dictionary) -> void:
 	open()
 
 
+## La noche en la finca (Fase 13): por línea, las cajas hechas y vendidas, lo que pagaron y qué la frenó; las
+## remesas de las pescaderías, los sueldos, lo invertido y la ganancia del día.
+func _show_plant_summary(s: Dictionary) -> void:
+	var lines: PackedStringArray = []
+	var plant: Dictionary = s.get("plant", {})
+	for entry: Dictionary in plant.get("lines", []):
+		var li := int(entry.get("index", 0))
+		var data: LineData = GameState.lines_data[li]
+		var line_name := tr("SIGN_LINE") % [li + 1, tr(data.name_key)]
+		lines.append(tr("SUMMARY_PLANT_LINE") % [line_name, int(entry.get("boxes", 0)), int(entry.get("sold", 0)),
+			_money(float(entry.get("sales", 0.0)))])
+		match str(entry.get("bottleneck", "none")):
+			"cold":
+				lines.append(tr("SUMMARY_PLANT_SLOW_COLD"))
+			"station":
+				var station := tr(data.station_keys[int(entry.get("station", 0))])
+				lines.append(tr("SUMMARY_PLANT_SLOW" if bool(entry.get("station_has_operator", true)) else "SUMMARY_PLANT_SLOW_NO_OPERATOR") % station)
+			_:
+				lines.append(tr("SUMMARY_PLANT_NO_SLOW"))
+	lines.append(tr("SUMMARY_PLANT_TRIPS") % int(plant.get("trips", 0)))
+	if float(s.get("remittance", 0.0)) > 0.0:
+		lines.append(tr("SUMMARY_PLANT_REMITTANCE") % _money(s["remittance"]))
+	if s.get("mission_rewards", 0.0) > 0.0:
+		lines.append(tr("SUMMARY_MISSION_REWARDS") % _money(s["mission_rewards"]))
+	if s.get("wages", 0.0) > 0.0:
+		lines.append(tr("SUMMARY_PLANT_WAGES") % _money(s["wages"]))
+	if s.get("plant_hiring", 0.0) > 0.0:
+		lines.append(tr("SUMMARY_PLANT_HIRING") % _money(s["plant_hiring"]))
+	if s.get("plant_upgrades", 0.0) > 0.0:
+		lines.append(tr("SUMMARY_PLANT_INVESTED") % _money(s["plant_upgrades"]))
+	var profit_line := tr("SUMMARY_PROFIT") % _money(s["profit"])
+	if s.has("profit_yesterday"):
+		profit_line += "   " + tr("SUMMARY_YESTERDAY") % _money(float(s["profit_yesterday"]))
+	lines.append(profit_line)
+	if s.get("record", false):
+		lines.append(tr("SUMMARY_RECORD"))
+	lines.append(tr("SUMMARY_MONEY") % _money(s["money"]))
+	_body.text = "\n".join(lines)
+	_refresh_plan()
+	open()
+
+
 ## La próxima misión en el plan de mañana: qué hay que hacer (su descripción, no solo el nombre) y, si pide
 ## comprar una zona o un local, cuánto cuesta (y la reputación que pide, si todavía no la tiene: revisión 2
 ## del Paso 5, juntaba la plata y el mapa no lo dejaba comprar); si no, cómo va.
@@ -254,7 +299,7 @@ static func mission_line(mission: GoalData) -> String:
 			reputation_needed = local.required_reputation
 	if reputation_needed > GameState.reputation + 0.001:
 		status = TranslationServer.translate("SUMMARY_MISSION_NEEDS_REPUTATION") % [status, reputation_needed]
-	return TranslationServer.translate("SUMMARY_NEXT_MISSION") % [task, status, GameState.format_money(mission.reward)]
+	return TranslationServer.translate("SUMMARY_NEXT_MISSION") % [task, status, GameState.format_money(GameState.mission_reward(mission))]
 
 
 func _refresh_plan() -> void:
@@ -271,6 +316,11 @@ func _refresh_plan() -> void:
 		_next_button.text = "DEMO_END_BUTTON"
 		_fit_height.call_deferred()
 		return
+	if GameState.is_plant():
+		_refresh_plant_plan()
+		return
+	for c: Control in [_zones_title, _zones_scroll, _map_button]:
+		c.visible = true
 	var tomorrow := GameState.day + 1
 	var plan: PackedStringArray = [tr("SUMMARY_TOMORROW") % [GameState.get_weekday_name(tomorrow),
 		GameState.get_weather_name(GameState.forecast)]]
@@ -377,6 +427,50 @@ func _refresh_plan() -> void:
 			info.text = "%s\n%s" % [tr(l.name_key), tr("SUMMARY_LOCAL_PROGRESS") % int(GameState.renovation_progress(l.id) * 100)]
 			row.add_child(_choice_button(local_choice, "SUMMARY_RENOVATE"))
 		_zones_box.add_child(row)
+	# Fase 13: con la pescadería abierta y el permiso de Noruega, la finca (el segundo acto, D-261).
+	if GameState.finca_offered():
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		var info := make_label(tr("SUMMARY_FINCA_OFFER") % _money(GameState.plant_balance.finca_price), 330, false)
+		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		info.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
+		info.modulate = UIStyle.COLOR_HIGHLIGHT
+		row.add_child(info)
+		var see := Button.new()
+		see.name = "SeeFinca"
+		see.custom_minimum_size = Vector2(150, 48)
+		see.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
+		see.text = "SUMMARY_FINCA_SEE"
+		see.pressed.connect(func() -> void: get_tree().call_group("menu_host", "open_menu", "finca"))
+		row.add_child(see)
+		_zones_box.add_child(row)
+
+
+## El plan de mañana en la finca: siempre la finca (no se viaja), el clima, la misión de ahora y si el día quedó
+## guardado. Sin la lista de lugares ni el mapa.
+func _refresh_plant_plan() -> void:
+	for c: Control in [_zones_title, _zones_scroll, _map_button]:
+		c.visible = false
+	var tomorrow := GameState.day + 1
+	var plan: PackedStringArray = [tr("SUMMARY_TOMORROW") % [GameState.get_weekday_name(tomorrow),
+		GameState.get_weather_name(GameState.forecast)]]
+	var moved_tonight := int(GameState.company.get("moved_day", -1)) == GameState.day and GameState.history.size() > 0 \
+		and str(GameState.history[GameState.history.size() - 1].get("place", "")) != GameState.PLANT_ID
+	plan.append(tr("SUMMARY_FINCA_BOUGHT" if moved_tonight else "SUMMARY_PLANT_TOMORROW"))
+	var season_tomorrow := GameState.active_season(tomorrow, "norway")
+	if season_tomorrow:
+		plan.append(tr("SEASON_CONTINUES") % tr(season_tomorrow.name_key))
+	plan.append("")
+	var mission := GameState.next_mission()
+	if mission:
+		plan.append(mission_line(mission))
+	if GameState.quick_test:
+		plan.append(tr("MOD_NO_SAVE" if GameState.moderator else "QUICK_TEST_NO_SAVE"))
+	else:
+		plan.append(tr("SUMMARY_AUTOSAVE") if day_saved else tr("SUMMARY_AUTOSAVE_RETRY"))
+	_next_button.text = "SUMMARY_NEXT_DAY"
+	_tomorrow.text = "\n".join(plan)
+	_fit_height.call_deferred()
 
 
 func _choice_button(choice: String, key: String) -> Button:

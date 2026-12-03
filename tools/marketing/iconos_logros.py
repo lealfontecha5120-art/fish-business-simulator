@@ -257,7 +257,7 @@ def draw_thousand_boxes(d):
 
 DRAWINGS = {
     "finca": ((190, 60, 50), draw_finca),
-    "plant_crew": ((40, 110, 200), draw_plant_crew),
+    "line_owner": ((40, 110, 200), draw_plant_crew),
     "two_lines": ((40, 150, 140), draw_two_lines),
     "thousand_boxes": ((150, 100, 50), draw_thousand_boxes),
     "first_sale": ((70, 170, 110), draw_first_sale),
@@ -290,7 +290,7 @@ PHOTOS = {
     "tycoon": ("steam_plaza.png", 0.6, 0.5), "profit_streak": ("steam_clientes.png", 0.35, 0.5),
     "record_day": ("steam_tabla.png", 0.4, 0.5), "feria": ("steam_feria.png", 0.5, 0.45),
     # Fase 13: hasta que haya capturas de la finca, los del segundo acto usan la de Noruega.
-    "finca": ("steam_noruega.png", 0.35, 0.45), "plant_crew": ("steam_noruega.png", 0.55, 0.5),
+    "finca": ("steam_noruega.png", 0.35, 0.45), "line_owner": ("steam_noruega.png", 0.55, 0.5),
     "two_lines": ("steam_noruega.png", 0.65, 0.45), "thousand_boxes": ("steam_noruega.png", 0.45, 0.55),
 }
 

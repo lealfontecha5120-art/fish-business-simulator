@@ -97,7 +97,10 @@ func _build_menus() -> void:
 	var summary := DaySummary.new()
 	summary.next_day_requested.connect(start_next_day)
 	summary.retry_save = _save_finished_day
-	menus = {"summary": summary, "tools": ToolShopMenu.new(), "map": CityMapMenu.new()}
+	# La finca en Noruega (Fase 13): se ofrece desde el resumen de la noche; al comprarla se guarda enseguida.
+	var finca := FincaOfferMenu.new()
+	finca.save_now = func() -> void: summary.day_saved = _save_finished_day()
+	menus = {"summary": summary, "tools": ToolShopMenu.new(), "map": CityMapMenu.new(), "finca": finca}
 	menus.merge(_create_menus())
 	for m: GameMenu in menus.values():
 		layer.add_child(m)

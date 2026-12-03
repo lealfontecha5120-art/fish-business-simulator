@@ -1287,3 +1287,11 @@ ACH_THOUSAND_BOXES,Mil cajas,A thousand boxes
 ACH_THOUSAND_BOXES_DESC,Venda 1.000 cajas en la planta.,"Sell 1,000 boxes at the plant."
 GOALS_MISSIONS_COLOMBIA,Misiones en Colombia (%d de %d),Missions in Colombia (%d of %d)
 MOD_PLACE_FINCA,La finca en Noruega (la empresa),The farm in Norway (the company)
+OFFICE_SELL_YES,"Sí, vender","Yes, sell"
+HELP_INTERACT_PLANT,%s: usar    Mantener: trabajar la estación,%s: use    Hold: work the station
+HELP_SYSTEM_PLANT,Esc: pausa    %s: oficina    F3: FPS    %s: ayuda,Esc: pause    %s: office    F3: FPS    %s: help
+HELP_PAD_PLANT,"Stick izquierdo: moverse    Stick derecho: mirar    L3: correr    A: saltar    Y: cambiar cámara
+X: usar    {hold}: trabajar la estación
+{pad_start}: pausa    {pad_back}: oficina    Cruceta ↓: ayuda","Left stick: move    Right stick: look    L3: run    A: jump    Y: switch camera
+X: use    {hold}: work the station
+{pad_start}: pause    {pad_back}: office    D-pad ↓: help"

@@ -46,12 +46,18 @@ func _process(delta: float) -> void:
 func refresh() -> void:
 	for child in _body.get_children():
 		child.queue_free()
-	_section(tr("GOALS_MISSIONS") % [GameState.missions_done.size(), GameState.missions.size()])
-	for m in GameState.missions:
-		var done := GameState.missions_done.has(m.id)
-		var status := "✓" if done else GameState.goal_progress_text(m)
-		_row("%s   %s" % [tr(m.title_key), status], Settings.key_text(tr(m.description_key)) + "   " + tr("GOALS_REWARD") % GameState.format_money(m.reward),
-			UIStyle.good(Color(0.6, 1.0, 0.6)) if done else Color.WHITE)
+	# Fase 13: primero las misiones del acto de ahora; en la finca, después las de Colombia (las que quedaron sin
+	# hacer ya no se cumplen: son de allá).
+	var acts: Array[int] = [GameState.act] + ([1] if GameState.act >= 2 else [])
+	for act in acts:
+		var list := GameState.missions.filter(func(m: GoalData) -> bool: return m.act == act)
+		var done_count := list.filter(func(m: GoalData) -> bool: return GameState.missions_done.has(m.id)).size()
+		_section(tr("GOALS_MISSIONS_COLOMBIA" if act == 1 and GameState.act >= 2 else "GOALS_MISSIONS") % [done_count, list.size()])
+		for m: GoalData in list:
+			var done := GameState.missions_done.has(m.id)
+			var status := "✓" if done else ("" if act != GameState.act else GameState.goal_progress_text(m))
+			_row("%s   %s" % [tr(m.title_key), status], Settings.key_text(tr(m.description_key)) + "   " + tr("GOALS_REWARD") % GameState.format_money(GameState.mission_reward(m)),
+				UIStyle.good(Color(0.6, 1.0, 0.6)) if done else (Color.WHITE if act == GameState.act else Color(0.7, 0.7, 0.7)))
 	_section(tr("GOALS_ACHIEVEMENTS") % [GameState.achievements_unlocked.size(), GameState.achievements.size()])
 	for a in GameState.achievements:
 		var unlocked := GameState.achievements_unlocked.has(a.id)

@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_goal")
-id = "plant_crew"
+id = "line_owner"
 title_key = "ACH_PLANT_CREW"
 description_key = "ACH_PLANT_CREW_DESC"
 order = 18

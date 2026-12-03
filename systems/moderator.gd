@@ -8,10 +8,12 @@ extends RefCounted
 
 const CMDLINE_FLAG := "--moderador"
 ## Lugares que se pueden elegir: [id, modo]. Modo "" = una zona; "renovate" = el local en obra (o, si ya está
-## listo, para amoblar); "shop" = la pescadería abierta; "home" = la casa.
+## listo, para amoblar); "shop" = la pescadería abierta; "home" = la casa; "plant" = la finca en Noruega (el
+## segundo acto, Fase 13).
 const PLACES := [
 	["barrio", ""], ["plaza", ""], ["giron", ""], ["floridablanca", ""], ["noruega", ""],
 	["local_esperanza", "renovate"], ["local_esperanza", "shop"], ["local_plaza", "renovate"], ["casa_esperanza", "home"],
+	["finca", "plant"],
 ]
 ## Hasta qué día se puede saltar: tres vueltas del calendario de temporadas (cada una de 42 días).
 const MAX_DAY := 126
@@ -65,6 +67,8 @@ static func place_name(index: int) -> String:
 			var l := GameState.get_local(id)
 			var key: String = (l.renovated_name_key if l.renovated_name_key != "" else l.name_key) if l else id
 			return String(TranslationServer.translate("MOD_PLACE_SHOP")) % String(TranslationServer.translate(key))
+		"plant":
+			return String(TranslationServer.translate("MOD_PLACE_FINCA"))
 		_:
 			var l := GameState.get_local(id)
 			return String(TranslationServer.translate(l.name_key)) if l else id
@@ -74,6 +78,8 @@ static func place_name(index: int) -> String:
 static func place_region(index: int) -> String:
 	var entry: Array = PLACES[clampi(index, 0, PLACES.size() - 1)]
 	var zone_id: String = entry[0]
+	if str(entry[1]) == "plant":
+		return "norway"
 	if str(entry[1]) != "":
 		var l := GameState.get_local(zone_id)
 		zone_id = l.zone_id if l else "barrio"
@@ -108,6 +114,13 @@ static func apply(place: int, day: int, weather: int, reputation: float, infinit
 	if unlock_all:
 		_unlock_all()
 	GameState.day = clampi(day, 1, MAX_DAY)
+	var entry: Array = PLACES[clampi(place, 0, PLACES.size() - 1)]
+	if str(entry[1]) == "plant" and unlock_all:
+		GameState.enter_plant_directly()
+		for li in GameState.plant.lines.size():
+			GameState.plant.open_line(li)
+			for st in GameState.plant.lines[li].stations:
+				st.learned = not st.machine
 	# El primer día se ve con su guía de cinco pasos; los demás, como en una partida que ya la pasó.
 	var first := GameState.day == 1
 	for step in GameState.tutorial.keys():
@@ -143,6 +156,16 @@ static func _unlock_all() -> void:
 static func _go_to(entry: Array) -> void:
 	var id: String = entry[0]
 	var mode: String = entry[1]
+	if mode == "plant":
+		# La finca: el acto 2 con su planta (la de antes si ya estaba); con "todo abierto", las dos líneas abiertas
+		# y las estaciones ya hechas a mano (se puede contratar).
+		GameState.enter_plant_directly()
+		return
+	# Cualquier otro lugar es del primer acto.
+	if GameState.is_plant():
+		GameState.act = 1
+		GameState._set_plant(null)
+		GameState.company = {}
 	if mode == "":
 		GameState.zone_id = id
 		GameState.activity = ""

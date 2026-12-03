@@ -12,6 +12,6 @@ kind = 0
 stat = "boxes_sold"
 target = 1000.0
 target_id = ""
-reward = 0.0
+reward = 300.0
 steam_api_name = ""
 act = 2

@@ -1,0 +1,463 @@
+class_name PlantLineView
+extends Node3D
+## El dibujo de una línea de la planta (Fase 13), todo en gris primero: la banda con sus patas, las cinco
+## estaciones con su letrero, la máquina de la especie, el cuarto frío, el tablero y, si la línea está cerrada,
+## la lona que la tapa con el letrero de su puerta. Cada cuadro pone las bandejas donde dice el modelo
+## (GameState.plant): en la fila antes de cada estación o en la estación, y se deslizan de un lugar al otro.
+## Los letreros dicen qué estación no tiene operario y cuál no da abasto, con color y además un ícono (D-271).
+
+## La línea a lo largo de x; el jugador trabaja del lado +z de la banda y los operarios del lado -z.
+const STATION_X: Array[float] = [-8.0, -4.5, -1.0, 2.5, 6.0]
+const BELT_X0 := -10.9
+const BELT_X1 := 7.6
+const BELT_TOP := 0.9
+const BELT_DEPTH := 0.7
+## La primera bandeja de la fila queda a QUEUE_START de su estación y las demás cada QUEUE_STEP hacia atrás.
+const QUEUE_START := 0.95
+const QUEUE_STEP := 0.55
+const COLD_X := 9.4
+## Velocidad de la banda al dibujar las bandejas (m/s).
+const TRAY_SPEED := 2.6
+const TRAY_SIZE := Vector3(0.46, 0.05, 0.34)
+## Capas: 1 = choca con el jugador (mundo); 3 (valor 4) = se puede mirar y usar sin chocar.
+const LAYER_WORLD := 1
+const LAYER_USABLE := 4
+
+var site: Node
+var line := 0
+var data: LineData
+
+var stations: Array[PlantStation] = []
+var station_names: Array[Label3D] = []
+var station_status: Array[Label3D] = []
+var station_icons: Array[MeshInstance3D] = []
+var operators: Array[Node3D] = []
+var machine_lid: MeshInstance3D
+var cold_spot: PlantSpot
+var cold_label: Label3D
+var cold_icon: MeshInstance3D
+var board: PlantSpot
+var door: PlantSpot
+var tarp: Node3D
+var _tray_nodes := {}
+var _pool: Array[MeshInstance3D] = []
+var _fish_mesh: Mesh
+var _product_mesh: Mesh
+var _gray := Color(0.62, 0.64, 0.67)
+var _dark := Color(0.3, 0.32, 0.35)
+
+
+func setup(plant_site: Node, line_index: int) -> void:
+	site = plant_site
+	line = line_index
+	data = GameState.lines_data[line]
+	name = "Line%d" % (line + 1)
+	_build_belt()
+	_build_stations()
+	_build_cold_room()
+	_build_board()
+	_build_tray_meshes()
+	refresh()
+
+
+func _plant() -> Plant:
+	return GameState.plant
+
+
+# --- Armado ------------------------------------------------------------------
+
+func _build_belt() -> void:
+	var mb := MeshBuilder.new()
+	var length := BELT_X1 - BELT_X0
+	var center := (BELT_X0 + BELT_X1) * 0.5
+	# La banda: un tablero oscuro con rodillos a la vista en los bordes, sobre patas de hierro.
+	mb.add_box(Vector3(length, 0.08, BELT_DEPTH), Vector3(center, BELT_TOP - 0.04, 0), _dark)
+	mb.add_box(Vector3(length, 0.14, 0.06), Vector3(center, BELT_TOP - 0.05, BELT_DEPTH * 0.5), _gray, Vector3.ZERO, ArtMaterials.Kind.STEEL)
+	mb.add_box(Vector3(length, 0.14, 0.06), Vector3(center, BELT_TOP - 0.05, -BELT_DEPTH * 0.5), _gray, Vector3.ZERO, ArtMaterials.Kind.STEEL)
+	var x := BELT_X0 + 0.4
+	while x < BELT_X1:
+		for z in [BELT_DEPTH * 0.45, -BELT_DEPTH * 0.45]:
+			mb.add_box(Vector3(0.06, BELT_TOP - 0.1, 0.06), Vector3(x, (BELT_TOP - 0.1) * 0.5, z), _dark)
+		x += 1.6
+	# Marcas en el piso delante de cada estación de trabajo (dónde pararse).
+	for si in data.station_count():
+		if si != data.machine_station:
+			mb.add_flat_rect(Vector3(STATION_X[si], 0.012, 1.0), Vector2(0.9, 0.5), Palette.color("dorado_moneda"))
+	mb.commit_to(self, "Belt")
+	var body := StaticBody3D.new()
+	body.name = "BeltBody"
+	body.collision_layer = LAYER_WORLD
+	body.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(length, BELT_TOP, BELT_DEPTH + 0.1)
+	shape.shape = box
+	shape.position = Vector3(center, BELT_TOP * 0.5, 0)
+	body.add_child(shape)
+	add_child(body)
+
+
+func _build_stations() -> void:
+	for si in data.station_count():
+		var machine := si == data.machine_station
+		var st := PlantStation.new()
+		st.name = "Station%d" % si
+		st.site = site
+		st.line = line
+		st.index = si
+		st.machine = machine
+		st.position = Vector3(STATION_X[si], 0, 0)
+		st.collision_layer = LAYER_WORLD | LAYER_USABLE if machine else LAYER_USABLE
+		st.collision_mask = 0
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		if machine:
+			box.size = Vector3(1.5, 1.9, 1.3)
+			shape.position = Vector3(0, 0.95, 0)
+		else:
+			box.size = Vector3(0.95, 0.7, BELT_DEPTH + 0.2)
+			shape.position = Vector3(0, BELT_TOP + 0.3, 0)
+		shape.shape = box
+		st.add_child(shape)
+		add_child(st)
+		stations.append(st)
+		var mb := MeshBuilder.new()
+		if machine:
+			_machine_mesh(mb)
+		else:
+			_station_mesh(mb, si)
+		mb.commit_to(st, "Model")
+		if machine:
+			var lid_mb := MeshBuilder.new()
+			lid_mb.add_box(Vector3(0.5, 0.12, 0.5), Vector3.ZERO, Palette.color("zinc"), Vector3.ZERO, ArtMaterials.Kind.STEEL)
+			lid_mb.add_cylinder(0.05, 0.6, Vector3(0, 0.36, 0), _dark)
+			machine_lid = lid_mb.commit_to(st, "Lid")
+			machine_lid.position = Vector3(0, 1.45, 0)
+		# El letrero en un poste detrás de la banda: el nombre y, debajo, cómo va (con su ícono).
+		var name_label := Label3D.new()
+		name_label.name = "Name"
+		name_label.text = tr(data.station_keys[si])
+		name_label.position = Vector3(0, 2.55 if machine else 2.05, -0.45)
+		ArtText.apply(name_label, ArtText.Size.BUBBLE, 1.6)
+		name_label.modulate = Palette.color("blanco_hueso")
+		st.add_child(name_label)
+		station_names.append(name_label)
+		var status := Label3D.new()
+		status.name = "Status"
+		status.position = Vector3(0.12, 2.3 if machine else 1.8, -0.45)
+		ArtText.apply(status, ArtText.Size.BUBBLE, 1.6)
+		st.add_child(status)
+		station_status.append(status)
+		var icon := _make_icon()
+		icon.position = status.position + Vector3(-0.75, 0.02, 0)
+		st.add_child(icon)
+		station_icons.append(icon)
+		if not machine:
+			var post := MeshBuilder.new()
+			post.add_box(Vector3(0.06, 2.0, 0.06), Vector3(0.62, 1.0, -0.5), _dark)
+			post.commit_to(st, "Post")
+			# El operario (se ve cuando se contrata), detrás de la banda, mirando al jugador.
+			var worker := Node3D.new()
+			worker.name = "Operator"
+			worker.position = Vector3(0, 0, -0.85)
+			st.add_child(worker)
+			var look := NpcVisuals.Look.random("")
+			look.shirt = Palette.color("azul_anil")
+			look.hat = CustomerType.Hat.CAP
+			look.hat_color = Palette.color("blanco_nordico")
+			look.extras = ["apron", "boots"]
+			look.apron_color = Palette.color("blanco_nordico")
+			NpcVisuals.build_person(worker, look, false)
+			worker.visible = false
+			operators.append(worker)
+		else:
+			operators.append(null)
+
+
+## Una estación de trabajo: una mesa de acero sobre la banda con su herramienta (balanza, cuchillo o empaque).
+func _station_mesh(mb: MeshBuilder, si: int) -> void:
+	var steel := Palette.color("zinc")
+	mb.add_box(Vector3(0.95, 0.04, 0.2), Vector3(0, BELT_TOP + 0.02, -0.48), steel, Vector3.ZERO, ArtMaterials.Kind.STEEL)
+	match si:
+		0:
+			# Balanza de la recepción.
+			mb.add_box(Vector3(0.32, 0.08, 0.26), Vector3(0.3, BELT_TOP + 0.08, -0.46), _gray)
+			mb.add_box(Vector3(0.18, 0.12, 0.04), Vector3(0.3, BELT_TOP + 0.18, -0.58), _dark)
+		1, 2:
+			# Tabla y cuchillo.
+			mb.add_box(Vector3(0.34, 0.03, 0.18), Vector3(0.28, BELT_TOP + 0.06, -0.46), Palette.color("blanco_hueso"))
+			mb.add_box(Vector3(0.24, 0.01, 0.03), Vector3(0.28, BELT_TOP + 0.085, -0.46), _gray, Vector3.ZERO, ArtMaterials.Kind.STEEL)
+		_:
+			# Cajas plegadas para empacar.
+			for k in 3:
+				mb.add_box(Vector3(0.36, 0.03, 0.24), Vector3(0.28, BELT_TOP + 0.06 + k * 0.035, -0.46), Palette.color("madera_clara"))
+
+
+## La máquina de la especie, en gris: un cuerpo que monta sobre la banda con su ventana y su tapa que sube y baja.
+func _machine_mesh(mb: MeshBuilder) -> void:
+	var body := data.machine_color
+	mb.add_box(Vector3(1.4, 0.55, 1.2), Vector3(0, 0.28, 0), body.darkened(0.25))
+	mb.add_box(Vector3(0.22, 1.3, 1.2), Vector3(-0.62, 1.2, 0), body)
+	mb.add_box(Vector3(0.22, 1.3, 1.2), Vector3(0.62, 1.2, 0), body)
+	mb.add_box(Vector3(1.46, 0.25, 1.24), Vector3(0, 1.95, 0), body.darkened(0.1))
+	mb.add_box(Vector3(0.5, 0.36, 0.04), Vector3(0, 1.62, 0.6), Palette.color("azul_noche"), Vector3.ZERO, ArtMaterials.Kind.GLASS)
+	# Una fila de latas o frascos del producto a un lado (lo que hace la máquina).
+	for k in 4:
+		mb.add_cylinder(0.07, 0.12, Vector3(0.95 + k * 0.17, BELT_TOP + 0.08, -0.5), data.product_color)
+	mb.add_box(Vector3(0.8, 0.04, 0.22), Vector3(1.2, BELT_TOP + 0.01, -0.5), Palette.color("zinc"), Vector3.ZERO, ArtMaterials.Kind.STEEL)
+
+
+func _make_icon() -> MeshInstance3D:
+	# Un reloj (disco con dos manecillas): "no da abasto"; el mismo disco sirve de fondo a la caja llena.
+	var mb := MeshBuilder.new()
+	mb.add_cylinder(0.1, 0.02, Vector3.ZERO, Palette.color("naranja_pez"), Vector3(PI * 0.5, 0, 0))
+	mb.add_box(Vector3(0.016, 0.07, 0.01), Vector3(0, 0.03, 0.012), Palette.color("blanco_hueso"))
+	mb.add_box(Vector3(0.05, 0.016, 0.01), Vector3(0.02, 0, 0.012), Palette.color("blanco_hueso"))
+	var mi := mb.commit_to(self, "Icon")
+	remove_child(mi)
+	mi.visible = false
+	return mi
+
+
+func _build_cold_room() -> void:
+	cold_spot = PlantSpot.new()
+	cold_spot.name = "ColdRoom"
+	cold_spot.kind = "cold"
+	cold_spot.line = line
+	cold_spot.position = Vector3(COLD_X, 0, 0)
+	cold_spot.collision_layer = LAYER_WORLD | LAYER_USABLE
+	cold_spot.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(2.4, 2.6, 2.4)
+	shape.shape = box
+	shape.position = Vector3(0, 1.3, 0)
+	cold_spot.add_child(shape)
+	add_child(cold_spot)
+	var mb := MeshBuilder.new()
+	mb.add_box(Vector3(2.4, 2.6, 2.4), Vector3(0, 1.3, 0), Palette.color("blanco_nordico"))
+	mb.add_box(Vector3(1.0, 1.9, 0.05), Vector3(0, 0.95, 1.21), Palette.color("zinc"), Vector3.ZERO, ArtMaterials.Kind.STEEL)
+	mb.add_box(Vector3(0.06, 0.3, 0.06), Vector3(0.38, 1.0, 1.26), _dark)
+	# La boca por donde entran las cajas desde el empaque.
+	mb.add_box(Vector3(0.05, 0.5, 0.6), Vector3(-1.21, BELT_TOP + 0.2, 0), _dark)
+	mb.commit_to(cold_spot, "Model")
+	cold_label = Label3D.new()
+	cold_label.name = "Label"
+	cold_label.position = Vector3(0, 2.3, 1.24)
+	ArtText.apply(cold_label, ArtText.Size.HINT, 2.3)
+	cold_spot.add_child(cold_label)
+	cold_icon = _make_icon()
+	cold_icon.position = Vector3(-0.95, 2.25, 1.26)
+	cold_spot.add_child(cold_icon)
+
+
+func _build_board() -> void:
+	board = PlantSpot.new()
+	board.name = "Board"
+	board.kind = "board"
+	board.line = line
+	board.position = Vector3(BELT_X0 - 0.6, 0, 1.25)
+	board.collision_layer = LAYER_WORLD | LAYER_USABLE
+	board.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.3, 1.0, 0.12)
+	shape.shape = box
+	shape.position = Vector3(0, 1.45, 0)
+	board.add_child(shape)
+	add_child(board)
+	var mb := MeshBuilder.new()
+	mb.add_box(Vector3(1.3, 1.0, 0.06), Vector3(0, 1.45, 0), Palette.color("azul_panel"))
+	mb.add_box(Vector3(1.38, 0.06, 0.08), Vector3(0, 1.98, 0), Palette.color("dorado_moneda"))
+	for x in [-0.55, 0.55]:
+		mb.add_box(Vector3(0.06, 1.0, 0.06), Vector3(x, 0.5, 0), _dark)
+	mb.commit_to(board, "Model")
+	var label := Label3D.new()
+	label.name = "Label"
+	label.text = tr("SIGN_LINE") % [line + 1, tr(data.name_key)]
+	label.position = Vector3(0, 1.62, 0.05)
+	ArtText.apply(label, ArtText.Size.BUBBLE, 1.2)
+	board.add_child(label)
+	var sub := Label3D.new()
+	sub.name = "Sub"
+	sub.text = tr("BOARD_UPGRADES")
+	sub.position = Vector3(0, 1.3, 0.05)
+	ArtText.apply(sub, ArtText.Size.NEAR, 1.2)
+	sub.modulate = Palette.color("dorado_moneda")
+	board.add_child(sub)
+
+
+## La lona que tapa una línea cerrada y el letrero con el precio de su puerta (que también se usa).
+func _build_tarp() -> void:
+	tarp = Node3D.new()
+	tarp.name = "Tarp"
+	add_child(tarp)
+	var mb := MeshBuilder.new()
+	var length := BELT_X1 - BELT_X0
+	mb.add_box(Vector3(length + 0.3, 0.06, BELT_DEPTH + 0.5), Vector3((BELT_X0 + BELT_X1) * 0.5, BELT_TOP + 0.1, 0), Palette.color("ocre_nordico"))
+	mb.add_box(Vector3(1.7, 2.1, 1.5), Vector3(STATION_X[data.machine_station], 1.05, 0), Palette.color("ocre_nordico"))
+	mb.commit_to(tarp, "Model")
+	door = PlantSpot.new()
+	door.name = "Door"
+	door.kind = "door"
+	door.line = line
+	door.position = board.position
+	door.collision_layer = LAYER_WORLD | LAYER_USABLE
+	door.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.4, 1.2, 0.14)
+	shape.shape = box
+	shape.position = Vector3(0, 1.45, 0.02)
+	door.add_child(shape)
+	tarp.add_child(door)
+	var sign_mb := MeshBuilder.new()
+	sign_mb.add_box(Vector3(1.4, 1.2, 0.05), Vector3(0, 1.45, 0.06), Palette.color("rojo_falu"))
+	sign_mb.commit_to(door, "Model")
+	var label := Label3D.new()
+	label.name = "Label"
+	label.position = Vector3(0, 1.5, 0.1)
+	ArtText.apply(label, ArtText.Size.BUBBLE, 1.3)
+	door.add_child(label)
+
+
+func _build_tray_meshes() -> void:
+	var tray_color := Palette.color("blanco_nordico")
+	var fish_mb := MeshBuilder.new()
+	fish_mb.add_box(TRAY_SIZE, Vector3(0, TRAY_SIZE.y * 0.5, 0), tray_color)
+	var species := data.species
+	var fish_color: Color = species.color if species else _gray
+	var n := maxi(data.tray_fish, 1)
+	for k in n:
+		var z := lerpf(-0.11, 0.11, float(k) / maxf(n - 1, 1))
+		fish_mb.add_capsule_rotated(0.035, 0.3, Vector3(0.02 * (k % 2), TRAY_SIZE.y + 0.035, z), fish_color, Vector3(0, 0, PI * 0.5))
+	_fish_mesh = fish_mb.commit()
+	var product_mb := MeshBuilder.new()
+	product_mb.add_box(TRAY_SIZE, Vector3(0, TRAY_SIZE.y * 0.5, 0), tray_color)
+	for i in 3:
+		for k in 2:
+			product_mb.add_cylinder(0.06, 0.1, Vector3(-0.14 + i * 0.14, TRAY_SIZE.y + 0.05, -0.07 + k * 0.14), data.product_color)
+	_product_mesh = product_mb.commit()
+
+
+# --- Cada cuadro ----------------------------------------------------------------
+
+## Pone todo como dice el modelo (lo llama la finca al abrir la línea, al contratar y al comprar).
+func refresh() -> void:
+	var p := _plant()
+	var open := p != null and p.lines[line].open
+	visible = true
+	for si in stations.size():
+		stations[si].visible = open
+		stations[si].collision_layer = (LAYER_WORLD | LAYER_USABLE if stations[si].machine else LAYER_USABLE) if open else 0
+		if operators[si]:
+			operators[si].visible = open and p.lines[line].stations[si].operator
+	board.visible = open
+	board.collision_layer = (LAYER_WORLD | LAYER_USABLE) if open else 0
+	if not open and tarp == null:
+		_build_tarp()
+	if tarp:
+		tarp.visible = not open
+		door.collision_layer = (LAYER_WORLD | LAYER_USABLE) if not open else 0
+		if not open:
+			var label := door.get_node("Label") as Label3D
+			label.text = tr("SIGN_DOOR") % [line + 1, tr(data.name_key), GameState.format_money(data.door_cost())]
+	_update_signs()
+
+
+func _process(delta: float) -> void:
+	var p := _plant()
+	if p == null or not p.lines[line].open:
+		return
+	_update_trays(p, delta)
+	_update_machine(p, delta)
+	_update_signs()
+
+
+func _update_trays(p: Plant, delta: float) -> void:
+	var seen := {}
+	var st_list: Array = p.lines[line].stations
+	for si in st_list.size():
+		var st: Plant.Station = st_list[si]
+		var after_machine := si > data.machine_station or (si == data.machine_station and st.finished)
+		if st.busy():
+			_place_tray(st.tray, Vector3(STATION_X[si], BELT_TOP, 0), after_machine, delta, seen)
+		for k in st.queue.size():
+			var x := STATION_X[si] - QUEUE_START - QUEUE_STEP * k
+			_place_tray(st.queue[k], Vector3(x, BELT_TOP, 0), si > data.machine_station, delta, seen)
+	for id in _tray_nodes.keys():
+		if not seen.has(id):
+			var node: MeshInstance3D = _tray_nodes[id]
+			node.visible = false
+			_pool.append(node)
+			_tray_nodes.erase(id)
+
+
+func _place_tray(tray: Dictionary, target: Vector3, product: bool, delta: float, seen: Dictionary) -> void:
+	var id := int(tray.get("id", 0))
+	seen[id] = true
+	var node: MeshInstance3D = _tray_nodes.get(id)
+	if node == null:
+		node = _pool.pop_back() if not _pool.is_empty() else null
+		if node == null:
+			node = MeshInstance3D.new()
+			node.name = "Tray"
+			add_child(node)
+		node.visible = true
+		# Las bandejas nuevas entran por el comienzo de la banda (las del mayorista) o aparecen en su lugar.
+		node.position = Vector3(minf(target.x, BELT_X0 + 0.3), target.y, target.z) if target.x < STATION_X[0] else target
+		_tray_nodes[id] = node
+	node.mesh = _product_mesh if product else _fish_mesh
+	node.position = node.position.move_toward(target, TRAY_SPEED * delta)
+
+
+func _update_machine(p: Plant, _delta: float) -> void:
+	var st: Plant.Station = p.lines[line].stations[data.machine_station]
+	var y := 1.45
+	if st.busy() and not st.finished:
+		# La tapa baja mientras trabaja y sube de golpe al terminar cada bandeja.
+		y = 1.45 - 0.35 * absf(sin(st.progress * PI * 2.0))
+	machine_lid.position.y = lerpf(machine_lid.position.y, y, 0.3)
+	for si in operators.size():
+		var worker := operators[si]
+		if worker and worker.visible:
+			var busy: bool = p.lines[line].stations[si].busy() and not p.lines[line].stations[si].finished
+			worker.position.y = 0.03 * absf(sin(Time.get_ticks_msec() * 0.008 + si)) if busy else 0.0
+
+
+## Los letreros: "Sin operario" (gris), "No da abasto" (naranja con un reloj) y el cuarto frío.
+func _update_signs() -> void:
+	var p := _plant()
+	if p == null:
+		return
+	var slow := p.slow_station(line)
+	for si in stations.size():
+		var st: Plant.Station = p.lines[line].stations[si]
+		var status := station_status[si]
+		var icon := station_icons[si]
+		if si == slow:
+			status.text = tr("SIGN_SLOW")
+			status.modulate = UIStyle.bad(Palette.color("naranja_pez"))
+			icon.visible = true
+		elif not st.machine and not st.operator:
+			status.text = tr("SIGN_NO_OPERATOR")
+			status.modulate = Palette.color("blanco_hueso").darkened(0.15)
+			icon.visible = false
+		else:
+			status.text = ""
+			icon.visible = false
+	var cap := p.cold_capacity(line)
+	var count := p.lines[line].cold.size()
+	if p.cold_full(line):
+		cold_label.text = tr("SIGN_COLD_FULL")
+		cold_label.modulate = UIStyle.bad(Palette.color("naranja_pez"))
+		cold_icon.visible = true
+	else:
+		cold_label.text = "%s  %d/%d" % [tr("SIGN_COLD_ROOM"), count, cap]
+		cold_label.modulate = Palette.color("blanco_hueso")
+		cold_icon.visible = false
+
+
+## Dónde se pone el jugador para trabajar una estación (para la flecha y las pruebas), en coordenadas globales.
+func work_spot(si: int) -> Vector3:
+	return to_global(Vector3(STATION_X[si], 0, 1.0))
