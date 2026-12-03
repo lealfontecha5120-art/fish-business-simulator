@@ -342,3 +342,90 @@ Ronda 3 (la última): **no pasó** (tres medios y siete bajos). Como era la últ
 - Escuchar en el PC los sonidos de Kenney, que se eligieron por su nombre y sus medidas (sin oírlos).
 - Escuchar la mezcla en el PC, con parlantes y con audífonos.
 - Música: si aparece cumbia libre (CC-BY, sin "NC") de buena calidad, cambiarla por la del generador.
+
+## Bloque de gráficos y rendimiento (G0 a G9)
+
+Se hizo antes que los Pasos 5 a 11 (así lo pidió el equipo): primero que el juego corra parejo en los PCs de los
+jugadores y se vea lo mejor posible, después el resto de la fase sobre esa base. Sus decisiones empiezan en la
+D-221 (de la D-196 a la D-220 quedan para los Pasos 5 a 11).
+
+### Metas
+| Equipo | Meta |
+|---|---|
+| PC mínimo (GTX 1050, 1080p, calidad Media) | 60 FPS de promedio y el 1 % más lento por encima de 45 |
+| Steam Deck (1280×800, su propio nivel) | 40 FPS estables |
+| Calidad Baja | jugable a 720p con gráficos integrados (Intel UHD 620 o Radeon Vega 8) |
+| Sin tirones | ningún cuadro de más de 50 ms al entrar a una zona ni la primera vez que aparece un efecto |
+| En el servidor | llamadas de dibujo: ninguna escena más de 10 % sobre la línea base de G0 ni por encima de 450; CPU del juego por cuadro (proceso + física): que no suba; memoria de video: que no suba más de 15 % |
+
+### Cómo se mide en el bloque
+- `tools/arte/medir.sh [salida] [dibujo|carga|todo]`: además de `tests/benchmark.tscn` (llamadas de dibujo de la plaza "calle" y "llena" y del barrio, en Forward+ y OpenGL, Media y Baja), con `carga` o `todo` corre `tests/medir_carga.tscn` en los 9 lugares, con ventana y sin dibujar (D-221). `tools/arte/tabla_medicion.py` arma las tablas (y la comparación antes → después con dos archivos).
+- `tests/medir_efectos.tscn` (G2): en el barrio cuenta las compilaciones de sombreadores y el cuadro más lento la primera vez que aparece cada cosa (una vuelta mirando alrededor, el pescado, un cliente, los destellos, el confeti, el dinero que sube, la flecha, el contorno, las manos y la lluvia).
+- `tests/medir_dibujo.tscn` (G3): de qué se componen las llamadas de dibujo (piezas a la vista, con sombra, transparentes y mallas repetidas).
+- Capturas: `tools/arte/capturas_estilo.sh` (zonas en 4 condiciones, interiores de día y de noche y, desde G0, el trabajo en primera persona: tabla, carretilla y vitrina) y `tools/arte/capturas_menus.sh` (la interfaz). Las de cada paso quedan en `docs/arte/antes_despues/fase12/<paso>/`.
+- Los FPS de verdad se miden en el PC con la **Prueba de rendimiento** (G1, `docs/arte/medir_fps.md`).
+
+### G0: línea base y diagnóstico ✅
+Medido sobre el código del Paso 4 con la medición ampliada (D-221), en el servidor (dibujo por software:
+`llvmpipe`). Todo queda en `docs/arte/antes_despues/fase12/G0/` (`medicion.txt` y las capturas).
+
+#### Medición
+| Escena | Renderizador | Calidad | Llamadas de dibujo (sombras) | Objetos | Triángulos | Memoria de video (MB) | Objetos del motor | FPS en el servidor |
+|---|---|---|---|---|---|---|---|---|
+| plaza calle | Forward+ | medio | 254 (116) | 914 | 224.301 | 312 | 4.311 | 2,4 |
+| plaza calle | Forward+ | bajo | 177 (39) | 835 | 189.554 | 248 | 4.311 | 3,8 |
+| plaza llena | Forward+ | medio | 310 (155) | 1.156 | 279.928 | 317 | 4.746 | 2,3 |
+| barrio calle | Forward+ | medio | 248 (116) | 915 | 194.000 | 306 | 3.880 | 2,6 |
+| barrio calle | Forward+ | bajo | 170 (38) | 836 | 126.750 | 242 | 3.885 | 3,9 |
+| plaza calle | OpenGL | medio | 258 (0) | 914 | 224.429 | 77 | 4.304 | 2,6 |
+| plaza calle | OpenGL | bajo | 179 (0) | 835 | 189.682 | 56 | 4.304 | 10,2 |
+| plaza llena | OpenGL | medio | 314 (0) | 1.156 | 280.056 | 81 | 4.739 | 2,1 |
+| barrio calle | OpenGL | medio | 253 (0) | 915 | 194.128 | 68 | 3.873 | 3,2 |
+
+Carga y tirones (con ventana, en el servidor; compilaciones "al dibujar / al preparar la escena": las de al dibujar son los tirones de la primera vez):
+
+| Lugar | Carga (s) | Congelado más largo (ms) | Compilaciones al cargar | Al entrar (2 s) | En 60 s de juego | Memoria de video (MB) | Nodos |
+|---|---|---|---|---|---|---|---|
+| barrio | 11,20 | — | 16 / 35 | 0 / 0 | 1 / 1 | 306 | 1.027 |
+| plaza | 10,63 | — | 16 / 29 | 0 / 0 | 1 / 1 | 314 | 1.369 |
+| giron | 9,10 | — | 15 / 29 | 0 / 0 | 1 / 1 | 317 | 1.311 |
+| floridablanca | 10,45 | — | 16 / 29 | 0 / 0 | 1 / 1 | 307 | 1.109 |
+| noruega | 12,64 | — | 20 / 37 | 0 / 0 | 1 / 1 | 308 | 1.193 |
+| local | 9,18 | — | 12 / 32 | 0 / 0 | 0 / 0 | 632 | 888 |
+| pescaderia | 13,10 | — | 15 / 40 | 0 / 0 | 14 / 40 | 668 | 1.093 |
+| casa | 7,69 | — | 8 / 24 | 0 / 0 | 0 / 0 | 617 | 706 |
+| local_plaza | 6,89 | — | 8 / 24 | 0 / 0 | 0 / 0 | 624 | 622 |
+
+CPU del juego por cuadro, sin dibujar (`--headless`, 60 s a velocidad normal):
+
+| Lugar | Carga (s) | Congelado más largo (ms) | Promedio (ms) | 1 % más lento (ms) | Peor cuadro (ms) | Cuadros de más de 50 ms (al entrar / en 60 s) |
+|---|---|---|---|---|---|---|
+| barrio | 0,37 | — | 0,53 | 1,2 | 21,8 | 0 / 0 |
+| plaza | 0,46 | — | 0,87 | 2,9 | 43,0 | 0 / 0 |
+| giron | 0,49 | — | 0,63 | 2,1 | 27,2 | 0 / 0 |
+| floridablanca | 0,31 | — | 0,90 | 3,3 | 31,4 | 0 / 0 |
+| noruega | 0,34 | — | 0,86 | 3,5 | 30,3 | 0 / 0 |
+| local | 0,15 | — | 0,32 | 0,8 | 3,8 | 0 / 0 |
+| pescaderia | 0,29 | — | 1,61 | 3,5 | 26,7 | 0 / 0 |
+| casa | 0,16 | — | 0,27 | 0,6 | 1,0 | 0 / 0 |
+| local_plaza | 0,11 | — | 0,29 | 0,7 | 2,7 | 0 / 0 |
+
+Qué dice:
+- **CPU del juego**: muy poca, de 0,3 a 1,6 ms por cuadro (la pescadería es la más cargada, con la gente
+  comprando); ningún cuadro de más de 50 ms ni al entrar ni en un minuto de juego. A 60 FPS hay 16,7 ms por
+  cuadro: el juego depende de la tarjeta de video, no del procesador.
+- **Tirones**: casi todas las compilaciones de sombreadores se hacen al cargar; al entrar (2 s), ninguna. En el
+  minuto de juego aparece 1 en las zonas y **14 en la pescadería** (lo que sale después: clientes, la venta, los
+  efectos): ahí estaban los tirones de la primera vez.
+- **Memoria de video**: las zonas usan unos 310 MB y los interiores el doble (620 a 670 MB).
+- **Llamadas de dibujo**: la plaza llena, 310 (155 de sombras) de 450. De qué se componen (`tests/medir_dibujo.tscn`,
+  plaza llena en Media): 94 superficies a la vista (34 de gente, 12 de pescado) y 90 que proyectan sombra, 58 de
+  ellas las cápsulas que dan la sombra de cada persona; con los 4 cortes de la sombra del sol, cada una se dibuja
+  hasta 4 veces.
+- **Carga**: en el servidor tarda de 7 a 13 s con ventana (el dibujo por software compila despacio) y de 0,1 a 0,5 s
+  sin dibujar; mientras carga, la imagen queda congelada.
+
+#### Capturas
+`docs/arte/antes_despues/fase12/G0/`: las 5 zonas en 4 condiciones (día, amanecer, lluvia y noche) con 6 vistas
+(puesto, mayorista, calle, tercera persona y, nuevas, trabajando en la tabla y la carretilla), los 4 interiores de día
+y de noche (con la vitrina de la pescadería) y la interfaz.
