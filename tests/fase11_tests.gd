@@ -428,8 +428,10 @@ func _test_quality_settings() -> void:
 	var before := int(Settings.get_value("quality"))
 	Settings.values["quality"] = Settings.Quality.MEDIUM
 	Settings.apply_world_quality()
-	check(sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS and sun.directional_shadow_blend_splits
-		and is_equal_approx(sun.directional_shadow_max_distance, 45.0), "Media: 4 cortes de sombra a 45 m")
+	# Desde la Fase 12 (G3, D-230) Media usa 2 cortes (antes 4): el primero, de 9 m, deja nítidos el puesto y la fila.
+	check(sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS and sun.directional_shadow_blend_splits
+		and is_equal_approx(sun.directional_shadow_max_distance, 45.0) and is_equal_approx(sun.directional_shadow_split_1, 0.2),
+		"Media: 2 cortes de sombra a 45 m, el primero de 9 m (G3)")
 	check(get_viewport().msaa_3d == Viewport.MSAA_2X, "Media: MSAA 2x en la vista")
 	Settings.values["quality"] = Settings.Quality.LOW
 	Settings.apply_world_quality()

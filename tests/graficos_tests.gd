@@ -891,14 +891,17 @@ func _test_light_and_color() -> void:
 		GameState.weather = GameState.Weather.SUNNY
 		site.day_cycle.apply_weather()
 		if zone == "noruega":
+			# El letrero muestra la primera línea y debajo, más pequeña, la segunda (ArtText: un "SubLine").
 			for key in ["WHOLESALE_SIGN_NORWAY", "ZONE_SIGN_NORWAY"]:
-				var found: Label3D = null
-				for label: Label3D in site.find_children("*", "Label3D", true, false):
-					if label.text == key:
-						found = label
 				var lines := tr(key).split("\n")
-				check(found != null and lines.size() == 2 and lines[0].begins_with("FISKE") and lines[1].length() > 3,
-					"el letrero %s sigue en noruego y tiene una línea en el idioma del jugador (%s)" % [key, tr(key).replace("\n", " / ")])
+				var sub: Label3D = null
+				for label: Label3D in site.find_children("*", "Label3D", true, false):
+					if label.text == lines[0] and label.get_node_or_null("SubLine") is Label3D:
+						sub = label.get_node("SubLine") as Label3D
+				check(lines.size() == 2 and lines[0].begins_with("FISKE") and sub != null and sub.text == lines[1]
+					and lines[1].length() > 3,
+					"el letrero %s sigue en noruego y debajo dice qué es en el idioma del jugador (%s)" % [key,
+						tr(key).replace("\n", " / ")])
 		site.queue_free()
 		GameState.game_active = false
 		await get_tree().process_frame
@@ -1123,7 +1126,14 @@ func _test_gfx_panel() -> void:
 				no_hint.append("%s (%s)" % [key, loc])
 	TranslationServer.set_locale("es")
 	check(no_hint.is_empty(), "calidad, ventana, sincronización, límite de FPS, escala, escalado y campo de visión tienen su ayuda en los dos idiomas %s" % [no_hint])
-	check(not options._help.visible, "en la Steam Deck al 120 % Opciones no muestra la línea de ayuda (no cabe)")
+	# En la Steam Deck al 120 % Opciones todavía va a lo ancho (y cabe con la línea, como se comprobó arriba); con el
+	# texto más grande pasa a una columna y la línea se esconde (no cabría).
+	check(options._help.visible == (options.get_viewport_rect().size.x >= OptionsMenu.WIDE_LAYOUT_WIDTH),
+		"la línea de ayuda de Opciones solo sale con la vista ancha")
+	root.content_scale_factor = 1.4
+	await get_tree().process_frame
+	options._fit_layout()
+	check(not options._help.visible, "con el texto al 140 % en la Steam Deck Opciones no muestra la línea (no cabría)")
 	root.size = Vector2i(1920, 1080)
 	root.content_scale_factor = 1.0
 	await get_tree().process_frame

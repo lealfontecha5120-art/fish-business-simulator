@@ -28,8 +28,9 @@ var _graphics_button: Button
 var _access: OptionsMenu
 var _grid: GridContainer
 var _panel: Control
-## Ayuda corta de la opción de pantalla enfocada o señalada (G8). Solo con la vista ancha (PC a 1080p): en la
-## Steam Deck con el texto al 120 % no cabe una línea más, y allí queda el globo del ratón.
+## Ayuda corta de la opción de pantalla enfocada o señalada (G8). Solo con la vista ancha (en el PC y en la Steam
+## Deck hasta el texto al 120 %): con el texto más grande Opciones pasa a una columna y no cabe una línea más; ahí
+## queda el globo del ratón.
 var _help: Label
 var _controls_button: Button
 var _access_button: Button

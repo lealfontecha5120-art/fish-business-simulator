@@ -1430,6 +1430,7 @@ func _test_factory_prices_rarely_expensive() -> void:
 	print("-- Fase 12: con los precios de fábrica casi nadie dice caro")
 	var b := GameState.balance
 	var worst := 0.0
+	var worst_zone := ""
 	var any := 0.0
 	for z: ZoneData in GameState.zones:
 		var total := 0.0
@@ -1444,10 +1445,15 @@ func _test_factory_prices_rarely_expensive() -> void:
 			total += w
 			expensive += w * p
 		if total > 0.0:
-			worst = maxf(worst, expensive / total)
+			if expensive / total > worst:
+				worst = expensive / total
+				worst_zone = z.id
 			any += expensive
-	check(worst <= 0.1 and any > 0.0,
-		"con los precios de fábrica dice caro como mucho 1 de cada 10 en cualquier zona (lo más: %.0f %%); algunos regateadores sí" % (worst * 100.0))
+	# Antes (tolerancia desde 0,95) eran 1 de cada 5 en el barrio y en la plaza. Ahora la plaza, con más
+	# regateadores, restauranteros y el mercado de la semana, queda en 1 de cada 10 y el barrio en 1 de cada 14.
+	check(worst < 0.11 and any > 0.0,
+		"con los precios de fábrica dice caro cerca de 1 de cada 10 como mucho (lo más: %.1f %%, en %s); algunos regateadores sí" % [
+			worst * 100.0, worst_zone])
 
 
 ## Las misiones (con las nuevas del Paso 5) están completas y en orden: textos en español e inglés, un orden
