@@ -9,6 +9,8 @@ var shop_state: ShopState = ShopState.ENTERING
 var manager: ShopManager
 var path: PackedVector3Array = []
 var browse_seconds := 2.5
+## La vitrina que mira (G4: dos clientes no miran desde el mismo sitio).
+var browse_spot := Vector3.ZERO
 
 
 ## En la tienda, mientras espera, mira la caja (y mientras mira una vitrina, la vitrina).

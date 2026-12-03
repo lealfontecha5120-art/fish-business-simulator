@@ -41,6 +41,14 @@ var haggle_full := 0.0
 var _decided := false
 var _label: Label3D
 var _say_key := ""
+## Carril propio por la acera (z al aparecer). Junto a la fila se corre hacia las fachadas para no atravesar
+## a quien espera (G4) y después vuelve a su carril.
+var lane_z := NAN
+## Paso al frente de quien espera en la fila mientras alguien pasa por detrás (G4; solo el dibujo).
+var _step_forward := 0.0
+var _model: Node3D
+## Rapidez del paso al costado y del paso al frente (m/s).
+const SIDE_STEP_SPEED := 1.2
 
 
 func _ready() -> void:
@@ -52,19 +60,26 @@ func _ready() -> void:
 		_label = NpcVisuals.build(self, ctype.color, ctype.hat, ctype.hat_color, model, ctype.id)
 	else:
 		_label = NpcVisuals.build(self, Color(0.6, 0.6, 0.6), CustomerType.Hat.NONE, Color.WHITE)
+	_model = get_node_or_null("Model") as Node3D
 
 
 func _physics_process(delta: float) -> void:
 	match state:
 		State.WALKING:
 			position.x += walk_direction * speed * delta
+			_keep_lane(delta)
 			if not _decided and signf(position.x - decision_x) == walk_direction:
 				_decided = true
 				if spawner:
 					spawner.on_customer_decide(self)
 			_check_end_of_street()
 		State.TO_QUEUE, State.WAITING, State.HAGGLING:
-			position = position.move_toward(queue_target, speed * delta)
+			var target := queue_target
+			# Camino a su puesto: si hay gente de la fila en medio, pasa por detrás de ella (G4).
+			if state == State.TO_QUEUE and spawner and absf(position.x - queue_target.x) > 0.4 \
+					and spawner.queue_member_near(self, position.x):
+				target.z = spawner.pass_lane_z()
+			position = position.move_toward(target, speed * delta)
 			if state == State.TO_QUEUE and position.distance_to(queue_target) < 0.05:
 				state = State.WAITING
 			# La paciencia empieza a bajar desde que hace la fila (no mientras espera que el
@@ -75,8 +90,35 @@ func _physics_process(delta: float) -> void:
 				spawner.on_customer_gave_up(self)
 		State.LEAVING:
 			position.x += walk_direction * speed * delta
+			_keep_lane(delta)
 			_check_end_of_street()
+	_step_aside(delta)
 	_update_label()
+
+
+## Camina por su carril, salvo junto a la fila: ahí pasa por detrás de quien espera (G4).
+func _keep_lane(delta: float) -> void:
+	if spawner == null:
+		return
+	if is_nan(lane_z):
+		lane_z = position.z
+	var target := spawner.pass_lane_z() if spawner.queue_member_near(self, position.x) else lane_z
+	position.z = move_toward(position.z, target, SIDE_STEP_SPEED * delta)
+
+
+## Quien espera en la fila da un paso corto al frente mientras alguien pasa por detrás (solo se mueve el
+## dibujo: la cápsula y el punto donde se le entrega el pescado no cambian).
+func _step_aside(delta: float) -> void:
+	if _model == null or spawner == null:
+		return
+	var want := 0.0
+	if state == State.WAITING and spawner.passer_near(self):
+		want = spawner.step_forward()
+	if want == 0.0 and _step_forward == 0.0:
+		return
+	_step_forward = move_toward(_step_forward, want, SIDE_STEP_SPEED * 0.5 * delta)
+	# Hacia la carretilla en el mundo (quien espera mira la carretilla en diagonal: no sirve su "adelante").
+	_model.position = global_transform.basis.inverse() * (spawner.toward_cart() * _step_forward)
 
 
 func _check_end_of_street() -> void:

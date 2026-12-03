@@ -161,6 +161,91 @@ func _update_queue_targets() -> void:
 		queue[i].queue_target = Vector3(_cart_x() + i * queue_spacing, walk_y, sidewalk_z)
 
 
+# --- Pasar junto a la fila (G4) --------------------------------------------
+# La fila está sobre el carril de la acera: antes la gente que pasaba (y quien iba a su puesto o se iba)
+# atravesaba a quien esperaba. Ahora pasan por detrás, hacia las fachadas, tan lejos como deje la zona
+# (se mide una vez con la física), y quien espera da un paso corto al frente. No cambia la fila ni dónde se
+# entrega el pescado.
+
+## Hasta dónde se corre (m) quien pasa, si hay espacio, y cuánto puede dar de paso al frente quien espera.
+const PASS_OFFSET_MAX := 0.6
+const PASS_STEP_MAX := 0.22
+## Distancia en X a la que se empieza a correr (antes de llegar a la persona de la fila).
+const PASS_REACH := 1.6
+## Separación (m) entre los centros de quien pasa y quien espera para que no se toquen.
+const PASS_CLEARANCE := 0.55
+
+var _pass_offset := -1.0
+
+
+## Z del carril para pasar por detrás de la fila (del lado contrario a la carretilla).
+func pass_lane_z() -> float:
+	return sidewalk_z - toward_cart().z * pass_offset()
+
+
+## Dirección (en Z) de la fila hacia la carretilla.
+func toward_cart() -> Vector3:
+	var cart_z := cart.global_position.z if cart and cart.is_inside_tree() else sidewalk_z - 1.0
+	return Vector3(0, 0, -1.0 if cart_z < sidewalk_z else 1.0)
+
+
+## Cuánto se corre quien pasa (se mide la primera vez: hasta PASS_OFFSET_MAX sin tocar fachadas ni bancas).
+func pass_offset() -> float:
+	if _pass_offset < 0.0:
+		_pass_offset = _measure_pass_offset()
+	return _pass_offset
+
+
+## Paso al frente de quien espera para que quien pasa no lo toque (lo que falte del carril).
+func step_forward() -> float:
+	return clampf(PASS_CLEARANCE - pass_offset(), 0.0, PASS_STEP_MAX)
+
+
+func _measure_pass_offset() -> float:
+	if not is_inside_tree():
+		return 0.0
+	var space := get_world_3d().direct_space_state
+	var shape := CapsuleShape3D.new()
+	shape.radius = 0.25
+	shape.height = 1.5
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.collision_mask = 1
+	var x0 := _cart_x() - PASS_REACH - 1.0
+	var x1 := _cart_x() + queue_spacing * maxi(GameState.balance.max_queue - 1, 0) + PASS_REACH + 1.0
+	var offset := PASS_OFFSET_MAX
+	while offset > 0.05:
+		var free := true
+		var x := x0
+		while x <= x1 and free:
+			query.transform = Transform3D(Basis.IDENTITY, Vector3(x, walk_y + 0.85, sidewalk_z - toward_cart().z * offset))
+			free = space.intersect_shape(query, 1).is_empty()
+			x += 0.25
+		if free:
+			return offset
+		offset -= 0.05
+	return 0.0
+
+
+## ¿Hay alguien de la fila (parado o regateando) cerca de x, que no sea `c`?
+func queue_member_near(c: Customer, x: float) -> bool:
+	for other in queue:
+		if other != c and other.state != Customer.State.TO_QUEUE and absf(other.position.x - x) < PASS_REACH \
+				and absf(other.position.z - sidewalk_z) < 0.4:
+			return true
+	return false
+
+
+## ¿Pasa alguien por detrás de `c` (que espera en la fila)?
+func passer_near(c: Customer) -> bool:
+	for other in customers:
+		if other != c and is_instance_valid(other) and other.state in [Customer.State.WALKING, Customer.State.LEAVING, \
+				Customer.State.TO_QUEUE] and absf(other.position.x - c.position.x) < 0.9 \
+				and (other.position.z - c.position.z) * -toward_cart().z > 0.1:
+			return true
+	return false
+
+
 ## Unidades disponibles de una especie (carretilla + tabla) que no están ya pedidas.
 ## Pescado de esa especie que queda para nuevos pedidos (solo cuenta el de calidad que
 ## acepta el cliente: un cliente exigente no hace fila por pescado que va a rechazar).

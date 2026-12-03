@@ -101,6 +101,7 @@ static func build(body: CollisionObject3D, color: Color, hat: int, hat_color: Co
 		look.shirt = color
 		look.hat = hat
 		look.hat_color = hat_color
+		vary(look, style)
 		var person := build_person(body, look)
 		top = person.get_meta(&"top", BASE_HEIGHT)
 	# El globo va justo encima de lo más alto de la persona (cabeza, gorra o gorro de chef).
@@ -123,6 +124,39 @@ static func build(body: CollisionObject3D, color: Color, hat: int, hat_color: Co
 	return label
 
 
+## Variantes de gorro de cada tipo de cliente (G4): probabilidad de llevarlo y colores (el primero es el del
+## tipo). Antes todas las vecinas llevaban la misma pañoleta amarilla y parecían copias.
+const HAT_VARIANTS := {
+	"habitual": [0.5, [Color(0.95, 0.85, 0.3), Color(0.9569, 0.9373, 0.902), Color(0.7255, 0.6392, 0.8392), Color(0.6196, 0.8353, 0.7216)]],
+	"boda": [0.6, [Color(0.98, 0.9, 0.95), Color(0.9059, 0.6471, 0.7216), Color(0.9569, 0.9373, 0.902)]],
+	"exigente": [0.5, [Color(0.1, 0.1, 0.1), Color(0.1804, 0.3059, 0.5608), Color(0.2902, 0.3137, 0.3451)]],
+	"regateador": [0.7, [Color(0.2, 0.25, 0.5), Color(0.4196, 0.2667, 0.1608), Color(0.2902, 0.3137, 0.3451)]],
+	"influencer": [0.6, [Color(0.98, 0.98, 0.98), Color(0.9059, 0.6471, 0.7216), Color(0.9451, 0.8667, 0.698)]],
+	"turista": [0.8, [Color(0.98, 0.9, 0.6), Color(0.9569, 0.9373, 0.902), Color(0.9098, 0.7137, 0.3529)]],
+}
+## Tipos de cliente que pueden llevar la camisa a rayas (G4).
+const STRIPES_STYLES: Array[String] = ["habitual", "regateador", "boda", "exigente", "influencer"]
+
+
+## Cada persona de un tipo de cliente sale distinta (G4) sin perder lo que dice qué tipo es: la camisa
+## sigue siendo del color del tipo (es un color de juego, D-098), pero con un tono un poco más claro u
+## oscuro y a veces a rayas; el gorro o la pañoleta a veces no va y cambia de color.
+## Los empleados, el inspector, el domiciliario y el ladrón no cambian: llevan uniforme.
+static func vary(look: Look, style: String) -> void:
+	if not (HAT_VARIANTS.has(style) or style == "restaurantero"):
+		return
+	var shade := look_rng.randf_range(-0.1, 0.12)
+	look.shirt = look.shirt.lightened(shade) if shade > 0.0 else look.shirt.darkened(-shade)
+	if style in STRIPES_STYLES and look_rng.randf() < 0.35:
+		look.extras.append("stripes")
+	var variants: Array = HAT_VARIANTS.get(style, [])
+	if not variants.is_empty():
+		if look_rng.randf() >= float(variants[0]):
+			look.hat = CustomerType.Hat.NONE
+		else:
+			look.hat_color = _pick(variants[1])
+
+
 ## Cómo se ve una persona: colores, ropa, peinado, estatura y las cosas que lleva.
 class Look:
 	var shirt := Color(0.9333, 0.5569, 0.5255)
@@ -142,7 +176,8 @@ class Look:
 	## Cosas: "apron", "chef_jacket", "backpack", "camera", "sunglasses", "glasses", "mustache",
 	## "market_bag", "folder", "phone", "vest", "clipboard", "helmet", "delivery_box", "hood", "bucket",
 	## "boots", "belly" y, desde G4, "collar" (cuello blanco), "print_shirt" (camisa estampada), "suspenders"
-	## (tirantes), "tie" (corbata), "necklace" (collar), "badge" (carné) y "reflective" (cintas reflectivas).
+	## (tirantes), "tie" (corbata), "necklace" (collar), "badge" (carné), "reflective" (cintas reflectivas) y
+	## "stripes" (camisa a rayas).
 	var extras: Array = []
 	var apron_color := Color(0.1804, 0.3059, 0.5608)
 	var boots_color := Color(0.9608, 0.7725, 0.2588)
@@ -154,7 +189,8 @@ class Look:
 		l.hair = NpcVisuals._pick(HAIR_COLORS)
 		l.pants = NpcVisuals._pick(PANTS_COLORS)
 		l.skirt_color = NpcVisuals._pick(SKIRT_COLORS)
-		l.hairstyle = NpcVisuals._pick(["short", "short", "long", "bun", "bald", "ponytail", "curly", "braids"])
+		# Sin calvos en general (G4: salían vecinas calvas); solo algunos regateadores.
+		l.hairstyle = NpcVisuals._pick(["short", "short", "long", "bun", "ponytail", "curly", "braids"])
 		l.long_sleeves = NpcVisuals.look_rng.randf() < 0.3
 		l.height = NpcVisuals.look_rng.randf_range(1.58, 1.82)
 		match style:
@@ -550,6 +586,14 @@ static func _add_extras(mb: MeshBuilder, l: Look) -> void:
 			"bucket":
 				# El balde lo pone el animador: en la mano al caminar y en el piso al trapear.
 				pass
+			"stripes":
+				# Camisa a rayas (G4): tres franjas de un tono más claro alrededor del pecho, en la parte recta
+				# del tronco (ahí la camisa es un cilindro: las franjas no flotan ni se hunden).
+				mb.bone = Bone.CHEST
+				var waist := 1.12 if "belly" in l.extras else 1.0
+				for k in 3:
+					mb.add_cylinder(0.198, 0.035, Vector3(0, 1.05 + k * 0.075, 0), l.shirt.lightened(0.38), Vector3.ZERO,
+						Vector3(waist, 1.0, 0.72 * waist))
 			"collar":
 				# Cuello blanco de la blusa o la camisa (G4): dos puntas hacia abajo, pegadas al pecho.
 				mb.bone = Bone.CHEST

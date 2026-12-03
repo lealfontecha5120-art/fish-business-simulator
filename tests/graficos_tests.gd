@@ -30,6 +30,9 @@ func run() -> void:
 	# G4: personas.
 	_test_people_build()
 	await _test_people_expressions()
+	_test_people_variety()
+	await _test_street_pass_queue()
+	await _test_shop_spacing()
 
 
 # --- G1 ----------------------------------------------------------------------------
@@ -689,6 +692,129 @@ func _test_people_expressions() -> void:
 	check(smile > 0.8 and frown > 0.8 and smile_after < 0.2,
 		"contenta sonríe (%.2f) y brava frunce el ceño (%.2f; la sonrisa baja a %.2f)" % [smile, frown, smile_after])
 	body.queue_free()
+	await get_tree().process_frame
+
+
+## Cada cliente de un tipo sale distinto, pero el tipo se sigue leyendo (camisa del color del tipo).
+func _test_people_variety() -> void:
+	print("-- Gráficos G4: variedad de la gente")
+	var t := GameState.get_customer_type("habitual")
+	var combos := {}
+	var same_hue := true
+	for i in 40:
+		var look := NpcVisuals.Look.random("habitual")
+		look.shirt = t.color
+		look.hat = t.hat
+		look.hat_color = t.hat_color
+		NpcVisuals.vary(look, "habitual")
+		combos["%s|%d|%s|%s|%s" % [look.shirt.to_html().substr(0, 4), look.hat, look.hat_color.to_html(), "stripes" in look.extras,
+			look.hairstyle]] = true
+		if absf(look.shirt.h - t.color.h) > 0.02 or absf(look.shirt.s - t.color.s) > 0.2:
+			same_hue = false
+	check(combos.size() >= 12, "las vecinas habituales salen distintas (%d combinaciones de 40)" % combos.size())
+	check(same_hue, "la camisa sigue siendo del color del tipo de cliente (se lee qué tipo es)")
+	var bald := 0
+	for style: String in ["habitual", "turista", "exigente", "boda", "influencer", "restaurantero", "asistente", ""]:
+		for i in 60:
+			if NpcVisuals.Look.random(style).hairstyle == "bald":
+				bald += 1
+	check(bald == 0, "nadie sale calvo, salvo algunos regateadores (%d)" % bald)
+	var staff := NpcVisuals.Look.random("asistente")
+	staff.shirt = Color(0.2, 0.5, 0.3)
+	staff.hat = CustomerType.Hat.CAP
+	NpcVisuals.vary(staff, "asistente")
+	check(staff.shirt == Color(0.2, 0.5, 0.3) and staff.hat == CustomerType.Hat.CAP and not "stripes" in staff.extras,
+		"los empleados no cambian de uniforme")
+	var holder := Node3D.new()
+	add_child(holder)
+	var look := NpcVisuals.Look.random("regateador")
+	look.extras.append("stripes")
+	var model := NpcVisuals.build_person(holder, look, false)
+	var mesh := (model.get_node("Skeleton/BodyMesh") as MeshInstance3D).mesh
+	check(mesh.get_surface_count() == 1, "la camisa a rayas sigue siendo una sola malla")
+	holder.free()
+
+
+## En la calle, quien pasa no atraviesa a quien espera en la fila: pasa por detrás (y quien espera da un paso
+## al frente si la acera es angosta). El punto de entrega (el cuerpo) no se mueve.
+func _test_street_pass_queue() -> void:
+	print("-- Gráficos G4: pasar junto a la fila de la carretilla")
+	for zone in ["barrio", "giron"]:
+		var site := await _open_site(zone)
+		var sp := site.spawner
+		var waiting: Array[Customer] = []
+		for i in 3:
+			var c := sp.spawn_passerby(true, "habitual")
+			c.state = Customer.State.WAITING
+			c.patience = 999.0
+			c.max_patience = 999.0
+			c.queue_target = Vector3(sp._cart_x() + i * sp.queue_spacing, sp.walk_y, sp.sidewalk_z)
+			c.position = c.queue_target
+			sp.queue.append(c)
+			waiting.append(c)
+		var walker := sp.spawn_passerby(false, "turista", 1.0)
+		walker.wants_to_buy = false
+		walker._decided = true
+		walker.position = Vector3(sp._cart_x() - 6.0, sp.walk_y, sp.sidewalk_z - 0.2)
+		var leaver := sp.spawn_passerby(false, "habitual", -1.0)
+		leaver._decided = true
+		leaver.position = Vector3(sp._cart_x() + 7.0, sp.walk_y, sp.sidewalk_z + 0.2)
+		var closest := INF
+		Engine.time_scale = 3.0
+		for k in 220:
+			await get_tree().physics_frame
+			for c in waiting:
+				for p: Customer in [walker, leaver]:
+					var a: Vector3 = (p.get_node("Model") as Node3D).global_position
+					var b: Vector3 = (c.get_node("Model") as Node3D).global_position
+					if absf(a.x - b.x) < 0.35:
+						closest = minf(closest, absf(a.z - b.z))
+		Engine.time_scale = 1.0
+		var still := true
+		for i in 3:
+			still = still and waiting[i].position.distance_to(waiting[i].queue_target) < 0.01
+		check(closest >= 0.45, "%s: quien pasa no atraviesa a la fila (lo más cerca: %.2f m de centro a centro; carril %.2f, paso al frente %.2f)" \
+			% [zone, closest, sp.pass_offset(), sp.step_forward()])
+		check(still, "%s: quien espera sigue en su puesto (se entrega igual)" % zone)
+		site.queue_free()
+		await get_tree().process_frame
+
+
+## En la pescadería nadie se para encima de otro: los puestos de la fila quedan a 0,9 m o más y dos clientes
+## no miran la misma vitrina desde el mismo sitio.
+func _test_shop_spacing() -> void:
+	print("-- Gráficos G4: separación en la pescadería")
+	GameState.game_active = false
+	GameState.new_game()
+	var p := GameState.get_property("local_esperanza")
+	p["owned"] = true
+	p["completed"] = true
+	p["furniture"] = [{"id": "display_large", "x": 1.0, "z": -0.5, "rot": 0}, {"id": "display_small", "x": -2.0, "z": -0.5, "rot": 0},
+		{"id": "register", "x": -1.5, "z": 1.5, "rot": 0}, {"id": "fridge", "x": 4.0, "z": -2.0, "rot": 0},
+		{"id": "steel_table", "x": 1.0, "z": -3.0, "rot": 0}]
+	var l := GameState.get_local("local_esperanza")
+	GameState.advance_day(GameState.SHOP_CHOICE_PREFIX + "local_esperanza")
+	var site: RenovationSite = load(l.scene_path).instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	for i in 20:
+		await get_tree().physics_frame
+	site.shop.auto_spawn = false
+	var spots := site.shop.queue_spots(GameState.balance.max_queue + 2)
+	var min_gap := INF
+	for i in spots.size():
+		for j in range(i + 1, spots.size()):
+			min_gap = minf(min_gap, Vector2(spots[i].x - spots[j].x, spots[i].z - spots[j].z).length())
+	check(spots.size() == GameState.balance.max_queue + 2 and spots[0].distance_to(site.shop.register_spot) < 0.01,
+		"el primero de la fila sigue en la caja")
+	check(min_gap >= 0.89, "los puestos de la fila quedan separados (lo más cerca: %.2f m)" % min_gap)
+	var a := site.shop.spawn_passerby(false, "habitual") as ShopCustomer
+	var b := site.shop.spawn_passerby(false, "turista") as ShopCustomer
+	check(site.shop.browse_spots.size() < 2 or a.browse_spot.distance_to(b.browse_spot) > 0.5,
+		"dos clientes miran vitrinas distintas (%s y %s; vitrinas %s)" % [a.browse_spot, b.browse_spot, site.shop.browse_spots])
+	site.queue_free()
+	GameState.game_active = false
 	await get_tree().process_frame
 
 

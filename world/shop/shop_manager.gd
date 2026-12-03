@@ -15,6 +15,10 @@ var register_spot: Variant = null
 ## Centro de la caja registradora (los clientes de la fila la miran).
 var register_center: Variant = null
 var browse_spots: Array[Vector3] = []
+## Por cada vitrina, todas las casillas libres a su alrededor a las que se llega desde la puerta (la primera
+## es la de browse_spots). G4: así dos clientes miran la misma vitrina o dos vitrinas vecinas sin pararse uno
+## encima del otro.
+var browse_rings: Array = []
 
 
 func setup(p_site: RenovationSite, stock: ShopStock) -> void:
@@ -78,14 +82,39 @@ func rebuild_grid() -> void:
 	register_spot = null
 	register_center = null
 	browse_spots.clear()
+	browse_rings.clear()
 	for p in site.build_mode.placed:
 		if p.data.functions.has("register") and register_spot == null:
 			register_spot = _spot_next_to(p)
 			register_center = Vector3(p.center.x, 0.0, p.center.y)
 		elif p.data.functions.has("display"):
-			var spot: Variant = _spot_next_to(p)
-			if spot != null:
-				browse_spots.append(spot)
+			var ring := _ring_cells(p)
+			if not ring.is_empty():
+				browse_spots.append(ring[0])
+				browse_rings.append(ring)
+
+
+## Las casillas libres junto a un mueble a las que se llega desde la puerta, de la más cercana caminando a la
+## más lejana.
+func _ring_cells(p: PlacedFurniture) -> Array[Vector3]:
+	var ring := p.get_rect().grow(CELL)
+	var start := cell_of(entrance)
+	var found: Array = []
+	for x in grid.region.size.x:
+		for y in grid.region.size.y:
+			var cell := Vector2i(x, y)
+			var w := world_of(cell)
+			if grid.is_point_solid(cell) or not ring.has_point(Vector2(w.x, w.z)):
+				continue
+			var path := grid.get_id_path(start, cell)
+			if not path.is_empty():
+				found.append([path.size(), found.size(), w])
+	# Empates en el orden de la rejilla: la primera es la misma de siempre (_spot_next_to).
+	found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	var cells: Array[Vector3] = []
+	for f in found:
+		cells.append(f[2])
+	return cells
 
 
 ## La casilla libre junto a un mueble más fácil de alcanzar desde la puerta (o null).
@@ -152,7 +181,8 @@ func spawn_passerby(force_buyer := false, type_id := "", _direction := 0.0) -> C
 	c.speed = GameState.balance.customer_speed * randf_range(0.85, 1.15)
 	c.wants_to_buy = force_buyer or randf() < GameState.balance.shop_interest
 	c.position = entrance + Vector3(0, 0, 0.4)
-	var spot: Vector3 = browse_spots.pick_random() if not browse_spots.is_empty() else register_spot
+	var spot: Vector3 = _free_browse_spot(c)
+	c.browse_spot = spot
 	c.set_path(path_between(c.position, spot))
 	c.browse_seconds = randf_range(1.5, 3.5)
 	c.left_street.connect(_on_customer_left_street)
@@ -182,12 +212,108 @@ func add_to_queue(c: Customer, order: FishOrder, quantity := 1) -> void:
 func _update_queue_targets() -> void:
 	if register_spot == null:
 		return
-	var line := path_between(entrance, register_spot)
-	line.reverse()
+	var spots := queue_spots(queue.size())
 	for i in queue.size():
-		var target: Vector3 = line[mini(i * 2, line.size() - 1)]
+		var target: Vector3 = spots[i]
 		var c := queue[i]
 		if c.queue_target.distance_to(target) > 0.01:
 			c.queue_target = target
 			if c is ShopCustomer:
 				(c as ShopCustomer).set_path(path_between(c.position, target))
+
+
+# --- Separación entre clientes (G4) -----------------------------------------
+# Antes el segundo de la fila quedaba a una casilla (0,5 m) del primero, y con una fila corta varios se
+# amontonaban en la última casilla; y dos clientes podían mirar la misma vitrina desde el mismo sitio.
+# Se veía un cuerpo con dos cabezas. Ahora nadie se para a menos de STAND_GAP de otro.
+
+## Distancia mínima entre dos clientes parados (en la fila o mirando una vitrina).
+const STAND_GAP := 0.9
+
+
+## Dónde se para cada puesto de la fila: el primero en la caja (como siempre) y los demás hacia la puerta, a
+## STAND_GAP o más del anterior; si la línea no alcanza, en las casillas libres más cercanas a su final.
+func queue_spots(count: int) -> Array[Vector3]:
+	var spots: Array[Vector3] = []
+	if register_spot == null or count <= 0:
+		return spots
+	var line := path_between(entrance, register_spot)
+	line.reverse()
+	for p in line:
+		if spots.size() >= count:
+			break
+		var point := Vector3(p.x, walk_y, p.z)
+		if _far_from_all(point, spots):
+			spots.append(point)
+	if spots.size() < count:
+		spots.append_array(_free_spots_near(spots.back(), spots, count - spots.size()))
+	while spots.size() < count:
+		spots.append(spots.back())  # sin espacio (local lleno de muebles): como antes
+	return spots
+
+
+## Un sitio frente a una vitrina a STAND_GAP o más de los demás clientes (o el más lejos de ellos); sin
+## vitrinas, la caja.
+func _free_browse_spot(c: Customer) -> Vector3:
+	if browse_rings.is_empty():
+		return register_spot
+	var taken: Array[Vector3] = []
+	for other in customers:
+		if other != c and is_instance_valid(other) and other is ShopCustomer \
+				and (other as ShopCustomer).shop_state in [ShopCustomer.ShopState.ENTERING, ShopCustomer.ShopState.BROWSING]:
+			taken.append((other as ShopCustomer).browse_spot)
+	for q in queue:
+		taken.append(q.queue_target)
+	var rings := browse_rings.duplicate()
+	rings.shuffle()
+	var best: Vector3 = rings[0][0]
+	var best_gap := -1.0
+	for ring: Array in rings:
+		for spot: Vector3 in ring:
+			var gap := INF
+			for t in taken:
+				gap = minf(gap, Vector2(spot.x - t.x, spot.z - t.z).length())
+			if gap >= STAND_GAP:
+				return spot
+			if gap > best_gap:
+				best_gap = gap
+				best = spot
+	return best
+
+
+func _far_from_all(point: Vector3, others: Array[Vector3]) -> bool:
+	for o in others:
+		if Vector2(point.x - o.x, point.z - o.z).length() < STAND_GAP - 0.01:
+			return false
+	return true
+
+
+## Hasta `count` casillas libres cerca de `origin` (por orden de cercanía caminando), a STAND_GAP o más de
+## `taken`, de las vitrinas y de la puerta.
+func _free_spots_near(origin: Vector3, taken: Array[Vector3], count: int) -> Array[Vector3]:
+	var found: Array[Vector3] = []
+	var avoid: Array[Vector3] = taken.duplicate()
+	avoid.append_array(browse_spots)
+	avoid.append(register_spot)
+	var door := cell_of(entrance)
+	var start := cell_of(origin)
+	var seen := {start: true}
+	var frontier: Array[Vector2i] = [start]
+	var steps := 0
+	while not frontier.is_empty() and found.size() < count and steps < 400:
+		var cell: Vector2i = frontier.pop_front()
+		steps += 1
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var next := cell + d
+			if seen.has(next) or not grid.region.has_point(next) or grid.is_point_solid(next):
+				continue
+			seen[next] = true
+			frontier.append(next)
+			var w := world_of(next)
+			var point := Vector3(w.x, walk_y, w.z)
+			if next != door and _far_from_all(point, avoid):
+				found.append(point)
+				avoid.append(point)
+				if found.size() >= count:
+					break
+	return found
