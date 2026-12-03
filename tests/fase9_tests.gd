@@ -1414,6 +1414,7 @@ func _test_audit4_fixes() -> void:
 	var hints := site.find_children("Hint", "Label3D", true, false)
 	check(not hints.is_empty() and hints.all(func(h: Label3D) -> bool: return not h.text.contains("{")),
 		"los letreros de indicaciones muestran la tecla actual")
+	site.hud.clear_toasts()
 	site.hud.show_toast(tr("RENO_KEPT"))
 	check(not site.hud._toast.text.contains("{") and site.hud._toast.text.contains("B"), "los avisos emergentes también")
 	Settings.reset_bindings()

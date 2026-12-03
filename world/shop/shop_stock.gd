@@ -121,6 +121,13 @@ func can_receive(item: PickableItem) -> bool:
 	return item is FishItem and free_slots() > 0
 
 
+## En la pescadería no hay carretilla: el pescado se guarda en las neveras y vitrinas (revisión 3 del Paso 2).
+func get_receive_text(item: PickableItem) -> String:
+	if item is FishItem:
+		return tr("PROMPT_STORE_FISH_SHOP") if free_slots() > 0 else tr("SHOP_STORAGE_FULL")
+	return ""
+
+
 ## Saca de la nevera un pescado (de la especie del pedido actual si hay) y lo da al jugador.
 func take_from_cold(player: Node, species_id := "") -> bool:
 	var chosen: FishItem = null

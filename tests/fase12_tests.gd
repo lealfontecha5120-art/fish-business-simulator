@@ -4,6 +4,9 @@ extends Node
 var runner: Node
 
 
+## El HUD no tiene class_name: sus constantes y su variable estática se leen desde el script.
+const HUD_SCRIPT := preload("res://ui/hud.gd")
+
 func check(condition: bool, description: String) -> void:
 	runner.check(condition, description)
 
@@ -21,6 +24,14 @@ func run() -> void:
 	await _test_phase10_saves()
 	await _test_save_everywhere()
 	await _test_menus_fit_steam_deck()
+	# Paso 2: la primera hora.
+	await _test_first_buyer_and_celebration()
+	_test_hints_once()
+	await _test_one_indication_and_help()
+	await _test_toast_queue()
+	await _test_hints_in_context()
+	await _test_guide_arrow()
+	await _test_deliver_with_aim()
 	SaveGame.newer_version_loaded = 0
 	GameState.new_game()
 
@@ -473,3 +484,372 @@ func _expect_fits(node: Node, what: String, cut: Array[String]) -> void:
 			cut.append("%s %s" % [what, r])
 		if node is GameMenu:
 			(node as GameMenu).close()
+
+
+# --- Paso 2: la primera hora -------------------------------------------------------------------
+
+## El día 1, apenas hay pescado, sale un cliente que compra seguro algo que hay (entero), y la primera
+## venta de la partida se celebra (fanfarria, confeti y un aviso que no se tapa); la segunda, no.
+func _test_first_buyer_and_celebration() -> void:
+	print("-- Fase 12: el primer cliente llega pronto y la primera venta se celebra")
+	GameState.new_game()
+	var site: Node = await _open_site()
+	var spawner: CustomerSpawner = site.spawner
+	spawner.auto_spawn = true
+	await get_tree().process_frame
+	check(not spawner._first_buyer_sent, "sin pescado en la carretilla todavía no sale el primer cliente")
+	site.cart.buy_fish(GameState.get_species("bocachico"))
+	await get_tree().process_frame
+	var first: Customer = null
+	for c in spawner.customers:
+		if c.first_buyer:
+			first = c
+	check(first != null and first.wants_to_buy, "apenas hay pescado sale un cliente que sí compra")
+	if first:
+		GameState.set_sell_price("bocachico", GameState.get_reference_price("bocachico") * 1.1)
+		spawner.on_customer_decide(first)
+		check(spawner.queue.has(first) and first.order.species_id == "bocachico" and first.order.prep == FishOrder.Prep.WHOLE,
+			"pide algo que hay, entero (solo empacar), aunque el precio esté un poco más alto")
+	var important: Array[String] = []
+	var listener := func(text: String) -> void: important.append(text)
+	var common: Array[String] = []
+	var common_listener := func(text: String) -> void: common.append(text)
+	GameState.notify_important.connect(listener)
+	GameState.notify.connect(common_listener)
+	site.hud.clear_toasts()
+	var fish: FishItem = site.cart.get_fish()[0]
+	spawner._sell_fish(first if first else spawner.spawn_passerby(true), fish, 3.0, 0.0)
+	await get_tree().process_frame
+	GameState.notify.disconnect(common_listener)
+	var confetti := site.find_children("Confetti", "CPUParticles3D", true, false)
+	check(important.size() == 1 and important[0] == tr("FIRST_SALE") % GameState.format_money(3.0) and not confetti.is_empty(),
+		"la primera venta se celebra con un aviso importante y confeti")
+	check(not common.any(func(t: String) -> bool: return t.begins_with(tr("SALE_DONE").get_slice("%", 0)))
+		and site.hud.get_toast_text() == important[0], "la celebración sale en pantalla de una vez (sin el aviso de 'Venta' antes)")
+	site.cart.buy_fish(GameState.get_species("bocachico"))
+	spawner._sell_fish(spawner.spawn_passerby(true), site.cart.get_fish()[0], 3.0, 0.0)
+	check(important.size() == 1, "la segunda venta ya no se celebra")
+	GameState.notify_important.disconnect(listener)
+	await _close_site(site)
+	# Día 2: no hay cliente especial.
+	GameState.new_game()
+	GameState.day = 2
+	site = await _open_site()
+	site.cart.buy_fish(GameState.get_species("bocachico"))
+	site.spawner.auto_spawn = true
+	await get_tree().process_frame
+	check(not site.spawner._first_buyer_sent, "el cliente seguro es solo del primer día")
+	await _close_site(site)
+
+
+## Cada explicación sale una sola vez por partida, se guarda con la partida y a quien ya va avanzado
+## (partida vieja del día 3 en adelante) no se le explica lo básico.
+func _test_hints_once() -> void:
+	print("-- Fase 12: las explicaciones salen una sola vez")
+	GameState.new_game()
+	var shown: Array[String] = []
+	var listener := func(text: String) -> void: shown.append(text)
+	GameState.notify_important.connect(listener)
+	var first := GameState.hint_once("too_expensive")
+	var again := GameState.hint_once("too_expensive")
+	GameState.notify_important.disconnect(listener)
+	check(first and not again and shown == [tr("HINT_TOO_EXPENSIVE")], "la explicación de 'caro' sale la primera vez y no se repite")
+	var missing := GameState.HINT_IDS.filter(func(id: String) -> bool: return tr("HINT_" + id.to_upper()) == "HINT_" + id.to_upper())
+	check(missing.is_empty(), "todas las explicaciones tienen texto %s" % [missing])
+	var data := GameState.to_save_dict()
+	GameState.new_game()
+	GameState.from_save_dict(data)
+	check(GameState.hints_seen.has("too_expensive"), "las explicaciones vistas se guardan con la partida")
+	data.erase("hints")
+	data["day"] = 12
+	GameState.from_save_dict(data)
+	check(GameState.hints_seen.size() == GameState.HINT_IDS.size(), "en una partida vieja ya avanzada se dan por vistas")
+	data["day"] = 1
+	GameState.from_save_dict(data)
+	check(GameState.hints_seen.is_empty(), "en una partida vieja del primer día todavía se explican")
+	GameState.new_game()
+
+
+## El primer día hay una sola indicación: el avance de la guía va dentro de la tarjeta del objetivo
+## (antes era otra tarjeta abajo). La ayuda de teclas se ve completa el día 1 y desde el día 2 recogida.
+func _test_one_indication_and_help() -> void:
+	print("-- Fase 12: una sola indicación a la vez y ayuda recogida desde el día 2")
+	GameState.new_game()
+	var site: Node = await _open_site()
+	var hud: Node = site.hud
+	await get_tree().create_timer(0.4).timeout
+	check(hud.is_tutorial_visible() and hud._objective_card.is_ancestor_of(hud._tutorial)
+		and hud._tutorial.text == tr("TUTORIAL_PROGRESS") % [1, 5], "el avance de la guía va dentro del objetivo (paso 1 de 5)")
+	check(hud.is_help_visible(), "el día 1 la ayuda de teclas se ve completa")
+	GameState.day_started.emit(2)
+	check(not hud.is_help_visible() and hud._help.text.contains(tr("HELP_COMPACT").split("%s")[1].strip_edges()),
+		"desde el día 2 la ayuda empieza recogida en una línea")
+	var press := InputEventAction.new()
+	press.action = "toggle_help"
+	press.pressed = true
+	hud._unhandled_input(press)
+	check(hud.is_help_visible(), "con F1 se abre completa")
+	GameState.day_started.emit(3)
+	check(hud.is_help_visible(), "y queda como la dejó el jugador")
+	hud._unhandled_input(press)
+	check(not hud._help.visible and not hud._help_card.visible, "F1 otra vez la oculta del todo")
+	await _close_site(site)
+	site = await _open_site()
+	check(not site.hud._help.visible, "lo que eligió con F1 se recuerda al cambiar de lugar")
+	site.hud._unhandled_input(press)
+	check(site.hud._help.visible and not site.hud.is_help_visible(), "y F1 la vuelve a mostrar recogida")
+	Settings.set_using_pad(true)
+	var pad_text: String = site.hud._help.text
+	Settings.set_using_pad(false)
+	check(pad_text == tr("HELP_COMPACT") % Settings.get_pad_text("toggle_help") and not pad_text.contains("F1"),
+		"con mando, la línea recogida nombra el botón del mando, no F1 (%s)" % pad_text)
+	# Partida vieja que nunca abrió la pizarra: la guía dice el paso que falta (el 2), no "5 de 5".
+	for step in GameState.tutorial:
+		GameState.tutorial[step] = true
+	GameState.tutorial["prices"] = false
+	site.hud._update_tutorial()
+	check(site.hud._tutorial.text == tr("TUTORIAL_PROGRESS") % [2, 5], "en una partida vieja la guía dice el paso que falta (%s)" % site.hud._tutorial.text)
+	HUD_SCRIPT.help_mode = -1
+	await _close_site(site)
+
+
+## Avisos en fila: ninguno tapa al que se está leyendo, nada se pierde y lo de una tecla sale al instante.
+func _test_toast_queue() -> void:
+	print("-- Fase 12: los avisos salen en fila")
+	GameState.new_game()
+	GameState.day = 2
+	var site: Node = await _open_site()
+	var hud: Node = site.hud
+	hud.clear_toasts()
+	var day_text := "Día 2: el mayorista tiene oferta de bagre y anoche se abrió la copia de respaldo de la partida."
+	hud.show_toast(day_text, 5.0)
+	GameState.notify_important.emit("Explicación importante")
+	check(hud.get_toast_text() == day_text, "una explicación no tapa el aviso que se está leyendo")
+	hud._process(0.5)
+	check(hud.get_toast_text() == day_text, "el aviso del día se alcanza a leer")
+	hud._process(hud._read_seconds({"text": day_text, "seconds": 5.0}))
+	check(hud.get_toast_text() == "Explicación importante", "después sale la explicación")
+	GameState.report("¡Le robaron un pescado!")
+	hud._process(2.0)
+	check(hud.get_toast_text() == "Explicación importante", "un aviso común no acorta una explicación")
+	hud._process(4.5)
+	check(hud.get_toast_text() == "¡Le robaron un pescado!", "y el aviso del ladrón sale después (no se pierde)")
+	hud.show_toast("Cámara en tercera persona", 2.0, false, true)
+	check(hud.get_toast_text() == "Cámara en tercera persona" and hud._toast_queue.size() == 1,
+		"lo que responde a una tecla sale de una vez y el aviso interrumpido vuelve a la fila")
+	hud.clear_toasts()
+	GameState.notify_important.emit("Otra explicación")
+	hud.show_toast("Cámara en primera persona", 2.0, false, true)
+	check(hud.get_toast_text() == "Otra explicación", "lo de una tecla no tapa una explicación")
+	for i in 10:
+		GameState.report("Aviso %d" % i)
+	GameState.report("Aviso 9")
+	check(hud._toast_queue.size() == HUD_SCRIPT.MAX_TOAST_QUEUE and hud._toast_queue.back().text == "Aviso 9"
+		and hud._toast_queue.filter(func(t: Dictionary) -> bool: return t.text == "Aviso 9").size() == 1,
+		"si se acumulan, se pierden los comunes más viejos y no se repiten")
+	hud.clear_toasts()
+	hud.show_toast("Aviso que se está leyendo", 3.0)
+	GameState.report("Un aviso común")
+	GameState.notify_important.emit("Una celebración")
+	check(hud._toast_queue[0].text == "Una celebración", "los avisos importantes pasan adelante de los comunes en la fila")
+	hud.clear_toasts()
+	GameState.hints_seen.clear()
+	hud.show_toast("Aviso largo de la tarde", 5.0)
+	GameState.hint_once("gave_up")
+	hud.clear_toasts()
+	check(not GameState.hints_seen.has("gave_up"), "una explicación que no alcanzó a salir (se quitó al empezar el día) vuelve a poder salir")
+	GameState.hint_once("gave_up")
+	check(GameState.hints_seen.has("gave_up") and hud.get_toast_text() == tr("HINT_GAVE_UP"), "y sale cuando vuelve a aplicar")
+	hud.set_photo_mode(true)
+	hud._process(10.0)
+	hud.set_photo_mode(false)
+	check(hud.get_toast_text() == tr("HINT_GAVE_UP"), "en el modo foto los avisos esperan (no se pierde una explicación)")
+	hud.clear_toasts()
+	await _close_site(site)
+
+
+## Las explicaciones salen cuando aplican y con las palabras del lugar.
+func _test_hints_in_context() -> void:
+	print("-- Fase 12: las explicaciones salen cuando aplican")
+	GameState.new_game()
+	var site: Node = await _open_site()
+	var c: Customer = site.spawner.spawn_passerby(true, "habitual")
+	site.spawner.on_customer_decide(c)
+	check(not GameState.hints_seen.has("nothing"), "con la carretilla vacía no explica que falta variedad")
+	GameState.new_game()
+	var shown: Array[String] = []
+	var listener := func(text: String) -> void: shown.append(text)
+	GameState.notify_important.connect(listener)
+	var p := GameState.get_property("local_esperanza")
+	p["owned"] = true
+	p["completed"] = true
+	GameState.activity = "local_esperanza"
+	GameState.activity_mode = "shop"
+	for id in ["too_expensive", "spoiled", "bad_fish", "nothing", "gave_up"]:
+		GameState.hint_once(id)
+	GameState.notify_important.disconnect(listener)
+	check(shown == [tr("HINT_TOO_EXPENSIVE_SHOP"), tr("HINT_SPOILED_SHOP"), tr("HINT_BAD_FISH_SHOP"), tr("HINT_NOTHING_SHOP"), tr("HINT_GAVE_UP")]
+		and not shown.any(func(t: String) -> bool: return t.contains("carretilla") or t.contains("caneca") or t.contains("pizarra")),
+		"en la pescadería las explicaciones hablan de vitrinas y del teléfono, no de la carretilla")
+	GameState.new_game()
+	await _close_site(site)
+
+
+## Si el objetivo no cambia en un rato y el jugador está lejos de lo que tiene que usar, una flecha
+## dorada lo señala; cerca, o cuando cambia el objetivo, se va.
+func _test_guide_arrow() -> void:
+	print("-- Fase 12: la flecha dorada cuando el jugador se pierde")
+	GameState.new_game()
+	var site: Node = await _open_site()
+	var wholesaler: Node3D = site.get_node("Wholesaler")
+	check(site.get_objective_target() == wholesaler, "sin pescado, el objetivo señala al mayorista")
+	site._on_objective_tick()
+	check(site.guide_arrow and not site.guide_arrow.visible, "al principio no hay flecha")
+	for i in int(DaySite.LOST_SECONDS_DAY1 / 0.3) + 2:
+		site._on_objective_tick()
+	check(site.guide_arrow.visible and site.guide_arrow.get_target() == wholesaler, "el día 1, a los pocos segundos sin avanzar, la flecha señala al mayorista")
+	check(site.guide_arrow.get_height() >= GuideArrow.top_of(wholesaler, true) + GuideArrow.ABOVE - 0.001,
+		"la flecha va por encima del letrero del mayorista (no lo tapa)")
+	check(site.guide_arrow.get_child(0).get_child_count() == 1, "la flecha tiene borde")
+	site.player.global_position = wholesaler.global_position + Vector3(1.5, 0, 0)
+	site._on_objective_tick()
+	check(not site.guide_arrow.visible, "cerca del mayorista la flecha se va")
+	site.player.global_position = site.player_spawn
+	for i in int(DaySite.LOST_SECONDS_DAY1 / 0.3) + 2:
+		site._on_objective_tick()
+	check(not site.guide_arrow.visible, "con el mismo objetivo, la flecha espera más antes de volver a salir")
+	for i in int(DaySite.LOST_SECONDS_DAY1 * 2.0 / 0.3) + 2:
+		site._on_objective_tick()
+	check(site.guide_arrow.visible, "pero si sigue perdido, vuelve a salir")
+	for i in int(DaySite.ARROW_SECONDS / 0.3) + 2:
+		site._on_objective_tick()
+	check(not site.guide_arrow.visible, "y no se queda encima todo el rato")
+	for showing in 2:  # ya salió una vez; dos más y no vuelve hoy sobre el mismo camión
+		for i in int(DaySite.LOST_SECONDS_DAY1 * (1 + 2 * (showing + 1)) / 0.3) + 2:
+			site._on_objective_tick()
+		for i in int(DaySite.ARROW_SECONDS / 0.3) + 2:
+			site._on_objective_tick()
+	for i in int(DaySite.LOST_SECONDS_DAY1 * 8.0 / 0.3):
+		site._on_objective_tick()
+	check(site.arrow_times_for(wholesaler) == DaySite.ARROW_TIMES and not site.guide_arrow.visible,
+		"sobre una misma cosa sale como mucho %d veces al día" % DaySite.ARROW_TIMES)
+	site._begin_day()
+	check(site._arrow_times.is_empty() and site._lost_seconds == 0.0, "al empezar el día la flecha cuenta desde cero")
+	# En el modo foto la flecha no se ve y no gasta su tiempo.
+	site.hud.set_photo_mode(true)
+	for i in int((DaySite.LOST_SECONDS_DAY1 + DaySite.ARROW_SECONDS) / 0.3) + 4:
+		site._on_objective_tick()
+	site.hud.set_photo_mode(false)
+	site._on_objective_tick()
+	site._on_objective_tick()
+	check(site.guide_arrow.visible, "después del modo foto la flecha sigue saliendo (no gastó su tiempo)")
+	site.guide_arrow.point_at(null)
+	# Bajo un toldo (la sombrilla sobre la tabla de cortar) la flecha va por encima, sin tapar el globo del cliente.
+	var board: Node3D = site.board
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	site.guide_arrow.point_at(board)
+	check(site.guide_arrow.get_height() > site.guide_arrow.ceiling_above(board),
+		"bajo un toldo o un techo la flecha va por encima (altura %.2f, toldo %.2f)" % [site.guide_arrow.get_height(), site.guide_arrow.ceiling_above(board)])
+	site.guide_arrow.point_at(null)
+	# La mira en el medio del camión del mayorista (en las piezas del furgón) también compra.
+	var cargo: Node3D = wholesaler.get_node("Cargo")
+	var side := Vector3(0, 0, 1.0 if site.player_spawn.z > cargo.global_position.z else -1.0)
+	site.player.global_position = cargo.global_position + side * 2.4 - Vector3(0, site.player.head.position.y + 0.1, 0) + Vector3(0, 0.2, 0)
+	site.player.global_position.y = 0.0
+	site.player.look_at(Vector3(cargo.global_position.x, site.player.global_position.y, cargo.global_position.z))
+	site.player.head.rotation = Vector3.ZERO
+	await get_tree().physics_frame
+	site.player.interactor._update_focus()
+	check(site.player.interactor.focused == wholesaler, "mirando el medio del camión del mayorista, E compra (la mira acepta las piezas del camión)")
+	await _close_site(site)
+	# Fuera del barrio el mayorista es un puesto, no el camión blanco cruzando la calle.
+	GameState.new_game()
+	GameState.unlocked_zones.append("plaza")
+	GameState.zone_id = "plaza"
+	site = await _open_site()
+	check(tr("GOAL_BUY_STALL") != "GOAL_BUY_STALL" and site.get_objective_text() == tr("GOAL_BUY_STALL"),
+		"en la plaza el objetivo dice 'el puesto del mayorista' (no el camión del barrio)")
+	site.cart.buy_fish(GameState.get_species("bocachico"))
+	site._on_objective_tick()
+	check(not site.guide_arrow.visible and site.get_objective_target() == site.cart.get_node("PriceBoard"),
+		"al cambiar el objetivo (revisar precios) la flecha se va y el objetivo señala la pizarra")
+	await _close_site(site)
+
+
+## Revisión 3 del Paso 2: con la mira de verdad (no con give_to, como el robot), desde detrás de la carretilla
+## se le entrega el pedido al primer cliente de la fila; los vehículos guardados no chocan.
+func _test_deliver_with_aim() -> void:
+	print("-- Fase 12: entregar con la mira desde detrás de la carretilla")
+	GameState.new_game()
+	GameState.weather = GameState.Weather.SUNNY
+	GameState.zone_id = "barrio"
+	var site: WorkSite = await _open_site()
+	site.spawner.auto_spawn = false
+	var cart: FishCart = site.cart
+	var hidden_solid := []
+	for vehicle_name in ["VehicleTricycle", "VehicleStall"]:
+		for shape: CollisionShape3D in cart.get_node(vehicle_name).find_children("*", "CollisionShape3D", true, false):
+			if not shape.disabled:
+				hidden_solid.append(vehicle_name + "/" + str(shape.get_parent().name))
+	var cart_solid := cart.get_node("VehicleCart").find_children("*", "CollisionShape3D", true, false).all(
+		func(shape: CollisionShape3D) -> bool: return not shape.disabled)
+	check(hidden_solid.is_empty() and cart_solid, "los vehículos guardados no chocan; la carretilla sí (%s)" % [hidden_solid])
+	cart.buy_fish(GameState.get_species("bocachico"))
+	cart.buy_ice()
+	GameState.prices_reviewed = true
+	var c: Customer = site.spawner.spawn_passerby(true, "habitual")
+	site.spawner.add_to_queue(c, FishOrder.new("bocachico", FishOrder.Prep.WHOLE))
+	c.max_price_per_kg = 999.0  # que lo compre (aquí no se prueba el precio)
+	for i in 20:
+		c.global_position = c.queue_target
+		await get_tree().physics_frame
+	var fish: FishItem = cart.get_fish()[0]
+	cart.remove_fish(fish)
+	fish.add_step(FishOrder.Step.PACK)  # listo para el pedido (entero y empacado)
+	var player: Node3D = site.player
+	var it: Interactor = player.interactor
+	it.grab(fish)
+	# Detrás de la carretilla, donde está la tabla, mirando al cliente a la altura del pecho.
+	var from: Vector3 = site.board.global_position + Vector3(0, -site.board.global_position.y, 0.9)
+	from.z = cart.global_position.z + (0.9 if c.global_position.z < cart.global_position.z else -0.9)
+	player.global_position = from
+	var aim := c.global_position + Vector3(0, 1.25, 0)
+	var d: Vector3 = aim - (from + Vector3(0, player.head.position.y, 0))
+	player.rotation = Vector3(0, atan2(-d.x, -d.z), 0)
+	player.head.rotation = Vector3(atan2(d.y, Vector2(d.x, d.z).length()), 0, 0)
+	for i in 3:
+		await get_tree().physics_frame
+	it._update_focus()
+	check(it.focused == c, "desde detrás de la carretilla, con el pedido en la mano, la mira toma al primer cliente (%s)" % [it.focused])
+	it.try_interact()
+	await get_tree().process_frame
+	check(it.held_item == null and (c.delivered > 0 or c.state == Customer.State.HAGGLING) and not cart.get_fish().has(fish),
+		"al pulsar E el cliente recibe el pedido (lo compra o regatea; no vuelve a la carretilla ni cae al piso) %s" % [c.state])
+	# En la pescadería la mira no habla de carretilla.
+	var stock := ShopStock.new()
+	var other := FishItem.create(GameState.get_species("mojarra"), 0.5, 95.0)
+	check(stock.get_receive_text(other) == tr("PROMPT_STORE_FISH_SHOP") and stock.get_receive_text(other) != tr("PROMPT_STORE_FISH"),
+		"en la pescadería, con un pescado en la mano, la mira dice dónde se guarda (no 'la carretilla')")
+	other.free()
+	stock.free()
+	# El logro no repite los signos de su nombre.
+	check(not (tr("ACHIEVEMENT_UNLOCKED") % tr("ACH_FIRST_SALE")).contains("!!"), "el aviso de logro no repite los signos (%s)" % [tr("ACHIEVEMENT_UNLOCKED") % tr("ACH_FIRST_SALE")])
+	await _close_site(site)
+	# Sin hielo y con un cliente esperando, el objetivo es su pedido (el hielo, entre cliente y cliente).
+	GameState.new_game()
+	GameState.weather = GameState.Weather.SUNNY
+	site = await _open_site()
+	site.spawner.auto_spawn = false
+	site.cart.buy_fish(GameState.get_species("bocachico"))
+	GameState.prices_reviewed = true
+	site._on_objective_tick()
+	var without_customer := site.get_objective_text()
+	var waiting: Customer = site.spawner.spawn_passerby(true, "habitual")
+	site.spawner.add_to_queue(waiting, FishOrder.new("bocachico", FishOrder.Prep.WHOLE))
+	for i in 20:
+		waiting.global_position = waiting.queue_target
+		await get_tree().physics_frame
+	check(without_customer == tr("GOAL_ICE") and site.get_objective_text() != tr("GOAL_ICE")
+		and site.get_objective_target() == site.cart, "sin hielo pide hielo, pero con un cliente esperando muestra primero su pedido")
+	await _close_site(site)

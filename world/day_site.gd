@@ -129,6 +129,7 @@ func is_any_menu_open() -> bool:
 func _begin_day() -> void:
 	_prepare_day()
 	GameState.start_day()
+	_reset_lost()
 	_on_day_started()
 	player.global_position = player_spawn
 	player.rotation = Vector3(0, deg_to_rad(player_spawn_yaw_degrees), 0)
@@ -144,6 +145,8 @@ func _begin_day() -> void:
 	var season := GameState.active_season()
 	if season:
 		lines.append(tr("SEASON_TODAY") % [tr(season.name_key), tr(season.description_key)])
+	# Los avisos de ayer ya no sirven: el aviso de la mañana sale primero.
+	hud.clear_toasts()
 	hud.show_toast("\n".join(lines), 5.0)
 	Audio.set_location_mood()
 	ScreenFade.fade_in()
@@ -171,7 +174,79 @@ func _process(delta: float) -> void:
 	_objective_timer -= delta
 	if _objective_timer <= 0.0:
 		_objective_timer = 0.3
-		hud.set_objective(get_objective_text())
+		_on_objective_tick()
+
+
+## Lo que hay que usar para cumplir el objetivo, o null (la flecha dorada lo señala si el jugador se
+## pierde). Cada lugar dice el suyo.
+func get_objective_target() -> Node3D:
+	return null
+
+
+## Segundos con el mismo objetivo sin cumplirlo; desde LOST_SECONDS (el día 1, LOST_SECONDS_DAY1) la
+## flecha dorada señala qué usar, si el jugador está lejos de eso (Fase 12, Paso 2).
+const LOST_SECONDS := 25.0
+const LOST_SECONDS_DAY1 := 8.0
+## A esta distancia o menos del objetivo, la flecha no hace falta.
+const ARRIVED_DISTANCE := 3.0
+## La flecha sale como mucho estos segundos seguidos. Sobre una misma cosa sale cada vez después de
+## esperar más (el triple, el quíntuple) y como mucho ARROW_TIMES veces al día: quien decide no hacer
+## algo (por ejemplo, no comprar hielo) no tiene la flecha encima todo el día. Se cuenta por cosa y no
+## por objetivo (revisión 2: cada cliente cambiaba el objetivo y la cuenta volvía a cero).
+const ARROW_SECONDS := 12.0
+const ARROW_TIMES := 3
+var _lost_seconds := 0.0
+var _last_objective := ""
+## Veces que la flecha salió hoy sobre cada cosa (id del nodo → veces).
+var _arrow_times := {}
+## Segundos que lleva vista la flecha esta vez (no cuenta el modo foto, donde no se ve).
+var _arrow_seconds := 0.0
+var guide_arrow: GuideArrow
+
+
+func _on_objective_tick() -> void:
+	var text := get_objective_text()
+	hud.set_objective(text)
+	if text != _last_objective:
+		_lost_seconds = 0.0
+	else:
+		_lost_seconds += 0.3
+	_last_objective = text
+	if guide_arrow == null:
+		guide_arrow = GuideArrow.new()
+		add_child(guide_arrow)
+	var target := get_objective_target() if GameState.day_running else null
+	if target and not is_instance_valid(target):
+		target = null
+	var times := arrow_times_for(target)
+	var wait := (LOST_SECONDS_DAY1 if GameState.day <= 1 else LOST_SECONDS) * (1 + 2 * times)
+	var far := target != null and player and player.global_position.distance_to(target.global_position) > ARRIVED_DISTANCE
+	var show := far and times < ARROW_TIMES and _lost_seconds >= wait and _arrow_seconds < ARROW_SECONDS
+	var shown_on := guide_arrow.get_target()
+	if shown_on and (not show or shown_on != target):
+		# Se fue (llegó, pasó el rato o cambió el objetivo): la próxima vez sobre esa cosa espera más.
+		if is_instance_valid(shown_on):
+			_arrow_times[shown_on.get_instance_id()] = arrow_times_for(shown_on) + 1
+		_lost_seconds = 0.0
+		_arrow_seconds = 0.0
+		show = false
+	guide_arrow.point_at(target if show else null)
+	if guide_arrow.visible:
+		_arrow_seconds += 0.3
+
+
+func arrow_times_for(target: Node3D) -> int:
+	return int(_arrow_times.get(target.get_instance_id(), 0)) if target else 0
+
+
+## Al empezar cada día la flecha vuelve a contar desde cero.
+func _reset_lost() -> void:
+	_lost_seconds = 0.0
+	_arrow_times.clear()
+	_arrow_seconds = 0.0
+	_last_objective = ""
+	if guide_arrow:
+		guide_arrow.point_at(null)
 
 
 func _unhandled_input(event: InputEvent) -> void:

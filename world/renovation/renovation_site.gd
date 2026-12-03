@@ -541,7 +541,7 @@ func is_panel_clean(panel_id: String) -> bool:
 
 func cycle_paint_color(step: int) -> void:
 	paint_color_index = wrapi(paint_color_index + step, 0, PAINT_COLORS.size())
-	hud.show_toast(tr("RENO_COLOR_SELECTED") % tr(PAINT_COLOR_KEYS[paint_color_index]), 1.5)
+	hud.show_toast(tr("RENO_COLOR_SELECTED") % tr(PAINT_COLOR_KEYS[paint_color_index]), 1.5, false, true)
 
 
 func open_minigame(o: RenoObject) -> void:
@@ -640,10 +640,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		if build_mode.can_build():
 			build_mode.enter()
 		else:
-			hud.show_toast(tr("BUILD_NOT_YET"), 2.5)
+			hud.show_toast(tr("BUILD_NOT_YET"), 2.5, false, true)
 		get_viewport().set_input_as_handled()
 		return
 	super._unhandled_input(event)
+
+
+## En la pescadería también se explica la primera vez que se daña un pescado (revisión 2 del Paso 2:
+## solo la calle lo explicaba).
+func _on_objective_tick() -> void:
+	super._on_objective_tick()
+	if shop_stock and GameState.day_running \
+			and shop_stock.get_fish().any(func(f: FishItem) -> bool: return f.get_quality() == Economy.Quality.BAD):
+		GameState.hint_once("spoiled")
 
 
 func get_objective_text() -> String:

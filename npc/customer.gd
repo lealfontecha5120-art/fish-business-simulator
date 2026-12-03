@@ -17,6 +17,8 @@ var delivered := 0
 ## Un empleado (ayudante) ya está preparando su pedido.
 var staff_claimed := false
 var wants_to_buy := false
+## El primer cliente del día 1 (Fase 12, Paso 2): compra seguro algo que hay, entero.
+var first_buyer := false
 ## Lo máximo que paga por kilo (lo decide al ver la pizarra).
 var max_price_per_kg := 0.0
 var patience := 70.0

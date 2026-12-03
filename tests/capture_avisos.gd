@@ -42,6 +42,7 @@ func _ready() -> void:
 	}
 	for key: String in texts:
 		hud._on_prompt_changed(texts[key])
+		hud.clear_toasts()
 		hud.show_toast(tr("THIEF_ESCAPED"), 60.0)
 		for i in 12:
 			await get_tree().process_frame

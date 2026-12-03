@@ -308,3 +308,38 @@ static func ice_drips(cart: Node, at: Vector3, extents: Vector3) -> CartIceFx:
 	p.color = Color(0.75, 0.88, 1.0, 0.8)
 	return p
 
+
+
+## Confeti de la primera venta (Fase 12, Paso 2): un estallido corto de papelitos con los colores de la
+## paleta que cae y se borra solo. Es solo dibujo.
+static func confetti() -> CPUParticles3D:
+	var p := _base("Confetti", 90, 2.2)
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.13, 0.09)
+	quad.material = _material(true)
+	(quad.material as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+	p.mesh = quad
+	p.one_shot = true
+	p.explosiveness = 0.95
+	p.direction = Vector3.UP
+	p.spread = 75.0
+	p.initial_velocity_min = 2.0
+	p.initial_velocity_max = 3.6
+	p.gravity = Vector3(0, -5.0, 0)
+	p.damping_min = 0.6
+	p.damping_max = 1.2
+	p.angular_velocity_min = -360.0
+	p.angular_velocity_max = 360.0
+	p.particle_flag_rotate_y = true
+	var colors := Gradient.new()
+	colors.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+	colors.set_color(0, Palette.color("dorado_moneda"))
+	colors.set_color(1, Palette.color("azul_cielo"))
+	colors.add_point(0.25, Palette.color("coral"))
+	colors.add_point(0.5, Palette.color("naranja_pez"))
+	colors.add_point(0.75, Palette.color("menta"))
+	p.color_initial_ramp = colors
+	p.color_ramp = _fade_curve()
+	p.emitting = true
+	p.finished.connect(p.queue_free)
+	return p

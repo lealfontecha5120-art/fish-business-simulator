@@ -20,6 +20,8 @@
   `godot --headless --fixed-fps 60 --path . res://tests/bot_campaign.tscn -- 150 4.0 12 res://docs/balance/PARTIDA_ROBOT.md 4`
 - **Prueba de estrés** (Paso 1, D-179): el mismo robot con `estres` sigue después de la casa rotando por todos los lugares, cada noche guarda la partida, la abre en un juego "nuevo", compara que quedó igual y arma la escena de cero, y anota memoria, objetos, nodos, nodos huérfanos y tiempo por cuadro de cada día (con `seguir`, solo sigue después de la casa):
   `godot --headless --fixed-fps 60 --path . res://tests/bot_campaign.tscn -- 60 4.0 7 user://estres.md 4 estres [plata inicial]`
+- **Primer día de un jugador nuevo** (Paso 2, `tests/bot_primera_hora.tscn`): tarda en orientarse, en encontrar al mayorista y en leer los menús, y atiende más despacio; anota cuándo llega el primer cliente y la primera venta, los objetivos y los avisos. Con `errores` se equivoca a propósito (precio al doble, sin hielo, deja ir al primer cliente):
+  `godot --headless --fixed-fps 60 --path . res://tests/bot_primera_hora.tscn -- [semilla] [errores]`
 - **Pantalla de la Steam Deck**: las herramientas de captura aceptan `captura_interfaz=1.2` (texto al 120 %) y `captura_idioma=en`; la prueba automática de la Fase 12 abre todos los menús a 1280×800 con el texto al 120 % y revisa que quepan.
 
 ## Paso 0: preparar ✅
@@ -144,3 +146,84 @@ Igual que la línea base (`tools/arte/medir.sh`, mismas escenas): plaza llena **
 - Con el texto al 130–140 % en la Deck, los menús más largos (ferretería, resumen, tablero) ya no se salen a lo ancho pero se desplazan hacia abajo (rueda o mando).
 - Con el mando, en el tablero terminado de la Deck (botones en dos filas), izquierda y derecha saltan de una fila a otra; se llega a todos los botones.
 - Para otros pasos: el robot compra cada mejora apenas le alcanza y la compra del local se demora (Paso 5).
+
+## Paso 2: la primera hora ✅
+
+### Qué se hizo
+- **Primer cliente seguro el día 1** (D-181): apenas hay pescado en la carretilla sale un cliente que sí compra (pide algo que hay, entero, y el precio de siempre le parece bien).
+- **La primera venta se celebra** (D-182): fanfarria, confeti y el aviso "¡Su primera venta! +$… Así es el trabajo: compre, prepare y entregue".
+- **Una sola indicación a la vez** (D-183): la guía del primer día va dentro del objetivo ("Primer día · paso 2 de 5"); antes eran dos tarjetas que podían decir cosas distintas a la vez. Desde el día 2 la ayuda de teclas empieza recogida ("F1: ver los controles"; con mando, el botón del mando); F1 pasa por recogida, completa y oculta, y se recuerda al cambiar de lugar. **Todos los avisos van en fila** (D-183): ninguno tapa al que se está leyendo y nada se pierde; si hay otros esperando, uno común dura lo que se tarda en leerlo; lo que responde a una tecla (cámara, color de pintura) sale de una vez.
+- **Flecha dorada** (D-184): si el objetivo no cambia en 8 s el día 1 (25 s después) y el jugador está lejos de lo que tiene que usar, una flecha dorada con borde oscuro flota encima (el camión del mayorista, la pizarra, la tabla, el cliente, la caneca o el ladrón), por encima de su letrero y, bajo un techo o un toldo (la plaza, la sombrilla de la carretilla), por encima del techo. Sale como mucho 12 s, y si vuelve a hacer falta con el mismo objetivo espera cada vez más.
+- **Los errores se explican una vez** (D-185): caro, cliente que se cansa, pescado que se daña, pescado dañado vendido y cliente que no encuentra lo que busca. El objetivo del hielo ahora dice por qué ("…y así se daña rápido").
+- **"Cómo jugar"** (D-186): empieza por "Su primer día" en 5 pasos; "Empleados" y "Zonas" más cortos; "Abrir" como el botón del resumen.
+
+### Robot del jugador nuevo (día 1 en el barrio)
+Primera venta, en segundos de juego desde las 6:00 (mismas 5 semillas):
+
+| Semilla | Antes: primer cliente en la fila | Antes: primera venta | Después: primer cliente en la fila | Después: primera venta |
+|---|---|---|---|---|
+| 1 | 55 | 69 | 41 | 65 |
+| 2 | 53 | 80 | 53 | 75 |
+| 3 | 67 | 82 | 52 | 67 |
+| 4 | 29 | 54 | 29 | 64 |
+| 5 | 34 | 54 | 34 | 61 |
+
+- La primera venta ya llegaba antes de los 3 minutos con este jugador (que encuentra al mayorista en unos 20 s); el promedio casi no cambia (68 → 66 s) y el peor caso baja (82 → 75 s). Lo que cambia es que ya no depende de la suerte: siempre llega un cliente que compra lo que hay. (En las semillas 4 y 5 el primer cliente de la fila llegó solo y pidió algo con más trabajo; el cliente extra también cambia el azar del resto del día.)
+- **Con errores** (precio al doble, sin hielo y dejando ir al primer cliente): la primera venta igual llega (a los 147 y 163 s) y el juego explicó cada error una vez, en el momento: caro (a los 53–55 s), el cliente que se cansó (132–147 s), el que no encontró lo que buscaba y el pescado que se dañó.
+- Antes, sin tocar los precios, hasta 6 clientes del día 1 decían "¡Uy, qué caro!" y nada explicaba por qué: los precios de fábrica son el precio de referencia y uno de cada cuatro clientes paga menos. Ahora se explica; el número es tema del Paso 5.
+
+### Pruebas nuevas (`tests/fase12_tests.gd`)
+- Sin pescado no sale el primer cliente; con pescado sale uno que sí compra, pide algo que hay y entero aunque el precio esté un 10 % más alto; solo el día 1.
+- La primera venta se celebra (aviso importante y confeti) y la segunda no.
+- Cada explicación sale una vez, todas tienen texto, se guardan con la partida y en una partida vieja avanzada se dan por vistas (en una del día 1, no).
+- El avance de la guía va dentro del objetivo (en una partida vieja, el paso que falta); la ayuda completa el día 1, recogida desde el día 2; F1 la abre, la oculta y la vuelve a recoger; se recuerda al cambiar de lugar; con mando nombra el botón del mando.
+- Avisos en fila: una explicación no tapa el aviso de la mañana; un aviso común no acorta una explicación y sale después; lo de una tecla sale de una vez (pero no encima de una explicación); si se acumulan, se pierden los comunes más viejos y no se repiten.
+- Las explicaciones salen cuando aplican: con la carretilla vacía no explica que falta variedad; en la pescadería hablan de vitrinas y del teléfono.
+- Fuera del barrio el objetivo de comprar habla del puesto del mayorista (no del camión).
+- La flecha: al principio no; a los pocos segundos señala al mayorista, por encima de su letrero y con borde; cerca se va; con el mismo objetivo espera más para volver, y no se queda más de 12 s; al empezar el día cuenta desde cero; bajo un toldo va por encima; al cambiar el objetivo se va.
+
+Pruebas completas: 2194 OK, 0 fallos.
+
+### Capturas (`docs/fases/fase12/paso2/`)
+El comienzo (objetivo con "Primer día · paso 1 de 5"), la flecha sobre el camión del mayorista (encima de "E: comprar"), la primera venta con confeti, la explicación de "caro", el día 2 con la ayuda recogida y "Cómo jugar" (`tests/capture_primera_hora.tscn`), y la flecha en la plaza, por encima del techo del mercado (`tests/capture_flecha_plaza.tscn`). La 3 se tomó de nuevo en la revisión 3 (antes mostraba el aviso de venta de la ronda 1, "Venta: +$3.25", y no "¡Su primera venta!").
+
+### Rendimiento
+`tools/arte/medir.sh` (llamadas de dibujo; límite 450 en la plaza): plaza llena 308 (Forward+, Media) y 312 (OpenGL), igual que el Paso 1 (310 y 314); plaza calle 255, barrio 249. La flecha y el confeti solo cuestan cuando se ven (2 y 1 llamadas). Los FPS del servidor no sirven (no tiene tarjeta de video): se miden en el PC con F3.
+
+### Revisión independiente
+Ronda 1: **no pasó** (nada alto; 3 medios y 7 bajos). Se corrigió todo:
+- (Medio) La explicación "no hay lo que busco" salía con la carretilla vacía, antes de comprar → solo sale si hay pescado.
+- (Medio) Una explicación tapaba el aviso que se estaba leyendo (el de la mañana, con las notas de la noche, duraba 2 cuadros; el logro de la primera venta no se veía) y durante 6 s se descartaban los avisos comunes (el ladrón, el inspector) → todos los avisos van en fila; al empezar el día se van los avisos viejos y el de la mañana sale primero.
+- (Medio) Con mando, la ayuda recogida decía "F1" → nombra el botón del mando.
+- (Bajo) La flecha tapaba el letrero de lo que señala, en la plaza quedaba metida en el techo y se veía pálida sobre fachadas amarillas → va por encima del letrero, bajo techo se queda debajo y se corre hacia el jugador, y tiene borde azul noche.
+- (Bajo) La flecha insistía si el jugador ignoraba un objetivo a propósito (por ejemplo, el hielo) y su contador no se reiniciaba al empezar el día → sale como mucho 12 s, cada vez espera más y se reinicia cada día.
+- (Bajo) La elección de F1 se olvidaba al cambiar de lugar y F1 ya no ocultaba la ayuda → se recuerda y F1 también la oculta.
+- (Bajo) En la pescadería las explicaciones hablaban de carretilla, pizarra y caneca → tienen su versión (vitrinas y teléfono).
+- (Bajo) "adelante pescado limpio en la tabla" → "adelante trabajo: limpie pescado en la tabla".
+- (Bajo) En una partida vieja que nunca abrió la pizarra, la guía decía "paso 5 de 5" → dice el paso que falta.
+- (Encontrado al verificar) El objetivo de comprar decía "el camión blanco del MAYORISTA (… cruzando la calle)" en todas las zonas, y solo el barrio tiene camión → fuera del barrio dice "Vaya al puesto del MAYORISTA y compre pescado".
+- (Bajo, opcional) El cliente seguro sale del final de la calle: con un jugador que compra a los 2 minutos, la primera venta llega hacia los 2:40. Sigue dentro de los 3 minutos; se dejó así para que nadie aparezca de la nada en medio de la calle.
+
+Ronda 2: **no pasó** por un problema medio anterior a la fase, que cae en la primera hora; lo propio del paso, solo detalles bajos. Se corrigió todo:
+- (Medio, de la Fase 2) En el medio del camión del mayorista E no hacía nada: el rayo de la mira tocaba piezas del furgón que no se usan (y la flecha manda justo ahí) → si el rayo toca una pieza de algo que se usa (el furgón, la caja de hielo o la báscula de un puesto), cuenta como ese algo.
+- (Bajo) La flecha volvía sobre el camión después de cada cliente si el jugador no compraba hielo, y un objetivo nuevo heredaba la espera del anterior → la espera se cuenta por cosa (no por objetivo) y sobre una misma cosa sale como mucho 3 veces al día.
+- (Bajo) En el modo foto la flecha gastaba su tiempo y no volvía en todo el día, y una explicación se perdía con la interfaz oculta → en el modo foto no corre el tiempo de la flecha ni el de los avisos.
+- (Bajo) Bajo un toldo la flecha bajaba y tapaba el globo del cliente; con el triciclo, el choque de los vehículos guardados (ocultos) contaba como techo; en la plaza tapaba "DE" de "BODEGA" → la flecha va por encima del toldo, la sombrilla o el techo, y lo que no se ve no cuenta.
+- (Bajo) "¡Su primera venta!" salía después de "Venta" y del logro → la primera venta no repite el aviso de "Venta", la celebración sale antes que las misiones y los logros, y los avisos importantes pasan adelante de los comunes en la fila.
+- (Bajo) Una explicación de ayer salía en la mañana, fuera de contexto → al empezar el día se van todos los avisos; una explicación que no alcanzó a salir vuelve a poder salir cuando aplique.
+- (Bajo) La explicación del pescado dañado no salía nunca en la pescadería → ahora sí.
+- (Bajo) La ayuda oculta con F1 pasaba a una partida nueva → una partida nueva vuelve a la ayuda automática.
+- (Bajo) La captura de la plaza mostraba la clave sin traducir (se tomó antes de importar) y la prueba no lo notaba → captura nueva y la prueba revisa que haya traducción.
+- (Bajo) Textos: "(RB the phone)" y "deséchelo (Clic derecho)" → "con {tecla} en el teléfono" y "deséchelo con {tecla}"; se quitaron 6 textos que ya no se usaban (la tarjeta vieja de la guía).
+
+Ronda 3 (la última): **no pasó** por un problema alto que venía de la Fase 4 y que la corrección de la mira de la ronda 2 volvió engañoso; lo demás, bajo. Se corrigió todo:
+- (Alto) Desde detrás de la carretilla no se le podía entregar el pedido al primer cliente: el triciclo y el puesto, guardados (ocultos), seguían chocando, y la pared invisible del puesto, entre la carretilla y la acera, atajaba la mira; desde la ronda 2 la mira la tomaba por la carretilla ("E: guardar en la carretilla" y el pescado volvía a la carretilla). El robot no lo notaba porque entrega sin la mira → los vehículos guardados ya no chocan y una pieza que no se ve no cuenta para la mira. Prueba nueva con la mira de verdad: detrás de la carretilla, con el pedido en la mano, la mira toma al cliente y al pulsar E él lo recibe (sin la corrección, la prueba falla).
+- (Bajo) En la pescadería, con un pescado en la mano, la mira decía "guardar en la carretilla" → "guardar el pescado aquí".
+- (Bajo) Sin hielo, el objetivo "compre hielo" tapaba el pedido del cliente que esperaba y la flecha lo mandaba al mayorista → con un cliente esperando sale primero su pedido; el hielo, entre cliente y cliente.
+- (Bajo, de antes de la fase) "¡Logro desbloqueado: ¡Primera venta!!" → "Logro desbloqueado: ¡Primera venta!".
+- (Bajo) Documentos: este informe y la herramienta de la captura de la plaza todavía decían que bajo un techo la flecha se quedaba debajo; la captura 3 mostraba el aviso de venta de la ronda 1 → corregidos, y la captura 3 se tomó de nuevo.
+
+### Pendiente
+- Paso 5: con los precios de fábrica uno de cada cuatro clientes dice que está caro (la tolerancia de precio va de 0,95 a 1,3 del precio de referencia).
+- La flecha está en la calle; en el local y la pescadería se agrega si las pruebas con jugadores muestran que se pierden ahí.
+- Con errores a propósito y mala suerte la primera venta puede tardar mucho (semilla 4: 573 s, con el precio al doble y dejando ir al primer cliente); el juego explica cada error. Con las semillas 1 y 2 llega a los 147 y 163 s, como antes.

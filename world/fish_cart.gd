@@ -41,6 +41,10 @@ func refresh_vehicle() -> void:
 		var node := get_node_or_null(VEHICLE_NODES[i]) as Node3D
 		if node:
 			node.visible = i + 1 == level
+			# Los vehículos que no se usan tampoco chocan (Fase 12, Paso 2, revisión 3: la pared invisible del
+			# puesto quedaba entre la carretilla y la acera, tapaba a los clientes y no se les podía entregar).
+			for shape: CollisionShape3D in node.find_children("*", "CollisionShape3D", true, false):
+				shape.disabled = not node.visible
 	_update_label()
 
 

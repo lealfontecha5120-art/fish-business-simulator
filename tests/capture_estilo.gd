@@ -204,9 +204,9 @@ func _shoot(view: Array, condition: String) -> void:
 	if hud.has_method("set_photo_mode"):
 		hud.set_photo_mode(not view[5])
 	await _settle(14)
-	# Los avisos del inicio del día no tapan la captura (un aviso vacío que se apaga enseguida).
+	# Los avisos del inicio del día no tapan la captura.
 	if view[5]:
-		hud.show_toast("", 0.001)
+		hud.clear_toasts()
 	await _settle(3)
 	var path := _out.path_join("%s_%s_%s.jpg" % [_place, view[0], condition])
 	get_viewport().get_texture().get_image().save_jpg(path, 0.85)

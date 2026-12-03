@@ -19,6 +19,8 @@ const GROUP := "customer_spawner"
 
 var customers: Array[Customer] = []
 var queue: Array[Customer] = []
+## El día 1, antes de la primera venta, ya salió el cliente que compra seguro.
+var _first_buyer_sent := false
 
 
 func _ready() -> void:
@@ -33,6 +35,7 @@ func _on_day_ended(_summary: Dictionary) -> void:
 func _process(delta: float) -> void:
 	if not GameState.day_running or not auto_spawn:
 		return
+	_send_first_buyer()
 	# Llegadas al azar con la tasa del momento (proceso de Poisson).
 	if randf() < GameState.passersby_per_second() * delta:
 		spawn_passerby()
@@ -40,6 +43,18 @@ func _process(delta: float) -> void:
 
 func _cart_x() -> float:
 	return cart.global_position.x if cart else 0.0
+
+
+## Día 1, antes de la primera venta: apenas hay pescado en la carretilla sale un cliente que sí compra
+## (pide algo que hay, entero, y no le parece caro el precio de siempre), para que la primera venta
+## llegue pronto. Fase 12, Paso 2 (D-181).
+func _send_first_buyer() -> void:
+	if _first_buyer_sent or GameState.day != 1 or bool(GameState.tutorial.get("sold", true)) or cart == null \
+			or cart.get_fish().is_empty():
+		return
+	_first_buyer_sent = true
+	var c := spawn_passerby(true, "habitual")
+	c.first_buyer = true
 
 
 ## Crea una persona que camina por la acera. `type_id` fuerza un tipo de cliente.
@@ -92,11 +107,17 @@ func on_customer_decide(c: Customer) -> void:
 		return
 	var quantity := randi_range(c.ctype.quantity_min, c.ctype.quantity_max) if c.ctype else 1
 	var order := make_order(c.ctype, quantity)
+	if c.first_buyer:
+		quantity = 1
+		order = _easy_order(c.ctype)
 	if order == null and quantity > 1:
 		quantity = 1
 		order = make_order(c.ctype, 1)
 	if order == null:
 		c.say("CUSTOMER_NOTHING")
+		# Solo si ya hay pescado: con la carretilla vacía no hay variedad que explicar.
+		if not cart.get_fish().is_empty():
+			GameState.hint_once("nothing")
 		if is_influencer:
 			GameState.report(tr("INFLUENCER_LEFT_NOTHING"))
 		return
@@ -106,11 +127,14 @@ func on_customer_decide(c: Customer) -> void:
 		tolerance *= c.ctype.price_tolerance_multiplier
 	tolerance *= GameState.tool_effect("price_tolerance") * price_tolerance_bonus() * GameState.season_price_tolerance() \
 		* GameState.day_price_factor
+	if c.first_buyer:
+		tolerance = maxf(tolerance, 1.15)  # el precio de siempre (o un poco más) le parece bien
 	c.max_price_per_kg = GameState.get_reference_price(order.species_id) * tolerance
 	if GameState.get_sell_price(order.species_id) > c.max_price_per_kg:
 		c.say("CUSTOMER_TOO_EXPENSIVE")
 		GameState.stats["too_expensive"] += 1
 		GameState.change_reputation(b.rep_too_expensive)
+		GameState.hint_once("too_expensive")
 		# Precios muy altos: la influenciadora lo cuenta en su reseña.
 		_influencer_review(c, -1)
 		return
@@ -215,9 +239,11 @@ func serve(c: Customer, fish: FishItem) -> bool:
 		if sale.reason == "bad_fish":
 			GameState.stats["bad_fish"] += 1
 			_leave_queue(c, "CUSTOMER_BAD_FISH")
+			GameState.hint_once("bad_fish")
 		else:
 			GameState.stats["too_expensive"] += 1
 			_leave_queue(c, "CUSTOMER_TOO_EXPENSIVE")
+			GameState.hint_once("too_expensive")
 		return false
 
 	var tip: float = sale.tip * (c.ctype.tip_multiplier if c.ctype else 1.0) * GameState.tool_effect("tip") \
@@ -232,6 +258,7 @@ func serve(c: Customer, fish: FishItem) -> bool:
 
 
 func _sell_fish(c: Customer, fish: FishItem, pay: float, tip: float) -> void:
+	var first_sale := not bool(GameState.tutorial.get("sold", true))
 	GameState.earn(pay, "revenue")
 	if tip > 0.0:
 		GameState.earn(tip, "tips")
@@ -240,13 +267,40 @@ func _sell_fish(c: Customer, fish: FishItem, pay: float, tip: float) -> void:
 	GameState.mark_tutorial("sold")
 	Audio.play("register", -4.0, 0.03)
 	MoneyPopup.spawn(get_parent(), c.global_position + Vector3(0, 2.6, 0), "+" + GameState.format_money(pay + tip))
-	GameState.report(tr("SALE_DONE") % GameState.format_money(pay + tip)
-		+ ("  " + tr("SALE_TIP") if tip > 0.0 else ""))
+	# La primera venta se anuncia con su celebración (que dice la plata): sin el aviso de "Venta" antes.
+	if not first_sale:
+		GameState.report(tr("SALE_DONE") % GameState.format_money(pay + tip)
+			+ ("  " + tr("SALE_TIP") if tip > 0.0 else ""))
 	c.delivered += 1
 	if c.pending_fish == fish:
 		c.pending_fish = null
 	fish.queue_free()
+	# La celebración va antes que las misiones y logros, para que su aviso salga primero.
+	if first_sale:
+		_celebrate_first_sale(c, pay + tip)
 	GameState.check_goals()
+
+
+## La primera venta de la partida se celebra: fanfarria, confeti sobre el cliente y un aviso que no se
+## tapa (Fase 12, Paso 2).
+func _celebrate_first_sale(c: Customer, amount: float) -> void:
+	Audio.play("fanfare", -3.0, 0.0)
+	GameState.notify_important.emit(tr("FIRST_SALE") % GameState.format_money(amount))
+	var burst := AmbientFx.confetti()
+	get_parent().add_child(burst)
+	# Entre la carretilla y el cliente, a la altura de la cara: más arriba lo tapaba la sombrilla.
+	var from := cart.global_position if cart else c.global_position
+	burst.global_position = from.lerp(c.global_position, 0.6) + Vector3(0, 1.4, 0)
+
+
+## Pedido del primer cliente: un pescado que hay (el que más hay), entero (solo empacar).
+func _easy_order(ctype: CustomerType) -> FishOrder:
+	var min_quality: int = ctype.min_quality if ctype else Economy.Quality.REGULAR
+	var best: FishSpecies = null
+	for s in GameState.get_zone_species():
+		if available_stock(s.id, min_quality) > 0 and (best == null or available_stock(s.id, min_quality) > available_stock(best.id, min_quality)):
+			best = s
+	return FishOrder.new(best.id, FishOrder.Prep.WHOLE) if best else null
 
 
 func _after_delivery(c: Customer, satisfaction: float, reputation: float) -> void:
@@ -315,6 +369,7 @@ func on_customer_gave_up(c: Customer) -> void:
 	GameState.stats["lost"] += 1
 	GameState.change_reputation(GameState.balance.rep_lost_customer)
 	_leave_queue(c, "CUSTOMER_GAVE_UP")
+	GameState.hint_once("gave_up")
 
 
 # --- Pedido para un matrimonio (evento) ------------------------------------------

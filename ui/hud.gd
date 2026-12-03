@@ -51,11 +51,27 @@ var _objective_card: PanelContainer
 var _cart_label: Label
 var _cart_icon: HudIcon
 var _cart_card: PanelContainer
+## Avance de la guía del primer día ("Primer día · paso 2 de 5"), dentro de la tarjeta del objetivo.
 var _tutorial: Label
-var _tutorial_card: PanelContainer
+## Desde el día 2 la ayuda de teclas empieza recogida en una línea ("F1: ver los controles").
+var _help_full := true
+## Lo que eligió el jugador con F1, para toda la sesión aunque cambie de lugar (cada lugar trae su HUD):
+## -1 automático (completa el día 1 y recogida después), 0 recogida, 1 completa, 2 oculta.
+static var help_mode := -1
 var _fps_timer := 0.0
 var _status_timer := 0.0
 var _toast_time_left := 0.0
+## Segundos que se ve un aviso importante (una explicación o la primera venta).
+const IMPORTANT_SECONDS := 6.0
+## Avisos en fila (Fase 12, Paso 2): ninguno tapa al que se está leyendo. Si hay otros esperando, uno
+## común se acorta, pero no antes de alcanzar a leerlo; los importantes duran lo suyo. Lo que responde a
+## una tecla (cámara, color de pintura...) sale de una vez, salvo encima de uno importante.
+const READ_CHARS_PER_SECOND := 25.0
+const MIN_TOAST_SECONDS := 1.5
+const MAX_TOAST_QUEUE := 6
+var _toast_queue: Array[Dictionary] = []
+var _toast_current := {}
+var _toast_shown_for := 0.0
 
 
 ## Mira del centro: un punto, o un anillo cuando lo que se mira se puede usar.
@@ -138,8 +154,8 @@ func _ready() -> void:
 	_fps = _make_label(_fps_card, "", UIStyle.SIZE_DETAIL)
 	_fps.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 
-	# Abajo a la izquierda, de arriba abajo: la guía del primer día y la ayuda de teclas. Arriba de
-	# la pantalla quedan los globos de los clientes de la fila (ahí la guía se les montaba).
+	# Abajo a la izquierda: la ayuda de teclas. (La guía del primer día va dentro del objetivo: una sola
+	# indicación a la vez, Fase 12.)
 	var bottom_left := VBoxContainer.new()
 	bottom_left.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	bottom_left.offset_left = 20
@@ -149,10 +165,6 @@ func _ready() -> void:
 	bottom_left.add_theme_constant_override("separation", 10)
 	root.add_child(bottom_left)
 	_bottom_left = bottom_left
-	_tutorial_card = _card(bottom_left, 12, UIStyle.COLOR_HIGHLIGHT)
-	_tutorial = _make_label(_tutorial_card, "", UIStyle.SIZE_TEXT)
-	_tutorial.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_tutorial.modulate = UIStyle.COLOR_HIGHLIGHT
 	_help_card = _card(bottom_left, 12)
 	(_help_card.get_theme_stylebox("panel") as StyleBoxFlat).bg_color.a = 0.6
 	_help = _make_label(_help_card, "", UIStyle.SIZE_DETAIL)
@@ -199,10 +211,17 @@ func _ready() -> void:
 
 	_objective_card = _card(top_right, 12, UIStyle.COLOR_HIGHLIGHT)
 	_objective_card.size_flags_horizontal = Control.SIZE_SHRINK_END
+	var goal_box := VBoxContainer.new()
+	goal_box.add_theme_constant_override("separation", 2)
+	goal_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_objective_card.add_child(goal_box)
+	_tutorial = _make_label(goal_box, "", UIStyle.SIZE_DETAIL)
+	_tutorial.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_tutorial.modulate = Color(1, 1, 1, 0.8)
 	var goal_row := HBoxContainer.new()
 	goal_row.add_theme_constant_override("separation", 10)
 	goal_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_objective_card.add_child(goal_row)
+	goal_box.add_child(goal_row)
 	goal_row.add_child(HudIcon.make(HudIcon.Kind.GOAL, 28))
 	_objective = _make_label(goal_row, "", UIStyle.SIZE_TEXT)
 	# Ancho fijo: con salto de línea automático, una etiqueta sin ancho parte cada letra.
@@ -240,8 +259,12 @@ func _ready() -> void:
 	_cart_card.visible = false
 
 	GameState.notify.connect(func(text: String) -> void: show_toast(text, 2.5))
+	GameState.notify_important.connect(func(text: String) -> void: show_toast(text, IMPORTANT_SECONDS, true))
+	GameState.day_started.connect(_apply_help_mode)
 	Settings.settings_changed.connect(_refresh)
 	_refresh()
+	if help_mode >= 0:
+		_apply_help_mode(GameState.day)
 
 
 ## Tarjeta con fondo azul noche y esquinas redondeadas. Con `accent`, una franja de ese color a
@@ -393,28 +416,85 @@ func _key_glyph(key: String, kind := "key") -> PanelContainer:
 
 
 func _on_camera_mode_changed(third_person: bool) -> void:
-	show_toast(tr("HUD_CAMERA_THIRD") if third_person else tr("HUD_CAMERA_FIRST"))
+	show_toast(tr("HUD_CAMERA_THIRD") if third_person else tr("HUD_CAMERA_FIRST"), 2.0, false, true)
 
 
-func show_toast(text: String, seconds := 2.0) -> void:
-	_toast.text = Settings.key_text(text)
+## Muestra un aviso arriba. `important`: una explicación o una celebración (dura más y no se acorta).
+## `feedback`: responde a una tecla que se acaba de pulsar (sale de una vez).
+func show_toast(text: String, seconds := 2.0, important := false, feedback := false) -> void:
+	var entry := {"text": text, "seconds": seconds, "important": important, "feedback": feedback}
+	if _toast_time_left <= 0.0:
+		_display_toast(entry)
+		return
+	if feedback:
+		if bool(_toast_current.get("important", false)):
+			return
+		# El aviso que se estaba leyendo vuelve a la fila si no alcanzó a leerse.
+		if not bool(_toast_current.get("feedback", false)) and _toast_shown_for < _read_seconds(_toast_current):
+			_toast_queue.push_front(_toast_current)
+		_display_toast(entry)
+		return
+	if text == str(_toast_current.get("text", "")) or _toast_queue.any(func(t: Dictionary) -> bool: return t.text == text):
+		return
+	# Los importantes pasan adelante de los comunes (la celebración de la primera venta no espera a los
+	# avisos de la venta y del logro).
+	var first_common := _toast_queue.find_custom(func(t: Dictionary) -> bool: return not t.important)
+	if important and first_common != -1:
+		_toast_queue.insert(first_common, entry)
+	else:
+		_toast_queue.append(entry)
+	# Si se acumulan muchos, se pierden primero los comunes más viejos (nunca los importantes).
+	while _toast_queue.size() > MAX_TOAST_QUEUE:
+		var common := _toast_queue.find_custom(func(t: Dictionary) -> bool: return not t.important)
+		_toast_queue.remove_at(maxi(common, 0))
+
+
+## Deja la pantalla sin avisos ni avisos en fila (al empezar el día, pruebas y capturas). Una explicación
+## que no alcanzó a salir vuelve a poder salir después, cuando aplique (revisión 2: salía en la mañana,
+## fuera de contexto).
+func clear_toasts() -> void:
+	for t: Dictionary in _toast_queue:
+		GameState.forget_hint_text(str(t.text))
+	_toast_queue.clear()
+	_toast_current = {}
+	_toast_time_left = 0.0
+	_toast.visible = false
+	_toast_card.visible = false
+
+
+func get_toast_text() -> String:
+	return _toast.text if _toast_time_left > 0.0 else ""
+
+
+## Lo que tarda en leerse un aviso (25 letras por segundo), sin pasar de lo que dura.
+func _read_seconds(entry: Dictionary) -> float:
+	return clampf(str(entry.get("text", "")).length() / READ_CHARS_PER_SECOND, MIN_TOAST_SECONDS,
+		maxf(float(entry.get("seconds", 2.0)), MIN_TOAST_SECONDS))
+
+
+func _display_toast(entry: Dictionary) -> void:
+	GameState.hint_shown(str(entry.text))
+	_toast_current = entry
+	_toast_shown_for = 0.0
+	_toast.text = Settings.key_text(entry.text)
 	var font := _toast.get_theme_font("font")
 	_toast_wide = font.get_string_size(_toast.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _toast.get_theme_font_size("font_size")).x + 4.0
 	_place_cards()
 	_fit_toast()
 	_toast_card.visible = true
 	_toast.visible = true
-	_toast_time_left = seconds
+	_toast_time_left = entry.seconds
 
 
 func is_help_visible() -> bool:
-	return _help.visible
+	return _help.visible and _help_full
 
 
 func _refresh() -> void:
 	_fps_card.visible = bool(Settings.get_value("show_fps"))
 	_fps.visible = _fps_card.visible
-	_help.text = get_help_text()
+	# Con mando, la línea recogida nombra el botón del mando (Cruceta ↓), no F1.
+	_help.text = get_help_text() if _help_full else tr("HELP_COMPACT") % Settings.get_binding_text("toggle_help")
 	_update_fps_text()
 
 
@@ -424,8 +504,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("toggle_fps"):
 		Settings.set_value("show_fps", not Settings.get_value("show_fps"))
 	elif event.is_action_pressed("toggle_help"):
-		_help.visible = not _help.visible
-		_help_card.visible = _help.visible
+		# F1: recogida → completa → oculta → recogida (se recuerda al cambiar de lugar).
+		var current := 2 if not _help.visible else (1 if _help_full else 0)
+		help_mode = [1, 2, 0][current]
+		_apply_help_mode(GameState.day)
 
 
 ## Modo foto (F10): oculta toda la interfaz para tomar capturas limpias (F12 las guarda).
@@ -442,7 +524,7 @@ func set_photo_mode(enabled: bool) -> void:
 	elif is_in_group("photo_mode_on"):
 		remove_from_group("photo_mode_on")
 	if not enabled:
-		show_toast(tr("HUD_PHOTO_MODE_OFF"), 2.0)
+		show_toast(tr("HUD_PHOTO_MODE_OFF"), 2.0, false, true)
 
 
 ## Texto de "qué hacer ahora" (lo calcula la calle).
@@ -474,20 +556,36 @@ func get_status_text() -> String:
 const TUTORIAL_STEPS: Array[String] = ["bought", "prices", "prepared", "sold", "day_done"]
 
 
-## Guía del primer día, compacta: el título con el avance (2/5) y el paso que sigue (se oculta al
-## completarla).
+## Guía del primer día: solo el avance ("Primer día · paso 2 de 5") encima del objetivo, que ya dice
+## qué hacer ahora (antes eran dos tarjetas que a veces decían cosas distintas). Se oculta al completarla.
 func _update_tutorial() -> void:
-	var done := 0
-	var next := ""
-	for step in TUTORIAL_STEPS:
-		var ok := bool(GameState.tutorial.get(step, true))
-		if ok:
-			done += 1
-		elif next == "":
-			next = tr("TUTORIAL_" + step.to_upper())
-	_tutorial.visible = done < TUTORIAL_STEPS.size() and not GameState.is_at_property()
-	_tutorial_card.visible = _tutorial.visible
-	_tutorial.text = "%s (%d/%d)\n○ %s" % [tr("TUTORIAL_TITLE"), done, TUTORIAL_STEPS.size(), next]
+	# El paso que toca es el primero sin hacer (en una partida vieja puede faltar uno del medio).
+	var current := TUTORIAL_STEPS.find_custom(func(step: String) -> bool: return not bool(GameState.tutorial.get(step, true)))
+	_tutorial.visible = current != -1 and not GameState.is_at_property()
+	_tutorial.text = tr("TUTORIAL_PROGRESS") % [current + 1, TUTORIAL_STEPS.size()]
+
+
+## Ayuda de teclas completa o recogida en una línea (F1). El día 1 empieza completa; después, recogida.
+func set_help_full(full: bool) -> void:
+	_help_full = full
+	_help.visible = true
+	_help_card.visible = true
+	_refresh()
+	_place_cards()
+
+
+## La ayuda según lo que eligió el jugador (o según el día, si no eligió nada).
+func _apply_help_mode(day: int) -> void:
+	match help_mode:
+		0, 1:
+			set_help_full(help_mode == 1)
+		2:
+			_help_full = false
+			_help.visible = false
+			_help_card.visible = false
+			_place_cards()
+		_:
+			set_help_full(day <= 1)
 
 
 func is_tutorial_visible() -> bool:
@@ -544,11 +642,21 @@ func _process(delta: float) -> void:
 	if _status_timer <= 0.0:
 		_status_timer = 0.2
 		_update_status()
-	if _toast_time_left > 0.0:
+	# En el modo foto los avisos esperan (con la interfaz oculta, una explicación se perdía).
+	if _toast_time_left > 0.0 and not photo_mode:
 		_toast_time_left -= delta
+		_toast_shown_for += delta
+		# Con avisos esperando, uno común se acorta apenas se alcance a leer.
+		if not _toast_queue.is_empty() and not bool(_toast_current.get("important", false)) \
+				and _toast_shown_for >= _read_seconds(_toast_current):
+			_toast_time_left = 0.0
 		if _toast_time_left <= 0.0:
-			_toast.visible = false
-			_toast_card.visible = false
+			if _toast_queue.is_empty():
+				_toast_current = {}
+				_toast.visible = false
+				_toast_card.visible = false
+			else:
+				_display_toast(_toast_queue.pop_front())
 	if _fps.visible:
 		_fps_timer -= delta
 		if _fps_timer <= 0.0:

@@ -15,6 +15,8 @@ signal zone_unlocked(zone_id: String)
 signal tool_bought(tool: ToolData)
 ## Mensaje corto para mostrar en pantalla (lo muestra el HUD).
 signal notify(text: String)
+## Aviso que no se tapa con los comunes por unos segundos: explicaciones de la primera vez y la primera venta.
+signal notify_important(text: String)
 ## Se cumplió una misión o se desbloqueó un logro.
 signal goal_completed(goal: GoalData, is_achievement: bool)
 
@@ -120,6 +122,12 @@ var day_price_factor := 1.0
 ## Avisos de la noche (préstamo de un vecino, venta del pescado al viajar): se muestran al
 ## empezar el día siguiente, porque durante la noche se cambia de escena.
 var overnight_notes: Array[String] = []
+## Explicaciones que ya salieron en esta partida (cada una una sola vez, la primera vez que pasa algo).
+var hints_seen: Array[String] = []
+## Explicaciones en la fila del HUD que todavía no salieron en pantalla (texto → id).
+var _hint_texts := {}
+## Todas las explicaciones (HINT_<ID> en las traducciones).
+const HINT_IDS: Array[String] = ["too_expensive", "gave_up", "spoiled", "bad_fish", "nothing"]
 ## Estado de cada local: {id: {owned, sold, completed, done: {tarea: [ids]}, paint: {pared: color},
 ## rewarded: [tareas pagadas], photo_before, photo_after}}
 var properties := {}
@@ -193,6 +201,10 @@ func new_game() -> void:
 	lifetime = {}
 	history = []
 	missions_done = []
+	hints_seen = []
+	_hint_texts.clear()
+	# La ayuda de teclas vuelve a ser automática en una partida nueva (revisión 2 del Paso 2).
+	load("res://ui/hud.gd").help_mode = -1
 	sell_prices.clear()
 	for s in species:
 		sell_prices[s.id] = s.reference_price_per_kg
@@ -863,6 +875,33 @@ func mood_tip_multiplier() -> float:
 	return lerpf(balance.mood_tip_min, balance.mood_tip_max, clampf(mood / 100.0, 0.0, 1.0))
 
 
+## Explica algo la primera vez que pasa (HINT_<ID>): un aviso importante, una sola vez por partida.
+## Devuelve true si se mostró.
+func hint_once(id: String) -> bool:
+	if hints_seen.has(id) or quick_test:
+		return false
+	hints_seen.append(id)
+	# En la pescadería no hay carretilla, pizarra ni caneca: algunas explicaciones tienen su versión.
+	var key := "HINT_" + id.to_upper()
+	if is_shop_open() and tr(key + "_SHOP") != key + "_SHOP":
+		key += "_SHOP"
+	_hint_texts[tr(key)] = id
+	notify_important.emit(tr(key))
+	return true
+
+
+## Una explicación que se quitó de la fila sin salir en pantalla puede volver a salir (revisión 2).
+func forget_hint_text(text: String) -> void:
+	if _hint_texts.has(text):
+		hints_seen.erase(_hint_texts[text])
+		_hint_texts.erase(text)
+
+
+## La explicación ya salió en pantalla.
+func hint_shown(text: String) -> void:
+	_hint_texts.erase(text)
+
+
 func mark_tutorial(step: String) -> void:
 	if tutorial.has(step):
 		tutorial[step] = true
@@ -1242,6 +1281,7 @@ func to_save_dict() -> Dictionary:
 		"energy": energy, "mood": mood, "tutorial": tutorial.duplicate(),
 		"employees": employees.duplicate(), "lifetime": lifetime.duplicate(), "missions_done": missions_done.duplicate(),
 		"history": history.duplicate(true),
+		"hints": hints_seen.duplicate(),
 		# Hora exacta de guardado: "Continuar" abre la ranura que se guardó por última vez.
 		"saved_at": Time.get_unix_time_from_system(),
 	}
@@ -1298,6 +1338,14 @@ func from_save_dict(data: Dictionary) -> bool:
 	for id in data.get("missions_done", []):
 		if not missions_done.has(str(id)):
 			missions_done.append(str(id))
+	# Explicaciones ya vistas. Las partidas de antes de la Fase 12 no las tienen: si ya van por el día 3
+	# o más, se dan por vistas (no se le explica lo básico a quien ya lo sabe).
+	if data.get("hints") is Array:
+		for id in data["hints"]:
+			if not hints_seen.has(str(id)):
+				hints_seen.append(str(id))
+	elif day >= 3:
+		hints_seen.assign(HINT_IDS)
 	for id in data.get("employees", []):
 		if get_employee(str(id)) and not employees.has(str(id)):
 			employees.append(str(id))

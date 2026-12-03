@@ -105,11 +105,30 @@ func _update_focus() -> void:
 	var collider: Object = hit["collider"]
 	if collider == null:
 		return
-	if held_item:
-		if collider.has_method("can_receive"):
-			focused = collider
-	elif collider is PickableItem or collider.has_method("interact"):
-		focused = collider
+	# Si el rayo toca una pieza de algo que se usa (el furgón del camión del mayorista, la caja de hielo o
+	# la báscula de un puesto), cuenta como ese algo (Fase 12, Paso 2, revisión 2: en el medio del camión
+	# la tecla no hacía nada).
+	var target := _usable_owner(collider)
+	if target:
+		focused = target
+
+
+## Lo que se puede usar con lo que toca el rayo: la pieza misma o algo de lo que forma parte. Una pieza que no
+## se ve no cuenta (revisión 3: la pared invisible de un vehículo guardado se tomaba por la carretilla).
+func _usable_owner(collider: Object) -> Object:
+	var node := collider as Node
+	if node is Node3D and not (node as Node3D).is_visible_in_tree():
+		return null
+	for i in 4:
+		if node == null:
+			return null
+		if held_item:
+			if node.has_method("can_receive"):
+				return node
+		elif node is PickableItem or node.has_method("interact"):
+			return node
+		node = node.get_parent()
+	return null
 
 
 func _update_prompt() -> void:

@@ -237,36 +237,60 @@ func _collect_day_end(summary: Dictionary) -> void:
 
 ## Pista de qué hacer ahora (tutorial suave).
 func get_objective_text() -> String:
+	return _objective()[0]
+
+
+## Lo que hay que usar para cumplir el objetivo (la flecha dorada lo señala si el jugador se pierde).
+func get_objective_target() -> Node3D:
+	return _objective()[1]
+
+
+## [texto del objetivo, objeto al que apunta (o null)].
+func _objective() -> Array:
 	for npc in events.npcs:
 		if npc is Thief and (npc as Thief).stolen:
-			return tr("GOAL_CATCH_THIEF")
-	if spawner.get_haggling_customer():
-		return tr("GOAL_HAGGLE")
+			return [tr("GOAL_CATCH_THIEF"), npc]
+	var haggler := spawner.get_haggling_customer()
+	if haggler:
+		return [tr("GOAL_HAGGLE"), haggler]
 	var held := player.interactor.held_item
 	var order := spawner.get_front_order()
+	var trash := get_node_or_null("TrashCan") as Node3D
+	var wholesaler := get_node_or_null("Wholesaler") as Node3D
 	if board.fish:
 		if board.needs_work():
-			return tr("GOAL_WORK")
+			return [tr("GOAL_WORK"), board]
 		if order and board.fish.is_ready_for(order):
-			return tr("GOAL_TAKE_READY")
+			return [tr("GOAL_TAKE_READY"), board]
 	if held is FishItem:
 		var fish := held as FishItem
 		if fish.get_quality() == Economy.Quality.BAD:
-			return tr("GOAL_TRASH")
+			return [tr("GOAL_TRASH"), trash]
 		if order and fish.is_ready_for(order):
-			return tr("GOAL_DELIVER")
+			return [tr("GOAL_DELIVER"), spawner.get_front_customer()]
 	if cart.get_fish().is_empty() and board.fish == null and not held is FishItem:
-		return tr("GOAL_BUY")
+		# Solo el barrio tiene el camión del mayorista cruzando la calle; en las otras zonas es un puesto.
+		return [tr("GOAL_BUY" if GameState.zone_id == "barrio" else "GOAL_BUY_STALL"), wholesaler]
 	if not GameState.prices_reviewed:
-		return tr("GOAL_PRICES")
+		return [tr("GOAL_PRICES"), cart.get_node_or_null("PriceBoard")]
 	for fish in cart.get_fish():
 		if fish.get_quality() == Economy.Quality.BAD:
-			return tr("GOAL_TRASH")
-	if cart.ice_level <= 0.0 and not cart.get_fish().is_empty():
-		return tr("GOAL_ICE")
+			return [tr("GOAL_TRASH"), trash]
+	# Con un cliente esperando, primero su pedido; el hielo, entre cliente y cliente (revisión 3: el objetivo
+	# del hielo tapaba lo que pedía el cliente y la flecha mandaba al mayorista mientras esperaba).
 	if order:
-		return tr("GOAL_PUT_ON_BOARD") % order.get_text(self)
-	return tr("GOAL_WAIT")
+		return [tr("GOAL_PUT_ON_BOARD") % order.get_text(self), cart]
+	if cart.ice_level <= 0.0 and not cart.get_fish().is_empty():
+		return [tr("GOAL_ICE"), wholesaler]
+	return [tr("GOAL_WAIT"), null]
+
+
+## Cada 0,3 s (con el objetivo): explica la primera vez que se daña un pescado (el hielo ya lo pide el
+## objetivo, que dice por qué).
+func _on_objective_tick() -> void:
+	super._on_objective_tick()
+	if cart.get_fish().any(func(f: FishItem) -> bool: return f.get_quality() == Economy.Quality.BAD):
+		GameState.hint_once("spoiled")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -285,6 +309,6 @@ func world_environment_fog() -> bool:
 func toggle_stress_test() -> void:
 	stress_test.toggle()
 	if stress_test.active:
-		hud.show_toast(tr("HUD_STRESS_ON") % stress_test.count, 3.0)
+		hud.show_toast(tr("HUD_STRESS_ON") % stress_test.count, 3.0, false, true)
 	else:
-		hud.show_toast(tr("HUD_STRESS_OFF"), 2.0)
+		hud.show_toast(tr("HUD_STRESS_OFF"), 2.0, false, true)
