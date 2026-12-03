@@ -308,6 +308,11 @@ func finish() -> bool:
 		return false
 	apply_done()
 	Audio.play("done", -6.0)
+	# Terminado: unas chispitas, como al limpiar en la pescadería (Fase 12, Paso 3).
+	if is_inside_tree() and get_parent():
+		var burst := AmbientFx.sparkle(Color(0.85, 0.95, 1.0) if task == "dirt" else Palette.color("dorado_moneda"), 10)
+		get_parent().add_child(burst)
+		burst.global_position = global_position + Vector3(0, 0.1, 0)
 	if site:
 		site.on_object_done(self)
 	return true
@@ -330,7 +335,9 @@ func work(delta: float) -> void:
 			_puffs = AmbientFx.work_puffs(Color(0.92, 0.95, 1.0))  # espuma de la esponja
 			add_child(_puffs)
 		_puffs.poke()
-	Audio.play("scrub" if task in ["dirt", "paint"] else "hammer", -10.0, 0.08, 0.3)
+	# El golpe suena más seguido con mejor herramienta (como las manos).
+	var speed := GameState.tool_effect("clean_speed" if task == "dirt" else "repair_speed") * GameState.work_speed_multiplier()
+	Audio.play("scrub" if task in ["dirt", "paint"] else "hammer", -7.0, 0.08, clampf(0.3 / speed, 0.1, 0.45))
 	if progress >= 1.0:
 		finish()
 

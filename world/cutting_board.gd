@@ -175,6 +175,32 @@ func get_current_step() -> int:
 	return step
 
 
+## Qué tan rápido se hace un paso comparado con las herramientas básicas (y el cansancio).
+func speed_factor(step: int) -> float:
+	var effect := "cut_speed"
+	if step == FishOrder.Step.SCALE:
+		effect = "scale_speed"
+	elif step == FishOrder.Step.PACK:
+		effect = "pack_speed"
+	return clampf(GameState.tool_effect(effect) * speed_multiplier * GameState.work_speed_multiplier(), 0.6, 3.0)
+
+
+## Respuesta al terminar un paso (Fase 12, Paso 3): un sonido que sube con cada paso (y otro al quedar
+## listo), un saltito del pescado y chispitas del color del paso; al empacar se ve cuánto pesa.
+func _on_step_finished(step: int) -> void:
+	var order := get_front_order()
+	var ready := fish.is_packed() or (order != null and fish.is_ready_for(order))
+	Audio.play("done" if ready else "click", -6.0, 0.02, 0.05, 1.0 + 0.1 * fish.steps.size())
+	fish.pop()
+	var burst := AmbientFx.sparkle(STEP_COLORS.get(step, Color.WHITE))
+	add_child(burst)
+	burst.position = Vector3(0, 0.12, 0)
+	if step == FishOrder.Step.PACK:
+		# Justo encima del pescado: desde donde se trabaja se ve subir (más arriba se salía del cuadro).
+		# Sube poco: en pantallas chicas (Steam Deck) subiendo más quedaba detrás de la tarjeta del objetivo.
+		MoneyPopup.spawn(self, global_position + Vector3(0, 0.15, 0), tr("BOARD_WEIGHED") % fish.weight_kg, Color(1, 1, 1), 0.4)
+
+
 func needs_work() -> bool:
 	return get_current_step() != -1
 
@@ -208,13 +234,15 @@ func work(delta: float) -> void:
 	_particle_look(step)
 	_sound_timer -= delta
 	if _sound_timer <= 0.0:
-		_sound_timer = 0.35
+		# Con mejores herramientas el golpe suena más seguido (la mejora se oye, Fase 12, Paso 3).
+		_sound_timer = 0.35 / speed_factor(step)
 		Audio.play(STEP_SOUNDS.get(step, "chop"), -6.0)
 	progress += delta * speed_multiplier * GameState.work_speed_multiplier() / step_duration(step)
 	if progress >= 1.0:
 		progress = 0.0
 		fish.add_step(step)
 		GameState.mark_tutorial("prepared")
+		_on_step_finished(step)
 		step_done.emit(step)
 
 

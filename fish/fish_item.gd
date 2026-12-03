@@ -107,6 +107,15 @@ func add_step(step: int) -> void:
 			_rebuild_visual()
 
 
+## Saltito del dibujo al terminar un paso en la tabla (Fase 12, Paso 3; solo dibujo).
+func pop() -> void:
+	if not is_inside_tree():
+		return
+	_visual_root.scale = Vector3.ONE * 1.12
+	create_tween().tween_property(_visual_root, "scale", Vector3.ONE, 0.18) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
 func get_cut_step() -> int:
 	for s in FishOrder.CUT_STEPS:
 		if has_step(s):

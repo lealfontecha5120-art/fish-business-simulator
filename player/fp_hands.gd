@@ -80,7 +80,7 @@ func _process(delta: float) -> void:
 		if want != tool:
 			_set_tool(want)
 		_shown = minf(1.0, _shown + delta * FADE_SPEED)
-		_phase += delta * _rate(tool)
+		_phase += delta * _rate(tool) * speed_factor(tool)
 	else:
 		_shown = maxf(0.0, _shown - delta * FADE_SPEED)
 	visible = _shown > 0.0
@@ -109,6 +109,24 @@ func _set_tool(t: Tool) -> void:
 	tool = t
 	for key in _tools:
 		(_tools[key] as Node3D).visible = key == t
+
+
+## Con mejores herramientas las manos van más rápido (como el trabajo; cansado, más lento). Fase 12, Paso 3.
+static func speed_factor(t: Tool) -> float:
+	var effect := ""
+	match t:
+		Tool.SCALER:
+			effect = "scale_speed"
+		Tool.KNIFE, Tool.CLEAVER:
+			effect = "cut_speed"
+		Tool.PAPER:
+			effect = "pack_speed"
+		Tool.SPONGE:
+			effect = "clean_speed"
+		Tool.TROWEL, Tool.ROLLER:
+			effect = "repair_speed"
+	var f := GameState.tool_effect(effect) if effect != "" else 1.0
+	return clampf(f * GameState.work_speed_multiplier(), 0.6, 3.0)
 
 
 ## Golpes por segundo de cada trabajo (en radianes de la fase).

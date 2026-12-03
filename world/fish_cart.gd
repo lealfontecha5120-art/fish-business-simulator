@@ -251,6 +251,11 @@ func buy_ice() -> BuyResult:
 func add_ice(amount: float) -> void:
 	ice_level = clampf(ice_level + amount, 0.0, 100.0)
 	_update_label()
+	# Hielo nuevo: unas chispitas blancas sobre la carretilla (Fase 12, Paso 3).
+	if amount > 0.0 and is_inside_tree():
+		var burst := AmbientFx.sparkle(Color(0.88, 0.96, 1.0), 12)
+		add_child(burst)
+		burst.position = Vector3(0, 1.0, 0)
 
 
 # --- Guardar entre días ------------------------------------------------

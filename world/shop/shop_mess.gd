@@ -48,12 +48,13 @@ func needs_work() -> bool:
 func work(delta: float) -> void:
 	if cleaned:
 		return
-	Audio.play("scrub", -10.0, 0.08, 0.3)
-	add_progress(delta / work_seconds())
+	# El fregado suena más seguido con mejor esponja (como las manos).
+	Audio.play("scrub", -7.0, 0.08, clampf(0.3 / (GameState.tool_effect("clean_speed") * GameState.work_speed_multiplier()), 0.1, 0.45))
+	add_progress(delta / work_seconds(), true)
 
 
-## Avanza la limpieza (de 0 a 1). La usan el jugador y el aseador.
-func add_progress(amount: float) -> void:
+## Avanza la limpieza (de 0 a 1). La usan el jugador (`by_player`) y el aseador.
+func add_progress(amount: float, by_player := false) -> void:
 	if cleaned:
 		return
 	progress = minf(progress + amount, 1.0)
@@ -66,6 +67,14 @@ func add_progress(amount: float) -> void:
 	if progress >= 1.0:
 		cleaned = true
 		GameState.stats["messes_cleaned"] = int(GameState.stats.get("messes_cleaned", 0)) + 1
+		# Limpio: un sonido y unas chispitas (Fase 12, Paso 3). Lo que limpia el aseador no suena "listo"
+		# (se oía en todo el local y se confundía con un pescado preparado).
+		if by_player:
+			Audio.play("done", -8.0)
+		if get_parent():
+			var burst := AmbientFx.sparkle(Color(0.85, 0.95, 1.0), 10)
+			get_parent().add_child(burst)
+			burst.global_position = global_position + Vector3(0, 0.1, 0)
 		queue_free()
 
 

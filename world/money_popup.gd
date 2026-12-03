@@ -4,11 +4,14 @@ extends Label3D
 
 const RISE := 0.9
 const SECONDS := 1.3
+## Verde de las ventas comunes (la mejor venta del día sale dorada).
+const DEFAULT_COLOR := Color(0.45, 1.0, 0.5)
 
 var _age := 0.0
+var _rise := RISE
 
 
-static func spawn(parent: Node, at: Vector3, text: String, color := Color(0.45, 1.0, 0.5)) -> MoneyPopup:
+static func spawn(parent: Node, at: Vector3, text: String, color := DEFAULT_COLOR, rise := RISE) -> MoneyPopup:
 	if parent == null or not parent.is_inside_tree():
 		return null
 	var popup := MoneyPopup.new()
@@ -17,6 +20,9 @@ static func spawn(parent: Node, at: Vector3, text: String, color := Color(0.45, 
 	popup.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	popup.no_depth_test = true
 	ArtText.apply(popup, ArtText.Size.BUBBLE, 0.0)
+	# Borde más grueso: la cifra se lee también sobre la sombrilla naranja o una fachada amarilla.
+	popup.outline_size = roundi(popup.outline_size * 1.8)
+	popup._rise = rise
 	popup.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	parent.add_child(popup)
 	popup.global_position = at
@@ -28,7 +34,7 @@ static func spawn(parent: Node, at: Vector3, text: String, color := Color(0.45, 
 
 func _process(delta: float) -> void:
 	_age += delta
-	position.y += RISE * delta / SECONDS
+	position.y += _rise * delta / SECONDS
 	modulate.a = clampf(1.0 - (_age / SECONDS) ** 2, 0.0, 1.0)
 	if _age >= SECONDS:
 		queue_free()

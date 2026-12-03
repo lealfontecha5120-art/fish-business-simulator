@@ -8,6 +8,9 @@ signal finished(success: bool)
 
 const BAR_WIDTH := 640.0
 const HITS_NEEDED := 3
+## Margen justo a cada lado de la zona verde (fracción de la barra): media aguja (4 px), así cuenta
+## cuando la aguja toca la zona (con 0,02 contaba hasta con la aguja entera afuera).
+const GRACE := 4.0 / BAR_WIDTH
 
 var target: RenoObject
 var hits := 0
@@ -23,6 +26,8 @@ var _zone: ColorRect
 var _needle: ColorRect
 var _flash := 0.0
 var _cancel: Button
+## Aciertos como puntos grandes, además del texto (dibujados: las fuentes del juego no traen ● ni ○).
+var _pips: Pips
 
 
 func _init() -> void:
@@ -48,8 +53,10 @@ func _build(column: VBoxContainer) -> void:
 	bar.add_child(_zone)
 	_needle = ColorRect.new()
 	_needle.color = Color(1, 1, 1)
-	_needle.size = Vector2(6, 56)
+	_needle.size = Vector2(8, 56)
 	bar.add_child(_needle)
+	_pips = Pips.new()
+	column.add_child(_pips)
 	_cancel = UIStyle.make_button("MINIGAME_CANCEL")
 	_cancel.size_flags_horizontal = SIZE_SHRINK_CENTER
 	# Sin foco: A o Espacio son aciertos, no "Cancelar" (B o Esc cancelan; el ratón también).
@@ -83,9 +90,10 @@ func _new_zone() -> void:
 
 func _update_view() -> void:
 	_help.text = Settings.key_text(tr("MINIGAME_HELP")) % [hits, HITS_NEEDED]
+	_pips.set_state(hits, HITS_NEEDED)
 	_zone.position = Vector2((zone_center - zone_width * 0.5) * BAR_WIDTH, 0)
 	_zone.size = Vector2(zone_width * BAR_WIDTH, 44)
-	_needle.position = Vector2(needle * BAR_WIDTH - 3, -6)
+	_needle.position = Vector2(needle * BAR_WIDTH - 4, -6)
 
 
 func _process(delta: float) -> void:
@@ -105,14 +113,17 @@ func _process(delta: float) -> void:
 ## Pulsar en la posición actual de la aguja (o en `at`, para las pruebas).
 func press(at := -1.0) -> bool:
 	var pos := needle if at < 0.0 else at
-	var hit := absf(pos - zone_center) <= zone_width * 0.5
+	var hit := absf(pos - zone_center) <= zone_width * 0.5 + GRACE
+	# Cada acierto suena un poco más agudo; el error, un golpe sordo (Fase 12, Paso 3).
 	if hit:
 		hits += 1
 		_zone.color = Color(0.6, 1.0, 0.6)
 		_new_zone()
+		Audio.play("done" if hits >= HITS_NEEDED else "click", -4.0, 0.02, 0.05, 1.0 + 0.15 * hits)
 	else:
 		hits = maxi(hits - 1, 0)
 		_zone.color = Color(1.0, 0.4, 0.35)
+		Audio.play("slap", -6.0, 0.0, 0.05, 0.7)
 	_flash = 0.25
 	if hits >= HITS_NEEDED:
 		var o := target
@@ -141,3 +152,31 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	super._unhandled_input(event)
+
+
+## Puntos de avance: llenos los aciertos y vacíos los que faltan.
+class Pips extends Control:
+	var filled := 0
+	var total := 3
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(0, 32)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func set_state(f: int, t: int) -> void:
+		if f != filled or t != total:
+			filled = f
+			total = t
+			queue_redraw()
+
+	func _draw() -> void:
+		var r := 11.0
+		var gap := 16.0
+		var width := total * r * 2.0 + (total - 1) * gap
+		var x0 := (size.x - width) * 0.5 + r
+		for i in total:
+			var c := Vector2(x0 + i * (r * 2.0 + gap), size.y * 0.5)
+			if i < filled:
+				draw_circle(c, r, UIStyle.COLOR_HIGHLIGHT, true, -1.0, true)
+			else:
+				draw_arc(c, r - 1.5, 0.0, TAU, 32, UIStyle.COLOR_HIGHLIGHT, 3.0, true)

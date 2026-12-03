@@ -82,6 +82,7 @@ CART_FULL,La carretilla está llena,The cart is full
 CART_STATUS,Pescado: %d/%d · Hielo %d%%,Fish: %d/%d · Ice %d%%
 BOARD_OCCUPIED,La tabla ya tiene un pescado,The board already has a fish
 BOARD_ALREADY_PACKED,Ese pescado ya está empacado,That fish is already packed
+BOARD_WEIGHED,Pesa %.2f kg,Weighs %.2f kg
 BOARD_PUT_WRONG_SPECIES,{interact}: poner en la tabla (el cliente quiere %s),{interact}: put on the board (the customer wants %s)
 BOARD_EMPTY,Tabla de cortar: ponga aquí un pescado,Cutting board: put a fish here
 BOARD_EMPTY_ORDER,Tabla vacía. Pedido: %s,Empty board. Order: %s
@@ -102,6 +103,7 @@ CUSTOMER_TOO_EXPENSIVE,"¡Uy, qué caro!","Wow, too expensive!"
 CUSTOMER_BAD_FISH,¡Ese pescado huele mal!,That fish smells bad!
 CUSTOMER_NOTHING,No hay lo que busco,You don't have what I want
 SALE_DONE,Venta: +%s,Sale: +%s
+BEST_SALE_TOAST,¡Mejor venta del día! +%s,Best sale of the day! +%s
 FIRST_SALE,"¡Su primera venta! +%s. Así es el trabajo: compre, prepare y entregue. ¡Siga así!","Your first sale! +%s. That's the job: buy, prepare and deliver. Keep it up!"
 HINT_TOO_EXPENSIVE,"A ese cliente le pareció caro. Cada cliente paga distinto: si le pasa seguido, baje un poco el precio en la pizarra.","That customer found it too expensive. Every customer pays differently: if it keeps happening, lower the price a little on the board."
 HINT_GAVE_UP,"Un cliente se cansó de esperar y se fue. Atienda en orden y, cuando no haya nadie, adelante trabajo: limpie pescado en la tabla.","A customer got tired of waiting and left. Serve customers in order and, when nobody is waiting, get ahead: clean fish on the board."

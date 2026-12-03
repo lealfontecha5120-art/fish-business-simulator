@@ -169,6 +169,10 @@ func _complete(o: Dictionary) -> void:
 	GameState.report(tr("DELIVERY_SENT") % GameState.format_money(total))
 	Audio.play("register", -4.0, 0.03)
 	MoneyPopup.spawn(get_parent(), global_position + Vector3(0, 1.6, 0), "+" + GameState.format_money(total))
+	# Al cobrar un domicilio también saltan chispitas doradas, como en el mostrador.
+	var burst := AmbientFx.sparkle(Palette.color("dorado_moneda"), 8)
+	get_parent().add_child(burst)
+	burst.global_position = global_position + Vector3(0, 1.2, 0)
 	orders.erase(o)
 	completed += 1
 	_courier_away = b.delivery_trip_minutes

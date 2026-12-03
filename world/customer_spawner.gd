@@ -259,25 +259,37 @@ func serve(c: Customer, fish: FishItem) -> bool:
 
 func _sell_fish(c: Customer, fish: FishItem, pay: float, tip: float) -> void:
 	var first_sale := not bool(GameState.tutorial.get("sold", true))
+	var amount := pay + tip
+	var best := not first_sale and is_best_sale(amount)
+	_record_sale(amount)
 	GameState.earn(pay, "revenue")
+	Audio.play("register", -4.0, 0.03)
 	if tip > 0.0:
 		GameState.earn(tip, "tips")
+		# Las monedas de la propina, justo después de la caja (a la vez, la caja las tapaba).
+		_coins_later(0.15, -3.0)
 	GameState.stats["kg_sold"] += fish.weight_kg
 	GameState.stats["fish_sold"] = int(GameState.stats.get("fish_sold", 0)) + 1
 	GameState.mark_tutorial("sold")
-	Audio.play("register", -4.0, 0.03)
-	MoneyPopup.spawn(get_parent(), c.global_position + Vector3(0, 2.6, 0), "+" + GameState.format_money(pay + tip))
-	# La primera venta se anuncia con su celebración (que dice la plata): sin el aviso de "Venta" antes.
-	if not first_sale:
-		GameState.report(tr("SALE_DONE") % GameState.format_money(pay + tip)
-			+ ("  " + tr("SALE_TIP") if tip > 0.0 else ""))
+	# Una sola cifra sobre el cliente, dorada si es la mejor venta del día (dos letreros se montaban).
+	MoneyPopup.spawn(get_parent(), c.global_position + Vector3(0, 2.6, 0), "+" + GameState.format_money(amount),
+		Palette.color("dorado_moneda") if best else MoneyPopup.DEFAULT_COLOR)
+	_coin_sparkle(c)
+	var tip_text := "  " + tr("SALE_TIP") if tip > 0.0 else ""
+	if best:
+		# Mejor venta del día (Fase 12, Paso 3): un solo aviso (con la propina) y más monedas.
+		GameState.report(tr("BEST_SALE_TOAST") % GameState.format_money(amount) + tip_text)
+		_coins_later(0.4, -2.0, 1.12)
+	elif not first_sale:
+		# La primera venta se anuncia con su celebración (que dice la plata): sin el aviso de "Venta" antes.
+		GameState.report(tr("SALE_DONE") % GameState.format_money(amount) + tip_text)
 	c.delivered += 1
 	if c.pending_fish == fish:
 		c.pending_fish = null
 	fish.queue_free()
 	# La celebración va antes que las misiones y logros, para que su aviso salga primero.
 	if first_sale:
-		_celebrate_first_sale(c, pay + tip)
+		_celebrate_first_sale(c, amount)
 	GameState.check_goals()
 
 
@@ -291,6 +303,30 @@ func _celebrate_first_sale(c: Customer, amount: float) -> void:
 	# Entre la carretilla y el cliente, a la altura de la cara: más arriba lo tapaba la sombrilla.
 	var from := cart.global_position if cart else c.global_position
 	burst.global_position = from.lerp(c.global_position, 0.6) + Vector3(0, 1.4, 0)
+
+
+## ¿Es la venta más grande del día? Cuenta desde la tercera venta en persona del día (los domicilios
+## no cuentan) y la primera venta de la partida también marca el récord (Fase 12, Paso 3).
+func is_best_sale(amount: float) -> bool:
+	return amount > float(GameState.stats.get("best_sale", 0.0)) and int(GameState.stats.get("counter_sales", 0)) >= 2
+
+
+func _record_sale(amount: float) -> void:
+	GameState.stats["best_sale"] = maxf(float(GameState.stats.get("best_sale", 0.0)), amount)
+	GameState.stats["counter_sales"] = int(GameState.stats.get("counter_sales", 0)) + 1
+
+
+## Monedas un poco después (sin esperar a que pase el tiempo mínimo entre dos sonidos iguales).
+func _coins_later(delay: float, volume_db: float, pitch := 1.0) -> void:
+	get_tree().create_timer(delay).timeout.connect(func() -> void: Audio.play("coins", volume_db, 0.06, 0.0, pitch))
+
+
+## Al cobrar saltan unas chispitas doradas entre el cliente y la carretilla.
+func _coin_sparkle(c: Customer) -> void:
+	var burst := AmbientFx.sparkle(Palette.color("dorado_moneda"), 8)
+	get_parent().add_child(burst)
+	var from := cart.global_position if cart else c.global_position
+	burst.global_position = c.global_position.lerp(from, 0.35) + Vector3(0, 1.2, 0)
 
 
 ## Pedido del primer cliente: un pescado que hay (el que más hay), entero (solo empacar).

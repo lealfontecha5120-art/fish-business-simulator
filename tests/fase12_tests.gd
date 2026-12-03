@@ -32,6 +32,12 @@ func run() -> void:
 	await _test_hints_in_context()
 	await _test_guide_arrow()
 	await _test_deliver_with_aim()
+	# Paso 3: que el trabajo diario se sienta bien.
+	await _test_step_feedback()
+	_test_tools_faster_rhythm()
+	await _test_sale_rewards()
+	_test_minigame_fair()
+	await _test_cleaner_quiet()
 	SaveGame.newer_version_loaded = 0
 	GameState.new_game()
 
@@ -853,3 +859,127 @@ func _test_deliver_with_aim() -> void:
 	check(without_customer == tr("GOAL_ICE") and site.get_objective_text() != tr("GOAL_ICE")
 		and site.get_objective_target() == site.cart, "sin hielo pide hielo, pero con un cliente esperando muestra primero su pedido")
 	await _close_site(site)
+
+
+# --- Paso 3: que el trabajo diario se sienta bien ----------------------------------------------
+
+## Cada paso terminado en la tabla responde al instante: sonido (otro al quedar listo), saltito del
+## pescado y chispitas; al empacar se ve cuánto pesa.
+func _test_step_feedback() -> void:
+	print("-- Fase 12: cada paso en la tabla responde con sonido, saltito y chispitas")
+	GameState.new_game()
+	var site: Node = await _open_site()
+	var board: CuttingBoard = site.board
+	site.cart.buy_fish(GameState.get_species("bocachico"))
+	# Un cliente que pide el bocachico limpio: escamar, eviscerar y empacar.
+	var c: Customer = site.spawner.spawn_passerby(true, "habitual")
+	site.spawner.add_to_queue(c, FishOrder.new("bocachico", FishOrder.Prep.CLEAN))
+	var fish: FishItem = site.cart.get_fish()[0]
+	site.player.interactor.grab(fish)
+	site.player.interactor.give_to(board)
+	Audio.played.clear()
+	board.work(board.step_duration(FishOrder.Step.SCALE) * 1.01)
+	check(Audio.played.has("click") and fish._visual_root.scale.x > 1.05 and not board.find_children("Sparkle", "CPUParticles3D", false, false).is_empty(),
+		"al terminar de escamar: sonido, saltito del pescado y chispitas en el mismo cuadro")
+	while board.get_current_step() != FishOrder.Step.PACK and board.needs_work():
+		board.work(board.step_duration(board.get_current_step()) * 1.01)
+	if board.get_current_step() == FishOrder.Step.PACK:
+		Audio.played.clear()
+		board.work(board.step_duration(FishOrder.Step.PACK) * 1.01)
+	var weighed := site.find_children("*", "MoneyPopup", true, false).any(func(p: MoneyPopup) -> bool:
+		return p.text == tr("BOARD_WEIGHED") % fish.weight_kg)
+	check(Audio.played.has("done") and weighed, "al empacar suena 'listo' y se ve cuánto pesa")
+	Audio.played.clear()
+	site.cart.buy_ice()
+	check(Audio.played.has("ice") and not site.cart.find_children("Sparkle", "CPUParticles3D", false, false).is_empty(),
+		"al reponer hielo suena y salen chispitas blancas sobre la carretilla")
+	await _close_site(site)
+
+
+## Con mejores herramientas el trabajo va más rápido y también el ritmo del sonido y de las manos.
+func _test_tools_faster_rhythm() -> void:
+	print("-- Fase 12: con mejores herramientas se nota que va más rápido")
+	GameState.new_game()
+	var board := CuttingBoard.new()
+	var base := board.speed_factor(FishOrder.Step.SCALE)
+	var base_hands := FpHands.speed_factor(FpHands.Tool.SCALER)
+	GameState.tool_levels[ToolData.Category.SCALER] = 3
+	check(is_equal_approx(base, 1.0) and board.speed_factor(FishOrder.Step.SCALE) > 1.3 and FpHands.speed_factor(FpHands.Tool.SCALER) > base_hands * 1.3,
+		"con un mejor escamador el golpe suena más seguido y las manos van más rápido")
+	board.free()
+	GameState.new_game()
+
+
+## Pequeños premios: monedas con la propina y, desde la tercera venta, la mejor venta del día.
+func _test_sale_rewards() -> void:
+	print("-- Fase 12: premios de las ventas (propina y mejor venta del día)")
+	GameState.new_game()
+	GameState.mark_tutorial("sold")  # ya no es la primera venta de la partida
+	var site: Node = await _open_site()
+	var spawner: CustomerSpawner = site.spawner
+	Audio.played.clear()
+	var gold := Palette.color("dorado_moneda")
+	var best_popups := func() -> int:
+		return site.find_children("*", "MoneyPopup", true, false).filter(func(p: MoneyPopup) -> bool:
+			return Color(p.modulate, 1.0).is_equal_approx(gold)).size()
+	site.cart.buy_fish(GameState.get_species("bocachico"))
+	spawner._sell_fish(spawner.spawn_passerby(true), site.cart.get_fish()[0], 2.0, 0.5)
+	await get_tree().create_timer(0.3).timeout
+	check(Audio.played.has("register") and Audio.played.has("coins"), "con propina suenan las monedas, justo después de la caja")
+	for amount in [3.0, 2.5]:
+		site.cart.buy_fish(GameState.get_species("bocachico"))
+		spawner._sell_fish(spawner.spawn_passerby(true), site.cart.get_fish()[0], amount, 0.5)
+	check(best_popups.call() == 0, "en las primeras ventas no hay 'mejor venta'")
+	# Una venta grande con propina: cifra dorada, un solo aviso con la propina y las monedas de la mejor venta.
+	await get_tree().create_timer(0.3).timeout  # que suenen antes las monedas de las propinas anteriores
+	Audio.played.clear()
+	site.cart.buy_fish(GameState.get_species("bocachico"))
+	spawner._sell_fish(spawner.spawn_passerby(true), site.cart.get_fish()[0], 9.0, 1.0)
+	var toast: String = site.hud._toast_queue.back().text if not site.hud._toast_queue.is_empty() else site.hud.get_toast_text()
+	await get_tree().create_timer(0.6).timeout
+	check(best_popups.call() == 1 and toast.contains(tr("SALE_TIP")) and toast.begins_with(tr("BEST_SALE_TOAST").split("%")[0].strip_edges())
+		and Audio.played.count("coins") == 2, "la mejor venta del día: cifra dorada, un aviso con la propina y sus monedas aunque haya propina (%d doradas, \"%s\", %s)" % [
+		best_popups.call(), toast, Audio.played])
+	site.cart.buy_fish(GameState.get_species("bocachico"))
+	spawner._sell_fish(spawner.spawn_passerby(true), site.cart.get_fish()[0], 1.0, 0.0)
+	check(best_popups.call() == 1, "una más chica, no")
+	# La primera venta de la partida también cuenta como récord del día; los domicilios no cuentan como ventas en persona.
+	GameState.new_game()
+	GameState.stats["fish_sold"] = 5  # cinco pescados por domicilio
+	site.cart.buy_fish(GameState.get_species("bocachico"))
+	spawner._sell_fish(spawner.spawn_passerby(true), site.cart.get_fish()[0], 10.0, 0.0)
+	check(is_equal_approx(float(GameState.stats["best_sale"]), 10.0) and not spawner.is_best_sale(9.0) and not spawner.is_best_sale(30.0),
+		"la primera venta marca el récord del día y los domicilios no adelantan la 'mejor venta'")
+	await _close_site(site)
+
+
+## El minijuego de precisión es justo (el borde de la zona cuenta) y claro (puntos de avance y sonidos).
+func _test_minigame_fair() -> void:
+	print("-- Fase 12: el minijuego de precisión es justo y claro")
+	var game := TimingMinigame.new()
+	add_child(game)
+	game.zone_center = 0.5
+	game.zone_width = 0.2
+	Audio.played.clear()
+	var edge := game.press(0.5 + 0.1 + TimingMinigame.GRACE * 0.75)
+	check(edge and game.hits == 1 and game._pips.filled == 1 and Audio.played.has("click"), "pulsar justo en el borde de la zona cuenta, suena y se marca un punto")
+	game.zone_center = 0.5
+	Audio._last_time.erase("slap")  # la prueba anterior compró pescado (mismo sonido) hace un instante
+	var miss := game.press(0.95)
+	check(not miss and game.hits == 0 and Audio.played.has("slap"), "un error suena distinto y resta un punto")
+	game.free()
+
+
+## Lo que limpia el aseador no suena "listo" (se confundía con un pescado preparado); lo del jugador sí.
+func _test_cleaner_quiet() -> void:
+	print("-- Fase 12: el aseador limpia sin el sonido de listo")
+	var mess := ShopMess.create()
+	add_child(mess)
+	Audio.played.clear()
+	mess.add_progress(1.0)
+	var by_cleaner := Audio.played.has("done")
+	var mine := ShopMess.create()
+	add_child(mine)
+	mine.add_progress(1.0, true)
+	check(not by_cleaner and Audio.played.has("done"), "lo que limpia el aseador no suena 'listo'; lo que limpia el jugador, sí")
+	await get_tree().process_frame

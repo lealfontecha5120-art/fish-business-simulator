@@ -227,3 +227,47 @@ Ronda 3 (la última): **no pasó** por un problema alto que venía de la Fase 4 
 - Paso 5: con los precios de fábrica uno de cada cuatro clientes dice que está caro (la tolerancia de precio va de 0,95 a 1,3 del precio de referencia).
 - La flecha está en la calle; en el local y la pescadería se agrega si las pruebas con jugadores muestran que se pierden ahí.
 - Con errores a propósito y mala suerte la primera venta puede tardar mucho (semilla 4: 573 s, con el precio al doble y dejando ir al primer cliente); el juego explica cada error. Con las semillas 1 y 2 llega a los 147 y 163 s, como antes.
+
+## Paso 3: que el trabajo diario se sienta bien ✅
+
+### Qué se hizo
+- **Cada paso responde al instante** (D-187): al terminar de escamar, eviscerar, cortar o empacar suena un tono que sube con cada paso (al quedar listo, otro), el pescado da un saltito y saltan chispitas del color del paso; al empacar se ve cuánto pesa. Al reponer hielo, al limpiar una mancha y al cobrar también hay sonido y chispitas. Todo en el mismo cuadro (menos de 100 ms).
+- **El ritmo sigue a las herramientas** (D-188): con un mejor escamador o cuchillo el golpe suena más seguido y las manos van más rápido.
+- **Pequeños premios** (D-189): monedas con la propina, justo después de la caja; la mejor venta del día (desde la tercera) con la cifra dorada, un aviso arriba y más monedas; ya estaban la caja registradora, el número que sube y el cliente feliz.
+- **Minijuego justo y claro** (D-190): el borde de la zona cuenta, el avance en puntos (● ● ○) y sonidos de acierto, error y listo.
+
+### Pruebas nuevas (`tests/fase12_tests.gd`)
+- Al terminar de escamar: sonido, saltito y chispitas en el mismo cuadro; al empacar, sonido de listo y el peso; al reponer hielo, sonido y chispitas.
+- Con un escamador de nivel 3 el golpe suena más seguido y las manos van más rápido.
+- Con propina suenan monedas después de la caja; las primeras ventas no son "mejor venta"; una más grande se celebra con la cifra dorada, un solo aviso con la propina y sus monedas aunque haya propina; una más chica no; la primera venta marca el récord y los domicilios no adelantan la "mejor venta".
+- Lo que limpia el aseador no suena "listo"; lo que limpia el jugador, sí.
+- En el minijuego el borde cuenta, se marca un punto y suena; el error suena distinto y resta.
+
+### Capturas
+`docs/fases/fase12/paso3/`: un paso terminado (chispitas y saltito), empacado con el peso, la mejor venta del día (aviso arriba y cifra dorada sobre el cliente) y el minijuego con un acierto (● ○ ○). Herramienta: `tests/capture_trabajo.tscn` (con `--fixed-fps 30`: sin tarjeta de video cada cuadro tarda casi un segundo y las partículas cortas ya no se verían).
+
+### Rendimiento
+Medido con los Pasos 3 y 4 juntos (el 4 solo cambia el sonido): plaza llena 308 llamadas de dibujo (Forward+, Media) y 312 (OpenGL), igual que el Paso 2. Las chispitas y el saltito son partículas cortas que se borran solas (1 llamada mientras se ven).
+
+### Revisión independiente
+Ronda 1: **no pasó** (un medio y siete bajos). Se corrigió:
+- (Medio) Con propina, las monedas de la mejor venta no sonaban (el mismo sonido no se repite en menos de 0,05 s) y las de la propina casi no se oían bajo la caja → las de la propina suenan 0,15 s después de la caja y más fuertes, y las de la mejor venta siempre (0,4 s después, un poco más agudas).
+- (Bajo) El día 1 una venta chica podía salir como "mejor venta" → la primera venta de la partida también marca el récord.
+- (Bajo) En la pescadería con domicilios la primera venta de mostrador salía como "mejor venta" → los domicilios no cuentan como ventas en persona.
+- (Bajo) Cobrar no tenía partícula → saltan chispitas doradas. El hielo se compra en el menú del mayorista, que pausa el juego: el sonido es inmediato y las chispitas salen al cerrar el menú (se deja así).
+- (Bajo) Lo que limpia el aseador sonaba "listo" en todo el local → ya no.
+- (Bajo) El letrero de la mejor venta se montaba sobre el de la carretilla y el aviso borraba "propina" → una sola cifra (dorada) sobre el cliente y un solo aviso con la propina.
+- (Bajo) El golpe y las manos tenían un tope menor que el trabajo, y fregar y arreglar sonaban siempre igual → todo llega a 3 veces y esos sonidos también se aceleran.
+- (Bajo) El margen del minijuego agranda la zona un 25 % en el nivel básico → anotado para el Paso 5 (balance).
+
+Ronda 2: **pasó** (las ocho correcciones quedaron bien; nada alto ni medio). También se corrigieron sus seis detalles bajos:
+- Las manchas del local en obra terminaban sin chispitas → ahora saltan (como en la pescadería).
+- El bloque de hielo sonaba como un pescado al ponerlo en la carretilla → suena a hielo.
+- Los domicilios cobraban sin chispitas → ahora saltan.
+- La cifra dorada de la mejor venta casi no se leía sobre la sombrilla naranja y el peso subía detrás de la tarjeta del objetivo en la Steam Deck → todas las cifras flotantes tienen el borde más grueso y el peso sube menos.
+- Los puntos del minijuego (● ○) no están en las fuentes del juego (en un PC sin esa fuente se verían como cuadritos) → se dibujan.
+- El margen del minijuego dejaba contar con la aguja entera afuera (hasta unos 9 px) → ahora es media aguja (4 px): cuenta cuando la aguja toca la zona.
+- Además, el tono que sube varía un poco al azar (±2 %, sin dejar de subir), para no sonar idéntico cada vez.
+
+### Pendiente
+- Nada de este paso.

@@ -343,3 +343,28 @@ static func confetti() -> CPUParticles3D:
 	p.emitting = true
 	p.finished.connect(p.queue_free)
 	return p
+
+
+## Chispitas cortas al terminar algo (un paso en la tabla, una mancha limpia, hielo nuevo): pocas
+## piezas del color de lo que se hizo que saltan y se borran solas (Fase 12, Paso 3). Solo dibujo.
+static func sparkle(color: Color, amount := 14) -> CPUParticles3D:
+	var p := _base("Sparkle", amount, 0.6)
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.035, 0.035)
+	quad.material = _material(true)
+	(quad.material as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+	p.mesh = quad
+	p.one_shot = true
+	p.explosiveness = 1.0
+	p.direction = Vector3.UP
+	p.spread = 70.0
+	p.initial_velocity_min = 0.8
+	p.initial_velocity_max = 1.6
+	p.gravity = Vector3(0, -3.0, 0)
+	p.scale_amount_min = 0.6
+	p.scale_amount_max = 1.2
+	p.color = color
+	p.color_ramp = _fade_curve()
+	p.emitting = true
+	p.finished.connect(p.queue_free)
+	return p

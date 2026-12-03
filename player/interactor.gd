@@ -203,7 +203,8 @@ func give_to(receiver: Object) -> bool:
 	var item := held_item
 	held_item = null
 	if receiver.receive(item):
-		Audio.play("slap", -6.0)
+		# El pescado suena a golpe húmedo; el bloque de hielo, a hielo.
+		Audio.play("slap" if item is FishItem else "ice", -6.0)
 		return true
 	held_item = item
 	return false

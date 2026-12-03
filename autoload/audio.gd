@@ -94,7 +94,8 @@ func _load(path: String) -> AudioStream:
 
 ## Reproduce un efecto (nombre del archivo en audio/sfx sin extensión). Varía un poco el tono
 ## para que no suene repetido y no lo repite si se pidió hace menos de `min_interval` segundos.
-func play(sound: String, volume_db := 0.0, pitch_jitter := 0.06, min_interval := 0.05) -> void:
+## `pitch` sube o baja el tono base (por ejemplo, cada acierto del minijuego un poco más agudo).
+func play(sound: String, volume_db := 0.0, pitch_jitter := 0.06, min_interval := 0.05, pitch := 1.0) -> void:
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - float(_last_time.get(sound, -10.0)) < min_interval:
 		return
@@ -117,7 +118,7 @@ func play(sound: String, volume_db := 0.0, pitch_jitter := 0.06, min_interval :=
 		_pool.push_back(_pool.pop_front())
 	player.stream = stream
 	player.volume_db = volume_db
-	player.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
+	player.pitch_scale = pitch * (1.0 + randf_range(-pitch_jitter, pitch_jitter))
 	player.play()
 
 
