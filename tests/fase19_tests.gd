@@ -588,8 +588,27 @@ func _test_feel_jury() -> void:
 	board.work(0.001)
 	var expected := 1.0 / (3.0 * board.speed_factor(FishOrder.Step.SCALE))
 	check(absf(board._sound_timer - expected) < 0.01, "al escamar, el siguiente golpe suena en %.2f s (con la mano)" % board._sound_timer)
-	# La plata del HUD se nota al cobrar.
+	# Ronda 2: el intervalo se suma, así que en 3 s de escamar suenan los golpes de la mano, sin irse corriendo (con la
+	# tabla de verdad: cada cuadro de física, un llamado a work()).
+	var hits := 0
+	var t := 0.0
+	var per_second := 3.0 * board.speed_factor(FishOrder.Step.SCALE)
+	while t < 3.0 - 0.0001 and board.get_current_step() == FishOrder.Step.SCALE:
+		Audio.played.clear()
+		Audio._last_time.clear()
+		board._physics_process(1.0 / 60.0)
+		board.work(1.0 / 60.0)
+		if not Audio.played.is_empty():
+			hits += 1
+		t += 1.0 / 60.0
+	var want := 1 + floori(t * per_second - 0.001)
+	check(absi(hits - want) <= 1, "en %.1f s de escamar suenan %d golpes, los mismos que da la mano (%d)" % [t, hits, want])
+	# La plata del HUD se nota al cobrar, en el mismo cuadro (con la señal, no cada 0,2 s).
 	var hud := site.hud
+	hud._shown_money = GameState.money
+	hud._money.scale = Vector2.ONE
+	GameState.earn(3.0, "revenue")
+	check(hud._money.scale.x > 1.05, "al cobrar, la plata del HUD salta en el mismo cuadro")
 	hud._shown_money = GameState.money
 	GameState.money += 5.0
 	hud._pulse_money()

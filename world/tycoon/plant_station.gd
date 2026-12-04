@@ -93,7 +93,7 @@ func work(delta: float) -> void:
 	_fx_timer -= delta
 	if _fx_timer <= 0.0:
 		# Al ritmo de la mano de esa estación (Fase 19, jurado de sensación).
-		_fx_timer = 1.0 / (FpHands.strokes_per_second(FpHands.tool_for_station(station_key())) * clampf(mult, 0.6, 3.0))
+		_fx_timer = maxf(_fx_timer + 1.0 / (FpHands.strokes_per_second(FpHands.tool_for_station(station_key())) * clampf(mult, 0.6, 3.0)), 0.0)
 		if site and site.has_method("on_manual_work_tick"):
 			site.on_manual_work_tick(self)
 	if _plant().work(line, index, delta, mult) and site:

@@ -282,6 +282,9 @@ func work(delta: float) -> void:
 	if step != _progress_step:
 		progress = 0.0
 		_progress_step = step
+		# Jurado de sensación (ronda 2): al cambiar de paso cambia la herramienta y la mano arranca en el golpe; el
+		# sonido también.
+		_sound_timer = 0.0
 	# Fase 19 (aspecto 3): al empezar a trabajar (no venía trabajando el cuadro anterior) el golpe suena de una vez;
 	# antes el contador seguía del rato anterior y el primer sonido podía tardar hasta 0,35 s.
 	if not _was_working and not _worked_this_frame:
@@ -292,8 +295,9 @@ func work(delta: float) -> void:
 	_sound_timer -= delta
 	if _sound_timer <= 0.0:
 		# Con mejores herramientas el golpe suena más seguido (la mejora se oye, Fase 12, Paso 3).
-		# Al ritmo de la mano de esa herramienta (escamar 3 golpes por segundo, la macheta 1,6, el cuchillo 1,2).
-		_sound_timer = 1.0 / (FpHands.strokes_per_second(FpHands.tool_for_step(step)) * speed_factor(step))
+		# Al ritmo de la mano de esa herramienta (escamar 3 golpes por segundo, la macheta 1,6, el cuchillo 1,2). Se
+		# suma el intervalo (no se reemplaza) para que el sonido no se vaya corriendo frente a la mano.
+		_sound_timer = maxf(_sound_timer + 1.0 / (FpHands.strokes_per_second(FpHands.tool_for_step(step)) * speed_factor(step)), 0.0)
 		Audio.play(STEP_SOUNDS.get(step, "chop"), STEP_VOLUME.get(step, -6.0))
 		fish.work_tap()
 	progress += delta * speed_multiplier * GameState.work_speed_multiplier() / step_duration(step)

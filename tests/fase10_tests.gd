@@ -161,7 +161,7 @@ func _test_new_events() -> void:
 	GameState.mark_tutorial("sold")  # Fase 18: los eventos de la calle llegan después de la primera venta
 	GameState.missions_done.assign(GameState.missions.map(func(m: GoalData) -> String: return m.id))  # sin premios de misiones
 	GameState.reputation = 3.0
-	GameState.day = 6
+	GameState.day = GameState.balance.wedding_min_day + 2  # Fase 19 (D-336): el matrimonio llega desde el día 8
 	var types := {}
 	for i in 400:
 		for ev: Dictionary in GameState._roll_street_events():

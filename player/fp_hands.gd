@@ -79,7 +79,12 @@ func _process(delta: float) -> void:
 		if want != tool:
 			_set_tool(want)
 		_shown = minf(1.0, _shown + delta * FADE_SPEED)
-		_phase += delta * _rate(tool) * speed_factor(tool)
+		# En la finca, al ritmo de la estación (la misma mejora que usa su sonido, D-328); en lo demás, la herramienta.
+		var factor := speed_factor(tool)
+		if working is PlantStation and (working as PlantStation).site:
+			var st := working as PlantStation
+			factor = clampf(st.site.manual_multiplier(st.station_key()), 0.6, 3.0)
+		_phase += delta * _rate(tool) * factor
 	else:
 		_shown = maxf(0.0, _shown - delta * FADE_SPEED)
 	_working = want != Tool.NONE

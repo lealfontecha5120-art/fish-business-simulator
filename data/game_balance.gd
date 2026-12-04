@@ -177,8 +177,9 @@ extends Resource
 ## Probabilidad diaria (desde esta reputación). Los viernes y sábados es el doble.
 @export var wedding_chance := 0.08
 @export var wedding_min_reputation := 3.0
-## No llega en los primeros días (la carretilla todavía es pequeña y se está aprendiendo).
-@export var wedding_min_day := 4
+## No llega en los primeros días (la carretilla todavía es pequeña y se está aprendiendo). Fase 19 (D-336): del día 4
+## al 8; con la paciencia según la fila (D-331) la reputación sube antes y el encargo caía en la primera hora.
+@export var wedding_min_day := 8
 ## Al entregarlo todo: reputación extra. Si la organizadora se cansa de esperar: menos reputación.
 @export var wedding_rep_bonus := 0.2
 @export var wedding_rep_penalty := -0.15

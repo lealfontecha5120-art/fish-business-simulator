@@ -512,8 +512,8 @@ func manual_multiplier(station_key := "") -> float:
 ## Fase 19 (aspecto 3): el sonido y el color de cada estación al trabajarla a mano (antes no sonaba nada ni saltaba
 ## nada mientras se trabajaba). Las que no están aquí suenan a cuchillo.
 const STATION_FEEL := {
-	"ST_RECEPTION": ["place", Color(0.75, 0.85, 0.95)], "ST_WASHING": ["scrub", Color(0.7, 0.88, 1.0)],
-	"ST_GRADING": ["place", Color(1.0, 0.85, 0.4)], "ST_TANKS": ["scrub", Color(0.7, 0.88, 1.0)],
+	"ST_RECEPTION": ["scale", Color(0.75, 0.85, 0.95)], "ST_WASHING": ["scrub", Color(0.7, 0.88, 1.0)],
+	"ST_GRADING": ["scale", Color(1.0, 0.85, 0.4)], "ST_TANKS": ["scrub", Color(0.7, 0.88, 1.0)],
 	"ST_GUTTING": ["gut", Color(0.85, 0.3, 0.3)], "ST_CUTTING": ["chop", Color(0.95, 0.75, 0.7)],
 	"ST_FILLETING": ["chop", Color(0.95, 0.8, 0.75)], "ST_SPLITTING": ["chop", Color(0.95, 0.8, 0.75)],
 	"ST_LEGS": ["chop", Color(0.95, 0.55, 0.45)], "ST_XRAY": ["place", Color(0.6, 0.9, 1.0)],
@@ -529,7 +529,8 @@ func _station_feel(station: PlantStation) -> Array:
 func on_manual_work_tick(station: PlantStation) -> void:
 	var feel := _station_feel(station)
 	Audio.play(str(feel[0]), -9.0)
-	_burst(station.global_position + Vector3(0, 1.05, 0), feel[1], 7)
+	# Pocas y chicas: cada golpe es un detalle; la tanda grande es la del final (jurado de sensación, ronda 2).
+	AmbientFx.sparkle_at(self, station.global_position + Vector3(0, 1.05, 0), feel[1], 3, 1.2)
 	if station.line < line_views.size():
 		line_views[station.line].bump_station(station.index)
 
@@ -550,7 +551,10 @@ func on_manual_tray_done(station: PlantStation) -> void:
 		Audio.play("pack", -3.0)
 	Audio.play("done" if packed else "step", -5.0, 0.02, 0.05, 1.0 + 0.08 * station.index)
 	var color: Color = Palette.color("dorado_moneda") if packed else (_station_feel(station)[1] as Color).lerp(Color.WHITE, 0.45)
-	_burst(station.global_position + Vector3(0, 1.1, 0), color, 20 if packed else 16)
+	# El "terminado": más alto, más grande y dorado en el borde, distinto de las chispitas de cada golpe.
+	AmbientFx.sparkle_at(self, station.global_position + Vector3(0, 1.3, 0), color, 22 if packed else 18, 2.8)
+	if not packed:
+		AmbientFx.sparkle_at(self, station.global_position + Vector3(0, 1.3, 0), Palette.color("dorado_moneda"), 8, 2.8)
 	if station.line < line_views.size():
 		line_views[station.line].bump_station(station.index, 1.6)
 		# La caja empacada desaparece de la banda: lo que salta es el letrero del cuarto frío, adonde llega.
@@ -590,10 +594,14 @@ func _on_sold(amount: float, boxes: int) -> void:
 	if not is_inside_tree() or amount <= 0.0 or get_tree().paused or GameState.is_delegating():
 		return
 	Audio.play("register", -3.0)
-	MoneyPopup.spawn(self, truck.global_position + Vector3(0, 3.4, 0), "+" + GameState.format_money(amount),
+	var popup := MoneyPopup.spawn(self, truck.global_position + Vector3(0, 3.4, 0), "+" + GameState.format_money(amount),
 		UIStyle.good(Palette.color("verde_bien")))
+	if popup:
+		# Jurado de sensación (ronda 2): se ve desde lejos (el camión está a varios metros).
+		popup.font_size = roundi(popup.font_size * 2.0)
+		popup.outline_size = roundi(popup.outline_size * 2.0)
 	# Fase 19 (aspecto 3): monedas que brillan sobre el camión al cobrar (antes, sin partícula).
-	_burst(truck.global_position + Vector3(0, 3.3, 0), Palette.color("dorado_moneda"), 26)
+	AmbientFx.sparkle_at(self, truck.global_position + Vector3(0, 3.3, 0), Palette.color("dorado_moneda"), 30, 3.2)
 	if not _first_sale_announced:
 		_first_sale_announced = true
 		Audio.play("fanfare", -6.0)

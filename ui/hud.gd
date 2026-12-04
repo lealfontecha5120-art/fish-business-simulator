@@ -107,6 +107,8 @@ class Crosshair extends Control:
 
 
 func _ready() -> void:
+	# Jurado de sensación (ronda 2): la plata salta en el mismo cuadro del cobro (el estado se refresca cada 0,2 s).
+	GameState.money_changed.connect(_on_money_changed)
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -891,6 +893,12 @@ class MenuWatcher extends Node:
 
 ## Fase 19 (jurado de sensación): al entrar plata, la cifra del HUD se pone dorada un instante y da un saltito (sin el
 ## saltito con "menos movimiento"). Antes el dinero cambiaba sin que se notara.
+func _on_money_changed(_money_now: float) -> void:
+	if _money:
+		_money.text = GameState.format_money(GameState.money)
+		_pulse_money()
+
+
 func _pulse_money() -> void:
 	var now := GameState.money
 	var grew := _shown_money >= 0.0 and now > _shown_money + 0.005
