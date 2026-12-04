@@ -4,13 +4,14 @@
 > próxima sesión lo lee en la rama `fase-N` con el N más alto y sigue exactamente desde "Siguiente paso".
 
 ## Dónde va
-- **Fase y paso**: **Fase 19 cerrada** (rama `fase-19`). Decisiones de la fase: D-325 a D-340. Aspecto 3 cumplido (el
+- **Fase y paso**: **Fase 20**, Paso 0 (medir antes), rama `fase-20`; plan en `docs/fases/FASE_20.md` (fechas del Next
+  Fest verificadas). **Fase 19 cerrada** (rama `fase-19`). Decisiones de la fase: D-325 a D-340. Aspecto 3 cumplido (el
   jurado de sensación, simulado, dio 4 de 5). Aspecto 4 mejorado sin llegar a la meta en las tres vueltas (explicado en
   `FASE_19.md`). El jurado de economía dio 3 de 5 y lo que pidió está en D-340.
 - **Fases 17 y 18 cerradas** y unidas a las siguientes.
 - **Ojo**: otra sesión de Claude puede subir a estas ramas. Antes de subir, siempre `git fetch` y, si la rama remota
   avanzó, `git merge origin/fase-N` (nunca `push --force`).
-- **Ramas**: `fase-16` a `fase-19` (cerradas); la siguiente es `fase-20`, que sale de `fase-19`.
+- **Ramas**: `fase-16` a `fase-19` (cerradas), `fase-20` (en curso).
 - **Último commit**: ver `git log -1` en la rama de la fase más alta.
 
 ## Hecho
@@ -22,7 +23,8 @@
    de D-340") en `fase-19` y unirla a `fase-20`. Si la carpeta se perdió, volver a correrla con los comandos de abajo
    (`bot_campaign` 120 días con `perfil=novata`, `bot_tycoon` 90 días con `perfil=novata` y `bot_campaign` 60 días
    con `perfil=simuladores`, cada una con su `registro=`).
-2. Fase 20: crear `fase-20` desde `fase-19` y escribir su plan (aspecto 5 y la demo del Next Fest).
+2. Fase 20, Paso 0: medir antes (la prueba de la cápsula con un agente que no conoce el juego, la demo exportada con
+   su prueba de humo, el estado del tráiler y de la página) y seguir con los Pasos 1 a 9 de `FASE_20.md`.
 
 ## Siguiente paso
 - El punto 2 de "Falta" (el 1 corre solo).
