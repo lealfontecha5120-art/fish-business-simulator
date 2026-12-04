@@ -246,7 +246,9 @@ func new_game() -> void:
 	mood = balance.mood_base
 	tutorial = {"bought": false, "prices": false, "prepared": false, "sold": false, "day_done": false}
 	employees = []
-	lifetime = {}
+	# Fase 18: con el contador de mejoras en 0 desde el comienzo, al abrir una partida guardada antes de la primera
+	# mejora no se corre la migración de las partidas viejas (agregaba "tools_count" y la partida no quedaba igual).
+	lifetime = {"tools_count": 0}
 	history = []
 	missions_done = []
 	hints_seen = []

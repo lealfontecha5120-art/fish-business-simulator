@@ -25,6 +25,7 @@ func run() -> void:
 	await _test_first_day_tips()
 	await _test_no_dead_air()
 	await _test_day_loan()
+	_test_roundtrip_before_tools()
 
 
 func _open_site() -> Node:
@@ -516,4 +517,28 @@ func _test_day_loan() -> void:
 	site._check_day_loan()
 	check(is_equal_approx(GameState.money, 1.0), "a menos de una hora del cierre no presta (ya no alcanza a vender)")
 	await _close_site(site)
+	GameState.new_game()
+
+
+## La prueba de estrés de después encontró que una partida guardada antes de comprar la primera mejora no quedaba igual
+## al abrirla (la migración de las partidas viejas le agregaba el contador de mejoras).
+func _test_roundtrip_before_tools() -> void:
+	print("-- Fase 18: guardar y abrir antes de la primera mejora")
+	GameState.new_game()
+	GameState.loan_debt = 7.5
+	# Como la prueba de estrés: los números pasan por JSON igual que al guardar, y la hora del guardado no cuenta.
+	var before: Dictionary = JSON.parse_string(JSON.stringify(GameState.to_save_dict()))
+	GameState.from_save_dict(before.duplicate(true))
+	var after: Dictionary = JSON.parse_string(JSON.stringify(GameState.to_save_dict()))
+	var changed: Array[String] = []
+	for key: String in before:
+		if key != "saved_at" and JSON.stringify(before[key], "", true) != JSON.stringify(after.get(key), "", true):
+			changed.append(key)
+	check(changed.is_empty(), "una partida nueva sin mejoras queda igual al guardar y abrir, con la deuda del vecino (cambió: %s)" % [changed])
+	# Una partida vieja sin el contador sigue contando las mejoras que ya compró.
+	var old := GameState.to_save_dict()
+	(old["lifetime"] as Dictionary).erase("tools_count")
+	old["tool_levels"] = {"0": 2}
+	GameState.from_save_dict(old)
+	check(int(GameState.lifetime.get("tools_count", -1)) == 1, "una partida vieja sin el contador cuenta la mejora ya comprada")
 	GameState.new_game()
