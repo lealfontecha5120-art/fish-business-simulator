@@ -380,6 +380,22 @@ func _test_finca_scene() -> void:
 	var objective := site.get_objective_text()
 	check(objective.contains(tr("ST_RECEPTION")) and site.get_objective_target() == v0.stations[0],
 		"el objetivo dice que trabaje la bandeja en la recepción y la flecha la señala (%s)" % objective)
+	# Al cambiar el idioma, los letreros de la finca también cambian (sin volver a entrar).
+	TranslationServer.set_locale("en")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var board_label := v0.board.get_node("Label") as Label3D
+	var en_text := tr("SIGN_LINE") % [1, tr("LINE_MACKEREL")]
+	var station_label := v0.stations[1].get_node("Name") as Label3D
+	var door_label := v1.door.get_node("Label") as Label3D
+	check(board_label.text == en_text and station_label.text == "ST_GUTTING" and door_label.text.contains(tr("LINE_HERRING")),
+		"al cambiar al inglés, el tablero, las estaciones y la puerta se leen en inglés (%s; %s)" % [board_label.text, door_label.text])
+	TranslationServer.set_locale("es")
+	await get_tree().process_frame
+	# Las temporadas de la calle no se anuncian en la finca (no cambian nada allá).
+	var toast := str(site.hud._toast_current.get("text", ""))
+	check(not toast.contains(tr("SEASON_TODAY").split("%")[0].strip_edges()) or GameState.active_season() == null,
+		"el aviso de la mañana en la finca no anuncia temporadas de la calle")
 	await _close_finca(site)
 
 

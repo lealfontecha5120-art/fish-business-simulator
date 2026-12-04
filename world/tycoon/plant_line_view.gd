@@ -136,7 +136,8 @@ func _build_stations() -> void:
 		# El letrero en un poste detrás de la banda: el nombre y, debajo, cómo va (con su ícono).
 		var name_label := Label3D.new()
 		name_label.name = "Name"
-		name_label.text = tr(data.station_keys[si])
+		# La clave se traduce sola (también al cambiar el idioma).
+		name_label.text = data.station_keys[si]
 		name_label.position = Vector3(0, 2.55 if machine else 2.05, -0.45)
 		ArtText.apply(name_label, ArtText.Size.BUBBLE, 1.6)
 		name_label.modulate = Palette.color("blanco_hueso")
@@ -274,13 +275,14 @@ func _build_board() -> void:
 	mb.commit_to(board, "Model")
 	var label := Label3D.new()
 	label.name = "Label"
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	label.text = tr("SIGN_LINE") % [line + 1, tr(data.name_key)]
 	label.position = Vector3(0, 1.62, 0.05)
 	ArtText.apply(label, ArtText.Size.BUBBLE, 1.2)
 	board.add_child(label)
 	var sub := Label3D.new()
 	sub.name = "Sub"
-	sub.text = tr("BOARD_UPGRADES")
+	sub.text = "BOARD_UPGRADES"
 	sub.position = Vector3(0, 1.3, 0.05)
 	ArtText.apply(sub, ArtText.Size.NEAR, 1.2)
 	sub.modulate = Palette.color("dorado_moneda")
@@ -439,27 +441,40 @@ func _update_signs() -> void:
 		var st: Plant.Station = p.lines[line].stations[si]
 		var status := station_status[si]
 		var icon := station_icons[si]
+		# Solo se escribe si cambia (esto corre en cada cuadro).
 		if si == slow:
-			status.text = tr("SIGN_SLOW")
+			_set_text(status, tr("SIGN_SLOW"))
 			status.modulate = UIStyle.bad(Palette.color("naranja_pez"))
 			icon.visible = true
 		elif not st.machine and not st.operator:
-			status.text = tr("SIGN_NO_OPERATOR")
+			_set_text(status, tr("SIGN_NO_OPERATOR"))
 			status.modulate = Palette.color("blanco_hueso").darkened(0.15)
 			icon.visible = false
 		else:
-			status.text = ""
+			_set_text(status, "")
 			icon.visible = false
 	var cap := p.cold_capacity(line)
 	var count := p.lines[line].cold.size()
 	if p.cold_full(line):
-		cold_label.text = tr("SIGN_COLD_FULL")
+		_set_text(cold_label, tr("SIGN_COLD_FULL"))
 		cold_label.modulate = UIStyle.bad(Palette.color("naranja_pez"))
 		cold_icon.visible = true
 	else:
-		cold_label.text = "%s  %d/%d" % [tr("SIGN_COLD_ROOM"), count, cap]
+		_set_text(cold_label, "%s  %d/%d" % [tr("SIGN_COLD_ROOM"), count, cap])
 		cold_label.modulate = Palette.color("blanco_hueso")
 		cold_icon.visible = false
+
+
+func _set_text(label: Label3D, text: String) -> void:
+	if label.text != text:
+		label.text = text
+
+
+func _notification(what: int) -> void:
+	# Al cambiar el idioma: el letrero del tablero y el de la puerta llevan números y nombres armados.
+	if what == NOTIFICATION_TRANSLATION_CHANGED and board and is_inside_tree():
+		(board.get_node("Label") as Label3D).text = tr("SIGN_LINE") % [line + 1, tr(data.name_key)]
+		refresh()
 
 
 ## Dónde se pone el jugador para trabajar una estación (para la flecha y las pruebas), en coordenadas globales.

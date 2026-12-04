@@ -153,7 +153,8 @@ func _begin_day() -> void:
 		lines.append(keys_note)
 		Settings.dropped_keys.clear()
 	var season := GameState.active_season()
-	if season:
+	# En la finca (Fase 13) las temporadas de la calle no cambian nada: no se anuncian.
+	if season and not GameState.is_plant():
 		lines.append(tr("SEASON_TODAY") % [tr(season.name_key), tr(season.description_key)])
 	if GameState.is_demo_over():
 		lines.append(tr("DEMO_LAST_DAY"))

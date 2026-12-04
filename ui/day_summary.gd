@@ -458,9 +458,6 @@ func _refresh_plant_plan() -> void:
 	var moved_tonight := int(GameState.company.get("moved_day", -1)) == GameState.day and GameState.history.size() > 0 \
 		and str(GameState.history[GameState.history.size() - 1].get("place", "")) != GameState.PLANT_ID
 	plan.append(tr("SUMMARY_FINCA_BOUGHT" if moved_tonight else "SUMMARY_PLANT_TOMORROW"))
-	var season_tomorrow := GameState.active_season(tomorrow, "norway")
-	if season_tomorrow:
-		plan.append(tr("SEASON_CONTINUES") % tr(season_tomorrow.name_key))
 	plan.append("")
 	var mission := GameState.next_mission()
 	if mission:

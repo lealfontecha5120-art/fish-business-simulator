@@ -76,13 +76,14 @@ static func _shed(root: Node3D) -> int:
 	# El letrero del galpón, al frente.
 	var sign_label := Label3D.new()
 	sign_label.name = "ShedSign"
-	sign_label.text = TranslationServer.translate("PLANT_NAME")
+	# Las claves se traducen solas (al cambiar el idioma, también).
+	sign_label.text = "PLANT_NAME"
 	sign_label.position = Vector3(0, h - 0.15, SHED_MAX.z + 0.82)
 	ArtText.apply(sign_label, ArtText.Size.SIGN)
 	shed.add_child(sign_label)
 	var dock_label := Label3D.new()
 	dock_label.name = "DockSign"
-	dock_label.text = TranslationServer.translate("SIGN_LOADING_DOCK")
+	dock_label.text = "SIGN_LOADING_DOCK"
 	dock_label.position = Vector3(SHED_MAX.x + 0.2, h - 0.9, (DOCK_GAP.x + DOCK_GAP.y) * 0.5)
 	dock_label.rotation.y = PI * 0.5
 	ArtText.apply(dock_label, ArtText.Size.HINT)
@@ -117,7 +118,7 @@ static func _office(root: Node3D) -> PlantSpot:
 	mb.commit_to(office, "Model")
 	var label := Label3D.new()
 	label.name = "Label"
-	label.text = TranslationServer.translate("SIGN_OFFICE")
+	label.text = "SIGN_OFFICE"
 	label.position = Vector3(0, 1.85, -0.8)
 	ArtText.apply(label, ArtText.Size.HINT)
 	label.modulate = Palette.color("azul_noche")
@@ -159,7 +160,7 @@ static func _cabin(root: Node3D) -> PlantSpot:
 	door_mb.commit_to(door, "Model")
 	var label := Label3D.new()
 	label.name = "Label"
-	label.text = TranslationServer.translate("SIGN_CABIN")
+	label.text = "SIGN_CABIN"
 	label.position = Vector3(0, 2.35, 0.15)
 	ArtText.apply(label, ArtText.Size.HINT)
 	door.add_child(label)
