@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FishSpecies" format=3]
+
+[ext_resource type="Script" path="res://data/fish_species.gd" id="1_species"]
+
+[resource]
+script = ExtResource("1_species")
+id = "cangrejo_real"
+name_key = "FISH_KING_CRAB"
+region = "norway"
+wholesale_price_per_kg = 25.0
+reference_price_per_kg = 40.0
+min_weight_kg = 1.5
+max_weight_kg = 3.0
+decay_multiplier = 0.8
+demand_weight = 0.0
+color = Color(0.8, 0.3, 0.25, 1)
+length_m = 0.5

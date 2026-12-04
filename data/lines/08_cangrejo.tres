@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="LineData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/line_data.gd" id="1_line"]
+[ext_resource type="Resource" path="res://data/plant_species/cangrejo_real.tres" id="2_species"]
+
+[resource]
+script = ExtResource("1_line")
+id = "cangrejo_real"
+order = 8
+name_key = "LINE_KING_CRAB"
+species = ExtResource("2_species")
+machine_key = "MACHINE_CRAB_COOKER"
+machine_upgrade_key = "UPG_MACHINE_CRAB_COOKER"
+minigame_key = "MINIGAME_CRAB"
+station_keys = PackedStringArray("ST_TANKS", "ST_CRAB_COOKER", "ST_LEGS", "ST_FREEZING", "ST_PACKING")
+station_seconds = PackedFloat32Array(10, 28, 16, 14, 10)
+machine_station = 1
+base_profit = 768.0
+door_boxes = 200
+tray_fish = 3
+machine_color = Color(0.55, 0.65, 0.7, 1)
+product_color = Color(0.85, 0.35, 0.3, 1)
+stage = 4
+byproduct_share = 0.04
+byproduct_key = "BYPRODUCT_SHELLS"

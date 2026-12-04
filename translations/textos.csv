@@ -1295,3 +1295,49 @@ X: usar    {hold}: trabajar la estación
 {pad_start}: pausa    {pad_back}: oficina    Cruceta ↓: ayuda","Left stick: move    Right stick: look    L3: run    A: jump    Y: switch camera
 X: use    {hold}: work the station
 {pad_start}: pause    {pad_back}: office    D-pad ↓: help"
+FISH_TROUT,Trucha,Trout
+FISH_HALIBUT,Fletán,Halibut
+FISH_NORTHERN_SHRIMP,Gamba nórdica,Northern shrimp
+FISH_KING_CRAB,Cangrejo real,King crab
+LINE_COD,Bacalao seco y salado,Dried and salted cod
+LINE_TROUT,Trucha ahumada,Smoked trout
+LINE_SALMON,Filete de salmón,Salmon fillet
+LINE_HALIBUT,Rodajas de fletán,Halibut steaks
+LINE_SHRIMP,Gamba cocida y pelada,Cooked and peeled shrimp
+LINE_KING_CRAB,Patas de cangrejo real,King crab legs
+MACHINE_DRYER,Secadero y saladero,Drying and salting racks
+MACHINE_SMOKER,Ahumadero,Smokehouse
+MACHINE_FILLETER,Fileteadora,Filleting machine
+MACHINE_SAW,Sierra de rodajas,Steak saw
+MACHINE_COOKER,Cocedor y peladora,Cooker and peeler
+MACHINE_CRAB_COOKER,Cocedor de cangrejo,Crab cooker
+UPG_MACHINE_DRYER,Más rejillas,More drying racks
+UPG_MACHINE_SMOKER,Ahumado más corto,Shorter smoking
+UPG_MACHINE_FILLETER,Fileteadora más rápida,Faster filleter
+UPG_MACHINE_SAW,Sierra más rápida,Faster saw
+UPG_MACHINE_COOKER,Peladora más rápida,Faster peeler
+UPG_MACHINE_CRAB_COOKER,Más ollas,More cooking pots
+MINIGAME_HANG,colgar en la rejilla,hang it on the rack
+MINIGAME_SMOKE,dejar el humo en su punto,get the smoke just right
+MINIGAME_BONES,marcar la espina,mark the pin bone
+MINIGAME_SAW,cortar en la marca,cut on the mark
+MINIGAME_COOK,sacarlas en su punto,take them out just right
+MINIGAME_CRAB,escoger el cangrejo grande,pick the big crab
+ST_SPLITTING,Abierto en mariposa,Butterfly split
+ST_DRYER,Secadero y saladero,Drying and salting
+ST_SMOKER,Ahumadero,Smokehouse
+ST_FILLETER,Fileteadora,Filleting machine
+ST_XRAY,Rayos X de espinas,Pin bone X-ray
+ST_SAW,Sierra de rodajas,Steak saw
+ST_WASHING,Lavado,Washing
+ST_COOKER,Cocedor y peladora,Cooker and peeler
+ST_GRADING,Clasificado,Grading
+ST_TANKS,Tanques de agua viva,Live tanks
+ST_CRAB_COOKER,Cocedor de cangrejo,Crab cooker
+ST_LEGS,Corte de patas,Leg cutting
+ST_FREEZING,Congelado,Freezing
+BYPRODUCT_LIVER_OIL,Aceite de hígado,Cod liver oil
+BYPRODUCT_ROE,Huevas,Roe
+BYPRODUCT_SKIN,Piel,Fish skin
+BYPRODUCT_FISHMEAL,Harina de pescado,Fishmeal
+BYPRODUCT_SHELLS,Caparazones,Shells

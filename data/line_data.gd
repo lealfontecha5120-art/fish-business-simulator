@@ -30,6 +30,13 @@ extends Resource
 ## Colores provisionales (en gris primero): la máquina y el producto (latas, frascos...).
 @export var machine_color := Color(0.55, 0.58, 0.62)
 @export var product_color := Color(0.75, 0.75, 0.78)
+## Etapa de la empresa donde está la línea (Fase 14): 1 = el galpón de la finca, 2 = la nave, 3 = la planta con
+## muelle, 4 = el complejo industrial. La línea no se puede abrir hasta comprar su etapa.
+@export var stage := 1
+## Subproducto (Fase 14): esta parte de lo que paga cada caja va al tanque de subproductos (aceite de hígado, huevas,
+## piel, harina), que se vende solo cada noche. 0 = sin subproducto.
+@export var byproduct_share := 0.0
+@export var byproduct_key := ""
 
 
 func station_count() -> int:

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FishSpecies" format=3]
+
+[ext_resource type="Script" path="res://data/fish_species.gd" id="1_species"]
+
+[resource]
+script = ExtResource("1_species")
+id = "fletan"
+name_key = "FISH_HALIBUT"
+region = "norway"
+wholesale_price_per_kg = 7.0
+reference_price_per_kg = 12.0
+min_weight_kg = 2.0
+max_weight_kg = 5.0
+decay_multiplier = 0.9
+demand_weight = 0.0
+color = Color(0.6, 0.58, 0.52, 1)
+length_m = 0.9

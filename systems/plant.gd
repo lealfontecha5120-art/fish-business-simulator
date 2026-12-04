@@ -18,6 +18,8 @@ signal sold(amount: float, boxes: int)
 signal box_made(line: int)
 ## Una estación terminó una bandeja (a mano, con un operario o la máquina).
 signal tray_done(line: int, station: int)
+## Se vendió lo del tanque de subproductos (Fase 14): aceite de hígado, huevas, piel, harina...
+signal byproducts_sold(amount: float)
 
 const UPGRADES: Array[String] = ["value", "operators", "machine", "cold"]
 ## Segundos del día con el cuarto frío lleno desde los que el resumen dice que eso frenó la línea.
@@ -72,6 +74,11 @@ var _truck_idle := 0.0
 var today_trips := 0
 ## Número de la próxima bandeja (cada una tiene el suyo, "id", para que el dibujo la siga por la banda).
 var _next_tray_id := 1
+## Fase 14: etapas compradas (1 = el galpón de la finca; 2 = la nave; 3 = la planta con muelle; 4 = el complejo).
+var stage := 1
+## Fase 14: lo que vale lo juntado en el tanque de subproductos (se vende solo al terminar el día).
+var byproduct_tank := 0.0
+var today_byproducts := 0.0
 
 
 ## Una planta nueva: la primera línea abierta (con su primera bandeja esperando en la recepción) y las demás
@@ -171,7 +178,9 @@ func _push(li: int, si: int) -> bool:
 	if si == line.stations.size() - 1:
 		if line.cold.size() >= cold_capacity(li):
 			return false
-		line.cold.append({"base": box_base(li, st.tray), "fresh": float(st.tray.get("fresh", 100.0))})
+		var base := box_base(li, st.tray)
+		line.cold.append({"base": base, "fresh": float(st.tray.get("fresh", 100.0))})
+		byproduct_tank += base * line.data.byproduct_share
 		line.today_boxes += 1
 		line.boxes_total += 1
 		st.tray = {}
@@ -388,16 +397,36 @@ func operators_total() -> int:
 	return n
 
 
-## La primera línea cerrada (la próxima puerta), o -1.
+## La primera línea cerrada cuya etapa ya se compró (la próxima puerta), o -1.
 func next_door() -> int:
 	for li in lines.size():
 		if not lines[li].open:
-			return li
+			return li if lines[li].data.stage <= stage else -1
 	return -1
 
 
+## La próxima etapa que se puede comprar (la de la primera línea cerrada que todavía no la tiene), o -1.
+func next_stage() -> int:
+	for li in lines.size():
+		if not lines[li].open:
+			return lines[li].data.stage if lines[li].data.stage > stage else -1
+	return -1
+
+
+func stage_price(st: int) -> float:
+	return balance.stage_prices[st - 1] if st >= 1 and st <= balance.stage_prices.size() else INF
+
+
+## Compra la etapa siguiente (sin cobrar: GameState.buy_plant_stage cobra).
+func buy_stage() -> bool:
+	if next_stage() != stage + 1:
+		return false
+	stage += 1
+	return true
+
+
 func open_line(li: int) -> bool:
-	if li < 0 or li >= lines.size() or lines[li].open:
+	if li < 0 or li >= lines.size() or lines[li].open or lines[li].data.stage > stage:
 		return false
 	lines[li].open = true
 	lines[li].stations[0].queue.append(_new_tray())
@@ -509,6 +538,7 @@ func boxes_waiting() -> int:
 ## Empieza el día: las cuentas de hoy vuelven a cero (las bandejas siguen donde quedaron).
 func start_day() -> void:
 	today_trips = 0
+	today_byproducts = 0.0
 	for line in lines:
 		line.today_boxes = 0
 		line.today_sold = 0
@@ -528,6 +558,12 @@ func end_day() -> float:
 	truck_state = Truck.PARKED
 	truck_timer = 0.0
 	_truck_idle = 0.0
+	# El tanque de subproductos se vende solo cada noche (Fase 14).
+	if byproduct_tank > 0.0:
+		var oil := snappedf(byproduct_tank, 0.01)
+		byproduct_tank = 0.0
+		today_byproducts = oil
+		byproducts_sold.emit(oil)
 	if boxes.is_empty():
 		return 0.0
 	var amount := _sell(boxes)
@@ -619,7 +655,8 @@ func to_dict() -> Dictionary:
 				"finished": st.finished, "operator": st.operator, "learned": st.learned})
 		saved_lines.append({"id": line.data.id, "open": line.open, "levels": line.levels.duplicate(),
 			"stations": stations, "cold": line.cold.duplicate(true), "boxes_total": line.boxes_total})
-	return {"lines": saved_lines, "truck_level": truck_level, "truck_boxes": truck_boxes.duplicate(true)}
+	return {"lines": saved_lines, "truck_level": truck_level, "truck_boxes": truck_boxes.duplicate(true), "stage": stage,
+		"byproduct_tank": byproduct_tank}
 
 
 ## Lee una planta guardada. Lo que falta o no sirve (números imposibles, niveles fuera de rango, filas
@@ -635,6 +672,13 @@ static func from_dict(data: Dictionary, plant_balance: PlantBalance, datas: Arra
 				if p.lines[li].data.id == str((saved as Dictionary).get("id", "")):
 					p._read_line(li, saved as Dictionary)
 	p.truck_level = clampi(int(_num(data.get("truck_level"), 0.0)), 0, p.max_level("trucks"))
+	# Fase 14: la etapa (las partidas de la Fase 13 no la tienen: el galpón) y el tanque de subproductos. Una línea
+	# abierta de una etapa más alta (un archivo tocado a mano) sube la etapa hasta la suya.
+	p.stage = clampi(int(_num(data.get("stage"), 1.0)), 1, plant_balance.stage_prices.size())
+	for line in p.lines:
+		if line.open:
+			p.stage = maxi(p.stage, line.data.stage)
+	p.byproduct_tank = clampf(_num(data.get("byproduct_tank"), 0.0), 0.0, 1.0e9)
 	var saved_boxes: Variant = data.get("truck_boxes", [])
 	if saved_boxes is Array:
 		for box: Variant in saved_boxes:

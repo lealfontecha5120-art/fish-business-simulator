@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="LineData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/line_data.gd" id="1_line"]
+[ext_resource type="Resource" path="res://data/species/salmon.tres" id="2_species"]
+
+[resource]
+script = ExtResource("1_line")
+id = "salmon"
+order = 5
+name_key = "LINE_SALMON"
+species = ExtResource("2_species")
+machine_key = "MACHINE_FILLETER"
+machine_upgrade_key = "UPG_MACHINE_FILLETER"
+minigame_key = "MINIGAME_BONES"
+station_keys = PackedStringArray("ST_RECEPTION", "ST_GUTTING", "ST_FILLETER", "ST_XRAY", "ST_PACKING")
+station_seconds = PackedFloat32Array(10, 14, 22, 15, 10)
+machine_station = 2
+base_profit = 96.0
+door_boxes = 200
+tray_fish = 4
+machine_color = Color(0.6, 0.66, 0.72, 1)
+product_color = Color(0.95, 0.6, 0.5, 1)
+stage = 3
+byproduct_share = 0.05
+byproduct_key = "BYPRODUCT_SKIN"

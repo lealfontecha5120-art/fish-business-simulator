@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FishSpecies" format=3]
+
+[ext_resource type="Script" path="res://data/fish_species.gd" id="1_species"]
+
+[resource]
+script = ExtResource("1_species")
+id = "trucha"
+name_key = "FISH_TROUT"
+region = "norway"
+wholesale_price_per_kg = 3.8
+reference_price_per_kg = 7.0
+min_weight_kg = 0.3
+max_weight_kg = 0.6
+decay_multiplier = 1.2
+demand_weight = 0.0
+color = Color(0.55, 0.62, 0.5, 1)
+length_m = 0.4

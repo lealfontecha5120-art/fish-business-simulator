@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="LineData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://data/line_data.gd" id="1_line"]
+[ext_resource type="Resource" path="res://data/plant_species/gamba.tres" id="2_species"]
+
+[resource]
+script = ExtResource("1_line")
+id = "gamba"
+order = 7
+name_key = "LINE_SHRIMP"
+species = ExtResource("2_species")
+machine_key = "MACHINE_COOKER"
+machine_upgrade_key = "UPG_MACHINE_COOKER"
+minigame_key = "MINIGAME_COOK"
+station_keys = PackedStringArray("ST_RECEPTION", "ST_WASHING", "ST_COOKER", "ST_GRADING", "ST_PACKING")
+station_seconds = PackedFloat32Array(10, 12, 26, 14, 10)
+machine_station = 2
+base_profit = 384.0
+door_boxes = 200
+tray_fish = 8
+machine_color = Color(0.7, 0.62, 0.58, 1)
+product_color = Color(0.98, 0.6, 0.55, 1)
+stage = 4
+byproduct_share = 0.05
+byproduct_key = "BYPRODUCT_FISHMEAL"

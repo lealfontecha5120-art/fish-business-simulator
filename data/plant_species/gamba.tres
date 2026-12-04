@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FishSpecies" format=3]
+
+[ext_resource type="Script" path="res://data/fish_species.gd" id="1_species"]
+
+[resource]
+script = ExtResource("1_species")
+id = "gamba"
+name_key = "FISH_NORTHERN_SHRIMP"
+region = "norway"
+wholesale_price_per_kg = 8.0
+reference_price_per_kg = 14.0
+min_weight_kg = 0.01
+max_weight_kg = 0.02
+decay_multiplier = 1.5
+demand_weight = 0.0
+color = Color(0.95, 0.55, 0.45, 1)
+length_m = 0.08
