@@ -139,6 +139,11 @@ func _watch() -> void:
 		_last_money_sample = t
 		money_curve.append([t, GameState.day, GameState.money])
 	if GameState.day_running and not _stuck_open and t - _last_progress > STUCK_SECONDS:
+		# Solo cuenta mientras vende: en la obra, la casa o los menús no hay ventas y no es un atasco.
+		var what := str(doing.call()) if doing.is_valid() else ""
+		if what.begins_with("fuera"):
+			_last_progress = t
+			return
 		_stuck_open = true
 		var place := "la finca" if GameState.is_plant() else (GameState.activity if GameState.activity != "" else GameState.zone_id)
 		var minutes := int(GameState.time_minutes)
@@ -162,8 +167,10 @@ static func clock(seconds: float) -> String:
 func write(extra: PackedStringArray = PackedStringArray()) -> void:
 	if path == "":
 		return
+	# El registro se reescribe cada noche: el tramo abierto hasta ahora va solo en esta copia.
+	var all_gaps := gaps.duplicate()
 	if t - _last_novelty > GAP_SECONDS:
-		gaps.append({"from": _last_novelty, "to": t, "next": "(fin de la corrida)"})
+		all_gaps.append({"from": _last_novelty, "to": t, "next": "(hasta ahora)"})
 	var lines: PackedStringArray = []
 	lines.append("# Jugador sintético: %s (acto %s)" % [profile.get("nombre", "?"), act])
 	lines.append("")
@@ -178,7 +185,7 @@ func write(extra: PackedStringArray = PackedStringArray()) -> void:
 	lines.append("- Jugado: %s (día %d), %d novedades." % [clock(t), GameState.day, novelties.size()])
 	lines.append("- Primera venta: %s." % ("no vendió" if first_sale < 0.0 else "a los %s (%.1f min)" % [clock(first_sale), first_sale / 60.0]))
 	lines.append("- Atascos de más de 2 minutos: %d." % stuck.size())
-	lines.append("- Tramos de más de 20 minutos sin algo nuevo: %d." % gaps.size())
+	lines.append("- Tramos de más de 20 minutos sin algo nuevo: %d." % all_gaps.size())
 	lines.append("- Errores del motor: %d · avisos: %d." % [_counter.errors, _counter.warnings])
 	var fps_avg := 0.0
 	for f in _fps:
@@ -202,9 +209,9 @@ func write(extra: PackedStringArray = PackedStringArray()) -> void:
 		lines.append("- %s (día %d) en %s%s" % [clock(s["t"]), s["day"], s["where"], " · " + str(s["doing"]) if str(s["doing"]) != "" else ""])
 	lines.append("")
 	lines.append("## Tramos de más de 20 minutos sin algo nuevo")
-	if gaps.is_empty():
+	if all_gaps.is_empty():
 		lines.append("Ninguno.")
-	for g in gaps:
+	for g in all_gaps:
 		lines.append("- de %s a %s (%.0f min), hasta: %s" % [clock(g["from"]), clock(g["to"]), (float(g["to"]) - float(g["from"])) / 60.0, g["next"]])
 	lines.append("")
 	lines.append("## La plata")

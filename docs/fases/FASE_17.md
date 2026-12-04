@@ -153,5 +153,22 @@ godot --path . --resolution 1600x900 res://tests/capturar_pescados.tscn -- <carp
   los 2,2; los demás en 1 o menos). La novata se atasca dos veces (con dos clientes en la fila y, después, sin
   clientes) y pierde 7 clientes en el día por los precios que pone mal; el impaciente se atasca una vez.
 
+### Paso 6: las 140 decisiones "por aprobar"
+- Cinco revisores (subagentes que no tomaron esas decisiones) leyeron las D-171 a D-310 y buscaron la evidencia de
+  cada una en el código, las pruebas y los informes de robots y simuladores, y la juzgaron con los pilares del GDD y
+  las reglas fijas. Sus tablas (una fila por decisión, con la evidencia) están en `docs/beta/decisiones/`.
+- **Resultado**: 132 quedan **revisadas por Claude** con su evidencia, 7 **reemplazadas** por una decisión posterior
+  (D-180 por D-313, D-269 por D-281, D-278 por D-289, D-290 y D-291 por D-295, D-304 por D-305 y D-310 por D-311) y
+  **ninguna se revierte**: ninguna va contra un pilar o una regla. Una, D-279 (60 FPS en el PC mínimo y 40 en la Steam
+  Deck con la finca llena), tiene lo técnico hecho pero nunca se midió en esos equipos: queda revisada con esa nota.
+  En `docs/DECISIONES.md` ya no queda ninguna "por aprobar".
+- Lo que encontraron va a la lista de problemas (Paso 8). Lo más importante: la página del fin de la demo dice "16
+  logros" (hoy son 26) y no habla de la finca; el escamador no acelera el trabajo a mano en la finca aunque las
+  decisiones dicen que sí; las explicaciones de la primera vez duran 6 s fijos con hasta 159 letras; al final del
+  segundo acto pasan unas 5 horas entre la línea 8 y la exportadora, y el final llega casi al comprarla; y nada del
+  rendimiento ni del sonido se midió en un equipo real.
+- Se aprovechó para cerrar una duda de D-309: los cuatro modelos del Factory Kit son idénticos (md5) a los de otra
+  copia pública con la licencia de Kenney (`assets/descargas/kenney/factory/LEEME.md`).
+
 ## Pendiente
-- Pasos 4 a 8.
+- Pasos 4, 5, 7 y 8.
