@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prueba de humo del juego exportado (Fase 12, Paso 9; ver docs/EXPORTAR.md).
 # Exporta el paquete de una versión (de fábrica "Windows") y abre con él, sin ventana, el menú y cada lugar
-# del juego durante unos segundos. Si alguno escribe un error, lo muestra y termina con código 1.
+# del juego durante unos segundos (desde la Fase 16, también la finca del segundo acto). Si alguno escribe un error, lo muestra y termina con código 1.
 # Así se encontró que, al convertir los recursos a binario, la paleta de colores perdía sus datos.
 # Uso: tools/exportar/prueba_humo.sh ["Windows" | "Windows Demo"]
 set -u
@@ -18,7 +18,8 @@ fi
 echo "Paquete \"$PRESET\": $(du -h "$TMP/juego.pck" | cut -f1)"
 fallos=0
 for escena in ui/main_menu world/zones/barrio world/zones/plaza world/zones/giron world/zones/floridablanca \
-		world/zones/noruega world/renovation/local_esperanza world/renovation/local_plaza world/renovation/casa_esperanza; do
+		world/zones/noruega world/renovation/local_esperanza world/renovation/local_plaza world/renovation/casa_esperanza \
+		world/tycoon/finca; do
 	log="$TMP/$(basename "$escena").log"
 	(cd "$TMP" && godot --headless --main-pack juego.pck --quit-after 600 "res://$escena.tscn") > "$log" 2>&1
 	errores=$(grep -c "ERROR" "$log")

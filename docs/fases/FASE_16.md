@@ -74,6 +74,15 @@
 - `docs/PRUEBAS_JUGADORES.md`: una sección para probar el segundo acto con jugadores (cómo empezar en la finca con el
   modo moderador, qué observar y tres preguntas más).
 
+### Paso 6: la versión 1.0
+- La versión pasa a **1.0.0** (`project.godot`, y 1.0.0.0 en las dos exportaciones de Windows); el menú principal la
+  muestra abajo a la derecha.
+- **Notas de la versión** en español e inglés: `docs/NOTAS_VERSION.md` (para los anuncios de Steam).
+- **Exportación de prueba**: `tools/exportar/prueba_humo.sh` ahora abre también la finca; el juego completo y la demo
+  exportados abren todos sus lugares sin errores (el paquete pesa 6,4 MB; con el motor, el `.exe` ronda los 115 MB).
+- Los créditos del juego ya nombran los modelos gratuitos (CC0) de Kenney; los kits nuevos están en
+  `docs/CREDITOS.md`.
+
 ## Pendiente
 - Medir los FPS en el PC mínimo y en la Steam Deck con la Prueba de rendimiento (necesita el equipo del dueño).
 - Publicar en Steam (no se hace desde aquí).
