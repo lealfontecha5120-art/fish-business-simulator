@@ -60,6 +60,9 @@ func refresh() -> void:
 	_buy.disabled = p.next_stage() != stage or not GameState.can_afford(price)
 	if p.stage >= stage:
 		_message.text = tr("STAGE_BOUGHT") % FincaBuilder.stage_name(stage, true)
+	elif p.next_stage() != stage and p.stage + 1 == stage and p.next_door() >= 0:
+		# Revisión ronda 1 de la Fase 15: es la etapa que sigue, pero faltan líneas de la de ahora (no "compre la misma").
+		_message.text = tr("PLANT_PROMPT_STAGE_LINES") % [stage_name, p.next_door() + 1]
 	elif p.next_stage() != stage:
 		_message.text = tr("PLANT_PROMPT_STAGE_LATER") % [stage_name, FincaBuilder.stage_name(p.stage + 1, true)]
 	elif not GameState.can_afford(price):

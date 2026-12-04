@@ -537,7 +537,7 @@ func _refresh_plant_plan() -> void:
 		c.visible = false
 	var tomorrow := GameState.day + 1
 	var plan: PackedStringArray = [tr("SUMMARY_TOMORROW") % [GameState.get_weekday_name(tomorrow),
-		GameState.get_weather_name(GameState.forecast)]]
+		GameState.weather_name_on(GameState.forecast, tomorrow)]]
 	var moved_tonight := int(GameState.company.get("moved_day", -1)) == GameState.day and GameState.history.size() > 0 \
 		and str(GameState.history[GameState.history.size() - 1].get("place", "")) != GameState.PLANT_ID
 	plan.append(tr("SUMMARY_FINCA_BOUGHT" if moved_tonight else "SUMMARY_PLANT_TOMORROW"))

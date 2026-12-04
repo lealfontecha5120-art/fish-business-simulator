@@ -24,6 +24,8 @@ func run() -> void:
 	await _test_menus_fit()
 	await _test_art_and_sound()
 	_test_one_box_texts()
+	_test_old_plant_saves()
+	await _test_review_round1()
 
 
 func _plant() -> Plant:
@@ -157,7 +159,8 @@ func _test_plant_seasons() -> void:
 	GameState.enter_plant_directly()
 	GameState.day = 61
 	var midnight := GameState.active_season()
-	check(midnight != null and midnight.id == "plant_sol_medianoche" and GameState.active_season(61, "norway") == null or GameState.active_season(61, "norway") != midnight,
+	var street_season := GameState.active_season(61, "norway")
+	check(midnight != null and midnight.id == "plant_sol_medianoche" and (street_season == null or street_season != midnight),
 		"en la finca, la temporada de hoy es la de la planta (sol de medianoche el día 61)")
 	GameState.start_day()
 	var p := GameState.plant
@@ -391,6 +394,12 @@ func _test_sell_and_ending_menus() -> void:
 	sell.pressed.emit()
 	await get_tree().process_frame
 	check(GameState.plant == p and menu._armed and menu._message.text == tr("SELL_CONFIRM"), "el primer clic en Vender solo pregunta")
+	# Revisión ronda 1: un doble clic (o A-A, Enter-Enter) no vende: el botón queda apagado un momento.
+	menu._on_sell()
+	await get_tree().process_frame
+	check(GameState.plant == p and sell.disabled, "un doble clic en Vender no vende la empresa (el botón se apaga un momento)")
+	await get_tree().create_timer(GameMenu.CONFIRM_DELAY + 0.2, true, false, true).timeout
+	check(not sell.disabled, "y después de la pausa se puede confirmar")
 	sell.pressed.emit()
 	await get_tree().process_frame
 	check(GameState.plant != p and GameState.plant.partners == 5 + GameState.plant_balance.partner_first_gift and not menu.visible
@@ -399,7 +408,21 @@ func _test_sell_and_ending_menus() -> void:
 	check(not site.is_current_location(), "al día siguiente la finca se vuelve a armar con la planta nueva")
 	summary.close()
 	get_tree().paused = false
-	await _close(site)
+	# Revisión ronda 1: la finca del día siguiente se arma de verdad con la planta nueva (una línea, sin flota).
+	site.queue_free()
+	await get_tree().process_frame
+	GameState.advance_day(GameState.PLANT_CHOICE)
+	var next_site: PlantSite = load(GameState.PLANT_SCENE).instantiate()
+	next_site.change_scene_on_zone_change = false
+	next_site.autosave = false
+	add_child(next_site)
+	for i in 3:
+		await get_tree().process_frame
+	var boats_after: int = next_site.fleet_root.get_child_count() if next_site.fleet_root else -1
+	check(next_site.is_current_location() and next_site.line_views[0].board.visible and not next_site.line_views[1].board.visible
+		and boats_after == 0 and GameState.plant.partners > 0 and GameState.day_running,
+		"la finca del día siguiente se arma con la planta nueva: una línea abierta, sin barcos y con los socios (%d barcos)" % boats_after)
+	await _close(next_site)
 	# El final: el resumen de esa noche muestra la escena una sola vez.
 	site = await _open_finca()
 	GameState.company["final"] = true
@@ -492,9 +515,33 @@ func _test_art_and_sound() -> void:
 	var v4: PlantLineView = site.line_views[4]
 	var v5: PlantLineView = site.line_views[5]
 	var v3: PlantLineView = site.line_views[3]
-	var speed0 := float((v0._belt_top.material_override as ShaderMaterial).get_shader_parameter("speed"))
-	var speed1 := float(((site.line_views[1] as PlantLineView)._belt_top.material_override as ShaderMaterial).get_shader_parameter("speed"))
-	check(speed0 > 0.0 and is_zero_approx(speed1), "la banda de la línea abierta avanza y la de la cerrada no")
+	# La banda la mueve la línea en cada cuadro (revisión ronda 1: con TIME corría en pausa y no seguía la velocidad).
+	var v1: PlantLineView = site.line_views[1]
+	var moved: Array[float] = []
+	for speed in [1, 2]:
+		GameState.company["speed"] = speed
+		site.apply_game_speed()
+		var b0 := v0.belt_offset
+		var start := Time.get_ticks_usec()
+		var frames := 0
+		while frames < 20:
+			await get_tree().process_frame
+			frames += 1
+		var elapsed := (Time.get_ticks_usec() - start) / 1.0e6
+		moved.append((v0.belt_offset - b0) / maxf(elapsed, 0.001))
+	GameState.company["speed"] = 1
+	site.apply_game_speed()
+	var shader_offset := float((v0._belt_top.material_override as ShaderMaterial).get_shader_parameter("offset"))
+	var closed_before := v1.belt_offset
+	get_tree().paused = true
+	var paused_before := v0.belt_offset
+	for i in 5:
+		await get_tree().process_frame
+	var paused_after := v0.belt_offset
+	get_tree().paused = false
+	check(moved[0] > 0.0 and moved[1] > moved[0] * 1.5 and is_equal_approx(shader_offset, v0.belt_offset) and is_zero_approx(closed_before),
+		"la banda de la línea abierta avanza (más rápido con ×2: %.2f y %.2f m/s) y la de la cerrada no" % [moved[0], moved[1]])
+	check(is_equal_approx(paused_before, paused_after), "en pausa la banda se detiene")
 	check(v0._hum != null and v0._machine_audio != null and v0._machine_audio.stream != null
 		and v0._machine_audio.stream.resource_path.ends_with("can_seal.ogg"), "la enlatadora suena a lata que se cierra")
 	check(v3._steam != null and v5._blade != null and v4._blade != null and v0._steam == null,
@@ -504,6 +551,11 @@ func _test_art_and_sound() -> void:
 	var first := v0._last_machine_fx
 	v0.on_machine_done()
 	check(first > 0 and v0._last_machine_fx == first, "la máquina no suena dos veces seguidas en un instante (un día delegado no la satura)")
+	get_tree().paused = true
+	v0._last_machine_fx = 0
+	v0.on_machine_done()
+	get_tree().paused = false
+	check(v0._last_machine_fx == 0, "en pausa (un día delegado con el resumen abierto) la máquina no suena: no se juntan para después")
 	# La noche polar: menos luz y la aurora sobre el fiordo; otro día, todo como siempre.
 	var sun := site.get_tree().get_first_node_in_group("sun") as DirectionalLight3D
 	var energy := sun.light_energy
@@ -538,3 +590,171 @@ func _test_one_box_texts() -> void:
 				bad.append(text)
 	TranslationServer.set_locale("es")
 	check(bad.is_empty(), "con una caja no dice \"1 cajas\" %s" % [bad])
+
+
+## Revisión ronda 1: partidas reales de las Fases 13 (versión 2) y 14 (versión 3), hechas con el código de esas ramas
+## (tests/datos/partidas_fase13 y partidas_fase14): cargan en la finca con todo y traen lo ganado por la empresa (de
+## ahí salen los socios; antes empezaba en 0 y una empresa grande ofrecía 2 socios).
+func _test_old_plant_saves() -> void:
+	print("-- Fase 15: partidas reales de las Fases 13 y 14")
+	var total := 0
+	for folder in ["partidas_fase13", "partidas_fase14"]:
+		var dir: String = "res://tests/datos/" + folder
+		var files := Array(DirAccess.get_files_at(dir)).filter(func(f: String) -> bool: return f.ends_with(".json"))
+		check(files.size() >= 2, "hay partidas de %s para probar (%d)" % [folder, files.size()])
+		for f: String in files:
+			var raw := JSON.parse_string(FileAccess.get_file_as_string(dir.path_join(f))) as Dictionary
+			var sales := 0.0
+			for e: Variant in raw.get("history", []):
+				if e is Dictionary and str((e as Dictionary).get("place", "")) == GameState.PLANT_ID:
+					sales += float((e as Dictionary).get("sales", 0.0))
+			var raw_plant: Dictionary = (raw["company"] as Dictionary)["plant"]
+			var open_before := (raw_plant["lines"] as Array).filter(func(l: Variant) -> bool: return l is Dictionary and (l as Dictionary).get("open") == true).size()
+			GameState.new_game()
+			var ok := GameState.from_save_dict(SaveGame.migrate(raw.duplicate(true)))
+			ok = ok and GameState.act == 2 and GameState.is_plant() and GameState.day == int(raw["day"]) and is_equal_approx(GameState.money, float(raw["money"]))
+			ok = ok and GameState.plant.open_lines() == open_before and GameState.plant.stage == int(raw_plant.get("stage", 1))
+			check(ok, "%s/%s carga en la finca con su día, su plata, su etapa y sus %d líneas" % [folder, f, open_before])
+			var earned := float(GameState.lifetime.get("company_earned", -1.0))
+			check(sales > 0.0 and is_equal_approx(earned, snappedf(sales, 0.01)),
+				"%s/%s trae lo ganado por la empresa (lo que pagaron los camiones: %s)" % [folder, f, GameState.format_money(earned)])
+			if GameState.plant.stage >= 4:
+				var by_profit := int(floor(sqrt(earned / GameState.plant_balance.partner_divisor)))
+				check(by_profit > 0 and GameState.partners_if_sold() == by_profit + GameState.plant_balance.partner_first_gift,
+					"%s/%s: vender la empresa ofrece los socios de lo que ganó (%d)" % [folder, f, GameState.partners_if_sold()])
+			var again := JSON.parse_string(JSON.stringify(GameState.to_save_dict())) as Dictionary
+			GameState.new_game()
+			var ok2 := GameState.from_save_dict(SaveGame.migrate(again.duplicate(true)))
+			ok2 = ok2 and is_equal_approx(float(GameState.lifetime.get("company_earned", -1.0)), earned) and GameState.plant.open_lines() == open_before
+			check(ok2 and int(again.get("version", 0)) == GameState.SAVE_VERSION, "%s/%s se guarda en la versión %d y vuelve igual" % [folder, f, GameState.SAVE_VERSION])
+			total += 1
+	GameState.new_game()
+	check(total >= 4, "se probaron %d partidas del segundo acto" % total)
+
+
+## El nombre del control con el foco después de hasta `frames` cuadros (antes si ya es el que se espera), o "nada".
+func _focus_after(frames: int, expected: String) -> String:
+	var name := "nada"
+	for i in frames:
+		await get_tree().process_frame
+		var owner := get_viewport().gui_get_focus_owner()
+		name = str(owner.name) if owner else "nada"
+		if name == expected:
+			break
+	return name
+
+
+## Revisión ronda 1 de la Fase 15 (los bajos y las sospechas).
+func _test_review_round1() -> void:
+	print("-- Fase 15: revisión ronda 1")
+	# Los avisos de la mañana de la finca no los borra el aviso general (la bienvenida del primer día) y la temporada de
+	# la planta sale en ese aviso.
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.enter_plant_directly()
+	GameState.day = 89
+	var site: PlantSite = load(GameState.PLANT_SCENE).instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	for i in 3:
+		await get_tree().process_frame
+	var hud := site.hud
+	var toasts: Array[String] = [str(hud._toast_current.get("text", ""))]
+	for t: Dictionary in hud._toast_queue:
+		toasts.append(str(t.text))
+	var joined := "\n".join(toasts)
+	check(joined.contains(tr("PLANT_WELCOME")), "la bienvenida del primer día en la finca no la borra el aviso de la mañana")
+	check(joined.contains(tr("SEASON_POLAR_NIGHT")), "el aviso de la mañana dice la temporada de la planta (la noche polar)")
+	# La oficina: la temporada de hoy, la subasta como se aplica (con jaulas la trucha no baja) y el mejor día con la
+	# exportadora.
+	var p := GameState.plant
+	var office: PlantOfficeMenu = site.menus["office"]
+	p.stage = 4
+	var trucha := p.line_index("trucha")
+	p.market.resize(p.lines.size())
+	for li in p.lines.size():
+		p.market[li] = 1.0
+	p.market[trucha] = 0.9
+	p.lines[trucha].open = true
+	p.cages = 1
+	var today := "\n".join(office._today_lines(p))
+	var trucha_name := tr(p.lines[trucha].data.species.name_key)
+	check(today.contains(tr("SEASON_POLAR_NIGHT")) and today.contains(trucha_name + " +0 %") and not today.contains(trucha_name + " -10 %"),
+		"la oficina dice la temporada y, con jaulas, la trucha sin la baja de la subasta (%s)" % today.replace("\n", " / "))
+	p.cages = 0
+	# El portón de la etapa que sigue dice qué falta (abrir la línea), no "compre" la misma etapa.
+	for li in p.lines.size():
+		p.lines[li].open = li < 6
+	var gate := site._gate_text(5)
+	var stage_menu: PlantStageMenu = site.menus["stage"]
+	stage_menu.open_for(5)
+	var stage_message := stage_menu._message.text
+	stage_menu.close()
+	check(gate == tr("PLANT_PROMPT_STAGE_LINES") % [FincaBuilder.stage_name(5), 7] and stage_message == tr("PLANT_PROMPT_STAGE_LINES") % [FincaBuilder.stage_name(5), 7],
+		"con líneas del complejo cerradas, el portón y la ventana de la flota dicen que abra la línea 7 (%s / %s)" % [gate, stage_message])
+	# El foco después de comprar una ruta o un barco de carga.
+	for li in p.lines.size():
+		p.lines[li].open = true
+	p.stage = 6
+	GameState.money = 1.0e9
+	office.open()
+	for i in 3:
+		await get_tree().process_frame
+	# Se guarda el nombre: al comprar después, la oficina se rehace y el botón de antes ya no existe.
+	office._on_company("route:japan")
+	var focus_route := await _focus_after(10, "Company_ship_japan")
+	office._on_company("ship:japan")
+	var focus_ship := await _focus_after(10, "Company_ship_japan")
+	check(focus_route == "Company_ship_japan" and focus_ship == "Company_ship_japan",
+		"después de comprar la ruta o su barco, el foco queda en el barco de carga (%s, %s)" % [focus_route, focus_ship])
+	# Con teclado, Av Pág baja la oficina larga.
+	office._scroll.custom_minimum_size.y = 120.0
+	office._scroll.size.y = 120.0
+	for i in 3:
+		await get_tree().process_frame
+	office._scroll.scroll_vertical = 0
+	var key := InputEventKey.new()
+	key.keycode = KEY_PAGEDOWN
+	key.pressed = true
+	office._input(key)
+	await get_tree().process_frame
+	check(office._scroll.scroll_vertical > 0, "con teclado, Av Pág baja la oficina (%d)" % office._scroll.scroll_vertical)
+	office.close()
+	# La meta final cuenta solo los días de esta empresa con la exportadora.
+	GameState.company["best_final_day"] = 0.0
+	p.stage = 5
+	GameState.stats["plant_sales"] = 9.0e6
+	GameState.stats["wages"] = 0.0
+	GameState._track_company_day()
+	var without_export := float(GameState.company.get("best_final_day", -1.0))
+	p.stage = 6
+	GameState.stats["plant_sales"] = 1.0e6
+	GameState._track_company_day()
+	check(is_zero_approx(without_export) and is_equal_approx(float(GameState.company.get("best_final_day", 0.0)), 1.0e6),
+		"el mejor día de la meta final cuenta solo los días con la exportadora")
+	get_tree().paused = false
+	await _close(site)
+	# En la noche polar, el plan de mañana dice "Despejado" (no "Soleado").
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.enter_plant_directly()
+	check(GameState.weather_name_on(GameState.Weather.SUNNY, 89) == tr("WEATHER_POLAR_CLEAR")
+		and GameState.weather_name_on(GameState.Weather.SUNNY, 60) == tr("WEATHER_SUNNY")
+		and GameState.weather_name_on(GameState.Weather.RAIN, 89) == tr("WEATHER_RAIN"), "el clima de mañana en la noche polar se dice \"Despejado\"")
+	GameState.day = 88
+	site = load(GameState.PLANT_SCENE).instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	for i in 3:
+		await get_tree().process_frame
+	GameState.forecast = GameState.Weather.SUNNY
+	GameState.advance_minutes(GameState.balance.day_end_hour * 60.0 - GameState.time_minutes + 1.0)
+	for i in 3:
+		await get_tree().process_frame
+	var plan: String = (site.menus["summary"] as DaySummary)._tomorrow.text
+	check(plan.contains(tr("WEATHER_POLAR_CLEAR")) and not plan.contains(tr("WEATHER_SUNNY")), "la noche del día 88 el plan de mañana dice \"Despejado\" (%s)" % plan.get_slice("\n", 0))
+	site.menus["summary"].close()
+	get_tree().paused = false
+	await _close(site)

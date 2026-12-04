@@ -47,7 +47,7 @@
 
 ## Lo hecho
 
-Rama `fase-15` (sale de `fase-14`, con las correcciones de su revisión). Decisiones nuevas: D-296 a D-303 y D-306.
+Rama `fase-15` (sale de `fase-14`, con las correcciones de su revisión). Decisiones nuevas: D-296 a D-303, D-306 y D-307 (de la revisión).
 
 | Paso | Estado | Qué quedó |
 |---|---|---|
@@ -65,8 +65,9 @@ Rama `fase-15` (sale de `fase-14`, con las correcciones de su revisión). Decisi
 - La flota $6.000.000, la exportadora $15.000.000, la meta final un día de $7.500.000, socios con divisor 63.000.
 - Llegada típica, jugador normal: la línea 8 el día 54 de la finca, la flota el 59, la exportadora el 69 y el final el
   78 (unas 13 horas de segundo acto). Al llegar al complejo la empresa ganó unos $6,3 millones: 10 socios.
-- Segunda partida: con 10 socios (vendiendo en el complejo) el final llega el día 59; con unos 50 (vendiendo al
-  final) el 35. Para tener el doble de socios hay que ganar cuatro veces más.
+- Segunda partida (los socios salen de todo lo ganado por las empresas, con los 2 de regalo de la primera venta):
+  con 12 socios (vendiendo en el complejo) el final llega el día 58; con 51 (vendiendo al final) el 35. Para tener el
+  doble de socios hay que ganar cuatro veces más.
 
 ### Pruebas
 - `tests/fase15_tests.gd` (batería `fase15`): las etapas 5 y 6, los barcos y la cuota, las jaulas, las rutas y sus
@@ -79,10 +80,16 @@ Rama `fase-15` (sale de `fase-14`, con las correcciones de su revisión). Decisi
   socios y juega cinco días de la segunda partida, sin errores y con la partida guardada, cargada y comparada cada
   noche (versión 4). Mostró un error que se corrigió: después de vender, la primera misión pagaba millones con lo
   vendido por la empresa anterior (ahora los premios salen solo de los días de la empresa de ahora).
-- Baterías en verde, 0 fallos: todas juntas 3.673 OK; `fase15` 1.578 OK, `fase14` 1.590 OK, `fase13` 1.656 OK,
-  `fase12` 1.951 OK y `graficos` 1.702 OK. Todas juntas mostraron dos fallos que las de cada fase no tenían, ya
-  corregidos: la descripción de la misión del final terminaba en paréntesis, y la prueba de que existe cada sonido
-  leía como sonidos los nombres de las líneas de la lista de las máquinas (ahora lee el sonido de cada línea).
+- Baterías en verde, 0 fallos (después de la ronda 1 de la revisión): todas juntas 3.707 OK; `fase15` 1.610 OK,
+  `fase14` 1.592 OK, `fase13` 1.660 OK, `fase12` 1.953 OK y `graficos` 1.704 OK. Antes de la revisión, todas juntas
+  mostraron dos fallos que las de cada fase no tenían, ya corregidos: la descripción de la misión del final terminaba en
+  paréntesis, y la prueba de que existe cada sonido leía como sonidos los nombres de las líneas de la lista de las
+  máquinas (ahora lee el sonido de cada línea).
+- Partidas reales de las Fases 13 y 14 (`tests/datos/partidas_fase13` y `partidas_fase14`, hechas con el código de esas
+  ramas): cargan en la finca con su día, su plata, su etapa y sus líneas, traen lo ganado por la empresa y se guardan
+  en la versión 4.
+- Los dos robots con la pausa de confirmar: desde el final del primer acto (compra la finca; la primera caja a los 6 s
+  y la línea 2 a los 22 min) y desde la exportadora hasta el final y la venta, sin errores.
 
 ### Rendimiento (la finca llena con la flota, las jaulas y la exportadora; `tests/medir_finca.tscn`)
 | Vista | Llamadas de dibujo |
@@ -114,6 +121,29 @@ resumen de la noche con lo exportado, la flota y el botón para vender la empres
   confirmar; al día siguiente la finca empieza de cero y cada caja paga más por los socios.
 - **La noche polar**: cada 56 días de juego, ocho días de crepúsculo azul con la aurora sobre el fiordo (en la barra,
   "Despejado" en vez de "Soleado"). Con el moderador se puede ir directo a un día de la noche polar (por ejemplo el 89).
+
+### Revisión independiente
+**Ronda 1: no pasó** (dos medios y siete bajos; sin cierres ni partidas dañadas; las baterías, el robot del final y
+el rendimiento en verde). Todo se corrigió (D-307):
+- *Medios*: una partida de la Fase 14 empezaba con lo ganado por la empresa en cero (una empresa grande ofrecía 2
+  socios): ahora, al cargarla, se estima con lo que pagaron los camiones en los días de la finca del libro de cuentas,
+  con partidas reales de las Fases 13 y 14 en `tests/datos/` (hechas con el código de esas ramas) para probarlo; y la
+  doble confirmación de vender la empresa se saltaba con un doble clic (A-A o Enter-Enter): ahora, después de "¿Está
+  seguro?", el botón queda apagado un momento (también al comprar la finca, que tampoco se deshace).
+- *Bajos*: el foco se perdía después de comprar una ruta o un barco de carga (ahora queda en el barco de carga); el
+  portón y la ventana de la etapa siguiente decían "compre" la misma etapa cuando faltaba abrir líneas (ahora "primero
+  abra la línea 7"); la oficina larga no se podía leer entera con teclado (ahora Av Pág, Re Pág, Inicio y Fin); el plan
+  de mañana decía "Soleado" en la noche polar (ahora "Despejado"); con jaulas, la oficina mostraba una baja de la
+  subasta que no se aplica (ahora muestra la que se aplica); pruebas que probaban menos de lo que decían (un chequeo sin
+  paréntesis, la finca del día siguiente después de vender, las partidas de las Fases 13 y 14); y los documentos: la
+  temporada ahora sale también en la oficina y en el aviso de la mañana (D-298), y el simulador suma lo ganado por
+  todas las empresas para los socios de la segunda partida.
+- *Sospechas, corregidas*: el "mejor día" de la meta final contaba días sin la exportadora y de la empresa vendida
+  (ahora es el de esta empresa con la exportadora); en un día delegado los sonidos de las máquinas se juntaban para
+  después (ahora no suenan en pausa); la banda no seguía la velocidad del juego y corría en pausa (ahora la mueve la
+  línea).
+- *Además*: los avisos de la mañana de la finca (la bienvenida del primer día, el pedido y la inspección) se mostraban
+  antes del aviso general de la mañana y ese aviso los borraba; ahora salen después.
 
 ### Pendiente
 - Medir los FPS de la finca llena (con la flota) en el PC mínimo y en la Steam Deck con la Prueba de rendimiento.

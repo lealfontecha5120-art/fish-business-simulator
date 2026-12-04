@@ -58,6 +58,7 @@ func _build(column: VBoxContainer) -> void:
 
 func open() -> void:
 	_armed = false
+	_armed_at = -100000
 	super.open()
 
 
@@ -72,7 +73,8 @@ func refresh() -> void:
 	_how.text = tr("SELL_HOW") % bal.partner_first_gift
 	_sell.text = (tr("SELL_SURE") if _armed else tr("SELL_BUY")) % after
 	var problem := GameState.sell_company_problem()
-	_sell.disabled = problem != ""
+	# Recién preguntado "¿Está seguro?", el botón queda apagado un momento (un doble clic no vende).
+	_sell.disabled = problem != "" or not confirm_ready()
 	if problem != "":
 		_message.text = tr(problem)
 	elif _armed:
@@ -85,11 +87,14 @@ func refresh() -> void:
 
 
 func _on_sell() -> void:
-	# El primer clic pregunta; el segundo vende.
+	# El primer clic pregunta; el segundo vende, pero no enseguida (revisión ronda 1: un doble clic vendía).
 	if not _armed:
 		_armed = true
+		arm_confirm()
 		refresh()
 		_sell.grab_focus.call_deferred()
+		return
+	if not confirm_ready():
 		return
 	if GameState.sell_company() < 0:
 		refresh()

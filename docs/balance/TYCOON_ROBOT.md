@@ -371,20 +371,20 @@ millones con lo vendido por la empresa anterior).
 - Pedidos cumplidos: 4; casillas de la libreta: 32 de 32; días en manos del jefe: 1.
 - Fase 15: barcos 0, jaulas 0, rutas {  }, socios 24; el final el día 133; la venta de la empresa: 24 socios.
 - Compras en la primera hora: 71.
-- Mayor rato sin comprar en la primera hora: 6.6 min.
+- Mayor rato sin comprar en la primera hora: 6.9 min.
 - Errores: ninguno.
 
 | Día en la finca | Cajas | Pagaron los camiones | Ganancia del día | Plata | Líneas | Operarios |
 |---|---|---|---|---|---|---|
-| 1 | 1790 | $6653334.24 | $6990822.59 | $3275263.19 | 8 | 32 |
-| 2 | 1785 | $6238346.95 | $6457865.01 | $345360.62 | 8 | 32 |
-| 3 | 1786 | $6482716.38 | $12330999.38 | $4154196.26 | 8 | 32 |
-| 4 | 1789 | $7611493.49 | $10658408.16 | $5394534.90 | 8 | 32 |
+| 1 | 1790 | $6653316.90 | $6990805.25 | $3275245.85 | 8 | 32 |
+| 2 | 1785 | $6215555.62 | $6433834.14 | $321312.41 | 8 | 32 |
+| 3 | 1786 | $6479816.36 | $12320365.75 | $4119514.42 | 8 | 32 |
+| 4 | 1788 | $7485511.29 | $10524126.03 | $5225570.93 | 8 | 32 |
 | 5 | 116 | $3503.38 | $3232.13 | $612.26 | 2 | 8 |
-| 6 | 232 | $11034.28 | $10962.28 | $1653.46 | 2 | 8 |
-| 7 | 270 | $15645.93 | $15573.93 | $1088.24 | 2 | 8 |
-| 8 | 285 | $18414.88 | $18342.88 | $6380.87 | 2 | 8 |
-| 9 | 288 | $20114.71 | $20042.71 | $4294.95 | 2 | 8 |
+| 6 | 232 | $10994.97 | $10922.97 | $1614.15 | 2 | 8 |
+| 7 | 269 | $15561.12 | $15489.12 | $964.12 | 2 | 8 |
+| 8 | 286 | $18489.92 | $18417.92 | $6331.79 | 2 | 8 |
+| 9 | 287 | $19996.39 | $19924.39 | $4127.55 | 2 | 8 |
 
 ### Lo que pasó
 
@@ -416,7 +416,7 @@ millones con lo vendido por la empresa anterior).
 - 29:58 Misión: Ojo de pescador
 - 39:58 Misión: La mayor empresa de Noruega
 - 39:58 Logro: La mayor empresa de Noruega
-- Día 133: ¡la mayor empresa de pescado de Noruega! (Empezó con una carretilla en Bucaramanga y hoy su empresa es la más grande de Noruega: 133 días de trabajo, 8764 cajas vendidas en la finca y $31909325.41 ganados con la empresa.)
+- Día 133: ¡la mayor empresa de pescado de Noruega! (Empezó con una carretilla en Bucaramanga y hoy su empresa es la más grande de Noruega: 133 días de trabajo, 8763 cajas vendidas en la finca y $31752245.44 ganados con la empresa.)
 - 39:58 Logro: Socios
 - Día 133: vende la empresa y empieza de nuevo con 24 socios
 - 40:02 Misión: Manos a la banda
@@ -435,7 +435,7 @@ millones con lo vendido por la empresa anterior).
 - 14:25 ship:japan
 - 19:54 ship:japan
 - 21:38 value L6
-- 28:14 value L5
+- 28:30 value L5
 - 30:46 value L4
 - 37:08 value L3
 - 40:02 operario L1 Recepción y pesaje
@@ -481,21 +481,21 @@ millones con lo vendido por la empresa anterior).
 - 49:20 machine L2
 - 50:01 operators L2
 - 50:01 value L2
-- 50:51 value L1
-- 51:24 trucks L1
-- 51:24 cold L1
+- 50:55 value L1
+- 51:28 trucks L1
+- 51:28 cold L1
 - 51:36 machine L1
 - 51:36 operators L1
-- 52:01 trucks L1
-- 52:01 cold L1
-- 52:05 value L2
-- 52:30 machine L2
-- 52:55 operators L2
-- 53:20 value L1
-- 53:49 value L2
-- 54:42 value L1
-- 55:36 machine L1
-- 56:01 machine L2
-- 56:59 value L2
-- 57:52 value L1
-- 58:46 value L2
+- 52:09 value L2
+- 52:34 trucks L1
+- 52:34 cold L1
+- 52:38 machine L2
+- 53:03 operators L2
+- 53:28 value L1
+- 53:53 value L2
+- 54:51 value L1
+- 55:15 machine L1
+- 56:13 machine L2
+- 57:07 value L2
+- 58:05 value L1
+- 58:59 value L2

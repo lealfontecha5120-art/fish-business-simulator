@@ -20,6 +20,10 @@ var _first_focus: Control
 var focus_delay := 0.0
 ## Hasta cuándo (Time.get_ticks_msec) se ignoran aceptar y las flechas, después de abrir.
 var _focus_blocked_until := 0
+## Revisión ronda 1 de la Fase 15: después del "¿Está seguro?" de algo que no se deshace (vender la empresa, comprar la
+## finca), el botón de confirmar queda apagado un momento: un doble clic, A-A o Enter-Enter no lo confirma sin querer.
+const CONFIRM_DELAY := 0.8
+var _armed_at := -100000
 
 
 const GROUP := "game_menu"
@@ -140,6 +144,28 @@ func focus_first() -> void:
 	var c := UIStyle.first_focusable(self)
 	if c:
 		c.grab_focus()
+
+
+## Empieza la pausa de la confirmación (ver CONFIRM_DELAY); al terminar, el menú se vuelve a dibujar con el botón activo.
+func arm_confirm() -> void:
+	_armed_at = Time.get_ticks_msec()
+	# En tiempo real (como confirm_ready): la velocidad del motor no la acorta.
+	get_tree().create_timer(CONFIRM_DELAY, true, false, true).timeout.connect(_on_confirm_delay_done)
+
+
+## ¿Ya pasó la pausa de la confirmación?
+func confirm_ready() -> bool:
+	return Time.get_ticks_msec() - _armed_at >= int(CONFIRM_DELAY * 1000.0)
+
+
+func _on_confirm_delay_done() -> void:
+	if not visible or not is_inside_tree():
+		return
+	# El temporizador puede vencer un instante antes que el reloj de confirm_ready: se vuelve a mirar enseguida.
+	if not confirm_ready():
+		get_tree().create_timer(0.05, true, false, true).timeout.connect(_on_confirm_delay_done)
+		return
+	refresh()
 
 
 const NAV_ACTIONS: Array[StringName] = [&"ui_up", &"ui_down", &"ui_left", &"ui_right", &"ui_focus_next",

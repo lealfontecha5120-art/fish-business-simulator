@@ -199,19 +199,33 @@ func _final_report() -> PackedStringArray:
 	out.append("Metas (D-297): la flota hacia el día 60, la exportadora hacia el 70 y el final hacia el 75 a 80; unos 10 socios al")
 	out.append("llegar al complejo; y una segunda partida con socios que llegue al final bastante antes.")
 	out.append("")
+	out.append("Los socios salen de todo lo ganado por las empresas (como en el juego, GameState.partners_if_sold), con los %d de"
+		% bal.partner_first_gift)
+	out.append("regalo de la primera venta: la segunda partida suma lo que ganó la primera hasta que se vendió.")
+	out.append("")
 	out.append("| Partida | Socios al empezar | L8 | Complejo | Flota | Exportadora | Final | Socios al llegar al complejo | Mejor día |")
 	out.append("|---|---|---|---|---|---|---|---|---|")
-	for partners in [0, 10, 50]:
+	# [nombre, socios al empezar, lo ganado antes por las empresas vendidas]; las segundas salen de la primera.
+	var runs: Array[Array] = [["Primera", 0, 0.0]]
+	var i := 0
+	while i < runs.size():
+		var run: Array = runs[i]
 		seed(2026)
-		var sim := PlantSim.new(450.0, 170.0, 0.7, partners)
+		var sim := PlantSim.new(450.0, 170.0, 0.7, int(run[1]))
 		var final_day := -1
 		for d in 90:
 			sim.run_days(1, 0.25)
 			if final_day < 0 and sim.final_time >= 0.0:
 				final_day = d + 1
-		var name := "Primera" if partners == 0 else ("Segunda (vendió en el complejo)" if partners == 10 else "Segunda (vendió al final)")
-		out.append("| %s | %d | %s | %s | %s | %s | %s | %d | %s |" % [name, partners, _day_of(sim.line_times.get(7, -1.0)),
+		var before := float(run[2])
+		var at_complex := maxi(int(run[1]), int(floor(sqrt(maxf(before + sim.earned_at_complejo, 0.0) / bal.partner_divisor))))
+		out.append("| %s | %d | %s | %s | %s | %s | %s | %d | %s |" % [run[0], int(run[1]), _day_of(sim.line_times.get(7, -1.0)),
 			_day_of(sim.stage_times.get(4, -1.0)), _day_of(sim.stage_times.get(5, -1.0)), _day_of(sim.stage_times.get(6, -1.0)),
-			("%d" % final_day) if final_day > 0 else "—", int(floor(sqrt(maxf(sim.earned_at_complejo, 0.0) / bal.partner_divisor))), _m(sim.best_day)])
+			("%d" % final_day) if final_day > 0 else "—", at_complex, _m(sim.best_day)])
+		if i == 0:
+			for sale: Array in [["Segunda (vendió en el complejo)", sim.earned_at_complejo], ["Segunda (vendió al final)", sim.earned_at_final]]:
+				var total := maxf(float(sale[1]), 0.0)
+				runs.append([sale[0], int(floor(sqrt(total / bal.partner_divisor))) + bal.partner_first_gift, total])
+		i += 1
 	out.append("")
 	return out

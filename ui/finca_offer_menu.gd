@@ -70,6 +70,7 @@ func _build(column: VBoxContainer) -> void:
 
 func open() -> void:
 	_armed = false
+	_armed_at = -100000
 	super.open()
 
 
@@ -84,7 +85,8 @@ func refresh() -> void:
 	_unfinished.visible = unfinished > 0.0
 	_buy.text = tr("FINCA_BUY_SURE" if _armed else "FINCA_BUY") % GameState.format_money(GameState.plant_balance.finca_price)
 	var problem := GameState.finca_problem()
-	_buy.disabled = problem != ""
+	# Recién preguntado "¿Está seguro?", el botón queda apagado un momento (un doble clic no compra; ronda 1 de la Fase 15).
+	_buy.disabled = problem != "" or not confirm_ready()
 	if GameState.is_plant():
 		_message.text = tr("FINCA_BOUGHT")
 	elif problem != "":
@@ -100,8 +102,11 @@ func _on_buy() -> void:
 	# El primer clic pregunta; el segundo compra.
 	if not _armed:
 		_armed = true
+		arm_confirm()
 		refresh()
 		_buy.grab_focus.call_deferred()
+		return
+	if not confirm_ready():
 		return
 	if not GameState.buy_finca():
 		refresh()

@@ -50,6 +50,12 @@ func _process(delta: float) -> void:
 		UIStyle.scroll_with_gamepad(_scroll, delta, false)
 
 
+## Con teclado, Av Pág, Re Pág, Inicio y Fin bajan y suben la oficina larga (revisión ronda 1 de la Fase 15).
+func _input(event: InputEvent) -> void:
+	if visible and UIStyle.scroll_with_page_keys(_scroll, event):
+		get_viewport().set_input_as_handled()
+
+
 func refresh() -> void:
 	var p := GameState.plant
 	if p == null:
@@ -105,10 +111,15 @@ func _today_lines(p: Plant) -> PackedStringArray:
 		var parts: PackedStringArray = []
 		for li in p.lines.size():
 			if p.lines[li].open and li < p.market.size():
+				# Lo que se aplica de verdad (revisión ronda 1 de la Fase 15: con jaulas, la trucha y el salmón no bajan).
 				parts.append("%s %+d %%" % [tr(p.lines[li].data.species.name_key) if p.lines[li].data.species else p.lines[li].data.id,
-					roundi((p.market[li] - 1.0) * 100.0)])
+					roundi((p.market_mult(li) - 1.0) * 100.0)])
 		if not parts.is_empty():
 			lines.append(tr("OFFICE_MARKET") % ", ".join(parts))
+	# Fase 15 (D-298): la temporada de hoy y lo que cambia.
+	var season := GameState.active_season()
+	if season:
+		lines.append(tr("OFFICE_SEASON") % [tr(season.name_key), tr(season.description_key)])
 	if not p.contract.is_empty():
 		var c := p.contract
 		var cname := tr(p.lines[int(c["line"])].data.name_key)
@@ -184,7 +195,7 @@ func _fleet_section(p: Plant) -> void:
 			done.get_child(0).modulate = UIStyle.COLOR_HIGHLIGHT
 		else:
 			_row(tr("OFFICE_FINAL_GOAL") % [GameState.format_money(bal.final_day_profit),
-				GameState.format_money(float(GameState.lifetime.get("best_company_day", 0.0)))])
+				GameState.format_money(maxf(float(GameState.company.get("best_final_day", 0.0)), 0.0))])
 	if p.stage < 5:
 		return
 	var items: Array[Array] = []
@@ -326,7 +337,11 @@ func _on_company(what: String) -> void:
 	if GameState.buy_company(what):
 		Audio.play("coins", -4.0)
 	refresh()
-	var b := _body.find_child("Company_" + what, true, false) as Button
+	# El mismo nombre que al armar la fila (revisión ronda 1: "route:japan" se llama Company_route_japan). Una ruta
+	# comprada ya no tiene botón: el foco pasa a su barco de carga, que aparece debajo.
+	var b := _body.find_child("Company_" + what.replace(":", "_"), true, false) as Button
+	if (b == null or b.disabled) and what.begins_with("route:"):
+		b = _body.find_child("Company_ship_" + what.trim_prefix("route:"), true, false) as Button
 	if b and not b.disabled:
 		b.grab_focus.call_deferred()
 

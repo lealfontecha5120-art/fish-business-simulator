@@ -39,6 +39,8 @@ var best_day := 0.0
 var earned := 0.0
 var final_time := -1.0
 var earned_at_complejo := -1.0
+## Lo ganado hasta el día del final (para los socios de una segunda partida que vendió ahí).
+var earned_at_final := -1.0
 var _today := {}
 var _next_purchase_check := 0.0
 var _machine_cooldown := 0.0
@@ -103,6 +105,7 @@ func _run_day(step: float) -> void:
 		earned += profit
 	if final_time < 0.0 and plant.stage >= balance.stage_prices.size() and profit >= balance.final_day_profit:
 		final_time = time
+		earned_at_final = earned
 	days.append(_today.duplicate())
 
 

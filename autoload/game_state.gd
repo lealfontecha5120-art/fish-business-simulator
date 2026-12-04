@@ -595,9 +595,19 @@ func get_weekday_name(for_day := -1) -> String:
 
 func get_weather_name(w: int = -1) -> String:
 	# En la noche polar de la finca no sale el sol: un día soleado es un cielo despejado (Fase 15).
-	if w < 0 and weather == Weather.SUNNY and polar_night_now():
-		return tr("WEATHER_POLAR_CLEAR")
-	return tr(WEATHER_KEYS[weather if w < 0 else w])
+	if w < 0:
+		return weather_name_on(weather, day)
+	return tr(WEATHER_KEYS[clampi(w, 0, 2)])
+
+
+## El nombre del clima w el día for_day: en la noche polar de la finca, un día sin nubes es "Despejado" (Fase 15; la
+## revisión ronda 1 vio "Soleado" en el plan de mañana).
+func weather_name_on(w: int, for_day: int) -> String:
+	if w == Weather.SUNNY and is_plant():
+		var s := active_season(for_day)
+		if s != null and s.id == "plant_noche_polar":
+			return tr("WEATHER_POLAR_CLEAR")
+	return tr(WEATHER_KEYS[clampi(w, 0, 2)])
 
 
 ## Fase 15: ¿hoy es la noche polar en la finca?
@@ -1900,6 +1910,10 @@ func _track_company_day() -> void:
 	var day_profit := float(stats.get("plant_sales", 0.0)) + float(stats.get("plant_byproducts", 0.0)) - float(stats.get("wages", 0.0))
 	stats["company_profit"] = snappedf(day_profit, 0.01)
 	lifetime["best_company_day"] = maxf(float(lifetime.get("best_company_day", 0.0)), snappedf(day_profit, 0.01))
+	# Lo que muestra la meta final: el mejor día de esta empresa con la exportadora (revisión ronda 1: contaba días sin
+	# ella y de la empresa vendida, y podía pasar de la meta sin que llegara el final).
+	if plant.stage >= plant_balance.stage_prices.size():
+		company["best_final_day"] = maxf(float(company.get("best_final_day", 0.0)), snappedf(day_profit, 0.01))
 	if day_profit > 0.0:
 		lifetime["company_earned"] = snappedf(float(lifetime.get("company_earned", 0.0)) + day_profit, 0.01)
 	if not bool(company.get("final", false)) and plant.stage >= plant_balance.stage_prices.size() \
@@ -1950,6 +1964,7 @@ func sell_company() -> int:
 	lifetime["partners"] = new_partners
 	company["sold_times"] = int(company.get("sold_times", 0)) + 1
 	company["sold_day"] = day
+	company["best_final_day"] = 0.0
 	plant_changed.emit()
 	check_goals()
 	return new_partners
@@ -1979,7 +1994,7 @@ func company_save_dict() -> Dictionary:
 	return {"shops": (company.get("shops", {}) as Dictionary).duplicate(), "moved_day": company.get("moved_day", day),
 		"plant": plant.to_dict(), "final": bool(company.get("final", false)), "final_pending": bool(company.get("final_pending", false)),
 		"sold_times": int(company.get("sold_times", 0)), "sold_day": int(company.get("sold_day", -1)),
-		"speed": clampi(int(company.get("speed", 1)), 1, 3)}
+		"best_final_day": float(company.get("best_final_day", 0.0)), "speed": clampi(int(company.get("speed", 1)), 1, 3)}
 
 
 func _read_company(data: Dictionary) -> void:
@@ -1996,7 +2011,8 @@ func _read_company(data: Dictionary) -> void:
 		# Fase 15: el final (si ya se llegó y si falta mostrar su escena) y cuántas veces se vendió la empresa.
 		"final": data.get("final") == true, "final_pending": data.get("final_pending") == true,
 		"sold_times": clampi(int(_num(data.get("sold_times"), 0.0)), 0, 100000),
-		"sold_day": clampi(int(_num(data.get("sold_day"), -1.0)), -1, day)}
+		"sold_day": clampi(int(_num(data.get("sold_day"), -1.0)), -1, day),
+		"best_final_day": clampf(_num(data.get("best_final_day"), 0.0), -1.0e12, 1.0e12)}
 	var saved_plant: Variant = data.get("plant", {})
 	_set_plant(Plant.from_dict(saved_plant if saved_plant is Dictionary else {}, plant_balance, lines_data))
 	_go_to_plant()

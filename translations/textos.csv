@@ -1511,3 +1511,5 @@ TOP_VIEW_HINT,Vista desde arriba: {build_mode} para volver,Top view: {build_mode
 SUMMARY_PLANT_SLOW_SHORT,frenó: %s,slowed by: %s
 SUMMARY_PLANT_SLOW_COLD_SHORT,frenó: el cuarto frío lleno,slowed by: full cold room
 WEATHER_POLAR_CLEAR,Despejado,Clear
+PLANT_PROMPT_STAGE_LINES,%s: primero abra la línea %d,%s: open line %d first
+OFFICE_SEASON,Temporada: %s. %s,Season: %s. %s

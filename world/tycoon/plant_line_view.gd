@@ -58,6 +58,8 @@ var _marks: Array = []
 const MACHINE_SOUNDS := {"caballa": ["can_seal", 1.0], "arenque": ["can_seal", 1.35], "bacalao": ["steam", 0.8],
 	"trucha": ["steam", 1.0], "salmon": ["saw", 1.5], "fletan": ["saw", 1.0], "gamba": ["steam", 1.15], "cangrejo_real": ["steam", 0.9]}
 const BELT_SPEED := 0.6
+## Cuánto avanzó la banda (metros; ver banda.gdshader).
+var belt_offset := 0.0
 var _hum: AudioStreamPlayer3D
 var _machine_audio: AudioStreamPlayer3D
 var _steam: CPUParticles3D
@@ -162,7 +164,9 @@ func _build_fx() -> void:
 ## mínimo entre una y otra (un día delegado pasa en un instante y no debe sonar cien veces).
 func on_machine_done() -> void:
 	var now := Time.get_ticks_msec()
-	if now - _last_machine_fx < 300 or not visible:
+	# En pausa (un día delegado corre con el resumen abierto) no suena: al cerrar el resumen sonaban todas juntas
+	# (revisión ronda 1 de la Fase 15).
+	if now - _last_machine_fx < 300 or not visible or not is_inside_tree() or get_tree().paused:
 		return
 	_last_machine_fx = now
 	if not Audio.silent and _machine_audio and is_inside_tree():
@@ -542,10 +546,7 @@ func refresh() -> void:
 			operators[si].visible = open and p.lines[line].stations[si].operator
 	board.visible = open
 	board.collision_layer = (LAYER_WORLD | LAYER_USABLE) if open else 0
-	# Fase 15: la banda corre y zumba solo con la línea abierta.
-	if _belt_top:
-		var speed := float(site.get("game_speed")) if site and site.get("game_speed") != null else 1.0
-		(_belt_top.material_override as ShaderMaterial).set_shader_parameter("speed", BELT_SPEED * speed if open else 0.0)
+	# Fase 15: la banda corre (en _process) y zumba solo con la línea abierta.
 	if _hum and is_inside_tree():
 		var hum_on := open and not Audio.silent
 		if hum_on and not _hum.playing:
@@ -570,6 +571,11 @@ func _process(delta: float) -> void:
 	_update_trays(p, delta)
 	_update_machine(p, delta)
 	_update_signs()
+	# La banda avanza con la velocidad del juego; en pausa (no hay _process) o cerrada, quieta.
+	if _belt_top:
+		var speed := float(site.get("game_speed")) if site and site.get("game_speed") != null else 1.0
+		belt_offset = fmod(belt_offset + delta * BELT_SPEED * speed, 1000.0)
+		(_belt_top.material_override as ShaderMaterial).set_shader_parameter("offset", belt_offset)
 
 
 func _update_trays(p: Plant, delta: float) -> void:

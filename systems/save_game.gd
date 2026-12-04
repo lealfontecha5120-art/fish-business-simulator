@@ -303,9 +303,40 @@ static func migrate(data: Dictionary) -> Dictionary:
 	# (Plant.from_dict lo completa).
 	# La versión 4 (Fase 15) agrega a la planta la flota, las jaulas, las rutas, los socios y la temporada, y a la
 	# empresa el final y las ventas: lo que no está queda en cero (como en una empresa de la Fase 14).
+	if version < 4 and int(_number(data.get("act"), 1.0)) >= 2:
+		_estimate_company_earnings(data)
 	if version < GameState.SAVE_VERSION:
 		data["version"] = GameState.SAVE_VERSION
 	return data
+
+
+## Revisión ronda 1 de la Fase 15: antes de la versión 4 no se anotaba lo ganado por la empresa (de ahí salen los socios
+## al venderla, D-274); se estima con lo que pagaron los camiones en los días de la finca del libro de cuentas (los
+## últimos 60 días que guarda). Así una empresa grande de la Fase 14 no ofrece 2 socios.
+static func _estimate_company_earnings(data: Dictionary) -> void:
+	var lifetime: Dictionary = data.get("lifetime") if data.get("lifetime") is Dictionary else {}
+	if lifetime.has("company_earned"):
+		return
+	var earned := 0.0
+	var best := 0.0
+	var history: Variant = data.get("history", [])
+	if history is Array:
+		for e: Variant in history:
+			if e is Dictionary and str((e as Dictionary).get("place", "")) == GameState.PLANT_ID:
+				var sales := clampf(_number((e as Dictionary).get("sales"), 0.0), 0.0, 1.0e12)
+				earned += sales
+				best = maxf(best, sales)
+	lifetime["company_earned"] = snappedf(earned, 0.01)
+	lifetime["best_company_day"] = maxf(_number(lifetime.get("best_company_day"), 0.0), snappedf(best, 0.01))
+	data["lifetime"] = lifetime
+
+
+## Un número de un archivo (NaN, infinito o texto valen lo de por defecto).
+static func _number(value: Variant, fallback: float) -> float:
+	if value is int or value is float:
+		var f := float(value)
+		return f if is_finite(f) else fallback
+	return fallback
 
 
 static func _read_file(file_path: String) -> Dictionary:

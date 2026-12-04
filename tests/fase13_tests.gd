@@ -600,6 +600,12 @@ func _test_transition() -> void:
 	await get_tree().process_frame
 	check(not GameState.is_plant() and is_equal_approx(GameState.money, before_buy) and buy_button.text.begins_with(tr("FINCA_BUY_SURE").split("·")[0].strip_edges()),
 		"el primer clic en Comprar solo pregunta (%s)" % buy_button.text)
+	# Revisión ronda 1 de la Fase 15: un doble clic no la compra (el botón queda apagado un momento).
+	finca_menu._on_buy()
+	await get_tree().process_frame
+	check(not GameState.is_plant() and buy_button.disabled, "un doble clic en Comprar no compra la finca (el botón se apaga un momento)")
+	await get_tree().create_timer(GameMenu.CONFIRM_DELAY + 0.2, true, false, true).timeout
+	check(not buy_button.disabled, "y después de la pausa se puede confirmar")
 	buy_button.pressed.emit()
 	await get_tree().process_frame
 	check(GameState.is_plant() and is_equal_approx(GameState.money, before_buy - GameState.plant_balance.finca_price + 100.0)
@@ -977,6 +983,7 @@ func _test_review_round3() -> void:
 	var buy := finca_menu.find_child("Buy", true, false) as Button
 	buy.pressed.emit()
 	await get_tree().process_frame
+	await get_tree().create_timer(GameMenu.CONFIRM_DELAY + 0.2, true, false, true).timeout
 	buy.pressed.emit()
 	await get_tree().create_timer(0.8, true).timeout
 	var focus_bought := get_viewport().gui_get_focus_owner()

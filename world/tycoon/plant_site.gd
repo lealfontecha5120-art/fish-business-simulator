@@ -162,10 +162,21 @@ func _on_day_started() -> void:
 	# El día empieza en primera persona aunque el anterior terminara mirando desde arriba.
 	_set_top_view(false)
 	var p := GameState.plant
+	_first_sale_announced = p.boxes_made_total() > 0
+	_apply_season_look()
+	# Fase 15: con rutas de exportación, el barco de carga zarpa en la mañana.
+	if not p.routes.is_empty():
+		Audio.play("ship_horn", -14.0, 0.0)
+	apply_game_speed()
+
+
+## Los avisos de la mañana de la finca, después del aviso general del día (que borra los de ayer; revisión ronda 1 de
+## la Fase 15: antes salían primero y ese aviso los borraba, también la bienvenida del primer día).
+func _after_morning_toast() -> void:
+	var p := GameState.plant
 	if p.boxes_made_total() == 0:
 		# El primer día en la finca (o hasta la primera caja): qué es esto y qué hacer.
 		hud.show_toast(tr("PLANT_WELCOME"), 7.0, true)
-	_first_sale_announced = p.boxes_made_total() > 0
 	# Fase 14: el pedido y la inspección de hoy se anuncian en la mañana.
 	if not p.contract.is_empty():
 		var cname := tr(p.lines[int(p.contract["line"])].data.name_key)
@@ -175,11 +186,6 @@ func _on_day_started() -> void:
 			hud.show_toast(tr("MORNING_PLANT_CONTRACT") % [int(p.contract["need"]), cname], 5.0)
 	if p.inspection_today:
 		hud.show_toast(tr("MORNING_PLANT_INSPECTION"), 5.0)
-	_apply_season_look()
-	# Fase 15: con rutas de exportación, el barco de carga zarpa en la mañana.
-	if not p.routes.is_empty():
-		Audio.play("ship_horn", -14.0, 0.0)
-	apply_game_speed()
 
 
 ## Fase 14: la velocidad del juego en la finca (×1, ×2 o ×3, desde la oficina; accesibilidad). Solo apura la planta
@@ -443,6 +449,9 @@ func _gate_text(st: int) -> String:
 	_gate_label(st)
 	if p.stage + 1 != st:
 		return tr("PLANT_PROMPT_STAGE_LATER") % [FincaBuilder.stage_name(st), FincaBuilder.stage_name(p.stage + 1, true)]
+	# Revisión ronda 1 de la Fase 15: la etapa que sigue, pero con líneas de la etapa de ahora todavía cerradas.
+	if p.next_stage() != st and p.next_door() >= 0:
+		return tr("PLANT_PROMPT_STAGE_LINES") % [FincaBuilder.stage_name(st), p.next_door() + 1]
 	return tr("PLANT_PROMPT_STAGE") % [FincaBuilder.stage_name(st, true), GameState.format_money(p.stage_price(st))]
 
 

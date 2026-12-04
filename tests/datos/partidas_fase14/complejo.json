@@ -1,0 +1,1599 @@
+{
+	"act": 2,
+	"activity": "finca",
+	"activity_mode": "plant",
+	"assistant_order": "line_deliveries",
+	"cart_state": {
+		"fish": [],
+		"ice": 0.0,
+		"lemons": 0
+	},
+	"company": {
+		"moved_day": 1,
+		"plant": {
+			"brand_level": 0,
+			"byproduct_tank": 0.0,
+			"contract": {
+				"done": 23,
+				"kind": "super",
+				"line": 3,
+				"min_fresh": 0.0,
+				"mult": 1.25,
+				"need": 30
+			},
+			"forklift": false,
+			"forklift_level": 0,
+			"lines": [
+				{
+					"boxes_total": 90,
+					"cold": [],
+					"id": "caballa",
+					"levels": {
+						"cold": 0,
+						"machine": 0,
+						"operators": 0,
+						"value": 0
+					},
+					"open": true,
+					"stations": [
+						{
+							"finished": true,
+							"learned": true,
+							"operator": true,
+							"progress": 1.0,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 63.2799999999944,
+									"grade": 0,
+									"id": 1453
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 64.8799999999945,
+									"grade": 0,
+									"id": 1458
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 66.4799999999948,
+									"grade": 0,
+									"id": 1465
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 68.079999999995,
+									"grade": 1,
+									"id": 1472
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 61.6799999999944,
+								"grade": 0,
+								"id": 1445
+							}
+						},
+						{
+							"finished": true,
+							"learned": true,
+							"operator": true,
+							"progress": 1.0,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 55.3199999999946,
+									"grade": 0,
+									"id": 1419
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 56.9199999999945,
+									"grade": 0,
+									"id": 1425
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 58.5199999999945,
+									"grade": 0,
+									"id": 1433
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 60.1199999999945,
+									"grade": 0,
+									"id": 1440
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 53.7199999999946,
+								"grade": 0,
+								"id": 1412
+							}
+						},
+						{
+							"finished": true,
+							"learned": true,
+							"operator": true,
+							"progress": 1.0,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 18.5599999999953,
+									"grade": 0,
+									"id": 1282
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 20.1599999999953,
+									"grade": 0,
+									"id": 1290
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 21.7599999999953,
+									"grade": 0,
+									"id": 1297
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 52.1999999999946,
+									"grade": 0,
+									"id": 1404
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 16.9599999999954,
+								"grade": 0,
+								"id": 1276
+							}
+						},
+						{
+							"finished": true,
+							"learned": true,
+							"operator": true,
+							"progress": 1.0,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 10.5999999999955,
+									"grade": 0,
+									"id": 1249
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 12.1999999999955,
+									"grade": 0,
+									"id": 1256
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 13.7999999999954,
+									"grade": 0,
+									"id": 1263
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 15.3999999999954,
+									"grade": 0,
+									"id": 1270
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 8.99999999999555,
+								"grade": 1,
+								"id": 1242
+							}
+						},
+						{
+							"finished": true,
+							"learned": true,
+							"operator": true,
+							"progress": 1.0,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 0.0,
+									"grade": 0,
+									"id": 1108
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 4.27999999999557,
+									"grade": 0,
+									"id": 1222
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 5.83999999999557,
+									"grade": 0,
+									"id": 1229
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 7.43999999999557,
+									"grade": 0,
+									"id": 1235
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 0.0,
+								"grade": 0,
+								"id": 1101
+							}
+						}
+					]
+				},
+				{
+					"boxes_total": 206,
+					"cold": [],
+					"id": "arenque",
+					"levels": {
+						"cold": 0,
+						"machine": 0,
+						"operators": 0,
+						"value": 0
+					},
+					"open": true,
+					"stations": [
+						{
+							"finished": true,
+							"learned": true,
+							"operator": true,
+							"progress": 1.0,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 93.719999999999,
+									"grade": 0,
+									"id": 1564
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 95.5199999999993,
+									"grade": 0,
+									"id": 1570
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 97.3199999999996,
+									"grade": 0,
+									"id": 1576
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.1199999999999,
+									"grade": 0,
+									"id": 1583
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 91.9199999999987,
+								"grade": 0,
+								"id": 1558
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.892857142857143,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 84.7599999999976,
+									"grade": 0,
+									"id": 1532
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 86.5599999999979,
+									"grade": 0,
+									"id": 1539
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 88.3599999999982,
+									"grade": 0,
+									"id": 1545
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 90.1599999999985,
+									"grade": 0,
+									"id": 1551
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 82.9599999999973,
+								"grade": 0,
+								"id": 1525
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.78125,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 75.7999999999962,
+									"grade": 0,
+									"id": 1501
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 77.5999999999965,
+									"grade": 0,
+									"id": 1506
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 79.3999999999968,
+									"grade": 0,
+									"id": 1513
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 81.1999999999971,
+									"grade": 0,
+									"id": 1519
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 73.9999999999959,
+								"grade": 0,
+								"id": 1494
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.545454545454545,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 66.8399999999948,
+									"grade": 0,
+									"id": 1467
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 68.6399999999951,
+									"grade": 0,
+									"id": 1473
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 70.4399999999954,
+									"grade": 0,
+									"id": 1480
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 72.2399999999957,
+									"grade": 0,
+									"id": 1487
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 65.0399999999945,
+								"grade": 0,
+								"id": 1460
+							}
+						},
+						{
+							"finished": true,
+							"learned": true,
+							"operator": true,
+							"progress": 1.0,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 57.8799999999945,
+									"grade": 0,
+									"id": 1429
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 59.6799999999945,
+									"grade": 0,
+									"id": 1436
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 61.4799999999944,
+									"grade": 0,
+									"id": 1444
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 63.2799999999944,
+									"grade": 0,
+									"id": 1451
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 56.0799999999945,
+								"grade": 0,
+								"id": 1421
+							}
+						}
+					]
+				},
+				{
+					"boxes_total": 197,
+					"cold": [],
+					"id": "bacalao",
+					"levels": {
+						"cold": 0,
+						"machine": 0,
+						"operators": 0,
+						"value": 0
+					},
+					"open": true,
+					"stations": [
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.85,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 93.679999999999,
+									"grade": 1,
+									"id": 1563
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 95.5999999999993,
+									"grade": 0,
+									"id": 1571
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 97.5199999999996,
+									"grade": 0,
+									"id": 1577
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.4399999999999,
+									"grade": 0,
+									"id": 1584
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 91.7599999999987,
+								"grade": 0,
+								"id": 1557
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.607142857142857,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 84.1199999999975,
+									"grade": 0,
+									"id": 1530
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 86.0399999999978,
+									"grade": 0,
+									"id": 1536
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 87.9599999999981,
+									"grade": 0,
+									"id": 1543
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 89.8799999999984,
+									"grade": 0,
+									"id": 1550
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 82.1999999999972,
+								"grade": 0,
+								"id": 1524
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.566666666666667,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 74.559999999996,
+									"grade": 0,
+									"id": 1496
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 76.4799999999963,
+									"grade": 0,
+									"id": 1503
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 78.3999999999966,
+									"grade": 0,
+									"id": 1510
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 80.3199999999969,
+									"grade": 0,
+									"id": 1517
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 72.6399999999957,
+								"grade": 0,
+								"id": 1488
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.333333333333333,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 64.9999999999945,
+									"grade": 1,
+									"id": 1459
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 66.9199999999948,
+									"grade": 0,
+									"id": 1468
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 68.8399999999951,
+									"grade": 0,
+									"id": 1475
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 70.7599999999954,
+									"grade": 0,
+									"id": 1481
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 63.0799999999944,
+								"grade": 0,
+								"id": 1450
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.8,
+							"queue": [],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 61.1999999999944,
+								"grade": 0,
+								"id": 1442
+							}
+						}
+					]
+				},
+				{
+					"boxes_total": 182,
+					"cold": [],
+					"id": "trucha",
+					"levels": {
+						"cold": 0,
+						"machine": 0,
+						"operators": 0,
+						"value": 0
+					},
+					"open": true,
+					"stations": [
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.2,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 93.719999999999,
+									"grade": 0,
+									"id": 1565
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 95.7999999999993,
+									"grade": 1,
+									"id": 1572
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 97.8799999999997,
+									"grade": 0,
+									"id": 1580
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.96,
+									"grade": 0,
+									"id": 1587
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 91.6399999999987,
+								"grade": 0,
+								"id": 1556
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.142857142857143,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 83.3599999999974,
+									"grade": 0,
+									"id": 1527
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 85.4399999999977,
+									"grade": 0,
+									"id": 1535
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 87.519999999998,
+									"grade": 0,
+									"id": 1542
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 89.5999999999984,
+									"grade": 0,
+									"id": 1549
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 81.2799999999971,
+								"grade": 0,
+								"id": 1520
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.125,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 72.9999999999958,
+									"grade": 0,
+									"id": 1490
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 75.0799999999961,
+									"grade": 0,
+									"id": 1497
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 77.1599999999964,
+									"grade": 0,
+									"id": 1504
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 79.2399999999968,
+									"grade": 0,
+									"id": 1512
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 70.9199999999955,
+								"grade": 0,
+								"id": 1483
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.0576923076923077,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 62.6399999999944,
+									"grade": 0,
+									"id": 1449
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 64.7199999999945,
+									"grade": 0,
+									"id": 1457
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 66.7999999999948,
+									"grade": 0,
+									"id": 1466
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 68.8799999999951,
+									"grade": 0,
+									"id": 1476
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 60.5599999999945,
+								"grade": 0,
+								"id": 1441
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.15,
+							"queue": [],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 58.5199999999945,
+								"grade": 0,
+								"id": 1432
+							}
+						}
+					]
+				},
+				{
+					"boxes_total": 211,
+					"cold": [],
+					"id": "salmon",
+					"levels": {
+						"cold": 0,
+						"machine": 0,
+						"operators": 0,
+						"value": 0
+					},
+					"open": true,
+					"stations": [
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.6,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 94.2399999999991,
+									"grade": 0,
+									"id": 1566
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 96.0399999999994,
+									"grade": 0,
+									"id": 1573
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 97.8399999999997,
+									"grade": 0,
+									"id": 1579
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.6399999999999,
+									"grade": 0,
+									"id": 1585
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 92.4399999999988,
+								"grade": 0,
+								"id": 1560
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.428571428571428,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 85.2799999999977,
+									"grade": 0,
+									"id": 1534
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 87.079999999998,
+									"grade": 0,
+									"id": 1541
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 88.8799999999983,
+									"grade": 0,
+									"id": 1548
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 90.6799999999985,
+									"grade": 0,
+									"id": 1553
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 83.4799999999974,
+								"grade": 0,
+								"id": 1528
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.25,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 76.3199999999963,
+									"grade": 0,
+									"id": 1502
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 78.1199999999966,
+									"grade": 0,
+									"id": 1509
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 79.9199999999969,
+									"grade": 0,
+									"id": 1516
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 81.7199999999971,
+									"grade": 0,
+									"id": 1521
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 74.519999999996,
+								"grade": 0,
+								"id": 1495
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.366666666666667,
+							"queue": [],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 72.7599999999957,
+								"grade": 0,
+								"id": 1489
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.0,
+							"queue": [],
+							"tray": {}
+						}
+					]
+				},
+				{
+					"boxes_total": 197,
+					"cold": [],
+					"id": "fletan",
+					"levels": {
+						"cold": 0,
+						"machine": 0,
+						"operators": 0,
+						"value": 0
+					},
+					"open": true,
+					"stations": [
+						{
+							"finished": true,
+							"learned": true,
+							"operator": true,
+							"progress": 1.0,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 92.5599999999988,
+									"grade": 0,
+									"id": 1561
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 94.4799999999991,
+									"grade": 0,
+									"id": 1568
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 96.3999999999994,
+									"grade": 0,
+									"id": 1574
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 98.3199999999997,
+									"grade": 0,
+									"id": 1581
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 90.6399999999985,
+								"grade": 0,
+								"id": 1554
+							}
+						},
+						{
+							"finished": true,
+							"learned": true,
+							"operator": true,
+							"progress": 1.0,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 82.9999999999973,
+									"grade": 0,
+									"id": 1526
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 84.9199999999976,
+									"grade": 0,
+									"id": 1533
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 86.8399999999979,
+									"grade": 0,
+									"id": 1540
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 88.7599999999982,
+									"grade": 0,
+									"id": 1546
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 81.079999999997,
+								"grade": 0,
+								"id": 1518
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.916666666666667,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 73.4399999999958,
+									"grade": 0,
+									"id": 1492
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 75.3599999999961,
+									"grade": 0,
+									"id": 1498
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 77.2799999999964,
+									"grade": 0,
+									"id": 1505
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 79.1999999999967,
+									"grade": 0,
+									"id": 1511
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 71.5199999999955,
+								"grade": 0,
+								"id": 1485
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.0,
+							"queue": [],
+							"tray": {}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.95,
+							"queue": [],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 69.6799999999953,
+								"grade": 0,
+								"id": 1479
+							}
+						}
+					]
+				},
+				{
+					"boxes_total": 182,
+					"cold": [],
+					"id": "gamba",
+					"levels": {
+						"cold": 0,
+						"machine": 0,
+						"operators": 0,
+						"value": 0
+					},
+					"open": true,
+					"stations": [
+						{
+							"finished": true,
+							"learned": true,
+							"operator": true,
+							"progress": 1.0,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 92.2799999999988,
+									"grade": 0,
+									"id": 1559
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 94.3599999999991,
+									"grade": 1,
+									"id": 1567
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 96.4399999999994,
+									"grade": 0,
+									"id": 1575
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 98.5199999999998,
+									"grade": 0,
+									"id": 1582
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 90.1999999999985,
+								"grade": 0,
+								"id": 1552
+							}
+						},
+						{
+							"finished": true,
+							"learned": true,
+							"operator": true,
+							"progress": 1.0,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 81.9199999999972,
+									"grade": 0,
+									"id": 1522
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 83.9999999999975,
+									"grade": 0,
+									"id": 1529
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 86.0799999999978,
+									"grade": 0,
+									"id": 1537
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 88.1599999999981,
+									"grade": 0,
+									"id": 1544
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 79.8399999999968,
+								"grade": 0,
+								"id": 1515
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.75,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 71.5599999999956,
+									"grade": 0,
+									"id": 1486
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 73.6399999999959,
+									"grade": 0,
+									"id": 1493
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 75.7199999999962,
+									"grade": 0,
+									"id": 1500
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 77.7999999999965,
+									"grade": 0,
+									"id": 1508
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 69.4799999999952,
+								"grade": 0,
+								"id": 1478
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.0,
+							"queue": [],
+							"tray": {}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.5,
+							"queue": [],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 67.4799999999949,
+								"grade": 0,
+								"id": 1470
+							}
+						}
+					]
+				},
+				{
+					"boxes_total": 169,
+					"cold": [],
+					"id": "cangrejo_real",
+					"levels": {
+						"cold": 0,
+						"machine": 0,
+						"operators": 0,
+						"value": 0
+					},
+					"open": true,
+					"stations": [
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.25,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 93.1999999999989,
+									"grade": 0,
+									"id": 1562
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 95.4399999999993,
+									"grade": 0,
+									"id": 1569
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 97.6799999999996,
+									"grade": 0,
+									"id": 1578
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.92,
+									"grade": 0,
+									"id": 1586
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 90.9599999999986,
+								"grade": 0,
+								"id": 1555
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.0714285714285714,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 82.0399999999972,
+									"grade": 0,
+									"id": 1523
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 84.2799999999975,
+									"grade": 0,
+									"id": 1531
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 86.5199999999979,
+									"grade": 0,
+									"id": 1538
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 88.7599999999982,
+									"grade": 0,
+									"id": 1547
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 79.7999999999968,
+								"grade": 0,
+								"id": 1514
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.125,
+							"queue": [],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 77.5999999999965,
+								"grade": 0,
+								"id": 1507
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 1.0,
+							"queue": [],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 75.3999999999962,
+								"grade": 0,
+								"id": 1499
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.0,
+							"queue": [],
+							"tray": {}
+						}
+					]
+				}
+			],
+			"manager": false,
+			"market": [
+				1.07970719784498,
+				1.04610530287027,
+				0.965926818549633,
+				1.00329045951366,
+				1.10084549337626,
+				1.05532964318991,
+				0.901117339730263,
+				0.923017449676991
+			],
+			"notebook": [
+				"machine:caballa",
+				"machine:arenque",
+				"machine:bacalao",
+				"machine:trucha",
+				"machine:salmon",
+				"machine:fletan",
+				"machine:gamba",
+				"machine:cangrejo_real",
+				"caballa:0",
+				"fletan:0",
+				"salmon:1",
+				"gamba:0",
+				"arenque:0",
+				"bacalao:0",
+				"trucha:0",
+				"cangrejo_real:0",
+				"bacalao:1",
+				"cangrejo_real:1",
+				"gamba:1",
+				"salmon:0",
+				"arenque:1",
+				"trucha:1",
+				"fletan:1",
+				"trucha:2",
+				"gamba:2",
+				"caballa:2",
+				"fletan:2",
+				"bacalao:2",
+				"salmon:2",
+				"caballa:1",
+				"cangrejo_real:2",
+				"arenque:2"
+			],
+			"research": {
+				"automation": 0,
+				"cold": 0,
+				"packing": 0
+			},
+			"seal_days": 0,
+			"stage": 4,
+			"truck_boxes": [],
+			"truck_level": 0
+		},
+		"shops": {},
+		"speed": 1
+	},
+	"day": 9,
+	"day_finished": false,
+	"employees": [],
+	"energy": 100.0,
+	"forecast": 2,
+	"hints": [],
+	"history": [
+		{
+			"day": 1,
+			"expenses": 7650.0,
+			"income": 47035.67,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 39385.67,
+			"reputation": 2.5,
+			"sales": 34326.95,
+			"served": 0,
+			"weekday": 0
+		},
+		{
+			"day": 2,
+			"expenses": 7650.0,
+			"income": 43419.89,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 35769.89,
+			"reputation": 2.5,
+			"sales": 36459.31,
+			"served": 0,
+			"weekday": 1
+		},
+		{
+			"day": 3,
+			"expenses": 7650.0,
+			"income": 41721.9,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 34071.9,
+			"reputation": 2.5,
+			"sales": 36380.34,
+			"served": 0,
+			"weekday": 2
+		},
+		{
+			"day": 4,
+			"expenses": 7650.0,
+			"income": 46674.28,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 39024.28,
+			"reputation": 2.5,
+			"sales": 41135.39,
+			"served": 0,
+			"weekday": 3
+		},
+		{
+			"day": 5,
+			"expenses": 7650.0,
+			"income": 35812.92,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 28162.92,
+			"reputation": 2.5,
+			"sales": 34134.02,
+			"served": 0,
+			"weekday": 4
+		},
+		{
+			"day": 6,
+			"expenses": 7650.0,
+			"income": 58393.72,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 50743.72,
+			"reputation": 2.5,
+			"sales": 38020.99,
+			"served": 0,
+			"weekday": 5
+		},
+		{
+			"day": 7,
+			"expenses": 7650.0,
+			"income": 45054.9,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 37404.9,
+			"reputation": 2.5,
+			"sales": 42970.26,
+			"served": 0,
+			"weekday": 6
+		},
+		{
+			"day": 8,
+			"expenses": 7650.0,
+			"income": 35620.69,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 27970.69,
+			"reputation": 2.5,
+			"sales": 33940.52,
+			"served": 0,
+			"weekday": 0
+		}
+	],
+	"last_order": {},
+	"lifetime": {
+		"assistant_served": 0,
+		"best_day_profit": 50743.72,
+		"boxes_sold": 1434,
+		"days": 8,
+		"deliveries": 0,
+		"fish_sold": 0,
+		"haggles": 0,
+		"inspections_passed": 0,
+		"kg_norway": 0.0,
+		"kg_sold": 0.0,
+		"messes_cleaned": 0,
+		"napas": 0,
+		"notebook": 32,
+		"profit_streak": 8,
+		"profit_streak_best": 8,
+		"served": 0,
+		"trophies": 8
+	},
+	"market_news": [],
+	"missions_done": [
+		"finca",
+		"plant_first_box",
+		"plant_trophy",
+		"plant_notebook",
+		"plant_boxes_100",
+		"plant_boxes_1000"
+	],
+	"money": 297533.97,
+	"mood": 49.0,
+	"next_market_news": [],
+	"next_place": {},
+	"prices_reviewed": false,
+	"properties": {},
+	"reputation": 2.5,
+	"saved_at": 1796357987.567,
+	"sell_prices": {
+		"bacalao": 10.0,
+		"bagre": 8.0,
+		"bocachico": 4.4,
+		"caballa": 6.0,
+		"cachama": 4.6,
+		"corvina": 9.5,
+		"mojarra": 5.0,
+		"pargo": 13.0,
+		"salmon": 14.0
+	},
+	"tool_levels": {
+		"0": 1,
+		"1": 1,
+		"2": 1,
+		"3": 1,
+		"4": 1,
+		"5": 1,
+		"6": 1,
+		"7": 1
+	},
+	"tutorial": {
+		"bought": false,
+		"day_done": true,
+		"prepared": false,
+		"prices": false,
+		"sold": false
+	},
+	"unlocked_zones": [
+		"barrio",
+		"noruega"
+	],
+	"version": 3,
+	"weather": 0,
+	"zone_id": "noruega"
+}

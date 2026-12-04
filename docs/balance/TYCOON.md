@@ -80,9 +80,12 @@ la flota y la exportadora ahorra: solo compras chicas mientras junta).
 Metas (D-297): la flota hacia el día 60, la exportadora hacia el 70 y el final hacia el 75 a 80; unos 10 socios al
 llegar al complejo; y una segunda partida con socios que llegue al final bastante antes.
 
+Los socios salen de todo lo ganado por las empresas (como en el juego, GameState.partners_if_sold), con los 2 de
+regalo de la primera venta: la segunda partida suma lo que ganó la primera hasta que se vendió.
+
 | Partida | Socios al empezar | L8 | Complejo | Flota | Exportadora | Final | Socios al llegar al complejo | Mejor día |
 |---|---|---|---|---|---|---|---|---|
 | Primera | 0 | 54 | 47 | 59 | 69 | 78 | 10 | $9811686.34 |
-| Segunda (vendió en el complejo) | 10 | 46 | 40 | 49 | 58 | 59 | 10 | $15087451.72 |
-| Segunda (vendió al final) | 50 | 27 | 24 | 30 | 35 | 35 | 9 | $28659261.14 |
+| Segunda (vendió en el complejo) | 12 | 44 | 39 | 48 | 56 | 58 | 14 | $16092155.02 |
+| Segunda (vendió al final) | 51 | 27 | 24 | 30 | 35 | 35 | 51 | $29735911.94 |
 

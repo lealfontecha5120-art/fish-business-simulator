@@ -209,6 +209,27 @@ static func first_focusable(root: Node) -> Control:
 
 ## Desplaza una lista larga con el stick derecho del mando (y con la cruceta, el stick
 ## izquierdo o las flechas si `with_dpad`), para las páginas que solo tienen texto.
+## Av Pág, Re Pág, Inicio y Fin desplazan una lista larga con teclado (Fase 15, revisión ronda 1: en la oficina las
+## filas sin botón no se alcanzaban con el foco). Devuelve true si la tecla se usó.
+static func scroll_with_page_keys(scroll: ScrollContainer, event: InputEvent, page := 220) -> bool:
+	if scroll == null or not event is InputEventKey or not (event as InputEventKey).pressed:
+		return false
+	var step := 0
+	match (event as InputEventKey).keycode:
+		KEY_PAGEDOWN:
+			step = page
+		KEY_PAGEUP:
+			step = -page
+		KEY_END:
+			step = 100000
+		KEY_HOME:
+			step = -100000
+	if step == 0:
+		return false
+	scroll.scroll_vertical += step
+	return true
+
+
 static func scroll_with_gamepad(scroll: ScrollContainer, delta: float, with_dpad := false) -> void:
 	var axis := Input.get_axis("look_up", "look_down")
 	if with_dpad:

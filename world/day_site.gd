@@ -76,6 +76,12 @@ func _on_day_started() -> void:
 	pass
 
 
+## Después del aviso de la mañana: los avisos propios del lugar (la finca: la bienvenida, el pedido y la inspección).
+## Van aquí porque el aviso de la mañana borra los de ayer (revisión ronda 1 de la Fase 15: también borraba esos).
+func _after_morning_toast() -> void:
+	pass
+
+
 ## Al terminar el día, antes de mostrar el resumen (guardar estado, agregar datos al resumen).
 func _collect_day_end(_summary: Dictionary) -> void:
 	pass
@@ -153,14 +159,15 @@ func _begin_day() -> void:
 		lines.append(keys_note)
 		Settings.dropped_keys.clear()
 	var season := GameState.active_season()
-	# En la finca (Fase 13) las temporadas de la calle no cambian nada: no se anuncian.
-	if season and not GameState.is_plant():
+	# En la finca, active_season da las temporadas de la planta (Fase 15, D-298; las de la calle no se anuncian ahí).
+	if season:
 		lines.append(tr("SEASON_TODAY") % [tr(season.name_key), tr(season.description_key)])
 	if GameState.is_demo_over():
 		lines.append(tr("DEMO_LAST_DAY"))
 	# Los avisos de ayer ya no sirven: el aviso de la mañana sale primero.
 	hud.clear_toasts()
 	hud.show_toast("\n".join(lines), 5.0)
+	_after_morning_toast()
 	Audio.set_location_mood()
 	ScreenFade.fade_in()
 

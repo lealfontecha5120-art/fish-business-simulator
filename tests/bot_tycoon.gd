@@ -304,6 +304,8 @@ func _on_day_ended(summary: Dictionary) -> void:
 		# Comprar pregunta antes (revisión ronda 1): el primer clic pregunta y el segundo compra.
 		buy.pressed.emit()
 		await get_tree().process_frame
+		# Confirmar después de la pausa (en tiempo real: el robot acelera el motor).
+		await get_tree().create_timer(GameMenu.CONFIRM_DELAY + 0.2, true, false, true).timeout
 		buy.pressed.emit()
 		if not GameState.is_plant():
 			_errors.append("comprar la finca dos veces no la compró")
@@ -352,6 +354,7 @@ func _on_day_ended(summary: Dictionary) -> void:
 				var sell := site.menus["sell"].find_child("Sell", true, false) as Button
 				sell.pressed.emit()
 				await get_tree().process_frame
+				await get_tree().create_timer(GameMenu.CONFIRM_DELAY + 0.2, true, false, true).timeout
 				sell.pressed.emit()
 				await get_tree().process_frame
 				if GameState.plant == old_plant or GameState.plant.stage != 1 or GameState.plant.partners <= 0:
@@ -412,7 +415,7 @@ func _finish() -> void:
 	_done = true
 	Engine.time_scale = 1.0
 	var lines: PackedStringArray = []
-	lines.append("# Robot del tycoon (Fases 13 y 14)")
+	lines.append("# Robot del tycoon (Fases 13 a 15)")
 	lines.append("")
 	lines.append("Generado por `tests/bot_tycoon.tscn`: llega desde la pescadería con el permiso de Noruega, compra la finca")
 	lines.append("en el resumen de la noche y juega %d días en la finca, en las escenas de verdad (ver el encabezado del" % _plant_days)
