@@ -94,13 +94,16 @@ gente y se vuelven a ir.
 
 **La meta no se cumplió en tres vueltas** (todas las que permite el encargo), y esta es la mejor versión. Qué se ganó: la
 novata ya no cae en el pozo de la reputación (de 0 a 4,5–5), saca la plaza el día 26 en vez de nunca, casi duplica lo
-nuevo (26 → 42) y hasta la hora 9 los tramos largos son de 31 a 68 minutos en vez de horas. **Por qué no alcanza**: lo
-que falta es plata. La novata (12 s por cada movimiento, 1 de cada 5 cortes y precios mal) atiende a unos 9 clientes por
-día y gana cerca de $1 por pescado: unos $5 a $10 por día. Desde la hora 13 solo le queda ahorrar para el local ($300, y
-el robot guarda además $200 de reserva con este perfil) y pasa 9 horas sin nada nuevo. Bajar más los precios acortaría el
-primer acto a todos (a 4 s por pescado ya dura unas 10 horas); lo que queda es una opción para quien juega despacio
+nuevo (26 → 42) y hasta la hora 9 los tramos largos son de 31 a 68 minutos en vez de horas. **Por qué no alcanza** (corregido con el jurado de economía, `docs/beta/jurado/fase19/economia.md`): la novata no
+ahorra despacio, **no ahorra**. Toda la plata que juntó vino de los premios de las misiones; lo que deja vender es de
+−$1 por día en el barrio, −$3,6 en la plaza (días 27 a 72) y $0 desde el día 72 (la plata queda plana 45 días). Atiende
+unos 9 clientes por día con cerca de $1 de margen por pescado, bota 1 de cada 5 pescados (cortes mal) y pone 1 de cada 5
+precios a ×0,6 o ×1,6 todo el día, y en la plaza pagaba $5 de permiso diario (en el barrio, $2). Desde la hora 13 solo
+le quedaba juntar para el local ($300, más su reserva de $200) y pasó 9 horas sin nada nuevo. Bajar más los precios no
+la ayuda (no ahorra) y acortaría el primer acto a todos; lo que queda es una opción para quien juega despacio
 ("Ritmo tranquilo", `docs/IDEAS_DESPUES.md`, que se vuelve a mirar en la Fase 22 con los aspectos de accesibilidad) y la
-prueba con personas de `docs/PRUEBAS_JUGADORES.md` (la novata simulada es más lenta que una persona que aprende).
+prueba con personas de `docs/PRUEBAS_JUGADORES.md` (una persona guarda las postas mal cortadas para el siguiente cliente
+y aprende los precios: la novata simulada no). Lo que se cambió después del jurado está en D-340 (abajo).
 
 ### Aspecto 4, segundo acto: antes y después (la novata simulada, 90 días en la finca)
 

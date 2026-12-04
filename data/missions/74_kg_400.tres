@@ -12,5 +12,5 @@ kind = 0
 stat = "kg_sold"
 target = 400.0
 target_id = ""
-reward = 35.0
+reward = 55.0
 steam_api_name = ""

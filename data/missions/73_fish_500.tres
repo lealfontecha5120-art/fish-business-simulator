@@ -12,5 +12,5 @@ kind = 0
 stat = "fish_sold"
 target = 500.0
 target_id = ""
-reward = 30.0
+reward = 45.0
 steam_api_name = ""

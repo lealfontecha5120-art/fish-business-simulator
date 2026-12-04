@@ -161,7 +161,9 @@ func _test_mission_ladder() -> void:
 	check(not repeated, "ninguna misión repite su orden")
 	var ladder1 := ["fish_150", "served_200", "kg_250", "fish_500", "kg_400", "served_600", "fish_750", "kg_600"]
 	var ladder2 := ["plant_boxes_3000", "plant_boxes_4500", "plant_boxes_7000", "plant_boxes_8500", "plant_boxes_13000",
-		"plant_boxes_20000", "plant_boxes_28000", "plant_boxes_35000", "plant_boxes_40000"]
+		"plant_boxes_20000", "plant_boxes_28000", "plant_boxes_35000", "plant_boxes_40000",
+		# Jurado de economía (D-340): las jaulas y los barcos que ya se ven en el fiordo también cuentan.
+		"plant_cages_4", "plant_boats_3", "plant_boats_4"]
 	var ok := true
 	for id: String in ladder1 + ladder2:
 		var m: GoalData = null
@@ -195,6 +197,18 @@ func _test_mission_ladder() -> void:
 		else:
 			last_guide = maxi(last_guide, m.order)
 	check(first_small > last_guide, "las cajas van después de todas las misiones que guían el segundo acto")
+	# D-340: las jaulas y los barcos se cumplen con lo que ya cuenta la oficina; la tercera ruta ya no cuesta más del doble de la primera.
+	GameState.lifetime["plant_cages"] = 4
+	GameState.lifetime["plant_boats"] = 3
+	GameState.check_goals()
+	check(GameState.missions_done.has("plant_cages_4") and GameState.missions_done.has("plant_boats_3")
+		and not GameState.missions_done.has("plant_boats_4"), "cuatro jaulas y tres barcos se cumplen; la flota completa pide cuatro")
+	var first_route := GameState.plant.company_cost("route:japan")
+	GameState.plant.routes["japan"] = 0
+	GameState.plant.routes["spain"] = 0
+	var third_route := GameState.plant.company_cost("route:usa")
+	check(first_route > 0.0 and third_route <= first_route * 1.6,
+		"la tercera ruta cuesta a lo más 1,6 veces la primera (%.0f y %.0f; antes 2,25 veces)" % [first_route, third_route])
 	GameState.game_active = false
 	GameState.new_game()
 

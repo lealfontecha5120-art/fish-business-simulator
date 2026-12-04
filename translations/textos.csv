@@ -1297,28 +1297,34 @@ MISSION_KG_400,Cuatrocientos kilos,Four hundred kilos
 MISSION_KG_400_DESC,Venda 400 kilos de pescado en total.,Sell 400 kilos of fish in total.
 MISSION_SERVED_600,Seiscientos clientes,Six hundred customers
 MISSION_SERVED_600_DESC,Atienda a 600 clientes en total.,Serve 600 customers in total.
-MISSION_FISH_750,Setecientos cincuenta pescados,Seven hundred and fifty fish
-MISSION_FISH_750_DESC,Venda 750 pescados en total.,Sell 750 fish in total.
+MISSION_FISH_750,Seiscientos cincuenta pescados,Six hundred and fifty fish
+MISSION_FISH_750_DESC,Venda 650 pescados en total.,Sell 650 fish in total.
 MISSION_KG_600,Seiscientos kilos,Six hundred kilos
 MISSION_KG_600_DESC,Venda 600 kilos de pescado en total.,Sell 600 kilos of fish in total.
 MISSION_PLANT_BOXES_3000,3.000 cajas,"3,000 boxes"
 MISSION_PLANT_BOXES_3000_DESC,Venda 3.000 cajas en total.,"Sell 3,000 boxes in total."
-MISSION_PLANT_BOXES_4500,4.500 cajas,"4,500 boxes"
-MISSION_PLANT_BOXES_4500_DESC,Venda 4.500 cajas en total.,"Sell 4,500 boxes in total."
+MISSION_PLANT_BOXES_4500,4.000 cajas,"4,000 boxes"
+MISSION_PLANT_BOXES_4500_DESC,Venda 4.000 cajas en total.,"Sell 4,000 boxes in total."
 MISSION_PLANT_BOXES_7000,7.000 cajas,"7,000 boxes"
 MISSION_PLANT_BOXES_7000_DESC,Venda 7.000 cajas en total.,"Sell 7,000 boxes in total."
 MISSION_PLANT_BOXES_8500,8.500 cajas,"8,500 boxes"
 MISSION_PLANT_BOXES_8500_DESC,Venda 8.500 cajas en total.,"Sell 8,500 boxes in total."
-MISSION_PLANT_BOXES_13000,13.000 cajas,"13,000 boxes"
-MISSION_PLANT_BOXES_13000_DESC,Venda 13.000 cajas en total.,"Sell 13,000 boxes in total."
+MISSION_PLANT_BOXES_13000,11.500 cajas,"11,500 boxes"
+MISSION_PLANT_BOXES_13000_DESC,Venda 11.500 cajas en total.,"Sell 11,500 boxes in total."
 MISSION_PLANT_BOXES_20000,20.000 cajas,"20,000 boxes"
 MISSION_PLANT_BOXES_20000_DESC,Venda 20.000 cajas en total.,"Sell 20,000 boxes in total."
-MISSION_PLANT_BOXES_28000,28.000 cajas,"28,000 boxes"
-MISSION_PLANT_BOXES_28000_DESC,Venda 28.000 cajas en total.,"Sell 28,000 boxes in total."
+MISSION_PLANT_BOXES_28000,24.000 cajas,"24,000 boxes"
+MISSION_PLANT_BOXES_28000_DESC,Venda 24.000 cajas en total.,"Sell 24,000 boxes in total."
 MISSION_PLANT_BOXES_35000,35.000 cajas,"35,000 boxes"
 MISSION_PLANT_BOXES_35000_DESC,Venda 35.000 cajas en total.,"Sell 35,000 boxes in total."
 MISSION_PLANT_BOXES_40000,40.000 cajas,"40,000 boxes"
 MISSION_PLANT_BOXES_40000_DESC,Venda 40.000 cajas en total.,"Sell 40,000 boxes in total."
+MISSION_PLANT_CAGES_4,Las cuatro jaulas,All four pens
+MISSION_PLANT_CAGES_4_DESC,Compre en la oficina las cuatro jaulas de salmón del fiordo.,Buy all four salmon pens on the fjord at the office.
+MISSION_PLANT_BOATS_3,Tres barcos,Three boats
+MISSION_PLANT_BOATS_3_DESC,Compre en la oficina tres barcos propios.,Buy three boats of your own at the office.
+MISSION_PLANT_BOATS_4,La flota completa,The full fleet
+MISSION_PLANT_BOATS_4_DESC,Compre en la oficina los cuatro barcos propios.,Buy all four boats of your own at the office.
 ACH_FINCA,Nueva vida en Noruega,A new life in Norway
 ACH_FINCA_DESC,Compre la finca en Noruega.,Buy the farm in Norway.
 ACH_PLANT_CREW,Dueño de la banda,Owner of the line

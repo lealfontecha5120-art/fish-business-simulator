@@ -12,5 +12,5 @@ kind = 0
 stat = "served"
 target = 600.0
 target_id = ""
-reward = 40.0
+reward = 60.0
 steam_api_name = ""

@@ -637,7 +637,8 @@ func _test_act2_missions() -> void:
 	var problems := []
 	var act2 := GameState.missions.filter(func(m: GoalData) -> bool: return m.act == 2)
 	var known := ["boxes_sold", "plant_operators", "plant_line_crew", "plant_lines", "plant_upgrades_count", "plant_stage",
-		"plant_forklift", "trophies", "contracts_done", "star_contracts", "plant_manager", "notebook", "plant_seals", "plant_routes", "final_reached"]
+		"plant_forklift", "trophies", "contracts_done", "star_contracts", "plant_manager", "notebook", "plant_seals", "plant_routes", "final_reached",
+		"plant_boats", "plant_cages"]
 	for m: GoalData in act2:
 		if m.kind == GoalData.Kind.STAT and not known.has(m.stat):
 			problems.append("estadística %s en %s" % [m.stat, m.id])

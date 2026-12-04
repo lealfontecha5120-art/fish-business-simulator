@@ -139,9 +139,11 @@ extends Resource
 @export var cage_max := 4
 @export var cage_bonus := 0.25
 ## La exportadora (etapa 6): cada ruta lleva hasta `route_capacity` cajas por día de su línea (más
-## `ship_capacity` por cada barco de carga de más) y las paga más caras.
+## `ship_capacity` por cada barco de carga de más) y las paga más caras. Fase 19 (jurado de economía, B1; D-340): las
+## rutas suben ×1,25 ($4 M, $5 M y $6,25 M; antes ×1,5: $4 M, $6 M y $9 M). La novata simulada pasaba 77 y 133 minutos
+## juntando para la segunda y la tercera, que el final pide.
 @export var route_base := 4000000.0
-@export var route_growth := 1.5
+@export var route_growth := 1.25
 @export var route_capacity := 200
 @export var ship_base := 2000000.0
 @export var ship_growth := 1.7
