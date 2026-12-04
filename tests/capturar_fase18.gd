@@ -4,7 +4,9 @@ extends Node
 ## 2. el último paso de la guía del primer día ("siga vendiendo hasta las 14:00");
 ## 3. el mayorista el primer día, con la sugerencia de qué comprar;
 ## 4. el resumen de la noche con por qué bajó la reputación, cómo subirla y el aviso de poca plata para la pescadería;
-## 5. el día 2, la explicación de la reputación, la energía y el ánimo.
+## 5. el día 2, la explicación de la reputación, la energía y el ánimo;
+## 6. la deuda con el vecino arriba a la derecha (ronda 3);
+## 7. el resumen con el préstamo de hoy, lo devuelto al vecino y quién faltó (ronda 3).
 ## Uso (necesita pantalla o Xvfb): godot --path . --fixed-fps 30 res://tests/capturar_fase18.tscn -- <carpeta>
 ## (con captura_idioma=es|en y captura_interfaz=1.0|1.2 para otro idioma o tamaño de texto).
 
@@ -88,6 +90,27 @@ func _ready() -> void:
 	_look(player, Vector3(0, 0.2, 3.3), 180.0, -14.0)
 	await _frames(15)
 	_save("5_dia2_explicacion")
+	# 6. La deuda con el vecino, arriba a la derecha (con el texto más grande es lo que más se alarga).
+	site.hud.clear_toasts()
+	GameState.loan_debt = 22.0
+	site.hud._update_status()
+	await _frames(10)
+	_save("6_deuda_arriba")
+	# 7. El resumen: hoy le prestaron $20 a media jornada, en la noche le devolvió la mitad de la ganancia y el
+	# aseador no vino porque no se le pudo pagar.
+	GameState.missions_done.assign(GameState.missions.map(func(m: GoalData) -> String: return m.id))
+	GameState.employees.assign(["ayudante", "aseador"])
+	GameState.absent_today.assign(["aseador"])
+	GameState.stats["loan"] = 20.0
+	GameState.stats["revenue"] = 64.0
+	GameState.stats["fish_cost"] = 28.0
+	GameState.stats["reputation_start"] = GameState.reputation
+	# Que las cuentas cuadren: la plata de la mañana más la ganancia y el préstamo de hoy; se debían $40 de antes.
+	GameState.loan_debt = 60.0
+	GameState.money = 4.0 + 64.0 + 50.0 - 28.0 - 1.5 - 2.0 + 20.0
+	GameState.end_day()
+	await _frames(15)
+	_save("7_resumen_prestamo")
 	get_tree().quit()
 
 

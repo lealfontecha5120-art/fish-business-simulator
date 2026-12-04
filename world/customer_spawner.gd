@@ -57,7 +57,7 @@ func _avoid_dead_air(delta: float) -> void:
 		_idle_time = 0.0
 		# Como el primer comprador del día 1: pide algo que hay, entero, y el precio de siempre le parece bien (revisión
 		# del jurado: un comprador cualquiera a veces no encontraba lo suyo y se iba sin comprar).
-		var c := spawn_passerby(true)
+		var c := spawn_passerby(true, "habitual")
 		c.first_buyer = true
 
 

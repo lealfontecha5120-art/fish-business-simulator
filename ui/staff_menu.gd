@@ -90,10 +90,17 @@ func _employee_cell(e: EmployeeData) -> Control:
 		var info := make_label("", 520, false)
 		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		info.text = "%s\n%s" % [tr(e.name_key), tr(e.description_key)]
+		if GameState.absent_today.has(e.id):
+			info.text += "\n" + tr("STAFF_ABSENT_TODAY")
 		return info
 	var cell := VBoxContainer.new()
 	cell.custom_minimum_size.x = 520
 	cell.add_child(make_label(tr(e.name_key), 0, false))
+	if GameState.absent_today.has(e.id):
+		var absent := make_label(tr("STAFF_ABSENT_TODAY"), 0, false)
+		absent.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		absent.modulate = UIStyle.COLOR_HIGHLIGHT
+		cell.add_child(absent)
 	var title := make_label("STAFF_ORDERS_ASSISTANT", 0, true)
 	title.modulate = UIStyle.COLOR_HIGHLIGHT
 	cell.add_child(title)

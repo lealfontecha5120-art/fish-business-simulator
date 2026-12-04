@@ -64,27 +64,29 @@ partida:
 ### Aspecto 1: la primera hora (los seis perfiles, primera hora de juego)
 "Atascos" = más de 2 minutos sin vender, comprar, avanzar ni ganar plata mientras se trabaja en la calle.
 
-| Perfil | Antes: primera venta | Antes: atascos | 1.ª vuelta: atascos | 2.ª vuelta: primera venta | 2.ª vuelta: atascos | Después del jurado: primera venta | Después del jurado: atascos |
-|---|---|---|---|---|---|---|---|
-| Novata casual | 1,3 min | 1 | 3 | 0,8 min | 3 | 0,8 min | 1 (sin nadie en la fila a última hora) |
-| Jugador de simuladores | 0,6 min | 0 | 0 | 0,5 min | 1 | 0,6 min | 0 |
-| Impaciente | 0,5 min | 3 | 5 | 2,2 min | 3 | 2,2 min | 3 (2 atendiendo, 1 sin nadie a la 13:19) |
-| Solo mando | 0,6 min | 0 | 1 | 0,7 min | 0 | 0,7 min | 0 |
-| Steam Deck | 0,6 min | 0 | 0 | 0,7 min | 0 | 0,7 min | 0 |
-| Completista | 0,6 min | 1 | 0 | 0,6 min | 0 | 0,6 min | 0 |
+Cada casilla: minuto de la primera venta · atascos de más de 2 minutos.
 
-"Antes" sale de las corridas largas de la Fase 17 (las mismas semillas; con el azar, cada corrida cambia un poco). En la
-primera vuelta subieron los ratos sin nadie en la fila (a poca reputación y a última hora); la segunda vuelta los quitó
-con pescado en la carretilla. Después de los arreglos del jurado se midió dos veces: en la primera, la impaciente tuvo
-10 atascos, casi todos con pescado dañado y $1,60 a media mañana, sin nada que hacer hasta las 14:00 (un atasco de
-verdad: de ahí salió el préstamo del vecino durante el día); con ese arreglo, la tabla de arriba.
+| Perfil | Antes (Fase 17) | 2.ª vuelta | Después del jurado (ronda 1) | **Final (después de la ronda 3)** |
+|---|---|---|---|---|
+| Novata casual | 1,3 · 1 | 0,8 · 3 | 0,8 · 1 | **0,8 · 2** (sin nadie en la fila, con precios puestos mal a propósito) |
+| Jugador de simuladores | 0,6 · 0 | 0,5 · 1 | 0,6 · 0 | **0,6 · 0** |
+| Impaciente | 0,5 · 3 | 2,2 · 3 | 2,2 · 3 | **2,2 · 2** (los dos, atendiendo: cortes mal hechos del robot) |
+| Solo mando | 0,6 · 0 | 0,7 · 0 | 0,7 · 0 | **0,7 · 0** |
+| Steam Deck | 0,6 · 0 | 0,7 · 0 | 0,7 · 0 | **0,7 · 0** |
+| Completista | 0,6 · 0 | 0,6 · 0 | 0,6 · 0 | **0,6 · 0** |
 
-**La meta (primera venta antes de 5 minutos) se cumple en los seis. "Ningún atasco de más de 2 minutos" se cumple en
-cuatro**; en los otros dos, los 4 atascos que quedan no son del juego: 2 son del robot que simula "cortes mal hechos"
-botando el pescado (en el juego no pasa: la tabla hace solo los pasos del pedido) y 2 son a última hora, con los
-precios puestos mal a propósito por el perfil (20 % de errores de precio) o con el robot que ya no compra después de las
-12:30 (el objetivo y la flecha sí piden ir al mayorista). La novata casi no tiene novedades después del día 2 (de 0:16 a
-1:20 sin nada nuevo): es el pozo de la reputación y el ritmo (P-01 y P-02), que toma la Fase 19.
+"Antes" sale de las corridas largas de la Fase 17 (las mismas semillas; con el azar, cada corrida cambia un poco). La
+primera vuelta de arreglos subió los ratos sin nadie en la fila y la segunda los quitó con pescado en la carretilla.
+Después de los arreglos del jurado (ronda 1) se midió dos veces: en la primera, la impaciente tuvo 10 atascos, casi
+todos con pescado dañado y $1,60 a media mañana, sin nada que hacer hasta las 14:00 (un atasco de verdad: de ahí salió
+el préstamo del vecino durante el día).
+
+**La meta de la primera venta (antes de 5 minutos) se cumple en los seis. "Ningún atasco de más de 2 minutos" se cumple
+en cuatro**; en los otros dos, los 4 atascos que quedan no son del juego: 2 son del robot que simula "cortes mal hechos"
+botando el pescado (en el juego no pasa: la tabla hace solo los pasos del pedido) y 2 son de la novata con los precios
+que el perfil pone mal a propósito (20 % de errores), justo después del aviso "A ese cliente le pareció caro… baje un
+poco el precio en la pizarra", que el robot no sigue durante el día. La novata casi no tiene novedades después del día 2:
+es el pozo de la reputación y el ritmo (P-01 y P-02), que toma la Fase 19.
 
 ### Aspecto 2: estabilidad y rendimiento
 | Medida | Antes (Fase 17) | Después (Fase 18) | Meta |
@@ -159,6 +161,35 @@ Lo que no se arregla aquí va a `docs/beta/PROBLEMAS.md` con su fase: el pozo de
 por color y no por luz (P-75, Fase 22), el riel del deslizador nuevo (P-76, Fase 21), el aviso de poca plata que se
 pierde (P-77, Fase 21), la pizarra que dice "caro" solo con el color (P-27, Fase 22) y los detalles de inglés de
 líneas viejas (P-26, Fase 22).
+
+### Paso 8: el jurado, ronda 2 (SIMULADO), y la ronda 3 de arreglos (la última)
+Los mismos dos papeles revisaron la ronda 2 con el código, las capturas nuevas (`tests/capturar_fase18`) y los registros
+de los seis perfiles:
+
+| Revisor | Notas (ronda 1 → ronda 2) | Sus problemas de la ronda 1 | Nuevos |
+|---|---|---|---|
+| Jugador nuevo y accesibilidad | Entiende la primera hora: 4 → **4,5/5** · accesibilidad de lo nuevo: 4 → **4/5** | 5 arreglados, 4 en parte, 6 siguen (ya tienen fase), ninguno peor | 9 (0 altos, 3 medios) |
+| Inglés y economía | Inglés: 3,5 → **4/5** · economía: 3 → **3,5/5** | 12 arreglados, 3 en parte, 1 sigue (Fase 22), ninguno peor | 10 (0 altos, 3 medios) |
+
+Los dos pidieron una ronda 3 corta, sobre todo por el préstamo con deuda, que es mecánica nueva de esta fase. **La ronda
+3 (D-324)**:
+- **La deuda se paga en la noche, con la mitad de la ganancia del día** (un día en pérdida no paga nada). Antes era la
+  mitad de cada venta, y con el pescado barato eso era más de lo que dejaba la venta.
+- **La deuda se ve**: arriba a la derecha mientras se debe y, en el resumen, justo antes del dinero total (el préstamo de
+  hoy, lo devuelto o "¡Ya le pagó todo!", o lo que se debe), para que las cuentas cuadren.
+- **En la pescadería**: se paga primero al ayudante, después al domiciliario y al final al aseador; la mañana después de
+  un préstamo, los $20 quedan para pescado; el aviso de la noche dice la cifra que de verdad cuenta en la mañana y cuenta
+  solo los pescados que seguirán vendibles; quien faltó sale en "Empleados" y en el resumen, en singular o en plural.
+- En la calle de otra zona (por ejemplo Noruega), si la plata no alcanza para el permiso y algo de pescado, el resumen
+  sugiere trabajar en La Esperanza.
+- El comprador que llega tras un minuto sin nadie es un vecino habitual (antes podía ser un exigente que no encontraba
+  pescado fresco).
+- La multa dice la cifra completa y, dentro del mismo texto, lo que se pagó y que el resto se perdonó.
+- "Cómo jugar" tiene una sección nueva, **"La reputación y la plata"**, y "Atender clientes" dice qué es el pescado que
+  brilla dorado. Textos en los dos idiomas: la sugerencia del mayorista ("son los que menos cuestan por pescado"),
+  "Stayed home today (…): %s" en lista, los domicilios "cancelados por llegar tarde", "carry one more kind of fish".
+
+Lo que no se arregla aquí queda con su fase en `docs/beta/PROBLEMAS.md` (P-73 a P-78).
 
 ## Pendiente
 - Paso 8: medir otra vez la primera hora con los seis perfiles después de la segunda ronda, y la ronda 2 del jurado.

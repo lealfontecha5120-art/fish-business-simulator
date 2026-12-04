@@ -20,6 +20,8 @@ extends Resource
 @export var ice_per_bag := 50.0
 ## Préstamo de un vecino si el jugador queda sin dinero ni pescado.
 @export var rescue_loan := 20.0
+## Fase 18: la parte de la ganancia de cada día que se le devuelve al vecino en la noche, mientras se le deba.
+@export var loan_repay_share := 0.5
 
 @export_group("Tiempo")
 @export var day_start_hour := 6

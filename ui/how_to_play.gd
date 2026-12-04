@@ -9,7 +9,7 @@ var _back: Button
 ## Etiqueta de cada sección → clave del texto (se rellena con las teclas actuales al abrir).
 var _texts := {}
 
-const SECTIONS: Array[String] = ["HOWTO_FIRST_DAY", "HOWTO_CONTROLS", "HOWTO_STREET", "HOWTO_CUSTOMERS", "HOWTO_GROWTH",
+const SECTIONS: Array[String] = ["HOWTO_FIRST_DAY", "HOWTO_CONTROLS", "HOWTO_STREET", "HOWTO_CUSTOMERS", "HOWTO_MONEY", "HOWTO_GROWTH",
 	"HOWTO_LOCAL", "HOWTO_BUILD", "HOWTO_SHOP", "HOWTO_STAFF", "HOWTO_HOME", "HOWTO_ZONES", "HOWTO_FINCA", "HOWTO_COMPANY",
 	"HOWTO_FINAL", "HOWTO_GOALS"]
 ## Las del segundo acto: la demo no las muestra (en la demo no se ofrece la finca; revisión ronda 1 de la Fase 16).

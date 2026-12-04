@@ -79,6 +79,10 @@ func _test_money_floor() -> void:
 	GameState.money = 50.0
 	paid = GameState.charge_fine(10.0)
 	check(is_equal_approx(GameState.money, 40.0) and is_equal_approx(paid, 10.0), "una multa con plata se cobra completa")
+	check(GameState.fine_text(10.0, 10.0) == GameState.format_money(10.0)
+		and GameState.fine_text(10.0, 3.0) == tr("FINE_PARTIAL") % [GameState.format_money(10.0), GameState.format_money(3.0)]
+		and GameState.fine_text(10.0, 0.0) == tr("FINE_WAIVED") % GameState.format_money(10.0),
+		"el aviso de la multa dice la cifra completa y, si no alcanzó, lo que se pagó y que el resto se perdonó")
 	# Las compras siguen pidiendo tener la plata (nunca la dejan negativa).
 	GameState.money = 1.0
 	check(not GameState.spend(5.0, "tools_bought") and is_equal_approx(GameState.money, 1.0), "una compra sin plata no se hace")
@@ -103,24 +107,38 @@ func _test_rescue_loan() -> void:
 	check(is_equal_approx(GameState.loan_debt, loan), "y queda debiéndoselo")
 	GameState.start_day()
 	check(is_equal_approx(GameState.money, GameState.balance.rescue_loan), "después del permiso quedan los $%s para el pescado" % GameState.balance.rescue_loan)
-	# Se devuelve con la mitad de cada venta (en el mostrador o a domicilio), hasta pagarlo.
+	# Se devuelve en la noche con la mitad de la ganancia del día (revisión del jurado, ronda 2: antes era la mitad de
+	# cada venta y, con el pescado barato, quedaba menos de lo que costaba).
+	GameState.missions_done.assign(GameState.missions.map(func(m: GoalData) -> String: return m.id))  # sin premios
 	GameState.earn(10.0, "revenue")
-	check(is_equal_approx(GameState.money, GameState.balance.rescue_loan + 5.0) and is_equal_approx(GameState.loan_debt, loan - 5.0)
-		and is_equal_approx(float(GameState.stats.get("loan_repaid", 0.0)), 5.0), "de una venta de $10, $5 son para el vecino")
-	GameState.earn(4.0, "delivery_revenue")
-	check(is_equal_approx(GameState.loan_debt, loan - 7.0), "de un domicilio, también la mitad")
-	GameState.earn(4.0, "tips")
-	check(is_equal_approx(GameState.loan_debt, loan - 7.0), "las propinas son suyas")
+	check(is_equal_approx(GameState.money, GameState.balance.rescue_loan + 10.0) and is_equal_approx(GameState.loan_debt, loan),
+		"durante el día la venta entera es suya (+$10)")
+	var permit := GameState.get_zone("barrio").daily_cost
+	var day_profit := 10.0 - permit
+	GameState.end_day()
+	check(is_equal_approx(GameState.loan_debt, loan - day_profit * 0.5)
+		and is_equal_approx(GameState.money, GameState.balance.rescue_loan + 10.0 - day_profit * 0.5)
+		and is_equal_approx(float(GameState.stats.get("loan_repaid", 0.0)), day_profit * 0.5),
+		"en la noche, la mitad de la ganancia del día ($%s) va para el vecino" % (day_profit * 0.5))
+	var debt_left := GameState.loan_debt
+	GameState.advance_day("barrio")
+	GameState.start_day()
+	GameState.end_day()
+	check(is_equal_approx(GameState.loan_debt, debt_left) and float(GameState.stats.get("loan_repaid", 0.0)) == 0.0,
+		"un día en pérdida no se le devuelve nada")
 	# La deuda se guarda; las partidas de antes no la traen.
 	var saved := GameState.to_save_dict()
-	check(is_equal_approx(float(saved.get("loan_debt", -1.0)), loan - 7.0), "la partida guarda lo que se le debe al vecino")
+	check(is_equal_approx(float(saved.get("loan_debt", -1.0)), debt_left), "la partida guarda lo que se le debe al vecino")
 	GameState.from_save_dict(saved)
-	check(is_equal_approx(GameState.loan_debt, loan - 7.0), "y al cargarla sigue debiéndolo")
+	check(is_equal_approx(GameState.loan_debt, debt_left), "y al cargarla sigue debiéndolo")
 	saved.erase("loan_debt")
 	GameState.from_save_dict(saved)
 	check(GameState.loan_debt == 0.0, "una partida de antes de la Fase 18 no debe nada")
+	GameState.missions_done.assign(GameState.missions.map(func(m: GoalData) -> String: return m.id))
 	GameState.loan_debt = 3.0
+	GameState.start_day()
 	GameState.earn(100.0, "revenue")
+	GameState.end_day()
 	check(GameState.loan_debt == 0.0 and is_equal_approx(float(GameState.stats.get("loan_repaid", 0.0)), 3.0),
 		"al terminar de pagar se le devuelve solo lo que faltaba")
 	# En Noruega el permiso es más caro: el préstamo lo cubre y quedan los $20 para el pescado.
@@ -290,7 +308,7 @@ func _test_absent_staff() -> void:
 		"con plata para un sueldo y tres pescados, viene el ayudante y el repartidor no")
 	check(is_equal_approx(float(GameState.stats["wages"]), assistant_wage) and is_equal_approx(GameState.money, reserve),
 		"solo se paga el sueldo del que vino y queda la plata de tres pescados")
-	check(GameState.overnight_notes.has(tr("HUD_STAFF_ABSENT") % tr("EMPLOYEE_COURIER")), "y se avisa en la mañana quién no vino")
+	check(GameState.overnight_notes.has(tr("HUD_STAFF_ABSENT_ONE") % tr("EMPLOYEE_COURIER")), "y se avisa en la mañana quién no vino (en singular)")
 	GameState.day_running = false
 	GameState.money = 500.0
 	GameState.overnight_notes.clear()
@@ -310,6 +328,29 @@ func _test_absent_staff() -> void:
 	GameState.day_running = false
 	GameState.advance_day()
 	check(GameState.absent_today.is_empty(), "cada mañana se decide de nuevo")
+	# Ronda 2 del jurado: se paga primero al que más sirve (el ayudante), no en el orden en que se contrataron.
+	GameState.get_property("local_esperanza")["stock"] = {"fish": []}
+	GameState.employees.assign(["aseador", "ayudante"])
+	GameState.money = utilities + reserve + assistant_wage
+	GameState.overnight_notes.clear()
+	GameState.start_day()
+	check(GameState.has_working_role(EmployeeData.Role.ASSISTANT) and GameState.absent_today.size() == 1
+		and GameState.absent_today[0] == "aseador", "con plata para un sueldo, viene el ayudante aunque el aseador se contrató primero")
+	GameState.day_running = false
+	# Después de un préstamo de noche, el préstamo es para pescado (antes se iba en sueldos).
+	GameState._loan_for_fish = true
+	GameState.money = utilities + GameState.balance.rescue_loan + assistant_wage
+	GameState.start_day()
+	check(GameState.has_working_role(EmployeeData.Role.ASSISTANT) and GameState.absent_today.has("aseador")
+		and GameState.money >= GameState.balance.rescue_loan - 0.001 and not GameState._loan_for_fish,
+		"la mañana después del préstamo, los $%s quedan para el pescado: viene el ayudante y el aseador no" % GameState.balance.rescue_loan)
+	GameState.day_running = false
+	# El aviso de la noche cuenta los pescados que seguirán vendibles mañana (lo que cuenta en la mañana).
+	var stock2: Array = [{"species": "mojarra", "weight": 0.5, "freshness": 95.0, "steps": []},
+		{"species": "mojarra", "weight": 0.5, "freshness": GameState.balance.regular_min + 5.0, "steps": []}]
+	GameState.get_property("local_esperanza")["stock"] = {"fish": stock2}
+	check(GameState.shop_sellable_after_night("local_esperanza") == 1,
+		"un pescado apenas regular hoy ya no se puede vender mañana: no cuenta en el aviso de la noche")
 	GameState.new_game()
 
 
@@ -341,7 +382,7 @@ func _test_summary_lines() -> void:
 	GameState.reputation = 1.0
 	GameState.employees.append("ayudante")
 	GameState.money = 1.0
-	GameState.loan_debt = 12.0
+	GameState.loan_debt = 1000.0
 	GameState.stats["loan_repaid"] = 8.0
 	GameState.end_day()
 	await get_tree().process_frame
@@ -349,8 +390,34 @@ func _test_summary_lines() -> void:
 	var body: String = summary._body.text
 	var plan: String = summary._tomorrow.text
 	check(body.contains(tr("SUMMARY_REP_WHY_LOST").split("%d")[0]), "el resumen dice que la reputación bajó por los clientes que se cansaron")
-	check(body.contains(tr("SUMMARY_LOAN_REPAID") % [GameState.format_money(8.0), GameState.format_money(12.0)]),
-		"y cuánto le devolvió hoy al vecino y cuánto falta")
+	var repaid_today := float(GameState.stats.get("loan_repaid", 0.0))
+	check(repaid_today >= 8.0 and body.contains(tr("SUMMARY_LOAN_REPAID") % [GameState.format_money(repaid_today),
+		GameState.format_money(GameState.loan_debt)]), "y cuánto le devolvió hoy al vecino y cuánto falta (%s)" % repaid_today)
+	var money_at := body.find(tr("SUMMARY_MONEY").split("%s")[0])
+	var repaid_at := body.find(tr("SUMMARY_LOAN_REPAID").split("%s")[0])
+	check(repaid_at >= 0 and money_at > repaid_at, "lo devuelto va justo antes del dinero total (para que las cuentas cuadren)")
+	var debt_before := GameState.loan_debt
+	GameState.loan_debt = 0.0
+	var done_lines := DaySummary.loan_lines({"loan_repaid": 5.0, "loan": 20.0})
+	check(done_lines.size() == 2 and done_lines[0] == tr("SUMMARY_LOAN_TODAY") % GameState.format_money(20.0)
+		and done_lines[1] == tr("SUMMARY_LOAN_DONE") % GameState.format_money(5.0),
+		"el día que termina de pagar lo dice (sin \"le faltan $0.00\"), y el préstamo de hoy también sale")
+	GameState.loan_debt = 9.0
+	var owed := DaySummary.loan_lines({})
+	check(owed.size() == 1 and owed[0] == tr("HUD_DEBT") % GameState.format_money(9.0),
+		"si hoy no le devolvió nada, el resumen igual dice cuánto le debe")
+	GameState.loan_debt = debt_before
+	# Ronda 2 del jurado: en la calle de otra zona, si no alcanza para el permiso y algo de pescado, sugiere La Esperanza.
+	if not GameState.unlocked_zones.has("noruega"):
+		GameState.unlocked_zones.append("noruega")
+	var money_was := GameState.money
+	GameState.money = 5.0
+	check(DaySummary.street_low_money("noruega") and not DaySummary.street_low_money("barrio")
+		and not DaySummary.street_low_money(GameState.SHOP_CHOICE_PREFIX + "local_esperanza"),
+		"con $5 y el permiso de Noruega, sugiere trabajar en La Esperanza (en el barrio no hace falta)")
+	GameState.money = 500.0
+	check(not DaySummary.street_low_money("noruega"), "con plata, no lo sugiere")
+	GameState.money = money_was
 	check(plan.contains(tr("SUMMARY_REP_HOW")) and not plan.contains(tr("SUMMARY_REP_QUIETER")),
 		"y, como la misión del local pide más reputación, cómo subirla (sin decirle que vaya al barrio: ya está ahí)")
 	check(not plan.contains(tr("SUMMARY_LOW_MONEY").split("%s")[0]), "si mañana trabaja en la calle, no avisa (no se pagan sueldos)")
@@ -359,9 +426,9 @@ func _test_summary_lines() -> void:
 	summary.selected_zone = GameState.SHOP_CHOICE_PREFIX + "local_esperanza"
 	summary._refresh_plan()
 	plan = summary._tomorrow.text
-	check(plan.contains(tr("SUMMARY_LOW_MONEY") % [GameState.format_money(1.0),
-		GameState.format_money(GameState.fixed_costs_for_choice(summary.selected_zone))]),
-		"con empleados y $1, avisa que mañana en la pescadería no alcanza")
+	var needed := GameState.fixed_costs_for_choice(summary.selected_zone) + DaySummary._fish_reserve("local_esperanza")
+	check(plan.contains(tr("SUMMARY_LOW_MONEY") % [GameState.format_money(1.0), GameState.format_money(needed)]),
+		"con empleados y $1, avisa que mañana en la pescadería no alcanza, con la cifra que cuenta en la mañana (gastos y tres pescados)")
 	GameState.money = 500.0
 	summary._refresh_plan()
 	check(not summary._tomorrow.text.contains(tr("SUMMARY_LOW_MONEY").split("%s")[0]), "con plata, no avisa")
@@ -458,7 +525,8 @@ func _test_no_dead_air() -> void:
 	check(spawner.customers.size() == before, "a los 30 s sin nadie todavía no manda a nadie")
 	spawner._avoid_dead_air(31.0)
 	var sent: Array = spawner.customers.slice(before)
-	check(sent.size() == 1 and (sent[0] as Customer).wants_to_buy and (sent[0] as Customer).first_buyer,
+	check(sent.size() == 1 and (sent[0] as Customer).wants_to_buy and (sent[0] as Customer).first_buyer
+		and (sent[0] as Customer).ctype and (sent[0] as Customer).ctype.id == "habitual",
 		"al minuto sin nadie en la fila, se acerca un comprador fácil (pide algo que hay y acepta el precio de siempre)")
 	spawner._avoid_dead_air(59.0)
 	check(spawner.customers.size() == before + 1, "y vuelve a contar desde cero")
@@ -509,6 +577,10 @@ func _test_day_loan() -> void:
 	var loan := GameState.balance.rescue_loan
 	check(is_equal_approx(GameState.money, 1.0 + loan) and is_equal_approx(GameState.loan_debt, loan),
 		"con solo pescado dañado y $1, el vecino presta $%s en ese momento" % loan)
+	site.hud._update_status()
+	var debt_row: Control = site.hud._debt.get_parent().get_parent()
+	check(debt_row.visible and site.hud._debt.text == tr("HUD_DEBT") % GameState.format_money(loan),
+		"arriba a la derecha dice cuánto se le debe al vecino")
 	GameState.money = 1.0
 	site._check_day_loan()
 	check(is_equal_approx(GameState.money, 1.0) and is_equal_approx(GameState.loan_debt, loan), "una sola vez por día")
@@ -516,6 +588,9 @@ func _test_day_loan() -> void:
 	GameState.time_minutes = (GameState.balance.day_end_hour - 0.5) * 60.0
 	site._check_day_loan()
 	check(is_equal_approx(GameState.money, 1.0), "a menos de una hora del cierre no presta (ya no alcanza a vender)")
+	GameState.loan_debt = 0.0
+	site.hud._update_status()
+	check(not debt_row.visible, "sin deuda, ese renglón no se ve")
 	await _close_site(site)
 	GameState.new_game()
 

@@ -205,6 +205,14 @@ func show_summary(s: Dictionary) -> void:
 		lines.append(tr("SUMMARY_FINES") % _money(s["fines"]))
 	if s.get("wages", 0.0) + s.get("staff_hiring", 0.0) > 0.0:
 		lines.append(tr("SUMMARY_WAGES") % _money(s.get("wages", 0.0) + s.get("staff_hiring", 0.0)))
+	# Fase 18 (revisión del jurado, ronda 2): quién faltó hoy porque no se le pudo pagar.
+	var absent: PackedStringArray = []
+	for id in GameState.absent_today:
+		var e := GameState.get_employee(id)
+		if e:
+			absent.append(tr(e.name_key))
+	if not absent.is_empty():
+		lines.append(tr("SUMMARY_STAFF_ABSENT_ONE" if absent.size() == 1 else "SUMMARY_STAFF_ABSENT") % ", ".join(absent))
 	if s.get("assistant_served", 0) > 0:
 		lines.append(tr("SUMMARY_ASSISTANT") % s["assistant_served"])
 	if s.get("cleaner_cleaned", 0) > 0:
@@ -228,6 +236,7 @@ func show_summary(s: Dictionary) -> void:
 	lines.append(profit_line)
 	if s.get("record", false):
 		lines.append(tr("SUMMARY_RECORD"))
+	lines.append_array(loan_lines(s))
 	lines.append_array([
 		tr("SUMMARY_MONEY") % _money(s["money"]),
 		"",
@@ -245,8 +254,6 @@ func show_summary(s: Dictionary) -> void:
 	if s["discarded"] > 0:
 		lines.append(tr("SUMMARY_DISCARDED") % s["discarded"])
 	lines.append(tr("SUMMARY_LEFTOVER_SHOP" if s.get("activity_mode", "") == "shop" else "SUMMARY_LEFTOVER") % s.get("leftover", 0))
-	if float(s.get("loan_repaid", 0.0)) > 0.0:
-		lines.append(tr("SUMMARY_LOAN_REPAID") % [_money(float(s["loan_repaid"])), _money(GameState.loan_debt)])
 	lines.append(tr("SUMMARY_REPUTATION") % [s["reputation_start"], s["reputation"]])
 	var why := reputation_reason(s)
 	if why != "":
@@ -269,8 +276,9 @@ func _show_renovation_summary(s: Dictionary) -> void:
 		])
 	if s.get("mission_rewards", 0.0) > 0.0:
 		lines.append(tr("SUMMARY_MISSION_REWARDS") % _money(s["mission_rewards"]))
+	lines.append(tr("SUMMARY_PROFIT") % _money(s["profit"]))
+	lines.append_array(loan_lines(s))
 	lines.append_array([
-		tr("SUMMARY_PROFIT") % _money(s["profit"]),
 		tr("SUMMARY_MONEY") % _money(s["money"]),
 		tr("SUMMARY_REPUTATION") % [s["reputation_start"], s["reputation"]],
 	])
@@ -356,6 +364,7 @@ func _show_plant_summary(s: Dictionary) -> void:
 	lines.append(profit_line)
 	if s.get("record", false):
 		lines.append(tr("SUMMARY_RECORD"))
+	lines.append_array(loan_lines(s))
 	lines.append(tr("SUMMARY_MONEY") % _money(s["money"]))
 	_body.text = "\n".join(lines)
 	_refresh_plan()
@@ -385,14 +394,39 @@ static func mission_line(mission: GoalData) -> String:
 	return TranslationServer.translate("SUMMARY_NEXT_MISSION") % [task, status, GameState.format_money(GameState.mission_reward(mission))]
 
 
+## Fase 18 (revisión del jurado, ronda 2): el préstamo del vecino de hoy y lo que se le devolvió en la noche, justo antes
+## del dinero total, para que las cuentas cuadren (ganancia + préstamo − devuelto).
+static func loan_lines(s: Dictionary) -> PackedStringArray:
+	var out: PackedStringArray = []
+	if float(s.get("loan", 0.0)) > 0.0:
+		out.append(TranslationServer.translate("SUMMARY_LOAN_TODAY") % GameState.format_money(float(s["loan"])))
+	var repaid := float(s.get("loan_repaid", 0.0))
+	if repaid <= 0.0 and GameState.loan_debt > 0.005:
+		out.append(TranslationServer.translate("HUD_DEBT") % GameState.format_money(GameState.loan_debt))
+	if repaid > 0.0:
+		if GameState.loan_debt > 0.005:
+			out.append(TranslationServer.translate("SUMMARY_LOAN_REPAID") % [GameState.format_money(repaid),
+				GameState.format_money(GameState.loan_debt)])
+		else:
+			out.append(TranslationServer.translate("SUMMARY_LOAN_DONE") % GameState.format_money(repaid))
+	return out
+
+
+## Revisión del jurado, ronda 2: si mañana trabaja en la calle de otra zona y la plata no alcanza para el permiso y tres
+## pescados baratos, el resumen sugiere La Esperanza (allá el permiso es el más barato). Antes nada lo decía y, en
+## Noruega, el préstamo del vecino se iba en el permiso cada noche.
+static func street_low_money(choice: String) -> bool:
+	var zone := GameState.get_zone(choice) if GameState.unlocked_zones.has(choice) else null
+	if zone == null or choice == "barrio" or GameState.get_zone("barrio") == null:
+		return false
+	return GameState.money < zone.daily_cost + GameState.cheapest_fish_cost() * 3.0
+
+
 ## Lo que hace falta guardar para comprar pescado en esa pescadería: nada si sus neveras y vitrinas tienen 5 o más
 ## pescados que se pueden vender; si no, lo de tres pescados baratos (como al pagar los sueldos en la mañana).
 static func _fish_reserve(shop_id: String) -> float:
-	var sellable := 0
-	for data: Dictionary in (GameState.get_property(shop_id).get("stock", {}) as Dictionary).get("fish", []):
-		if float(data.get("freshness", 0.0)) >= GameState.balance.regular_min:
-			sellable += 1
-	return 0.0 if sellable >= 5 else GameState.cheapest_fish_cost() * 3.0
+	# Los que seguirán vendibles mañana (antes contaba los de esta noche y el aviso no cuadraba con la mañana).
+	return 0.0 if GameState.shop_sellable_after_night(shop_id) >= 5 else GameState.cheapest_fish_cost() * 3.0
 
 
 ## El local de una misión de comprar local ("Su propio local" no pide uno en especial: el más barato que todavía no es
@@ -498,10 +532,16 @@ func _refresh_plan() -> void:
 	# Fase 18 (P-07): si mañana trabaja en su pescadería con empleados y la plata no alcanza para los servicios, los
 	# sueldos y algo de pescado, se avisa esta noche (antes se podía gastar todo en el resumen y amanecer sin con qué
 	# comprar pescado). En la calle no se pagan sueldos y el permiso es poco.
-	var fixed := GameState.fixed_costs_for_choice(selected_zone)
-	if selected_zone.begins_with(GameState.SHOP_CHOICE_PREFIX) and GameState.total_wages() > 0.0 \
-			and GameState.money < fixed + _fish_reserve(selected_zone.trim_prefix(GameState.SHOP_CHOICE_PREFIX)):
-		plan.append(tr("SUMMARY_LOW_MONEY") % [GameState.format_money(GameState.money), GameState.format_money(fixed)])
+	# Revisión del jurado, ronda 2: la cifra que se dice es la que cuenta en la mañana (los gastos y, si las neveras están
+	# casi vacías, lo de tres pescados); antes decía solo los gastos y el aviso de la mañana parecía contradecirlo.
+	var needed := GameState.fixed_costs_for_choice(selected_zone)
+	if selected_zone.begins_with(GameState.SHOP_CHOICE_PREFIX):
+		needed += _fish_reserve(selected_zone.trim_prefix(GameState.SHOP_CHOICE_PREFIX))
+	if selected_zone.begins_with(GameState.SHOP_CHOICE_PREFIX) and GameState.total_wages() > 0.0 and GameState.money < needed:
+		plan.append(tr("SUMMARY_LOW_MONEY") % [GameState.format_money(GameState.money), GameState.format_money(needed)])
+	elif street_low_money(selected_zone):
+		plan.append(tr("SUMMARY_LOW_MONEY_STREET") % [GameState.format_money(GameState.money),
+			GameState.format_money(GameState.get_zone(selected_zone).daily_cost), GameState.format_money(GameState.get_zone("barrio").daily_cost)])
 	plan.append(GameState.get_next_goal_text())
 	var mission := GameState.next_mission()
 	if mission:

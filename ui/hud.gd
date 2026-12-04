@@ -35,6 +35,8 @@ var _help_card: PanelContainer
 var _status: Label
 var _status_card: PanelContainer
 var _money: Label
+## Fase 18 (revisión del jurado, ronda 2): lo que se le debe al vecino, debajo de la reputación, solo mientras hay deuda.
+var _debt: Label
 var _day: Label
 var _time: Label
 var _place: Label
@@ -234,6 +236,9 @@ func _ready() -> void:
 	_tired = _make_label(row3, "", UIStyle.SIZE_TEXT)
 	_tired.modulate = Palette.color("coral").lightened(0.2)
 	_tired.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	var row4 := _row(rows)
+	_debt = _chip(row4, HudIcon.Kind.MONEY, UIStyle.SIZE_TEXT)
+	row4.visible = false
 
 	_objective_card = _card(top_right, 12, UIStyle.COLOR_HIGHLIGHT)
 	_objective_card.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -733,6 +738,8 @@ func _update_status() -> void:
 	_season.get_parent().visible = season != null
 	_season.text = tr(season.name_key) if season else ""
 	_reputation.text = "%s %.1f / 5" % [tr("HUD_REPUTATION"), GameState.reputation]
+	_debt.text = tr("HUD_DEBT") % GameState.format_money(GameState.loan_debt)
+	_debt.get_parent().get_parent().visible = GameState.loan_debt > 0.005
 	# En la finca la reputación no cuenta: se quedó con la pescadería (D-263).
 	_reputation.get_parent().visible = not GameState.is_plant()
 	var halves := energy_mood.split(" · ")

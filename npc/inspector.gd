@@ -58,8 +58,7 @@ func inspect() -> String:
 		# Fase 18: la multa se cobra hasta $0; el aviso dice lo que se cobró y si el resto se perdonó.
 		var paid := GameState.charge_fine(b.inspection_fine)
 		GameState.change_reputation(b.rep_inspection_fail)
-		GameState.report(tr(result_key) % [bad, GameState.format_money(paid)]
-			+ (tr("FINE_REST_WAIVED") if paid < b.inspection_fine - 0.005 else ""))
+		GameState.report(tr(result_key) % [bad, GameState.fine_text(b.inspection_fine, paid)])
 	elif not fish_list.is_empty() and cart.ice_level <= 0.0:
 		result_key = "INSPECTION_WARN_ICE"
 		GameState.report(tr(result_key))

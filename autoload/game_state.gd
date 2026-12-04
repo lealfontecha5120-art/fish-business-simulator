@@ -265,6 +265,7 @@ func new_game() -> void:
 	forecast = _roll_weather()
 	loan_debt = 0.0
 	absent_today.clear()
+	_loan_for_fish = false
 	market_news = []
 	next_market_news = []
 	day_finished = false
@@ -309,6 +310,8 @@ func start_day() -> void:
 	else:
 		street_events = _roll_street_events()
 		_charge_up_to(get_zone().daily_cost, "permit")
+	# La reserva del préstamo de anoche solo vale para los sueldos de esta mañana.
+	_loan_for_fish = false
 	# Fase 18 (P-07): si no alcanzó para los gastos fijos, se pagó lo que había y se avisa en la mañana.
 	if float(stats.get("unpaid", 0.0)) > 0.005:
 		overnight_notes.append(tr("HUD_UNPAID_TODAY") % format_money(float(stats["unpaid"])))
@@ -343,6 +346,10 @@ func end_day() -> void:
 		_track_company_day()
 	_merge_day_into_lifetime()
 	check_goals()
+	# Fase 18 (revisión del jurado, ronda 2): la deuda con el vecino se paga en la noche, con la mitad de la ganancia del
+	# día (antes, con la mitad de cada venta: con el pescado barato quedaba menos de lo que costaba y la plata se achicaba
+	# mientras se debía). Los premios de las misiones de hoy ya cuentan en la ganancia.
+	_repay_neighbor(float(get_summary()["profit"]))
 	var summary := get_summary()
 	record_history(summary)
 	_update_records(summary)
@@ -552,13 +559,28 @@ func _check_rescue_loan() -> void:
 	if money < cheapest_fish_cost() + base_costs:
 		var amount := balance.rescue_loan + base_costs
 		lend_from_neighbor(amount)
+		_loan_for_fish = true
 		overnight_notes.append(tr("HUD_RESCUE_LOAN") % format_money(amount))
 
 
-## Fase 18: el vecino presta plata; se le devuelve sola, con la mitad de cada venta (ver `earn`).
+## Fase 18: el vecino presta plata; se le devuelve sola en la noche, con la mitad de la ganancia del día.
 func lend_from_neighbor(amount: float) -> void:
 	earn(amount, "loan")
 	loan_debt += amount
+
+
+## Le devuelve al vecino la mitad de la ganancia del día (nunca más de lo que se le debe ni de lo que hay). Con un día
+## en pérdida no se le devuelve nada.
+func _repay_neighbor(profit: float) -> void:
+	if loan_debt <= 0.0 or profit <= 0.0 or (moderator and moderator_infinite_money):
+		return
+	var repay := minf(minf(loan_debt, snappedf(profit * balance.loan_repay_share, 0.01)), maxf(money, 0.0))
+	if repay <= 0.0:
+		return
+	money -= repay
+	loan_debt = maxf(snappedf(loan_debt - repay, 0.01), 0.0)
+	stats["loan_repaid"] = float(stats.get("loan_repaid", 0.0)) + repay
+	money_changed.emit(money)
 
 
 ## Lo que cuesta el pescado más barato del mayorista (el más pesado, con el precio del día más alto).
@@ -747,6 +769,15 @@ func charge_fine(amount: float) -> float:
 	return amount - unpaid
 
 
+## La cifra de una multa para los avisos: completa si se pagó; si no, lo que se pagó y que el resto se perdonó.
+func fine_text(amount: float, paid: float) -> String:
+	if paid >= amount - 0.005:
+		return format_money(amount)
+	if paid <= 0.005:
+		return tr("FINE_WAIVED") % format_money(amount)
+	return tr("FINE_PARTIAL") % [format_money(amount), format_money(paid)]
+
+
 ## Fase 18 (revisión del jurado): los empleados que hoy no se pudieron pagar no vienen (y no cobran). Antes se perdonaba
 ## su sueldo y trabajaban igual: los sueldos se volvían opcionales. No se guarda en la partida: se decide cada mañana.
 var absent_today: Array[String] = []
@@ -754,13 +785,27 @@ var absent_today: Array[String] = []
 var loan_debt := 0.0
 
 
-## Paga los sueldos uno por uno. Si las neveras y vitrinas están casi vacías, primero deja lo de tres pescados baratos
-## (para que la pescadería pueda vender); el empleado que no se puede pagar así no viene hoy.
+## Fase 18 (revisión del jurado, ronda 2): la mañana después de un préstamo de noche, la plata del préstamo es para
+## pescado (antes se iba en sueldos). No se guarda en la partida: solo vale entre la noche y la mañana siguiente.
+var _loan_for_fish := false
+
+
+## Paga los sueldos uno por uno: primero el ayudante, después el domiciliario y al final el aseador (antes, en el orden
+## en que se contrataron). Si las neveras y vitrinas están casi vacías, primero deja lo de tres pescados baratos (y,
+## después de un préstamo, el préstamo entero) para que la pescadería pueda vender; el que no se puede pagar no viene.
 func _pay_staff() -> void:
 	absent_today.clear()
 	var reserve := 0.0 if sellable_fish_count() >= 5 else cheapest_fish_cost() * 3.0
+	if _loan_for_fish:
+		reserve = maxf(reserve, balance.rescue_loan)
+	_loan_for_fish = false
 	var names: Array[String] = []
-	for id in employees:
+	var by_role := employees.duplicate()
+	by_role.sort_custom(func(a: String, b: String) -> bool:
+		var ea := get_employee(a)
+		var eb := get_employee(b)
+		return ea != null and eb != null and int(ea.role) < int(eb.role))
+	for id in by_role:
 		var e := get_employee(id)
 		if e == null:
 			continue
@@ -770,7 +815,19 @@ func _pay_staff() -> void:
 			absent_today.append(id)
 			names.append(tr(e.name_key))
 	if not names.is_empty():
-		overnight_notes.append(tr("HUD_STAFF_ABSENT") % ", ".join(names))
+		overnight_notes.append(tr("HUD_STAFF_ABSENT_ONE" if names.size() == 1 else "HUD_STAFF_ABSENT") % ", ".join(names))
+
+
+## Fase 18 (revisión del jurado, ronda 2): los pescados de esa pescadería que seguirán vendibles mañana, después de lo
+## que pierden en la noche en la nevera (lo que cuenta en la mañana al pagar los sueldos).
+func shop_sellable_after_night(shop_id: String) -> int:
+	var count := 0
+	for data: Dictionary in (get_property(shop_id).get("stock", {}) as Dictionary).get("fish", []):
+		var s := get_species(str(data.get("species", "")))
+		var mult := s.decay_multiplier if s else 1.0
+		if float(data.get("freshness", 0.0)) - balance.overnight_loss_iced * mult >= balance.regular_min:
+			count += 1
+	return count
 
 
 ## ¿Viene hoy alguien con ese rol? (contratado y pagado hoy).
@@ -789,13 +846,6 @@ func earn(amount: float, category: String) -> void:
 		return
 	money += amount
 	stats[category] = stats.get(category, 0.0) + amount
-	# Fase 18: con una deuda con el vecino, la mitad de cada venta (en el mostrador o a domicilio) se la devuelve hasta
-	# pagarla.
-	if category in ["revenue", "delivery_revenue"] and loan_debt > 0.0:
-		var repay := minf(loan_debt, snappedf(amount * 0.5, 0.01))
-		money -= repay
-		loan_debt = maxf(loan_debt - repay, 0.0)
-		stats["loan_repaid"] = float(stats.get("loan_repaid", 0.0)) + repay
 	money_changed.emit(money)
 
 
