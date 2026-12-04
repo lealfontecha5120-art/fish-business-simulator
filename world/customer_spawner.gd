@@ -187,6 +187,8 @@ func add_to_queue(c: Customer, order: FishOrder, quantity := 1) -> void:
 	if c.ctype:
 		patience *= c.ctype.patience_multiplier
 	patience *= GameState.tool_effect("patience")
+	# Fase 19 (P-01, D-331): quien llega a una fila con gente adelante ya sabe que va a esperar.
+	patience *= 1.0 + GameState.balance.patience_per_person_ahead * queue.size()
 	c.join_queue(order, quantity, patience)
 	queue.append(c)
 	_update_queue_targets()

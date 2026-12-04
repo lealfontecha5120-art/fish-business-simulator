@@ -13,6 +13,7 @@ func check(condition: bool, description: String) -> void:
 func run() -> void:
 	print("== Pruebas de la Fase 19 ==")
 	_test_reputation_pit()
+	await _test_patience_line()
 	_test_pacing_prices()
 	_test_final_needs_routes()
 	await _test_busy_zone()
@@ -53,6 +54,33 @@ func _test_reputation_pit() -> void:
 	GameState.missions_done.append("first_tool")
 	check(GameState.next_mission() != null and GameState.next_mission().id == "reputation_3", "y después, la reputación 3")
 	GameState.new_game()
+
+
+## P-01 (D-331): quien llega a una fila con gente adelante ya sabe que va a esperar: un 50 % más de paciencia por cada
+## persona que encuentra. Sin esto, la novata (12 s por pescado) perdía 6 de cada 14 clientes y la reputación se
+## quedaba en 1,5 (la plaza pide 3,5 y el local 3).
+func _test_patience_line() -> void:
+	print("-- Fase 19: la paciencia según la fila")
+	var share := GameState.balance.patience_per_person_ahead
+	check(is_equal_approx(share, 0.5), "cada persona que ya está en la fila da un 50 % más de paciencia")
+	var site := await _open_site("barrio")
+	var sp := site.spawner
+	var made: Array[Customer] = []
+	var ahead: Array[int] = []
+	for i in 3:
+		var c: Customer = sp.spawn_passerby(true, "habitual")
+		c.position = Vector3(2.4 + i, sp.walk_y, sp.sidewalk_z)
+		ahead.append(sp.queue.size())
+		sp.add_to_queue(c, FishOrder.new("mojarra", FishOrder.Prep.WHOLE))
+		made.append(c)
+	var base := made[0].max_patience / (1.0 + share * ahead[0])
+	check(ahead[0] == 0 and is_equal_approx(made[0].max_patience, base), "el primero de la fila espera lo de siempre (%.0f s)" % base)
+	check(is_equal_approx(made[1].max_patience, base * (1.0 + share * ahead[1])),
+		"el segundo espera %.0f s (con una persona adelante)" % made[1].max_patience)
+	check(is_equal_approx(made[2].max_patience, base * (1.0 + share * ahead[2])) and made[2].max_patience > made[1].max_patience,
+		"el tercero, %.0f s (con dos adelante)" % made[2].max_patience)
+	check(is_equal_approx(made[2].patience, made[2].max_patience), "y empieza con toda su paciencia")
+	await _close_site(site)
 
 
 func _open_site(zone: String) -> WorkSite:

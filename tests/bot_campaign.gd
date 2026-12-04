@@ -275,6 +275,11 @@ func _on_day_ended(summary: Dictionary) -> void:
 	print("Día %d %s: ganancia %s, atendidos %d, perdidos %d, reputación %.2f, dinero %s, memoria %.1f MB" % [summary.day, place,
 		GameState.format_money(summary.get("profit", 0.0)), summary.get("served", 0), summary.get("lost", 0),
 		GameState.reputation, GameState.format_money(GameState.money), Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
+	if OS.has_environment("BOT_DETALLE"):
+		print("    ventas %s, gastos %s, caro %d, regateos %d, robado %d, multas %s, malos %d" % [
+			GameState.format_money(summary.get("income", 0.0)), GameState.format_money(summary.get("expenses", 0.0)),
+			summary.get("too_expensive", 0), summary.get("haggles", 0), summary.get("stolen", 0),
+			GameState.format_money(summary.get("fines", 0.0)), int(GameState.stats.get("bad_fish", 0))])
 	if OS.has_environment("BOT_DEBUG"):
 		var cache: Dictionary = MeshBuilder._arrays_cache
 		var bytes := 0

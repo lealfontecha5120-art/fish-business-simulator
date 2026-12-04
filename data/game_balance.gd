@@ -56,6 +56,9 @@ extends Resource
 @export var max_queue := 3
 ## Segundos reales que un cliente espera antes de irse.
 @export var customer_patience_seconds := 70.0
+## Fase 19 (P-01, D-331): paciencia extra por cada persona que ya está en la fila cuando el cliente llega (0,5 = un
+## 50 % más por persona). Quien atiende rápido casi nunca tiene fila; a quien atiende despacio ya no se le van todos.
+@export var patience_per_person_ahead := 0.5
 @export var customer_speed := 1.4
 ## Lo máximo que un cliente acepta pagar, como múltiplo del precio de referencia (rango aleatorio).
 ## Con los precios de fábrica casi nadie dice "caro" (Fase 12, Paso 5: con 0,95 lo decía cerca de 1 de cada 5

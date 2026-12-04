@@ -226,6 +226,16 @@ func _best_purchase() -> Dictionary:
 	options.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["cost"]) < float(b["cost"]))
 	# Ahorra para la puerta (o la etapa) si la próxima mejora cuesta más que lo que falta para abrirla.
 	var goal := plant.lines[door].data.door_cost() if door >= 0 else (plant.stage_price(next_stage) if next_stage > 0 else -1.0)
+	# Fase 19 (P-12): con la exportadora, el final pide las tres rutas: ahorra para la siguiente como para una etapa.
+	if goal < 0.0 and plant.stage >= balance.stage_prices.size() and plant.routes.size() < Plant.ROUTES.size():
+		for r: Dictionary in Plant.ROUTES:
+			var what := "route:" + str(r["id"])
+			if not plant.routes.has(str(r["id"])) and plant.company_problem(what) == "":
+				# Como para una puerta: si alcanza, la compra; si no, sigue comprando lo que cuesta menos de lo que falta.
+				goal = plant.company_cost(what)
+				if money >= goal:
+					return {"kind": "company", "what": what, "cost": goal, "label": what}
+				break
 	if goal > 0.0 and not options.is_empty():
 		var missing := goal - money
 		# Fase 15: para la flota y la exportadora (muy caras) ahorra de verdad: solo compras chicas mientras junta.
