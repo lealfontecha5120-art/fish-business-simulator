@@ -57,7 +57,20 @@
   la finca, el texto sí crece con la opción (lo prueba `tests/fase15_tests.gd`, que cambia la escala y mide la
   oficina).
 
-## 1920×1080 (inglés al 120 % y al 100 %, y las demás combinaciones a medida que salen)
+## 1920×1080 (las cuatro combinaciones: español e inglés, al 100 y al 120 %)
 - Todo cabe con espacio de sobra (los paneles quedan proporcionalmente más chicos que a 1280×800). No aparece nada que
   no estuviera ya a 1280×800: la plata sin separador de miles, el fin de la demo con "16 logros", las listas largas de
   la oficina y el resumen, y los letreros flotantes que se cortan en el borde.
+- Español al 100 % (menús, pescadería, casa, finca, oficina, libreta y resumen de la empresa): igual. En la finca, la
+  franja de "Prueba rápida (F6)" sale porque la herramienta usa ese modo; en el juego normal no está.
+
+## Las herramientas de pocas capturas (1280×800 en inglés al 120 % y 1920×1080 en español al 100 %)
+Obra del local, modo construir, finca, modo moderador, comodidad, variedad, eventos, temporadas, trabajo y
+accesibilidad.
+- Todo cabe: la obra con su tablero y su minijuego, el modo construir (también "no cabe" y el teclado), el mapa, los
+  empleados con sus órdenes, el mayorista con "repetir el último pedido", la pausa y el panel del moderador.
+- Los subtítulos de los sonidos ("[Whistle: a thief!]", "[Phone ringing]") y los colores para daltonismo se ven.
+- Nuevo, menor: en `capture_events`, el letrero "CHEAP FISH!" del vendedor rival queda tapado en parte por un poste
+  (depende de dónde se pare el jugador). En `capture_seasons`, la Feria y la Semana Santa encuadran la esquina de una
+  pared y casi no se ve la decoración: es de la herramienta de capturas, no del juego (la Fase 20 la vuelve a encuadrar
+  si esas capturas van a la tienda).
