@@ -4,15 +4,17 @@
 > próxima sesión lo lee en la rama `fase-N` con el N más alto y sigue exactamente desde "Siguiente paso".
 
 ## Dónde va
-- **Fase y paso**: Fase 17 (beta congelada y auditoría), Pasos 0 a 3 hechos; el Paso 4 (corridas largas) está corriendo.
+- **Fase y paso**: Fase 17 (beta congelada y auditoría): Pasos 0 a 3 y 6 hechos; los Pasos 4 y 5 (corridas largas y capturas) están corriendo o a medias.
 - **Ojo**: otra sesión de Claude subió a `fase-17` el estilo caricatura de los pescados (commit `c09d6b3`, ahora el
   Paso 1, D-312). Se unió con este trabajo (merge, sin forzar nada). Antes de subir, siempre `git fetch` y, si la
   rama remota avanzó, `git merge origin/fase-N` (nunca `push --force`).
 - **Rama**: `fase-17` (sale de `fase-16`).
 - **Último commit**: el de este archivo (ver `git log -1` en `fase-17`).
-- **La Fase 16** (versión 1.0) está en su **revisión independiente, ronda 2**: la ronda 1 no pasó y sus diez
-  hallazgos se corrigieron en `fase-16` (commits `71bb40c` y `598589c`, decisión D-311). Si la ronda 2 encuentra algo,
-  se corrige en `fase-16` y se une a `fase-17` con `git merge fase-16`. Cuando pase, la hoja de ruta marca la 16 con ✅.
+- **La Fase 16** (versión 1.0) está en su **revisión independiente, ronda 3** (la última): las rondas 1 y 2 no
+  pasaron y sus hallazgos se corrigieron en `fase-16` (D-311 y D-314; último commit `894e217`, ya unido a `fase-17`).
+  Si la ronda 3 encuentra algo, se corrige en `fase-16` y se une con `git merge fase-16`; si queda algo medio sin
+  arreglar después de la ronda 3, se anota por qué y se sigue (regla de las 3 vueltas). Cuando cierre, la hoja de ruta
+  marca la 16 con ✅.
 
 ## Hecho
 - Fase 16: Pasos 1 a 7, la ronda 1 de la revisión con sus arreglos y la partida completa del segundo acto con el
@@ -24,6 +26,10 @@
   de que cargan las 21 partidas de las Fases 10 a 16.
 - Fase 17, Paso 3: los seis perfiles (`tests/perfiles.gd`) y su registro (`tests/registro_perfil.gd`) en los tres
   robots; la primera hora de cuatro perfiles en `docs/beta/perfiles/primera_hora/`.
+- Fase 17, Paso 6: las 140 decisiones revisadas (`docs/beta/decisiones/`; ninguna "por aprobar" en DECISIONES.md).
+- Notas de trabajo para la lista de problemas, en `docs/beta/notas/`: lo que vi en las capturas (`revision_visual.md`),
+  lo que muestran los perfiles (`perfiles.md`; lo más grave: la plata puede quedar negativa y sin salida, y la novata
+  cae en un pozo de reputación 0) y lo que dejaron las decisiones (`decisiones.md`).
 
 ## Falta (Fase 17)
 1. Paso 3: los seis perfiles de jugador sintético sobre `tests/bot_primera_hora`, `bot_campaign` y `bot_tycoon`.
