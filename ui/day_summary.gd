@@ -477,7 +477,8 @@ static func reputation_reason(s: Dictionary) -> String:
 	var b := GameState.balance
 	var causes := [
 		["lost", int(s.get("lost", 0)) * -b.rep_lost_customer, "SUMMARY_REP_WHY_LOST"],
-		["too_expensive", int(s.get("too_expensive", 0)) * -b.rep_too_expensive, "SUMMARY_REP_WHY_EXPENSIVE"],
+		# Fase 19 (D-332): lo que de verdad bajó (solo los primeros de cada especie en el día quitan reputación).
+		["too_expensive", float(s.get("too_expensive_rep", int(s.get("too_expensive", 0)) * -b.rep_too_expensive)), "SUMMARY_REP_WHY_EXPENSIVE"],
 		["bad_fish", int(s.get("bad_fish", 0)) * -b.rep_bad_fish, "SUMMARY_REP_WHY_BAD_FISH"],
 		["deliveries_lost", int(s.get("deliveries_lost", 0)) * -b.rep_delivery_expired, "SUMMARY_REP_WHY_DELIVERIES"],
 	]

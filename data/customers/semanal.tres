@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = "semanal"
+first_day = 3
 name_key = "CTYPE_SEMANAL"
 color = Color(0.35, 0.6, 0.45, 1)
 hat = 3

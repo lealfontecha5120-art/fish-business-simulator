@@ -287,6 +287,7 @@ func new_game() -> void:
 func start_day() -> void:
 	time_minutes = balance.day_start_hour * 60.0
 	stats = _empty_stats()
+	expensive_today.clear()
 	day_flow_bonus = 1.0
 	day_price_factor = 1.0
 	_apply_wholesale_prices()
@@ -463,7 +464,7 @@ func _sell_cart_before_travel() -> void:
 func _empty_stats() -> Dictionary:
 	return {
 		"revenue": 0.0, "tips": 0.0, "fish_cost": 0.0, "ice_cost": 0.0, "permit": 0.0, "fines": 0.0,
-		"served": 0, "lost": 0, "too_expensive": 0, "bad_fish": 0, "kg_sold": 0.0,
+		"served": 0, "lost": 0, "too_expensive": 0, "too_expensive_rep": 0.0, "bad_fish": 0, "kg_sold": 0.0,
 		"stolen": 0, "discarded": 0, "haggles": 0, "napas": 0, "materials": 0.0, "reno_rewards": 0.0,
 		"reno_start": renovation_progress(activity) if activity_mode == "renovate" else 0.0, "reputation_start": reputation,
 		"wages": 0.0, "staff_hiring": 0.0, "assistant_served": 0, "cleaner_cleaned": 0,
@@ -789,6 +790,26 @@ var loan_debt := 0.0
 ## Fase 18 (revisión del jurado, ronda 2): la mañana después de un préstamo de noche, la plata del préstamo es para
 ## pescado (antes se iba en sueldos). No se guarda en la partida: solo vale entre la noche y la mañana siguiente.
 var _loan_for_fish := false
+
+
+## Fase 19 (P-01, D-332): cuántos clientes dijeron hoy "¡qué caro!" de cada especie. No se guarda: es del día.
+var expensive_today: Dictionary = {}
+
+
+## Un cliente no compró porque le pareció caro. Solo los primeros `rep_too_expensive_max_per_species` de cada especie
+## en el día bajan la reputación (el barrio ya sabe que ese pescado está caro; antes, un precio mal puesto quitaba
+## hasta 0,9 en un día); con el último de esos, un aviso con el precio que tiene y el de siempre.
+func on_too_expensive(species_id: String) -> void:
+	stats["too_expensive"] = int(stats.get("too_expensive", 0)) + 1
+	var n := int(expensive_today.get(species_id, 0)) + 1
+	expensive_today[species_id] = n
+	var limit := balance.rep_too_expensive_max_per_species
+	if limit <= 0 or n <= limit:
+		change_reputation(balance.rep_too_expensive)
+		stats["too_expensive_rep"] = float(stats.get("too_expensive_rep", 0.0)) - balance.rep_too_expensive
+	if n == limit and get_species(species_id):
+		report(tr("NOTICE_PRICE_TOO_HIGH") % [tr(get_species(species_id).name_key), n,
+			format_money(get_sell_price(species_id)), format_money(get_reference_price(species_id))])
 
 
 ## Paga los sueldos uno por uno: primero el ayudante, después el domiciliario y al final el aseador (antes, en el orden

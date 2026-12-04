@@ -15,6 +15,9 @@ enum Hat { NONE, CAP, CHEF, SUN_HAT, SCARF }
 @export var model_scenes: Array[PackedScene] = []
 @export var hat_color := Color(1, 1, 1)
 
+## Fase 19 (P-02, D-333): desde qué día de la partida llega este tipo de cliente. Los clientes nuevos llegan de a uno en
+## los primeros días (antes llegaban los seis el primer día): cada uno trae su manera de comprar, de a una por vez.
+@export var first_day := 1
 @export_group("Comportamiento")
 ## Multiplica la paciencia base.
 @export var patience_multiplier := 1.0

@@ -51,15 +51,15 @@ que le falta: siempre hay una mejora para comprar.
 
 | Llegada | Jugador | L2 | Nave | L3 | L4 | Planta | L5 | L6 | Complejo | L7 | L8 | Surtidor | Jefe | Mejor día | Pedidos | Mayor espera |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Con pocos ahorros | Rápido | 4 | 11 | 13 | 21 | 29 | 30 | 39 | 48 | 49 | 55 | 22 | 48 | $7688696.88 | 51 | 2.7 días |
-| Con pocos ahorros | Normal | 4 | 12 | 13 | 21 | 29 | 30 | 39 | 48 | 49 | 55 | 22 | 48 | $7689508.76 | 51 | 2.7 días |
-| Con pocos ahorros | Lento | 4 | 12 | 13 | 21 | 29 | 31 | 40 | 48 | 49 | 55 | 31 | 49 | $7572146.24 | 51 | 2.8 días |
-| Típica | Rápido | 3 | 11 | 12 | 21 | 29 | 30 | 39 | 48 | 49 | 55 | 14 | 48 | $7759995.91 | 51 | 2.8 días |
-| Típica | Normal | 3 | 11 | 12 | 21 | 28 | 29 | 38 | 47 | 49 | 54 | 13 | 48 | $7877343.04 | 52 | 2.7 días |
-| Típica | Lento | 4 | 11 | 12 | 21 | 29 | 30 | 39 | 48 | 49 | 55 | 14 | 48 | $7639927.33 | 51 | 2.8 días |
-| Con muchos ahorros | Rápido | 3 | 11 | 12 | 20 | 28 | 29 | 38 | 47 | 48 | 54 | 30 | 47 | $7788215.72 | 52 | 2.7 días |
-| Con muchos ahorros | Normal | 3 | 11 | 12 | 20 | 29 | 30 | 39 | 47 | 48 | 54 | 21 | 48 | $7618406.16 | 51 | 2.8 días |
-| Con muchos ahorros | Lento | 3 | 11 | 12 | 21 | 29 | 30 | 39 | 48 | 48 | 54 | 30 | 48 | $7658930.08 | 51 | 2.8 días |
+| Con pocos ahorros | Rápido | 4 | 11 | 13 | 21 | 29 | 30 | 39 | 48 | 49 | 55 | 22 | 48 | $8570061.03 | 51 | 1.8 días |
+| Con pocos ahorros | Normal | 4 | 12 | 13 | 21 | 29 | 30 | 39 | 48 | 49 | 55 | 22 | 48 | $8420428.54 | 51 | 1.7 días |
+| Con pocos ahorros | Lento | 4 | 12 | 13 | 21 | 29 | 31 | 40 | 48 | 49 | 55 | 31 | 49 | $7929288.46 | 51 | 1.8 días |
+| Típica | Rápido | 3 | 11 | 12 | 21 | 29 | 30 | 39 | 48 | 49 | 55 | 14 | 48 | $8200783.86 | 51 | 1.8 días |
+| Típica | Normal | 3 | 11 | 12 | 21 | 28 | 29 | 38 | 47 | 49 | 54 | 13 | 48 | $8352174.68 | 52 | 1.8 días |
+| Típica | Lento | 4 | 11 | 12 | 21 | 29 | 30 | 39 | 48 | 49 | 55 | 14 | 48 | $8106616.68 | 51 | 1.8 días |
+| Con muchos ahorros | Rápido | 3 | 11 | 12 | 20 | 28 | 29 | 38 | 47 | 48 | 54 | 30 | 47 | $8364610.19 | 52 | 1.8 días |
+| Con muchos ahorros | Normal | 3 | 11 | 12 | 20 | 29 | 30 | 39 | 47 | 48 | 54 | 21 | 48 | $8456162.91 | 51 | 1.8 días |
+| Con muchos ahorros | Lento | 3 | 11 | 12 | 21 | 29 | 30 | 39 | 48 | 48 | 54 | 30 | 48 | $8612774.48 | 51 | 1.8 días |
 
 (El día de la finca en que pasó; "—" si no llegó.)
 
@@ -67,13 +67,13 @@ que le falta: siempre hay una mejora para comprar.
 
 | Llegada | Día 10 | Día 20 | Día 30 | Día 40 | Día 50 | Día 60 | Día 70 | Día 80 |
 |---|---|---|---|---|---|---|---|---|
-| Con pocos ahorros | $13536.60 | $40885.41 | $105711.89 | $400878.14 | $1494964.98 | $3952490.57 | $5700652.20 | $7429840.42 |
-| Típica | $13792.80 | $40976.91 | $158184.43 | $426684.23 | $1578272.09 | $4017826.33 | $5905404.20 | $7761749.52 |
-| Con muchos ahorros | $13785.60 | $41420.96 | $111668.93 | $425603.73 | $1556596.27 | $3886445.80 | $5712052.75 | $7618406.16 |
+| Con pocos ahorros | $13536.60 | $40885.41 | $105711.89 | $400878.14 | $1494964.98 | $4008146.98 | $6199921.82 | $8420428.54 |
+| Típica | $13792.80 | $40976.91 | $158184.43 | $426684.23 | $1578272.09 | $4102928.47 | $6736672.66 | $8352174.68 |
+| Con muchos ahorros | $13785.60 | $41420.96 | $111668.93 | $425603.73 | $1556596.27 | $3906787.40 | $6376549.25 | $8456162.91 |
 
 ## La mayor empresa de Noruega (Fase 15)
 
-La flota y la acuicultura $6000000.00, la exportadora $15000000.00; el final, con la exportadora, un día de $7500000.00 de ganancia. Socios =
+La flota y la acuicultura $4000000.00, la exportadora $9000000.00; el final, con la exportadora, un día de $7500000.00 de ganancia. Socios =
 raíz de (ganancia total ÷ $63000.00), +2 % cada uno al precio de cada caja. Llegada típica y jugador normal (que para
 la flota y la exportadora ahorra: solo compras chicas mientras junta).
 
@@ -85,7 +85,7 @@ regalo de la primera venta: la segunda partida suma lo que ganó la primera hast
 
 | Partida | Socios al empezar | L8 | Complejo | Flota | Exportadora | Final | Socios al llegar al complejo | Mejor día |
 |---|---|---|---|---|---|---|---|---|
-| Primera | 0 | 54 | 47 | 59 | 69 | 78 | 10 | $9811686.34 |
-| Segunda (vendió en el complejo) | 12 | 44 | 39 | 48 | 56 | 58 | 14 | $16092155.02 |
-| Segunda (vendió al final) | 51 | 27 | 24 | 30 | 35 | 35 | 51 | $29735911.94 |
+| Primera | 0 | 54 | 47 | 56 | 63 | 79 | 10 | $11315231.54 |
+| Segunda (vendió en el complejo) | 12 | 44 | 39 | 46 | 51 | 63 | 14 | $16268036.78 |
+| Segunda (vendió al final) | 53 | 27 | 23 | 28 | 31 | 39 | 53 | $29959794.12 |
 

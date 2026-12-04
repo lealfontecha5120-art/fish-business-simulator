@@ -542,10 +542,15 @@ func _burst(at: Vector3, color: Color, amount: int) -> CPUParticles3D:
 func on_manual_tray_done(station: PlantStation) -> void:
 	# Fase 19 (aspecto 3): la bandeja terminada salta y suelta chispitas; la caja empacada suena a empaque y brilla
 	# dorada (antes solo sonaba "place").
+	# Jurado de sensación (Fase 19): terminar suena y se ve distinto de cada golpe de trabajo. Suena el "listo" de la
+	# tabla del primer acto, más agudo en cada estación de la banda (como cada paso de la tabla), y salen más chispas y
+	# más claras; la caja empacada suena a empaque y a "listo".
 	var packed := station.station_key() == "ST_PACKING"
-	Audio.play("pack" if packed else "place", -3.0 if packed else -6.0)
-	_burst(station.global_position + Vector3(0, 1.1, 0), Palette.color("dorado_moneda") if packed else _station_feel(station)[1],
-		18 if packed else 12)
+	if packed:
+		Audio.play("pack", -3.0)
+	Audio.play("done" if packed else "step", -5.0, 0.02, 0.05, 1.0 + 0.08 * station.index)
+	var color: Color = Palette.color("dorado_moneda") if packed else (_station_feel(station)[1] as Color).lerp(Color.WHITE, 0.45)
+	_burst(station.global_position + Vector3(0, 1.1, 0), color, 20 if packed else 16)
 	if station.line < line_views.size():
 		line_views[station.line].bump_station(station.index, 1.6)
 		# La caja empacada desaparece de la banda: lo que salta es el letrero del cuarto frío, adonde llega.

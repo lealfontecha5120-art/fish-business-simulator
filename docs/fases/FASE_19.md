@@ -60,7 +60,28 @@
 | Primer acto (Fase 17, 120 días; no terminó el acto) | 22:59 h (día 120) | 6 (recontados) | 400 min (registro) · 183 min (robot) | Sí: reputación cerca de 0 y días sin plata para pescado (40 atascos vendiendo) |
 | Segundo acto (Fase 17, 90 días en la finca) | 17:16 h (final el día 137) | 11 | 206 min (de la flota a la exportadora) | No |
 
-(Se completa con la corrida de la novata con el código de la Fase 18.)
+Con el registro nuevo (que cuenta también la primera vez de cada evento, temporada y tipo de cliente), 120 días del
+primer acto, la novata simulada (12 s por pescado, 20 % de cortes y precios mal):
+
+| Vuelta | Tramos de más de 20 min | De más de 30 min (suman) | El más largo | Novedades | Atendidos / perdidos por día | Al día 120 |
+|---|---|---|---|---|---|---|
+| Antes (código de la Fase 18) | 9 | 6 (1.219 min) | 664 min | 26 | 6,6 / 3,4 | Reputación 0,00, $13; solo la primera mejora (día 41) |
+| Primera vuelta (Pasos 1 a 6) | 10 | 9 (1.281 min) | 733 min | 26 | 7,1 / 4,9 | Reputación 0,66, $5; solo la primera mejora (día 39) |
+
+**Por qué no alcanzó la primera vuelta**: la novata atiende a 1 cliente cada 50 a 60 s (12 s por cada movimiento, más ir
+al mayorista y repetir 1 de cada 5 cortes). Con la paciencia de siempre (70 s) se le iba casi 1 de cada 3 clientes y la
+reputación se quedaba en 1,5; la plaza pide 3,5 y el local 3. Nunca pasó de la primera mejora: de ahí los tramos de
+horas sin nada nuevo. Bajar lo que quita cada cliente perdido (D-325) no bastaba, porque con más reputación llega más
+gente y se vuelven a ir.
+
+**Segunda vuelta (D-331)**: quien llega a una fila con gente adelante espera un 50 % más por persona. Prueba de 25 días
+(misma semilla de perfil, días distintos por azar):
+
+| Paciencia extra por persona en la fila | Atendidos / perdidos por día | Reputación al día 25 | Primera mejora | Plaza |
+|---|---|---|---|---|
+| 0 (como antes) | 7,6 / 5,1 | 0,93 | — | — |
+| **0,5 (la elegida)** | **10,4 / 0,9** | **3,80** | **día 9** | **día 24** |
+| 1,0 | 10,8 / 0,5 | 4,3 | día 4 | día 9 (demasiado fácil para quien se equivoca en 1 de cada 5) |
 
 ## Lo hecho
 

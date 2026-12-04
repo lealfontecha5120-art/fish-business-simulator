@@ -85,6 +85,8 @@ extends Resource
 @export var rep_recovery_share := 0.1
 @export var rep_bad_fish := -0.3
 @export var rep_too_expensive := -0.02
+## Fase 19 (P-01, D-332): en un día, solo los primeros de cada especie que dicen "¡qué caro!" bajan la reputación (0 = todos).
+@export var rep_too_expensive_max_per_species := 3
 @export var rep_haggle_accept := 0.02
 ## Ñapa (limones y cilantro de regalo) al regatear.
 @export var rep_napa := 0.05

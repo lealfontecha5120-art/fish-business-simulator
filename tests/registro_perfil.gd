@@ -162,6 +162,9 @@ func _watch() -> void:
 		_novel_value("Etapa %d" % GameState.plant.stage, "stage_%d" % GameState.plant.stage)
 		_novel_value("Líneas abiertas: %d" % GameState.plant.open_lines(), "lines_%d" % GameState.plant.open_lines())
 		_novel_value("Libreta: %d entradas" % GameState.plant.notebook.size(), "notebook_%d" % (GameState.plant.notebook.size() / 4))
+		# Fase 19: cada ruta de exportación que se abre es algo nuevo, como una línea (un destino y un barco nuevos).
+		if not GameState.plant.routes.is_empty():
+			_novel_value("Rutas de exportación: %d" % GameState.plant.routes.size(), "routes_%d" % GameState.plant.routes.size())
 	if not is_equal_approx(GameState.money, _money):
 		_money = GameState.money
 		progress()

@@ -24,6 +24,7 @@ var tool := Tool.NONE
 ## 0 = escondidas, 1 = en su sitio (sube desde abajo de la pantalla).
 var _shown := 0.0
 var _phase := 0.0
+var _working := false
 var _right: Node3D
 var _left: Node3D
 var _tools := {}
@@ -49,15 +50,9 @@ static func tool_for(target: Object) -> Tool:
 	if target == null:
 		return Tool.NONE
 	if target is CuttingBoard:
-		match (target as CuttingBoard).get_current_step():
-			FishOrder.Step.SCALE:
-				return Tool.SCALER
-			FishOrder.Step.STEAKS:
-				return Tool.CLEAVER
-			FishOrder.Step.PACK:
-				return Tool.PAPER
-			_:
-				return Tool.KNIFE
+		return tool_for_step((target as CuttingBoard).get_current_step())
+	if target is PlantStation:
+		return tool_for_station((target as PlantStation).station_key())
 	if target is RenoPaintPanel:
 		return Tool.ROLLER
 	if target is RenoObject:
@@ -77,12 +72,17 @@ func _process(delta: float) -> void:
 	var hidden := player.third_person or not get_tree().get_nodes_in_group("photo_mode_on").is_empty()
 	var want := tool_for(working) if not hidden else Tool.NONE
 	if want != Tool.NONE:
+		if want != tool or not _working:
+			# Al empezar a trabajar, la mano arranca en el golpe: el primer sonido suena de una vez (Fase 19) y cae con
+			# la herramienta abajo; después los dos van al mismo ritmo (FpHands.strokes_per_second).
+			_phase = PI
 		if want != tool:
 			_set_tool(want)
 		_shown = minf(1.0, _shown + delta * FADE_SPEED)
 		_phase += delta * _rate(tool) * speed_factor(tool)
 	else:
 		_shown = maxf(0.0, _shown - delta * FADE_SPEED)
+	_working = want != Tool.NONE
 	visible = _shown > 0.0
 	if visible:
 		_reach = lerpf(_reach, _wall_reach(), clampf(delta * 12.0, 0.0, 1.0))
@@ -112,6 +112,40 @@ func _set_tool(t: Tool) -> void:
 
 
 ## Con mejores herramientas las manos van más rápido (como el trabajo; cansado, más lento). Fase 12, Paso 3.
+## La herramienta de cada paso de la tabla.
+static func tool_for_step(step: int) -> Tool:
+	match step:
+		FishOrder.Step.SCALE:
+			return Tool.SCALER
+		FishOrder.Step.STEAKS:
+			return Tool.CLEAVER
+		FishOrder.Step.PACK:
+			return Tool.PAPER
+	return Tool.KNIFE
+
+
+## Fase 19 (jurado de sensación): en la finca, la herramienta de cada estación (antes, la esponja en todas). Limpiar el
+## pescado va con el escamador (D-328), lavar con la esponja, eviscerar y filetear con el cuchillo, cortar con la macheta
+## y lo demás (empacar, congelar, los rayos X) con las manos y el papel.
+static func tool_for_station(key: String) -> Tool:
+	match key:
+		"ST_RECEPTION", "ST_GRADING":
+			return Tool.SCALER
+		"ST_WASHING", "ST_TANKS":
+			return Tool.SPONGE
+		"ST_GUTTING", "ST_FILLETING":
+			return Tool.KNIFE
+		"ST_CUTTING", "ST_SPLITTING", "ST_LEGS":
+			return Tool.CLEAVER
+	return Tool.PAPER
+
+
+## Golpes por segundo de cada herramienta (a la velocidad de siempre): el sonido del trabajo va a este ritmo, para
+## que caiga con la mano (el jurado: la tabla sonaba 2,9 veces por segundo y la macheta bajaba 1,6).
+static func strokes_per_second(t: Tool) -> float:
+	return _rate(t) / TAU
+
+
 static func speed_factor(t: Tool) -> float:
 	var effect := ""
 	match t:

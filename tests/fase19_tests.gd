@@ -14,6 +14,9 @@ func run() -> void:
 	print("== Pruebas de la Fase 19 ==")
 	_test_reputation_pit()
 	await _test_patience_line()
+	_test_expensive_cap()
+	await _test_customer_types_by_day()
+	_test_mission_ladder()
 	_test_pacing_prices()
 	_test_final_needs_routes()
 	await _test_busy_zone()
@@ -22,6 +25,7 @@ func run() -> void:
 	await _test_feel_act1()
 	await _test_feel_act2()
 	_print_feel_table()
+	await _test_feel_jury()
 
 
 ## P-01: un cliente cansado quita la mitad que antes; de noche, una reputación baja se recupera un poco; y la misión
@@ -81,6 +85,116 @@ func _test_patience_line() -> void:
 		"el tercero, %.0f s (con dos adelante)" % made[2].max_patience)
 	check(is_equal_approx(made[2].patience, made[2].max_patience), "y empieza con toda su paciencia")
 	await _close_site(site)
+
+
+## P-01 (D-332): en un día, solo los 3 primeros "¡qué caro!" de cada especie bajan la reputación (un precio mal puesto
+## quitaba hasta 0,9 en un día a la novata simulada); con el tercero, un aviso con el precio que tiene y el de siempre.
+func _test_expensive_cap() -> void:
+	print("-- Fase 19: un precio caro baja la reputación pocas veces por día")
+	var b := GameState.balance
+	var limit := b.rep_too_expensive_max_per_species
+	check(limit == 3, "solo los 3 primeros de cada especie en el día bajan la reputación")
+	GameState.new_game()
+	GameState.start_day()
+	GameState.reputation = 3.0
+	var notices: Array[String] = []
+	var grab := func(t: String) -> void: notices.append(t)
+	GameState.notify.connect(grab)
+	for i in 10:
+		GameState.on_too_expensive("mojarra")
+	GameState.notify.disconnect(grab)
+	check(is_equal_approx(GameState.reputation, 3.0 + limit * b.rep_too_expensive),
+		"a 10 clientes les pareció cara la mojarra: la reputación baja solo por 3 (queda en %.2f)" % GameState.reputation)
+	check(int(GameState.stats["too_expensive"]) == 10, "el resumen los cuenta a todos (10)")
+	check(is_equal_approx(float(GameState.stats["too_expensive_rep"]), -limit * b.rep_too_expensive), "y guarda lo que de verdad bajó (0,06)")
+	var mojarra := tr(GameState.get_species("mojarra").name_key)
+	check(notices.size() == 1 and notices[0].contains(mojarra) and notices[0].contains(GameState.format_money(GameState.get_reference_price("mojarra"))),
+		"con el tercero, un solo aviso con el precio de siempre (%s)" % (notices[0] if not notices.is_empty() else "ninguno"))
+	GameState.on_too_expensive("bocachico")
+	check(is_equal_approx(GameState.reputation, 3.0 + (limit + 1) * b.rep_too_expensive), "otra especie cuenta aparte")
+	# El resumen: con 43 "caro" (0,06 de verdad) y 5 clientes cansados (0,25), la culpa es de la espera, no del precio.
+	var s := {"reputation_start": 3.0, "reputation": 2.65, "lost": 5, "too_expensive": 43, "too_expensive_rep": 0.06, "bad_fish": 0,
+		"deliveries_lost": 0}
+	check(DaySummary.reputation_reason(s) == Settings.key_text(tr("SUMMARY_REP_WHY_LOST") % 5),
+		"el resumen culpa a lo que de verdad bajó la reputación (los clientes cansados, no los 43 \"caro\")")
+	GameState.start_day()
+	GameState.on_too_expensive("mojarra")
+	check(is_equal_approx(GameState.reputation, 3.0 + (limit + 2) * b.rep_too_expensive), "al otro día vuelve a contar desde cero")
+	GameState.new_game()
+
+
+## P-02 (D-333): los tipos de cliente llegan de a uno en los primeros días (antes llegaban los seis el primer día y se
+## gastaban juntos; ahora cada uno trae su manera de comprar en su momento).
+func _test_customer_types_by_day() -> void:
+	print("-- Fase 19: los clientes nuevos llegan de a uno")
+	var site := await _open_site("barrio")
+	var firsts := {"semanal": 3, "regateador": 4, "exigente": 6, "turista": 8, "restaurantero": 10}
+	for id: String in firsts:
+		check(GameState.get_customer_type(id).first_day == firsts[id], "%s llega desde el día %d" % [id, firsts[id]])
+	GameState.day = 1
+	var seen := {}
+	for i in 400:
+		seen[site.spawner.pick_customer_type().id] = true
+	check(seen.has("habitual") and not seen.has("regateador") and not seen.has("turista") and not seen.has("restaurantero"),
+		"el día 1 solo llegan los de siempre (%s)" % ", ".join(seen.keys()))
+	GameState.day = 12
+	seen.clear()
+	for i in 1500:
+		seen[site.spawner.pick_customer_type().id] = true
+	check(seen.has("regateador") and seen.has("turista") and seen.has("exigente") and seen.has("restaurantero"),
+		"el día 12 ya llegan todos los del barrio (%s)" % ", ".join(seen.keys()))
+	await _close_site(site)
+	GameState.new_game()
+
+
+## P-02 y P-65 (D-334): metas chicas donde la novata simulada pasaba más de media hora sin nada nuevo: en el primer
+## acto, una escalera de ventas (pescados, clientes y kilos); en el segundo, cajas a mitad de cada etapa.
+func _test_mission_ladder() -> void:
+	print("-- Fase 19: las metas chicas")
+	var orders := {}
+	var repeated := false
+	for m in GameState.missions:
+		repeated = repeated or orders.has(m.order)
+		orders[m.order] = m.id
+	check(not repeated, "ninguna misión repite su orden")
+	var ladder1 := ["fish_150", "served_200", "kg_250", "fish_500", "kg_400", "served_600", "fish_750", "kg_600"]
+	var ladder2 := ["plant_boxes_3000", "plant_boxes_4500", "plant_boxes_7000", "plant_boxes_8500", "plant_boxes_13000",
+		"plant_boxes_20000", "plant_boxes_28000", "plant_boxes_35000", "plant_boxes_40000"]
+	var ok := true
+	for id: String in ladder1 + ladder2:
+		var m: GoalData = null
+		for g in GameState.missions:
+			if g.id == id:
+				m = g
+		ok = ok and m != null and m.kind == GoalData.Kind.STAT and m.target > 0.0 and tr(m.title_key) != m.title_key \
+			and tr(m.description_key) != m.description_key and m.act == (1 if ladder1.has(id) else 2)
+	check(ok, "las %d metas nuevas tienen su estadística, su meta y sus textos" % (ladder1.size() + ladder2.size()))
+	# Se cumplen solas al llegar a la cifra (en cualquier orden) y pagan su premio.
+	GameState.new_game()
+	GameState.lifetime["fish_sold"] = 150
+	var before := GameState.money
+	GameState.check_goals()
+	check(GameState.missions_done.has("fish_150") and GameState.money > before, "al vender 150 pescados se cumple y paga")
+	# Van al final de la lista: nunca tapan en el HUD la misión que guía (la plaza, el local, la etapa que sigue).
+	GameState.new_game()
+	GameState.enter_plant_directly()
+	for m in GameState.missions:
+		if m.act == 2 and m.order <= 1100:
+			GameState.missions_done.append(m.id)
+	check(GameState.next_mission() != null and GameState.next_mission().id == "plant_forklift",
+		"en la finca, después de la tercera línea la guía sigue siendo el montacargas (las cajas no la tapan)")
+	var last_guide := 0
+	var first_small := 100000
+	for m in GameState.missions:
+		if m.act != 2:
+			continue
+		if ladder2.has(m.id):
+			first_small = mini(first_small, m.order)
+		else:
+			last_guide = maxi(last_guide, m.order)
+	check(first_small > last_guide, "las cajas van después de todas las misiones que guían el segundo acto")
+	GameState.game_active = false
+	GameState.new_game()
 
 
 func _open_site(zone: String) -> WorkSite:
@@ -310,6 +424,16 @@ func _test_feel_act1() -> void:
 				board._process(0.0)
 				_report(label + ", al trabajar", not Audio.played.is_empty(), working and board.particles.emitting,
 					absf(fish._bounce.amount) > 0.001)
+				if seen.size() == 1:
+					# A más de 60 FPS hay cuadros dibujados sin paso de física en medio: no cuentan como soltar el clic
+					# (el jurado: el golpe sonaba en cada paso de física, 20 veces por segundo).
+					_reset_feel()
+					board._process(0.0)
+					board._process(0.0)
+					board._physics_process(1.0 / 60.0)
+					board.work(1.0 / 60.0)
+					check(Audio.played.is_empty() and board.particles.emitting,
+						"a más de 60 FPS, el golpe no se repite en el paso siguiente y las virutas siguen saliendo")
 				_reset_feel()
 				var before := _particles_of(board)
 				board.work(board.step_duration(step) * 1.01)
@@ -380,6 +504,15 @@ func _test_feel_act2() -> void:
 	var before := _particles_of(site)
 	station.work(0.02)
 	_report("Trabajar una estación a mano (finca)", not Audio.played.is_empty(), _new_particles(site, before), v0._bumps.has(0))
+	# A más de 60 FPS: cuadros dibujados sin paso de física en medio no son un clic nuevo (no suelta otra tanda).
+	_reset_feel()
+	station._process(0.0)
+	station._process(0.0)
+	station._physics_process(1.0 / 60.0)
+	var mid := _particles_of(site)
+	station.work(1.0 / 60.0)
+	check(Audio.played.is_empty() and not _new_particles(site, mid),
+		"a más de 60 FPS, la estación no vuelve a sonar ni a soltar chispas en el paso siguiente")
 	var done := false
 	for i in 80:
 		if not station.needs_work():
@@ -391,7 +524,7 @@ func _test_feel_act2() -> void:
 		station.work(0.1)
 		if not station.needs_work():
 			done = true
-			_report("Terminar una bandeja a mano (finca)", Audio.played.has("place"), _new_particles(site, before),
+			_report("Terminar una bandeja a mano (finca)", Audio.played.has("step"), _new_particles(site, before),
 				v0._bumps.has(0) and float((v0._bumps[0] as Vector2).y) > 1.0)
 			break
 	check(done, "la estación de recepción se termina a mano")
@@ -400,7 +533,7 @@ func _test_feel_act2() -> void:
 	before = _particles_of(site)
 	v0._bumps.clear()
 	site.on_manual_tray_done(packing)
-	_report("Empacar la caja (finca)", Audio.played.has("pack"), _new_particles(site, before),
+	_report("Empacar la caja (finca)", Audio.played.has("pack") and Audio.played.has("done"), _new_particles(site, before),
 		v0._bumps.has(4) and v0.cold_label.scale.x > 1.1)
 	_reset_feel()
 	before = _particles_of(site)
@@ -427,4 +560,48 @@ func _test_feel_act2() -> void:
 	get_tree().paused = false
 	site.queue_free()
 	await get_tree().process_frame
+	GameState.new_game()
+
+
+## Lo que pidió el jurado de sensación (ronda 1, nota 3 de 5): el golpe al ritmo de la mano, la herramienta de cada
+## estación de la finca, "menos movimiento" en los saltos nuevos y la plata del HUD que se nota al cobrar.
+func _test_feel_jury() -> void:
+	print("-- Fase 19: lo que pidió el jurado de sensación")
+	check(is_equal_approx(FpHands.strokes_per_second(FpHands.tool_for_step(FishOrder.Step.SCALE)), 3.0)
+		and is_equal_approx(FpHands.strokes_per_second(FpHands.tool_for_step(FishOrder.Step.STEAKS)), 1.6)
+		and is_equal_approx(FpHands.strokes_per_second(FpHands.tool_for_step(FishOrder.Step.GUT)), 1.2),
+		"el golpe de la tabla va al ritmo de la mano: escamar 3 por segundo, la macheta 1,6 y el cuchillo 1,2")
+	check(FpHands.tool_for_station("ST_GUTTING") == FpHands.Tool.KNIFE and FpHands.tool_for_station("ST_CUTTING") == FpHands.Tool.CLEAVER
+		and FpHands.tool_for_station("ST_WASHING") == FpHands.Tool.SPONGE and FpHands.tool_for_station("ST_RECEPTION") == FpHands.Tool.SCALER
+		and FpHands.tool_for_station("ST_PACKING") == FpHands.Tool.PAPER,
+		"en la finca la mano lleva la herramienta de la estación (antes, la esponja en todas)")
+	var site := await _open_site("barrio")
+	var board: CuttingBoard = site.board
+	site.cart.buy_fish(GameState.get_species("bocachico"))
+	site.player.interactor.grab(site.cart.get_fish()[0])
+	site.player.interactor.give_to(board)
+	var c: Customer = site.spawner.spawn_passerby(true, "habitual")
+	site.spawner.add_to_queue(c, FishOrder.new("bocachico", FishOrder.Prep.CLEAN))
+	await get_tree().process_frame
+	board._was_working = false
+	board._worked_this_frame = false
+	board.work(0.001)
+	var expected := 1.0 / (3.0 * board.speed_factor(FishOrder.Step.SCALE))
+	check(absf(board._sound_timer - expected) < 0.01, "al escamar, el siguiente golpe suena en %.2f s (con la mano)" % board._sound_timer)
+	# La plata del HUD se nota al cobrar.
+	var hud := site.hud
+	hud._shown_money = GameState.money
+	GameState.money += 5.0
+	hud._pulse_money()
+	check(hud._money.scale.x > 1.05 and hud._money.modulate != Color.WHITE, "al entrar plata, la cifra del HUD salta y se pone dorada")
+	# "Menos movimiento": los saltos nuevos son de un tercio.
+	var before := bool(Settings.get_value("reduce_motion"))
+	Settings.set_value("reduce_motion", true)
+	check(is_equal_approx(UIStyle.motion_scale(), 0.35), "con \"menos movimiento\", las tapas, bandejas y letreros saltan un tercio")
+	hud._shown_money = GameState.money
+	GameState.money += 5.0
+	hud._pulse_money()
+	check(hud._money.scale.x < 1.07 and hud._money.modulate != Color.WHITE, "y la plata del HUD casi no salta, pero sí se pone dorada")
+	Settings.set_value("reduce_motion", before)
+	await _close_site(site)
 	GameState.new_game()

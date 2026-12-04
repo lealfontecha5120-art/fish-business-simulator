@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GoalData" format=3]
+
+[ext_resource type="Script" path="res://data/goal_data.gd" id="1_goal"]
+
+[resource]
+script = ExtResource("1_goal")
+id = "fish_750"
+title_key = "MISSION_FISH_750"
+description_key = "MISSION_FISH_750_DESC"
+order = 297
+kind = 0
+stat = "fish_sold"
+target = 750.0
+target_id = ""
+reward = 45.0
+steam_api_name = ""

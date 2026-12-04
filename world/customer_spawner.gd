@@ -108,8 +108,15 @@ func pick_customer_type() -> CustomerType:
 	var weights_by_id: Dictionary = GameState.get_zone().customer_weights
 	var types := GameState.customer_types
 	# La temporada cambia quién llega (Paso 6: en Semana Santa, más familias que compran para la semana).
+	# Fase 19 (D-333): los tipos de cliente llegan de a uno en los primeros días (CustomerType.first_day).
 	var weights := types.map(func(t: CustomerType) -> float:
+		if GameState.day < t.first_day:
+			return 0.0
 		return float(weights_by_id.get(t.id, 0.0)) * GameState.season_customer_weight(t.id))
+	if weights.all(func(w: float) -> bool: return w <= 0.0):
+		# Una zona sin ninguno de los primeros (el modo moderador puede ir a cualquier zona el día 1): todos.
+		weights = types.map(func(t: CustomerType) -> float:
+			return float(weights_by_id.get(t.id, 0.0)) * GameState.season_customer_weight(t.id))
 	return types[Economy.weighted_index(weights)]
 
 
@@ -168,8 +175,7 @@ func on_customer_decide(c: Customer) -> void:
 	c.max_price_per_kg = GameState.get_reference_price(order.species_id) * tolerance
 	if GameState.get_sell_price(order.species_id) > c.max_price_per_kg:
 		c.say("CUSTOMER_TOO_EXPENSIVE")
-		GameState.stats["too_expensive"] += 1
-		GameState.change_reputation(b.rep_too_expensive)
+		GameState.on_too_expensive(order.species_id)
 		GameState.hint_once("too_expensive")
 		# Precios muy altos: la influenciadora lo cuenta en su reseña.
 		_influencer_review(c, -1)
@@ -356,15 +362,15 @@ func serve(c: Customer, fish: FishItem) -> bool:
 	var sale := Economy.compute_sale(GameState.get_sell_price(species.id), c.max_price_per_kg,
 		GameState.get_reference_price(species.id), fish.weight_kg, fish.freshness, wait_fraction, b)
 	if not sale.accepted:
-		GameState.change_reputation(sale.reputation)
 		_influencer_review(c, -1)
 		_wedding_lost(c, "WEDDING_LOST")
 		if sale.reason == "bad_fish":
+			GameState.change_reputation(sale.reputation)
 			GameState.stats["bad_fish"] += 1
 			_leave_queue(c, "CUSTOMER_BAD_FISH")
 			GameState.hint_once("bad_fish")
 		else:
-			GameState.stats["too_expensive"] += 1
+			GameState.on_too_expensive(species.id)
 			_leave_queue(c, "CUSTOMER_TOO_EXPENSIVE")
 			GameState.hint_once("too_expensive")
 		return false
@@ -395,8 +401,12 @@ func _sell_fish(c: Customer, fish: FishItem, pay: float, tip: float) -> void:
 	GameState.stats["fish_sold"] = int(GameState.stats.get("fish_sold", 0)) + 1
 	GameState.mark_tutorial("sold")
 	# Una sola cifra sobre el cliente, dorada si es la mejor venta del día (dos letreros se montaban).
-	MoneyPopup.spawn(get_parent(), c.global_position + Vector3(0, 2.6, 0), "+" + GameState.format_money(amount),
+	# Fase 19 (jurado de sensación): más grande y a la altura de la cabeza del cliente (a 2,6 m salía chica y muy alta).
+	var popup := MoneyPopup.spawn(get_parent(), c.global_position + Vector3(0, 2.15, 0), "+" + GameState.format_money(amount),
 		Palette.color("dorado_moneda") if best else MoneyPopup.DEFAULT_COLOR)
+	if popup:
+		popup.font_size = roundi(popup.font_size * 1.5)
+		popup.outline_size = roundi(popup.outline_size * 1.5)
 	_coin_sparkle(c)
 	var tip_text := "  " + tr("SALE_TIP") if tip > 0.0 else ""
 	if best:

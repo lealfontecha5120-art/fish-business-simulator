@@ -48,8 +48,9 @@ func _shake() -> void:
 		if not lid.has_meta("rest"):
 			lid.set_meta("rest", lid.position)
 		var rest: Vector3 = lid.get_meta("rest")
-		lid.position = rest + Vector3(0, 0.14, 0)
+		lid.position = rest + Vector3(0, 0.14 * UIStyle.motion_scale(), 0)
 		tween.tween_property(lid, "position", rest, 0.25).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	else:
-		piece.scale = Vector3(1.06, 0.94, 1.06)
+		var m := UIStyle.motion_scale()
+		piece.scale = Vector3(1.0 + 0.06 * m, 1.0 - 0.06 * m, 1.0 + 0.06 * m)
 		tween.tween_property(piece, "scale", Vector3.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

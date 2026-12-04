@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = "regateador"
+first_day = 4
 name_key = "CTYPE_REGATEADOR"
 color = Color(0.45, 0.6, 0.35, 1)
 hat = 1

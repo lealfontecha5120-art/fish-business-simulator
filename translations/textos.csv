@@ -157,6 +157,7 @@ HINT_SPOILED,"Un pescado se dañó. Bótelo en la caneca: si el inspector lo enc
 HINT_BAD_FISH,Ese pescado estaba dañado: el cliente se fue bravo y bajó su reputación. Bote en la caneca el pescado dañado.,That fish was spoiled: the customer left angry and your reputation dropped. Throw spoiled fish in the bin.
 HINT_NOTHING,"Ese cliente buscaba un pescado que usted no tiene. No es grave: cuando pueda, lleve una especie más en la carretilla y le comprarán más clientes.","That customer wanted a fish you don't have. No big deal: when you can, carry one more kind of fish in your cart and more customers will buy from you."
 HINT_TOO_EXPENSIVE_SHOP,"A ese cliente le pareció caro. Cada cliente paga distinto: si le pasa seguido, baje un poco el precio con {right_click_lc} en el teléfono.","That customer found it too expensive. Every customer pays differently: if it keeps happening, lower the price a little by using {right_click_lc} on the phone."
+NOTICE_PRICE_TOO_HIGH,"Precio de %s: a %d clientes les pareció caro hoy (usted cobra %s/kg; lo normal es %s/kg). Si lo baja, vende más.",%s price: %d customers found it too expensive today (you charge %s/kg; the usual price is %s/kg). Lower it to sell more.
 HINT_SPOILED_SHOP,"Un pescado se dañó. Sáquelo de la vitrina o la nevera y deséchelo con {right_click_lc}: si el inspector lo encuentra, lo multa.","A fish has spoiled. Take it out of the display case or fridge and get rid of it with {right_click_lc}: if the inspector finds it, you get fined."
 HINT_BAD_FISH_SHOP,"Ese pescado estaba dañado: el cliente se fue bravo y bajó su reputación. Saque de las vitrinas el pescado dañado y deséchelo con {right_click_lc}.","That fish was spoiled: the customer left angry and your reputation dropped. Take spoiled fish out of the display cases and get rid of it with {right_click_lc}."
 HINT_NOTHING_SHOP,"Ese cliente buscaba un pescado que no tiene. Con más variedad en las vitrinas, compran más clientes: pida otras especies por el teléfono.","That customer wanted a fish you don't have. With more variety in your display cases, more customers buy: order other species on the phone."
@@ -1277,6 +1278,40 @@ MISSION_PLANT_CREW2,Dos líneas en marcha,Two lines running
 MISSION_PLANT_CREW2_DESC,Tenga un operario en cada estación de las dos líneas,Have a worker at every station of both lines
 MISSION_PLANT_BOXES_1000,Mil cajas,A thousand boxes
 MISSION_PLANT_BOXES_1000_DESC,Venda 1.000 cajas,"Sell 1,000 boxes"
+MISSION_FISH_150,Ciento cincuenta pescados,A hundred and fifty fish
+MISSION_FISH_150_DESC,Venda 150 pescados en total.,Sell 150 fish in total.
+MISSION_SERVED_200,Doscientos clientes,Two hundred customers
+MISSION_SERVED_200_DESC,Atienda a 200 clientes en total.,Serve 200 customers in total.
+MISSION_KG_250,Un cuarto de tonelada,A quarter of a tonne
+MISSION_KG_250_DESC,Venda 250 kilos de pescado en total.,Sell 250 kilos of fish in total.
+MISSION_FISH_500,Quinientos pescados,Five hundred fish
+MISSION_FISH_500_DESC,Venda 500 pescados en total.,Sell 500 fish in total.
+MISSION_KG_400,Cuatrocientos kilos,Four hundred kilos
+MISSION_KG_400_DESC,Venda 400 kilos de pescado en total.,Sell 400 kilos of fish in total.
+MISSION_SERVED_600,Seiscientos clientes,Six hundred customers
+MISSION_SERVED_600_DESC,Atienda a 600 clientes en total.,Serve 600 customers in total.
+MISSION_FISH_750,Setecientos cincuenta pescados,Seven hundred and fifty fish
+MISSION_FISH_750_DESC,Venda 750 pescados en total.,Sell 750 fish in total.
+MISSION_KG_600,Seiscientos kilos,Six hundred kilos
+MISSION_KG_600_DESC,Venda 600 kilos de pescado en total.,Sell 600 kilos of fish in total.
+MISSION_PLANT_BOXES_3000,3.000 cajas,"3,000 boxes"
+MISSION_PLANT_BOXES_3000_DESC,Venda 3.000 cajas en total.,"Sell 3,000 boxes in total."
+MISSION_PLANT_BOXES_4500,4.500 cajas,"4,500 boxes"
+MISSION_PLANT_BOXES_4500_DESC,Venda 4.500 cajas en total.,"Sell 4,500 boxes in total."
+MISSION_PLANT_BOXES_7000,7.000 cajas,"7,000 boxes"
+MISSION_PLANT_BOXES_7000_DESC,Venda 7.000 cajas en total.,"Sell 7,000 boxes in total."
+MISSION_PLANT_BOXES_8500,8.500 cajas,"8,500 boxes"
+MISSION_PLANT_BOXES_8500_DESC,Venda 8.500 cajas en total.,"Sell 8,500 boxes in total."
+MISSION_PLANT_BOXES_13000,13.000 cajas,"13,000 boxes"
+MISSION_PLANT_BOXES_13000_DESC,Venda 13.000 cajas en total.,"Sell 13,000 boxes in total."
+MISSION_PLANT_BOXES_20000,20.000 cajas,"20,000 boxes"
+MISSION_PLANT_BOXES_20000_DESC,Venda 20.000 cajas en total.,"Sell 20,000 boxes in total."
+MISSION_PLANT_BOXES_28000,28.000 cajas,"28,000 boxes"
+MISSION_PLANT_BOXES_28000_DESC,Venda 28.000 cajas en total.,"Sell 28,000 boxes in total."
+MISSION_PLANT_BOXES_35000,35.000 cajas,"35,000 boxes"
+MISSION_PLANT_BOXES_35000_DESC,Venda 35.000 cajas en total.,"Sell 35,000 boxes in total."
+MISSION_PLANT_BOXES_40000,40.000 cajas,"40,000 boxes"
+MISSION_PLANT_BOXES_40000_DESC,Venda 40.000 cajas en total.,"Sell 40,000 boxes in total."
 ACH_FINCA,Nueva vida en Noruega,A new life in Norway
 ACH_FINCA_DESC,Compre la finca en Noruega.,Buy the farm in Norway.
 ACH_PLANT_CREW,Dueño de la banda,Owner of the line

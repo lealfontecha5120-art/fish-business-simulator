@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GoalData" format=3]
+
+[ext_resource type="Script" path="res://data/goal_data.gd" id="1_goal"]
+
+[resource]
+script = ExtResource("1_goal")
+id = "kg_250"
+title_key = "MISSION_KG_250"
+description_key = "MISSION_KG_250_DESC"
+order = 293
+kind = 0
+stat = "kg_sold"
+target = 250.0
+target_id = ""
+reward = 25.0
+steam_api_name = ""

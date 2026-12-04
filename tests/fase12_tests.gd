@@ -1910,7 +1910,8 @@ func _test_season_variety() -> void:
 			if spawner.pick_customer_type().id in ["semanal", "sancocho"]:
 				hits += 1
 		return hits / 3000.0
-	var plain := 3
+	# Fase 19 (D-333): un día común después del 10, cuando ya llegan todos los tipos de cliente.
+	var plain := 12
 	var normal_share: float = share.call(plain)
 	var santa_share: float = share.call(santa)
 	GameState.day = santa

@@ -19,6 +19,11 @@ func _plant() -> Plant:
 
 func _process(delta: float) -> void:
 	_cooldown = maxf(_cooldown - delta, 0.0)
+
+
+## Fase 19 (jurado de sensación): "venía trabajando" se cuenta por paso de física, que es cuando llega el trabajo (por
+## cuadro dibujado, a más de 60 FPS cada paso parecía un clic nuevo y soltaba chispas y sonido en cada uno).
+func _physics_process(_delta: float) -> void:
 	_was_working = _worked
 	_worked = false
 
@@ -87,7 +92,8 @@ func work(delta: float) -> void:
 	_worked = true
 	_fx_timer -= delta
 	if _fx_timer <= 0.0:
-		_fx_timer = 0.35 / maxf(mult, 0.5)
+		# Al ritmo de la mano de esa estación (Fase 19, jurado de sensación).
+		_fx_timer = 1.0 / (FpHands.strokes_per_second(FpHands.tool_for_station(station_key())) * clampf(mult, 0.6, 3.0))
 		if site and site.has_method("on_manual_work_tick"):
 			site.on_manual_work_tick(self)
 	if _plant().work(line, index, delta, mult) and site:

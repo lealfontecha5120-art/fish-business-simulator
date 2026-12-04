@@ -132,10 +132,16 @@ static func create_standalone() -> CuttingBoard:
 
 
 func _process(_delta: float) -> void:
-	particles.emitting = _worked_this_frame
+	particles.emitting = _worked_this_frame or _was_working
+	_update_label()
+
+
+## Fase 19 (jurado de sensación): el trabajo llega en los pasos de física (60 por segundo), así que "venía trabajando"
+## se cuenta por paso de física. Antes se contaba por cuadro dibujado: a más de 60 FPS quedaban cuadros sin trabajo en
+## medio, cada paso parecía un clic nuevo y el golpe sonaba en cada uno.
+func _physics_process(_delta: float) -> void:
 	_was_working = _worked_this_frame
 	_worked_this_frame = false
-	_update_label()
 
 
 ## Escamas brillantes al escamar (cuadritos de metal que giran y destellan al caer); el resto de
@@ -286,7 +292,8 @@ func work(delta: float) -> void:
 	_sound_timer -= delta
 	if _sound_timer <= 0.0:
 		# Con mejores herramientas el golpe suena más seguido (la mejora se oye, Fase 12, Paso 3).
-		_sound_timer = 0.35 / speed_factor(step)
+		# Al ritmo de la mano de esa herramienta (escamar 3 golpes por segundo, la macheta 1,6, el cuchillo 1,2).
+		_sound_timer = 1.0 / (FpHands.strokes_per_second(FpHands.tool_for_step(step)) * speed_factor(step))
 		Audio.play(STEP_SOUNDS.get(step, "chop"), STEP_VOLUME.get(step, -6.0))
 		fish.work_tap()
 	progress += delta * speed_multiplier * GameState.work_speed_multiplier() / step_duration(step)

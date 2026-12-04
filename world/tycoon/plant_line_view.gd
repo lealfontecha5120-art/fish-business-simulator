@@ -220,7 +220,7 @@ func on_machine_done() -> void:
 	# Fase 19 (aspecto 3): la tapa da un golpe al terminar la bandeja (vuelve sola: `_update_machine` la acerca a su
 	# lugar cada cuadro).
 	if machine_lid:
-		machine_lid.position.y = lid_rest_y() + LID_POP
+		machine_lid.position.y = lid_rest_y() + LID_POP * UIStyle.motion_scale()
 	if _steam:
 		_steam.restart()
 	elif MACHINE_SPARKS.has(data.id):
@@ -245,7 +245,7 @@ func machine_fx_point() -> Vector3:
 func pop_cold_room() -> void:
 	if cold_label == null or not cold_label.is_inside_tree():
 		return
-	cold_label.scale = Vector3.ONE * 1.35
+	cold_label.scale = Vector3.ONE * (1.0 + 0.35 * UIStyle.motion_scale())
 	create_tween().tween_property(cold_label, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
@@ -773,7 +773,7 @@ func _update_trays(p: Plant, delta: float) -> void:
 			var hop := 0.0
 			if _bumps.has(si):
 				var b: Vector2 = _bumps[si]
-				hop = BUMP_HEIGHT * b.y * sin(PI * (1.0 - b.x / BUMP_SECONDS))
+				hop = BUMP_HEIGHT * b.y * sin(PI * (1.0 - b.x / BUMP_SECONDS)) * UIStyle.motion_scale()
 				b.x -= delta
 				if b.x <= 0.0:
 					_bumps.erase(si)
@@ -857,7 +857,8 @@ func _update_machine(p: Plant, _delta: float) -> void:
 		# trabaja queda apoyada. Nunca baja de donde se apoya (revisión ronda 1: antes bajaba 0,25 m y atravesaba el
 		# techo, y en las fotos parecía flotar).
 		y = rest + LID_TRAVEL * lid_open(st.progress)
-	machine_lid.position.y = lerpf(machine_lid.position.y, y, 0.3)
+	# Por tiempo, no por cuadro (el jurado: a 144 FPS el golpe de tapa casi no se veía). Igual que 0,3 por cuadro a 60.
+	machine_lid.position.y = lerpf(machine_lid.position.y, y, 1.0 - exp(-_delta * 21.4))
 	if _blade and st.busy() and not st.finished:
 		_blade.rotation.z += _delta * 22.0
 	for si in operators.size():

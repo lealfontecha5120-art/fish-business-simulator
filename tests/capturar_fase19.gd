@@ -99,11 +99,14 @@ func _act1() -> void:
 	if trash:
 		var spoiled := FishItem.create(GameState.get_species("mojarra"), 0.5, 5.0)
 		site.add_child(spoiled)
-		site.player.interactor.grab(spoiled)
 		var tp := trash.global_position
 		_look_from(site.player, tp + Vector3(0.0, 1.8, 2.3), tp + Vector3(0, 0.6, 0))
 		await _frames(10)
-		await _seq("4_botar", func() -> void: site.player.interactor.give_to(trash))
+		# Se agarra justo antes de botarlo (el jurado: al mover al jugador más de 2,5 m, el pescado se soltaba solo y
+		# en las capturas no pasaba nada).
+		await _seq("4_botar", func() -> void:
+			site.player.interactor.grab(spoiled)
+			site.player.interactor.give_to(trash))
 	get_tree().paused = false
 	site.queue_free()
 	await _frames(5)
@@ -138,7 +141,10 @@ func _act2() -> void:
 	await _seq("6_finca_bandeja_terminada", func() -> void: site.on_manual_tray_done(station))
 	var packing: PlantStation = v0.stations[4]
 	var pat := packing.global_position
-	_look_from(site.player, pat + Vector3(0.0, 1.7, 1.3), pat + Vector3(0, 1.0, 0))
+	# Que se vean la estación de empaque y el letrero del cuarto frío, que es lo que salta (el jurado no lo veía).
+	var cold: Vector3 = v0.cold_label.global_position if v0.cold_label else pat
+	var mid := (pat + cold) * 0.5
+	_look_from(site.player, mid + Vector3(0.0, 2.2, 3.6), mid + Vector3(0, 0.9, 0))
 	await _frames(15)
 	await _seq("7_finca_empacar_caja", func() -> void: site.on_manual_tray_done(packing))
 	var machine: PlantStation = v0.stations[v0.data.machine_station]

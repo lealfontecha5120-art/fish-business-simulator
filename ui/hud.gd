@@ -35,6 +35,9 @@ var _help_card: PanelContainer
 var _status: Label
 var _status_card: PanelContainer
 var _money: Label
+## Fase 19 (jurado de sensación): la plata de la última vez que se mostró, para que la cifra salte al cobrar.
+var _shown_money := -1.0
+var _money_tween: Tween
 ## Fase 18 (revisión del jurado, ronda 2): lo que se le debe al vecino, debajo de la reputación, solo mientras hay deuda.
 var _debt: Label
 var _day: Label
@@ -728,6 +731,7 @@ func _update_status() -> void:
 		_status.text += "  " + tr("HUD_TIRED")
 	# En pantalla: cada dato con su ícono.
 	_money.text = GameState.format_money(GameState.money)
+	_pulse_money()
 	_day.text = "%s %d · %s" % [tr("HUD_DAY"), GameState.day, GameState.get_weekday_name()]
 	_time.text = GameState.format_time()
 	_place.text = GameState.get_location_name()
@@ -883,3 +887,21 @@ class MenuWatcher extends Node:
 			_hid = false
 			if not bool(hud.get("photo_mode")):
 				hud.visible = true
+
+
+## Fase 19 (jurado de sensación): al entrar plata, la cifra del HUD se pone dorada un instante y da un saltito (sin el
+## saltito con "menos movimiento"). Antes el dinero cambiaba sin que se notara.
+func _pulse_money() -> void:
+	var now := GameState.money
+	var grew := _shown_money >= 0.0 and now > _shown_money + 0.005
+	_shown_money = now
+	if not grew or _money == null or not _money.is_inside_tree():
+		return
+	if _money_tween and _money_tween.is_valid():
+		_money_tween.kill()
+	_money.pivot_offset = _money.size * 0.5
+	_money.modulate = Palette.color("dorado_moneda").lightened(0.2)
+	_money.scale = Vector2.ONE * (1.0 + 0.18 * UIStyle.motion_scale())
+	_money_tween = create_tween().set_parallel()
+	_money_tween.tween_property(_money, "modulate", Color.WHITE, 0.45)
+	_money_tween.tween_property(_money, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

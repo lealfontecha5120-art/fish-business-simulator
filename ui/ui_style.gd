@@ -184,6 +184,12 @@ static func reduce_motion() -> bool:
 	return bool(Settings.get_value("reduce_motion"))
 
 
+## Fase 19 (jurado de sensación): cuánto se mueven los saltos del trabajo (tapas, bandejas, letreros): con "menos
+## movimiento", un tercio.
+static func motion_scale() -> float:
+	return 0.35 if reduce_motion() else 1.0
+
+
 ## Le da el foco a `control` un instante después (cuando ya está armado el menú), solo si sigue en
 ## pantalla: si en ese tiempo se cerró el menú o cambió la escena, no hace nada (antes era un error).
 static func focus_later(control: Control) -> void:

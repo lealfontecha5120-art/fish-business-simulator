@@ -105,7 +105,7 @@ func _setup_end_of_act1() -> void:
 		GameState.history.append({"day": 49 + i, "weekday": i % 7, "place": "local_esperanza", "mode": "shop",
 			"income": 520.0, "expenses": 190.0, "profit": 230.0 + 25.0 * i, "served": 70, "reputation": 5.0})
 	for m in GameState.missions:
-		if m.act == 1 and m.order <= 21:
+		if m.act == 1 and m.order <= 210:  # Fase 19: las órdenes van de 10 en 10 (hasta la del salmón)
 			GameState.missions_done.append(m.id)
 	GameState.reputation = 5.0
 	GameState.money = 2300.0
