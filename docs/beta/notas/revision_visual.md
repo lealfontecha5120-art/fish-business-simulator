@@ -56,3 +56,8 @@
   100 %. Ahora usan la opción (y la variable `captura_interfaz`); se repitieron al 120 %. No era un error del juego: en
   la finca, el texto sí crece con la opción (lo prueba `tests/fase15_tests.gd`, que cambia la escala y mide la
   oficina).
+
+## 1920×1080 (inglés al 120 % y al 100 %, y las demás combinaciones a medida que salen)
+- Todo cabe con espacio de sobra (los paneles quedan proporcionalmente más chicos que a 1280×800). No aparece nada que
+  no estuviera ya a 1280×800: la plata sin separador de miles, el fin de la demo con "16 logros", las listas largas de
+  la oficina y el resumen, y los letreros flotantes que se cortan en el borde.
