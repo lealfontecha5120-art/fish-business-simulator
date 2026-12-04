@@ -70,8 +70,9 @@ var _machine_top := 1.95
 ## El tamaño de la tapa (x, z) y dónde va sobre la máquina (la de la marinadora tapa la boca de la tolva).
 var lid_size := Vector2(0.5, 0.5)
 var lid_offset := Vector3.ZERO
-## Cuánto sube la tapa mientras la máquina trabaja (de su apoyo hacia arriba: nunca se mete en la máquina).
-const LID_TRAVEL := 0.18
+## Cuánto sube la tapa al entrar cada bandeja (de su apoyo hacia arriba: nunca se mete en la máquina). Revisión ronda
+## 2: un golpecito de 2,5 cm, como una prensa; con 18 cm, sin nada que la sostuviera, se veía flotando en las fotos.
+const LID_TRAVEL := 0.025
 ## Cuánto avanzó la banda (metros; ver banda.gdshader).
 var belt_offset := 0.0
 var _hum: AudioStreamPlayer3D

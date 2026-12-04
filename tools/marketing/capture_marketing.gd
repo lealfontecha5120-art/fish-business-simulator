@@ -109,6 +109,12 @@ func _finca() -> void:
 	for label in site.find_children("*", "Label3D", true, false):
 		if label.get_parent() is PlantStation or label.has_meta(&"floating"):
 			label.visible = false
+	# Y sus íconos ("no da abasto"), que sin el letrero quedaban sueltos en el aire (revisión ronda 2). La planta los
+	# prende y apaga cada cuadro: se sacan de las capas que ve la cámara.
+	for view: PlantLineView in site.line_views:
+		for icon in view.station_icons:
+			if icon:
+				icon.layers = 0
 	var cam := Camera3D.new()
 	cam.fov = 58.0
 	add_child(cam)
