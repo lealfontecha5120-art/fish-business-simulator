@@ -1406,7 +1406,7 @@ MISSION_PLANT_NAVE_DESC,Compre la nave detrás del galpón,Buy the processing ha
 MISSION_PLANT_LINE3,Bacalao de Lofoten,Lofoten cod
 MISSION_PLANT_LINE3_DESC,Abra la línea del bacalao seco y salado,Open the dried and salted cod line
 MISSION_PLANT_FORKLIFT,El montacargas,The forklift
-MISSION_PLANT_FORKLIFT_DESC,Contrate al surtidor con su montacargas (en la oficina),Hire the forklift driver (at the office)
+MISSION_PLANT_FORKLIFT_DESC,Contrate en la oficina al surtidor con su montacargas,Hire the forklift driver at the office
 MISSION_PLANT_TROPHY,Un ejemplar trofeo,A trophy specimen
 MISSION_PLANT_TROPHY_DESC,Venda una caja de un ejemplar trofeo,Sell a box from a trophy specimen
 MISSION_PLANT_PLANTA,La planta con muelle,The plant with a dock
@@ -1418,7 +1418,7 @@ MISSION_PLANT_STAR_DESC,Cumpla un pedido del restaurante con estrella,Complete a
 MISSION_PLANT_COMPLEJO,El complejo industrial,The industrial complex
 MISSION_PLANT_COMPLEJO_DESC,Compre el complejo industrial,Buy the industrial complex
 MISSION_PLANT_MANAGER,El jefe de planta,The plant manager
-MISSION_PLANT_MANAGER_DESC,Contrate al jefe de planta (en la oficina),Hire the plant manager (at the office)
+MISSION_PLANT_MANAGER_DESC,Contrate en la oficina al jefe de planta,Hire the plant manager at the office
 MISSION_PLANT_LINES8,Ocho líneas,Eight lines
 MISSION_PLANT_LINES8_DESC,Abra las ocho líneas de la planta,Open all eight lines of the plant
 MISSION_PLANT_NOTEBOOK,La libreta casi llena,An almost full notebook
