@@ -124,5 +124,34 @@ godot --path . --resolution 1600x900 res://tests/capturar_pescados.tscn -- <carp
   su día, su plata y su lugar, las vuelve a guardar en el formato de hoy (versión 4) y abre la finca con las dos
   nuevas.
 
+### Paso 3: los seis jugadores sintéticos (simulados)
+- `tests/perfiles.gd` tiene los seis perfiles con sus números y `tests/registro_perfil.gd` el registro común. Los tres
+  robots de siempre aceptan dos argumentos más: `perfil=<id>` y `registro=<archivo.md>`.
+
+| Perfil | Por pescado | Lectura | Cortes mal | Precios mal | Deja ir | Reserva | Otro |
+|---|---|---|---|---|---|---|---|
+| Novata casual (`novata`) | 12 s | ×2 | 20 % | 20 % | — | ×2 | — |
+| Jugador de simuladores (`simuladores`) | 6 s | no lee | 3 % | 3 % | — | compra apenas puede | — |
+| Impaciente (`impaciente`) | 5 s | no lee | 10 % | 10 % | 25 % | ×0,5 | salta guías y diálogos |
+| Solo mando (`mando`) | 8 s | ×1 | 5 % | 5 % | — | ×1 | mando (ver abajo) |
+| Steam Deck (`deck`) | 8 s | ×1,2 | 5 % | 5 % | — | ×1 | 1280×800, texto 120 %, calidad Baja |
+| Completista (`completista`) | 7 s | ×1 | 3 % | — | — | ×1 | sigue hasta la libreta y los logros |
+
+- Qué hace cada número: un **corte mal hecho** va a la basura y hay que sacar otro pescado; un **precio mal puesto**
+  queda un 60 % más caro o más barato ese día; **deja ir** es la parte de los clientes que no atiende; en la finca, el
+  error es pulsar la máquina fuera del verde. La **lectura** estira o acorta las esperas de leer (la guía del primer
+  día, los menús, cada noche en el resumen) y lo que tarda en ir a comprar.
+- **El registro** (`docs/beta/perfiles/`): minuto de la primera venta, cada atasco de más de 2 minutos (ni una venta,
+  ni una compra, ni una caja, ni una novedad) con el lugar, la hora y qué estaba haciendo, cada tramo de más de 20
+  minutos sin algo nuevo, la plata cada 10 minutos de juego, los avisos importantes del juego, los errores y avisos
+  del motor, los FPS del servidor y las llamadas de dibujo (sin pantalla no hay dibujo: se dice así).
+- **Lo que no simulan**: los robots usan las funciones del juego, no el teclado ni el mando. El perfil "Solo mando"
+  juega con los tiempos de alguien con mando; que todo se pueda hacer con el mando se revisa aparte, recorriendo cada
+  menú con eventos del mando (Paso 5). El de la Steam Deck mide el dibujo en una ventana de 1280×800 (Paso 5); sin
+  pantalla juega como los demás.
+- **Primera hora** (corrida corta, `docs/beta/perfiles/primera_hora/`): todos venden antes de 5 minutos (la novata a
+  los 2,2; los demás en 1 o menos). La novata se atasca dos veces (con dos clientes en la fila y, después, sin
+  clientes) y pierde 7 clientes en el día por los precios que pone mal; el impaciente se atasca una vez.
+
 ## Pendiente
-- Pasos 3 a 8.
+- Pasos 4 a 8.

@@ -41,9 +41,17 @@ var _final_day := -1
 var _sold_partners := -1
 
 
+## Fase 17: el perfil de jugador sintético (tests/perfiles.gd; vacío = el robot de siempre), su registro y si la
+## próxima vez que pulse la máquina lo hace a destiempo (los errores del perfil).
+var perfil := {}
+var registro: RegistroPerfil
+var _miss_next := false
+
+
 func _ready() -> void:
 	Settings.use_tool_defaults()
-	var args := OS.get_cmdline_user_args()
+	var opts := PerfilJugador.parse_args(OS.get_cmdline_user_args())
+	var args: Array[String] = opts["positional"]
 	if args.size() > 0:
 		days_to_play = int(args[0])
 	report_path = args[1] if args.size() > 1 else "user://bot_tycoon.md"
@@ -66,6 +74,17 @@ func _ready() -> void:
 		_novelties.append("%s %s: %s" % [_clock(), "Logro" if is_achievement else "Misión", tr(g.title_key)]))
 	GameState.plant_changed.connect(func() -> void: pass)
 	_load_site()
+	perfil = PerfilJugador.get_profile(str(opts.get("perfil", "")))
+	if not perfil.is_empty():
+		PerfilJugador.apply_display(perfil)
+		registro = RegistroPerfil.new()
+		registro.profile = perfil
+		registro.path = str(opts.get("registro", ""))
+		registro.act = "2"
+		registro.doing = func() -> String:
+			return "en la finca: %d líneas abiertas, camión %s" % [GameState.plant.open_lines(), ["en el muelle", "cargando", "de viaje"][int(GameState.plant.truck_state)]] \
+				if GameState.plant else "fuera de la finca"
+		add_child(registro)
 
 
 ## Como el final del primer acto (docs/balance/RITMO.md): la pescadería del barrio abierta con su historia, la casa,
@@ -162,8 +181,10 @@ func _physics_process(delta: float) -> void:
 		_novelties.append("%s Primera caja" % _clock())
 	_play(site as PlantSite, p, delta)
 	if _play_seconds >= _next_shop:
-		_next_shop = _play_seconds + 4.0
-		_shop(p)
+		# Fase 17: cada perfil se demora distinto en ir a comprar (lee más o menos) y guarda distinta plata.
+		_next_shop = _play_seconds + 4.0 * (maxf(float(perfil.get("lectura", 1.0)), 0.5) if not perfil.is_empty() else 1.0)
+		if perfil.is_empty() or GameState.money > 150.0 * maxf(float(perfil.get("reserva", 1.0)) - 1.0, 0.0):
+			_shop(p)
 
 
 ## Como un jugador: va a la estación sin operario más adelantada que tenga algo y la trabaja (mantener pulsado); con
@@ -197,6 +218,11 @@ func _play(s: PlantSite, p: Plant, delta: float) -> void:
 	if target.machine:
 		s.gauge.set_active(p.machine_ready(target.line))
 		if s.gauge.in_zone():
+			target.interact(s.player)
+			# Fase 17: el perfil pulsa a destiempo una parte de las veces (la próxima, fuera del verde).
+			_miss_next = not perfil.is_empty() and randf() < float(perfil.get("error_corte", 0.0))
+		elif _miss_next and p.machine_ready(target.line):
+			_miss_next = false
 			target.interact(s.player)
 	elif target.needs_work():
 		target.work(delta)
@@ -282,6 +308,8 @@ func _shop(p: Plant) -> void:
 
 
 func _on_day_ended(summary: Dictionary) -> void:
+	if registro:
+		registro.add_menu_time(45.0 * maxf(float(perfil.get("lectura", 1.0)), 0.25))
 	await get_tree().process_frame
 	await get_tree().process_frame
 	if not is_instance_valid(site):
@@ -414,6 +442,11 @@ func _on_day_ended(summary: Dictionary) -> void:
 func _finish() -> void:
 	_done = true
 	Engine.time_scale = 1.0
+	if registro:
+		registro.write(PackedStringArray(["- Segundo acto: primera caja a los %s s de la finca, la línea 2 %s, final %s; al terminar, etapa %d con %d líneas." % [
+			"%d" % roundi(_first_box) if _first_box >= 0.0 else "—", "a los %d min" % roundi(_line2 / 60.0) if _line2 >= 0.0 else "no se abrió",
+			"el día %d" % _final_day if _final_day >= 0 else "no llegó", GameState.plant.stage if GameState.plant else 0,
+			GameState.plant.open_lines() if GameState.plant else 0]]))
 	var lines: PackedStringArray = []
 	lines.append("# Robot del tycoon (Fases 13 a 15)")
 	lines.append("")

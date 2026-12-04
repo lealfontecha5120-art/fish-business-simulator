@@ -21,11 +21,21 @@ var _busy := 0.0
 var _results: Array = []
 ## Domicilios que el ayudante ya había preparado (para contar los de cada día).
 var _assistant_deliveries := 0
+## Fase 17: el perfil de jugador sintético (tests/perfiles.gd; vacío = el robot de siempre) y su registro.
+var perfil := {}
+var registro: RegistroPerfil
+## Clientes ya juzgados por el perfil (deja ir a algunos) y pescados ya cortados (corta mal algunos).
+var _judged_customers := {}
+var _judged_fish := {}
+## Día en que el perfil puso los precios (y los que tenía antes, para devolverlos al día siguiente).
+var _price_day := -1
+var _price_before := {}
 
 
 func _ready() -> void:
 	Settings.use_tool_defaults()  # español, interfaz al 100 %, sin tocar los archivos del jugador
-	var args := OS.get_cmdline_user_args()
+	var opts := PerfilJugador.parse_args(OS.get_cmdline_user_args())
+	var args: Array[String] = opts["positional"]
 	if args.size() > 0:
 		days = int(args[0])
 	if args.size() > 1:
@@ -82,6 +92,48 @@ func _ready() -> void:
 		spawner = site.spawner
 	player = site.player
 	GameState.day_ended.connect(_on_day_ended)
+	_setup_profile(opts)
+
+
+## Fase 17: pone el perfil de jugador sintético y su registro, si se pidieron ("perfil=<id>" y "registro=<archivo>").
+func _setup_profile(opts: Dictionary, act := "1") -> void:
+	perfil = PerfilJugador.get_profile(str(opts.get("perfil", "")))
+	if perfil.is_empty():
+		return
+	handling_seconds = float(perfil["segundos_pescado"])
+	PerfilJugador.apply_display(perfil)
+	registro = RegistroPerfil.new()
+	registro.profile = perfil
+	registro.path = str(opts.get("registro", ""))
+	registro.act = act
+	registro.doing = _doing
+	add_child(registro)
+
+
+## Qué está haciendo el robot (para el registro: dónde se atascó).
+func _doing() -> String:
+	if spawner == null or cart == null:
+		return "fuera de la venta (obra, casa o menús)"
+	if cart.get_fish().is_empty():
+		return "sin pescado para vender"
+	if spawner.queue.is_empty():
+		return "sin clientes en la fila"
+	return "atendiendo (%d en la fila)" % spawner.queue.size()
+
+
+## Fase 17: cada mañana el perfil pone mal algunos precios (muy caros o muy baratos) y devuelve los del día anterior.
+func _profile_prices() -> void:
+	if perfil.is_empty() or GameState.day == _price_day:
+		return
+	_price_day = GameState.day
+	for id: String in _price_before:
+		GameState.set_sell_price(id, _price_before[id])
+	_price_before.clear()
+	var chance := float(perfil.get("error_precio", 0.0))
+	for s: FishSpecies in GameState.get_zone_species():
+		if randf() < chance:
+			_price_before[s.id] = GameState.get_sell_price(s.id)
+			GameState.set_sell_price(s.id, GameState.get_reference_price(s.id) * (1.6 if randf() < 0.5 else 0.6))
 
 
 func _on_day_ended(summary: Dictionary) -> void:
@@ -121,10 +173,19 @@ func _process(delta: float) -> void:
 	_busy -= delta
 	if _busy > 0.0:
 		return
+	_profile_prices()
 	_restock()
 	if board.fish and board.needs_work():
 		board.work(delta)
 		return
+	# Fase 17: el perfil corta mal una parte de los pescados: bota ese y saca otro.
+	if board.fish and not perfil.is_empty() and not _judged_fish.has(board.fish.get_instance_id()):
+		_judged_fish[board.fish.get_instance_id()] = true
+		if randf() < float(perfil.get("error_corte", 0.0)):
+			board.interact(player)
+			_waste_held()
+			_busy = handling_seconds
+			return
 	var front := _target_customer()
 	var order := front.order if front else null
 	# Domicilios (si hay domiciliario): cuando no hay clientes o cuando uno está por vencerse.
@@ -167,6 +228,13 @@ func _process(delta: float) -> void:
 ## El primer cliente de la fila que espera y que no está atendiendo el ayudante.
 func _target_customer() -> Customer:
 	for c in spawner.queue:
+		# Fase 17: el perfil impaciente deja ir a una parte de los clientes (no los atiende).
+		if not perfil.is_empty():
+			var id := c.get_instance_id()
+			if not _judged_customers.has(id):
+				_judged_customers[id] = randf() < float(perfil.get("deja_ir", 0.0))
+			if _judged_customers[id]:
+				continue
 		if c.state == Customer.State.WAITING and not c.staff_claimed:
 			# Un encargo grande (el matrimonio) espera a que haya pescado; mientras, atiende a los demás.
 			if c.order and c.remaining() > _stock_of(c.order.species_id):
@@ -224,7 +292,7 @@ func _buy_upgrades() -> void:
 	var best := -1
 	for c in ToolData.Category.values():
 		var next := GameState.get_next_tool(c)
-		if next and GameState.tool_purchase_problem(c) == "" and GameState.money >= next.price + 30.0:
+		if next and GameState.tool_purchase_problem(c) == "" and GameState.money >= next.price + 30.0 * float(perfil.get("reserva", 1.0)):
 			if best == -1 or next.price < GameState.get_next_tool(best).price:
 				best = c
 	if best != -1:
@@ -242,5 +310,17 @@ func _discard_held() -> void:
 	elif site.has_node("TrashCan"):
 		player.interactor.give_to(site.get_node("TrashCan"))
 	else:
+		player.interactor.drop()
+		held.queue_free()
+
+
+## Fase 17: bota a la basura lo que tiene en la mano (un corte mal hecho no vuelve a la carretilla).
+func _waste_held() -> void:
+	var held := player.interactor.held_item
+	if held == null:
+		return
+	if site.has_node("TrashCan"):
+		player.interactor.give_to(site.get_node("TrashCan"))
+	if player.interactor.held_item == held:
 		player.interactor.drop()
 		held.queue_free()

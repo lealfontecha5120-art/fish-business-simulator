@@ -32,7 +32,8 @@ var _said_by := {}
 
 
 func _ready() -> void:
-	var args := OS.get_cmdline_user_args()
+	var opts := PerfilJugador.parse_args(OS.get_cmdline_user_args())
+	var args: Array[String] = opts["positional"]
 	seed(int(args[0]) if args.size() > 0 else 1)
 	mistakes = args.size() > 1 and args[1] == "errores"
 	Settings.use_tool_defaults()
@@ -51,6 +52,10 @@ func _ready() -> void:
 	spawner = site.spawner
 	player = site.player
 	GameState.day_ended.connect(_on_day_ended)
+	# Fase 17: con un perfil, sus tiempos (y su registro); "lectura" estira o acorta las esperas de leer.
+	_setup_profile(opts, "1 (primera hora)")
+	if not perfil.is_empty():
+		_wait = ORIENT_SECONDS * _read()
 
 
 func _process(delta: float) -> void:
@@ -73,10 +78,10 @@ func _next_phase() -> void:
 	match _phase:
 		"orient":
 			_phase = "to_wholesaler"
-			_wait = SEARCH_SECONDS + walk
+			_wait = SEARCH_SECONDS * maxf(_read(), 0.5) + walk
 		"to_wholesaler":
 			_phase = "buying"
-			_wait = MENU_READ_SECONDS
+			_wait = MENU_READ_SECONDS * _read()
 		"buying":
 			# Compra como alguien nuevo: unos pescados de lo que más se vende y una bolsa de hielo.
 			var weights := GameState.get_zone_species().map(func(s: FishSpecies) -> float: return s.demand_weight)
@@ -88,7 +93,7 @@ func _next_phase() -> void:
 			_wait = walk
 		"back":
 			_phase = "prices"
-			_wait = 2.0 + MENU_READ_SECONDS
+			_wait = 2.0 + MENU_READ_SECONDS * _read()
 		"prices":
 			GameState.prices_reviewed = true
 			GameState.mark_tutorial("prices")
@@ -109,7 +114,7 @@ func _serve(delta: float) -> void:
 		_noticed_at = -1.0
 	elif _noticed_at < 0.0:
 		_noticed_at = _t
-	if front and _t - _noticed_at < NOTICE_SECONDS:
+	if front and _t - _noticed_at < NOTICE_SECONDS * maxf(_read(), 0.5):
 		return
 	if mistakes and front and _ignored == null:
 		_ignored = front
@@ -153,7 +158,16 @@ func _on_day_ended(summary: Dictionary) -> void:
 		keys[s[1]] = int(keys.get(s[1], 0)) + 1
 	for k in keys:
 		print("  CLIENTE  %s × %d (%s)" % [k, keys[k], tr(k)])
+	if registro:
+		registro.add_menu_time(45.0 * maxf(_read(), 0.25))
+		registro.write(PackedStringArray(["- Primera hora (el día 1 con la carretilla): primer cliente en la fila a los %s s de juego; atendidos %d, perdidos %d, \"muy caro\" %d, pescado malo %d." % [
+			_fmt(first_queue), summary.served, summary.lost, summary.too_expensive, summary.get("bad_fish", 0)]]))
 	get_tree().quit()
+
+
+## Cuánto se demora leyendo (1 sin perfil; el del perfil si hay).
+func _read() -> float:
+	return float(perfil.get("lectura", 1.0)) if not perfil.is_empty() else 1.0
 
 
 func _fmt(seconds: float) -> String:

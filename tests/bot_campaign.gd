@@ -44,6 +44,11 @@ const SECOND_SHOP_FURNITURE := [{"id": "fridge", "x": 3.0, "z": -2.0, "rot": 0},
 	{"id": "sink", "x": -3.0, "z": -2.0, "rot": 0}]
 ## Plata que el robot guarda siempre (como haría un jugador cuidadoso).
 const RESERVE := 40.0
+## Fase 17: la plata que guarda el perfil (la del robot de siempre por su "reserva").
+func _reserve() -> float:
+	return RESERVE * float(perfil.get("reserva", 1.0))
+
+
 ## Segundos de caminar entre un objeto y otro al renovar.
 const WALK_SECONDS := 3.0
 ## Paso 5: tiempo que una persona pasa cada día en el resumen y en los menús (comprar, contratar, elegir).
@@ -103,7 +108,8 @@ const STRESS_ZONES := ["plaza", "giron", "floridablanca", "noruega"]
 
 func _ready() -> void:
 	Settings.use_tool_defaults()
-	var args := OS.get_cmdline_user_args()
+	var opts := PerfilJugador.parse_args(OS.get_cmdline_user_args())
+	var args: Array[String] = opts["positional"]
 	if args.size() > 0:
 		max_days = int(args[0])
 	if args.size() > 1:
@@ -137,6 +143,8 @@ func _ready() -> void:
 	GameState.tool_bought.connect(func(t: ToolData) -> void: _novelty("Herramienta: " + tr(t.name_key)))
 	GameState.zone_unlocked.connect(func(z: String) -> void: _novelty("Zona nueva: " + tr(GameState.get_zone(z).name_key)))
 	_load_site()
+	# Fase 17: el perfil de jugador sintético y su registro (si se pidieron).
+	_setup_profile(opts, "1")
 
 
 ## Paso 5: anota una novedad con el tiempo de juego.
@@ -223,7 +231,7 @@ func _renovate(delta: float) -> void:
 	for o: RenoObject in (site as RenovationSite).objects:
 		# Todos los arreglos: los de mantener clic, los instantáneos y los del minijuego (como si le
 		# saliera bien). Si no alcanza la plata para uno, sigue con los demás.
-		if not is_instance_valid(o) or o.done or GameState.money < o.material_cost() + RESERVE:
+		if not is_instance_valid(o) or o.done or GameState.money < o.material_cost() + _reserve():
 			continue
 		var seconds := (o.work_seconds() if o.mode != RenoObject.Mode.INSTANT else 0.0) + WALK_SECONDS
 		if o is RenoPaintPanel:
@@ -281,6 +289,14 @@ func _on_day_ended(summary: Dictionary) -> void:
 	var last_day := (stages.has("home_bought") and not keep_going) or _results.size() >= max_days \
 		or (keep_going and not stress and (GameState.next_mission() == null or GameState.next_mission().kind == GoalData.Kind.ACT))
 	_write_report(last_day)
+	if registro:
+		registro.add_menu_time(MENU_SECONDS_PER_DAY * maxf(float(perfil.get("lectura", 1.0)), 0.25))
+		var reached: PackedStringArray = []
+		for st in STAGE_ORDER:
+			if stages.has(st):
+				reached.append("%s (día %d)" % [STAGE_NAMES[st], int((stages[st] as Dictionary).get("day", 0))])
+		registro.write(PackedStringArray(["- Etapas: " + (", ".join(reached) if not reached.is_empty() else "ninguna") + ".",
+			"- Días sin avanzar de etapa (el robot de siempre los anota como atascos de días): %d." % _stuck.size()]))
 	if last_day:
 		get_tree().quit()
 		return
@@ -351,7 +367,7 @@ func _trash(fish: FishItem) -> void:
 ## Modo estrés: con la pescadería abierta, desbloquea las zonas que pueda y rota por todos los lugares.
 func _stress_choice() -> String:
 	for z: String in STRESS_ZONES:
-		if GameState.zone_unlock_problem(z) == "" and GameState.money >= GameState.get_zone(z).unlock_cost + RESERVE + 200.0:
+		if GameState.zone_unlock_problem(z) == "" and GameState.money >= GameState.get_zone(z).unlock_cost + _reserve() + 200.0:
 			GameState.unlock_zone(z)
 	var places: Array[String] = [GameState.SHOP_CHOICE_PREFIX + LOCAL_ID]
 	for z: String in STRESS_ZONES:
@@ -396,13 +412,13 @@ func _plan_next_day() -> String:
 		_mark("tricycle")
 	# La plaza: en cuanto se pueda, se paga el permiso y se trabaja allá.
 	if not GameState.is_zone_unlocked("plaza") and GameState.zone_unlock_problem("plaza") == "" \
-			and GameState.money >= GameState.get_zone("plaza").unlock_cost + RESERVE:
+			and GameState.money >= GameState.get_zone("plaza").unlock_cost + _reserve():
 		GameState.unlock_zone("plaza")
 	if GameState.is_zone_unlocked("plaza"):
 		_mark("plaza")
 	# El local de La Esperanza: comprarlo, renovarlo, amoblarlo y abrir la pescadería.
 	if not GameState.owns_local(LOCAL_ID) and GameState.local_purchase_problem(LOCAL_ID) == "" \
-			and GameState.money >= GameState.get_local(LOCAL_ID).price + RESERVE + 120.0:
+			and GameState.money >= GameState.get_local(LOCAL_ID).price + _reserve() + 120.0:
 		GameState.buy_local(LOCAL_ID)
 	if GameState.owns_local(LOCAL_ID):
 		_mark("local_bought")
@@ -415,7 +431,7 @@ func _plan_next_day() -> String:
 				_mark("shop_open")
 		# La casa (cuando la pescadería ya funciona).
 		if stages.has("shop_open") and not GameState.owns_local(HOME_ID) and GameState.local_purchase_problem(HOME_ID) == "" \
-				and GameState.money >= GameState.get_local(HOME_ID).price + RESERVE + _other_purchase_cost():
+				and GameState.money >= GameState.get_local(HOME_ID).price + _reserve() + _other_purchase_cost():
 			GameState.buy_local(HOME_ID)
 			_furnish(HOME_ID, HOME_FURNITURE)
 			_mark("home_bought")
@@ -435,7 +451,7 @@ func _plan_next_day() -> String:
 			return GameState.SHOP_CHOICE_PREFIX + _best_shop()
 		if not bool(p.get("completed", false)):
 			# Renueva si alcanza para materiales; si no, sale a vender un día.
-			if GameState.money >= 60.0 + RESERVE:
+			if GameState.money >= 60.0 + _reserve():
 				return GameState.LOCAL_CHOICE_PREFIX + LOCAL_ID
 	var zone := "plaza" if GameState.is_zone_unlocked("plaza") else "barrio"
 	_check_stuck()
@@ -514,7 +530,7 @@ func _second_shop_step() -> void:
 	var need := _mission_need()
 	if need.get("local", "") == SECOND_SHOP_ID and not GameState.owns_local(SECOND_SHOP_ID) \
 			and GameState.local_purchase_problem(SECOND_SHOP_ID) == "" \
-			and GameState.money >= GameState.get_local(SECOND_SHOP_ID).price + RESERVE:
+			and GameState.money >= GameState.get_local(SECOND_SHOP_ID).price + _reserve():
 		GameState.buy_local(SECOND_SHOP_ID)
 		_second_shop = SECOND_SHOP_ID
 	if _second_shop != "" and not GameState.shop_readiness(_second_shop).ready:
@@ -533,7 +549,7 @@ func _best_shop() -> String:
 func _unlock_zones() -> void:
 	var need := _mission_need()
 	for z: String in LATER_ZONES:
-		if GameState.zone_unlock_problem(z) != "" or GameState.money < GameState.get_zone(z).unlock_cost + RESERVE:
+		if GameState.zone_unlock_problem(z) != "" or GameState.money < GameState.get_zone(z).unlock_cost + _reserve():
 			continue
 		if need.get("zone", "") == z or stages.has("home_bought"):
 			GameState.unlock_zone(z)
@@ -548,7 +564,7 @@ func _buy_upgrades_for_goal() -> void:
 		# Con la misión de mejoras compra con lo que haya, pero antes los muebles de la segunda pescadería (sin
 		# ellos no abre).
 		keep = _missing_furniture_cost(_second_shop, SECOND_SHOP_FURNITURE) if _second_shop != "" else 0.0
-	var spare := GameState.money - RESERVE - keep
+	var spare := GameState.money - _reserve() - keep
 	var best := -1
 	for c in ToolData.Category.values():
 		var next := GameState.get_next_tool(c)
@@ -571,7 +587,7 @@ func _hire_for_goal() -> void:
 		if asked_role >= 0 and e.role != asked_role:
 			continue
 		var asked := asked_role == -1 or asked_role == e.role
-		var keep := RESERVE + e.wage_per_day * 5.0 + (0.0 if asked else _next_target_cost())
+		var keep := _reserve() + e.wage_per_day * 5.0 + (0.0 if asked else _next_target_cost())
 		if GameState.money - e.hire_cost >= keep:
 			GameState.hire_employee(e.id)
 			_novelty("Empleado: " + tr(e.name_key))
@@ -632,7 +648,7 @@ func _furnish(local_id: String, items: Array) -> void:
 		if placed.any(func(e: Dictionary) -> bool: return e.get("id") == item.id):
 			continue
 		var f := GameState.get_furniture(item.id)
-		if f and GameState.money - f.price >= RESERVE and GameState.spend(f.price, "furniture"):
+		if f and GameState.money - f.price >= _reserve() and GameState.spend(f.price, "furniture"):
 			placed.append(item.duplicate())
 			if not _seen.has("mueble " + f.id):
 				_seen["mueble " + f.id] = true

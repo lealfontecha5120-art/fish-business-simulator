@@ -4,7 +4,7 @@
 > próxima sesión lo lee en la rama `fase-N` con el N más alto y sigue exactamente desde "Siguiente paso".
 
 ## Dónde va
-- **Fase y paso**: Fase 17 (beta congelada y auditoría), Pasos 0 a 2 hechos. Siguiente: Paso 3.
+- **Fase y paso**: Fase 17 (beta congelada y auditoría), Pasos 0 a 3 hechos; el Paso 4 (corridas largas) está corriendo.
 - **Ojo**: otra sesión de Claude subió a `fase-17` el estilo caricatura de los pescados (commit `c09d6b3`, ahora el
   Paso 1, D-312). Se unió con este trabajo (merge, sin forzar nada). Antes de subir, siempre `git fetch` y, si la
   rama remota avanzó, `git merge origin/fase-N` (nunca `push --force`).
@@ -22,6 +22,8 @@
 - Fase 17, Paso 1 (otra sesión): el estilo caricatura de los pescados, con sus 26 pruebas en la batería `fase17`.
 - Fase 17, Paso 2: la versión `1.0.0-beta.1` (D-313), las partidas de las Fases 15 y 16 en `tests/datos/` y la prueba
   de que cargan las 21 partidas de las Fases 10 a 16.
+- Fase 17, Paso 3: los seis perfiles (`tests/perfiles.gd`) y su registro (`tests/registro_perfil.gd`) en los tres
+  robots; la primera hora de cuatro perfiles en `docs/beta/perfiles/primera_hora/`.
 
 ## Falta (Fase 17)
 1. Paso 3: los seis perfiles de jugador sintético sobre `tests/bot_primera_hora`, `bot_campaign` y `bot_tycoon`.
@@ -32,19 +34,14 @@
 6. Paso 8: `docs/beta/PROBLEMAS.md`, `docs/IDEAS_DESPUES.md`, la línea base y el cierre.
 
 ## Siguiente paso
-**Fase 17, Paso 3: los seis perfiles.** Plan:
-- `tests/perfiles.gd` (datos, sin escenas): los seis perfiles con sus números. Novata casual: 12 s por pescado, lee
-  despacio (el doble de las esperas de `bot_primera_hora`), se equivoca en el 20 % de los cortes y de los precios.
-  Jugador de simuladores: 6 s por pescado, no lee, compra apenas puede. Impaciente: salta las guías y los diálogos y
-  deja ir clientes (uno de cada cuatro). Solo mando: todo lo que hace el robot con menús pasa por eventos de mando
-  (`InputEventJoypadButton`/`Motion` con `Input.parse_input_event`), sin teclado ni ratón. Steam Deck: ventana de
-  1280×800, texto al 120 % y calidad Baja (con Xvfb, para medir llamadas de dibujo). Completista: sigue hasta la
-  libreta completa y todos los logros.
-- Un argumento `perfil=<id>` en `bot_primera_hora`, `bot_campaign` y `bot_tycoon` que toma esos números, y un registro
-  común por perfil (`docs/beta/perfiles/<id>.md`): minuto de la primera venta, cada atasco de más de 2 minutos (y
-  dónde), cada tramo de más de 20 minutos sin algo nuevo, la curva de plata, los errores y avisos del motor, los FPS
-  del servidor y las llamadas de dibujo.
-- Una corrida corta de cada perfil (la primera hora) para ver que escribe su registro; las largas, en el Paso 4.
+**Fase 17, Paso 4**: las corridas largas de los seis perfiles (los dos actos) corren desde una copia del commit del
+Paso 3, con `perfiles_largo/correr.sh` (en la carpeta temporal de la sesión: 12 corridas, de a 3). Si la sesión se
+cortó antes de que terminaran, se vuelven a lanzar así, desde una copia limpia de `fase-17`:
+`godot --headless --fixed-fps 60 --path . res://tests/bot_campaign.tscn -- 120 0 7 <robot.md> 4 seguir perfil=<id>
+registro=docs/beta/perfiles/<id>_acto1.md` y `godot --headless --path . res://tests/bot_tycoon.tscn -- 90 <robot.md> 8
+perfil=<id> registro=docs/beta/perfiles/<id>_acto2.md` (100 días para el completista), con un `XDG_DATA_HOME` propio
+para cada una. Cuando terminen: copiar los registros a `docs/beta/perfiles/`, resumirlos en FASE_17 (Paso 4) y seguir
+con el Paso 5 (la revisión visual, que puede ir mientras corren).
 
 ## Cómo se corre todo (para la próxima sesión)
 - Pruebas: `godot --headless --path . --import` (después de clases o textos nuevos) y
