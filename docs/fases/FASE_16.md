@@ -63,6 +63,29 @@
 - Capturas: `docs/fases/fase16/04_el_montacargas.jpg` (subiendo la tarima al camión), `06_la_cortina_del_cuarto_frio.jpg`
   y `05_gaviotas_en_el_muelle.jpg`.
 
+### Paso 3: la partida completa del segundo acto con el robot
+- `tests/bot_tycoon.tscn` jugó el segundo acto entero **en las escenas de verdad**, sin los atajos del simulador:
+  desde la partida del final del primer acto, compra la finca y juega 100 días seguidos (a velocidad ×8), guardando y
+  cargando cada noche. **Ningún error** en los 100 días (resultados completos en `docs/balance/TYCOON_ROBOT.md`).
+- El ritmo, comparado con el simulador (`docs/balance/TYCOON.md`, llegada típica y jugador normal):
+
+| Momento | Robot en las escenas (día de la finca) | Simulador |
+|---|---|---|
+| Primera caja | a los 6 s | — |
+| La línea 2 | a los 22 min (día 3) | día 3 |
+| La nave | día 9 | día 11 |
+| La planta con muelle | día 25 | día 28 |
+| El complejo | día 42 | día 47 |
+| Ocho líneas | día 47 | día 54 |
+| La flota y la acuicultura | día 61 | día 59 |
+| La exportadora y el final | día 79 (790 minutos de juego) | días 69 y 78 |
+
+- El robot llega un poco antes a las primeras etapas (cumple pedidos y compra el surtidor y la marca, que el
+  simulador no hace) y un poco después a la exportadora (junta plata para ella sin comprar nada grande). El final, a
+  unas **13 horas de segundo acto**, confirma lo que dicen la tienda y las notas de la versión ("unas 23 horas: unas
+  10 del primer acto y unas 13 del segundo"; las 10 del primer acto salen del robot de la partida completa de la
+  Fase 12, `docs/balance/RITMO.md`).
+
 ### Paso 4: la ayuda del segundo acto
 - "Cómo jugar" (desde la pausa) tiene tres secciones nuevas, en español e inglés y con las teclas que tenga el
   jugador: **la finca en Noruega** (cómo se llega, la banda, la máquina, el cuarto frío, el camión, los operarios, las
