@@ -4,32 +4,28 @@
 > próxima sesión lo lee en la rama `fase-N` con el N más alto y sigue exactamente desde "Siguiente paso".
 
 ## Dónde va
-- **Fase y paso**: **Fase 19**, Paso 8 (medir después) casi terminado, rama `fase-19`. Decisiones de la fase: D-325 a
-  D-339. **Aspecto 3 cumplido**: el jurado de sensación (simulado) dio 4 de 5 en la ronda 3. **Aspecto 4**: el primer
-  acto no cumple la meta en las tres vueltas permitidas (explicado en `FASE_19.md`: la novata simulada ya no se traba
-  por reputación, pero gana poco y espera horas para el local); el segundo acto de la tercera vuelta corre
-  (`f19_v3/novata_acto2.md` en la carpeta temporal de la sesión). Jurado "jugador nuevo": 3,5 de 5 (D-339 arregla lo
-  que pidió de esta fase).
-- **Fase 17 cerrada** y unida a `fase-18` y `fase-19`. **Fase 18 cerrada**.
+- **Fase y paso**: **Fase 19 cerrada** (rama `fase-19`). Decisiones de la fase: D-325 a D-340. Aspecto 3 cumplido (el
+  jurado de sensación, simulado, dio 4 de 5). Aspecto 4 mejorado sin llegar a la meta en las tres vueltas (explicado en
+  `FASE_19.md`). El jurado de economía dio 3 de 5 y lo que pidió está en D-340.
+- **Fases 17 y 18 cerradas** y unidas a las siguientes.
 - **Ojo**: otra sesión de Claude puede subir a estas ramas. Antes de subir, siempre `git fetch` y, si la rama remota
   avanzó, `git merge origin/fase-N` (nunca `push --force`).
-- **Ramas**: `fase-16`, `fase-17` y `fase-18` (cerradas), `fase-19` (en curso).
-- **Último commit**: ver `git log -1` en `fase-19`.
+- **Ramas**: `fase-16` a `fase-19` (cerradas); la siguiente es `fase-20`, que sale de `fase-19`.
+- **Último commit**: ver `git log -1` en la rama de la fase más alta.
 
 ## Hecho
-- Fases 16, 17 y 18: ver sus `docs/fases/FASE_N.md`. Fase 19: ver `FASE_19.md` (tablas de mediciones y lo hecho).
+- Fases 16 a 19: ver sus `docs/fases/FASE_N.md`.
 
-## Falta (Fase 19)
-1. Leer el segundo acto de la tercera vuelta (tramos de más de 30 minutos, cuándo llegan la flota, la exportadora, las
-   rutas y el final) y anotarlo en `FASE_19.md`. Si la carpeta temporal se perdió, volver a correrlo:
-   `godot --headless --path . res://tests/bot_tycoon.tscn -- 90 <robot.md> 8 perfil=novata registro=<md>` (unas 2 h).
-2. El jurado de economía y ritmo (con los registros de la novata en los dos actos y `docs/balance/TYCOON.md`).
-3. Cerrar: el resumen para el dueño en `FASE_19.md`, los estados de P-01, P-02, P-12, P-14 y P-65 en
-   `docs/beta/PROBLEMAS.md` (P-13, P-29 y P-64 ya están), la hoja de ruta (19 ✅), este archivo; crear `fase-20` desde
-   `fase-19` y escribir su plan (aspecto 5 y la demo del Next Fest: verificar en la web de Steamworks las fechas).
+## Falta
+1. La regresión de D-340 (la novata en los dos actos y el jugador de simuladores 60 días en el primero) corre en la
+   carpeta temporal de la sesión (`f19_d340/`). Cuando termine, anotar sus números en `FASE_19.md` ("Regresión después
+   de D-340") en `fase-19` y unirla a `fase-20`. Si la carpeta se perdió, volver a correrla con los comandos de abajo
+   (`bot_campaign` 120 días con `perfil=novata`, `bot_tycoon` 90 días con `perfil=novata` y `bot_campaign` 60 días
+   con `perfil=simuladores`, cada una con su `registro=`).
+2. Fase 20: crear `fase-20` desde `fase-19` y escribir su plan (aspecto 5 y la demo del Next Fest).
 
 ## Siguiente paso
-- El punto 1 de "Falta".
+- El punto 2 de "Falta" (el 1 corre solo).
 
 ## Cómo se corre todo (para la próxima sesión)
 - Pruebas: `godot --headless --path . --import` (después de clases o textos nuevos) y

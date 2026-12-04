@@ -8,11 +8,24 @@
 
 ## Resumen para el dueño
 
-**Estado: en curso.** Esta fase busca dos cosas:
-- que trabajar se sienta bien: escamar, cortar, empacar, cobrar y cada máquina tienen que responder en el mismo instante
-  con sonido, una partícula y una animación;
-- que el juego no tenga horas muertas: la jugadora más lenta (la "novata casual", simulada) no debe pasar más de 30
-  minutos sin algo nuevo en ninguno de los dos actos, ni quedarse trabada por plata.
+**Estado: cerrada.** Todo lo que dice "jugadora" o "jurado" es **simulado**: robots que juegan en las escenas de verdad y
+agentes que no hicieron el trabajo. Ninguna persona jugó.
+
+- **Que trabajar se sienta bien (aspecto 3): cumplido.** Escamar, cortar, empacar, cobrar y cada máquina responden en el
+  mismo instante con sonido, chispas y un saltito; una prueba automática recorre las 25 acciones. El jurado de
+  "sensación de juego" dio 3, después 3,5 y en la tercera ronda **4 de 5** (la meta).
+- **Que no haya horas muertas (aspecto 4): no se cumplió**, aunque mejoró mucho:
+  - **Primer acto**: la novata ya no se hunde (reputación de 0 a 4,5), saca la plaza el día 26 (antes nunca) y tiene casi
+    el doble de cosas nuevas. Pero con sus errores (1 de cada 5 cortes y precios mal) no ahorra nada: después de los
+    premios se queda 9 horas sin nada nuevo. Esto se vuelve a mirar en la Fase 22 (una opción "Ritmo tranquilo") y en la
+    prueba con personas.
+  - **Segundo acto**: la exportadora llega casi 4 horas antes, el rato más largo sin nada nuevo bajó de 3 h 26 min a
+    2 h 13 min y nunca falta plata. Al final quedan tres ratos de unas 2 horas juntando plata; el jurado de economía pidió
+    rutas más baratas y metas con los barcos y las jaulas (D-340, ya hecho).
+- **Sin bloqueos por plata** en el segundo acto; en el primero, la novata siempre tiene para el pescado, pero su plata se
+  queda quieta desde el día 72.
+- Pruebas automáticas en verde (más de 4.000), la primera hora de los seis perfiles sigue bajo 2 minutos para la primera
+  venta, 60 noches de guardar y cargar sin errores y la finca bajo 450 llamadas de dibujo.
 
 **Qué tiene que hacer usted ahora**: nada.
 
@@ -208,7 +221,28 @@ tabla: miden la regla, no la tabla entera.
   pruebas de 60 FPS fallan sin el arreglo y pasan con él.
 - Pruebas: todas las baterías en una carpeta limpia, 4.038 OK y 0 fallos.
 
+### El jurado de economía y ritmo (D-340)
+**3 de 5** (primer acto 2,5, segundo 3,5; en la Fase 17, 2 y 3). Informe: `docs/beta/jurado/fase19/economia.md`. Lo que
+encontró y se hizo:
+- La novata del primer acto **no ahorra**: se corrigió el diagnóstico (arriba) y la idea "Ritmo tranquilo".
+- La plaza le dejaba menos que el barrio: el permiso diario baja de $5 a $3.
+- La escalera de ventas paga ×1,5 ($400 en total) y la meta de 750 pescados pasa a 650.
+- En el segundo acto, las metas de cajas se corren a la mitad de los tramos (4.000, 11.500 y 24.000), tres metas nuevas
+  con lo que ya se ve en el fiordo (cuatro jaulas, tres barcos y la flota completa) y las rutas suben ×1,25 ($4 M, $5 M
+  y $6,25 M). El jurado pidió las tres al mismo precio, pero con eso el jugador rápido simulado terminaba el día 72 de la
+  finca (la meta de D-297 es del 75 al 80); con ×1,25 termina el 74 (antes el 79).
+- Lo que el jurado dijo que no se toque se dejó igual (la paciencia según la fila, el precio de la flota y la
+  exportadora, el final con las tres rutas, el local y la casa).
+
+Como las tres vueltas del aspecto 4 ya se usaron, el efecto de D-340 se comprueba con una corrida de regresión (la
+novata en los dos actos y el jugador de simuladores 60 días en el primero). Sus números se anotan en "Regresión
+después de D-340" cuando termine.
+
+### Regresión después de D-340
+Corre (lanzada al cerrar la fase).
+
 ## Pendiente
-- La tercera vuelta de la novata en los dos actos (corre) y la ronda 2 del jurado de sensación (corre).
-- El jurado de economía y ritmo y el de jugador nuevo; los seis perfiles en la primera hora, la prueba de estrés y las
-  llamadas de dibujo; el cierre.
+- Anotar la regresión de D-340 (arriba) cuando termine. Si algo quedó peor que la tercera vuelta, se revierte la parte
+  que lo causó (`git revert`) y se anota.
+- Para otras fases: "Ritmo tranquilo" y la prueba con personas (Fase 22); el robot del segundo acto que ahorre para la
+  ruta siguiente como el simulador (regresión de la Fase 23).
