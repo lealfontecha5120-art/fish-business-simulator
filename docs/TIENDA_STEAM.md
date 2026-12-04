@@ -99,9 +99,9 @@ El español habla de **usted**, como el juego (D-215).
 Steam pide responder estas preguntas. Borrador para ajustar:
 
 **¿Por qué acceso anticipado? / Why Early Access?**
-> ES: El juego ya se puede jugar de principio a fin (de la carretilla a la mayor empresa de pescado de Noruega, unas 23 horas: unas 10 del primer acto y unas 13 del segundo). Queremos escuchar a los jugadores para pulir el ritmo, la dificultad y la comodidad, y agregar contenido con su ayuda.
+> ES: El juego ya se puede jugar de principio a fin (de la carretilla a la mayor empresa de pescado de Noruega, unas 23 horas a velocidad normal: unas 10 del primer acto y unas 13 del segundo; con la finca acelerada, menos). Queremos escuchar a los jugadores para pulir el ritmo, la dificultad y la comodidad, y agregar contenido con su ayuda.
 >
-> EN: The game can already be played from start to finish (from the cart to the biggest fish company in Norway, about 23 hours: about 10 for the first act and 13 for the second). We want to hear from players to polish the pacing, difficulty and comfort, and to add content with their help.
+> EN: The game can already be played from start to finish (from the cart to the biggest fish company in Norway, about 23 hours at normal speed: about 10 for the first act and 13 for the second; less if you speed up the farm). We want to hear from players to polish the pacing, difficulty and comfort, and to add content with their help.
 
 **¿Qué tiene hoy? / What's in it today?** Todo lo de "Acerca de este juego": cinco zonas, dos pescaderías, la casa, empleados, temporadas, la finca de Noruega con sus ocho líneas, la flota y la exportadora, el final, 26 logros, español e inglés, mando y Steam Deck.
 

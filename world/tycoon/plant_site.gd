@@ -46,6 +46,8 @@ const TRUCK_DOCK := Vector3(16.6, 0, -4.5)
 const TRUCK_AWAY := Vector3(48.0, 0, -4.5)
 ## Segundos que tarda en salir del patio y en volver (el resto del viaje no se ve).
 const TRUCK_DRIVE := 3.0
+## Si el camión tiene las puertas de atrás abiertas (en el muelle).
+var _truck_doors_open := false
 
 var line_views: Array[PlantLineView] = []
 var truck: Node3D
@@ -591,9 +593,14 @@ func _update_truck(_delta: float) -> void:
 			pos = TRUCK_AWAY
 	truck.position = pos
 	truck.visible = pos.distance_to(TRUCK_AWAY) > 0.5
-	# Fase 16 (revisión ronda 1): en el muelle tiene las puertas de atrás abiertas; las cierra al alejarse un metro (más
-	# que lo que entran las horquillas). El montacargas sube tarimas solo con el camión quieto en el muelle.
-	TruckVisual.set_doors_open(truck, pos.distance_to(TRUCK_DOCK) < 1.0)
+	# Fase 16 (revisiones rondas 1 y 2): abre las puertas de atrás ya quieto en el muelle y las cierra al alejarse un
+	# metro (más que lo que entran las horquillas). El montacargas sube tarimas solo con el camión quieto en el muelle.
+	var dist := pos.distance_to(TRUCK_DOCK)
+	if not _truck_doors_open and dist < 0.01 and p.truck_state != Plant.Truck.AWAY:
+		_truck_doors_open = true
+	elif _truck_doors_open and dist > 1.0:
+		_truck_doors_open = false
+	TruckVisual.set_doors_open(truck, _truck_doors_open)
 	if forklift:
 		forklift.truck_ready = truck.visible and pos.distance_to(TRUCK_DOCK) < 0.01 and p.truck_state != Plant.Truck.AWAY
 

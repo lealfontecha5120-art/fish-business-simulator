@@ -91,16 +91,38 @@ func _test_plant_art() -> void:
 		for view: PlantLineView in site.line_views:
 			low[view] = minf(float(low.get(view, 99.0)), view.machine_lid.position.y)
 			high[view] = maxf(float(high.get(view, -99.0)), view.machine_lid.position.y)
+	# Revisión ronda 2: medida cuadro a cuadro, la tapa nunca se separa más de 3 cm de su apoyo (con más, sin nada que la
+	# sostenga, se ve flotando en una foto cualquiera).
 	var sunk: Array[String] = []
 	for view: PlantLineView in site.line_views:
-		if float(low[view]) < view.lid_rest_y() - 0.001 or float(high[view]) > view.lid_rest_y() + PlantLineView.LID_TRAVEL + 0.001:
-			sunk.append("%s de %.2f a %.2f (apoyo %.2f)" % [view.data.id, low[view], high[view], view.lid_rest_y()])
-	var closed := 0
-	for k in 100:
-		if PlantLineView.lid_open(k / 100.0) == 0.0:
-			closed += 1
-	check(sunk.is_empty() and PlantLineView.lid_open(0.0) == 1.0 and closed >= 75,
-		"la tapa se abre al entrar cada bandeja (hasta %.2f m) y se apoya mientras trabaja (%d %% del tiempo), sin meterse en la máquina %s" % [PlantLineView.LID_TRAVEL, closed, sunk])
+		if float(low[view]) < view.lid_rest_y() - 0.001 or float(high[view]) > view.lid_rest_y() + 0.03:
+			sunk.append("%s de %.3f a %.3f (apoyo %.3f)" % [view.data.id, low[view], high[view], view.lid_rest_y()])
+	check(sunk.is_empty() and PlantLineView.LID_TRAVEL <= 0.03 and PlantLineView.lid_open(0.0) == 1.0,
+		"la tapa da un golpecito al entrar cada bandeja (%.1f cm): nunca se separa más de 3 cm de su apoyo ni se mete en la máquina %s" % [PlantLineView.LID_TRAVEL * 100.0, sunk])
+	# Revisión ronda 2: la hoja de la sierra y de la fileteadora va delante del pilar del escáner (nada de la máquina
+	# queda delante de ella en el círculo que barre).
+	var blades: Array[String] = []
+	for view: PlantLineView in site.line_views:
+		if view._blade == null:
+			continue
+		var model := view.stations[view.data.machine_station].get_node("Model") as MeshInstance3D
+		var center := view._blade.global_position
+		var front := -INF
+		for v in model.mesh.get_faces():
+			var g := model.global_transform * v
+			if absf(g.x - center.x) <= 0.32 and absf(g.y - center.y) <= 0.32:
+				front = maxf(front, g.z)
+		if front > center.z - 0.01 - 0.01:
+			blades.append("%s: la máquina llega a z %.2f y la hoja está en %.2f" % [view.data.id, front, center.z])
+	check(blades.is_empty() and site.line_views.any(func(v: PlantLineView) -> bool: return v._blade != null),
+		"la hoja que gira va delante del pilar del escáner, no adentro %s" % [blades])
+	# Y el cuarto frío tiene la cortina de tiras en el lado del portón, por donde entra el montacargas.
+	var cold := site.line_views[0].cold_spot.get_node("Model") as MeshInstance3D
+	var strips := 0
+	for v in cold.mesh.get_faces():
+		if v.x > 1.215 and v.x < 1.245 and absf(v.z) < 0.55 and v.y < 1.9:
+			strips += 1
+	check(strips >= 6 * 12, "el cuarto frío tiene la cortina de tiras donde entra el montacargas (%d vértices)" % strips)
 	var belt := probe.get_node("Belt") as MeshInstance3D
 	var belt_aabb := belt.mesh.get_aabb()
 	check(belt.mesh.get_faces().size() > 1500 and is_equal_approx(belt_aabb.end.y, PlantLineView.BELT_TOP)
@@ -247,6 +269,10 @@ func _test_farm_life() -> void:
 	for i in 600:
 		idle.update(1.0 / 30.0, null)
 	check(idle.position.distance_to(Forklift.TURN_SPOT) < 0.01 and not idle.carrying, "sin cajas para subir, el montacargas espera en su sitio")
+	# Revisión ronda 2: frena antes de que la tarima, al girar, alcance al jugador (su ancho, 0,35 m), y quieto su cuerpo
+	# choca (andando no: frena antes de tocar al jugador).
+	check(Forklift.CLEARANCE >= Forklift.SWEEP_RADIUS + 0.35, "frena con el jugador a %.1f m: más que lo que barre la tarima al girar (%.2f m) más el ancho del jugador" % [Forklift.CLEARANCE, Forklift.SWEEP_RADIUS])
+	check(idle.blocks_player(), "quieto (esperando trabajo), el montacargas choca: el jugador no lo atraviesa")
 	# Si el jugador se le cruza adelante, espera.
 	idle.work = true
 	var blocker := Node3D.new()
@@ -264,11 +290,12 @@ func _test_farm_life() -> void:
 	before = idle.position
 	for i in 30:
 		idle.update(1.0 / 30.0, blocker)
-	check(moving_dir != Vector3.ZERO and idle.position.distance_to(before) < 0.001, "si el jugador se le cruza, el montacargas espera")
+	check(moving_dir != Vector3.ZERO and idle.position.distance_to(before) < 0.001 and idle.blocks_player(),
+		"si el jugador se le cruza, el montacargas espera (y quieto, choca)")
 	blocker.global_position = Vector3(0, -50, 0)
 	for i in 30:
 		idle.update(1.0 / 30.0, blocker)
-	check(idle.position.distance_to(before) > 0.2, "y sigue cuando el jugador se quita")
+	check(idle.position.distance_to(before) > 0.2 and not idle.blocks_player(), "y sigue cuando el jugador se quita (andando, no choca)")
 	fl.queue_free()
 	idle.queue_free()
 	blocker.queue_free()
@@ -280,6 +307,20 @@ func _test_farm_life() -> void:
 		await get_tree().process_frame
 	var open_model := site.truck.get_node("TruckModelOpen") as Node3D
 	var closed_model := site.truck.get_node("TruckModel") as Node3D
+	# Revisión ronda 2: el camión abierto tiene la boca oscura atrás (no la puerta blanca), de lado a lado de la puerta.
+	var dark := 0
+	var z_span := Vector2(INF, -INF)
+	var open_mesh := (open_model as MeshInstance3D).mesh
+	for si in open_mesh.get_surface_count():
+		var arrays := open_mesh.surface_get_arrays(si)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		for vi in verts.size():
+			var v := verts[vi]
+			if v.x > 2.195 and v.x < 2.225 and v.y > 0.75 and v.y < 2.7 and vi < colors.size() and colors[vi].get_luminance() < 0.2:
+				dark += 1
+				z_span = Vector2(minf(z_span.x, v.z), maxf(z_span.y, v.z))
+	check(dark >= 8 and z_span.y - z_span.x >= 1.8, "el camión abierto tiene la boca oscura del furgón atrás, de lado a lado (%d vértices)" % dark)
 	check(site.forklift.visible and site.forklift.work and site.forklift.truck_ready and site.forklift.lines_open[0]
 		and not site.forklift.lines_open[1] and open_model.visible and not closed_model.visible,
 		"con el surtidor y cajas, el montacargas trabaja; el camión espera en el muelle con las puertas abiertas")

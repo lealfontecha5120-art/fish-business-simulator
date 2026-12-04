@@ -80,11 +80,11 @@
 | La flota y la acuicultura | día 61 | día 59 |
 | La exportadora y el final | día 79 (790 minutos de juego) | días 69 y 78 |
 
-- El robot llega un poco antes a las primeras etapas (cumple pedidos y compra el surtidor y la marca, que el
-  simulador no hace) y un poco después a la exportadora (junta plata para ella sin comprar nada grande). El final, a
-  unas **13 horas de segundo acto**, confirma lo que dicen la tienda y las notas de la versión ("unas 23 horas: unas
-  10 del primer acto y unas 13 del segundo"; las 10 del primer acto salen del robot de la partida completa de la
-  Fase 12, `docs/balance/RITMO.md`).
+- El robot llega un poco antes que el simulador a las primeras etapas y un poco después a la exportadora; el final,
+  casi el mismo día. El final llega a unas **13 horas de segundo acto a velocidad normal** (79 días de 10 minutos, sin
+  contar las noches ni los menús), como dice la tienda ("unas 23 horas: unas 10 del primer acto y unas 13 del
+  segundo"; las 10 del primer acto salen del robot de la partida completa de la Fase 12, `docs/balance/RITMO.md`).
+  Con la finca a ×2 o ×3, el segundo acto se juega en menos tiempo (a ×3, unas 4 o 5 horas).
 
 ### Paso 4: la ayuda del segundo acto
 - "Cómo jugar" (desde la pausa) tiene tres secciones nuevas, en español e inglés y con las teclas que tenga el
@@ -157,6 +157,21 @@ Un revisor que no hizo el trabajo encontró tres hallazgos medios y siete bajos.
 
 También se reforzó el origen del Conveyor Kit: sus 9 modelos y su textura son idénticos (md5) a los de otra copia
 pública que trae el `License.txt` de Kenney (CC0), que ahora va en `assets/descargas/kenney/conveyor/`.
+
+## Revisión independiente, ronda 2 (no pasó; D-314)
+El revisor comprobó con sus propios programas que el montacargas no toca nada (148.274 cuadros, a ×1 y ×3, con el
+jugador y el camión en momentos al azar), que el kit del segundo acto funciona desde el menú principal y que las tapas
+en reposo se apoyan en la máquina (0,000 m de aire). No pasó por un hallazgo medio y seis bajos, todos corregidos:
+
+| Hallazgo | Arreglo | Cómo se prueba |
+|---|---|---|
+| [Media] Al abrirse, las tapas subían 18 cm sin nada que las sostuviera: en una foto de cada tres había una en el aire | La tapa da un golpecito de 2,5 cm al entrar cada bandeja, como una prensa | Medida cuadro a cuadro con la planta andando: nunca a más de 3 cm de su apoyo |
+| [Baja] Las pruebas no veían cinco cosas | Pruebas nuevas: la tapa medida en el tiempo, la cortina del cuarto frío, la boca oscura del camión abierto, la hoja delante del pilar y el frenado | Cada una falla si se quita lo que cuida |
+| [Baja] El jugador atravesaba el montacargas, que espera el camión casi siempre en medio del portón; y la tarima, al girar, alcanzaba al jugador | Quieto, su cuerpo choca; andando no (frena antes). Frena con el jugador a 2,4 m (la tarima barre 1,96) | Prueba del choque quieto y andando, y del alcance |
+| [Baja] FASE_16 explicaba mal la diferencia entre el robot y el simulador | Corregido arriba (Paso 3) | — |
+| [Baja] Las 13 y 23 horas valen a velocidad normal | La tienda y este documento lo dicen | — |
+| [Baja] En la captura de la tienda de la planta flotaban dos relojes sin su letrero | La herramienta esconde también los íconos de las estaciones; captura nueva | Captura |
+| [Baja] Las puertas del camión cambiaban de golpe con el camión todavía andando | Se abren ya quieto en el muelle y se cierran al alejarse un metro | — |
 
 ## Pendiente
 - Medir los FPS en el PC mínimo y en la Steam Deck con la Prueba de rendimiento (necesita el equipo del dueño).

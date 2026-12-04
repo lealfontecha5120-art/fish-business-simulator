@@ -26,8 +26,11 @@ const SLOW := 0.7
 const TURN_RATE := 1.8
 const LIFT_RATE := 0.8
 const STOP_SECONDS := 0.5
-## Si el jugador está adelante (o cerca mientras gira) a menos de esto, espera.
-const CLEARANCE := 2.2
+## Si el jugador está adelante (o cerca mientras gira) a menos de esto, espera. Revisión ronda 2: más que lo que barren
+## las horquillas con la tarima al girar (1,96 m) más el ancho del jugador (0,35 m).
+const CLEARANCE := 2.4
+## Lo que alcanza la tarima al girar (para la prueba de CLEARANCE).
+const SWEEP_RADIUS := 1.96
 ## Se ve también desde la vista de arriba (su cámara está a unos 57 m).
 const VISIBLE_RANGE := 80.0
 
@@ -45,6 +48,8 @@ var _next_line := 0
 var _carriage: Node3D
 var _load: Node3D
 var _driver: Node3D
+## Revisión ronda 2: el choque del cuerpo, que solo está prendido mientras el montacargas está quieto.
+var _body_shape: CollisionShape3D
 
 
 func _ready() -> void:
@@ -109,13 +114,45 @@ func _ready() -> void:
 	NpcVisuals.build_person(_driver, look, false)
 	for node in find_children("*", "GeometryInstance3D", true, false):
 		(node as GeometryInstance3D).visibility_range_end = VISIBLE_RANGE
+	# Revisión ronda 2: espera el camión casi siempre en medio del portón, por donde pasa el jugador. Quieto, su cuerpo
+	# choca (no se lo atraviesa ni la cámara se mete adentro); andando no, y como frena si el jugador se le acerca,
+	# nunca lo empuja ni lo encierra.
+	var body := StaticBody3D.new()
+	body.name = "Choque"
+	body.collision_layer = PlantLineView.LAYER_WORLD
+	body.collision_mask = 0
+	_body_shape = CollisionShape3D.new()
+	var box_shape := BoxShape3D.new()
+	box_shape.size = Vector3(1.06, 2.75, 1.69)
+	_body_shape.shape = box_shape
+	_body_shape.position = Vector3(0, 1.375, 0.0825)
+	body.add_child(_body_shape)
+	add_child(body)
 	_steps = [{"do": "plan"}]
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and _body_shape:
+		_body_shape.set_deferred("disabled", not is_visible_in_tree())
+
+
+## true si el choque del cuerpo está prendido (para las pruebas).
+func blocks_player() -> bool:
+	return _body_shape != null and not _body_shape.disabled
 
 
 ## Avanza el montacargas (delta en segundos, ya con la velocidad del juego). `blocker` es el jugador.
 func update(delta: float, blocker: Node3D) -> void:
 	if not visible or delta <= 0.0:
 		return
+	var before := transform
+	_advance(delta, blocker)
+	var still := transform.is_equal_approx(before)
+	if _body_shape and _body_shape.disabled == still:
+		_body_shape.disabled = not still
+
+
+func _advance(delta: float, blocker: Node3D) -> void:
 	# Varios pasos instantáneos (cargar, dejar) pueden ir en el mismo cuadro. Un paso que cambia la lista (planear,
 	# salir del camión que se va) devuelve false, así que solo se quita el paso que terminó.
 	for i in 8:
