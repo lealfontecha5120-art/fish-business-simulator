@@ -32,6 +32,7 @@ func run() -> void:
 	await _test_plant_menus_fit()
 	# Revisión ronda 1.
 	await _test_review_round1()
+	await _test_review_round2()
 
 
 func _new_plant() -> Plant:
@@ -795,3 +796,130 @@ func _test_review_round1() -> void:
 	var act1 := GameState.missions.filter(func(m: GoalData) -> bool: return m.act == 1)
 	check(act1.back().id == "finca", "la misión de la finca es la última del primer acto (%s)" % act1.back().id)
 
+
+## Revisión ronda 2 de la Fase 13: Tab en el resumen de la finca no abre el mapa de Colombia ni se compran locales
+## desde la finca; la confirmación de la compra dice que hay que pulsar otra vez; al cerrar la ventana el foco vuelve a
+## "Ver la finca"; después de contratar, el foco pasa al botón siguiente; el borde se prueba caminando; la versión más
+## larga de la ventana de la finca cabe en la Steam Deck al 140 %; y el ícono del cuarto frío lleno.
+func _test_review_round2() -> void:
+	print("-- Fase 13: revisión ronda 2")
+	var site := await _open_finca()
+	# El borde, caminando (corriendo) hacia los cuatro lados y a una esquina durante tres segundos.
+	var player := site.player
+	player.set_physics_process(false)
+	var r := FincaBuilder.BOUNDS
+	var outside: Array[String] = []
+	var runs := [[Vector3(r.position.x + 3.0, 0.15, -4.0), Vector3(-1, 0, 0)], [Vector3(r.end.x - 3.0, 0.15, -4.5), Vector3(1, 0, 0)],
+		[Vector3(-20.0, 0.15, r.position.y + 3.0), Vector3(0, 0, -1)], [Vector3(-20.0, 0.15, r.end.y - 3.0), Vector3(0, 0, 1)],
+		[Vector3(r.end.x - 3.0, 0.15, r.end.y - 3.0), Vector3(1, 0, 1).normalized()]]
+	for run: Array in runs:
+		player.global_position = run[0]
+		player.velocity = Vector3.ZERO
+		for i in 180:
+			var dir: Vector3 = run[1]
+			player.velocity = Vector3(dir.x * player.sprint_speed, player.velocity.y - 9.8 / 60.0, dir.z * player.sprint_speed)
+			player.move_and_slide()
+			await get_tree().physics_frame
+		var pos := player.global_position
+		if not r.grow(-0.3).has_point(Vector2(pos.x, pos.z)):
+			outside.append("%s → %s" % [run[0], pos])
+	player.set_physics_process(true)
+	player.global_position = site.player_spawn
+	check(outside.is_empty(), "corriendo tres segundos contra los cuatro lados y una esquina, el jugador no sale de la finca %s" % [outside])
+	# El ícono de "Cuarto frío lleno" sale cuando el cuarto se llena y se va cuando hay lugar.
+	var p := GameState.plant
+	var view: PlantLineView = site.line_views[0]
+	for i in p.cold_capacity(0):
+		p.lines[0].cold.append({"base": 6.0, "fresh": 100.0})
+	view._update_signs()
+	var full_icon := view.cold_icon.visible and view.cold_label.text == tr("SIGN_COLD_FULL")
+	p.lines[0].cold.clear()
+	view._update_signs()
+	check(full_icon and not view.cold_icon.visible, "con el cuarto frío lleno sale su ícono y su letrero, y se van cuando hay lugar")
+	# En la finca, el mapa de la ciudad no se abre (ni pidiéndolo) y los locales de Colombia no se compran.
+	site.open_menu("map")
+	check(not site.menus["map"].visible, "la finca no abre el mapa de la ciudad")
+	GameState.money = 50000.0
+	check(GameState.local_purchase_problem("local_plaza") == "LOCAL_FROM_FINCA", "desde la finca no se compran locales en Colombia")
+	# Tab en el resumen de la noche de la finca no abre nada.
+	var summary: DaySummary = site.menus["summary"]
+	GameState.advance_minutes(GameState.balance.day_end_hour * 60.0 - GameState.time_minutes + 1.0)
+	for i in 3:
+		await get_tree().process_frame
+	summary._focus_blocked_until = 0
+	var tab := InputEventAction.new()
+	tab.action = "tablet"
+	tab.pressed = true
+	summary._input(tab)
+	await get_tree().process_frame
+	check(summary.visible and not site.menus["map"].visible, "Tab en el resumen de la noche de la finca no abre el mapa de Colombia")
+	summary.close()
+	get_tree().paused = false
+	# Después de contratar, el foco pasa al botón que quedó en su lugar (el siguiente), no al primero de la lista.
+	GameState.start_day()
+	for st in p.lines[0].stations:
+		st.learned = not st.machine
+	GameState.money = 5000.0
+	site.open_board(0)
+	await get_tree().process_frame
+	var board: PlantBoardMenu = site.menus["board"]
+	var index := board._order.find("Hire2")
+	(board.find_child("Hire2", true, false) as Button).pressed.emit()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var focus := get_viewport().gui_get_focus_owner()
+	check(focus != null and focus.name == board._order[index], "después de contratar, el foco queda en el botón siguiente (%s, %s)"
+		% [focus.name if focus else "nada", board._order[index]])
+	board.close()
+	await _close_finca(site)
+	# La ventana de la finca en su versión más larga (primer acto, con un local sin terminar y la pregunta hecha) cabe
+	# en la Steam Deck al 140 % en los dos idiomas; la pregunta no repite el aviso del viaje de ida.
+	_setup_act1_with_shop(5000.0)
+	var pp := GameState.get_property("local_plaza")
+	pp["owned"] = true
+	pp["completed"] = false
+	var shop: Node = load(GameState.get_location_scene_path()).instantiate()
+	shop.set("change_scene_on_zone_change", false)
+	shop.set("autosave", false)
+	add_child(shop)
+	for i in 3:
+		await get_tree().process_frame
+	var finca_menu: FincaOfferMenu = shop.menus["finca"]
+	var root := get_tree().root
+	var old_size := root.size
+	var old_scale := root.content_scale_factor
+	root.size = Vector2i(1280, 800)
+	root.content_scale_factor = 1.4
+	var cut: Array[String] = []
+	var texts: Array[String] = []
+	for loc in ["es", "en"]:
+		TranslationServer.set_locale(loc)
+		finca_menu.open()
+		finca_menu._on_buy()
+		texts.append(finca_menu._message.text)
+		check(finca_menu._unfinished.visible and finca_menu._armed and not GameState.is_plant(), "la pregunta está hecha y el local sin terminar a la vista (%s)" % loc)
+		await _expect_fits(finca_menu, "finca armada " + loc, cut)
+	TranslationServer.set_locale("es")
+	root.size = old_size
+	root.content_scale_factor = old_scale
+	check(cut.is_empty(), "la ventana de la finca más larga cabe en la Steam Deck al 140 %% en los dos idiomas %s" % [cut])
+	check(texts[0] == TranslationServer.get_translation_object("es").get_message("FINCA_CONFIRM_AGAIN") and texts[0] != TranslationServer.get_translation_object("es").get_message("FINCA_ONE_WAY")
+		and texts[1].contains("again"), "la pregunta dice que pulse otra vez y no repite el aviso del viaje de ida (%s)" % [texts])
+	# Al cerrar la ventana, el foco vuelve a "Ver la finca" y el resumen espera un momento antes de aceptar teclas.
+	GameState.advance_minutes(GameState.balance.day_end_hour * 60.0 - GameState.time_minutes + 1.0)
+	for i in 3:
+		await get_tree().process_frame
+	var summary2: DaySummary = shop.menus["summary"]
+	(summary2.find_child("SeeFinca", true, false) as Button).pressed.emit()
+	await get_tree().process_frame
+	finca_menu.close()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var f2 := get_viewport().gui_get_focus_owner()
+	check(f2 != null and f2.name == "SeeFinca" and summary2._focus_blocked_until > Time.get_ticks_msec(),
+		"al cerrar la ventana de la finca el foco vuelve a \"Ver la finca\" con una pausa corta (%s)" % (f2.name if f2 else "nada"))
+	summary2.close()
+	get_tree().paused = false
+	shop.queue_free()
+	await get_tree().process_frame
+	GameState.new_game()

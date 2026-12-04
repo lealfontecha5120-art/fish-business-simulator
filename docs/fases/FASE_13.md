@@ -472,6 +472,21 @@ válida, la Steam Deck al 120 y 140 % en los dos idiomas). Todo se corrigió:
   probaban (la misión de la segunda línea, qué frenó la línea, la Steam Deck al 140 %, y el robot ahora carga la
   partida de verdad cada noche y la compara).
 
+**Ronda 2: no pasó** (un medio y cinco bajos; todas las correcciones de la ronda 1 funcionan con teclado y mando de
+verdad, el borde aguanta corriendo y saltando, las baterías en verde y sin cierres ni partidas dañadas). Todo se
+corrigió (D-283):
+- *Medio*: de noche en la finca, Tab abría el mapa de Colombia y dejaba comprar un local que no servía para nada
+  (sin remesa y sin poder venderlo). Ahora en la finca Tab no hace nada en el resumen, la finca no abre el mapa
+  aunque algo lo pida, y comprar un local desde la finca da un motivo ("Desde la finca en Noruega no se compran
+  locales en Colombia").
+- *Bajos*: la pregunta de la compra tiene su propio texto ("¿Está seguro? Pulse otra vez para comprar la finca y
+  mudarse") y no repite el aviso del viaje de ida; al cerrar la ventana de la finca el foco vuelve a "Ver la finca"
+  con la pausa corta (un segundo "Aceptar" ya no pasa el día); después de contratar, el foco pasa al botón que quedó
+  en su lugar y no salta arriba de todo; "Equipo completo" dice "cada estación de una línea"; y las pruebas que
+  faltaban: el borde se prueba corriendo contra los cuatro lados y una esquina, la versión más larga de la ventana
+  de la finca (primer acto, local sin terminar y la pregunta hecha) en la Steam Deck al 140 % en los dos idiomas, y
+  el ícono del cuarto frío lleno.
+
 ### Pendiente
 - Medir los FPS de la finca en el PC y en la Steam Deck (la Prueba de rendimiento suma la planta en la Fase 14,
   con MultiMesh, D-279). En el servidor, la finca con las dos líneas andando no pasa de unos 950 nodos.

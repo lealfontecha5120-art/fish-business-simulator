@@ -90,7 +90,7 @@ func refresh() -> void:
 	elif problem != "":
 		_message.text = tr(problem)
 	elif _armed:
-		_message.text = tr("FINCA_ONE_WAY")
+		_message.text = tr("FINCA_CONFIRM_AGAIN")
 	else:
 		_message.text = ""
 	_first_focus = _back
@@ -114,10 +114,19 @@ func _on_buy() -> void:
 
 
 func close() -> void:
+	var was_open := visible
 	super.close()
+	if not was_open:
+		return
 	# El resumen de la noche, si está abierto debajo, muestra el plan de mañana (la finca).
 	for m in get_tree().get_nodes_in_group(GROUP):
 		if m is DaySummary and (m as Control).visible:
 			var summary := m as DaySummary
 			summary.selected_zone = GameState.default_next_choice()
 			summary._refresh_plan()
+			# Revisión ronda 2: el foco vuelve a "Ver la finca" (si ya se compró, a "Siguiente día"), y el resumen
+			# espera un momento antes de aceptar teclas: el "Aceptar" que cerró esta ventana no pasa el día.
+			summary._focus_blocked_until = Time.get_ticks_msec() + int(focus_delay * 1000.0)
+			var see := summary.find_child("SeeFinca", true, false) as Control
+			if see and not see.is_queued_for_deletion():
+				see.grab_focus.call_deferred()

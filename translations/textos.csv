@@ -1266,7 +1266,7 @@ MISSION_PLANT_FIRST_BOX_DESC,Venda la primera caja de caballa en lata,Sell your 
 MISSION_PLANT_FIRST_OPERATOR,Manos a la banda,Hands on the line
 MISSION_PLANT_FIRST_OPERATOR_DESC,Contrate su primer operario,Hire your first worker
 MISSION_PLANT_CREW,Equipo completo,Full crew
-MISSION_PLANT_CREW_DESC,Tenga un operario en cada estación de la línea 1,Have a worker at every station of line 1
+MISSION_PLANT_CREW_DESC,Tenga un operario en cada estación de una línea,Have a worker at every station of one line
 MISSION_PLANT_BOXES_100,Cien cajas,A hundred boxes
 MISSION_PLANT_BOXES_100_DESC,Venda 100 cajas,Sell 100 boxes
 MISSION_PLANT_PURCHASES,La planta en marcha,The plant gets going
@@ -1431,3 +1431,5 @@ ACH_EIGHT_LINES,Ocho líneas,Eight lines
 ACH_EIGHT_LINES_DESC,Abra las ocho líneas de la planta.,Open all eight lines of the plant.
 ACH_NOTEBOOK,La libreta completa,The full notebook
 ACH_NOTEBOOK_DESC,Llene todas las casillas de la libreta.,Fill every entry in the notebook.
+LOCAL_FROM_FINCA,Desde la finca en Noruega no se compran locales en Colombia,You can't buy places in Colombia from the farm in Norway
+FINCA_CONFIRM_AGAIN,¿Está seguro? Pulse otra vez para comprar la finca y mudarse.,Are you sure? Press again to buy the farm and move.

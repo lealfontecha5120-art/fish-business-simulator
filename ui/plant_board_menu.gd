@@ -260,9 +260,12 @@ func _process(delta: float) -> void:
 ## Después de comprar: el mismo botón si se puede seguir usando; si no, el siguiente que sí (o el anterior). El foco
 ## se pide en el cuadro siguiente y solo si el botón sigue ahí (revisión ronda 1: pedirlo a uno que se rehízo daba
 ## error).
-func _keep_focus(button_name: String) -> void:
+func _keep_focus(button_name: String, old_index := -1) -> void:
 	var index := _order.find(button_name)
-	var b := _first_enabled(maxi(index, 0))
+	# El botón ya no está (se contrató: la fila queda sin botón): el siguiente es el que ocupa su lugar ahora.
+	if index < 0:
+		index = old_index
+	var b := _first_enabled(clampi(index, 0, maxi(_order.size() - 1, 0)))
 	var target: Control = b if b else (_column.find_child("Close", true, false) as Control)
 	(func() -> void:
 		if is_instance_valid(target) and target.is_inside_tree() and target.is_visible_in_tree():
@@ -270,11 +273,12 @@ func _keep_focus(button_name: String) -> void:
 
 
 func _on_hire(si: int) -> void:
+	var old_index := _order.find("Hire%d" % si)
 	if GameState.hire_operator(line, si):
 		Audio.play("coins", -4.0)
 		_message.text = tr("PLANT_HIRED") % tr(GameState.plant.lines[line].data.station_keys[si])
 	refresh()
-	_keep_focus("Hire%d" % si)
+	_keep_focus("Hire%d" % si, old_index)
 
 
 func _on_upgrade(kind: String) -> void:
