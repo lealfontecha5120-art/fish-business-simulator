@@ -83,6 +83,28 @@
 - Los créditos del juego ya nombran los modelos gratuitos (CC0) de Kenney; los kits nuevos están en
   `docs/CREDITOS.md`.
 
+### Paso 7: medición y pruebas
+**Rendimiento** (la finca llena con el surtidor y su montacargas, la flota y la exportadora; `tests/medir_finca.tscn`):
+
+| Vista | Fase 15 | Fase 16 |
+|---|---|---|
+| Galpón | 235 | 233 |
+| Nave | 169 | 170 |
+| Planta con muelle | 397 | 378 |
+| Complejo | 256 | 246 |
+| Patio de carga | 394 | 381 |
+| Desde afuera | 400 | 386 |
+| El muelle | 83 | 84 |
+| La exportadora | 83 | 83 |
+| Vista desde arriba | 373 | 356 |
+
+Todas dentro del límite de 450. La Prueba de rendimiento (sexto recorrido) ahora tiene el montacargas.
+
+**Pruebas**: `tests/fase16_tests.gd` (batería `fase16`): las piezas de Kenney y su licencia, el arte de cada máquina
+(sus piezas, la tapa sobre el techo mientras trabaja, el vapor, la banda a la altura de trabajo, las cajas), las
+gaviotas, el montacargas (solo con el surtidor, carga y deja la tarima, espera al jugador) y "Cómo jugar" con el
+segundo acto. Todas las baterías juntas: 3.734 OK y 0 fallos.
+
 ## Pendiente
 - Medir los FPS en el PC mínimo y en la Steam Deck con la Prueba de rendimiento (necesita el equipo del dueño).
 - Publicar en Steam (no se hace desde aquí).

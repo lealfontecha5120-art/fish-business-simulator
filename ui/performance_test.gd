@@ -271,6 +271,8 @@ static func prepare_full_finca() -> String:
 		for si in p.lines[li].stations.size():
 			p.lines[li].stations[si].learned = true
 			p.hire(li, si)
+	# Fase 16: con el surtidor (su montacargas anda por el patio).
+	p.forklift = true
 	# Fase 15: con la flota, las jaulas y las tres rutas (sus barcos se ven en el fiordo).
 	p.boats = GameState.plant_balance.boat_max
 	p.cages = GameState.plant_balance.cage_max

@@ -225,6 +225,10 @@ Presupuesto técnico: modelos low-poly, texturas ≤1K (atlas), máximo ~150 NPC
 
 **Segundo acto (Fases 13 a 15)**: el tycoon de Noruega (sección 18).
 
+**Versión 1.0 (Fase 16)**: el arte final de la planta (Conveyor Kit y Factory Kit de Kenney, CC0), el montacargas del
+surtidor y las gaviotas, la ayuda del segundo acto, la tienda y el kit de pruebas con la finca, la versión 1.0.0 con
+sus notas y la exportación de prueba ([fases/FASE_16.md](fases/FASE_16.md); decisiones D-309 en adelante).
+
 **Fuera de alcance**: multijugador, versión móvil y DLC.
 
 ## 18. Segundo acto: la empresa de pescado en Noruega (Fases 13 a 15)
