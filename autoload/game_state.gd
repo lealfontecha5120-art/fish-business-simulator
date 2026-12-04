@@ -256,8 +256,13 @@ func new_game() -> void:
 	sell_prices.clear()
 	for s in species:
 		sell_prices[s.id] = s.reference_price_per_kg
+	# Fase 18 (revisión del jurado): el primer día, el de la guía, no llueve (con lluvia llega un 40 % menos de gente).
 	weather = _roll_weather()
+	if weather == Weather.RAIN:
+		weather = Weather.CLOUDY
 	forecast = _roll_weather()
+	loan_debt = 0.0
+	absent_today.clear()
 	market_news = []
 	next_market_news = []
 	day_finished = false
@@ -290,14 +295,15 @@ func start_day() -> void:
 		plant.season = plant_season_effects()
 		var wages := plant.daily_wages()
 		if wages > 0.0:
-			_charge_up_to(wages, "wages")
+			# La finca nunca se atasca (el pescado llega sin pagarlo antes y el primer camión repone la plata): sus
+			# sueldos se cobran siempre, como antes (revisión del jurado de la Fase 18).
+			_charge(wages, "wages")
 	elif is_at_property():
 		# En la pescadería también llegan la organizadora de un matrimonio y la influenciadora (Paso 6).
 		street_events = _roll_shop_events() if is_shop_open() else []
 		if is_shop_open():
 			_charge_up_to(get_local(activity).utilities_per_day, "permit")
-			if total_wages() > 0.0:
-				_charge_up_to(total_wages(), "wages")
+			_pay_staff()
 	else:
 		street_events = _roll_street_events()
 		_charge_up_to(get_zone().daily_cost, "permit")
@@ -421,6 +427,7 @@ func advance_day(next_choice := "") -> void:
 		activity = ""
 		activity_mode = ""
 	_sleep()
+	absent_today.clear()
 	weather = forecast
 	forecast = _roll_weather()
 	market_news = next_market_news
@@ -536,9 +543,20 @@ func _check_rescue_loan() -> void:
 		return
 	if sellable_fish_count() > 0:
 		return
-	if money < cheapest_fish_cost() + fixed_costs_for_choice(default_next_choice()):
-		earn(balance.rescue_loan, "loan")
-		overnight_notes.append(tr("HUD_RESCUE_LOAN") % format_money(balance.rescue_loan))
+	# Lo que cuesta abrir mañana sin contar los sueldos (el permiso de la zona o los servicios de la pescadería): el
+	# préstamo lo cubre, para que los $20 queden para el pescado (revisión del jurado: en Noruega el permiso es de $20 y
+	# se comía el préstamo entero).
+	var base_costs := get_local(activity).utilities_per_day if activity_mode == "shop" and get_local(activity) else get_zone().daily_cost
+	if money < cheapest_fish_cost() + base_costs:
+		var amount := balance.rescue_loan + base_costs
+		lend_from_neighbor(amount)
+		overnight_notes.append(tr("HUD_RESCUE_LOAN") % format_money(amount))
+
+
+## Fase 18: el vecino presta plata; se le devuelve sola, con la mitad de cada venta (ver `earn`).
+func lend_from_neighbor(amount: float) -> void:
+	earn(amount, "loan")
+	loan_debt += amount
 
 
 ## Lo que cuesta el pescado más barato del mayorista (el más pesado, con el precio del día más alto).
@@ -720,9 +738,46 @@ func _charge_up_to(amount: float, category: String) -> float:
 	return unpaid
 
 
-func charge_fine(amount: float) -> void:
-	_charge_up_to(amount, "fines")
+## Cobra una multa (como mucho hasta $0) y devuelve lo que se cobró de verdad.
+func charge_fine(amount: float) -> float:
+	var unpaid := _charge_up_to(amount, "fines")
 	Audio.play("fine", -4.0, 0.0)
+	return amount - unpaid
+
+
+## Fase 18 (revisión del jurado): los empleados que hoy no se pudieron pagar no vienen (y no cobran). Antes se perdonaba
+## su sueldo y trabajaban igual: los sueldos se volvían opcionales. No se guarda en la partida: se decide cada mañana.
+var absent_today: Array[String] = []
+## Fase 18: lo que se le debe al vecino que prestó plata; se le devuelve solo, con la mitad de cada venta.
+var loan_debt := 0.0
+
+
+## Paga los sueldos uno por uno. Si las neveras y vitrinas están casi vacías, primero deja lo de tres pescados baratos
+## (para que la pescadería pueda vender); el empleado que no se puede pagar así no viene hoy.
+func _pay_staff() -> void:
+	absent_today.clear()
+	var reserve := 0.0 if sellable_fish_count() >= 5 else cheapest_fish_cost() * 3.0
+	var names: Array[String] = []
+	for id in employees:
+		var e := get_employee(id)
+		if e == null:
+			continue
+		if (moderator and moderator_infinite_money) or money - e.wage_per_day >= reserve - 0.0001:
+			_charge(e.wage_per_day, "wages")
+		else:
+			absent_today.append(id)
+			names.append(tr(e.name_key))
+	if not names.is_empty():
+		overnight_notes.append(tr("HUD_STAFF_ABSENT") % ", ".join(names))
+
+
+## ¿Viene hoy alguien con ese rol? (contratado y pagado hoy).
+func has_working_role(role: int) -> bool:
+	for id in employees:
+		var e := get_employee(id)
+		if e and e.role == role and not absent_today.has(id):
+			return true
+	return false
 
 
 func earn(amount: float, category: String) -> void:
@@ -732,6 +787,13 @@ func earn(amount: float, category: String) -> void:
 		return
 	money += amount
 	stats[category] = stats.get(category, 0.0) + amount
+	# Fase 18: con una deuda con el vecino, la mitad de cada venta (en el mostrador o a domicilio) se la devuelve hasta
+	# pagarla.
+	if category in ["revenue", "delivery_revenue"] and loan_debt > 0.0:
+		var repay := minf(loan_debt, snappedf(amount * 0.5, 0.01))
+		money -= repay
+		loan_debt = maxf(loan_debt - repay, 0.0)
+		stats["loan_repaid"] = float(stats.get("loan_repaid", 0.0)) + repay
 	money_changed.emit(money)
 
 
@@ -2090,6 +2152,7 @@ func to_save_dict() -> Dictionary:
 		levels[str(c)] = tool_levels[c]
 	return {
 		"version": SAVE_VERSION, "act": act, "company": company_save_dict(), "money": money, "day": day, "reputation": reputation,
+		"loan_debt": loan_debt,
 		"zone_id": zone_id, "unlocked_zones": unlocked_zones.duplicate(),
 		"weather": int(weather), "forecast": int(forecast),
 		"market_news": market_news.duplicate(true), "sell_prices": sell_prices.duplicate(),
@@ -2121,6 +2184,9 @@ func from_save_dict(data: Dictionary) -> bool:
 	new_game()
 	# Números raros (NaN o infinito, por ejemplo de un archivo dañado) vuelven a su valor de partida nueva.
 	money = _num(data.get("money"), balance.starting_money)
+	# Fase 18: lo que se le debe al vecino (las partidas de antes no lo traen: nada).
+	loan_debt = maxf(_num(data.get("loan_debt"), 0.0), 0.0)
+	absent_today.clear()
 	day = maxi(int(_num(data.get("day"), 1.0)), 1)
 	reputation = clampf(_num(data.get("reputation"), balance.starting_reputation), 0.0, 5.0)
 	unlocked_zones.assign(data.get("unlocked_zones", ["barrio"]))
@@ -2253,7 +2319,7 @@ func _roll_street_events() -> Array:
 	var result := []
 	# Fase 18 (P-28): el primer día no llega ningún evento (ni el ladrón ni el inspector): es el día de la guía y el
 	# aviso del evento tapaba el paso que el jugador estaba siguiendo ("Primer día · paso 2 de 5: ¡Un ladrón…!").
-	if day <= 1:
+	if day <= 1 or not bool(tutorial.get("sold", true)):
 		return result
 	var start := balance.day_start_hour * 60
 	var end := balance.day_end_hour * 60

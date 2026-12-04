@@ -1874,6 +1874,7 @@ func _test_many_goals_at_once() -> void:
 func _test_season_variety() -> void:
 	print("-- Fase 12: variedad (temporadas, quincena y clientes nuevos)")
 	GameState.new_game()
+	GameState.mark_tutorial("sold")  # Fase 18: los eventos de la calle llegan después de la primera venta
 	var quincena := -1
 	var both := -1
 	var santa := -1

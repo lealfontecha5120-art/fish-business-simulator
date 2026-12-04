@@ -48,13 +48,17 @@ func _process(delta: float) -> void:
 
 
 func _avoid_dead_air(delta: float) -> void:
-	if not queue.is_empty() or cart == null or cart.get_fish().is_empty() or GameState.hour_flow_multiplier() <= 0.0:
+	if not queue.is_empty() or cart == null or GameState.hour_flow_multiplier() <= 0.0 \
+			or not cart.get_fish().any(func(f: FishItem) -> bool: return f.get_quality() != Economy.Quality.BAD):
 		_idle_time = 0.0
 		return
 	_idle_time += delta
 	if _idle_time >= IDLE_SECONDS:
 		_idle_time = 0.0
-		spawn_passerby(true)
+		# Como el primer comprador del día 1: pide algo que hay, entero, y el precio de siempre le parece bien (revisión
+		# del jurado: un comprador cualquiera a veces no encontraba lo suyo y se iba sin comprar).
+		var c := spawn_passerby(true)
+		c.first_buyer = true
 
 
 func _cart_x() -> float:

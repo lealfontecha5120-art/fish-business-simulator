@@ -18,10 +18,13 @@ func run() -> void:
 	_test_board_words()
 	_test_reputation_reason()
 	_test_toast_reading()
+	_test_absent_staff()
+	_test_first_day_weather()
 	await _test_summary_lines()
 	await _test_wanted_fish()
 	await _test_first_day_tips()
 	await _test_no_dead_air()
+	await _test_day_loan()
 
 
 func _open_site() -> Node:
@@ -69,11 +72,12 @@ func _test_money_floor() -> void:
 	check(is_equal_approx(GameState.money, 0.0) and is_equal_approx(unpaid, 31.0) and is_equal_approx(float(GameState.stats["wages"]), 5.0),
 		"de $36 de sueldos con $5, se pagan $5 y se perdonan $31")
 	GameState.money = 3.0
-	GameState.charge_fine(10.0)
-	check(is_equal_approx(GameState.money, 0.0), "una multa de $10 con $3 deja la plata en $0")
+	var paid := GameState.charge_fine(10.0)
+	check(is_equal_approx(GameState.money, 0.0) and is_equal_approx(paid, 3.0),
+		"una multa de $10 con $3 deja la plata en $0 y dice que se cobraron $3 (el aviso no dice $10)")
 	GameState.money = 50.0
-	GameState.charge_fine(10.0)
-	check(is_equal_approx(GameState.money, 40.0), "una multa con plata se cobra completa")
+	paid = GameState.charge_fine(10.0)
+	check(is_equal_approx(GameState.money, 40.0) and is_equal_approx(paid, 10.0), "una multa con plata se cobra completa")
 	# Las compras siguen pidiendo tener la plata (nunca la dejan negativa).
 	GameState.money = 1.0
 	check(not GameState.spend(5.0, "tools_bought") and is_equal_approx(GameState.money, 1.0), "una compra sin plata no se hace")
@@ -91,9 +95,42 @@ func _test_rescue_loan() -> void:
 	GameState.overnight_notes.clear()
 	check(GameState.sellable_fish_count() == 0, "un pescado dañado no se puede vender")
 	GameState.advance_day("barrio")
-	check(is_equal_approx(GameState.money, GameState.balance.rescue_loan)
-		and GameState.overnight_notes.has(tr("HUD_RESCUE_LOAN") % GameState.format_money(GameState.balance.rescue_loan)),
-		"sin plata y con solo pescado dañado, el vecino le presta (antes no: la carretilla no estaba vacía)")
+	var loan := GameState.balance.rescue_loan + GameState.get_zone("barrio").daily_cost
+	check(is_equal_approx(GameState.money, loan)
+		and GameState.overnight_notes.has(tr("HUD_RESCUE_LOAN") % GameState.format_money(loan)),
+		"sin plata y con solo pescado dañado, el vecino le presta $%s más el permiso (antes no: la carretilla no estaba vacía)" % GameState.balance.rescue_loan)
+	check(is_equal_approx(GameState.loan_debt, loan), "y queda debiéndoselo")
+	GameState.start_day()
+	check(is_equal_approx(GameState.money, GameState.balance.rescue_loan), "después del permiso quedan los $%s para el pescado" % GameState.balance.rescue_loan)
+	# Se devuelve con la mitad de cada venta (en el mostrador o a domicilio), hasta pagarlo.
+	GameState.earn(10.0, "revenue")
+	check(is_equal_approx(GameState.money, GameState.balance.rescue_loan + 5.0) and is_equal_approx(GameState.loan_debt, loan - 5.0)
+		and is_equal_approx(float(GameState.stats.get("loan_repaid", 0.0)), 5.0), "de una venta de $10, $5 son para el vecino")
+	GameState.earn(4.0, "delivery_revenue")
+	check(is_equal_approx(GameState.loan_debt, loan - 7.0), "de un domicilio, también la mitad")
+	GameState.earn(4.0, "tips")
+	check(is_equal_approx(GameState.loan_debt, loan - 7.0), "las propinas son suyas")
+	# La deuda se guarda; las partidas de antes no la traen.
+	var saved := GameState.to_save_dict()
+	check(is_equal_approx(float(saved.get("loan_debt", -1.0)), loan - 7.0), "la partida guarda lo que se le debe al vecino")
+	GameState.from_save_dict(saved)
+	check(is_equal_approx(GameState.loan_debt, loan - 7.0), "y al cargarla sigue debiéndolo")
+	saved.erase("loan_debt")
+	GameState.from_save_dict(saved)
+	check(GameState.loan_debt == 0.0, "una partida de antes de la Fase 18 no debe nada")
+	GameState.loan_debt = 3.0
+	GameState.earn(100.0, "revenue")
+	check(GameState.loan_debt == 0.0 and is_equal_approx(float(GameState.stats.get("loan_repaid", 0.0)), 3.0),
+		"al terminar de pagar se le devuelve solo lo que faltaba")
+	# En Noruega el permiso es más caro: el préstamo lo cubre y quedan los $20 para el pescado.
+	GameState.new_game()
+	GameState.zone_id = "noruega"
+	GameState.money = 0.0
+	GameState.advance_day()
+	GameState.start_day()
+	check(is_equal_approx(GameState.money, GameState.balance.rescue_loan) and GameState.money >= GameState.cheapest_fish_cost(),
+		"en Noruega, después del permiso de $%s, quedan $%s para el pescado" % [GameState.get_zone("noruega").daily_cost, GameState.money])
+	GameState.day_running = false
 	GameState.new_game()
 	GameState.zone_id = "barrio"
 	GameState.money = 0.0
@@ -131,11 +168,16 @@ func _test_no_events_day1() -> void:
 		any_day1 = any_day1 or not GameState._roll_street_events().is_empty()
 	check(not any_day1, "el día 1 (el de la guía) no trae eventos de la calle")
 	GameState.day = 2
+	var before_sale := false
+	for i in 300:
+		before_sale = before_sale or not GameState._roll_street_events().is_empty()
+	check(not before_sale, "mientras no haya vendido su primer pescado, tampoco (aunque sea el día 2)")
+	GameState.mark_tutorial("sold")
 	var types := {}
 	for i in 300:
 		for ev: Dictionary in GameState._roll_street_events():
 			types[ev.type] = true
-	check(types.has("thief") and types.has("inspection"), "desde el día 2 llegan el ladrón y el inspector (%s)" % [types.keys()])
+	check(types.has("thief") and types.has("inspection"), "desde el día 2, con la primera venta hecha, llegan el ladrón y el inspector (%s)" % [types.keys()])
 	GameState.new_game()
 
 
@@ -169,12 +211,23 @@ func _test_reputation_reason() -> void:
 	print("-- Fase 18: por qué bajó la reputación")
 	var s := {"reputation_start": 3.0, "reputation": 2.4, "lost": 5, "too_expensive": 2, "bad_fish": 0, "deliveries_lost": 0}
 	var why := DaySummary.reputation_reason(s)
-	var lost_text := tr("SUMMARY_REP_WHY_LOST") % [5, 5 * -GameState.balance.rep_lost_customer]
-	check(why == Settings.key_text(lost_text), "con 5 clientes cansados, dice que fue por ellos y qué hacer (%s)" % why)
+	check(why == Settings.key_text(tr("SUMMARY_REP_WHY_LOST") % 5), "con 5 clientes cansados, dice que fue por ellos y qué hacer (%s)" % why)
+	check(why.contains("(hoy, 5)") and not why.contains("%"), "dice cuántos fueron, sin \"1 clientes\" (%s)" % why)
 	check(not why.contains(tr("SUMMARY_REP_QUIETER")), "en el barrio no le dice que vaya al barrio")
 	GameState.zone_id = "plaza"
-	check(DaySummary.reputation_reason(s).ends_with(tr("SUMMARY_REP_QUIETER")), "en la plaza le dice que en el barrio hay menos gente")
+	check(DaySummary.reputation_reason(s).ends_with(tr("SUMMARY_REP_QUIETER")), "en la calle de la plaza le dice que en el barrio hay menos gente")
+	GameState.zone_id = "noruega"
+	check(not DaySummary.reputation_reason(s).contains(tr("SUMMARY_REP_QUIETER")), "en Noruega no (el barrio queda en otro país)")
+	GameState.zone_id = "plaza"
+	GameState.activity = "local_esperanza"
+	GameState.activity_mode = "shop"
+	check(not DaySummary.reputation_reason(s).contains(tr("SUMMARY_REP_QUIETER")), "en su pescadería tampoco (no se puede llevar al barrio)")
+	GameState.activity = ""
+	GameState.activity_mode = ""
 	GameState.zone_id = "barrio"
+	# Si lo que más bajó la reputación fue otra cosa (una inspección, por ejemplo), no culpa a los clientes cansados.
+	check(DaySummary.reputation_reason({"reputation_start": 3.0, "reputation": 2.6, "lost": 1, "too_expensive": 0, "bad_fish": 0,
+		"deliveries_lost": 0}) == "", "un cliente cansado no explica una caída de 0,4: no dice nada")
 	s["lost"] = 0
 	s["too_expensive"] = 30
 	check(DaySummary.reputation_reason(s).begins_with(tr("SUMMARY_REP_WHY_EXPENSIVE").split("%")[0]), "con muchos \"muy caro\", dice que fue por los precios")
@@ -189,6 +242,13 @@ func _test_reputation_reason() -> void:
 			break
 	check(local_mission != null and is_equal_approx(DaySummary.mission_reputation_needed(local_mission),
 		GameState.get_local("local_esperanza").required_reputation), "la misión del local pide la reputación del local")
+	var rep_mission: GoalData = null
+	for m in GameState.missions:
+		if m.kind == GoalData.Kind.REPUTATION:
+			rep_mission = m
+			break
+	check(rep_mission != null and rep_mission.target > 0.0 and is_equal_approx(DaySummary.mission_reputation_needed(rep_mission), rep_mission.target),
+		"la misión de llegar a una reputación pide esa reputación (también dice cómo subirla)")
 
 
 ## P-10: un aviso dura al menos lo que se tarda en leerlo con calma, y la opción lo estira.
@@ -209,6 +269,60 @@ func _test_toast_reading() -> void:
 	Settings.set_value("toast_time", before)
 
 
+## Revisión del jurado (P-07): el empleado al que no se le puede pagar el sueldo no viene ese día (antes se le perdonaba
+## y trabajaba igual: los sueldos se volvían opcionales). Primero se guarda lo de tres pescados si no hay qué vender.
+func _test_absent_staff() -> void:
+	print("-- Fase 18: sin sueldo no hay empleado")
+	GameState.new_game()
+	GameState.activity = "local_esperanza"
+	GameState.activity_mode = "shop"
+	GameState.get_property("local_esperanza")["stock"] = {"fish": []}
+	GameState.employees.assign(["ayudante", "repartidor"])
+	var utilities := GameState.get_local("local_esperanza").utilities_per_day
+	var reserve := GameState.cheapest_fish_cost() * 3.0
+	var assistant_wage := GameState.get_employee("ayudante").wage_per_day
+	GameState.money = utilities + reserve + assistant_wage
+	GameState.overnight_notes.clear()
+	GameState.start_day()
+	check(GameState.absent_today.size() == 1 and GameState.absent_today[0] == "repartidor" and GameState.has_working_role(EmployeeData.Role.ASSISTANT)
+		and not GameState.has_working_role(EmployeeData.Role.COURIER),
+		"con plata para un sueldo y tres pescados, viene el ayudante y el repartidor no")
+	check(is_equal_approx(float(GameState.stats["wages"]), assistant_wage) and is_equal_approx(GameState.money, reserve),
+		"solo se paga el sueldo del que vino y queda la plata de tres pescados")
+	check(GameState.overnight_notes.has(tr("HUD_STAFF_ABSENT") % tr("EMPLOYEE_COURIER")), "y se avisa en la mañana quién no vino")
+	GameState.day_running = false
+	GameState.money = 500.0
+	GameState.overnight_notes.clear()
+	GameState.start_day()
+	check(GameState.absent_today.is_empty() and GameState.has_working_role(EmployeeData.Role.COURIER)
+		and is_equal_approx(float(GameState.stats["wages"]), GameState.total_wages()), "con plata, vienen todos y cobran")
+	GameState.day_running = false
+	# Con pescado de sobra para vender no hace falta guardar para comprar más.
+	var stock: Array = []
+	for i in 5:
+		stock.append({"species": "mojarra", "weight": 0.5, "freshness": 90.0, "steps": []})
+	GameState.get_property("local_esperanza")["stock"] = {"fish": stock}
+	GameState.money = utilities + GameState.total_wages()
+	GameState.start_day()
+	check(GameState.absent_today.is_empty() and is_equal_approx(GameState.money, 0.0),
+		"con 5 pescados para vender, se gasta todo en sueldos y vienen todos")
+	GameState.day_running = false
+	GameState.advance_day()
+	check(GameState.absent_today.is_empty(), "cada mañana se decide de nuevo")
+	GameState.new_game()
+
+
+## Revisión del jurado: el primer día, el de la guía, no llueve (con lluvia llega un 40 % menos de gente).
+func _test_first_day_weather() -> void:
+	print("-- Fase 18: el primer día sin lluvia")
+	var rained := false
+	for i in 60:
+		GameState.new_game()
+		rained = rained or GameState.weather == GameState.Weather.RAIN
+	check(not rained, "en 60 partidas nuevas, ningún primer día con lluvia")
+	GameState.new_game()
+
+
 ## P-08 y P-07 en el resumen de la noche: por qué bajó la reputación, cómo subirla si la misión la pide, y el aviso de
 ## poca plata para mañana con empleados.
 func _test_summary_lines() -> void:
@@ -226,12 +340,16 @@ func _test_summary_lines() -> void:
 	GameState.reputation = 1.0
 	GameState.employees.append("ayudante")
 	GameState.money = 1.0
+	GameState.loan_debt = 12.0
+	GameState.stats["loan_repaid"] = 8.0
 	GameState.end_day()
 	await get_tree().process_frame
 	var summary: Node = site.menus["summary"]
 	var body: String = summary._body.text
 	var plan: String = summary._tomorrow.text
 	check(body.contains(tr("SUMMARY_REP_WHY_LOST").split("%d")[0]), "el resumen dice que la reputación bajó por los clientes que se cansaron")
+	check(body.contains(tr("SUMMARY_LOAN_REPAID") % [GameState.format_money(8.0), GameState.format_money(12.0)]),
+		"y cuánto le devolvió hoy al vecino y cuánto falta")
 	check(plan.contains(tr("SUMMARY_REP_HOW")) and not plan.contains(tr("SUMMARY_REP_QUIETER")),
 		"y, como la misión del local pide más reputación, cómo subirla (sin decirle que vaya al barrio: ya está ahí)")
 	check(not plan.contains(tr("SUMMARY_LOW_MONEY").split("%s")[0]), "si mañana trabaja en la calle, no avisa (no se pagan sueldos)")
@@ -263,15 +381,23 @@ func _test_wanted_fish() -> void:
 	var mojarra := FishItem.create(GameState.get_species("mojarra"), 0.5, 95.0)
 	var bocachico := FishItem.create(GameState.get_species("bocachico"), 0.6, 95.0)
 	var spoiled := FishItem.create(GameState.get_species("mojarra"), 0.5, 5.0)
+	var regular := FishItem.create(GameState.get_species("mojarra"), 0.5, 30.0)
 	cart.store_fish(mojarra)
 	cart.store_fish(bocachico)
 	cart.store_fish(spoiled)
+	cart.store_fish(regular)
 	var c: Customer = site.spawner.spawn_passerby(true, "habitual")
 	c.order = FishOrder.new("mojarra", FishOrder.Prep.WHOLE)
 	site.spawner.queue.append(c)
 	site._mark_wanted_fish()
 	check(mojarra.highlighted and not bocachico.highlighted and not spoiled.highlighted,
 		"se marca la mojarra que pide (y no el bocachico ni la mojarra dañada)")
+	check(regular.get_quality() == Economy.Quality.REGULAR and regular.highlighted == (int(Economy.Quality.REGULAR) <= c.ctype.min_quality),
+		"la mojarra regular se marca solo si ese cliente acepta pescado regular")
+	c.ctype = c.ctype.duplicate() as CustomerType
+	c.ctype.min_quality = Economy.Quality.GOOD
+	site._mark_wanted_fish()
+	check(mojarra.highlighted and not regular.highlighted, "a un cliente que pide pescado bueno no se le marca la mojarra regular")
 	mojarra.on_grabbed()
 	check(not mojarra.highlighted, "al agarrarlo, deja de estar marcado")
 	site.spawner.queue.erase(c)
@@ -293,8 +419,15 @@ func _test_first_day_tips() -> void:
 	check(site.hud._tutorial.text == tr("TUTORIAL_LAST_STEP") % [5, 5], "el paso 5 de 5 dice que siga vendiendo hasta las 14:00 (%s)" % site.hud._tutorial.text)
 	site.open_menu("wholesale")
 	await get_tree().process_frame
-	check(site.menus["wholesale"]._message.text == tr("WHOLESALE_FIRST_DAY_TIP"), "el primer día el mayorista sugiere qué comprar")
-	site.menus["wholesale"].close()
+	var menu: Node = site.menus["wholesale"]
+	check(menu._tip.text == tr("WHOLESALE_FIRST_DAY_TIP") and menu._tip.visible and menu._message.text == "",
+		"el primer día el mayorista sugiere qué comprar, en su propio renglón (no lo tapa el mensaje de cada compra)")
+	menu.close()
+	site.cart.store_fish(FishItem.create(GameState.get_species("mojarra"), 0.5, 95.0))
+	site.open_menu("wholesale")
+	await get_tree().process_frame
+	check(menu._tip.text == "" and not menu._tip.visible, "con pescado en la carretilla ya no lo sugiere")
+	menu.close()
 	await _close_site(site)
 	GameState.new_game()
 	GameState.day = 2
@@ -304,7 +437,7 @@ func _test_first_day_tips() -> void:
 	check(GameState.hints_seen.has("stats"), "el día 2 se explican la reputación, la energía y el ánimo")
 	site.open_menu("wholesale")
 	await get_tree().process_frame
-	check(site.menus["wholesale"]._message.text == "", "desde el día 2 el mayorista ya no sugiere nada")
+	check(site.menus["wholesale"]._tip.text == "", "desde el día 2 el mayorista ya no sugiere nada")
 	site.menus["wholesale"].close()
 	await _close_site(site)
 	GameState.new_game()
@@ -324,7 +457,8 @@ func _test_no_dead_air() -> void:
 	check(spawner.customers.size() == before, "a los 30 s sin nadie todavía no manda a nadie")
 	spawner._avoid_dead_air(31.0)
 	var sent: Array = spawner.customers.slice(before)
-	check(sent.size() == 1 and (sent[0] as Customer).wants_to_buy, "al minuto sin nadie en la fila, se acerca un comprador")
+	check(sent.size() == 1 and (sent[0] as Customer).wants_to_buy and (sent[0] as Customer).first_buyer,
+		"al minuto sin nadie en la fila, se acerca un comprador fácil (pide algo que hay y acepta el precio de siempre)")
 	spawner._avoid_dead_air(59.0)
 	check(spawner.customers.size() == before + 1, "y vuelve a contar desde cero")
 	# Con alguien en la fila, o sin pescado, no manda a nadie.
@@ -340,5 +474,46 @@ func _test_no_dead_air() -> void:
 	var empty_cart: int = spawner.customers.size()
 	spawner._avoid_dead_air(120.0)
 	check(spawner.customers.size() == empty_cart, "sin pescado en la carretilla, no manda compradores")
+	site.cart.store_fish(FishItem.create(GameState.get_species("mojarra"), 0.5, 5.0))
+	spawner._avoid_dead_air(120.0)
+	check(spawner.customers.size() == empty_cart, "con solo pescado dañado, tampoco")
+	await _close_site(site)
+	GameState.new_game()
+
+
+## Tercera medición (P-09): sin pescado que vender y sin plata para el más barato, el vecino presta durante el día
+## (antes había que esperar a las 14:00 sin poder hacer nada).
+func _test_day_loan() -> void:
+	print("-- Fase 18: el préstamo del vecino durante el día")
+	GameState.new_game()
+	GameState.day = 3
+	var site: Node = await _open_site()
+	for f in site.cart.get_fish():
+		site.cart.remove_fish(f)
+		f.queue_free()
+	var fresh := FishItem.create(GameState.get_species("mojarra"), 0.5, 95.0)
+	site.cart.store_fish(fresh)
+	GameState.money = 1.0
+	GameState.loan_debt = 0.0
+	site._check_day_loan()
+	check(is_equal_approx(GameState.money, 1.0), "con pescado para vender no presta")
+	site.cart.remove_fish(fresh)
+	fresh.queue_free()
+	site.cart.store_fish(FishItem.create(GameState.get_species("mojarra"), 0.5, 5.0))
+	GameState.money = GameState.cheapest_fish_cost() + 1.0
+	site._check_day_loan()
+	check(is_equal_approx(GameState.money, GameState.cheapest_fish_cost() + 1.0), "con plata para el pescado más barato tampoco")
+	GameState.money = 1.0
+	site._check_day_loan()
+	var loan := GameState.balance.rescue_loan
+	check(is_equal_approx(GameState.money, 1.0 + loan) and is_equal_approx(GameState.loan_debt, loan),
+		"con solo pescado dañado y $1, el vecino presta $%s en ese momento" % loan)
+	GameState.money = 1.0
+	site._check_day_loan()
+	check(is_equal_approx(GameState.money, 1.0) and is_equal_approx(GameState.loan_debt, loan), "una sola vez por día")
+	GameState.day = 4
+	GameState.time_minutes = (GameState.balance.day_end_hour - 0.5) * 60.0
+	site._check_day_loan()
+	check(is_equal_approx(GameState.money, 1.0), "a menos de una hora del cierre no presta (ya no alcanza a vender)")
 	await _close_site(site)
 	GameState.new_game()

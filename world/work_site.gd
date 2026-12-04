@@ -219,6 +219,9 @@ func _prepare_day() -> void:
 	cart.refresh_vehicle()
 
 
+## El día en que el vecino ya prestó plata durante la jornada (Fase 18).
+var _day_loan_day := -1
+
 func _on_day_started() -> void:
 	day_cycle.apply_weather()
 	season_decor.refresh()
@@ -300,6 +303,23 @@ func _on_objective_tick() -> void:
 	if GameState.day == 2 and GameState.day_running:
 		GameState.hint_once("stats")
 	_mark_wanted_fish()
+	_check_day_loan()
+
+
+## Fase 18 (tercera medición): si a media jornada no queda pescado que vender y la plata no alcanza ni para el más
+## barato, el vecino presta en ese momento (antes no había nada que hacer hasta las 14:00: el préstamo llegaba de
+## noche). Una vez por día y con al menos una hora por delante; se le devuelve con la mitad de cada venta.
+func _check_day_loan() -> void:
+	if not GameState.day_running or _day_loan_day == GameState.day \
+			or GameState.get_hour() > GameState.balance.day_end_hour - 1.0 or GameState.money >= GameState.cheapest_fish_cost():
+		return
+	var held := player.interactor.held_item if player else null
+	var sellable := func(f: FishItem) -> bool: return f != null and f.get_quality() != Economy.Quality.BAD
+	if sellable.call(board.fish) or (held is FishItem and sellable.call(held)) or cart.get_fish().any(sellable):
+		return
+	_day_loan_day = GameState.day
+	GameState.lend_from_neighbor(GameState.balance.rescue_loan)
+	GameState.report(tr("HUD_RESCUE_LOAN_DAY") % GameState.format_money(GameState.balance.rescue_loan))
 
 
 ## Fase 18 (P-11): los pescados de la carretilla que sirven para el pedido de quien está primero en la fila llevan un
@@ -307,12 +327,14 @@ func _on_objective_tick() -> void:
 ## uno para saber cuál era: varios se parecen). El dañado no se marca.
 func _mark_wanted_fish() -> void:
 	var order := spawner.get_front_order() if GameState.day_running else null
+	var front := spawner.get_front_customer() if order else null
+	var min_quality: int = front.ctype.min_quality if front and front.ctype else Economy.Quality.REGULAR
 	var held := player.interactor.held_item if player else null
 	var busy := (board.fish != null and order != null and board.fish.is_compatible_with(order)) \
 		or (held is FishItem and order != null and (held as FishItem).is_compatible_with(order))
 	for fish in cart.get_fish():
 		fish.set_highlight(order != null and not busy and fish.is_compatible_with(order)
-			and fish.get_quality() != Economy.Quality.BAD)
+			and fish.get_quality() != Economy.Quality.BAD and int(fish.get_quality()) <= min_quality)
 
 
 func _unhandled_input(event: InputEvent) -> void:

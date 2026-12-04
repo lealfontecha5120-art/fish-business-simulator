@@ -1898,6 +1898,7 @@ func _test_influencer() -> void:
 	for zone in GameState.zones:
 		check(not zone.customer_weights.has("influencer"), "la influenciadora no aparece al azar en %s (solo como evento)" % zone.id)
 	GameState.new_game()
+	GameState.mark_tutorial("sold")  # Fase 18: los eventos de la calle llegan después de la primera venta
 	GameState.reputation = 3.5
 	GameState.day = 2  # Fase 18 (P-28): el día 1 no trae eventos
 	var found := false

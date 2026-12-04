@@ -461,7 +461,8 @@ func _refresh_shop_layout(stock_state: Dictionary) -> void:
 func refresh_staff() -> void:
 	if not GameState.is_shop_open() or shop_stock == null:
 		return
-	var wants_assistant := GameState.has_employee_role(EmployeeData.Role.ASSISTANT)
+	# Fase 18: solo el que vino hoy (al que no se pudo pagar no viene).
+	var wants_assistant := GameState.has_working_role(EmployeeData.Role.ASSISTANT)
 	if wants_assistant and assistant == null:
 		assistant = ShopAssistant.new()
 		assistant.name = "Assistant"
@@ -480,7 +481,7 @@ func refresh_staff() -> void:
 		assistant.put_away()
 		assistant.queue_free()
 		assistant = null
-	var wants_courier := GameState.has_employee_role(EmployeeData.Role.COURIER)
+	var wants_courier := GameState.has_working_role(EmployeeData.Role.COURIER)
 	if wants_courier and delivery_desk == null:
 		delivery_desk = DeliveryDesk.create()
 		delivery_desk.stock = shop_stock
@@ -496,7 +497,7 @@ func refresh_staff() -> void:
 	elif not wants_courier and delivery_desk:
 		delivery_desk.queue_free()
 		delivery_desk = null
-	var wants_cleaner := GameState.has_employee_role(EmployeeData.Role.CLEANER)
+	var wants_cleaner := GameState.has_working_role(EmployeeData.Role.CLEANER)
 	if wants_cleaner and cleaner == null:
 		cleaner = ShopCleaner.new()
 		cleaner.name = "Cleaner"
@@ -555,6 +556,9 @@ func end_day_early() -> void:
 func _on_day_started() -> void:
 	if not GameState.get_property(local_id).has("photo_before"):
 		capture_photo.call_deferred("before")
+	# Fase 18: los sueldos se pagaron al empezar el día; el que no se pudo pagar no viene hoy.
+	if GameState.is_shop_open() and shop_stock:
+		refresh_staff()
 
 
 func _on_day_closing() -> void:

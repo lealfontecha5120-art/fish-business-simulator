@@ -128,7 +128,8 @@ func evaluate() -> int:
 		GameState.report(tr("SHOP_INSPECTION_PASS") % score)
 		GameState.check_goals()
 	else:
-		GameState.charge_fine(b.shop_inspection_fine)
+		var paid := GameState.charge_fine(b.shop_inspection_fine)
 		GameState.change_reputation(b.rep_shop_inspection_fail)
-		GameState.report(tr("SHOP_INSPECTION_FAIL") % [score, GameState.format_money(b.shop_inspection_fine)])
+		GameState.report(tr("SHOP_INSPECTION_FAIL") % [score, GameState.format_money(paid)]
+			+ (tr("FINE_REST_WAIVED") if paid < b.shop_inspection_fine - 0.005 else ""))
 	return score

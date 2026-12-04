@@ -158,6 +158,7 @@ func _ready_fish(order: FishOrder) -> FishItem:
 func _test_new_events() -> void:
 	print("-- Fase 10: eventos nuevos (matrimonio y competencia)")
 	GameState.new_game()
+	GameState.mark_tutorial("sold")  # Fase 18: los eventos de la calle llegan después de la primera venta
 	GameState.missions_done.assign(GameState.missions.map(func(m: GoalData) -> String: return m.id))  # sin premios de misiones
 	GameState.reputation = 3.0
 	GameState.day = 6
@@ -310,6 +311,7 @@ func _test_phase10_audit() -> void:
 
 	# El matrimonio no llega al comienzo; precios muy altos o pescado malo: se sabe que se fue
 	GameState.new_game()
+	GameState.mark_tutorial("sold")  # Fase 18: los eventos de la calle llegan después de la primera venta
 	var wedding_early := false
 	for d in range(1, GameState.balance.wedding_min_day):
 		GameState.day = d
@@ -318,6 +320,7 @@ func _test_phase10_audit() -> void:
 			for ev: Dictionary in GameState._roll_street_events():
 				wedding_early = wedding_early or ev.type == "wedding"
 	GameState.new_game()
+	GameState.mark_tutorial("sold")  # Fase 18: los eventos de la calle llegan después de la primera venta
 	GameState.day = 10
 	var wedding_start_rep := false
 	for i in 400:

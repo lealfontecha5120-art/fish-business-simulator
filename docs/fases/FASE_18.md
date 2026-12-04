@@ -59,8 +59,38 @@ partida:
 | 8 | **Medir después** con los mismos perfiles, la prueba de estrés y el dibujo; el jurado (jugador nuevo, accesibilidad, traductor de inglés y economía) revisa los arreglos; hasta 3 rondas | Las metas cumplidas o, si no, por qué |
 | 9 | **Cierre**: este documento, `docs/beta/PROBLEMAS.md` (estado de cada problema), `docs/DECISIONES.md`, la hoja de ruta y `docs/ESTADO_AUTONOMO.md` | Subido a `fase-18` |
 
-## Mediciones de antes
-(Se llenan en el Paso 0.)
+## Mediciones (todas simuladas: robots en las escenas de verdad)
+
+### Aspecto 1: la primera hora (los seis perfiles, primera hora de juego)
+"Atascos" = más de 2 minutos sin vender, comprar, avanzar ni ganar plata mientras se trabaja en la calle.
+
+| Perfil | Antes: primera venta | Antes: atascos | Después (1.ª vuelta) | Después (2.ª vuelta): primera venta | Después (2.ª vuelta): atascos |
+|---|---|---|---|---|---|
+| Novata casual | 1,3 min | 1 | 3 | 0,8 min | 3 (atendiendo, con 2 o 3 en la fila) |
+| Jugador de simuladores | 0,6 min | 0 | 0 | 0,5 min | 1 (sin nadie en la fila a mediodía) |
+| Impaciente | 0,5 min | 3 | 5 | 2,2 min | 3 (2 atendiendo, 1 sin nadie a última hora) |
+| Solo mando | 0,6 min | 0 | 1 | 0,7 min | 0 |
+| Steam Deck | 0,6 min | 0 | 0 | 0,7 min | 0 |
+| Completista | 0,6 min | 1 | 0 | 0,6 min | 0 |
+
+"Antes" sale de las corridas largas de la Fase 17 (las mismas semillas; con el azar, cada corrida cambia un poco). En la
+primera vuelta subieron los ratos sin nadie en la fila (a poca reputación y a última hora); la segunda vuelta los quitó
+con pescado en la carretilla. **Lo que queda no es del juego**: la novata y el impaciente se atascan atendiendo porque el
+robot simula "cortes mal hechos" botando el pescado, algo que en el juego no pasa (la tabla hace solo los pasos del
+pedido); y los dos ratos sin nadie fueron con la carretilla vacía, cuando el objetivo y la flecha ya piden ir al
+mayorista (el robot no vuelve a comprar a mitad del día).
+
+### Aspecto 2: estabilidad y rendimiento
+| Medida | Antes (Fase 17) | Después (Fase 18) | Meta |
+|---|---|---|---|
+| Prueba de estrés del primer acto: 60 días, cada noche guarda, abre la partida en un juego nuevo y compara | Igual las 60 veces · 0 errores del motor · 0 nodos huérfanos | Igual las 60 veces · 0 errores · 0 huérfanos | Cero errores y cero partidas dañadas ✅ |
+| Memoria por lugar (del primer día al último en ese lugar) | Plaza 174,7 → 187,2 MB (días 3 a 57); pescadería 145,8 → 153,0; Floridablanca 159,1 → 172,1 | Plaza 174,1 → 187,7; pescadería 147,5 → 160,7; Floridablanca 163,9 → 160,7 | Estable ✅ (sube un poco con el progreso, más muebles y gente; sin nodos perdidos y sin crecer sin parar) |
+| Segundo acto: el robot guarda, abre y compara la finca cada noche | (las corridas de los seis perfiles del segundo acto, Fase 17) | (las mismas) | Ver `docs/beta/perfiles/` |
+| Llamadas de dibujo, calles (Prueba de rendimiento, 30 personas, calidad media) | Barrio 251 · plaza 258 · Girón 232 · Floridablanca 224 · Noruega 213 | Igual (la Fase 18 no agrega piezas: el borde dorado es la misma malla) | Bajo 450 ✅ |
+| Llamadas de dibujo, finca llena (`tests/medir_finca`) | Galpón 234 · nave 167 · planta 386 · complejo 249 · patio 385 · del patio al galpón 402 · desde afuera 390 · muelle 84 · exportadora 83 · desde arriba 358 | Igual | Bajo 450 ✅ (la más alta, 402) |
+
+Los FPS de este servidor (sin tarjeta de video) no dicen nada del juego real; se miden en el PC del dueño con
+`tools/medir_mi_pc.bat` (Fase 20).
 
 ## Lo hecho
 
@@ -85,7 +115,45 @@ partida:
 - Pruebas: batería nueva `fase18` (52 revisiones); todas las baterías juntas, **3.835 OK y 0 fallos** (antes 3.783).
   Una prueba vieja de la Fase 9 pedía la influenciadora el día 1: ahora lo hace el día 2.
 
+### Paso 8: el jurado (ronda 1, SIMULADO) y la segunda ronda de arreglos
+Dos revisores que no hicieron el trabajo (agentes, no personas) miraron las capturas de lo nuevo
+(`tests/capturar_fase18`), los registros de los seis perfiles después de los arreglos, los textos y el código:
+
+| Revisor | Notas | Lo más grave |
+|---|---|---|
+| Jugador nuevo y accesibilidad | Entiende qué hacer en la primera hora: **4/5** · accesibilidad de lo nuevo: **4/5** | Si se atiende lento, la reputación sigue cayendo (ahora solo se explica por qué): es P-01, de la Fase 19 |
+| Inglés y economía | Inglés de lo nuevo: **3,5/5** · economía de los arreglos: **3/5** | Con $0 los sueldos se perdonaban y los empleados trabajaban igual; "1 customers" en el resumen |
+
+Entre los dos, 31 problemas (3 altos, 8 medios, 20 bajos). **La segunda ronda de arreglos (D-323)** cierra 23 (los otros 8 van a sus fases):
+- **El empleado al que no se le puede pagar no viene ese día** (se avisa en la mañana); antes el sueldo se perdonaba y
+  trabajaba igual. Si hay menos de 5 pescados para vender, primero se guarda lo de tres pescados baratos.
+- **El préstamo del vecino** suma el permiso o los servicios de mañana (en Noruega el permiso de $20 se lo comía) y
+  **se devuelve solo con la mitad de cada venta**; la deuda se guarda en la partida (las de antes cargan sin deuda) y el
+  resumen dice cuánto se devolvió y cuánto falta. Ya no es un regalo de todas las noches.
+- Los sueldos de la finca se cobran completos, como antes (la finca nunca se atasca).
+- La multa dice lo que se cobró de verdad y si el resto se perdonó.
+- El primer día no llueve, y no llegan eventos de la calle hasta la primera venta.
+- La razón de la reputación sale solo si esa causa explica al menos la mitad de lo que bajó, dice cuántos fueron sin
+  "1 clientes" ni "(−0.60)", y el consejo de ir a La Esperanza solo sale en la calle de otra zona de Colombia; con la
+  misión de llegar a 3 estrellas también dice cómo subirla.
+- El borde dorado solo marca el pescado de la calidad que acepta quien pide; el comprador que llega tras un minuto
+  sin nadie pide algo que hay y acepta el precio, y no llega si solo hay pescado dañado.
+- La sugerencia del mayorista va en su propio renglón (ya no la borra la primera compra) y sale solo con la carretilla
+  vacía.
+- **El préstamo del vecino también durante el día** (lo mostró la medición de después de estos arreglos: la impaciente
+  se quedaba con pescado dañado y $1,60 a media mañana, sin nada que hacer hasta las 14:00): si no queda pescado que
+  vender y la plata no alcanza ni para el más barato, el vecino presta en ese momento (una vez por día, con al menos
+  una hora por delante) y se le devuelve igual, con la mitad de cada venta.
+- Textos: las cuatro razones, el aviso de poca plata, el del préstamo, la explicación del día 2 (ya no habla de una
+  casa que no tiene), la sugerencia del mayorista en inglés, "Message duration", el aviso de "no tiene ese pescado"
+  (ya no suena a regaño) y "Cómo jugar", que ahora dice qué sube y qué baja la reputación.
+
+Lo que no se arregla aquí va a `docs/beta/PROBLEMAS.md` con su fase: el pozo de la reputación para quien atiende lento
+(P-01, Fase 19), releer los avisos (P-73, Fase 21), los avisos que tapan los globos (P-74, Fase 21), la marca dorada
+por color y no por luz (P-75, Fase 22), el riel del deslizador nuevo (P-76, Fase 21), el aviso de poca plata que se
+pierde (P-77, Fase 21), la pizarra que dice "caro" solo con el color (P-27, Fase 22) y los detalles de inglés de
+líneas viejas (P-26, Fase 22).
+
 ## Pendiente
-- Paso 0 (medir antes): la prueba de estrés de antes corre; la línea base de dibujo, también.
-- Paso 8: medir después (perfiles, estrés, dibujo) y el jurado.
+- Paso 8: medir otra vez la primera hora con los seis perfiles después de la segunda ronda, y la ronda 2 del jurado.
 - Paso 9: cierre.

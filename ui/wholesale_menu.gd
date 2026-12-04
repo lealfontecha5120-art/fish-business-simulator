@@ -11,6 +11,8 @@ var cart: FishCart
 var _grid: GridContainer
 var _info: Label
 var _message: Label
+## Fase 18: la sugerencia del primer día (qué y cuánto comprar), en su propio renglón.
+var _tip: Label
 var _ice_label: Label
 var _lemon_label: Label
 var _repeat_row: HBoxContainer
@@ -76,6 +78,11 @@ func _build(column: VBoxContainer) -> void:
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_message.modulate = UIStyle.COLOR_HIGHLIGHT
 	column.add_child(_message)
+	_tip = make_label("", 0, false)
+	_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_tip.modulate = UIStyle.COLOR_HIGHLIGHT
+	_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(_tip)
 
 	var close_button := UIStyle.make_button("MENU_CLOSE")
 	close_button.size_flags_horizontal = SIZE_SHRINK_CENTER
@@ -291,7 +298,10 @@ func _on_buy_lemons() -> void:
 
 
 func open() -> void:
-	# Fase 18 (P-39): el primer día, con la carretilla vacía, una sugerencia de qué y cuánto comprar.
-	_message.text = tr("WHOLESALE_FIRST_DAY_TIP") if GameState.day <= 1 and GameState.cart_state.get("fish", []).is_empty() else ""
+	_message.text = ""
+	# Fase 18 (P-39): el primer día, con la carretilla vacía al abrir, qué y cuánto comprar (queda mientras se compra).
+	var empty := cart == null or not cart.has_method("get_fish") or (cart.get_fish() as Array).is_empty()
+	_tip.text = tr("WHOLESALE_FIRST_DAY_TIP") if GameState.day <= 1 and empty else ""
+	_tip.visible = _tip.text != ""
 	_repeated = false
 	super.open()
