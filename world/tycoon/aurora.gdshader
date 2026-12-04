@@ -1,10 +1,10 @@
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;
 // La aurora de la noche polar (Fase 15): una cortina verde que ondula en el cielo del fiordo. Se suma a lo de atrás
 // (no tapa) y todo pasa en el sombreador.
 
 uniform vec4 tint : source_color = vec4(0.25, 0.95, 0.55, 1.0);
-uniform float strength = 0.55;
+uniform float strength = 1.1;
 
 void vertex() {
 	VERTEX.y += sin(VERTEX.x * 0.05 + TIME * 0.4) * 4.0;

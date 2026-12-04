@@ -21,6 +21,8 @@ var _built_for: Plant
 ## Fase 15: la aurora de la noche polar (y la luz más baja ese tiempo).
 var aurora: MeshInstance3D
 var _sun_energy := -1.0
+## Cómo estaba el cielo antes de la noche polar (para volver): [brillo del cielo, luz ambiente, niebla].
+var _sky_before: Array = []
 ## Fase 15: los barcos, las jaulas y el barco de carga en el fiordo (se rehacen cuando cambia cuántos hay) y los
 ## letreros del muelle y de la exportadora (abren la oficina, donde se compran).
 var fleet_root: Node3D
@@ -292,6 +294,18 @@ func _apply_season_look() -> void:
 		if _sun_energy < 0.0:
 			_sun_energy = sun.light_energy
 		sun.light_energy = _sun_energy * (0.45 if polar else 1.0)
+	# El cielo y la luz ambiente también bajan (si no, la aurora se pierde en un cielo claro de día).
+	var env_node := get_tree().get_first_node_in_group("world_environment") as WorldEnvironment
+	if env_node and env_node.environment:
+		if _sky_before.is_empty():
+			# Una copia propia: el ambiente de la escena se comparte entre cargas y no debe quedar oscuro después.
+			env_node.environment = env_node.environment.duplicate()
+			var e0 := env_node.environment
+			_sky_before = [e0.background_energy_multiplier, e0.ambient_light_energy, e0.fog_light_energy]
+		var env := env_node.environment
+		env.background_energy_multiplier = float(_sky_before[0]) * (0.18 if polar else 1.0)
+		env.ambient_light_energy = float(_sky_before[1]) * (0.55 if polar else 1.0)
+		env.fog_light_energy = float(_sky_before[2]) * (0.3 if polar else 1.0)
 	if polar and aurora == null:
 		var plane := PlaneMesh.new()
 		plane.size = Vector2(220.0, 40.0)

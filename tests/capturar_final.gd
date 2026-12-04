@@ -38,7 +38,7 @@ func _ready() -> void:
 	site.open_menu("office")
 	for i in 6:
 		await get_tree().process_frame
-	var scrolls := site.menus["office"].find_children("*", "ScrollContainer", true, false)
+	var scrolls: Array[Node] = (site.menus["office"] as Node).find_children("*", "ScrollContainer", true, false)
 	for sc in scrolls:
 		if (sc as ScrollContainer).is_visible_in_tree() and sc.name != "PanelScroll":
 			(sc as ScrollContainer).scroll_vertical = 100000
