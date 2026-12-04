@@ -47,7 +47,7 @@
 
 ## Lo hecho
 
-Rama `fase-15` (sale de `fase-14`, con las correcciones de su revisión). Decisiones nuevas: D-296 a D-303, D-306 y D-307 (de la revisión).
+Rama `fase-15` (sale de `fase-14`, con las correcciones de su revisión). Decisiones nuevas: D-296 a D-303, D-306, y D-307 y D-308 de la revisión.
 
 | Paso | Estado | Qué quedó |
 |---|---|---|
@@ -80,8 +80,8 @@ Rama `fase-15` (sale de `fase-14`, con las correcciones de su revisión). Decisi
   socios y juega cinco días de la segunda partida, sin errores y con la partida guardada, cargada y comparada cada
   noche (versión 4). Mostró un error que se corrigió: después de vender, la primera misión pagaba millones con lo
   vendido por la empresa anterior (ahora los premios salen solo de los días de la empresa de ahora).
-- Baterías en verde, 0 fallos (después de la ronda 1 de la revisión): todas juntas 3.707 OK; `fase15` 1.610 OK,
-  `fase14` 1.592 OK, `fase13` 1.660 OK, `fase12` 1.953 OK y `graficos` 1.704 OK. Antes de la revisión, todas juntas
+- Baterías en verde, 0 fallos (al cerrar, después de la ronda 2 de la revisión): todas juntas 3.711 OK; `fase15`
+  1.614 OK, `fase14` 1.592 OK, `fase13` 1.660 OK, `fase12` 1.953 OK y `graficos` 1.704 OK. Antes de la revisión, todas juntas
   mostraron dos fallos que las de cada fase no tenían, ya corregidos: la descripción de la misión del final terminaba en
   paréntesis, y la prueba de que existe cada sonido leía como sonidos los nombres de las líneas de la lista de las
   máquinas (ahora lee el sonido de cada línea).
@@ -144,6 +144,21 @@ el rendimiento en verde). Todo se corrigió (D-307):
   línea).
 - *Además*: los avisos de la mañana de la finca (la bienvenida del primer día, el pedido y la inspección) se mostraban
   antes del aviso general de la mañana y ese aviso los borraba; ahora salen después.
+
+**Ronda 2: pasó** (sin altos ni medios; cuatro bajos, corregidos después; D-308). Comprobó las correcciones de la
+ronda 1 casi todas con entrada de verdad (mando, teclado y ratón): las partidas reales de las Fases 13 y 14 traen lo
+ganado por la empresa y no se suma dos veces; A-A, Enter-Enter, Enter mantenido y el doble clic no venden ni compran
+la finca (y con el motor a ×8 la pausa no se acorta); vender, guardar y cerrar ahí deja la finca de cero con los
+socios; el portón, Av Pág, "Despejado", la oficina, la meta final, los avisos de la mañana, la banda y los sonidos.
+Los bajos:
+- El foco de la oficina se seguía perdiendo en los casos comunes (la ruta con la plata justa, el último barco, la
+  última jaula): ahora queda en el botón de lo comprado aunque esté apagado y, si la fila ya no tiene botón, en la
+  siguiente con botón (la ruta → su barco de carga) o en la anterior.
+- Un día delegado (que corre con el resumen abierto, en pausa) amontonaba cartelitos de plata, avisos de camión y
+  sonidos para el día siguiente: ahora no se hacen (lo vendido sale en el resumen) y no suena el comienzo del día.
+- Av Pág y Fin movían la oficina aunque la libreta estuviera encima (y el resumen, con vender o el final encima):
+  ahora solo el menú de arriba.
+- Un comentario fuera de lugar en `ui/ui_style.gd`.
 
 ### Pendiente
 - Medir los FPS de la finca llena (con la flota) en el PC mínimo y en la Steam Deck con la Prueba de rendimiento.

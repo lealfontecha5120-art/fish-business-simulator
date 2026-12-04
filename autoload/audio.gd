@@ -118,7 +118,10 @@ func _ready() -> void:
 	add_child(_rain)
 	Settings.settings_changed.connect(apply_volumes)
 	apply_volumes()
-	GameState.day_started.connect(func(_d: int) -> void: play("day_start", -4.0, 0.0))
+	# Un día en manos del jefe de planta pasa con el resumen abierto: no suena como uno jugado (Fase 15).
+	GameState.day_started.connect(func(_d: int) -> void:
+		if not GameState.is_delegating():
+			play("day_start", -4.0, 0.0))
 	GameState.day_ended.connect(func(_s: Dictionary) -> void:
 		play("day_end", -4.0, 0.0)
 		# El resumen del día tiene su música tranquila (cierre del día).

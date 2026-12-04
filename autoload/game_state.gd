@@ -610,6 +610,11 @@ func weather_name_on(w: int, for_day: int) -> String:
 	return tr(WEATHER_KEYS[clampi(w, 0, 2)])
 
 
+## ¿Está corriendo un día en manos del jefe de planta (con el resumen abierto)?
+func is_delegating() -> bool:
+	return _delegated_sales >= 0.0
+
+
 ## Fase 15: ¿hoy es la noche polar en la finca?
 func polar_night_now() -> bool:
 	if not is_plant():
@@ -1863,12 +1868,13 @@ func buy_company(what: String) -> bool:
 func delegate_day() -> Dictionary:
 	if not is_plant() or not plant.manager or day_running:
 		return {}
+	# Desde antes de empezar el día: así el día delegado no suena como uno jugado (revisión ronda 2 de la Fase 15).
+	_delegated_sales = 0.0
 	advance_day(PLANT_CHOICE)
 	start_day()
 	# Un día delegado no tiene eventos: ni pedido ni inspección.
 	plant.contract = {}
 	plant.inspection_today = false
-	_delegated_sales = 0.0
 	var boxes_before := int(stats.get("boxes_sold", 0))
 	var t := 0.0
 	var length := (balance.day_end_hour - balance.day_start_hour) * balance.real_seconds_per_game_hour

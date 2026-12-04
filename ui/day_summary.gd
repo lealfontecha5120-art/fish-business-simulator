@@ -126,7 +126,10 @@ func _build(column: VBoxContainer) -> void:
 ## En la finca no hay mapa (no se viaja; revisión ronda 2 de la Fase 13: abría el de Colombia y dejaba comprar locales).
 func _input(event: InputEvent) -> void:
 	# Revisión ronda 2 de la Fase 14: con teclado, Av Pág, Re Pág, Inicio y Fin desplazan los resultados largos.
-	if visible and _body_scroll and _body_scroll.vertical_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED \
+	# Solo con el resumen arriba (no con vender la empresa o la escena del final encima; revisión ronda 2 de la Fase 15).
+	var top: GameMenu = _top_other_menu() if visible else null
+	if visible and (top == null or not top.is_greater_than(self)) and _body_scroll \
+			and _body_scroll.vertical_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED \
 			and event is InputEventKey and (event as InputEventKey).pressed:
 		var step := 0
 		match (event as InputEventKey).keycode:
@@ -145,7 +148,6 @@ func _input(event: InputEvent) -> void:
 	if not visible or not event.is_action_pressed("tablet") or Time.get_ticks_msec() < _focus_blocked_until \
 			or GameState.is_demo_over() or GameState.is_plant():
 		return
-	var top := _top_other_menu()
 	if top and top.is_greater_than(self):
 		return  # Ya hay otro menú encima (por ejemplo, el mapa).
 	get_tree().call_group("menu_host", "open_menu", "map")

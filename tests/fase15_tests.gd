@@ -26,6 +26,7 @@ func run() -> void:
 	_test_one_box_texts()
 	_test_old_plant_saves()
 	await _test_review_round1()
+	await _test_review_round2()
 
 
 func _plant() -> Plant:
@@ -756,5 +757,82 @@ func _test_review_round1() -> void:
 	var plan: String = (site.menus["summary"] as DaySummary)._tomorrow.text
 	check(plan.contains(tr("WEATHER_POLAR_CLEAR")) and not plan.contains(tr("WEATHER_SUNNY")), "la noche del día 88 el plan de mañana dice \"Despejado\" (%s)" % plan.get_slice("\n", 0))
 	site.menus["summary"].close()
+	get_tree().paused = false
+	await _close(site)
+
+
+## Revisión ronda 2 de la Fase 15 (bajos): el foco de la oficina con la plata justa y con el último barco; un día
+## delegado sin cartelitos de plata, avisos de camión ni sonidos para después; Av Pág no mueve la oficina con la
+## libreta encima.
+func _test_review_round2() -> void:
+	print("-- Fase 15: revisión ronda 2")
+	var site := await _open_finca()
+	var p := GameState.plant
+	p.stage = 6
+	for li in p.lines.size():
+		p.open_line(li)
+	var office: PlantOfficeMenu = site.menus["office"]
+	# La ruta con la plata justa: el barco de carga queda apagado, pero el foco va ahí.
+	GameState.money = p.company_cost("route:japan") + 1000.0
+	office.open()
+	for i in 3:
+		await get_tree().process_frame
+	office._on_company("route:japan")
+	var after_route := await _focus_after(10, "Company_ship_japan")
+	var ship := office._body.find_child("Company_ship_japan", true, false) as Button
+	check(p.routes.has("japan") and after_route == "Company_ship_japan" and ship != null and ship.disabled,
+		"con la plata justa para la ruta, el foco queda en su barco de carga (apagado: %s)" % after_route)
+	# El último barco propio: su fila ya no tiene botón y el foco pasa al siguiente (las jaulas).
+	p.boats = GameState.plant_balance.boat_max - 1
+	GameState.money = p.company_cost("boat")
+	office.refresh()
+	office._on_company("boat")
+	var after_boat := await _focus_after(10, "Company_cage")
+	check(p.boats == GameState.plant_balance.boat_max and after_boat == "Company_cage",
+		"después del último barco, el foco pasa a la fila siguiente (%s)" % after_boat)
+	# Con la libreta encima, Av Pág y Fin no mueven la oficina de abajo.
+	office._scroll.custom_minimum_size.y = 120.0
+	for i in 3:
+		await get_tree().process_frame
+	office._scroll.scroll_vertical = 0
+	site.open_menu("notebook")
+	await get_tree().process_frame
+	var key := InputEventKey.new()
+	key.keycode = KEY_END
+	key.pressed = true
+	office._input(key)
+	await get_tree().process_frame
+	check(office._scroll.scroll_vertical == 0, "con la libreta encima, Fin no mueve la oficina (%d)" % office._scroll.scroll_vertical)
+	site.menus["notebook"].close()
+	office.close()
+	get_tree().paused = false
+	await _close(site)
+	# Un día delegado: sin cartelitos de plata ni avisos de camión que se junten para el día siguiente.
+	site = await _open_finca()
+	p = GameState.plant
+	p.stage = 4
+	for li in p.lines.size():
+		p.open_line(li)
+	for li in p.lines.size():
+		for si in p.lines[li].stations.size():
+			p.lines[li].stations[si].learned = true
+			p.hire(li, si)
+	p.manager = true
+	site._on_plant_changed()
+	GameState.advance_minutes(GameState.balance.day_end_hour * 60.0 - GameState.time_minutes + 1.0)
+	for i in 3:
+		await get_tree().process_frame
+	var summary: DaySummary = site.menus["summary"]
+	var popups_before := site.find_children("*", "MoneyPopup", true, false).size()
+	site.hud.clear_toasts()
+	summary._on_delegate()
+	var popups_after := site.find_children("*", "MoneyPopup", true, false).size()
+	var truck_word := tr("PLANT_TRUCK_LEFT").get_slice("·", 0).strip_edges()
+	var truck_toasts: int = site.hud._toast_queue.filter(func(t: Dictionary) -> bool: return str(t.text).contains(truck_word)).size()
+	var sold_delegated := float((GameState.history.back() as Dictionary).get("sales", 0.0)) if not GameState.history.is_empty() else 0.0
+	check(summary._message.text != "" and sold_delegated > 0.0 and popups_after == popups_before and truck_toasts == 0 and not GameState.is_delegating(),
+		"el día delegado vende (%s) sin dejar cartelitos de plata (%d → %d) ni avisos de camión (%d) para después"
+			% [GameState.format_money(sold_delegated), popups_before, popups_after, truck_toasts])
+	summary.close()
 	get_tree().paused = false
 	await _close(site)

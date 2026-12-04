@@ -505,7 +505,9 @@ func on_machine_miss(_station: PlantStation) -> void:
 
 
 func _on_sold(amount: float, boxes: int) -> void:
-	if not is_inside_tree() or amount <= 0.0:
+	# Un día delegado vende con el resumen abierto (en pausa): sin cartelitos, avisos ni caja registradora, que se
+	# juntaban para el día siguiente (revisión ronda 2 de la Fase 15). Lo vendido sale en el resumen.
+	if not is_inside_tree() or amount <= 0.0 or get_tree().paused or GameState.is_delegating():
 		return
 	Audio.play("register", -3.0)
 	MoneyPopup.spawn(self, truck.global_position + Vector3(0, 3.4, 0), "+" + GameState.format_money(amount),

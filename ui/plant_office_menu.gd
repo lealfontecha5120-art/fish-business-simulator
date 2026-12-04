@@ -50,9 +50,15 @@ func _process(delta: float) -> void:
 		UIStyle.scroll_with_gamepad(_scroll, delta, false)
 
 
-## Con teclado, Av Pág, Re Pág, Inicio y Fin bajan y suben la oficina larga (revisión ronda 1 de la Fase 15).
+## Con teclado, Av Pág, Re Pág, Inicio y Fin bajan y suben la oficina larga (revisión ronda 1 de la Fase 15); no con
+## otro menú encima, como la libreta (ronda 2).
 func _input(event: InputEvent) -> void:
-	if visible and UIStyle.scroll_with_page_keys(_scroll, event):
+	if not visible:
+		return
+	var top := _top_other_menu()
+	if top and top.is_greater_than(self):
+		return
+	if UIStyle.scroll_with_page_keys(_scroll, event):
 		get_viewport().set_input_as_handled()
 
 
@@ -168,6 +174,7 @@ func _company_section(p: Plant) -> void:
 	for item in items:
 		var what: String = item[0]
 		var row := _row(item[1])
+		row.name = "CompanyRow_" + what.replace(":", "_")
 		var problem := p.company_problem(what)
 		if problem != "":
 			# El jefe de planta ya contratado dice eso (no "Ya tiene operario", que es de las estaciones).
@@ -216,6 +223,7 @@ func _fleet_section(p: Plant) -> void:
 	for item in items:
 		var what: String = item[0]
 		var row := _row(item[1])
+		row.name = "CompanyRow_" + what.replace(":", "_")
 		var problem := p.company_problem(what)
 		if problem != "":
 			var l := make_label(tr(problem), 300, false)
@@ -337,13 +345,39 @@ func _on_company(what: String) -> void:
 	if GameState.buy_company(what):
 		Audio.play("coins", -4.0)
 	refresh()
-	# El mismo nombre que al armar la fila (revisión ronda 1: "route:japan" se llama Company_route_japan). Una ruta
-	# comprada ya no tiene botón: el foco pasa a su barco de carga, que aparece debajo.
-	var b := _body.find_child("Company_" + what.replace(":", "_"), true, false) as Button
-	if (b == null or b.disabled) and what.begins_with("route:"):
-		b = _body.find_child("Company_ship_" + what.trim_prefix("route:"), true, false) as Button
-	if b and not b.disabled:
+	_focus_company(what)
+
+
+## El foco después de comprar (revisión rondas 1 y 2 de la Fase 15): en el botón de lo que se compró, aunque quede
+## apagado (ya no alcanza la plata); si la fila ya no tiene botón (al máximo, o la ruta comprada), en el siguiente de
+## la lista (la ruta → su barco de carga) o, si no hay, en el último. Antes se perdía y la flecha llevaba a Cerrar.
+func _focus_company(what: String) -> void:
+	var key := what.replace(":", "_")
+	var b := _body.find_child("Company_" + key, true, false) as Button
+	if b == null:
+		# Las filas son hijas de _body, en el orden de la lista: la siguiente con botón o, si no hay, la anterior.
+		var rows := _body.get_children()
+		var start := rows.find(_body.get_node_or_null(NodePath("CompanyRow_" + key)))
+		if start >= 0:
+			for k in range(start + 1, rows.size()):
+				b = _company_button_in(rows[k])
+				if b:
+					break
+			if b == null:
+				for k in range(start - 1, -1, -1):
+					b = _company_button_in(rows[k])
+					if b:
+						break
+	if b:
 		b.grab_focus.call_deferred()
+
+
+## El botón de comprar de una fila de la empresa (o null).
+func _company_button_in(row: Node) -> Button:
+	for c in row.get_children():
+		if c is Button and str(c.name).begins_with("Company_"):
+			return c as Button
+	return null
 
 
 func _on_speed(speed: int) -> void:
