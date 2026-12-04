@@ -15,6 +15,9 @@ func run() -> void:
 	await _test_bounce()
 	await _test_fish_squash()
 	await _test_wiggle()
+	# Paso 2 (beta congelada).
+	_test_beta_version()
+	await _test_saves_10_to_16()
 
 
 ## El pescado usa la piel de caricatura y el shader compila con sus parámetros.
@@ -125,3 +128,77 @@ func _test_wiggle() -> void:
 	Settings.set_value("reduce_motion", before)
 	fresh.queue_free()
 	spoiled.queue_free()
+
+
+## Paso 2: la versión es la beta, en el juego (el menú y el registro de la sesión, que también va en el informe de
+## errores de F8) y en las dos exportaciones de Windows.
+func _test_beta_version() -> void:
+	print("-- Fase 17: la versión beta")
+	var v := str(ProjectSettings.get_setting("application/config/version", ""))
+	check(v == "1.0.0-beta.1", "la versión es la beta (%s)" % v)
+	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
+	check(presets.count('application/file_version="1.0.0.1"') == 2 and presets.count('application/product_version="1.0.0.1"') == 2,
+		"las dos exportaciones de Windows llevan el número de la beta (1.0.0.1)")
+	check(SessionLog.version_line().contains(v), "el registro de la sesión (y el informe de errores) dicen la versión")
+
+
+## Paso 2: las partidas guardadas con el código de las Fases 10 a 16 (tests/datos/partidas_faseN, hechas en las ramas
+## de cada fase) cargan: se pasan al formato de hoy, quedan con su día y su plata, tienen su lugar y se vuelven a
+## guardar iguales. Las dos más nuevas (la empresa vendida con socios de la Fase 15 y la del final de la Fase 16)
+## además abren la finca.
+func _test_saves_10_to_16() -> void:
+	print("-- Fase 17: cargan las partidas de las Fases 10 a 16")
+	var bad: Array[String] = []
+	var total := 0
+	var phases := 0
+	for phase in range(10, 17):
+		var dir := "res://tests/datos/partidas_fase%d" % phase
+		var files := Array(DirAccess.get_files_at(dir)).filter(func(f: String) -> bool: return f.ends_with(".json"))
+		if files.is_empty():
+			bad.append("Fase %d: no hay partidas" % phase)
+			continue
+		phases += 1
+		for f: String in files:
+			var raw := JSON.parse_string(FileAccess.get_file_as_string(dir.path_join(f))) as Dictionary
+			var ok := raw != null and GameState.from_save_dict(SaveGame.migrate(raw.duplicate(true)))
+			ok = ok and GameState.day == int(raw["day"]) and is_equal_approx(GameState.money, float(raw["money"]))
+			ok = ok and ResourceLoader.exists(GameState.get_location_scene_path())
+			var day := GameState.day
+			var money := GameState.money
+			var again := JSON.parse_string(JSON.stringify(GameState.to_save_dict())) as Dictionary
+			ok = ok and int(again.get("version", 0)) == GameState.SAVE_VERSION and GameState.from_save_dict(SaveGame.migrate(again))
+			ok = ok and GameState.day == day and is_equal_approx(GameState.money, money)
+			if not ok:
+				bad.append("Fase %d: %s" % [phase, f])
+			total += 1
+	check(bad.is_empty() and phases == 7, "las %d partidas de las Fases 10 a 16 cargan con su día y su plata, tienen su lugar y se vuelven a guardar en la versión %d %s" % [total, GameState.SAVE_VERSION, bad])
+	# Las del segundo acto más nuevas abren la finca con todo lo que tenían.
+	var sold := await _open_saved_finca("res://tests/datos/partidas_fase15/empresa_vendida_con_socios.json")
+	check(sold != null and GameState.plant.partners == 24 and GameState.plant.stage == 1 and int(GameState.company.get("sold_times", 0)) == 1,
+		"la partida de la Fase 15 (la empresa vendida) abre la finca de nuevo, con sus 24 socios")
+	if sold:
+		sold.queue_free()
+		await get_tree().process_frame
+	var final_site := await _open_saved_finca("res://tests/datos/partidas_fase16/exportadora_y_final.json")
+	check(final_site != null and GameState.plant.stage == 6 and GameState.plant.open_lines() == 8 and bool(GameState.company.get("final", false))
+		and final_site.line_views.size() == 8 and final_site.fleet_root.get_child_count() > 0,
+		"la partida de la Fase 16 (la exportadora, ocho líneas y el final) abre la finca con todo")
+	if final_site:
+		final_site.queue_free()
+		await get_tree().process_frame
+	GameState.new_game()
+	GameState.game_active = false
+
+
+## Carga una partida guardada y abre su finca (sin cambiar de escena ni guardar). Devuelve la escena o null.
+func _open_saved_finca(path: String) -> PlantSite:
+	var raw := JSON.parse_string(FileAccess.get_file_as_string(path)) as Dictionary
+	if raw == null or not GameState.from_save_dict(SaveGame.migrate(raw)) or not GameState.is_plant():
+		return null
+	var site: PlantSite = load(GameState.get_location_scene_path()).instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	for i in 5:
+		await get_tree().process_frame
+	return site

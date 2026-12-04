@@ -1,0 +1,2364 @@
+{
+	"act": 2,
+	"activity": "finca",
+	"activity_mode": "plant",
+	"assistant_order": "line_deliveries",
+	"cart_state": {
+		"fish": [],
+		"ice": 0.0,
+		"lemons": 0
+	},
+	"company": {
+		"best_final_day": 13269112.12,
+		"final": true,
+		"final_pending": false,
+		"moved_day": 56,
+		"plant": {
+			"boats": 4,
+			"brand_level": 10,
+			"byproduct_tank": 0.0,
+			"cages": 4,
+			"contract": {
+				"done": 10,
+				"kind": "star",
+				"line": 4,
+				"min_fresh": 90.0,
+				"mult": 3.0,
+				"need": 10
+			},
+			"forklift": true,
+			"forklift_level": 10,
+			"lines": [
+				{
+					"boxes_total": 25659,
+					"cold": [],
+					"id": "caballa",
+					"levels": {
+						"cold": 10,
+						"machine": 8,
+						"operators": 6,
+						"value": 38
+					},
+					"open": true,
+					"stations": [
+						{
+							"finished": true,
+							"learned": true,
+							"operator": true,
+							"progress": 1.0,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.9701333333331,
+									"grade": 0,
+									"id": 1918
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.9829333333332,
+									"grade": 0,
+									"id": 1924
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.9957333333333,
+									"grade": 0,
+									"id": 1929
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.9573333333331,
+								"grade": 0,
+								"id": 1915
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.933333333333333,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.846399999999,
+									"grade": 0,
+									"id": 1875
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.8591999999991,
+									"grade": 0,
+									"id": 1882
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.9327999999996,
+									"grade": 0,
+									"id": 1903
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.9455999999996,
+									"grade": 0,
+									"id": 1908
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.8335999999989,
+								"grade": 0,
+								"id": 1872
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 1.0,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.7631999999984,
+									"grade": 0,
+									"id": 1845
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.7759999999985,
+									"grade": 0,
+									"id": 1849
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.8090666666654,
+									"grade": 0,
+									"id": 1861
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.8218666666655,
+									"grade": 0,
+									"id": 1865
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.7503999999984,
+								"grade": 1,
+								"id": 1838
+							}
+						},
+						{
+							"finished": false,
+							"learned": false,
+							"operator": false,
+							"progress": 0.291666666666667,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.738666666665,
+									"grade": 0,
+									"id": 1836
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.7258666666649,
+								"grade": 0,
+								"id": 1829
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.56,
+							"queue": [
+								{
+									"bonus": 0.1,
+									"fresh": 99.6757333333312,
+									"grade": 1,
+									"id": 1811
+								},
+								{
+									"bonus": 0.1,
+									"fresh": 99.6885333333313,
+									"grade": 0,
+									"id": 1815
+								},
+								{
+									"bonus": 0.1,
+									"fresh": 99.7013333333314,
+									"grade": 0,
+									"id": 1819
+								},
+								{
+									"bonus": 0.1,
+									"fresh": 99.7141333333315,
+									"grade": 0,
+									"id": 1825
+								}
+							],
+							"tray": {
+								"bonus": 0.1,
+								"fresh": 99.6138666666641,
+								"grade": 0,
+								"id": 1792
+							}
+						}
+					]
+				},
+				{
+					"boxes_total": 18996,
+					"cold": [],
+					"id": "arenque",
+					"levels": {
+						"cold": 0,
+						"machine": 8,
+						"operators": 6,
+						"value": 36
+					},
+					"open": true,
+					"stations": [
+						{
+							"finished": true,
+							"learned": true,
+							"operator": true,
+							"progress": 1.0,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.9327999999996,
+									"grade": 1,
+									"id": 1905
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.9530666666664,
+									"grade": 0,
+									"id": 1912
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.9733333333332,
+									"grade": 0,
+									"id": 1920
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.9936,
+									"grade": 0,
+									"id": 1927
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.9125333333328,
+								"grade": 0,
+								"id": 1898
+							}
+						},
+						{
+							"finished": true,
+							"learned": true,
+							"operator": true,
+							"progress": 1.0,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.8325333333322,
+									"grade": 0,
+									"id": 1870
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.852799999999,
+									"grade": 0,
+									"id": 1877
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.8730666666658,
+									"grade": 0,
+									"id": 1884
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.8933333333326,
+									"grade": 0,
+									"id": 1891
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.8122666666654,
+								"grade": 0,
+								"id": 1863
+							}
+						},
+						{
+							"finished": true,
+							"learned": true,
+							"operator": true,
+							"progress": 1.0,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.7322666666649,
+									"grade": 0,
+									"id": 1833
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.7525333333317,
+									"grade": 0,
+									"id": 1839
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.7727999999985,
+									"grade": 0,
+									"id": 1847
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.7930666666653,
+									"grade": 0,
+									"id": 1855
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.7119999999981,
+								"grade": 0,
+								"id": 1826
+							}
+						},
+						{
+							"finished": false,
+							"learned": false,
+							"operator": false,
+							"progress": 0.901515151515151,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.6319999999976,
+									"grade": 0,
+									"id": 1796
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.6522666666644,
+									"grade": 1,
+									"id": 1802
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.6725333333312,
+									"grade": 0,
+									"id": 1808
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.692799999998,
+									"grade": 0,
+									"id": 1817
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.6117333333308,
+								"grade": 0,
+								"id": 1789
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.0,
+							"queue": [],
+							"tray": {}
+						}
+					]
+				},
+				{
+					"boxes_total": 16538,
+					"cold": [],
+					"id": "bacalao",
+					"levels": {
+						"cold": 0,
+						"machine": 8,
+						"operators": 5,
+						"value": 34
+					},
+					"open": true,
+					"stations": [
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.1225,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.944533333333,
+									"grade": 0,
+									"id": 1909
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.9669333333331,
+									"grade": 0,
+									"id": 1917
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.9893333333333,
+									"grade": 0,
+									"id": 1925
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.9221333333328,
+								"grade": 0,
+								"id": 1900
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.0875,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.8335999999989,
+									"grade": 0,
+									"id": 1873
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.8559999999991,
+									"grade": 0,
+									"id": 1880
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.8783999999992,
+									"grade": 0,
+									"id": 1888
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.9007999999994,
+									"grade": 0,
+									"id": 1894
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.8111999999988,
+								"grade": 0,
+								"id": 1862
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.0816666666666667,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.7226666666648,
+									"grade": 0,
+									"id": 1828
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.745066666665,
+									"grade": 0,
+									"id": 1837
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.7674666666651,
+									"grade": 1,
+									"id": 1846
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.7898666666653,
+									"grade": 0,
+									"id": 1854
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.7002666666647,
+								"grade": 1,
+								"id": 1821
+							}
+						},
+						{
+							"finished": false,
+							"learned": false,
+							"operator": false,
+							"progress": 0.0,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.6117333333308,
+									"grade": 0,
+									"id": 1790
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.6341333333309,
+									"grade": 0,
+									"id": 1798
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.6565333333311,
+									"grade": 0,
+									"id": 1805
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.6789333333312,
+									"grade": 0,
+									"id": 1812
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.5893333333306,
+								"grade": 0,
+								"id": 1781
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.0,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.5679999999972,
+									"grade": 0,
+									"id": 1772
+								}
+							],
+							"tray": {}
+						}
+					]
+				},
+				{
+					"boxes_total": 14252,
+					"cold": [],
+					"id": "trucha",
+					"levels": {
+						"cold": 0,
+						"machine": 8,
+						"operators": 5,
+						"value": 33
+					},
+					"open": true,
+					"stations": [
+						{
+							"finished": true,
+							"learned": true,
+							"operator": true,
+							"progress": 1.0,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.9253333333328,
+									"grade": 0,
+									"id": 1902
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.9498666666663,
+									"grade": 2,
+									"id": 1911
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.9743999999998,
+									"grade": 0,
+									"id": 1922
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.9989333333333,
+									"grade": 0,
+									"id": 1931
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.9007999999994,
+								"grade": 0,
+								"id": 1895
+							}
+						},
+						{
+							"finished": true,
+							"learned": true,
+							"operator": true,
+							"progress": 1.0,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.803733333332,
+									"grade": 0,
+									"id": 1859
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.8282666666655,
+									"grade": 0,
+									"id": 1868
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.852799999999,
+									"grade": 0,
+									"id": 1878
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.8773333333325,
+									"grade": 0,
+									"id": 1887
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.7791999999986,
+								"grade": 0,
+								"id": 1853
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.9953125,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.6821333333313,
+									"grade": 0,
+									"id": 1814
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.7066666666647,
+									"grade": 0,
+									"id": 1823
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.7311999999982,
+									"grade": 0,
+									"id": 1832
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.7557333333317,
+									"grade": 0,
+									"id": 1844
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.6575999999978,
+								"grade": 0,
+								"id": 1806
+							}
+						},
+						{
+							"finished": false,
+							"learned": false,
+							"operator": false,
+							"progress": 0.538461538461538,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.5605333333305,
+									"grade": 0,
+									"id": 1770
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.5850666666639,
+									"grade": 0,
+									"id": 1779
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.6095999999974,
+									"grade": 0,
+									"id": 1788
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.6341333333309,
+									"grade": 0,
+									"id": 1799
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.535999999997,
+								"grade": 0,
+								"id": 1762
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.0,
+							"queue": [],
+							"tray": {}
+						}
+					]
+				},
+				{
+					"boxes_total": 15971,
+					"cold": [],
+					"id": "salmon",
+					"levels": {
+						"cold": 0,
+						"machine": 8,
+						"operators": 5,
+						"value": 31
+					},
+					"open": true,
+					"stations": [
+						{
+							"finished": true,
+							"learned": true,
+							"operator": true,
+							"progress": 1.0,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.9327999999996,
+									"grade": 0,
+									"id": 1906
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.9530666666664,
+									"grade": 0,
+									"id": 1913
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.9733333333332,
+									"grade": 0,
+									"id": 1921
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.9936,
+									"grade": 0,
+									"id": 1928
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.9125333333328,
+								"grade": 0,
+								"id": 1899
+							}
+						},
+						{
+							"finished": true,
+							"learned": true,
+							"operator": true,
+							"progress": 1.0,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.8325333333322,
+									"grade": 0,
+									"id": 1871
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.852799999999,
+									"grade": 0,
+									"id": 1879
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.8730666666658,
+									"grade": 2,
+									"id": 1885
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.8933333333326,
+									"grade": 0,
+									"id": 1892
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.8122666666654,
+								"grade": 2,
+								"id": 1864
+							}
+						},
+						{
+							"finished": false,
+							"learned": false,
+							"operator": false,
+							"progress": 0.901515151515151,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.7322666666649,
+									"grade": 0,
+									"id": 1834
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.7525333333317,
+									"grade": 1,
+									"id": 1840
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.7727999999985,
+									"grade": 0,
+									"id": 1848
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.7930666666653,
+									"grade": 1,
+									"id": 1856
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.7119999999981,
+								"grade": 0,
+								"id": 1827
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.0,
+							"queue": [],
+							"tray": {}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.49,
+							"queue": [],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.6938666666647,
+								"grade": 0,
+								"id": 1818
+							}
+						}
+					]
+				},
+				{
+					"boxes_total": 13537,
+					"cold": [],
+					"id": "fletan",
+					"levels": {
+						"cold": 0,
+						"machine": 8,
+						"operators": 5,
+						"value": 29
+					},
+					"open": true,
+					"stations": [
+						{
+							"finished": true,
+							"learned": true,
+							"operator": true,
+							"progress": 1.0,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.9317333333329,
+									"grade": 0,
+									"id": 1904
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.954133333333,
+									"grade": 0,
+									"id": 1914
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.9765333333332,
+									"grade": 0,
+									"id": 1923
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.9989333333333,
+									"grade": 0,
+									"id": 1932
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.9093333333327,
+								"grade": 2,
+								"id": 1896
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.9953125,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.8207999999988,
+									"grade": 0,
+									"id": 1866
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.843199999999,
+									"grade": 1,
+									"id": 1874
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.8655999999991,
+									"grade": 0,
+									"id": 1883
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.8879999999993,
+									"grade": 0,
+									"id": 1890
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.7983999999987,
+								"grade": 0,
+								"id": 1857
+							}
+						},
+						{
+							"finished": false,
+							"learned": false,
+							"operator": false,
+							"progress": 0.583333333333333,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.7098666666648,
+									"grade": 0,
+									"id": 1824
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.7322666666649,
+									"grade": 0,
+									"id": 1835
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.7546666666651,
+									"grade": 0,
+									"id": 1843
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.7770666666652,
+									"grade": 0,
+									"id": 1850
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.6874666666646,
+								"grade": 0,
+								"id": 1816
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.0,
+							"queue": [],
+							"tray": {}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.245,
+							"queue": [],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.6671999999978,
+								"grade": 0,
+								"id": 1807
+							}
+						}
+					]
+				},
+				{
+					"boxes_total": 11479,
+					"cold": [],
+					"id": "gamba",
+					"levels": {
+						"cold": 0,
+						"machine": 8,
+						"operators": 2,
+						"value": 27
+					},
+					"open": true,
+					"stations": [
+						{
+							"finished": true,
+							"learned": true,
+							"operator": true,
+							"progress": 1.0,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.9221333333328,
+									"grade": 0,
+									"id": 1901
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.9466666666663,
+									"grade": 0,
+									"id": 1910
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.9711999999998,
+									"grade": 0,
+									"id": 1919
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.9957333333333,
+									"grade": 0,
+									"id": 1930
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.8975999999993,
+								"grade": 0,
+								"id": 1893
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.933333333333333,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.800533333332,
+									"grade": 0,
+									"id": 1858
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.8250666666655,
+									"grade": 0,
+									"id": 1867
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.849599999999,
+									"grade": 0,
+									"id": 1876
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.8741333333325,
+									"grade": 0,
+									"id": 1886
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.7759999999985,
+								"grade": 0,
+								"id": 1851
+							}
+						},
+						{
+							"finished": false,
+							"learned": false,
+							"operator": false,
+							"progress": 0.673076923076923,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.6789333333312,
+									"grade": 0,
+									"id": 1813
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.7034666666647,
+									"grade": 1,
+									"id": 1822
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.7279999999982,
+									"grade": 0,
+									"id": 1831
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.7525333333317,
+									"grade": 0,
+									"id": 1841
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.6543999999977,
+								"grade": 0,
+								"id": 1804
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.75,
+							"queue": [],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.6309333333309,
+								"grade": 0,
+								"id": 1795
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.0,
+							"queue": [],
+							"tray": {}
+						}
+					]
+				},
+				{
+					"boxes_total": 9527,
+					"cold": [],
+					"id": "cangrejo_real",
+					"levels": {
+						"cold": 0,
+						"machine": 8,
+						"operators": 2,
+						"value": 25
+					},
+					"open": true,
+					"stations": [
+						{
+							"finished": true,
+							"learned": true,
+							"operator": true,
+							"progress": 1.0,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.9103999999994,
+									"grade": 0,
+									"id": 1897
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.9370666666663,
+									"grade": 0,
+									"id": 1907
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.9637333333331,
+									"grade": 0,
+									"id": 1916
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.9903999999999,
+									"grade": 0,
+									"id": 1926
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.8837333333326,
+								"grade": 0,
+								"id": 1889
+							}
+						},
+						{
+							"finished": false,
+							"learned": false,
+							"operator": false,
+							"progress": 0.833333333333333,
+							"queue": [
+								{
+									"bonus": 0.0,
+									"fresh": 99.7781333333319,
+									"grade": 0,
+									"id": 1852
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.8047999999987,
+									"grade": 0,
+									"id": 1860
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.8314666666656,
+									"grade": 1,
+									"id": 1869
+								},
+								{
+									"bonus": 0.0,
+									"fresh": 99.8581333333324,
+									"grade": 0,
+									"id": 1881
+								}
+							],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.751466666665,
+								"grade": 0,
+								"id": 1842
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.875,
+							"queue": [],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.7258666666649,
+								"grade": 0,
+								"id": 1830
+							}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.0,
+							"queue": [],
+							"tray": {}
+						},
+						{
+							"finished": false,
+							"learned": true,
+							"operator": true,
+							"progress": 0.14,
+							"queue": [],
+							"tray": {
+								"bonus": 0.0,
+								"fresh": 99.7013333333314,
+								"grade": 2,
+								"id": 1820
+							}
+						}
+					]
+				}
+			],
+			"manager": true,
+			"market": [
+				1.03454778343439,
+				1.04855712503195,
+				1.08437887579203,
+				0.918825924396515,
+				1.05019841343164,
+				0.962979376316071,
+				1.07317177206278,
+				1.01252514868975
+			],
+			"notebook": [
+				"machine:caballa",
+				"machine:arenque",
+				"machine:bacalao",
+				"machine:trucha",
+				"machine:salmon",
+				"machine:fletan",
+				"machine:gamba",
+				"machine:cangrejo_real",
+				"caballa:0",
+				"arenque:0",
+				"arenque:1",
+				"caballa:1",
+				"arenque:2",
+				"caballa:2",
+				"bacalao:0",
+				"bacalao:1",
+				"bacalao:2",
+				"trucha:0",
+				"trucha:2",
+				"trucha:1",
+				"salmon:0",
+				"salmon:1",
+				"salmon:2",
+				"fletan:0",
+				"fletan:1",
+				"fletan:2",
+				"gamba:0",
+				"gamba:1",
+				"gamba:2",
+				"cangrejo_real:1",
+				"cangrejo_real:0",
+				"cangrejo_real:2"
+			],
+			"partners": 0,
+			"research": {
+				"automation": 3,
+				"cold": 3,
+				"packing": 3
+			},
+			"routes": {
+				"japan": 4,
+				"spain": 4,
+				"usa": 4
+			},
+			"seal_days": 4,
+			"season": {
+				"id": "plant_cangrejo",
+				"lines": {
+					"cangrejo_real": 1.3
+				},
+				"trucks": 1.0
+			},
+			"stage": 6,
+			"today_export": {
+				"japan": 236,
+				"spain": 214,
+				"usa": 180
+			},
+			"today_quota": {
+				"0": 316,
+				"1": 237,
+				"2": 214,
+				"5": 214,
+				"6": 196,
+				"7": 180
+			},
+			"truck_boxes": [],
+			"truck_level": 8
+		},
+		"shops": {
+			"local_esperanza": 135.79
+		},
+		"sold_day": -1,
+		"sold_times": 0,
+		"speed": 1
+	},
+	"day": 157,
+	"day_finished": true,
+	"employees": [],
+	"energy": 43.9980890310968,
+	"forecast": 1,
+	"hints": [],
+	"history": [
+		{
+			"day": 98.0,
+			"expenses": 77212.0,
+			"income": 1388200.96,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 1310988.96,
+			"reputation": 5.0,
+			"sales": 792510.99,
+			"served": 0.0,
+			"weekday": 6.0
+		},
+		{
+			"day": 99.0,
+			"expenses": 3748.0,
+			"income": 639609.11,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 635861.11,
+			"reputation": 5.0,
+			"sales": 639473.32,
+			"served": 0.0,
+			"weekday": 0.0
+		},
+		{
+			"day": 100.0,
+			"expenses": 3748.0,
+			"income": 1372357.13,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 1368609.13,
+			"reputation": 5.0,
+			"sales": 1304818.26,
+			"served": 0.0,
+			"weekday": 1.0
+		},
+		{
+			"day": 101.0,
+			"expenses": 3748.0,
+			"income": 1479689.37,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 1475941.37,
+			"reputation": 5.0,
+			"sales": 1407679.28,
+			"served": 0.0,
+			"weekday": 2.0
+		},
+		{
+			"day": 102.0,
+			"expenses": 3748.0,
+			"income": 1573049.53,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 1569301.53,
+			"reputation": 5.0,
+			"sales": 1496566.47,
+			"served": 0.0,
+			"weekday": 3.0
+		},
+		{
+			"day": 103.0,
+			"expenses": 3748.0,
+			"income": 2029615.71,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 2025867.71,
+			"reputation": 5.0,
+			"sales": 1929825.3,
+			"served": 0.0,
+			"weekday": 4.0
+		},
+		{
+			"day": 104.0,
+			"expenses": 3748.0,
+			"income": 2134298.06,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 2130550.06,
+			"reputation": 5.0,
+			"sales": 2030216.38,
+			"served": 0.0,
+			"weekday": 5.0
+		},
+		{
+			"day": 105.0,
+			"expenses": 34948.0,
+			"income": 5427195.03,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 5392247.03,
+			"reputation": 5.0,
+			"sales": 3985109.06,
+			"served": 0.0,
+			"weekday": 6.0
+		},
+		{
+			"day": 106.0,
+			"expenses": 6820.0,
+			"income": 4130449.08,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 4123629.08,
+			"reputation": 5.0,
+			"sales": 3966561.27,
+			"served": 0.0,
+			"weekday": 0.0
+		},
+		{
+			"day": 107.0,
+			"expenses": 6820.0,
+			"income": 3799922.03,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 3793102.03,
+			"reputation": 5.0,
+			"sales": 3629765.63,
+			"served": 0.0,
+			"weekday": 1.0
+		},
+		{
+			"day": 108.0,
+			"expenses": 6820.0,
+			"income": 4016817.98,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 4009997.98,
+			"reputation": 5.0,
+			"sales": 3837637.73,
+			"served": 0.0,
+			"weekday": 2.0
+		},
+		{
+			"day": 109.0,
+			"expenses": 6820.0,
+			"income": 4102911.82,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 4096091.82,
+			"reputation": 5.0,
+			"sales": 3918174.0,
+			"served": 0.0,
+			"weekday": 3.0
+		},
+		{
+			"day": 110.0,
+			"expenses": 6820.0,
+			"income": 4677718.14,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 4670898.14,
+			"reputation": 5.0,
+			"sales": 4472036.45,
+			"served": 0.0,
+			"weekday": 4.0
+		},
+		{
+			"day": 111.0,
+			"expenses": 6820.0,
+			"income": 4392233.09,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 4385413.09,
+			"reputation": 5.0,
+			"sales": 4195632.82,
+			"served": 0.0,
+			"weekday": 5.0
+		},
+		{
+			"day": 112.0,
+			"expenses": 6820.0,
+			"income": 4228285.32,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 4221465.32,
+			"reputation": 5.0,
+			"sales": 4038630.96,
+			"served": 0.0,
+			"weekday": 6.0
+		},
+		{
+			"day": 113.0,
+			"expenses": 6820.0,
+			"income": 4379115.25,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 4372295.25,
+			"reputation": 5.0,
+			"sales": 4182549.88,
+			"served": 0.0,
+			"weekday": 0.0
+		},
+		{
+			"day": 114.0,
+			"expenses": 6820.0,
+			"income": 4664172.77,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 4657352.77,
+			"reputation": 5.0,
+			"sales": 4456591.85,
+			"served": 0.0,
+			"weekday": 1.0
+		},
+		{
+			"day": 115.0,
+			"expenses": 6820.0,
+			"income": 4056300.73,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 4049480.73,
+			"reputation": 5.0,
+			"sales": 3875296.07,
+			"served": 0.0,
+			"weekday": 2.0
+		},
+		{
+			"day": 116.0,
+			"expenses": 6820.0,
+			"income": 4840875.76,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 4834055.76,
+			"reputation": 5.0,
+			"sales": 4626293.05,
+			"served": 0.0,
+			"weekday": 3.0
+		},
+		{
+			"day": 117.0,
+			"expenses": 6820.0,
+			"income": 5149546.39,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 5142726.39,
+			"reputation": 5.0,
+			"sales": 4922825.91,
+			"served": 0.0,
+			"weekday": 4.0
+		},
+		{
+			"day": 118.0,
+			"expenses": 6820.0,
+			"income": 7614472.39,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 7607652.39,
+			"reputation": 5.0,
+			"sales": 5141247.54,
+			"served": 0.0,
+			"weekday": 5.0
+		},
+		{
+			"day": 119.0,
+			"expenses": 6820.0,
+			"income": 6191615.06,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 6184795.06,
+			"reputation": 5.0,
+			"sales": 5945566.99,
+			"served": 0.0,
+			"weekday": 6.0
+		},
+		{
+			"day": 120.0,
+			"expenses": 6820.0,
+			"income": 6526768.72,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 6519948.72,
+			"reputation": 5.0,
+			"sales": 6281846.9,
+			"served": 0.0,
+			"weekday": 0.0
+		},
+		{
+			"day": 121.0,
+			"expenses": 6820.0,
+			"income": 6573767.83,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 6566947.83,
+			"reputation": 5.0,
+			"sales": 6326083.6,
+			"served": 0.0,
+			"weekday": 1.0
+		},
+		{
+			"day": 122.0,
+			"expenses": 6820.0,
+			"income": 6624732.62,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 6617912.62,
+			"reputation": 5.0,
+			"sales": 6375114.17,
+			"served": 0.0,
+			"weekday": 2.0
+		},
+		{
+			"day": 123.0,
+			"expenses": 6820.0,
+			"income": 6230167.27,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 6223347.27,
+			"reputation": 5.0,
+			"sales": 5996095.27,
+			"served": 0.0,
+			"weekday": 3.0
+		},
+		{
+			"day": 124.0,
+			"expenses": 6820.0,
+			"income": 6278962.84,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 6272142.84,
+			"reputation": 5.0,
+			"sales": 6043885.18,
+			"served": 0.0,
+			"weekday": 4.0
+		},
+		{
+			"day": 125.0,
+			"expenses": 6820.0,
+			"income": 6788126.63,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 6781306.63,
+			"reputation": 5.0,
+			"sales": 6533849.6,
+			"served": 0.0,
+			"weekday": 5.0
+		},
+		{
+			"day": 126.0,
+			"expenses": 6820.0,
+			"income": 6671524.81,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 6664704.81,
+			"reputation": 5.0,
+			"sales": 6423183.02,
+			"served": 0.0,
+			"weekday": 6.0
+		},
+		{
+			"day": 127.0,
+			"expenses": 6820.0,
+			"income": 7325920.64,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 7319100.64,
+			"reputation": 5.0,
+			"sales": 7067163.49,
+			"served": 0.0,
+			"weekday": 0.0
+		},
+		{
+			"day": 128.0,
+			"expenses": 6820.0,
+			"income": 8375614.87,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 8368794.87,
+			"reputation": 5.0,
+			"sales": 8091336.99,
+			"served": 0.0,
+			"weekday": 1.0
+		},
+		{
+			"day": 129.0,
+			"expenses": 6820.0,
+			"income": 7804170.96,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 7797350.96,
+			"reputation": 5.0,
+			"sales": 7541144.57,
+			"served": 0.0,
+			"weekday": 2.0
+		},
+		{
+			"day": 130.0,
+			"expenses": 6820.0,
+			"income": 7823865.69,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 7817045.69,
+			"reputation": 5.0,
+			"sales": 7554212.47,
+			"served": 0.0,
+			"weekday": 3.0
+		},
+		{
+			"day": 131.0,
+			"expenses": 6820.0,
+			"income": 7720752.01,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 7713932.01,
+			"reputation": 5.0,
+			"sales": 7455536.54,
+			"served": 0.0,
+			"weekday": 4.0
+		},
+		{
+			"day": 132.0,
+			"expenses": 6820.0,
+			"income": 7756912.28,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 7750092.28,
+			"reputation": 5.0,
+			"sales": 7496339.3,
+			"served": 0.0,
+			"weekday": 5.0
+		},
+		{
+			"day": 133.0,
+			"expenses": 6820.0,
+			"income": 8346531.11,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 8339711.11,
+			"reputation": 5.0,
+			"sales": 8062417.4,
+			"served": 0.0,
+			"weekday": 6.0
+		},
+		{
+			"day": 134.0,
+			"expenses": 6820.0,
+			"income": 7831372.68,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 7824552.68,
+			"reputation": 5.0,
+			"sales": 7562371.24,
+			"served": 0.0,
+			"weekday": 0.0
+		},
+		{
+			"day": 135.0,
+			"expenses": 6820.0,
+			"income": 7921732.7,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 7914912.7,
+			"reputation": 5.0,
+			"sales": 7652277.02,
+			"served": 0.0,
+			"weekday": 1.0
+		},
+		{
+			"day": 136.0,
+			"expenses": 6820.0,
+			"income": 16035128.46,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 16028308.46,
+			"reputation": 5.0,
+			"sales": 7991634.52,
+			"served": 0.0,
+			"weekday": 2.0
+		},
+		{
+			"day": 137.0,
+			"expenses": 6820.0,
+			"income": 8658968.79,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 8652148.79,
+			"reputation": 5.0,
+			"sales": 8380716.87,
+			"served": 0.0,
+			"weekday": 3.0
+		},
+		{
+			"day": 138.0,
+			"expenses": 6820.0,
+			"income": 8877983.91,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 8871163.91,
+			"reputation": 5.0,
+			"sales": 8609864.16,
+			"served": 0.0,
+			"weekday": 4.0
+		},
+		{
+			"day": 139.0,
+			"expenses": 6820.0,
+			"income": 9821474.09,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 9814654.09,
+			"reputation": 5.0,
+			"sales": 9531196.92,
+			"served": 0.0,
+			"weekday": 5.0
+		},
+		{
+			"day": 140.0,
+			"expenses": 6820.0,
+			"income": 9583692.63,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 9576872.63,
+			"reputation": 5.0,
+			"sales": 9295952.65,
+			"served": 0.0,
+			"weekday": 6.0
+		},
+		{
+			"day": 141.0,
+			"expenses": 6820.0,
+			"income": 9635359.62,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 9628539.62,
+			"reputation": 5.0,
+			"sales": 9348375.94,
+			"served": 0.0,
+			"weekday": 0.0
+		},
+		{
+			"day": 142.0,
+			"expenses": 6820.0,
+			"income": 9845359.54,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 9838539.54,
+			"reputation": 5.0,
+			"sales": 9551227.56,
+			"served": 0.0,
+			"weekday": 1.0
+		},
+		{
+			"day": 143.0,
+			"expenses": 6820.0,
+			"income": 9776933.26,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 9770113.26,
+			"reputation": 5.0,
+			"sales": 9488685.33,
+			"served": 0.0,
+			"weekday": 2.0
+		},
+		{
+			"day": 144.0,
+			"expenses": 6820.0,
+			"income": 15279898.14,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 15273078.14,
+			"reputation": 5.0,
+			"sales": 10248497.66,
+			"served": 0.0,
+			"weekday": 3.0
+		},
+		{
+			"day": 145.0,
+			"expenses": 6820.0,
+			"income": 10613962.05,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 10607142.05,
+			"reputation": 5.0,
+			"sales": 10342031.82,
+			"served": 0.0,
+			"weekday": 4.0
+		},
+		{
+			"day": 146.0,
+			"expenses": 6820.0,
+			"income": 11624113.02,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 11617293.02,
+			"reputation": 5.0,
+			"sales": 11333099.24,
+			"served": 0.0,
+			"weekday": 5.0
+		},
+		{
+			"day": 147.0,
+			"expenses": 6820.0,
+			"income": 11040597.01,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 11033777.01,
+			"reputation": 5.0,
+			"sales": 10759346.99,
+			"served": 0.0,
+			"weekday": 6.0
+		},
+		{
+			"day": 148.0,
+			"expenses": 6820.0,
+			"income": 11200420.97,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 11193600.97,
+			"reputation": 5.0,
+			"sales": 10915910.41,
+			"served": 0.0,
+			"weekday": 0.0
+		},
+		{
+			"day": 149.0,
+			"expenses": 6820.0,
+			"income": 11031847.79,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 11025027.79,
+			"reputation": 5.0,
+			"sales": 10747240.76,
+			"served": 0.0,
+			"weekday": 1.0
+		},
+		{
+			"day": 150.0,
+			"expenses": 6820.0,
+			"income": 12062450.08,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 12055630.08,
+			"reputation": 5.0,
+			"sales": 11757384.07,
+			"served": 0.0,
+			"weekday": 2.0
+		},
+		{
+			"day": 151.0,
+			"expenses": 6820.0,
+			"income": 11536380.93,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 11529560.93,
+			"reputation": 5.0,
+			"sales": 11248066.93,
+			"served": 0.0,
+			"weekday": 3.0
+		},
+		{
+			"day": 152.0,
+			"expenses": 6820.0,
+			"income": 11170884.34,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 11164064.34,
+			"reputation": 5.0,
+			"sales": 10886688.98,
+			"served": 0.0,
+			"weekday": 4.0
+		},
+		{
+			"day": 153.0,
+			"expenses": 6820.0,
+			"income": 11235610.51,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 11228790.51,
+			"reputation": 5.0,
+			"sales": 10943069.7,
+			"served": 0.0,
+			"weekday": 5.0
+		},
+		{
+			"day": 154.0,
+			"expenses": 6820.0,
+			"income": 10814773.58,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 10807953.58,
+			"reputation": 5.0,
+			"sales": 10531937.02,
+			"served": 0.0,
+			"weekday": 6.0
+		},
+		{
+			"day": 155.0,
+			"expenses": 6820.0,
+			"income": 11761146.2,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 11754326.2,
+			"reputation": 5.0,
+			"sales": 11461788.57,
+			"served": 0.0,
+			"weekday": 0.0
+		},
+		{
+			"day": 156.0,
+			"expenses": 6820.0,
+			"income": 11733059.16,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 11726239.16,
+			"reputation": 5.0,
+			"sales": 11438115.58,
+			"served": 0.0,
+			"weekday": 1.0
+		},
+		{
+			"day": 157,
+			"expenses": 6820.0,
+			"income": 13276067.91,
+			"mode": "plant",
+			"place": "finca",
+			"profit": 13269247.91,
+			"reputation": 5.0,
+			"sales": 12977811.14,
+			"served": 0,
+			"weekday": 2
+		}
+	],
+	"last_order": {},
+	"lifetime": {
+		"assistant_served": 0.0,
+		"best_company_day": 13269112.12,
+		"best_day_profit": 16028308.46,
+		"boxes_sold": 125959.0,
+		"company_earned": 434585432.89,
+		"contracts_done": 75,
+		"days": 102,
+		"deliveries": 0.0,
+		"final_reached": 1.0,
+		"fish_sold": 0.0,
+		"haggles": 0.0,
+		"inspections_passed": 0.0,
+		"kg_norway": 0.0,
+		"kg_sold": 0.0,
+		"messes_cleaned": 0.0,
+		"napas": 0.0,
+		"notebook": 32.0,
+		"plant_boats": 4.0,
+		"plant_cages": 4.0,
+		"plant_forklift": 1.0,
+		"plant_line_crew": 4.0,
+		"plant_lines": 8.0,
+		"plant_manager": 1.0,
+		"plant_operators": 32.0,
+		"plant_routes": 3.0,
+		"plant_seals": 13.0,
+		"plant_stage": 6.0,
+		"plant_upgrades_count": 469,
+		"profit_streak": 101,
+		"profit_streak_best": 101,
+		"season_fish_plant_cangrejo": 0,
+		"season_fish_plant_gamba": 0.0,
+		"season_fish_plant_noche_polar": 0.0,
+		"season_fish_plant_skrei": 0.0,
+		"season_fish_plant_sol_medianoche": 0.0,
+		"served": 0.0,
+		"shop_days": 1.0,
+		"star_contracts": 20,
+		"tools_count": 16.0,
+		"trophies": 8.0
+	},
+	"market_news": [],
+	"missions_done": [
+		"first_sales",
+		"reputation_3",
+		"first_tool",
+		"napas",
+		"plaza",
+		"regulars",
+		"first_local",
+		"renovated",
+		"shop_days",
+		"first_hire",
+		"two_employees",
+		"deliveries",
+		"pro_tools",
+		"giron",
+		"home",
+		"floridablanca",
+		"second_shop",
+		"tools_all",
+		"norway",
+		"salmon",
+		"finca",
+		"plant_first_operator",
+		"plant_first_box",
+		"plant_crew",
+		"plant_purchases",
+		"plant_boxes_100",
+		"plant_line2",
+		"plant_crew2",
+		"plant_boxes_1000",
+		"plant_nave",
+		"plant_trophy",
+		"plant_line3",
+		"plant_planta",
+		"plant_forklift",
+		"plant_contracts",
+		"plant_star",
+		"plant_notebook",
+		"plant_seal",
+		"plant_complejo",
+		"plant_manager",
+		"plant_lines8",
+		"plant_fleet",
+		"plant_export",
+		"plant_final",
+		"plant_routes"
+	],
+	"money": 1307660.25,
+	"mood": 49.0,
+	"next_market_news": [
+		{
+			"species": "salmon",
+			"type": "deal"
+		},
+		{
+			"species": "bacalao",
+			"type": "shortage"
+		}
+	],
+	"next_place": {
+		"mode": "plant",
+		"place": "finca"
+	},
+	"prices_reviewed": false,
+	"properties": {
+		"casa_esperanza": {
+			"completed": false,
+			"done": {},
+			"floor": "",
+			"furniture": [],
+			"owned": false,
+			"paint": {},
+			"rewarded": [],
+			"sold": false
+		},
+		"local_esperanza": {
+			"completed": true,
+			"done": {},
+			"floor": "floor_white",
+			"furniture": [
+				{
+					"id": "fridge",
+					"rot": 0.0,
+					"x": 4.0,
+					"z": -2.0
+				},
+				{
+					"id": "display_large",
+					"rot": 0.0,
+					"x": 1.0,
+					"z": -0.5
+				},
+				{
+					"id": "display_small",
+					"rot": 0.0,
+					"x": -2.0,
+					"z": -0.5
+				},
+				{
+					"id": "steel_table",
+					"rot": 0.0,
+					"x": 1.0,
+					"z": -3.0
+				},
+				{
+					"id": "register",
+					"rot": 0.0,
+					"x": -1.5,
+					"z": 1.5
+				},
+				{
+					"id": "plant",
+					"rot": 0.0,
+					"x": 4.25,
+					"z": 3.25
+				},
+				{
+					"id": "aquarium",
+					"rot": 0.0,
+					"x": 3.5,
+					"z": 2.0
+				},
+				{
+					"id": "sign_shop",
+					"rot": 0.0,
+					"x": -3.0,
+					"z": -3.25
+				},
+				{
+					"id": "lamp",
+					"rot": 0.0,
+					"x": 4.25,
+					"z": 0.75
+				}
+			],
+			"messes": [],
+			"owned": true,
+			"paint": {},
+			"rewarded": [],
+			"sold": false,
+			"stock": {
+				"fish": [],
+				"ice": 0.0,
+				"lemons": 0.0
+			}
+		},
+		"local_plaza": {
+			"completed": false,
+			"done": {},
+			"floor": "",
+			"furniture": [],
+			"owned": false,
+			"paint": {},
+			"rewarded": [],
+			"sold": false
+		}
+	},
+	"reputation": 5.0,
+	"saved_at": 1796390126.47609,
+	"sell_prices": {
+		"bacalao": 10.0,
+		"bagre": 8.0,
+		"bocachico": 4.4,
+		"caballa": 6.0,
+		"cachama": 4.6,
+		"corvina": 9.5,
+		"mojarra": 5.0,
+		"pargo": 13.0,
+		"salmon": 14.0
+	},
+	"tool_levels": {
+		"0": 3,
+		"1": 3,
+		"2": 3,
+		"3": 3,
+		"4": 3,
+		"5": 3,
+		"6": 3,
+		"7": 3
+	},
+	"tutorial": {
+		"bought": false,
+		"day_done": true,
+		"prepared": false,
+		"prices": false,
+		"sold": false
+	},
+	"unlocked_zones": [
+		"barrio",
+		"plaza",
+		"giron",
+		"floridablanca",
+		"noruega"
+	],
+	"version": 4,
+	"weather": 0,
+	"zone_id": "noruega"
+}

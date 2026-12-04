@@ -114,5 +114,15 @@ godot --path . --resolution 1600x900 res://tests/capturar_pescados.tscn -- <carp
 5. Espere frente a la carretilla: cada tanto algún pescado fresco da un saltito.
 6. Active **Opciones → Menos movimiento**: los pescados quedan quietos.
 
+### Paso 2: beta congelada (D-313)
+- La versión pasa a **`1.0.0-beta.1`** (`project.godot`): se ve en el menú principal, en el registro de la sesión y en
+  el `version.txt` del informe de errores (F8). Las dos exportaciones de Windows llevan `1.0.0.1`.
+- **Las partidas de todas las fases cargan**: a las de las Fases 10 a 14 que ya estaban en `tests/datos/` se suman dos
+  hechas con el código de su fase: `partidas_fase15/empresa_vendida_con_socios.json` (el robot de la Fase 15 vendió la
+  empresa al final: día 138, 24 socios) y `partidas_fase16/exportadora_y_final.json` (el robot largo de la Fase 16:
+  día 157, la exportadora, ocho líneas y el final). Una prueba nueva (`tests/fase17_tests.gd`) carga las 21, revisa
+  su día, su plata y su lugar, las vuelve a guardar en el formato de hoy (versión 4) y abre la finca con las dos
+  nuevas.
+
 ## Pendiente
-- Pasos 2 a 8.
+- Pasos 3 a 8.

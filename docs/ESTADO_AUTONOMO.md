@@ -4,7 +4,7 @@
 > próxima sesión lo lee en la rama `fase-N` con el N más alto y sigue exactamente desde "Siguiente paso".
 
 ## Dónde va
-- **Fase y paso**: Fase 17 (beta congelada y auditoría), Pasos 0 y 1 hechos. Siguiente: Paso 2.
+- **Fase y paso**: Fase 17 (beta congelada y auditoría), Pasos 0 a 2 hechos. Siguiente: Paso 3.
 - **Ojo**: otra sesión de Claude subió a `fase-17` el estilo caricatura de los pescados (commit `c09d6b3`, ahora el
   Paso 1, D-312). Se unió con este trabajo (merge, sin forzar nada). Antes de subir, siempre `git fetch` y, si la
   rama remota avanzó, `git merge origin/fase-N` (nunca `push --force`).
@@ -20,26 +20,31 @@
 - Fase 17, Paso 0: leídos los documentos (ver `docs/fases/FASE_17.md`), el plan de la fase, este archivo y la hoja de
   ruta con las Fases 17 a 23.
 - Fase 17, Paso 1 (otra sesión): el estilo caricatura de los pescados, con sus 26 pruebas en la batería `fase17`.
+- Fase 17, Paso 2: la versión `1.0.0-beta.1` (D-313), las partidas de las Fases 15 y 16 en `tests/datos/` y la prueba
+  de que cargan las 21 partidas de las Fases 10 a 16.
 
 ## Falta (Fase 17)
-1. Paso 2: la versión `1.0.0-beta.1` (menú, registro de la sesión, informe de errores y exportaciones), las partidas
-   de las Fases 15 y 16 como pruebas (`tests/datos/partidas_fase15` y `partidas_fase16`) y una prueba que carga las de
-   las Fases 10 a 16. Partidas candidatas que dejaron los robots: la del robot de la Fase 15 que vendió la empresa
-   (versión 4, día 138, 24 socios) y la del robot largo de la Fase 16 (versión 4, día 157, la exportadora y el final).
-2. Paso 3: los seis perfiles de jugador sintético sobre `tests/bot_primera_hora`, `bot_campaign` y `bot_tycoon`.
-3. Paso 4: los dos actos con los seis perfiles, en segundo plano.
-4. Paso 5: la revisión visual completa (1920×1080 y 1280×800, español e inglés, texto al 100 y al 120 %).
-5. Paso 6: las 140 decisiones "por aprobar" (D-171 a D-310).
-6. Paso 7: el jurado (jugador nuevo, reseñador de Steam, accesibilidad, traductor de inglés, economía).
-7. Paso 8: `docs/beta/PROBLEMAS.md`, `docs/IDEAS_DESPUES.md`, la línea base y el cierre.
+1. Paso 3: los seis perfiles de jugador sintético sobre `tests/bot_primera_hora`, `bot_campaign` y `bot_tycoon`.
+2. Paso 4: los dos actos con los seis perfiles, en segundo plano.
+3. Paso 5: la revisión visual completa (1920×1080 y 1280×800, español e inglés, texto al 100 y al 120 %).
+4. Paso 6: las 140 decisiones "por aprobar" (D-171 a D-310).
+5. Paso 7: el jurado (jugador nuevo, reseñador de Steam, accesibilidad, traductor de inglés, economía).
+6. Paso 8: `docs/beta/PROBLEMAS.md`, `docs/IDEAS_DESPUES.md`, la línea base y el cierre.
 
 ## Siguiente paso
-**Fase 17, Paso 2**: cambiar la versión a `1.0.0-beta.1` (`project.godot` → `config/version`; las exportaciones de
-Windows en `export_presets.cfg` piden un número: `1.0.0.1`), anotar la decisión (D-313) y comprobar que el menú, el
-registro de la sesión y el informe de errores (F8) la muestran; copiar las dos partidas de arriba a
-`tests/datos/partidas_fase15/` y `tests/datos/partidas_fase16/`, y agregar a `tests/fase17_tests.gd` (la batería `fase17`, que ya existe con las pruebas
-del estilo caricatura) la prueba de que cargan las partidas de las Fases 10 a 16.
-Después: todas las baterías, las dos pruebas de humo, commit y push.
+**Fase 17, Paso 3: los seis perfiles.** Plan:
+- `tests/perfiles.gd` (datos, sin escenas): los seis perfiles con sus números. Novata casual: 12 s por pescado, lee
+  despacio (el doble de las esperas de `bot_primera_hora`), se equivoca en el 20 % de los cortes y de los precios.
+  Jugador de simuladores: 6 s por pescado, no lee, compra apenas puede. Impaciente: salta las guías y los diálogos y
+  deja ir clientes (uno de cada cuatro). Solo mando: todo lo que hace el robot con menús pasa por eventos de mando
+  (`InputEventJoypadButton`/`Motion` con `Input.parse_input_event`), sin teclado ni ratón. Steam Deck: ventana de
+  1280×800, texto al 120 % y calidad Baja (con Xvfb, para medir llamadas de dibujo). Completista: sigue hasta la
+  libreta completa y todos los logros.
+- Un argumento `perfil=<id>` en `bot_primera_hora`, `bot_campaign` y `bot_tycoon` que toma esos números, y un registro
+  común por perfil (`docs/beta/perfiles/<id>.md`): minuto de la primera venta, cada atasco de más de 2 minutos (y
+  dónde), cada tramo de más de 20 minutos sin algo nuevo, la curva de plata, los errores y avisos del motor, los FPS
+  del servidor y las llamadas de dibujo.
+- Una corrida corta de cada perfil (la primera hora) para ver que escribe su registro; las largas, en el Paso 4.
 
 ## Cómo se corre todo (para la próxima sesión)
 - Pruebas: `godot --headless --path . --import` (después de clases o textos nuevos) y
