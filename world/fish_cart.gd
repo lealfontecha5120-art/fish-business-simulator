@@ -263,8 +263,7 @@ func add_ice(amount: float) -> void:
 	# Hielo nuevo: unas chispitas blancas sobre la carretilla (Fase 12, Paso 3).
 	if amount > 0.0 and is_inside_tree():
 		var burst := AmbientFx.sparkle(Color(0.88, 0.96, 1.0), 12)
-		add_child(burst)
-		burst.position = Vector3(0, 1.0, 0)
+		AmbientFx.start_at(self, burst, to_global(Vector3(0, 1.0, 0)))
 
 
 # --- Guardar entre días ------------------------------------------------

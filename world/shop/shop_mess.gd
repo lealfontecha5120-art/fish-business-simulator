@@ -73,8 +73,7 @@ func add_progress(amount: float, by_player := false) -> void:
 			Audio.play("done", -8.0)
 		if get_parent():
 			var burst := AmbientFx.sparkle(Color(0.85, 0.95, 1.0), 10)
-			get_parent().add_child(burst)
-			burst.global_position = global_position + Vector3(0, 0.1, 0)
+			AmbientFx.start_at(get_parent(), burst, global_position + Vector3(0, 0.1, 0))
 		queue_free()
 
 

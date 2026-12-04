@@ -420,10 +420,9 @@ func _celebrate_first_sale(c: Customer, amount: float) -> void:
 	Audio.celebrate()
 	GameState.notify_important.emit(tr("FIRST_SALE") % GameState.format_money(amount))
 	var burst := AmbientFx.confetti()
-	get_parent().add_child(burst)
 	# Entre la carretilla y el cliente, a la altura de la cara: más arriba lo tapaba la sombrilla.
 	var from := cart.global_position if cart else c.global_position
-	burst.global_position = from.lerp(c.global_position, 0.6) + Vector3(0, 1.4, 0)
+	AmbientFx.start_at(get_parent(), burst, from.lerp(c.global_position, 0.6) + Vector3(0, 1.4, 0))
 
 
 ## ¿Es la venta más grande del día? Cuenta desde la tercera venta en persona del día (los domicilios
@@ -445,9 +444,8 @@ func _coins_later(delay: float, volume_db: float, pitch := 1.0) -> void:
 ## Al cobrar saltan unas chispitas doradas entre el cliente y la carretilla.
 func _coin_sparkle(c: Customer) -> void:
 	var burst := AmbientFx.sparkle(Palette.color("dorado_moneda"), 8)
-	get_parent().add_child(burst)
 	var from := cart.global_position if cart else c.global_position
-	burst.global_position = c.global_position.lerp(from, 0.35) + Vector3(0, 1.2, 0)
+	AmbientFx.start_at(get_parent(), burst, c.global_position.lerp(from, 0.35) + Vector3(0, 1.2, 0))
 
 
 ## Pedido del primer cliente: un pescado que hay (el que más hay), entero (solo empacar).

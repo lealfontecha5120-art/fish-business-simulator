@@ -244,6 +244,14 @@ func add_step(step: int) -> void:
 			_rebuild_visual()
 
 
+## Fase 19 (aspecto 3): un golpecito al dibujo con cada golpe de trabajo en la tabla (escamar, cortar, empacar), para
+## que el pescado responda también en tercera persona (antes, mientras se trabajaba, solo se movían las manos en
+## primera persona). Respeta "menos movimiento" (lo hace el resorte).
+func work_tap() -> void:
+	if _bounce and is_inside_tree():
+		_bounce.squash(-0.07)
+
+
 ## Saltito del dibujo al terminar un paso en la tabla (Fase 12, Paso 3; solo dibujo).
 func pop() -> void:
 	if not is_inside_tree():

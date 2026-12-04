@@ -18,6 +18,9 @@ func run() -> void:
 	await _test_busy_zone()
 	_test_scaler_at_the_belt()
 	await _test_sun_at_dawn()
+	await _test_feel_act1()
+	await _test_feel_act2()
+	_print_feel_table()
 
 
 ## P-01: un cliente cansado quita la mitad que antes; de noche, una reputación baja se recupera un poco; y la misión
@@ -197,4 +200,203 @@ func _test_sun_at_dawn() -> void:
 	cycle._update_sun()
 	check(nine.is_equal_approx(cycle.sun.global_basis), "a las 9:00 sigue de a un minuto (D-232: menos trabajo para la tarjeta)")
 	await _close_site(site)
+	GameState.new_game()
+
+
+# --- Aspecto 3: la respuesta de cada acción ------------------------------------------------------------------------
+
+## Lo que respondió cada acción: [acción, sonido, partícula, animación].
+var _feel_rows: Array = []
+
+
+func _reset_feel() -> void:
+	Audio.played.clear()
+	Audio._last_time.clear()
+
+
+func _report(action: String, sound: bool, particle: bool, animation: bool) -> void:
+	_feel_rows.append([action, sound, particle, animation])
+	check(sound and particle and animation, "%s: sonido %s · partícula %s · animación %s, en el mismo cuadro" % [action,
+		"sí" if sound else "NO", "sí" if particle else "NO", "sí" if animation else "NO"])
+
+
+## Las partículas de un nodo (sus hijos directos), por objeto: Godot renombra las que se repiten, así que se cuentan
+## las nuevas comparando con las de antes.
+func _particles_of(node: Node) -> Array[int]:
+	var ids: Array[int] = []
+	for child in node.get_children():
+		if child is CPUParticles3D:
+			ids.append(child.get_instance_id())
+	return ids
+
+
+func _new_particles(node: Node, before: Array[int]) -> bool:
+	for child in node.get_children():
+		if child is CPUParticles3D and not before.has(child.get_instance_id()) and (child as CPUParticles3D).emitting:
+			return true
+	return false
+
+
+## La tabla para FASE_19.md (sale en el registro de la prueba).
+func _print_feel_table() -> void:
+	print("| Acción | Sonido | Partícula | Animación |")
+	print("|---|---|---|---|")
+	for r: Array in _feel_rows:
+		print("| %s | %s | %s | %s |" % [r[0], "✓" if r[1] else "✗", "✓" if r[2] else "✗", "✓" if r[3] else "✗"])
+
+
+## Primer acto: escamar, eviscerar, cortar, empacar (mientras se trabaja y al terminar cada paso), cobrar y botar.
+func _test_feel_act1() -> void:
+	print("-- Fase 19: la respuesta de cada acción (primer acto)")
+	var site := await _open_site("barrio")
+	var board: CuttingBoard = site.board
+	var names := {FishOrder.Step.SCALE: "Escamar", FishOrder.Step.GUT: "Eviscerar", FishOrder.Step.STEAKS: "Cortar en postas",
+		FishOrder.Step.FILLET: "Filetear", FishOrder.Step.PACK: "Empacar"}
+	var seen := {}
+	for prep in [FishOrder.Prep.CLEAN, FishOrder.Prep.STEAKS, FishOrder.Prep.FILLET]:
+		var species := "bocachico" if prep == FishOrder.Prep.CLEAN else "bagre"
+		site.cart.buy_fish(GameState.get_species(species))
+		var c: Customer = site.spawner.spawn_passerby(true, "habitual")
+		site.spawner.add_to_queue(c, FishOrder.new(species, prep))
+		var fish: FishItem = null
+		for f in site.cart.get_fish():
+			if f.species.id == species:
+				fish = f
+		site.player.interactor.grab(fish)
+		site.player.interactor.give_to(board)
+		await get_tree().process_frame
+		var guard := 0
+		while board.needs_work() and guard < 8:
+			guard += 1
+			var step := board.get_current_step()
+			var label: String = names.get(step, "Paso")
+			if not seen.has(step):
+				seen[step] = true
+				_reset_feel()
+				fish._bounce.settle()
+				# Como al empezar a apretar (no venía trabajando).
+				board._was_working = false
+				board._worked_this_frame = false
+				board.work(0.02)
+				var working := board._worked_this_frame
+				board._process(0.0)
+				_report(label + ", al trabajar", not Audio.played.is_empty(), working and board.particles.emitting,
+					absf(fish._bounce.amount) > 0.001)
+				_reset_feel()
+				var before := _particles_of(board)
+				board.work(board.step_duration(step) * 1.01)
+				_report(label + ", al terminar el paso", Audio.played.has("step") or Audio.played.has("done"),
+					_new_particles(board, before), fish._visual_root.scale.x > 1.05)
+			else:
+				board.work(board.step_duration(step) * 1.01)
+			await get_tree().process_frame
+		# Cobrar: se entrega el pescado listo al cliente.
+		# Cobrar: la venta del pedido (lo que corre al entregar el pescado listo al cliente).
+		var ready := board.fish
+		board.secondary_interact(site.player)
+		# Que no quede en la mano: la venta lo borra.
+		site.player.interactor.drop()
+		if prep == FishOrder.Prep.CLEAN and ready:
+			_reset_feel()
+			var parent := site.spawner.get_parent()
+			var before_coins := _particles_of(parent)
+			var popups := site.find_children("*", "MoneyPopup", true, false).size()
+			site.spawner._sell_fish(c, ready, 2.5, 0.0)
+			_report("Cobrar (la venta del pedido)", Audio.played.has("register"), _new_particles(parent, before_coins),
+				site.find_children("*", "MoneyPopup", true, false).size() > popups)
+		elif ready:
+			ready.queue_free()
+		site.spawner.queue.erase(c)
+		await get_tree().process_frame
+	# Botar el pescado dañado.
+	var trash := site.get_node_or_null("TrashCan") as TrashCan
+	if trash:
+		var spoiled := FishItem.create(GameState.get_species("mojarra"), 0.5, 5.0)
+		site.add_child(spoiled)
+		site.player.interactor.grab(spoiled)
+		_reset_feel()
+		var lid := trash.get_node_or_null("Lid") as Node3D
+		var lid_y := lid.position.y if lid else 0.0
+		var dust_before := _particles_of(trash)
+		site.player.interactor.give_to(trash)
+		_report("Botar el pescado dañado", Audio.played.has("slap"), _new_particles(trash, dust_before),
+			lid != null and lid.position.y > lid_y + 0.01)
+	else:
+		check(false, "el barrio tiene su caneca (TrashCan)")
+	await _close_site(site)
+	GameState.new_game()
+
+
+func _open_finca() -> PlantSite:
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.enter_plant_directly()
+	GameState.money = 50.0
+	var site: PlantSite = load(GameState.PLANT_SCENE).instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	for i in 3:
+		await get_tree().process_frame
+	return site
+
+
+## Segundo acto: trabajar a mano una estación, terminar la bandeja, empacar la caja, acertar el minijuego, cada una de
+## las ocho máquinas al terminar y el camión que paga.
+func _test_feel_act2() -> void:
+	print("-- Fase 19: la respuesta de cada acción (segundo acto)")
+	var site := await _open_finca()
+	var v0: PlantLineView = site.line_views[0]
+	var station: PlantStation = v0.stations[0]
+	_reset_feel()
+	var before := _particles_of(site)
+	station.work(0.02)
+	_report("Trabajar una estación a mano (finca)", not Audio.played.is_empty(), _new_particles(site, before), v0._bumps.has(0))
+	var done := false
+	for i in 80:
+		if not station.needs_work():
+			done = true
+			break
+		_reset_feel()
+		before = _particles_of(site)
+		v0._bumps.clear()
+		station.work(0.1)
+		if not station.needs_work():
+			done = true
+			_report("Terminar una bandeja a mano (finca)", Audio.played.has("place"), _new_particles(site, before),
+				v0._bumps.has(0) and float((v0._bumps[0] as Vector2).y) > 1.0)
+			break
+	check(done, "la estación de recepción se termina a mano")
+	var packing: PlantStation = v0.stations[4]
+	_reset_feel()
+	before = _particles_of(site)
+	v0._bumps.clear()
+	site.on_manual_tray_done(packing)
+	_report("Empacar la caja (finca)", Audio.played.has("pack"), _new_particles(site, before),
+		v0._bumps.has(4) and v0.cold_label.scale.x > 1.1)
+	_reset_feel()
+	before = _particles_of(site)
+	var popups := site.find_children("*", "MoneyPopup", true, false).size()
+	site.on_machine_hit(v0.stations[v0.data.machine_station])
+	_report("Acertar el minijuego de la máquina", Audio.played.has("done"), _new_particles(site, before),
+		site.find_children("*", "MoneyPopup", true, false).size() > popups)
+	for view: PlantLineView in site.line_views:
+		var was_visible := view.visible
+		view.visible = true
+		view._last_machine_fx = 0
+		var sparks := _particles_of(view)
+		view.on_machine_done()
+		var steam := view._steam != null and view._steam.emitting
+		_report("Máquina de %s al terminar una bandeja" % tr(view.data.name_key), view._last_machine_fx > 0,
+			steam or _new_particles(view, sparks), view.machine_lid != null and view.machine_lid.position.y > view.lid_rest_y() + 0.01)
+		view.visible = was_visible
+	_reset_feel()
+	before = _particles_of(site)
+	popups = site.find_children("*", "MoneyPopup", true, false).size()
+	site._on_sold(100.0, 5)
+	_report("Cobrar: el camión paga las cajas", Audio.played.has("register"), _new_particles(site, before),
+		site.find_children("*", "MoneyPopup", true, false).size() > popups)
+	get_tree().paused = false
+	site.queue_free()
+	await get_tree().process_frame
 	GameState.new_game()

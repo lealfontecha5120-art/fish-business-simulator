@@ -25,4 +25,31 @@ func receive(item: PickableItem) -> bool:
 	GameState.stats["discarded"] += 1
 	GameState.report(tr("TRASH_DONE"))
 	item.queue_free()
+	# Fase 19 (aspecto 3): un poco de polvo y la caneca que se sacude (antes no respondía nada más que el golpe).
+	AmbientFx.sparkle_at(self, to_global(Vector3(0, 0.95, 0)), Color(0.78, 0.74, 0.62), 12, 1.8)
+	_shake()
 	return true
+
+
+## La tapa salta (o, si no hay tapa, la caneca se aplasta un poco) y vuelve: solo dibujo, no la forma de choque.
+func _shake() -> void:
+	var lid := get_node_or_null("Lid") as Node3D
+	var piece: Node3D = lid
+	if piece == null:
+		for child in get_children():
+			if child is MeshInstance3D:
+				piece = child
+				break
+	if piece == null:
+		return
+	var tween := create_tween()
+	if lid:
+		# La posición de reposo se guarda una vez: si se bota otro pescado a media sacudida, la tapa no se va subiendo.
+		if not lid.has_meta("rest"):
+			lid.set_meta("rest", lid.position)
+		var rest: Vector3 = lid.get_meta("rest")
+		lid.position = rest + Vector3(0, 0.14, 0)
+		tween.tween_property(lid, "position", rest, 0.25).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	else:
+		piece.scale = Vector3(1.06, 0.94, 1.06)
+		tween.tween_property(piece, "scale", Vector3.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

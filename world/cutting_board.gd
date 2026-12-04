@@ -28,6 +28,8 @@ const STEP_VOLUME := {
 }
 
 var _sound_timer := 0.0
+## Si se trabajó en el cuadro anterior (para saber cuándo empieza a trabajar de nuevo).
+var _was_working := false
 ## Paso al que corresponde `progress` (si el pedido cambia a medio paso, se reinicia).
 var _progress_step := -1
 
@@ -131,6 +133,7 @@ static func create_standalone() -> CuttingBoard:
 
 func _process(_delta: float) -> void:
 	particles.emitting = _worked_this_frame
+	_was_working = _worked_this_frame
 	_worked_this_frame = false
 	_update_label()
 
@@ -238,8 +241,7 @@ func _on_step_finished(step: int) -> void:
 	Audio.play("done" if ready else "step", -6.0, 0.02, 0.05, 1.0 + 0.1 * fish.steps.size())
 	fish.pop()
 	var burst := AmbientFx.sparkle(STEP_COLORS.get(step, Color.WHITE))
-	add_child(burst)
-	burst.position = Vector3(0, 0.12, 0)
+	AmbientFx.start_at(self, burst, to_global(Vector3(0, 0.12, 0)))
 	if step == FishOrder.Step.PACK:
 		# Justo encima del pescado: desde donde se trabaja se ve subir (más arriba se salía del cuadro).
 		# Sube poco: en pantallas chicas (Steam Deck) subiendo más quedaba detrás de la tarjeta del objetivo.
@@ -274,6 +276,10 @@ func work(delta: float) -> void:
 	if step != _progress_step:
 		progress = 0.0
 		_progress_step = step
+	# Fase 19 (aspecto 3): al empezar a trabajar (no venía trabajando el cuadro anterior) el golpe suena de una vez;
+	# antes el contador seguía del rato anterior y el primer sonido podía tardar hasta 0,35 s.
+	if not _was_working and not _worked_this_frame:
+		_sound_timer = 0.0
 	_worked_this_frame = true
 	particles.color = STEP_COLORS.get(step, Color.WHITE)
 	_particle_look(step)
@@ -282,6 +288,7 @@ func work(delta: float) -> void:
 		# Con mejores herramientas el golpe suena más seguido (la mejora se oye, Fase 12, Paso 3).
 		_sound_timer = 0.35 / speed_factor(step)
 		Audio.play(STEP_SOUNDS.get(step, "chop"), STEP_VOLUME.get(step, -6.0))
+		fish.work_tap()
 	progress += delta * speed_multiplier * GameState.work_speed_multiplier() / step_duration(step)
 	if progress >= 1.0:
 		progress = 0.0

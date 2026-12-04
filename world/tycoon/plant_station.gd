@@ -19,6 +19,8 @@ func _plant() -> Plant:
 
 func _process(delta: float) -> void:
 	_cooldown = maxf(_cooldown - delta, 0.0)
+	_was_working = _worked
+	_worked = false
 
 
 func station_name() -> String:
@@ -68,9 +70,25 @@ func needs_work() -> bool:
 	return not machine and GameState.day_running and _plant() != null and _plant().can_work(line, index)
 
 
+## Fase 19 (aspecto 3): cada cuánto responde un golpe de trabajo a mano (sonido, chispitas y la bandeja que salta),
+## como en la tabla del primer acto: más seguido con mejores herramientas.
+var _fx_timer := 0.0
+var _worked := false
+var _was_working := false
+
+
 func work(delta: float) -> void:
 	if not needs_work():
 		return
 	var mult: float = site.manual_multiplier(station_key()) if site else 1.0
+	# Al empezar a trabajar (no venía trabajando) responde de una vez.
+	if not _was_working and not _worked:
+		_fx_timer = 0.0
+	_worked = true
+	_fx_timer -= delta
+	if _fx_timer <= 0.0:
+		_fx_timer = 0.35 / maxf(mult, 0.5)
+		if site and site.has_method("on_manual_work_tick"):
+			site.on_manual_work_tick(self)
 	if _plant().work(line, index, delta, mult) and site:
 		site.on_manual_tray_done(self)

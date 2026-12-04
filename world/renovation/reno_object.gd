@@ -382,8 +382,7 @@ func finish() -> bool:
 	# Terminado: unas chispitas, como al limpiar en la pescadería (Fase 12, Paso 3).
 	if is_inside_tree() and get_parent():
 		var burst := AmbientFx.sparkle(Color(0.85, 0.95, 1.0) if task == "dirt" else Palette.color("dorado_moneda"), 10)
-		get_parent().add_child(burst)
-		burst.global_position = global_position + Vector3(0, 0.1, 0)
+		AmbientFx.start_at(get_parent(), burst, global_position + Vector3(0, 0.1, 0))
 	if site:
 		site.on_object_done(self)
 	return true

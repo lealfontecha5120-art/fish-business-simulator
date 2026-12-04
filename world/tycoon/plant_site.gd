@@ -509,8 +509,48 @@ func manual_multiplier(station_key := "") -> float:
 	return maxf(speed, 1.0) * GameState.work_speed_multiplier()
 
 
+## Fase 19 (aspecto 3): el sonido y el color de cada estación al trabajarla a mano (antes no sonaba nada ni saltaba
+## nada mientras se trabajaba). Las que no están aquí suenan a cuchillo.
+const STATION_FEEL := {
+	"ST_RECEPTION": ["place", Color(0.75, 0.85, 0.95)], "ST_WASHING": ["scrub", Color(0.7, 0.88, 1.0)],
+	"ST_GRADING": ["place", Color(1.0, 0.85, 0.4)], "ST_TANKS": ["scrub", Color(0.7, 0.88, 1.0)],
+	"ST_GUTTING": ["gut", Color(0.85, 0.3, 0.3)], "ST_CUTTING": ["chop", Color(0.95, 0.75, 0.7)],
+	"ST_FILLETING": ["chop", Color(0.95, 0.8, 0.75)], "ST_SPLITTING": ["chop", Color(0.95, 0.8, 0.75)],
+	"ST_LEGS": ["chop", Color(0.95, 0.55, 0.45)], "ST_XRAY": ["place", Color(0.6, 0.9, 1.0)],
+	"ST_FREEZING": ["ice", Color(0.85, 0.95, 1.0)], "ST_PACKING": ["pack", Color(1.0, 1.0, 1.0)],
+}
+
+
+func _station_feel(station: PlantStation) -> Array:
+	return STATION_FEEL.get(station.station_key(), ["chop", Color(0.9, 0.9, 0.9)])
+
+
+## Un golpe de trabajo a mano: su sonido, unas chispitas del color de lo que se hace y la bandeja que salta.
+func on_manual_work_tick(station: PlantStation) -> void:
+	var feel := _station_feel(station)
+	Audio.play(str(feel[0]), -9.0)
+	_burst(station.global_position + Vector3(0, 1.05, 0), feel[1], 7)
+	if station.line < line_views.size():
+		line_views[station.line].bump_station(station.index)
+
+
+## Chispitas de la finca: más grandes que las de la tabla (aquí se trabaja a metro y medio, no a medio metro).
+func _burst(at: Vector3, color: Color, amount: int) -> CPUParticles3D:
+	return AmbientFx.sparkle_at(self, at, color, amount, 2.0)
+
+
 func on_manual_tray_done(station: PlantStation) -> void:
-	Audio.play("place", -6.0)
+	# Fase 19 (aspecto 3): la bandeja terminada salta y suelta chispitas; la caja empacada suena a empaque y brilla
+	# dorada (antes solo sonaba "place").
+	var packed := station.station_key() == "ST_PACKING"
+	Audio.play("pack" if packed else "place", -3.0 if packed else -6.0)
+	_burst(station.global_position + Vector3(0, 1.1, 0), Palette.color("dorado_moneda") if packed else _station_feel(station)[1],
+		18 if packed else 12)
+	if station.line < line_views.size():
+		line_views[station.line].bump_station(station.index, 1.6)
+		# La caja empacada desaparece de la banda: lo que salta es el letrero del cuarto frío, adonde llega.
+		if packed:
+			line_views[station.line].pop_cold_room()
 	var st: Plant.Station = GameState.plant.lines[station.line].stations[station.index]
 	if not bool(st.get_meta("announced", false)) and GameState.plant.operators_in(station.line) == 0 \
 			and GameState.plant.boxes_made_total() > 0:
@@ -525,6 +565,11 @@ func machine_gauge_in_zone() -> bool:
 
 func on_machine_hit(station: PlantStation) -> void:
 	Audio.play("done", -2.0)
+	# Fase 19 (aspecto 3): el acierto brilla en la máquina, encima de la tapa (antes solo salía vapor en las líneas de
+	# vapor).
+	var view: PlantLineView = line_views[station.line] if station.line < line_views.size() else null
+	var at := view.to_global(view.machine_fx_point()) if view else station.global_position + Vector3(0, 2.0, 0)
+	_burst(at, Palette.color("dorado_moneda"), 16)
 	hud.show_toast(tr("PLANT_MACHINE_HIT"), 1.5, false, true)
 	MoneyPopup.spawn(self, station.global_position + Vector3(0, 2.2, 0.4), "+10 %", UIStyle.good(Palette.color("verde_bien")))
 
@@ -542,6 +587,8 @@ func _on_sold(amount: float, boxes: int) -> void:
 	Audio.play("register", -3.0)
 	MoneyPopup.spawn(self, truck.global_position + Vector3(0, 3.4, 0), "+" + GameState.format_money(amount),
 		UIStyle.good(Palette.color("verde_bien")))
+	# Fase 19 (aspecto 3): monedas que brillan sobre el camión al cobrar (antes, sin partícula).
+	_burst(truck.global_position + Vector3(0, 3.3, 0), Palette.color("dorado_moneda"), 26)
 	if not _first_sale_announced:
 		_first_sale_announced = true
 		Audio.play("fanfare", -6.0)

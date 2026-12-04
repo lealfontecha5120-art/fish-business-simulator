@@ -81,6 +81,16 @@ var _steam: CPUParticles3D
 var _blade: Node3D
 var _belt_top: MeshInstance3D
 var _last_machine_fx := 0
+## Fase 19 (aspecto 3): cuánto le falta al saltito de la bandeja de cada estación (segundos) y su tamaño.
+var _bumps := {}
+const BUMP_SECONDS := 0.18
+const BUMP_HEIGHT := 0.06
+const LID_POP := 0.12
+## Fase 19 (aspecto 3): las chispas de las máquinas sin vapor (enlatadora, marinadora, fileteadora y sierra) al
+## terminar una bandeja: plateadas las de sellar y anaranjadas las de cortar.
+const MACHINE_SPARKS := {"caballa": Color(0.85, 0.88, 0.95), "arenque": Color(0.85, 0.88, 0.95),
+	"salmon": Color(1.0, 0.7, 0.35), "fletan": Color(1.0, 0.7, 0.35)}
+var _machine_fx_pos := Vector3.ZERO
 var _fish_mesh: Mesh
 var _product_mesh: Mesh
 var _gray := Color(0.62, 0.64, 0.67)
@@ -128,6 +138,7 @@ func _build_fx() -> void:
 	_hum.position = Vector3((BELT_X0 + BELT_X1) * 0.5, 1.0, 0)
 	add_child(_hum)
 	var mx := STATION_X[data.machine_station]
+	_machine_fx_pos = Vector3(mx, _machine_top + 0.15, 0)
 	_machine_audio = AudioStreamPlayer3D.new()
 	_machine_audio.name = "MachineAudio"
 	_machine_audio.bus = "SFX"
@@ -206,8 +217,36 @@ func on_machine_done() -> void:
 	_last_machine_fx = now
 	if not Audio.silent and _machine_audio and is_inside_tree():
 		_machine_audio.play()
+	# Fase 19 (aspecto 3): la tapa da un golpe al terminar la bandeja (vuelve sola: `_update_machine` la acerca a su
+	# lugar cada cuadro).
+	if machine_lid:
+		machine_lid.position.y = lid_rest_y() + LID_POP
 	if _steam:
 		_steam.restart()
+	elif MACHINE_SPARKS.has(data.id):
+		AmbientFx.sparkle_at(self, to_global(machine_fx_point()), MACHINE_SPARKS[data.id], 16, 2.0)
+
+
+## Fase 19 (aspecto 3): la bandeja de una estación salta un poco (al trabajarla a mano o al terminarla).
+func bump_station(si: int, strength := 1.0) -> void:
+	_bumps[si] = Vector2(BUMP_SECONDS, strength)
+
+
+## Fase 19 (aspecto 3): de dónde salen las chispas de la máquina: justo encima de la tapa (en las coordenadas de
+## la línea).
+func machine_fx_point() -> Vector3:
+	# La tapa es hija de la estación, no de la línea: se pasa por su posición en el mundo.
+	if machine_lid and machine_lid.is_inside_tree() and is_inside_tree():
+		return to_local(machine_lid.global_position) + Vector3(0, 0.2, 0)
+	return Vector3(_machine_fx_pos.x, _machine_top + 0.15, 0) + lid_offset
+
+
+## Fase 19 (aspecto 3): la caja empacada llega al cuarto frío: su letrero salta (y vuelve).
+func pop_cold_room() -> void:
+	if cold_label == null or not cold_label.is_inside_tree():
+		return
+	cold_label.scale = Vector3.ONE * 1.35
+	create_tween().tween_property(cold_label, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## Fase 14 (rendimiento): la línea está bajo un techo, que ya la deja a la sombra del sol; que sus piezas hagan sombra
@@ -731,7 +770,16 @@ func _update_trays(p: Plant, delta: float) -> void:
 		var st: Plant.Station = st_list[si]
 		var after_machine := si > data.machine_station or (si == data.machine_station and st.finished)
 		if st.busy():
-			_place_tray(st.tray, Vector3(STATION_X[si], BELT_TOP, 0), after_machine, delta, seen, fish, products)
+			var hop := 0.0
+			if _bumps.has(si):
+				var b: Vector2 = _bumps[si]
+				hop = BUMP_HEIGHT * b.y * sin(PI * (1.0 - b.x / BUMP_SECONDS))
+				b.x -= delta
+				if b.x <= 0.0:
+					_bumps.erase(si)
+				else:
+					_bumps[si] = b
+			_place_tray(st.tray, Vector3(STATION_X[si], BELT_TOP + hop, 0), after_machine, delta, seen, fish, products)
 		for k in st.queue.size():
 			var x := STATION_X[si] - QUEUE_START - QUEUE_STEP * k
 			_place_tray(st.queue[k], Vector3(x, BELT_TOP, 0), si > data.machine_station, delta, seen, fish, products)

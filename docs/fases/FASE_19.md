@@ -81,7 +81,32 @@
 - Pruebas: batería nueva `fase19`; todas las baterías juntas en una carpeta limpia, 3.925 OK y 0 fallos (antes de los
   Pasos 4 a 6, que tienen sus pruebas en verde en `fase19`).
 
+### Paso 7: la respuesta de cada acción (aspecto 3, D-330)
+**Antes** (un inventario del código hecho por un agente que no tocó el código, archivo por archivo):
+- En la tabla del primer acto, cada paso terminado ya respondía con sonido, chispitas y un saltito del pescado; pero
+  mientras se escamaba o cortaba el pescado no se movía (solo las manos, y solo en primera persona), y si se soltaba y
+  se volvía a apretar, el primer golpe podía tardar hasta 0,35 s en sonar.
+- En la finca, trabajar una estación a mano no sonaba ni soltaba nada; terminar la bandeja y empacar la caja solo
+  sonaban ("place"); la enlatadora, la marinadora, la fileteadora y la sierra no tenían partícula al terminar; ninguna
+  máquina se movía en ese momento; el camión pagaba sin partícula; la caneca no respondía más que con el golpe.
+
+**Después**: una prueba nueva hace cada acción en la escena de verdad y mira en ese mismo cuadro el sonido, la partícula
+y la animación. Las 25 acciones responden con las tres:
+
+| Acción | Sonido | Partícula | Animación |
+|---|---|---|---|
+| Escamar, eviscerar, cortar en postas, filetear y empacar en la tabla (al trabajar y al terminar cada paso) | ✓ | ✓ | ✓ |
+| Cobrar (la venta del pedido) | ✓ | ✓ | ✓ |
+| Botar el pescado dañado | ✓ | ✓ | ✓ |
+| Trabajar una estación a mano en la finca | ✓ | ✓ | ✓ |
+| Terminar una bandeja a mano | ✓ | ✓ | ✓ |
+| Empacar la caja | ✓ | ✓ | ✓ |
+| Acertar el minijuego de la máquina | ✓ | ✓ | ✓ |
+| Cada una de las 8 máquinas al terminar una bandeja | ✓ | ✓ | ✓ |
+| Cobrar: el camión paga las cajas | ✓ | ✓ | ✓ |
+
+Falta la otra mitad de la meta: la nota del jurado (4 de 5 o más), con capturas en secuencia de cada acción.
+
 ## Pendiente
 - Paso 0 y 8: la novata en los dos actos, antes y después (corren).
-- Paso 7: la auditoría de la respuesta de cada acción (aspecto 3) y lo que falte.
-- El jurado y el cierre.
+- La nota del jurado al aspecto 3 y el jurado de la fase; el cierre.

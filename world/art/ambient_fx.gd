@@ -431,3 +431,24 @@ static func sparkle(color: Color, amount := 14) -> CPUParticles3D:
 	p.emitting = true
 	p.finished.connect(p.queue_free)
 	return p
+
+
+## Fase 19: chispitas en un lugar preciso. Se apagan, se ubican y recién ahí se encienden: si se agregan encendidas
+## y después se mueven, la primera tanda sale desde el origen del padre (en la finca, a metros de la estación).
+## `at` va en las coordenadas del mundo.
+static func sparkle_at(parent: Node3D, at: Vector3, color: Color, amount := 14, size := 1.0) -> CPUParticles3D:
+	var p := sparkle(color, amount)
+	p.scale_amount_min *= size
+	p.scale_amount_max *= size
+	return start_at(parent, p, at)
+
+
+## Pone unas partículas de una sola tanda (chispitas, confeti) en `at` (coordenadas del mundo) y recién ahí las
+## enciende. Antes se agregaban encendidas y después se movían: la tanda salía desde el origen del padre y, por
+## ejemplo, las monedas de cada venta no se veían junto al cliente.
+static func start_at(parent: Node, p: CPUParticles3D, at: Vector3) -> CPUParticles3D:
+	p.emitting = false
+	p.position = (parent as Node3D).to_local(at) if parent is Node3D and parent.is_inside_tree() else at
+	parent.add_child(p)
+	p.restart()
+	return p
