@@ -1,177 +1,172 @@
 # Página de la tienda en Steam: textos listos para copiar
 
-Son borradores en español e inglés, al día con el juego completo de la versión 1.0 (Fase 16: los dos actos). Revísenlos y cámbienlos a su gusto. Los límites de caracteres y los tamaños de imagen hay que confirmarlos en Steamworks al llenar la página, porque Steam los cambia a veces.
+Reescrita en la Fase 20 (P-19, P-48, D-341) con lo que pidieron el reseñador de Steam y el traductor de inglés del
+jurado (simulado, `docs/beta/jurado/`). Cada bloque entre ```` ``` ```` se copia **tal cual** en su campo de
+Steamworks: va en **BBCode**, el formato de Steam (`[b]`, `[i]`, `[list]`, `[*]`, `[h2]`). El español habla de
+**usted**, como el juego (D-215). La guía con el orden de las pantallas de Steamworks y qué campo es cada uno está en
+`marketing/paquete_steam/GUIA_PASO_A_PASO.md`.
 
-El español habla de **usted**, como el juego (D-215).
+Lo que **no** se promete, porque no se puede mostrar o no se midió: horas exactas de juego, "siempre hay una meta
+cerca", "clientes con personalidad", "viva su vida", "modo foto" y los FPS de la Steam Deck (los da la Prueba de
+rendimiento cuando el dueño la corra en una).
 
 ## Datos básicos
-- **Nombre**: Fish Business Simulator
-- **Géneros**: Simulación, Casual, Indie
-- **Acceso anticipado**: sí (ver la sección [Acceso anticipado](#acceso-anticipado) más abajo).
-- **Etiquetas sugeridas** (Steam permite hasta 20): Simulation, Management, Business, Building, Economy, Shop Keeper, First-Person, Third Person, Cooking, Casual, Singleplayer, Relaxing, Colorful, Stylized, Indie, Sandbox, Life Sim, Early Access, Controller, Cozy
-- **Idiomas**: español e inglés (interfaz y subtítulos). Sin voces.
-- **Mando**: compatibilidad completa con mando (también en Steam Deck).
-- **Precio**: lo deciden ustedes. Como referencia, los simuladores de tienda independientes suelen costar entre US$9.99 y US$19.99.
 
-## Descripción corta
+| Campo | Valor |
+|---|---|
+| Nombre | Fish Business Simulator |
+| Tipo de lanzamiento | Versión 1.0, **no** Acceso Anticipado (D-341) |
+| Fecha de salida | "Septiembre de 2027" (en Steamworks se puede poner solo el mes o "Próximamente") |
+| Géneros | Simulación, Casual, Indie |
+| Idiomas | Español e inglés: interfaz y subtítulos (sin voces) |
+| Mando | Compatibilidad completa con mando |
+| Precio sugerido | **US$14.99** (ver la razón abajo) |
 
-**Español**
-> Empiece con una carretilla de pescado en las calles de Bucaramanga y construya su propio negocio: prepare cada pedido, regatee con sus clientes, arregle un local abandonado, contrate empleados y termine al frente de la mayor empresa de pescado de Noruega.
+**Etiquetas** (en este orden; Steam da más peso a las primeras). Fuera, como pidió el jurado: Cooking (no se cocina),
+Sandbox (hay metas y un final), Life Sim (la casa es pequeña) y Early Access (D-341).
 
-**English**
-> Start with a fish cart on the streets of Bucaramanga, Colombia, and grow your own business: prepare every order, haggle with customers, fix up an abandoned shop, hire staff and end up running the biggest fish company in Norway.
+Lista final para copiar (16): `Simulation, Management, Business, Shop Keeper, Economy, Building, Casual,
+Singleplayer, First-Person, Third Person, Indie, Colorful, Stylized, Relaxing, Cozy, Controller`
+
+**Precio: US$14.99.** Los simuladores de tienda independientes de un desarrollador salen entre US$9.99 y US$19.99;
+este tiene dos actos (más de 20 horas en las pruebas con robots), sin compras dentro del juego (D-010). Con US$14.99
+hay espacio para un descuento de lanzamiento del 10 al 15 % sin quedar por debajo de US$12.99, y Steam sugiere los
+precios de cada región a partir de este (en Colombia queda cerca de COP 30.000). La demo es gratis.
+
+## Descripción corta (máximo 300 caracteres)
+
+Español (234 caracteres):
+```
+Venda pescado con una carretilla en Bucaramanga: escame y corte cada pedido, regatee, dé la ñapa y arregle su propia pescadería. Después, cruce el océano y convierta una planta vieja de Noruega en la mayor empresa de pescado del país.
+```
+
+English (238 characters):
+```
+Sell fish from a street cart in Bucaramanga, Colombia: scale and cut every order, haggle, throw in a ñapa and fix up your own fish shop. Then cross the ocean and turn an old fish plant in Norway into the country's biggest seafood company.
+```
 
 ## Acerca de este juego
 
-**Español**
+Español:
+```
+[h2]De la carretilla al imperio del pescado[/h2]
+Todo empieza con una carretilla, un cuchillo viejo y unos pocos dólares en el barrio La Esperanza, en Bucaramanga. Compre pescado al mayorista, póngale precio, escame, eviscere y corte en postas o filetes, y atienda a vecinas, restauranteros, turistas, chefs y señoras que vienen por el pescado del sancocho. Cuide el hielo, porque con el calor el pescado se daña.
 
-> **De la carretilla al imperio del pescado.**
->
-> Todo empieza con una carretilla, un cuchillo viejo y unos pocos dólares en el barrio La Esperanza, en el Área Metropolitana de Bucaramanga. Compre pescado al mayorista, póngale precio, escame, eviscere y corte en postas o filetes, y atienda a vecinas, restauranteros, turistas, chefs y señoras que vienen por el pescado del sancocho. Cuide el hielo, porque con el calor el pescado se daña.
->
-> **Regatee como en la plaza.** Algunos clientes piden rebaja: acepte, mantenga el precio o deles la ñapa, unos limones de regalo.
->
-> **Siempre hay una meta cerca.** Misiones que le dicen qué sigue y le pagan un premio: mejores cuchillos y escamadores, un triciclo, un puesto en la plaza de mercado, la fama para vender en Girón, Floridablanca y, al final, en Noruega, con salmón, bacalao y caballa.
->
-> **Arregle y construya.** Compre un local abandonado y déjelo como nuevo: recoja la basura, limpie, cambie baldosas, arregle tuberías y pinte. Luego amóblelo con neveras, vitrinas y mesas en el modo construir (con deshacer) y abra su propia pescadería. Después, una segunda en la plaza.
->
-> **Dirija su negocio.** Contrate un ayudante que atienda la fila o prepare los domicilios, un domiciliario para los pedidos por teléfono y un aseador que mantenga el piso limpio, porque el inspector sanitario puede llegar cualquier día. Atienda pedidos de restaurantes, matrimonios e influenciadoras.
->
-> **Cada día es distinto.** Lunes tranquilos y viernes llenos, sol y lluvia, noticias del mayorista, la quincena, la Semana Santa, la Feria de Bucaramanga y la temporada del bacalao en Noruega: cada una cambia quién llega y qué pide.
->
-> **Viva su vida.** Compre su casa, decórela y descanse: una buena cama recupera la energía y una casa cómoda sube el ánimo (y las propinas).
->
-> **Su propia empresa en Noruega.** Cuando la pescadería ya marcha sola, cómprese una finca a orillas de un fiordo: líneas de procesamiento con su banda, sus estaciones y su máquina, de la caballa en lata al cangrejo real. Trabaje la banda con sus propias manos, contrate operarios y crezca por etapas: la nave, la planta con muelle, el complejo industrial, la flota propia con jaulas de salmón y la exportadora a Japón, España y Estados Unidos. Con la noche polar y la aurora, el sol de medianoche y la temporada del skrei. Al final, venda la empresa a sus socios y vuelva a empezar, más rápido.
+[b]Regatee como en la plaza.[/b] Algunos clientes piden rebaja: acepte, mantenga el precio o deles la ñapa, unos limones de regalo.
 
-**Características**
-- Simulador en primera y tercera persona de una pescadería, desde la calle hasta su propio negocio.
-- Preparación del pescado paso a paso: escamar, eviscerar, cortar en postas o filetes y empacar.
-- Clientes con personalidad y pedidos distintos, regateo y la ñapa colombiana.
-- Misiones con premio para que siempre haya algo cerca por lograr, y 26 logros.
-- Arreglo de locales: limpiar, reparar y pintar.
-- Modo construir con rejilla, rotar, mover y deshacer, para amoblar su pescadería y su casa.
-- Cinco zonas: el barrio, la plaza de mercado, Girón, Floridablanca y un puerto de Noruega.
-- Empleados con órdenes, domicilios, pedidos de restaurantes, matrimonios e inspecciones sanitarias.
-- Clima, días de la semana, la quincena, noticias del mercado y eventos en la calle y en la pescadería.
-- Temporadas y fiestas que cambian el juego: la Semana Santa, la Feria de Bucaramanga y la temporada del bacalao en Noruega.
-- Un segundo acto tycoon en una finca de Noruega: ocho líneas de procesamiento con su máquina, operarios, un jefe de planta, la subasta, pedidos, un laboratorio, una flota, jaulas de salmón, exportación y un final, con modo infinito después.
-- Libro de cuentas con gráfica, tres partidas guardadas y guardado automático al terminar cada día.
-- Juego completo con mando (también en Steam Deck) y modo foto.
-- Accesibilidad: tamaño del texto, colores para daltonismo, menos movimiento y destellos, subtítulos de los sonidos importantes, cambiar teclas, sensibilidad de la cámara y trabajar con un clic.
+[b]Gane fama y crezca.[/b] Misiones con premio le dicen qué sigue: mejores cuchillos y escamadores, un triciclo, un puesto en la plaza de mercado y la fama para vender en Girón, Floridablanca y el puerto de Noruega.
 
-**English**
+[b]Arregle y construya.[/b] Compre un local abandonado y déjelo como nuevo: recoja la basura, limpie, cambie baldosas, arregle tuberías y pinte. Luego amóblelo con neveras, vitrinas y mesas en el modo construir (con deshacer) y abra su propia pescadería. Después, una segunda en la plaza.
 
-> **From a fish cart to a seafood empire.**
->
-> It all starts with a cart, an old knife and a few dollars in the La Esperanza neighborhood of Bucaramanga, Colombia. Buy fish from the wholesaler, set your prices, scale, gut and cut steaks or fillets, and serve neighbors, restaurant owners, tourists, chefs and the ladies who come for their *sancocho* fish. Keep your ice topped up, because fish spoils in the heat.
->
-> **Haggle like at the market.** Some customers ask for a discount: accept, keep your price or give them a *ñapa*, a little extra like free lemons.
->
-> **There's always a goal in sight.** Missions tell you what's next and pay a reward: better knives and scalers, a tricycle, a stall at the market hall, and the reputation to sell in Girón, Floridablanca and, finally, Norway, with salmon, cod and mackerel.
->
-> **Fix up and build.** Buy an abandoned shop and make it shine: pick up the trash, clean, replace tiles, fix the pipes and paint. Then furnish it with fridges, display cases and tables in build mode (with undo) and open your own fish shop. Later, a second one at the market hall.
->
-> **Run your business.** Hire a helper to serve the line or prepare deliveries, a delivery rider for phone orders and a cleaner to keep the floor spotless, because the health inspector can show up any day. Take on orders from restaurants, weddings and food influencers.
->
-> **Every day is different.** Quiet Mondays and packed Fridays, sun and rain, wholesaler news, payday, Holy Week, the Bucaramanga Fair and cod season in Norway: each one changes who shows up and what they ask for.
->
-> **Live your life.** Buy your house, decorate it and rest: a good bed restores your energy and a cozy home lifts your mood (and your tips).
->
-> **Your own company in Norway.** Once your fish shop runs on its own, buy a farm on the shore of a fjord: processing lines with their belt, stations and machine, from canned mackerel to king crab. Work the belt with your own hands, hire workers and grow in stages: the processing hall, the plant with a dock, the industrial complex, your own fleet with salmon cages and the export house shipping to Japan, Spain and the United States. With the polar night and its aurora, the midnight sun and skrei season. In the end, sell the company to your partners and start over, faster.
+[b]Dirija su negocio.[/b] Contrate un ayudante de mostrador, un domiciliario para los pedidos por teléfono y un aseador, porque el inspector sanitario puede llegar cualquier día. Atienda pedidos de restaurantes, matrimonios e influenciadoras.
 
-**Features**
-- First and third person fish shop simulator, from street vendor to business owner.
-- Step-by-step fish preparation: scale, gut, cut steaks or fillets, and pack.
-- Customers with personality and different orders, haggling and the Colombian *ñapa*.
-- Missions with rewards so there's always something close to achieve, plus 26 achievements.
-- Shop renovation: clean, repair and paint.
-- Grid-based build mode with rotate, move and undo, to furnish your fish shop and your home.
-- Five zones: the neighborhood, the market hall, Girón, Floridablanca and a Norwegian harbor.
-- Staff with orders, home deliveries, restaurant orders, weddings and health inspections.
-- Weather, weekdays, payday, market news and events on the street and in your shop.
-- Seasons and festivals that change the game: Holy Week, the Bucaramanga Fair and cod season in Norway.
-- A second tycoon act at a farm in Norway: eight processing lines with their machines, workers, a plant manager, the fish auction, orders, a lab, a fleet, salmon cages, exports and an ending, with endless play afterwards.
-- A ledger with charts, three save slots and autosave at the end of every day.
-- Full gamepad support (Steam Deck friendly) and photo mode.
-- Accessibility: text size, colorblind-friendly colors, reduced motion and flashes, captions for important sounds, key remapping, camera sensitivity and one-click work.
+[b]Cada día es distinto.[/b] Lunes tranquilos y viernes llenos, sol y lluvia, noticias del mayorista, la quincena, la Semana Santa y la Feria de Bucaramanga: cada una cambia quién llega y qué pide.
 
-## Acceso anticipado
-Steam pide responder estas preguntas. Borrador para ajustar:
+[h2]Después, un acto entero en Noruega[/h2]
+Cuando su pescadería ya marcha sola, compre una planta vieja a orillas de un fiordo y empiece de nuevo como industrial: trabaje la banda con sus propias manos, contrate operarios y pase de una línea de enlatado a ocho líneas de procesamiento, de la caballa en lata al cangrejo real. Crezca por etapas hasta tener muelle propio, una flota, jaulas de salmón y una exportadora con rutas a Japón, España y Estados Unidos. Cuando llegue a la cima, venda la empresa a sus socios y vuelva a empezar con una ventaja que se queda.
 
-**¿Por qué acceso anticipado? / Why Early Access?**
-> ES: El juego ya se puede jugar de principio a fin (de la carretilla a la mayor empresa de pescado de Noruega, unas 23 horas a velocidad normal: unas 10 del primer acto y unas 13 del segundo; con la finca acelerada, menos). Queremos escuchar a los jugadores para pulir el ritmo, la dificultad y la comodidad, y agregar contenido con su ayuda.
->
-> EN: The game can already be played from start to finish (from the cart to the biggest fish company in Norway, about 23 hours at normal speed: about 10 for the first act and 13 for the second; less if you speed up the farm). We want to hear from players to polish the pacing, difficulty and comfort, and to add content with their help.
+[h2]Características[/h2]
+[list]
+[*]Un simulador de pescadería en primera y tercera persona: de la carretilla en la calle a su propio negocio.
+[*]El pescado se prepara paso a paso: escamar, eviscerar, cortar en postas o filetes y empacar.
+[*]Diez tipos de cliente con su manera de comprar, regateo y la ñapa colombiana.
+[*]Misiones con premio y 26 logros.
+[*]Arreglo de locales: limpiar, reparar y pintar.
+[*]Modo construir con rejilla, rotar, mover y deshacer, para la pescadería y la casa.
+[*]Cinco zonas: el barrio, la plaza de mercado, Girón, Floridablanca y un puerto de Noruega.
+[*]Empleados, domicilios, pedidos de restaurantes, matrimonios e inspecciones sanitarias.
+[*]Clima, días de la semana, la quincena, noticias del mercado y fiestas que cambian el juego.
+[*]Un segundo acto de gestión en Noruega: ocho líneas con su máquina, operarios, jefe de planta, la subasta, pedidos, laboratorio, flota, jaulas de salmón, exportación y un final, con juego libre después.
+[*]Libro de cuentas con gráfica, tres partidas y guardado automático cada noche.
+[*]Se juega completo con mando.
+[*]Accesibilidad: tamaño del texto, colores para daltonismo, menos movimiento y destellos, subtítulos de los sonidos importantes, cambiar teclas, sensibilidad de la cámara y trabajar con un clic.
+[/list]
 
-**¿Qué tiene hoy? / What's in it today?** Todo lo de "Acerca de este juego": cinco zonas, dos pescaderías, la casa, empleados, temporadas, la finca de Noruega con sus ocho líneas, la flota y la exportadora, el final, 26 logros, español e inglés, mando y Steam Deck.
+[i]Los precios del juego van en dólares en todos los idiomas, también en Colombia.[/i]
+```
 
-**¿Acceso anticipado o versión 1.0?** Con los dos actos completos, el juego puede salir como versión 1.0. Si prefieren Acceso Anticipado (para escuchar a los jugadores antes), las respuestas de arriba sirven.
+English:
+```
+[h2]From Street Cart to Seafood Empire[/h2]
+It all starts with a cart, an old knife and a few dollars in the La Esperanza neighborhood of Bucaramanga, Colombia. Buy fish from the wholesaler, set your prices, scale, gut and cut steaks or fillets, and serve neighbors, restaurant owners, tourists, chefs and locals who need fish for their sancocho, Colombia's beloved stew. Keep your ice topped up, because fish spoils in the heat.
 
-**¿Cuánto tiempo estará en acceso anticipado? / How long?** Lo deciden ustedes (por ejemplo, de 6 a 12 meses).
+[b]Haggle like a local.[/b] Some customers ask for a discount: accept, hold your price or throw in a [i]ñapa[/i], a little extra like a few free limes.
 
-**¿Cambiará el precio? / Will the price change?** Lo deciden ustedes.
+[b]Make a name for yourself.[/b] Missions with rewards tell you what's next: better knives and scalers, a tricycle, a stall at the market hall, and the reputation to sell in Girón, Floridablanca and a Norwegian harbor.
+
+[b]Fix up and build.[/b] Buy an abandoned shop and make it shine: pick up the trash, clean, replace tiles, fix the pipes and paint. Then furnish it with fridges, display cases and tables in build mode (with undo) and open your own fish shop. Later, a second one at the market hall.
+
+[b]Run your business.[/b] Hire a counter assistant, a delivery rider for phone orders and a cleaner, because the health inspector can show up any day. Take on orders from restaurants, weddings and food influencers.
+
+[b]Every day is different.[/b] Quiet Mondays and packed Fridays, sun and rain, wholesaler news, payday, Holy Week and the Bucaramanga Fair: each one changes who shows up and what they want.
+
+[h2]Then, a whole new act in Norway[/h2]
+Once your fish shop runs itself, buy an old fish plant on a fjord and start over as an industrialist: work the conveyor belt by hand, hire workers, and grow from one canning line to eight processing lines, from canned mackerel to king crab. Expand into a dockside plant, your own fishing fleet and salmon pens, and ship exports to Japan, Spain and the United States. When you reach the top, sell to your partners and start over with a permanent bonus.
+
+[h2]Features[/h2]
+[list]
+[*]A first- and third-person fish shop simulator, from street cart to business owner.
+[*]Step-by-step fish preparation: scale, gut, cut steaks or fillets, and pack.
+[*]Ten kinds of customers who each shop their own way, haggling and the Colombian ñapa.
+[*]Missions with rewards and 26 achievements.
+[*]Shop renovation: clean, repair and paint.
+[*]Grid-based build mode with rotate, move and undo, for your fish shop and your home.
+[*]Five areas: the neighborhood, the market hall, Girón, Floridablanca and a Norwegian harbor.
+[*]Staff you can direct, home deliveries, restaurant orders, weddings and health inspections.
+[*]Weather, weekdays, payday, market news and festivals that change the game.
+[*]A second management act in Norway: eight processing lines with their machines, workers, a plant manager, the fish auction, orders, a lab, a fleet, salmon pens, exports and an ending, with free play afterwards.
+[*]A ledger with charts, three save slots and autosave every night.
+[*]Full controller support.
+[*]Accessibility: text size, colorblind-friendly colors, reduced motion and flashes, captions for important sounds, key remapping, camera sensitivity and one-click work.
+[/list]
+
+[i]In-game prices are in US dollars in every language, including in Colombia.[/i]
+```
 
 ## Requisitos del sistema
 
-Salen de las metas de rendimiento del juego (Fase 12, bloque de gráficos): el **mínimo** es el PC con el que el
-juego debe ir a 60 FPS en calidad Media a 1080p; con gráficos integrados se juega en calidad Baja a 720p.
+Salen de las metas de rendimiento del juego (Fase 12, bloque de gráficos): el mínimo es el PC con el que el juego
+debe ir a 60 FPS en calidad Media a 1080p. En el servidor de trabajo no hay tarjeta de video: el dueño los confirma
+con `tools/medir_mi_pc.bat` (opcional, la tarea 6 de su lista). En Steamworks, cada fila va en su campo; lo de
+"Notas adicionales" va en el campo de ese nombre.
 
-| | Mínimo | Recomendado |
+| Campo | Mínimo | Recomendado |
 |---|---|---|
 | Sistema operativo | Windows 10 de 64 bits | Windows 10/11 de 64 bits |
 | Procesador | Intel i5-3550 / AMD Ryzen 5 2500X | Intel i5-8400 / AMD Ryzen 5 2600 |
 | Memoria | 8 GB de RAM | 16 GB de RAM |
-| Gráficos | NVIDIA GTX 1050 / AMD R9 270X (con Intel UHD 620 o Radeon Vega 8: calidad Baja a 720p) | NVIDIA GTX 1060 / AMD RX 580 |
-| API gráfica | Vulkan, DirectX 12 u OpenGL 3.3 | Vulkan o DirectX 12 |
+| Gráficos | NVIDIA GTX 1050 / AMD R9 270X | NVIDIA GTX 1060 / AMD RX 580 |
+| DirectX / API | Vulkan, DirectX 12 u OpenGL 3.3 | Vulkan o DirectX 12 |
 | Almacenamiento | 300 MB disponibles | 300 MB disponibles |
-| Lo que se espera | Calidad Media a 1080p, 60 FPS (la meta del juego) | Calidad Alta a 1080p (estimado, por confirmar) |
+| Notas adicionales | Calidad Media a 1080p y 60 FPS. Con gráficos integrados (Intel UHD 620 o Radeon Vega 8), calidad Baja a 720p. | Calidad Alta a 1080p. |
 
-**Steam Deck**: nivel propio (calidad Media al 75 % con AMD FSR 1), 40 FPS estables; para que vayan parejos, la
-pantalla a 40 Hz.
-
-**Inglés / English (para la página en inglés):**
-
-| | Minimum | Recommended |
+| Field | Minimum | Recommended |
 |---|---|---|
 | OS | Windows 10 64-bit | Windows 10/11 64-bit |
 | Processor | Intel i5-3550 / AMD Ryzen 5 2500X | Intel i5-8400 / AMD Ryzen 5 2600 |
 | Memory | 8 GB RAM | 16 GB RAM |
-| Graphics | NVIDIA GTX 1050 / AMD R9 270X (Intel UHD 620 or Radeon Vega 8: Low quality at 720p) | NVIDIA GTX 1060 / AMD RX 580 |
-| Graphics API | Vulkan, DirectX 12 or OpenGL 3.3 | Vulkan or DirectX 12 |
+| Graphics | NVIDIA GTX 1050 / AMD R9 270X | NVIDIA GTX 1060 / AMD RX 580 |
+| DirectX / API | Vulkan, DirectX 12 or OpenGL 3.3 | Vulkan or DirectX 12 |
 | Storage | 300 MB available space | 300 MB available space |
-| Expected | Medium quality at 1080p, 60 FPS | High quality at 1080p |
+| Additional Notes | Medium quality at 1080p, 60 FPS. With integrated graphics (Intel UHD 620 or Radeon Vega 8), Low quality at 720p. | High quality at 1080p. |
 
-Steam Deck: its own preset (Medium quality at 75% with AMD FSR 1), a steady 40 FPS; for even frame pacing, set
-the screen to 40 Hz.
+## Texto de la demo (P-30)
 
-El juego exportado ocupa unos 115 MB (el `.exe` con el paquete adentro; medido en el Paso 10 con la demo y el
-juego completo). **Confirmen** estos requisitos con la Prueba de rendimiento (Opciones → Prueba de rendimiento)
-en un PC con GTX 1050, en uno con gráficos integrados, en la Steam Deck y en uno como el recomendado (GTX 1060
-en calidad Alta): en el servidor no hay tarjeta de video. Las metas medidas son las del mínimo, la Deck y Baja.
+La demo dura 7 días (unos 75 minutos). La plaza de mercado está en la demo, pero pide 3,5 estrellas de fama: los
+robots más rápidos llegan cerca del día 10, así que el texto no la promete.
 
-## Capturas (de 5 a 10, a 1920×1080)
-Las de `marketing/capturas/` se rehicieron con los gráficos nuevos al cerrar la Fase 12: cinco de la calle y cinco cuadros de las tomas del tráiler (ver `marketing/README.md`). Ninguna tiene interfaz, así que sirven para la página en español y en inglés. Para tomar más dentro del juego: calidad **Alta** o **Ultra**, **F10** oculta la interfaz y **F12** guarda la imagen. Sugeridas:
-1. La carretilla en el barrio con clientes en fila (`steam_carretilla.png`).
-2. Preparando un pescado en la tabla, en primera persona (`steam_tabla.png`; con las escamas que saltan queda mejor, tomada en su PC).
-3. Un cliente regateando con la ñapa (o la fila desde detrás de la carretilla, con el dinero que sube: `steam_clientes.png`).
-4. La plaza de mercado llena de puestos (`steam_plaza.png`).
-5. El local abandonado antes de arreglarlo (`steam_renovacion.png`) y el mismo local arreglado (`steam_reformado.png`, desde el mismo lugar).
-6. El modo construir desde arriba, amoblando la pescadería.
-7. La pescadería abierta con el ayudante y clientes en la fila (`steam_pescaderia.png`).
-8. Girón (`steam_giron.png`) y el puerto de Noruega con las casas de colores (`steam_noruega.png`).
-9. La casa amoblada.
-10. La calle en la Feria de Bucaramanga, con banderines (`steam_feria.png`).
-11. El segundo acto (Fase 16, `-- <carpeta> finca`): la planta por dentro con sus líneas y máquinas (`steam_finca_planta.png`), el muelle con la flota y las jaulas de salmón (`steam_finca_muelle.png`) y la noche polar con la aurora sobre el fiordo (`steam_finca_aurora.png`). Conviene que al menos una de las primeras cinco capturas sea de la finca: muestra que el juego crece.
+Español:
+```
+Juegue los primeros 7 días en el barrio La Esperanza: compre al mayorista, prepare cada pedido, regatee con sus clientes y cumpla sus primeras misiones. Al final verá todo lo que trae el juego completo, y su partida de la demo sigue en el juego completo.
+```
 
-## Tráiler
-El guion (unos 50 segundos), las tomas y cómo grabarlas y montarlas están en [TRAILER.md](TRAILER.md). Las tomas se graban con el modo Movie Maker de Godot y un borrador del montaje sale en español y en inglés (`builds/trailer/`).
+English:
+```
+Play your first 7 days in the La Esperanza neighborhood: buy from the wholesaler, prepare every order, haggle with customers and complete your first missions. At the end you'll see everything the full game has to offer, and your demo save carries over to the full game.
+```
 
-## Imágenes que pide Steam
-Están en `marketing/steam/` (cápsulas de la tienda y de la biblioteca) y `marketing/logros/` (íconos de los 26 logros); `marketing/README.md` dice cómo se rehacen. **Los tamaños exactos los muestra Steamworks** al subirlas.
-
-## Texto de la demo
-**Español**: "Juegue los primeros 7 días: venda en el barrio y en la plaza de mercado, prepare cada pedido, regatee con sus clientes y cumpla sus primeras misiones. Al final verá todo lo que trae el juego completo. Su partida de la demo sigue en el juego completo."
-
-**English**: "Play the first 7 days: sell in the neighborhood and at the market hall, prepare every order, haggle with customers and complete your first missions. At the end you'll see everything the full game has. Your demo save carries over to the full game."
-
-La demo dura unos 75 minutos (medido con el robot: 7 días en 1 h 15 min). Al terminar el último día sale una página con lo que logró el jugador, lo que trae el juego completo y la invitación a la lista de deseados; con Steam abierto, un botón abre la página del juego completo en el overlay de Steam (ver `docs/STEAM.md`, paso 6, para los App ID). La partida de la demo queda en la misma carpeta que la del juego completo, así que el juego completo la carga y se sigue; si se terminó la demo, desde el día 8 (lo revisa una prueba). La demo, en cambio, no abre partidas que ya pasaron sus 7 días.
+## Capturas, tráiler e imágenes
+- Las capturas (de 5 a 10, a 1920×1080, en orden), el tráiler y las cápsulas están en `marketing/paquete_steam/`, con
+  la lista de qué va en cada lugar en su `GUIA_PASO_A_PASO.md`.
+- El guion del tráiler y cómo se graba: `docs/TRAILER.md`.
+- Los íconos de los 26 logros: `marketing/logros/` (`marketing/README.md` dice cómo se rehacen).
