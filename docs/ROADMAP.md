@@ -37,4 +37,4 @@ Las estimaciones son **aproximadas** y se revisan al final de cada fase.
 1. Crear cuenta en **Steamworks** y pagar la tarifa de app (US$100 por juego, recuperable con ventas). Se necesitan datos fiscales y bancarios.
 2. Página de tienda en "Próximamente" lo antes posible, porque acumular *wishlists* es clave. Se necesitan capturas, un tráiler y las imágenes *capsule*.
 3. Demo para un Steam Next Fest.
-4. Lanzamiento (Acceso Anticipado o 1.0).
+4. Lanzamiento como versión 1.0 (D-341), con la demo en el Next Fest de junio de 2027 antes.

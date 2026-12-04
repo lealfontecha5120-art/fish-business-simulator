@@ -46,8 +46,8 @@ SHOTS = [
     ("feria", 3.0, [("Temporadas y fiestas", "Seasons and festivals")]),
 ]
 END_TEXT = {
-    "es": ("Acceso anticipado en Steam", "Agréguelo a su lista de deseados"),
-    "en": ("Coming to Steam Early Access", "Wishlist it now"),
+    "es": ("Próximamente en Steam", "Agréguelo a su lista de deseados"),
+    "en": ("Coming soon to Steam", "Wishlist it now"),
 }
 
 
