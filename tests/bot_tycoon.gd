@@ -227,10 +227,17 @@ func _on_day_ended(summary: Dictionary) -> void:
 		await get_tree().process_frame
 		var buy := site.menus["finca"].find_child("Buy", true, false) as Button
 		if buy == null or buy.disabled:
-			_errors.append("no se pudo comprar la finca (%s)" % GameState.finca_problem())
+			_errors.append("no se pudo comprar la finca (%s, plata %s)" % [GameState.finca_problem(), GameState.format_money(GameState.money)])
 			_finish()
 			return
+		# Comprar pregunta antes (revisión ronda 1): el primer clic pregunta y el segundo compra.
 		buy.pressed.emit()
+		await get_tree().process_frame
+		buy.pressed.emit()
+		if not GameState.is_plant():
+			_errors.append("comprar la finca dos veces no la compró")
+			_finish()
+			return
 		_arrival_day = GameState.day + 1
 		await get_tree().process_frame
 		_arrival_money = GameState.money
@@ -256,11 +263,22 @@ func _on_day_ended(summary: Dictionary) -> void:
 	(func() -> void:
 		s.close()
 		get_tree().paused = false
-		# Como "Siguiente día" (DaySite.start_next_day): pasa la noche, guarda y arma el lugar de mañana.
+		# Como "Siguiente día" (DaySite.start_next_day): pasa la noche, guarda y arma el lugar de mañana. Después
+		# carga la partida guardada (como cerrar y abrir el juego) y revisa que la finca siga igual.
 		var before := GameState.get_location_scene_path()
 		GameState.advance_day(GameState.default_next_choice())
 		if not SaveGame.save():
 			_errors.append("día %d: no se pudo guardar" % GameState.day)
+		elif GameState.is_plant():
+			var expect := [GameState.day, snappedf(GameState.money, 0.01), GameState.plant.open_lines(),
+				GameState.plant.operators_total(), GameState.plant.level(0, "value"), GameState.plant.boxes_made_total()]
+			if not SaveGame.load_into_game():
+				_errors.append("día %d: no se pudo cargar la partida" % GameState.day)
+			else:
+				var got := [GameState.day, snappedf(GameState.money, 0.01), GameState.plant.open_lines(),
+					GameState.plant.operators_total(), GameState.plant.level(0, "value"), GameState.plant.boxes_made_total()]
+				if got != expect:
+					_errors.append("día %d: la partida cargada no es igual (%s, se esperaba %s)" % [GameState.day, got, expect])
 		if GameState.get_location_scene_path() != before or not site.is_current_location():
 			_load_site()
 		else:

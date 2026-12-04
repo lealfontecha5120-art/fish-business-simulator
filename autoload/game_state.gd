@@ -1198,6 +1198,9 @@ func region_of_choice(choice: String) -> String:
 
 ## La temporada de ese día (hoy si no se dice) en la región (la de hoy si no se dice).
 func active_season(for_day := -1, in_region := "") -> SeasonData:
+	# En la finca no hay temporadas de la calle (revisión ronda 1: el skrei salía en la barra y en el resumen).
+	if in_region == "" and is_plant():
+		return null
 	var d := day if for_day < 0 else for_day
 	var region := in_region if in_region != "" else current_region()
 	for s in seasons:
@@ -1605,6 +1608,16 @@ func buy_finca() -> bool:
 	for l in locals:
 		if l.kind == "shop" and owns_local(l.id) and get_property(l.id).completed:
 			shops[l.id] = shop_remittance(l.id)
+	# Un local de pescadería comprado y sin terminar se vende al mudarse (al 90 %, como uno listo): desde la finca
+	# no se puede terminar ni vender, y quedaba sin uso para siempre (revisión ronda 1).
+	var unfinished := unfinished_shops_value()
+	if unfinished > 0.0:
+		for l in locals:
+			if l.kind == "shop" and owns_local(l.id) and not get_property(l.id).completed:
+				var p := get_property(l.id)
+				p["owned"] = false
+				p["sold"] = true
+		earn(unfinished, "property_sold")
 	company = {"shops": shops, "moved_day": day}
 	act = 2
 	_set_plant(Plant.create(plant_balance, lines_data))
@@ -1624,6 +1637,15 @@ func enter_plant_directly() -> void:
 	if not company.has("shops"):
 		company = {"shops": {}, "moved_day": day}
 	_go_to_plant()
+
+
+## Lo que se recibe al mudarse por los locales de pescadería comprados y sin terminar (el 90 % de su precio).
+func unfinished_shops_value() -> float:
+	var total := 0.0
+	for l in locals:
+		if l.kind == "shop" and owns_local(l.id) and not get_property(l.id).completed:
+			total += snappedf(l.price * balance.ready_resale_fraction, 0.01)
+	return total
 
 
 ## Remesa de todas las pescaderías que siguen siendo suyas.
@@ -1675,6 +1697,8 @@ func hire_operator(li: int, si: int) -> bool:
 		return false
 	plant.hire(li, si)
 	lifetime["plant_operators"] = maxi(int(lifetime.get("plant_operators", 0)), plant.operators_total())
+	# Los operarios de la línea más completa (para "Equipo completo" y "Dueño de la banda").
+	lifetime["plant_line_crew"] = maxi(int(lifetime.get("plant_line_crew", 0)), plant.operators_in(li))
 	_plant_bought()
 	return true
 

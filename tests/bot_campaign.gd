@@ -279,7 +279,7 @@ func _on_day_ended(summary: Dictionary) -> void:
 		choice = _stress_choice()
 	# El informe se reescribe cada día: si la corrida se corta, queda hasta el último día jugado.
 	var last_day := (stages.has("home_bought") and not keep_going) or _results.size() >= max_days \
-		or (keep_going and not stress and GameState.next_mission() == null)
+		or (keep_going and not stress and (GameState.next_mission() == null or GameState.next_mission().kind == GoalData.Kind.ACT))
 	_write_report(last_day)
 	if last_day:
 		get_tree().quit()

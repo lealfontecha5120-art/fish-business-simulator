@@ -102,6 +102,10 @@ func _on_day_started() -> void:
 func _physics_process(delta: float) -> void:
 	if GameState.day_running and GameState.plant:
 		GameState.plant.tick(delta)
+	# Si por algo cae por debajo del piso, vuelve a la recepción (no se pierde el día).
+	if player and player.global_position.y < -3.0:
+		player.global_position = player_spawn
+		player.velocity = Vector3.ZERO
 
 
 func _process(delta: float) -> void:

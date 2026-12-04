@@ -9,12 +9,19 @@ extends GameMenu
 var save_now: Callable
 var _text: Label
 var _stays: Label
+var _unfinished: Label
 var _buy: Button
+var _back: Button
 var _message: Label
+## Revisión ronda 1: comprar pide confirmar (el viaje es de ida). El primer clic en "Comprar" solo pregunta.
+var _armed := false
 
 
 func _init() -> void:
 	panel_width = 860.0
+	# Como el resumen: una pausa corta antes de aceptar teclas, para que el mismo "Aceptar" que abrió la ventana no
+	# apriete nada adentro.
+	focus_delay = 0.6
 
 
 func _build(column: VBoxContainer) -> void:
@@ -31,6 +38,10 @@ func _build(column: VBoxContainer) -> void:
 	_stays.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_stays.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
 	column.add_child(_stays)
+	_unfinished = make_label("", 0, false)
+	_unfinished.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_unfinished.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
+	column.add_child(_unfinished)
 	var one_way := make_label("FINCA_ONE_WAY")
 	one_way.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	one_way.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
@@ -49,11 +60,17 @@ func _build(column: VBoxContainer) -> void:
 	_buy.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	_buy.pressed.connect(_on_buy)
 	row.add_child(_buy)
-	var back := UIStyle.make_button("MENU_BACK")
-	back.name = "Back"
-	back.pressed.connect(close)
-	row.add_child(back)
-	_first_focus = back
+	_back = UIStyle.make_button("MENU_BACK")
+	_back.name = "Back"
+	_back.pressed.connect(close)
+	row.add_child(_back)
+	# El foco empieza siempre en Volver (revisión ronda 1: abría en Comprar y dos "Aceptar" la compraban).
+	_first_focus = _back
+
+
+func open() -> void:
+	_armed = false
+	super.open()
 
 
 func refresh() -> void:
@@ -62,19 +79,30 @@ func refresh() -> void:
 		if l.kind == "shop" and GameState.owns_local(l.id) and GameState.get_property(l.id).completed:
 			remittance += GameState.shop_remittance(l.id)
 	_stays.text = tr("FINCA_STAYS") % GameState.format_money(remittance)
-	_buy.text = tr("FINCA_BUY") % GameState.format_money(GameState.plant_balance.finca_price)
+	var unfinished := GameState.unfinished_shops_value()
+	_unfinished.text = tr("FINCA_UNFINISHED") % GameState.format_money(unfinished) if unfinished > 0.0 else ""
+	_unfinished.visible = unfinished > 0.0
+	_buy.text = tr("FINCA_BUY_SURE" if _armed else "FINCA_BUY") % GameState.format_money(GameState.plant_balance.finca_price)
 	var problem := GameState.finca_problem()
 	_buy.disabled = problem != ""
 	if GameState.is_plant():
 		_message.text = tr("FINCA_BOUGHT")
 	elif problem != "":
 		_message.text = tr(problem)
+	elif _armed:
+		_message.text = tr("FINCA_ONE_WAY")
 	else:
 		_message.text = ""
-	_first_focus = _buy if not _buy.disabled else (find_child("Back", true, false) as Control)
+	_first_focus = _back
 
 
 func _on_buy() -> void:
+	# El primer clic pregunta; el segundo compra.
+	if not _armed:
+		_armed = true
+		refresh()
+		_buy.grab_focus.call_deferred()
+		return
 	if not GameState.buy_finca():
 		refresh()
 		return

@@ -30,6 +30,8 @@ func run() -> void:
 	_test_act2_missions()
 	await _test_moderator_finca()
 	await _test_plant_menus_fit()
+	# Revisión ronda 1.
+	await _test_review_round1()
 
 
 func _new_plant() -> Plant:
@@ -499,7 +501,7 @@ func _test_board_door_and_day_end() -> void:
 	check(p.lines[1].open and not v1.tarp.visible and v1.board.visible and int(GameState.lifetime.get("plant_lines", 0)) == 2
 		and is_equal_approx(GameState.money, 5000.0 - GameState.lines_data[1].door_cost() + float(GameState.stats.get("mission_rewards", 0.0)) - rewards_door),
 		"abrir la puerta cuesta %s, quita la lona y la línea 2 queda con su tablero" % GameState.format_money(GameState.lines_data[1].door_cost()))
-	check(GameState.missions_done.has("plant_line2") or GameState.next_mission() != null, "la misión de la segunda línea cuenta")
+	check(GameState.missions_done.has("plant_line2"), "abrir la línea 2 cumple la misión \"La segunda línea\"")
 	# Fin del día en la cabaña: el resumen de la empresa.
 	get_tree().paused = false
 	for i in 300:
@@ -511,7 +513,7 @@ func _test_board_door_and_day_end() -> void:
 	var body: String = summary._body.text
 	check(not GameState.day_running and summary.visible and body.contains(tr("LINE_MACKEREL")) and body.contains(tr("LINE_HERRING")),
 		"dormir en la cabaña termina el día y el resumen dice cómo le fue a cada línea")
-	check(body.contains(tr("SUMMARY_PLANT_SLOW_NO_OPERATOR") % tr("ST_GUTTING")) or body.contains("ST_"),
+	check(body.contains(tr("SUMMARY_PLANT_SLOW_NO_OPERATOR") % tr("ST_GUTTING")),
 		"y qué la frenó: el eviscerado, que no tiene operario")
 	var last: Dictionary = GameState.history[GameState.history.size() - 1]
 	check(str(last.get("place", "")) == GameState.PLANT_ID and float(last.get("sales", -1.0)) >= 0.0,
@@ -588,7 +590,14 @@ func _test_transition() -> void:
 	check(last7.size() == 7 and is_equal_approx(GameState.shop_remittance("local_esperanza"), expected),
 		"la remesa es la mitad del promedio de los últimos 7 días abiertos (%s)" % GameState.format_money(expected))
 	var before_buy := GameState.money
-	(finca_menu.find_child("Buy", true, false) as Button).pressed.emit()
+	var buy_button := finca_menu.find_child("Buy", true, false) as Button
+	check(finca_menu._first_focus == finca_menu.find_child("Back", true, false) and finca_menu.focus_delay >= 0.5,
+		"la ventana de la finca abre con el foco en Volver y una pausa corta (dos \"Aceptar\" no la compran)")
+	buy_button.pressed.emit()
+	await get_tree().process_frame
+	check(not GameState.is_plant() and is_equal_approx(GameState.money, before_buy) and buy_button.text.begins_with(tr("FINCA_BUY_SURE").split("·")[0].strip_edges()),
+		"el primer clic en Comprar solo pregunta (%s)" % buy_button.text)
+	buy_button.pressed.emit()
 	await get_tree().process_frame
 	check(GameState.is_plant() and is_equal_approx(GameState.money, before_buy - GameState.plant_balance.finca_price + 100.0)
 		and GameState.missions_done.has("finca") and (GameState.company["shops"] as Dictionary).has("local_esperanza"),
@@ -618,7 +627,7 @@ func _test_act2_missions() -> void:
 	print("-- Fase 13: misiones del segundo acto")
 	var problems := []
 	var act2 := GameState.missions.filter(func(m: GoalData) -> bool: return m.act == 2)
-	var known := ["boxes_sold", "plant_operators", "plant_lines", "plant_upgrades_count"]
+	var known := ["boxes_sold", "plant_operators", "plant_line_crew", "plant_lines", "plant_upgrades_count"]
 	for m: GoalData in act2:
 		if m.kind == GoalData.Kind.STAT and not known.has(m.stat):
 			problems.append("estadística %s en %s" % [m.stat, m.id])
@@ -648,8 +657,8 @@ func _test_act2_missions() -> void:
 func _test_moderator_finca() -> void:
 	print("-- Fase 13: la finca en el modo moderador")
 	var finca := Moderator.PLACES.find(["finca", "plant"])
-	check(finca >= 0 and Moderator.place_name(finca) == tr("MOD_PLACE_FINCA") and Moderator.place_region(finca) == "norway",
-		"el moderador tiene la finca en su lista")
+	check(finca >= 0 and Moderator.place_name(finca) == tr("MOD_PLACE_FINCA") and Moderator.place_region(finca) == "plant",
+		"el moderador tiene la finca en su lista (sin temporadas de la calle)")
 	GameState.game_active = false
 	GameState.new_game()
 	Moderator.apply(finca, 20, 0, 5.0, true, true)
@@ -672,22 +681,24 @@ func _test_plant_menus_fit() -> void:
 	var old_size := root.size
 	var old_scale := root.content_scale_factor
 	root.size = Vector2i(1280, 800)
-	root.content_scale_factor = 1.2
 	var cut: Array[String] = []
-	for loc in ["es", "en"]:
-		TranslationServer.set_locale(loc)
-		site.open_board(0)
-		await _expect_fits(site.menus["board"], "tablero %s" % loc, cut)
-		site.open_menu("office")
-		await _expect_fits(site.menus["office"], "oficina %s" % loc, cut)
-		site.open_door(1)
-		await _expect_fits(site.menus["door"], "puerta %s" % loc, cut)
-		site.open_menu("finca")
-		await _expect_fits(site.menus["finca"], "finca %s" % loc, cut)
+	for scale in [1.2, 1.4]:
+		root.content_scale_factor = scale
+		for loc in ["es", "en"]:
+			TranslationServer.set_locale(loc)
+			var what := "%s %d %%" % [loc, roundi(scale * 100)]
+			site.open_board(0)
+			await _expect_fits(site.menus["board"], "tablero " + what, cut)
+			site.open_menu("office")
+			await _expect_fits(site.menus["office"], "oficina " + what, cut)
+			site.open_door(1)
+			await _expect_fits(site.menus["door"], "puerta " + what, cut)
+			site.open_menu("finca")
+			await _expect_fits(site.menus["finca"], "finca " + what, cut)
 	TranslationServer.set_locale("es")
 	root.size = old_size
 	root.content_scale_factor = old_scale
-	check(cut.is_empty(), "el tablero, la oficina, la puerta y la finca caben en la Steam Deck al 120 %% en los dos idiomas %s" % [cut])
+	check(cut.is_empty(), "el tablero, la oficina, la puerta y la finca caben en la Steam Deck al 120 y al 140 %% en los dos idiomas %s" % [cut])
 	await _close_finca(site)
 
 
@@ -708,4 +719,77 @@ func _expect_fits(node: Node, what: String, cut: Array[String]) -> void:
 		cut.append("%s: no se abrió" % what)
 	if node is GameMenu:
 		(node as GameMenu).close()
+
+
+## Revisión ronda 1 de la Fase 13: el borde de la finca, el local sin terminar al mudarse, "Equipo completo" por
+## línea, sin temporadas de la calle en la finca, el foco del tablero después de comprar y cuánto falta.
+func _test_review_round1() -> void:
+	print("-- Fase 13: revisión ronda 1")
+	var site := await _open_finca()
+	check(site.world_parts.has("bounds") and (site.world_parts["bounds"] as StaticBody3D).get_child_count() == 4,
+		"la finca tiene un borde que no deja salir caminando")
+	site.player.global_position = Vector3(0, -10, 0)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	check(site.player.global_position.distance_to(site.player_spawn) < 0.5, "si el jugador cae por debajo del piso, vuelve a la recepción")
+	# El foco del tablero: abre en el primer botón que se puede usar y, al contratar el corte (después viene la máquina,
+	# sin botón), queda en un botón de la lista y no en Cerrar.
+	var p := GameState.plant
+	for st in p.lines[0].stations:
+		st.learned = not st.machine
+	GameState.money = 5000.0
+	site.open_board(0)
+	await get_tree().process_frame
+	var board: PlantBoardMenu = site.menus["board"]
+	check(board._first_focus != null and board._first_focus.name == "Hire0", "el tablero abre con el foco en el primer botón que se puede usar (%s)" % (board._first_focus.name if board._first_focus else "nada"))
+	(board.find_child("Hire2", true, false) as Button).pressed.emit()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var focus := get_viewport().gui_get_focus_owner()
+	check(focus != null and focus is Button and focus.name != "Close" and not (focus as Button).disabled,
+		"después de contratar el corte el foco queda en otro botón de compra (%s), no en Cerrar" % (focus.name if focus else "nada"))
+	GameState.money = 1.0
+	board.refresh()
+	var poor := board.find_child("Upgrade_value", true, false) as Button
+	check(poor.disabled and poor.text.contains(GameState.format_money(p.upgrade_cost(0, "value") - 1.0)),
+		"sin plata, el botón dice cuánto falta (%s)" % poor.text)
+	board.close()
+	# Sin temporadas de la calle en la finca (el skrei es del mayorista de la calle de Noruega).
+	GameState.day = 9
+	check(GameState.active_season() == null and GameState.active_season(9, "norway") != null,
+		"en la finca no hay temporada de la calle, aunque en la calle de Noruega sea el skrei")
+	await _close_finca(site)
+	# "Equipo completo" es una línea entera: dos operarios en cada línea no la cumplen.
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.enter_plant_directly()
+	GameState.money = 50000.0
+	GameState.plant.open_line(1)
+	for li in [0, 1]:
+		for st in GameState.plant.lines[li].stations:
+			st.learned = not st.machine
+		GameState.hire_operator(li, 0)
+		GameState.hire_operator(li, 1)
+	check(GameState.plant.operators_total() == 4 and not GameState.missions_done.has("plant_crew"),
+		"con dos operarios en cada línea no se cumple \"Equipo completo\"")
+	GameState.hire_operator(0, 2)
+	GameState.hire_operator(0, 4)
+	check(GameState.missions_done.has("plant_crew"), "con la línea 1 completa, sí")
+	# Un local de pescadería comprado y sin terminar se vende al mudarse (al 90 %).
+	_setup_act1_with_shop(5000.0)
+	var plaza := GameState.get_local("local_plaza")
+	var pp := GameState.get_property("local_plaza")
+	pp["owned"] = true
+	pp["completed"] = false
+	var expected := snappedf(plaza.price * GameState.balance.ready_resale_fraction, 0.01)
+	var before := GameState.money
+	check(is_equal_approx(GameState.unfinished_shops_value(), expected), "la finca avisa que el local sin terminar se vende al mudarse")
+	GameState.buy_finca()
+	check(not GameState.owns_local("local_plaza") and not (GameState.company["shops"] as Dictionary).has("local_plaza")
+		and is_equal_approx(GameState.money, before - GameState.plant_balance.finca_price + expected + 100.0),
+		"al mudarse se vende el local sin terminar por %s" % GameState.format_money(expected))
+	GameState.new_game()
+	# "Una nueva vida" es la última misión del primer acto (después de las de contar).
+	var act1 := GameState.missions.filter(func(m: GoalData) -> bool: return m.act == 1)
+	check(act1.back().id == "finca", "la misión de la finca es la última del primer acto (%s)" % act1.back().id)
 
