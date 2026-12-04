@@ -102,6 +102,24 @@ primer acto a todos (a 4 s por pescado ya dura unas 10 horas); lo que queda es u
 ("Ritmo tranquilo", `docs/IDEAS_DESPUES.md`, que se vuelve a mirar en la Fase 22 con los aspectos de accesibilidad) y la
 prueba con personas de `docs/PRUEBAS_JUGADORES.md` (la novata simulada es más lenta que una persona que aprende).
 
+### Aspecto 4, segundo acto: antes y después (la novata simulada, 90 días en la finca)
+
+Misma novata (12 s por cada movimiento a mano, reserva ×2), desde la partida del día 56 con la finca recién comprada.
+"Antes" es el código de la Fase 17; la primera vuelta tenía D-326 (flota y exportadora más baratas), y la tercera,
+además, las metas de cajas (D-334) y el registro que cuenta las rutas. La segunda vuelta solo corrió el primer acto.
+
+| Vuelta | Jugado | Tramos de más de 20 min | De más de 30 min (suman), sin contar lo que sigue al final | El más largo | Novedades | La flota | La exportadora | Rutas | El final |
+|---|---|---|---|---|---|---|---|---|---|
+| Antes (Fase 17) | 17:16 h (día 147) | 11 | 9 (832 min) | 206 min (de la flota a la exportadora) | 64 | 11:49 h | 15:15 h | — (no las pedía) | 16:46 h (día 137) |
+| 1 (cortada en el día 122) | 12:28 h | 8 | 7 (504 min hasta el corte) | 106 min (y sigue) | 64 | 10:43 h (día 113) | — | — | no llegó al día 122 |
+| **3** | **17:16 h (día 147)** | **13** | **9 (585 min)** | **133 min (de la ruta 2 a la 3)** | **81** | **8:48 h (día 103)** | **11:28 h (día 117)** | **días 118, 124 y 136** | **15:02 h (día 136)** |
+
+**Qué se ganó**: hasta la hora 9 (línea 8, flota) los tramos son de 30 a 56 minutos en vez de 62 a 77; la exportadora
+llega casi 4 horas antes; el tramo más largo baja de 206 a 133 minutos; las novedades suben de 64 a 81; ningún atasco,
+ningún error. **La meta no se cumple**: al final quedan tres tramos de unas 2 horas (la exportadora, $9 M; la segunda
+ruta, $6 M; la tercera, $9 M) en los que la novata solo junta plata. Ningún bloqueo por dinero: en la curva de la plata (un punto cada uno o dos días) lo
+menos es $366, el día 60. Lo que sigue lo decide el jurado de economía (abajo).
+
 ### Para no romper la Fase 18 (aspectos 1 y 2), con el código de esta fase
 
 | Medición | Fase 18 | Fase 19 |
