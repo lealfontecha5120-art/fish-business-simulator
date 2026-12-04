@@ -282,16 +282,19 @@ func _on_hire(si: int) -> void:
 
 
 func _on_upgrade(kind: String) -> void:
+	# Revisión ronda 3: al comprar el último nivel el botón se va; el foco pasa al que quedó en su lugar.
+	var old_index := _order.find("Upgrade_" + kind)
 	if GameState.buy_plant_upgrade(line, kind):
 		Audio.play("coins", -4.0)
 		_message.text = "%s: %s" % [upgrade_name(line, kind), _stat_text(kind, GameState.plant.upgrade_stat(line, kind, GameState.plant.level(line, kind)))]
 	refresh()
-	_keep_focus("Upgrade_" + kind)
+	_keep_focus("Upgrade_" + kind, old_index)
 
 
 func _on_trucks() -> void:
+	var old_index := _order.find("Upgrade_trucks")
 	if GameState.buy_trucks():
 		Audio.play("coins", -4.0)
 		_message.text = "%s: %.1f×" % [tr("UPG_TRUCKS"), GameState.plant.truck_speed()]
 	refresh()
-	_keep_focus("Upgrade_trucks")
+	_keep_focus("Upgrade_trucks", old_index)

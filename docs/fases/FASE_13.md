@@ -487,6 +487,19 @@ corrigió (D-283):
   de la finca (primer acto, local sin terminar y la pregunta hecha) en la Steam Deck al 140 % en los dos idiomas, y
   el ícono del cuarto frío lleno.
 
+**Ronda 3: pasó** (sin altos ni medios; las baterías en verde, el robot sin errores, y probado con teclas y botones
+de mando de verdad y con mutaciones: quitar cada corrección hace fallar su prueba). Los cuatro bajos se
+corrigieron igual:
+- Después de comprar la finca, el foco quedaba en "Ver la finca", que ya estaba escondido: ahora, después de la
+  pausa corta (de verdad: el foco se da al terminar), va a "Siguiente día".
+- Abrir y cerrar la ventana de la finca sin comprar volvía la elección de mañana a la pescadería: ahora solo cambia
+  si se compró.
+- En el tablero, al comprar el último nivel de una mejora (o de los camiones), el foco saltaba arriba de todo: ahora
+  queda en el botón que ocupó su lugar, como al contratar.
+- Las pruebas usan la tecla Tab de verdad en el resumen de la noche de la compra (todavía en la escena de Colombia)
+  y en el primer acto (ahí sí abre el mapa), esperan la pausa antes de abrir y cerrar la ventana de la finca, y
+  miran dónde queda el foco después de comprar.
+
 ### Pendiente
 - Medir los FPS de la finca en el PC y en la Steam Deck (la Prueba de rendimiento suma la planta en la Fase 14,
   con MultiMesh, D-279). En el servidor, la finca con las dos líneas andando no pasa de unos 950 nodos.
