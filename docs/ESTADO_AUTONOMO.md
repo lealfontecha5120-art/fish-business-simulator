@@ -34,14 +34,25 @@
 6. Paso 8: `docs/beta/PROBLEMAS.md`, `docs/IDEAS_DESPUES.md`, la línea base y el cierre.
 
 ## Siguiente paso
-**Fase 17, Paso 4**: las corridas largas de los seis perfiles (los dos actos) corren desde una copia del commit del
-Paso 3, con `perfiles_largo/correr.sh` (en la carpeta temporal de la sesión: 12 corridas, de a 3). Si la sesión se
-cortó antes de que terminaran, se vuelven a lanzar así, desde una copia limpia de `fase-17`:
-`godot --headless --fixed-fps 60 --path . res://tests/bot_campaign.tscn -- 120 0 7 <robot.md> 4 seguir perfil=<id>
-registro=docs/beta/perfiles/<id>_acto1.md` y `godot --headless --path . res://tests/bot_tycoon.tscn -- 90 <robot.md> 8
-perfil=<id> registro=docs/beta/perfiles/<id>_acto2.md` (100 días para el completista), con un `XDG_DATA_HOME` propio
-para cada una. Cuando terminen: copiar los registros a `docs/beta/perfiles/`, resumirlos en FASE_17 (Paso 4) y seguir
-con el Paso 5 (la revisión visual, que puede ir mientras corren).
+Corren a la vez (en la carpeta temporal de la sesión; si la sesión se cortó, se pierden y se vuelven a lanzar):
+1. **Paso 4, los dos actos con los seis perfiles**: 12 corridas de a 3, desde una copia del commit del Paso 3. Para
+   relanzarlas, desde una copia limpia de `fase-17`: `godot --headless --fixed-fps 60 --path . res://tests/bot_campaign.tscn
+   -- 120 0 7 <robot.md> 4 seguir perfil=<id> registro=docs/beta/perfiles/<id>_acto1.md` y `godot --headless --path .
+   res://tests/bot_tycoon.tscn -- 90 <robot.md> 8 perfil=<id> registro=docs/beta/perfiles/<id>_acto2.md` (100 días el
+   completista), cada una con su `XDG_DATA_HOME`. Unas 2 a 3 horas cada una.
+2. **Paso 5, las capturas de la revisión visual**: las herramientas `tests/capture_*.tscn` y `tests/capturar_*.tscn`
+   con `xvfb-run`, `--resolution 1920x1080` o `1280x800` y las variables `captura_idioma=es|en` y
+   `captura_interfaz=1.0|1.2`. Las de más texto (menús, calle, pescadería, empresa, final, mando, demo, primera hora)
+   en las 8 combinaciones; las demás en la de la Steam Deck (1280×800, inglés, 120 %) y en la base (1920×1080,
+   español, 100 %). Después: hojas de contacto y mirarlas una por una; lo que se vea mal va a `docs/beta/PROBLEMAS.md`.
+3. **Paso 6, las 140 decisiones**: cinco revisores (D-171 a 198, 199 a 226, 227 a 254, 255 a 282 y 283 a 310) dejan
+   una tabla `| ID | Veredicto | Evidencia | Nota |` por tanda. Después se aplica a `docs/DECISIONES.md`: el estado
+   de cada una pasa a "Revisada por Claude (Fase 17): <evidencia>" o "Reemplazada por D-xxx"; las que haya que
+   revertir van a `docs/beta/PROBLEMAS.md` con su arreglo.
+4. **La Fase 16, revisión ronda 2**: si encuentra algo, se arregla en `fase-16` y se une a `fase-17`.
+
+Después: el Paso 7 (el jurado de cinco papeles sobre las capturas y los registros) y el Paso 8 (`docs/beta/PROBLEMAS.md`,
+`docs/IDEAS_DESPUES.md`, la línea base y el cierre de la fase).
 
 ## Cómo se corre todo (para la próxima sesión)
 - Pruebas: `godot --headless --path . --import` (después de clases o textos nuevos) y
