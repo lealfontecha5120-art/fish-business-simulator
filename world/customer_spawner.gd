@@ -188,6 +188,10 @@ func price_tolerance_bonus() -> float:
 	return 1.0
 
 
+## Los tipos de cliente que se explican la primera vez que llegan (HINT_CTYPE_<ID> en translations/textos.csv).
+const NEW_TYPE_HINTS := ["sancocho", "semanal", "regateador", "exigente", "turista", "restaurantero"]
+
+
 func add_to_queue(c: Customer, order: FishOrder, quantity := 1) -> void:
 	var patience := GameState.balance.customer_patience_seconds
 	if c.ctype:
@@ -197,6 +201,10 @@ func add_to_queue(c: Customer, order: FishOrder, quantity := 1) -> void:
 	patience *= 1.0 + GameState.balance.patience_per_person_ahead * queue.size()
 	c.join_queue(order, quantity, patience)
 	queue.append(c)
+	# Fase 19 (jurado, jugador nuevo): la primera vez que llega cada tipo de cliente, qué quiere (antes su nombre solo
+	# lo veía el registro de los robots). Solo en las primeras semanas: las partidas viejas no se llenan de avisos.
+	if c.ctype and NEW_TYPE_HINTS.has(c.ctype.id) and GameState.day <= 20:
+		GameState.hint_once("ctype_" + c.ctype.id)
 	_update_queue_targets()
 
 

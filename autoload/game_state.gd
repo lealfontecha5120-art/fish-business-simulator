@@ -807,7 +807,8 @@ func on_too_expensive(species_id: String) -> void:
 	if limit <= 0 or n <= limit:
 		change_reputation(balance.rep_too_expensive)
 		stats["too_expensive_rep"] = float(stats.get("too_expensive_rep", 0.0)) - balance.rep_too_expensive
-	if n == limit and get_species(species_id):
+	# Solo si de verdad está por encima del precio de la zona (un cliente que paga poco no es un precio caro).
+	if n == limit and get_species(species_id) and get_sell_price(species_id) > get_reference_price(species_id) + 0.001:
 		report(tr("NOTICE_PRICE_TOO_HIGH") % [tr(get_species(species_id).name_key), n,
 			format_money(get_sell_price(species_id)), format_money(get_reference_price(species_id))])
 

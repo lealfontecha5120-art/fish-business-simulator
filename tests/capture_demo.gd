@@ -19,6 +19,7 @@ func _ready() -> void:
 	for step in GameState.tutorial:
 		GameState.tutorial[step] = true
 	GameState.hints_seen.assign(GameState.HINT_IDS)
+	GameState.hints_seen.append_array(CustomerSpawner.NEW_TYPE_HINTS.map(func(t: String) -> String: return "ctype_" + t))
 	GameState.reputation = 4.6
 	GameState.money = 214.30
 	GameState.lifetime["served"] = 122

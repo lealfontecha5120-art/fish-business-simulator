@@ -56,6 +56,16 @@ static func compute_sale(price_per_kg: float, max_price_per_kg: float, reference
 	return result
 
 
+## Fase 19: lo que vale el pescado que queda (al precio de la zona; el dañado no vale nada).
+static func stock_value(fish_list: Array) -> float:
+	var total := 0.0
+	for f in fish_list:
+		var fish := f as FishItem
+		if fish and fish.get_quality() != Quality.BAD:
+			total += fish.weight_kg * GameState.get_reference_price(fish.species.id)
+	return snappedf(total, 0.01)
+
+
 ## Escoge un índice al azar según pesos relativos.
 static func weighted_index(weights: Array) -> int:
 	var total := 0.0

@@ -584,6 +584,7 @@ func _collect_day_end(summary: Dictionary) -> void:
 		if inspection:
 			GameState.get_property(local_id)["messes"] = inspection.export_messes()
 		summary["leftover"] = shop_stock.get_fish().size()
+		summary["leftover_value"] = Economy.stock_value(shop_stock.get_fish())
 
 
 # --- Objetos -----------------------------------------------------------

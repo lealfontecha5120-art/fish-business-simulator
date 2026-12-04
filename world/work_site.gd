@@ -239,6 +239,8 @@ func _collect_day_end(summary: Dictionary) -> void:
 		on_board.queue_free()
 	GameState.cart_state = cart.export_state()
 	summary["leftover"] = cart.get_fish().size()
+	# Fase 19 (jurado, jugador nuevo): cuánto vale lo que quedó, para que un día "en rojo" se entienda.
+	summary["leftover_value"] = Economy.stock_value(cart.get_fish())
 
 
 # --- Pistas -------------------------------------------------------------

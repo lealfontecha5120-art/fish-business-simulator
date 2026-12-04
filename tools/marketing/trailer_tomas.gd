@@ -86,6 +86,7 @@ func _ready() -> void:
 	for step in GameState.tutorial:
 		GameState.tutorial[step] = true
 	GameState.hints_seen.assign(GameState.HINT_IDS)
+	GameState.hints_seen.append_array(CustomerSpawner.NEW_TYPE_HINTS.map(func(t: String) -> String: return "ctype_" + t))
 	GameState.weather = GameState.Weather.SUNNY
 	GameState.money = 2000.0
 	GameState.reputation = 4.8

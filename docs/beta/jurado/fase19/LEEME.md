@@ -8,5 +8,6 @@
 | `sensacion_ronda1.md` | Diseñador de sensación de juego | 3 de 5 (primer acto 3,5; segundo 3) |
 | `sensacion_ronda2.md` | Diseñador de sensación de juego (otro agente) | 3,5 de 5 |
 | `sensacion_ronda3.md` | Diseñador de sensación de juego (otro agente) | **4 de 5** (primer acto 4; segundo 4): meta del aspecto 3 cumplida |
+| `jugador_nuevo.md` | Jugador nuevo (primer acto, con los registros de los robots) | 3,5 de 5 (entender la primera hora 4,5; ganas de seguir yendo despacio 3) |
 
 Lo que se arregló entre rondas está en `docs/DECISIONES.md` (D-335 y D-337) y en `docs/fases/FASE_19.md`.

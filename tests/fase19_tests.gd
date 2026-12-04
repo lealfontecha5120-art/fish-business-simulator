@@ -16,6 +16,7 @@ func run() -> void:
 	await _test_patience_line()
 	_test_expensive_cap()
 	await _test_customer_types_by_day()
+	await _test_new_player_jury()
 	_test_mission_ladder()
 	_test_pacing_prices()
 	_test_final_needs_routes()
@@ -100,6 +101,7 @@ func _test_expensive_cap() -> void:
 	var notices: Array[String] = []
 	var grab := func(t: String) -> void: notices.append(t)
 	GameState.notify.connect(grab)
+	GameState.set_sell_price("mojarra", GameState.get_reference_price("mojarra") * 1.6)
 	for i in 10:
 		GameState.on_too_expensive("mojarra")
 	GameState.notify.disconnect(grab)
@@ -652,4 +654,46 @@ func _test_feel_jury() -> void:
 	check(hud._money.scale.x < 1.07 and hud._money.modulate != Color.WHITE, "y la plata del HUD casi no salta, pero sí se pone dorada")
 	Settings.set_value("reduce_motion", before)
 	await _close_site(site)
+	GameState.new_game()
+
+
+## Lo que pidió el jurado "jugador nuevo" (simulado): la primera vez que llega cada tipo de cliente se explica qué quiere,
+## el resumen dice cuánto vale el pescado que quedó y el aviso de precio caro solo sale si está por encima del de la zona.
+func _test_new_player_jury() -> void:
+	print("-- Fase 19: lo que pidió el jurado jugador nuevo")
+	var missing: Array = CustomerSpawner.NEW_TYPE_HINTS.filter(func(t: String) -> bool:
+		var key := "HINT_CTYPE_" + t.to_upper()
+		return tr(key) == key)
+	check(missing.is_empty(), "cada tipo de cliente nuevo tiene su explicación (%s)" % [missing])
+	var site := await _open_site("barrio")
+	GameState.day = 4
+	GameState.hints_seen.clear()
+	var c: Customer = site.spawner.spawn_passerby(true, "regateador")
+	site.spawner.add_to_queue(c, FishOrder.new("mojarra", FishOrder.Prep.WHOLE))
+	check(GameState.hints_seen.has("ctype_regateador"), "la primera vez que llega el regateador, se explica qué quiere")
+	var c2: Customer = site.spawner.spawn_passerby(true, "habitual")
+	site.spawner.add_to_queue(c2, FishOrder.new("mojarra", FishOrder.Prep.WHOLE))
+	check(not GameState.hints_seen.has("ctype_habitual"), "la vecina de siempre no necesita explicación")
+	GameState.day = 40
+	GameState.hints_seen.clear()
+	var c3: Customer = site.spawner.spawn_passerby(true, "turista")
+	site.spawner.add_to_queue(c3, FishOrder.new("mojarra", FishOrder.Prep.WHOLE))
+	check(not GameState.hints_seen.has("ctype_turista"), "en una partida avanzada (día 40) no se llena de explicaciones")
+	# Lo que vale lo que quedó.
+	site.cart.buy_fish(GameState.get_species("mojarra"))
+	var fish: FishItem = site.cart.get_fish()[0]
+	var value := Economy.stock_value(site.cart.get_fish())
+	check(is_equal_approx(value, snappedf(fish.weight_kg * GameState.get_reference_price("mojarra"), 0.01)),
+		"el pescado que quedó vale su peso al precio de la zona (%s)" % GameState.format_money(value))
+	await _close_site(site)
+	# El aviso de precio caro: no sale si el precio es el de la zona.
+	GameState.new_game()
+	GameState.start_day()
+	var notices: Array[String] = []
+	var grab := func(t: String) -> void: notices.append(t)
+	GameState.notify.connect(grab)
+	for i in 4:
+		GameState.on_too_expensive("mojarra")
+	GameState.notify.disconnect(grab)
+	check(notices.is_empty(), "con el precio de la zona, no sale el aviso de \"caro\" (el cliente pagaba poco)")
 	GameState.new_game()

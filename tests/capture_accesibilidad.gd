@@ -19,6 +19,7 @@ func _ready() -> void:
 	for step in GameState.tutorial:
 		GameState.tutorial[step] = true
 	GameState.hints_seen.assign(GameState.HINT_IDS)
+	GameState.hints_seen.append_array(CustomerSpawner.NEW_TYPE_HINTS.map(func(t: String) -> String: return "ctype_" + t))
 	var site: WorkSite = load(GameState.get_zone("barrio").scene_path).instantiate()
 	site.change_scene_on_zone_change = false
 	site.autosave = false

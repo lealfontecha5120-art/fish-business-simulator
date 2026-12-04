@@ -254,6 +254,9 @@ func show_summary(s: Dictionary) -> void:
 	if s["discarded"] > 0:
 		lines.append(tr("SUMMARY_DISCARDED") % s["discarded"])
 	lines.append(tr("SUMMARY_LEFTOVER_SHOP" if s.get("activity_mode", "") == "shop" else "SUMMARY_LEFTOVER") % s.get("leftover", 0))
+	# Fase 19 (jurado, jugador nuevo): un día "en rojo" con pescado guardado no es plata perdida.
+	if int(s.get("leftover", 0)) > 0 and float(s.get("leftover_value", 0.0)) >= 0.01:
+		lines.append(tr("SUMMARY_LEFTOVER_VALUE") % GameState.format_money(float(s["leftover_value"])))
 	lines.append(tr("SUMMARY_REPUTATION") % [s["reputation_start"], s["reputation"]])
 	var why := reputation_reason(s)
 	if why != "":
