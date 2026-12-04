@@ -443,13 +443,18 @@ func _on_camera_mode_changed(third_person: bool) -> void:
 
 ## Muestra un aviso arriba. `important`: una explicación o una celebración (dura más y no se acorta).
 ## `feedback`: responde a una tecla que se acaba de pulsar (sale de una vez).
-func show_toast(text: String, seconds := 2.0, important := false, feedback := false) -> void:
+## queue_if_blocked: una respuesta que no puede perderse (cómo volver de la vista desde arriba) espera a que termine
+## el aviso importante que está en pantalla, en vez de descartarse (revisión ronda 3 de la Fase 14).
+func show_toast(text: String, seconds := 2.0, important := false, feedback := false, queue_if_blocked := false) -> void:
 	var entry := {"text": text, "seconds": seconds, "important": important, "feedback": feedback}
 	if _toast_time_left <= 0.0:
 		_display_toast(entry)
 		return
 	if feedback:
 		if bool(_toast_current.get("important", false)):
+			if queue_if_blocked and text != str(_toast_current.get("text", "")) \
+					and not _toast_queue.any(func(t: Dictionary) -> bool: return t.text == text):
+				_toast_queue.push_front(entry)
 			return
 		# El aviso que se estaba leyendo vuelve a la fila si no alcanzó a leerse.
 		if not bool(_toast_current.get("feedback", false)) and _toast_shown_for < _read_seconds(_toast_current):
@@ -514,6 +519,23 @@ func _age_captions(delta: float) -> void:
 ## Deja la pantalla sin avisos ni avisos en fila (al empezar el día, pruebas y capturas). Una explicación
 ## que no alcanzó a salir vuelve a poder salir después, cuando aplique (revisión 2: salía en la mañana,
 ## fuera de contexto).
+## Quita un aviso que ya no hace falta (en pantalla o en la fila) sin tocar los demás: si estaba en pantalla, sale el
+## siguiente de la fila (revisión ronda 3 de la Fase 14: al volver de la vista desde arriba se borraban todos).
+func dismiss_toast(text: String) -> void:
+	for i in range(_toast_queue.size() - 1, -1, -1):
+		if str(_toast_queue[i].text) == text:
+			_toast_queue.remove_at(i)
+	if str(_toast_current.get("text", "")) != text:
+		return
+	if _toast_queue.is_empty():
+		_toast_current = {}
+		_toast_time_left = 0.0
+		_toast.visible = false
+		_toast_card.visible = false
+	else:
+		_display_toast(_toast_queue.pop_front())
+
+
 func clear_toasts() -> void:
 	for t: Dictionary in _toast_queue:
 		GameState.forget_hint_text(str(t.text))

@@ -174,9 +174,10 @@ func _set_top_view(on: bool) -> void:
 		top_camera.fov = 60.0
 	if on:
 		# Cómo volver (revisión ronda 1: nada lo decía y con el mando la cruceta arriba la activa sin querer).
-		# Revisión ronda 2: sale de inmediato (no espera detrás de otros avisos).
+		# Revisión ronda 2: sale de inmediato (no espera detrás de otros avisos). Ronda 3: si hay uno importante en
+		# pantalla, sale justo después (no se pierde). El HUD pone la tecla o el botón al mostrarlo.
 		if hud:
-			hud.show_toast(Settings.key_text(tr("TOP_VIEW_HINT")), 6.0, false, true)
+			hud.show_toast(tr("TOP_VIEW_HINT"), 6.0, false, true, true)
 		# Sin los techos: desde arriba se ven las líneas por dentro (revisión de las capturas de la Fase 14).
 		for roof in find_children("Roof*", "GreyboxBlock", true, false):
 			var mi := (roof as GreyboxBlock).get_mesh_instance()
@@ -191,9 +192,9 @@ func _set_top_view(on: bool) -> void:
 		top_camera.current = false
 		player.input_enabled = true
 		player.use_own_camera()
-		# El aviso de cómo volver ya no hace falta.
-		if hud and str(hud._toast_current.get("text", "")) == Settings.key_text(tr("TOP_VIEW_HINT")):
-			hud.clear_toasts()
+		# El aviso de cómo volver ya no hace falta; los demás avisos siguen en su fila.
+		if hud:
+			hud.dismiss_toast(tr("TOP_VIEW_HINT"))
 
 
 func _physics_process(delta: float) -> void:

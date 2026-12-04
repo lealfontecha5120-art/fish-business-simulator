@@ -88,8 +88,6 @@ func _ready() -> void:
 	get_tree().quit()
 
 
-## De qué se componen las llamadas de dibujo de esta vista: superficies a la vista y con sombra, por tipo de pieza
-## (el nombre del padre y el de la pieza, sin números).
 ## Una fila de la tabla: el promedio de 30 cuadros después de dejar asentar la vista 20.
 func _measure_row(label: String) -> String:
 	var draws := 0.0
@@ -107,6 +105,8 @@ func _measure_row(label: String) -> String:
 	return "%s | %d | %d | %d | %.2f" % [label, roundi(draws / 30.0), roundi(objects / 30.0), roundi(prims / 30.0), proc / 30.0]
 
 
+## De qué se componen las llamadas de dibujo de esta vista: superficies a la vista y con sombra, por tipo de pieza
+## (el nombre del padre y el de la pieza, sin números).
 func _breakdown(cam: Camera3D) -> String:
 	var planes := cam.get_frustum()
 	var shadow_distance: float = Settings.SHADOW_DISTANCE_BY_QUALITY[int(Settings.get_value("quality"))]
