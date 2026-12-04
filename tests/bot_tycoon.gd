@@ -354,6 +354,7 @@ func _on_day_ended(summary: Dictionary) -> void:
 			"operators": GameState.plant.operators_total()})
 		if _first_sale < 0.0 and float(summary.get("plant_sales", 0.0)) > 0.0:
 			_first_sale = _play_seconds
+		_write_outputs()
 		# La partida de la noche (versión 2) se lee de nuevo: tiene que seguir siendo la misma finca.
 		var saved := SaveGame.read()
 		if int(saved.get("version", 0)) != GameState.SAVE_VERSION or int(saved.get("act", 0)) != 2:
@@ -442,6 +443,15 @@ func _on_day_ended(summary: Dictionary) -> void:
 func _finish() -> void:
 	_done = true
 	Engine.time_scale = 1.0
+	var lines := _write_outputs()
+	print("\n".join(lines))
+	print("ROBOT_TYCOON %s" % ("OK" if _errors.is_empty() and _first_box >= 0.0 else "FALLO"))
+	get_tree().quit(0 if _errors.is_empty() and _first_box >= 0.0 else 1)
+
+
+## Escribe el registro del perfil y el informe del robot. Fase 17: también cada noche en la finca, para que una corrida
+## larga cortada por el tiempo deje escrito lo jugado hasta ahí.
+func _write_outputs() -> PackedStringArray:
 	if registro:
 		registro.write(PackedStringArray(["- Segundo acto: primera caja a los %s s de la finca, la línea 2 %s, final %s; al terminar, etapa %d con %d líneas." % [
 			"%d" % roundi(_first_box) if _first_box >= 0.0 else "—", "a los %d min" % roundi(_line2 / 60.0) if _line2 >= 0.0 else "no se abrió",
@@ -497,6 +507,4 @@ func _finish() -> void:
 	if file:
 		file.store_string("\n".join(lines) + "\n")
 		file.close()
-	print("\n".join(lines))
-	print("ROBOT_TYCOON %s" % ("OK" if _errors.is_empty() and _first_box >= 0.0 else "FALLO"))
-	get_tree().quit(0 if _errors.is_empty() and _first_box >= 0.0 else 1)
+	return lines

@@ -4,7 +4,8 @@
 > próxima sesión lo lee en la rama `fase-N` con el N más alto y sigue exactamente desde "Siguiente paso".
 
 ## Dónde va
-- **Fase y paso**: Fase 17 (beta congelada y auditoría): Pasos 0 a 3 y 6 hechos; los Pasos 4 y 5 (corridas largas y capturas) están corriendo o a medias.
+- **Fase y paso**: Fase 17 (beta congelada y auditoría): Pasos 0 a 3 y 6 hechos; del Paso 4, el primer acto con los
+  seis perfiles está hecho y el segundo acto corre; los Pasos 5 (capturas) y 7 (jurado) están a medias.
 - **Ojo**: otra sesión de Claude subió a `fase-17` el estilo caricatura de los pescados (commit `c09d6b3`, ahora el
   Paso 1, D-312). Se unió con este trabajo (merge, sin forzar nada). Antes de subir, siempre `git fetch` y, si la
   rama remota avanzó, `git merge origin/fase-N` (nunca `push --force`).
@@ -15,6 +16,9 @@
   Si la ronda 3 encuentra algo, se corrige en `fase-16` y se une con `git merge fase-16`; si queda algo medio sin
   arreglar después de la ronda 3, se anota por qué y se sigue (regla de las 3 vueltas). Cuando cierre, la hoja de ruta
   marca la 16 con ✅.
+- **Una pausa**: la sesión llegó al límite de uso y la máquina se reinició hacia las 15:13 (hora del servidor): se
+  perdieron las corridas del segundo acto y parte de las capturas, y se relanzaron. Lo que corre en segundo plano vive
+  en la carpeta temporal de la sesión: si se corta otra vez, se relanza con los comandos de "Siguiente paso".
 
 ## Hecho
 - Fase 16: Pasos 1 a 7, la ronda 1 de la revisión con sus arreglos y la partida completa del segundo acto con el
@@ -26,39 +30,46 @@
   de que cargan las 21 partidas de las Fases 10 a 16.
 - Fase 17, Paso 3: los seis perfiles (`tests/perfiles.gd`) y su registro (`tests/registro_perfil.gd`) en los tres
   robots; la primera hora de cuatro perfiles en `docs/beta/perfiles/primera_hora/`.
+- Fase 17, Paso 4 (primer acto): los seis perfiles jugaron el primer acto (120 días; el completista hasta Noruega);
+  sus registros están en `docs/beta/perfiles/` (con un `LEEME.md` que dice cómo leerlos) y lo que muestran, en
+  `docs/beta/notas/perfiles.md`. Lo más grave: **el pozo de la reputación** (quien va a 8 s por pescado y se equivoca un
+  poco pierde el 15–20 % de los clientes, la reputación le baja a 1,2–1,6 y nunca llega a la reputación 3 que pide el
+  local) y **la plata negativa sin salida**.
+- El robot del segundo acto (`tests/bot_tycoon.gd`) ahora escribe su registro y su informe cada noche.
 - Fase 17, Paso 6: las 140 decisiones revisadas (`docs/beta/decisiones/`; ninguna "por aprobar" en DECISIONES.md).
 - Notas de trabajo para la lista de problemas, en `docs/beta/notas/`: lo que vi en las capturas (`revision_visual.md`),
-  lo que muestran los perfiles (`perfiles.md`; lo más grave: la plata puede quedar negativa y sin salida, y la novata
-  cae en un pozo de reputación 0) y lo que dejaron las decisiones (`decisiones.md`).
+  lo que muestran los perfiles (`perfiles.md`) y lo que dejaron las decisiones (`decisiones.md`).
+- Línea base del sonido medida (sin subir todavía; va en `FASE_17.md` con el Paso 8): ningún recorte en los 56 efectos
+  ni en la música; la música de juego va de −20,9 a −18,1 LUFS (2,8 LU; la meta de la Fase 21 es ±1); Semana Santa y
+  el ruido de la banda de la finca dan un saltito al dar la vuelta.
 
 ## Falta (Fase 17)
-1. Paso 3: los seis perfiles de jugador sintético sobre `tests/bot_primera_hora`, `bot_campaign` y `bot_tycoon`.
-2. Paso 4: los dos actos con los seis perfiles, en segundo plano.
-3. Paso 5: la revisión visual completa (1920×1080 y 1280×800, español e inglés, texto al 100 y al 120 %).
-4. Paso 6: las 140 decisiones "por aprobar" (D-171 a D-310).
-5. Paso 7: el jurado (jugador nuevo, reseñador de Steam, accesibilidad, traductor de inglés, economía).
-6. Paso 8: `docs/beta/PROBLEMAS.md`, `docs/IDEAS_DESPUES.md`, la línea base y el cierre.
+1. Paso 4: el segundo acto con los seis perfiles (corriendo).
+2. Paso 5: la revisión visual completa (hechas y revisadas las de 1280×800 en inglés y en español al 120 %; faltan las
+   de 1920×1080 y las de una sola combinación).
+3. Paso 7: el jurado (jugador nuevo, reseñador de Steam, accesibilidad, traductor de inglés, economía), corriendo.
+4. Paso 8: `docs/beta/PROBLEMAS.md`, `docs/IDEAS_DESPUES.md`, la línea base y el cierre.
 
 ## Siguiente paso
 Corren a la vez (en la carpeta temporal de la sesión; si la sesión se cortó, se pierden y se vuelven a lanzar):
-1. **Paso 4, los dos actos con los seis perfiles**: 12 corridas de a 3, desde una copia del commit del Paso 3. Para
-   relanzarlas, desde una copia limpia de `fase-17`: `godot --headless --fixed-fps 60 --path . res://tests/bot_campaign.tscn
-   -- 120 0 7 <robot.md> 4 seguir perfil=<id> registro=docs/beta/perfiles/<id>_acto1.md` y `godot --headless --path .
-   res://tests/bot_tycoon.tscn -- 90 <robot.md> 8 perfil=<id> registro=docs/beta/perfiles/<id>_acto2.md` (100 días el
-   completista), cada una con su `XDG_DATA_HOME`. Unas 2 a 3 horas cada una.
+1. **Paso 4, el segundo acto con los seis perfiles**: desde una copia limpia de `fase-17`, para cada perfil
+   `godot --headless --path . res://tests/bot_tycoon.tscn -- 90 <robot.md> 8 perfil=<id> registro=<registro.md>` (100
+   días el completista), cada una con su `XDG_DATA_HOME`, de a 3 (unas 2 a 3 horas cada una). Los registros van a
+   `docs/beta/perfiles/<id>_acto2.md` y `<id>_acto2_robot.md`.
 2. **Paso 5, las capturas de la revisión visual**: las herramientas `tests/capture_*.tscn` y `tests/capturar_*.tscn`
    con `xvfb-run`, `--resolution 1920x1080` o `1280x800` y las variables `captura_idioma=es|en` y
    `captura_interfaz=1.0|1.2`. Las de más texto (menús, calle, pescadería, empresa, final, mando, demo, primera hora)
    en las 8 combinaciones; las demás en la de la Steam Deck (1280×800, inglés, 120 %) y en la base (1920×1080,
-   español, 100 %). Después: hojas de contacto y mirarlas una por una; lo que se vea mal va a `docs/beta/PROBLEMAS.md`.
-3. **Paso 6, las 140 decisiones**: cinco revisores (D-171 a 198, 199 a 226, 227 a 254, 255 a 282 y 283 a 310) dejan
-   una tabla `| ID | Veredicto | Evidencia | Nota |` por tanda. Después se aplica a `docs/DECISIONES.md`: el estado
-   de cada una pasa a "Revisada por Claude (Fase 17): <evidencia>" o "Reemplazada por D-xxx"; las que haya que
-   revertir van a `docs/beta/PROBLEMAS.md` con su arreglo.
-4. **La Fase 16, revisión ronda 2**: si encuentra algo, se arregla en `fase-16` y se une a `fase-17`.
+   español, 100 %). Después: hojas de contacto y mirarlas una por una; lo que se vea mal va a
+   `docs/beta/notas/revision_visual.md` y a `docs/beta/PROBLEMAS.md`.
+3. **Paso 7, el jurado**: cinco revisores que no hicieron el trabajo, cada uno con su papel, sobre las capturas, los
+   registros de los perfiles y los textos; cada uno deja una tabla `| # | Gravedad | Frecuencia | Problema | Dónde |
+   Propuesta |`. Se guardan en `docs/beta/jurado/`.
+4. **La Fase 16, revisión ronda 3**: si encuentra algo, se arregla en `fase-16` y se une a `fase-17`.
 
-Después: el Paso 7 (el jurado de cinco papeles sobre las capturas y los registros) y el Paso 8 (`docs/beta/PROBLEMAS.md`,
-`docs/IDEAS_DESPUES.md`, la línea base y el cierre de la fase).
+Después: el Paso 8 (`docs/beta/PROBLEMAS.md` ordenado por gravedad × frecuencia con la fase que toma cada problema,
+`docs/IDEAS_DESPUES.md`, la línea base en `docs/fases/FASE_17.md` y el cierre: resumen para el dueño, hoja de ruta,
+este archivo y la rama `fase-18` desde `fase-17`).
 
 ## Cómo se corre todo (para la próxima sesión)
 - Pruebas: `godot --headless --path . --import` (después de clases o textos nuevos) y
