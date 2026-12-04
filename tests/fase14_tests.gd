@@ -22,6 +22,7 @@ func run() -> void:
 	await _test_scene_stages()
 	await _test_menus_fit()
 	await _test_full_plant_and_captures()
+	await _test_review_round1()
 
 
 func _plant() -> Plant:
@@ -335,18 +336,29 @@ func _test_scene_stages() -> void:
 		and site.line_views[2].door != null, "comprar la nave abre su portón y muestra sus dos líneas con su puerta")
 	get_tree().paused = false
 	site.go_to_line(1)
-	check(site.player.global_position.distance_to(site.line_views[1].to_global(Vector3(PlantLineView.BELT_X0 + 1.5, 0.2, 2.2))) < 0.5,
-		"Ir a la línea lleva al jugador frente al tablero de esa línea")
+	var to_board := site.line_views[1].board.global_position - site.player.global_position
+	var forward := -site.player.global_transform.basis.z
+	check(Vector2(to_board.x, to_board.z).length() < 2.0 and Vector2(forward.x, forward.z).normalized().dot(Vector2(to_board.x, to_board.z).normalized()) > 0.95,
+		"Ir a la línea deja al jugador frente al tablero de esa línea, mirándolo")
 	site.toggle_top_view()
 	check(site.top_view and site.top_camera.current and not site.player.input_enabled, "B: la vista desde arriba")
 	site.toggle_top_view()
 	check(not site.top_view and site.player.input_enabled, "otra vez B vuelve")
 	GameState.company["speed"] = 2
 	site.apply_game_speed()
-	check(is_equal_approx(Engine.time_scale, 2.0), "la velocidad ×2 apura la finca")
+	var p2 := GameState.plant
+	var first := p2.lines[0].stations[0]
+	first.operator = true
+	var progress_before := first.progress
+	for i in 10:
+		await get_tree().physics_frame
+	var gained := first.progress - progress_before
+	check(is_equal_approx(site.game_speed, 2.0) and is_equal_approx(GameState.time_speed, 2.0) and is_equal_approx(Engine.time_scale, 1.0),
+		"la velocidad ×2 apura la planta y el reloj, no todo el motor (la cámara, el jugador y los avisos siguen igual)")
+	check(gained > 0.0, "con ×2 la planta avanza")
 	site.queue_free()
 	await get_tree().process_frame
-	check(is_equal_approx(Engine.time_scale, 1.0), "al salir de la finca la velocidad vuelve a ×1")
+	check(is_equal_approx(GameState.time_speed, 1.0) and is_equal_approx(Engine.time_scale, 1.0), "al salir de la finca la velocidad vuelve a ×1")
 	GameState.new_game()
 
 
@@ -484,3 +496,127 @@ func _test_full_plant_and_captures() -> void:
 	var one_box := tr("SUMMARY_PLANT_LINE") % ["Línea 1", 1, 1, "$6.00"] + tr("OFFICE_LINE_ROW") % ["Línea 1", 1, "$6.00", 1]
 	check(not one_box.contains("1 cajas") and not one_box.contains("1 operarios"), "con una sola caja no dice \"1 cajas\" (%s)" % one_box)
 	GameState.new_game()
+
+
+## Revisión ronda 1 de la Fase 14: los grados vuelven al cargar; una partida de la Fase 13 tiene las máquinas de sus
+## líneas en la libreta; el camión con surtidor no pierde cajas al cargar; el día delegado paga la libreta (al 60 %);
+## la oficina al máximo no dice el nivel siguiente; los portones muestran su precio; la ayuda nombra la vista desde
+## arriba y al entrar dice cómo volver; los textos sin "%%" ni "1 cajas"; y el resumen de la noche con 8 líneas cabe
+## (o se desplaza) en la Steam Deck al 120 y 140 %.
+func _test_review_round1() -> void:
+	print("-- Fase 14: revisión ronda 1")
+	# Los grados de las bandejas y de las cajas vuelven al cargar.
+	var p := _plant()
+	p.stage = 2
+	p.lines[0].stations[1].queue.append({"id": 900, "fresh": 80.0, "bonus": 0.0, "grade": 2})
+	p.lines[0].cold.append({"base": 30.0, "fresh": 90.0, "grade": 1})
+	var q := Plant.from_dict(JSON.parse_string(JSON.stringify(p.to_dict())) as Dictionary, GameState.plant_balance, GameState.lines_data)
+	check(int(q.lines[0].stations[1].queue.back().get("grade", 0)) == 2 and int(q.lines[0].cold.back().get("grade", 0)) == 1,
+		"los grados (trofeo y de primera) vuelven al cargar")
+	# Una partida de la Fase 13 con el arenque abierto tiene la marinadora en la libreta (si no, nunca llega a 32).
+	var v2 := {"lines": [{"id": "caballa", "open": true}, {"id": "arenque", "open": true}]}
+	var old := Plant.from_dict(v2, GameState.plant_balance, GameState.lines_data)
+	check(old.notebook.has("machine:caballa") and old.notebook.has("machine:arenque"), "una partida de la Fase 13 anota las máquinas de sus líneas abiertas")
+	# El camión con el surtidor lleva más de 12 cajas: al cargar no se pierden.
+	var t := _plant()
+	t.stage = 2
+	t.forklift = true
+	for i in 16:
+		t.truck_boxes.append({"base": 6.0, "fresh": 100.0, "line": 0})
+	var t2 := Plant.from_dict(JSON.parse_string(JSON.stringify(t.to_dict())) as Dictionary, GameState.plant_balance, GameState.lines_data)
+	check(t2.truck_boxes.size() == 16, "el camión con surtidor vuelve con sus 16 cajas")
+	# El día delegado: las casillas nuevas de la libreta pagan el 60 %.
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.enter_plant_directly()
+	var gp := GameState.plant
+	_staff_all(gp)
+	gp.stage = 4
+	gp.manager = true
+	gp.open_line(1)
+	_staff_all(gp)
+	var before := gp.notebook.size()
+	GameState.delegate_day()
+	check(gp.notebook.size() > before and float(GameState.stats.get("notebook_rewards", 0.0)) > 0.0,
+		"el día delegado también paga las casillas nuevas de la libreta (%s)" % GameState.format_money(float(GameState.stats.get("notebook_rewards", 0.0))))
+	GameState.new_game()
+	# Textos.
+	var bad: Array[String] = []
+	for loc in ["es", "en"]:
+		TranslationServer.set_locale(loc)
+		if tr("PLANT_CONTRACT_DONE").contains("%%"):
+			bad.append("PLANT_CONTRACT_DONE " + loc)
+		if (tr("SUMMARY_PLANT_GRADES") % [1, 1]).contains("1 cajas") or (tr("SUMMARY_PLANT_GRADES") % [1, 1]).contains("1 boxes"):
+			bad.append("SUMMARY_PLANT_GRADES " + loc)
+		if (tr("OFFICE_SEAL") % 1).contains("1 días") or (tr("OFFICE_SEAL") % 1).contains("1 more days"):
+			bad.append("OFFICE_SEAL " + loc)
+	TranslationServer.set_locale("es")
+	check(bad.is_empty(), "sin \"%%\" en el aviso del pedido ni \"1 cajas\" o \"1 días\" %s" % [bad])
+	# La escena: portones con su precio, la ayuda y la vista desde arriba, la oficina al máximo, el resumen grande.
+	var site := await _open_finca()
+	# Las marcas de grado sobre las bandejas de primera y trofeo.
+	var view0: PlantLineView = site.line_views[0]
+	GameState.plant.lines[0].stations[1].queue.append({"id": 9901, "fresh": 100.0, "bonus": 0.0, "grade": 2})
+	GameState.plant.lines[0].stations[2].queue.append({"id": 9902, "fresh": 100.0, "bonus": 0.0, "grade": 1})
+	view0._update_trays(GameState.plant, 0.1)
+	check(view0.grade_marks_drawn() == 2, "las bandejas de primera y los ejemplares trofeo llevan su marca en la banda (%d)" % view0.grade_marks_drawn())
+	var gate_label := (site.stage_gates[2] as PlantSpot).get_node("Label") as Label3D
+	check(gate_label.text.contains(GameState.format_money(GameState.plant.stage_price(2))), "el portón de la nave muestra su precio sin acercarse (%s)" % gate_label.text)
+	var help: String = site.hud.get_help_text()
+	var expected: String = tr("HELP_SYSTEM_PLANT") % [Settings.get_binding_text("tablet", false), Settings.get_binding_text("build_mode", false),
+		Settings.get_binding_text("toggle_help", false)]
+	check(help.contains(expected) and tr("HELP_PAD_PLANT").contains("↑"), "la ayuda de la finca (teclado y mando) nombra la vista desde arriba (%s)" % help.replace("\n", " / "))
+	site.hud.clear_toasts()
+	site.toggle_top_view()
+	var toast_text := str(site.hud._toast_current.get("text", "")) + " ".join(site.hud._toast_queue.map(func(t: Dictionary) -> String: return str(t.text)))
+	check(toast_text.contains(Settings.key_text("{build_mode}")), "al entrar a la vista desde arriba sale cómo volver (%s)" % toast_text)
+	site.toggle_top_view()
+	var gp2 := GameState.plant
+	gp2.stage = 4
+	for li in gp2.lines.size():
+		gp2.open_line(li)
+	gp2.forklift = true
+	gp2.forklift_level = GameState.plant_balance.forklift_max
+	gp2.brand_level = GameState.plant_balance.brand_max
+	for kind in ["cold", "packing", "automation"]:
+		gp2.research[kind] = GameState.plant_balance.research_max
+	site._on_plant_changed()
+	site.open_menu("office")
+	await get_tree().process_frame
+	var office_text := ""
+	for l in site.menus["office"].find_children("*", "Label", true, false):
+		office_text += (l as Label).text + "\n"
+	var arrows := 0
+	for row in office_text.split("\n"):
+		if (row.begins_with(tr("OFFICE_FORKLIFT_MAXED").split(":")[0]) or row.begins_with(tr("OFFICE_BRAND_MAXED").split(":")[0])
+				or row.begins_with(tr("OFFICE_RESEARCH_MAXED").split(",")[0])) and row.contains("→"):
+			arrows += 1
+	check(arrows == 0 and office_text.contains(tr("OFFICE_FORKLIFT_MAXED") % gp2.truck_capacity()), "al máximo, la oficina dice lo de ahora sin el nivel siguiente")
+	site.menus["office"].close()
+	get_tree().paused = false
+	# El resumen de la noche con las ocho líneas en la Steam Deck: cabe (desplazándose si hace falta).
+	GameState.advance_minutes(GameState.balance.day_end_hour * 60.0 - GameState.time_minutes + 1.0)
+	for i in 3:
+		await get_tree().process_frame
+	var summary: DaySummary = site.menus["summary"]
+	var root := get_tree().root
+	var old_size := root.size
+	var old_scale := root.content_scale_factor
+	root.size = Vector2i(1280, 800)
+	var cut: Array[String] = []
+	for scale in [1.2, 1.4]:
+		root.content_scale_factor = scale
+		for loc in ["es", "en"]:
+			TranslationServer.set_locale(loc)
+			summary.show_summary(GameState.get_summary())
+			for i in 6:
+				await get_tree().process_frame
+			var panel := summary._column.get_parent() as Control
+			if not root.get_visible_rect().grow(1.0).encloses(panel.get_global_rect()):
+				cut.append("%s %d %% %s" % [loc, roundi(scale * 100), panel.get_global_rect()])
+	TranslationServer.set_locale("es")
+	root.size = old_size
+	root.content_scale_factor = old_scale
+	check(cut.is_empty() and summary._body.text.split("\n").size() < 30, "el resumen de la noche con 8 líneas cabe en la Steam Deck al 120 y 140 %% %s" % [cut])
+	summary.close()
+	await _close(site)

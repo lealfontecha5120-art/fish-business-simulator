@@ -1289,12 +1289,12 @@ GOALS_MISSIONS_COLOMBIA,Misiones en Colombia (%d de %d),Missions in Colombia (%d
 MOD_PLACE_FINCA,La finca en Noruega (la empresa),The farm in Norway (the company)
 OFFICE_SELL_YES,"Sí, vender","Yes, sell"
 HELP_INTERACT_PLANT,%s: usar    Mantener: trabajar la estación,%s: use    Hold: work the station
-HELP_SYSTEM_PLANT,Esc: pausa    %s: oficina    F3: FPS    %s: ayuda,Esc: pause    %s: office    F3: FPS    %s: help
+HELP_SYSTEM_PLANT,Esc: pausa    %s: oficina    %s: vista desde arriba    F3: FPS    %s: ayuda,Esc: pause    %s: office    %s: top view    F3: FPS    %s: help
 HELP_PAD_PLANT,"Stick izquierdo: moverse    Stick derecho: mirar    L3: correr    A: saltar    Y: cambiar cámara
 X: usar    {hold}: trabajar la estación
-{pad_start}: pausa    {pad_back}: oficina    Cruceta ↓: ayuda","Left stick: move    Right stick: look    L3: run    A: jump    Y: switch camera
+{pad_start}: pausa    {pad_back}: oficina    Cruceta ↑: vista desde arriba    Cruceta ↓: ayuda","Left stick: move    Right stick: look    L3: run    A: jump    Y: switch camera
 X: use    {hold}: work the station
-{pad_start}: pause    {pad_back}: office    D-pad ↓: help"
+{pad_start}: pause    {pad_back}: office    D-pad ↑: top view    D-pad ↓: help"
 FISH_TROUT,Trucha,Trout
 FISH_HALIBUT,Fletán,Halibut
 FISH_NORTHERN_SHRIMP,Gamba nórdica,Northern shrimp
@@ -1358,7 +1358,7 @@ STAGE_TEXT_3,"Una planta con muelle para el salmón y el fletán. Llegan los ped
 STAGE_TEXT_4,El complejo industrial para la gamba nórdica y el cangrejo real. Trae al jefe de planta (operarios más rápidos y días que lleva él) y el laboratorio.,The industrial complex for northern shrimp and king crab. It brings the plant manager (faster workers and days he runs) and the lab.
 STAGE_BUY,Comprar · %s,Buy · %s
 STAGE_BOUGHT,¡Compró %s!,You bought %s!
-PLANT_CONTRACT_DONE,¡Pedido cumplido! Esas cajas pagaron un 25 %% más,Order complete! Those boxes paid 25 %% more
+PLANT_CONTRACT_DONE,¡Pedido cumplido! Esas cajas pagaron un 25 % más,Order complete! Those boxes paid 25% more
 PLANT_CONTRACT_DONE_STAR,¡El restaurante con estrella recibió su salmón! Esas cajas pagaron el triple,The starred restaurant got its salmon! Those boxes paid triple
 PLANT_NOTEBOOK_NEW,Libreta: %s (premio %s),Notebook: %s (reward %s)
 NOTEBOOK_MACHINE,Máquina: %s,Machine: %s
@@ -1382,10 +1382,10 @@ OFFICE_NOTEBOOK,Abrir la libreta,Open the notebook
 OFFICE_MARKET,Subasta de hoy: %s,Today's auction: %s
 OFFICE_CONTRACT,Pedido de hoy: %d de %d cajas de %s (%s),Today's order: %d of %d boxes of %s (%s)
 OFFICE_CONTRACT_STAR,Restaurante con estrella: %d de %d cajas de %s con frescura %d o más (paga el triple),Starred restaurant: %d of %d boxes of %s at freshness %d or more (pays triple)
-OFFICE_SEAL,Sello de calidad: %d días más (+10 %% al precio),Quality seal: %d more days (+10 %% on prices)
+OFFICE_SEAL,Sello de calidad (+10 %% al precio) · días que le quedan: %d,Quality seal (+10 %% on prices) · days left: %d
 OFFICE_INSPECTION_TODAY,"Hoy viene la inspección: si lo que vende sale fresco (85 o más), le da el sello de calidad","The inspector comes today: if what you sell is fresh (85 or more), you get the quality seal"
 SUMMARY_PLANT_BYPRODUCTS,"Subproductos (aceite, huevas, piel, harina): %s","By-products (oil, roe, skin, meal): %s"
-SUMMARY_PLANT_GRADES,De primera: %d cajas · ejemplares trofeo: %d,Prime: %d boxes · trophy specimens: %d
+SUMMARY_PLANT_GRADES,Cajas de primera: %d · ejemplares trofeo: %d,Prime boxes: %d · trophy specimens: %d
 SUMMARY_PLANT_CONTRACT_OK,Pedido cumplido: %d cajas,Order complete: %d boxes
 SUMMARY_PLANT_CONTRACT_OPEN,Pedido sin completar: %d de %d cajas (no pasa nada),Order not completed: %d of %d boxes (no harm done)
 SUMMARY_PLANT_INSPECTION_PASS,Pasó la inspección: sello de calidad por %d días,Passed the inspection: quality seal for %d days
@@ -1501,3 +1501,12 @@ ACH_PARTNERS,Socios,Partners
 ACH_PARTNERS_DESC,Venda la empresa por primera vez.,Sell the company for the first time.
 PLANT_PROMPT_FLEET,"{interact}: comprar barcos, jaulas y rutas (en la oficina)","{interact}: buy boats, pens and routes (at the office)"
 OBJ_PLANT_STAGE_NEXT,Compre %s en su portón (%s),Buy %s at its gate (%s)
+OFFICE_FORKLIFT_MAXED,Montacargas: %d cajas por viaje (al máximo),Forklift: %d boxes per trip (maxed out)
+OFFICE_BRAND_MAXED,Marca de la empresa: +%d %% al precio (al máximo),Company brand: +%d %% on prices (maxed out)
+OFFICE_RESEARCH_MAXED,"Laboratorio, %s: nivel %d (al máximo)","Lab, %s: level %d (maxed out)"
+LAB_COLD,frío,cold
+LAB_PACKING,empaque,packaging
+LAB_AUTOMATION,automatización,automation
+TOP_VIEW_HINT,Vista desde arriba: {build_mode} para volver,Top view: {build_mode} to go back
+SUMMARY_PLANT_SLOW_SHORT,frenó: %s,slowed by: %s
+SUMMARY_PLANT_SLOW_COLD_SHORT,frenó: el cuarto frío lleno,slowed by: full cold room

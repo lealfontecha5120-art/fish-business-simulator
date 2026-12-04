@@ -121,10 +121,25 @@ resumen de la noche con subproductos, pedido, libreta y el botón para el jefe d
 ### Pruebas para el dueño
 - **Todo de una vez**: modo moderador → La finca → con todo desbloqueado. Están las cuatro etapas y las ocho líneas.
   B muestra la planta desde arriba; Tab abre la oficina (las líneas con "Ir a la línea", la subasta y el pedido de
-  hoy, la empresa grande, la velocidad ×1 a ×3 y la libreta). Al terminar el día, el resumen tiene el botón "Que el
-  jefe de planta lleve mañana".
+  hoy, la empresa grande, la velocidad ×1 a ×3 y la libreta). Contratando al jefe de planta en la oficina, al terminar
+  el día el resumen tiene el botón "Que el jefe de planta lleve mañana".
 - **Desde el principio**: modo moderador → La finca sin desbloquear, o una partida que llegue a la finca: comprar la
   nave en su portón (detrás del galpón) cuando estén abiertas las dos primeras líneas.
+
+### Revisión independiente
+**Ronda 1: no pasó** (seis medios y nueve bajos; sin cierres; las baterías en verde, el robot sin errores y las
+llamadas de dibujo iguales a las del informe; la vista desde arriba, 381). Todo se corrigió (D-295):
+- *Medios*: los grados de las bandejas y las cajas se perdían al cargar (ahora vuelven); una partida de la Fase 13
+  con el arenque abierto dejaba la libreta en 31 de 32 (ahora la máquina de cada línea abierta queda anotada); el
+  resumen de la noche con 8 líneas no cabía en la Steam Deck (ahora una fila por línea, letra chica y se desplaza con
+  la rueda o el stick derecho); ×2 y ×3 aceleraban todo el motor (ahora solo la planta y el reloj, y se guarda); el
+  portón no mostraba su precio hasta acercarse (ahora siempre, también al cambiar el idioma); nada decía que existe la
+  vista desde arriba (ahora está en la ayuda de teclado y de mando, y al entrar un aviso dice cómo volver).
+- *Bajos*: "%%" en el aviso del pedido; "1 cajas" y "1 días" en los grados y el sello; el día delegado gastaba
+  casillas de la libreta sin pagar (ahora al 60 %); la oficina al máximo decía el nivel siguiente; el camión con
+  surtidor perdía cajas al cargar; "Ir a la línea" deja al jugador frente al tablero, mirándolo; las pruebas que
+  probaban poco (grados y máquinas al cargar, la velocidad, el resumen grande en la Steam Deck); y la sugerencia: las
+  bandejas de primera y trofeo llevan una marca azul o dorada encima.
 
 ### Pendiente
 - Medir los FPS de la finca llena en el PC mínimo y en la Steam Deck con la Prueba de rendimiento (D-279).

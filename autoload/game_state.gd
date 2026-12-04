@@ -539,9 +539,14 @@ func _check_rescue_loan() -> void:
 
 # --- Reloj y calendario --------------------------------------------------
 
+## Fase 14 (revisión ronda 1): la velocidad del juego en la finca (×1 a ×3) apura solo el reloj y la planta, no todo
+## el motor (antes, con Engine.time_scale, también giraba la cámara y corría el jugador más rápido). La pone la finca.
+var time_speed := 1.0
+
+
 func _process(delta: float) -> void:
 	if day_running:
-		advance_minutes(delta * 60.0 / balance.real_seconds_per_game_hour)
+		advance_minutes(delta * time_speed * 60.0 / balance.real_seconds_per_game_hour)
 
 
 func advance_minutes(minutes: float) -> void:
@@ -557,7 +562,7 @@ func advance_minutes(minutes: float) -> void:
 
 ## Horas de juego que pasan por cada segundo real (0 si el día no está corriendo).
 func game_hours_per_second() -> float:
-	return 1.0 / balance.real_seconds_per_game_hour if day_running else 0.0
+	return time_speed / balance.real_seconds_per_game_hour if day_running else 0.0
 
 
 func get_hour() -> float:
@@ -1588,8 +1593,7 @@ func _on_notebook_entry(key: String) -> void:
 	lifetime["notebook"] = plant.notebook.size()
 	if key.ends_with(":2"):
 		lifetime["trophies"] = int(lifetime.get("trophies", 0)) + 1
-	if _delegated_sales >= 0.0:
-		return
+	var delegated := _delegated_sales >= 0.0
 	var total := 0.0
 	var n := 0
 	for i in range(history.size() - 1, -1, -1):
@@ -1599,8 +1603,12 @@ func _on_notebook_entry(key: String) -> void:
 			if n >= 3:
 				break
 	var reward := snappedf(maxf(plant_balance.notebook_min, (total / n if n > 0 else 0.0) * plant_balance.notebook_share), 1.0)
+	# Revisión ronda 1: en un día delegado la casilla también paga (el 60 %, como lo vendido) y sale en el resumen.
+	if delegated:
+		reward = snappedf(reward * plant_balance.delegate_share, 1.0)
 	earn(reward, "notebook_rewards")
-	report(tr("PLANT_NOTEBOOK_NEW") % [notebook_entry_name(key), format_money(reward)])
+	if not delegated:
+		report(tr("PLANT_NOTEBOOK_NEW") % [notebook_entry_name(key), format_money(reward)])
 	check_goals()
 
 
@@ -1957,7 +1965,7 @@ func company_save_dict() -> Dictionary:
 		return {}
 	return {"shops": (company.get("shops", {}) as Dictionary).duplicate(), "moved_day": company.get("moved_day", day),
 		"plant": plant.to_dict(), "final": bool(company.get("final", false)), "final_pending": bool(company.get("final_pending", false)),
-		"sold_times": int(company.get("sold_times", 0))}
+		"sold_times": int(company.get("sold_times", 0)), "speed": clampi(int(company.get("speed", 1)), 1, 3)}
 
 
 func _read_company(data: Dictionary) -> void:
@@ -1970,6 +1978,7 @@ func _read_company(data: Dictionary) -> void:
 			if l and l.kind == "shop" and owns_local(l.id):
 				shops[l.id] = clampf(_num((saved_shops as Dictionary)[id], 0.0), 0.0, 1.0e6)
 	company = {"shops": shops, "moved_day": clampi(int(_num(data.get("moved_day"), day)), 1, day),
+		"speed": clampi(int(_num(data.get("speed"), 1.0)), 1, 3),
 		# Fase 15: el final (si ya se llegó y si falta mostrar su escena) y cuántas veces se vendió la empresa.
 		"final": data.get("final") == true, "final_pending": data.get("final_pending") == true,
 		"sold_times": clampi(int(_num(data.get("sold_times"), 0.0)), 0, 100000)}

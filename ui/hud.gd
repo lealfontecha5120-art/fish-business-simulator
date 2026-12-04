@@ -609,7 +609,7 @@ func get_help_text() -> String:
 			tr("HELP_MOVE") % [move_text, b.call("sprint"), b.call("jump")],
 			tr("HELP_CAMERA") % b.call("toggle_camera"),
 			Settings.adapt_hold_text(tr("HELP_INTERACT_PLANT") % Settings.get_bindings_text("interact")),
-			tr("HELP_SYSTEM_PLANT") % [b.call("tablet"), b.call("toggle_help")],
+			tr("HELP_SYSTEM_PLANT") % [b.call("tablet"), b.call("build_mode"), b.call("toggle_help")],
 		])
 	return "\n".join([
 		tr("HELP_MOVE") % [move_text, b.call("sprint"), b.call("jump")],

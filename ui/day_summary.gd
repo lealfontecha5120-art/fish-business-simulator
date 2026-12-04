@@ -15,6 +15,9 @@ var retry_save: Callable
 
 var _title: Label
 var _body: Label
+## Revisión ronda 1 de la Fase 14: con la empresa grande (8 líneas) los resultados no cabían en la Steam Deck; van
+## en una lista que se desplaza (rueda del ratón o stick derecho) cuando no entran.
+var _body_scroll: ScrollContainer
 var _tomorrow: Label
 var _zones_box: VBoxContainer
 var _zones_scroll: ScrollContainer
@@ -52,7 +55,12 @@ func _build(column: VBoxContainer) -> void:
 
 	_body = make_label("", BODY_WIDTH, false)
 	_body.add_theme_font_size_override("font_size", UIStyle.SIZE_TEXT)
-	columns.add_child(_body)
+	_body_scroll = ScrollContainer.new()
+	_body_scroll.name = "BodyScroll"
+	_body_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_body_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_body_scroll.add_child(_body)
+	columns.add_child(_body_scroll)
 
 	var right := VBoxContainer.new()
 	right.custom_minimum_size.x = 600
@@ -140,6 +148,10 @@ func show_summary(s: Dictionary) -> void:
 	_body.add_theme_font_size_override("font_size", UIStyle.SIZE_TEXT)
 	_body.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_body.custom_minimum_size.x = BODY_WIDTH
+	# Alto de los resultados: el de su texto (se ajusta en _fit_height si no cabe).
+	_body_scroll.custom_minimum_size = Vector2.ZERO
+	_body_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_body_scroll.scroll_vertical = 0
 	_title.text = tr("SUMMARY_TITLE") % [s["day"], GameState.get_weekday_name(s["day"]),
 		s.get("location_name", tr(GameState.get_zone(s["zone"]).name_key))]
 	if s.get("activity_mode", "") == GameState.PLANT_MODE:
@@ -239,12 +251,24 @@ func _show_renovation_summary(s: Dictionary) -> void:
 func _show_plant_summary(s: Dictionary) -> void:
 	var lines: PackedStringArray = []
 	var plant: Dictionary = s.get("plant", {})
-	for entry: Dictionary in plant.get("lines", []):
+	var plant_lines: Array = plant.get("lines", [])
+	# Con más de dos líneas, una fila por línea (con qué la frenó al final) para que el resumen quepa.
+	var compact := plant_lines.size() > 2
+	for entry: Dictionary in plant_lines:
 		var li := int(entry.get("index", 0))
 		var data: LineData = GameState.lines_data[li]
 		var line_name := tr("SIGN_LINE") % [li + 1, tr(data.name_key)]
-		lines.append(tr("SUMMARY_PLANT_LINE") % [line_name, int(entry.get("boxes", 0)), int(entry.get("sold", 0)),
-			_money(float(entry.get("sales", 0.0)))])
+		var row := tr("SUMMARY_PLANT_LINE") % [line_name, int(entry.get("boxes", 0)), int(entry.get("sold", 0)),
+			_money(float(entry.get("sales", 0.0)))]
+		if compact:
+			match str(entry.get("bottleneck", "none")):
+				"cold":
+					row += " · " + tr("SUMMARY_PLANT_SLOW_COLD_SHORT")
+				"station":
+					row += " · " + tr("SUMMARY_PLANT_SLOW_SHORT") % tr(data.station_keys[int(entry.get("station", 0))])
+			lines.append(row)
+			continue
+		lines.append(row)
 		match str(entry.get("bottleneck", "none")):
 			"cold":
 				lines.append(tr("SUMMARY_PLANT_SLOW_COLD"))
@@ -638,6 +662,20 @@ func _fit_height() -> void:
 	_zones_scroll.custom_minimum_size.y = h
 	if over > 0.0 and h <= ZONES_MIN_HEIGHT and _over_height() > 0.0:
 		_body.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+	# Si con la letra chica todavía no cabe, los resultados se desplazan (rueda o stick derecho).
+	_body_scroll.custom_minimum_size.y = _body.get_combined_minimum_size().y
+	var still := _over_height()
+	if still > 0.0:
+		_body_scroll.custom_minimum_size.y = maxf(BODY_MIN_HEIGHT, _body.get_combined_minimum_size().y - still)
+		_body_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+
+
+func _process(delta: float) -> void:
+	if visible and _body_scroll and _body_scroll.vertical_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED:
+		UIStyle.scroll_with_gamepad(_body_scroll, delta, false)
 
 
 ## Margen arriba y abajo del resumen (en la Steam Deck cada línea cuenta).
@@ -645,6 +683,8 @@ const HEIGHT_MARGIN := 8.0
 ## Ancho de la columna de resultados; si no cabe, se achica hasta BODY_MIN_WIDTH y parte renglones.
 const BODY_WIDTH := 520.0
 const BODY_MIN_WIDTH := 360.0
+## Alto mínimo de los resultados cuando se desplazan.
+const BODY_MIN_HEIGHT := 200.0
 
 
 ## Cuánto se pasa el resumen del ancho que se ve (negativo si cabe).

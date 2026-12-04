@@ -1047,6 +1047,9 @@ static func from_dict(data: Dictionary, plant_balance: PlantBalance, datas: Arra
 				if p.lines[li].data.id == str((saved as Dictionary).get("id", "")):
 					p._read_line(li, saved as Dictionary)
 	p.truck_level = clampi(int(_num(data.get("truck_level"), 0.0)), 0, p.max_level("trucks"))
+	for line in p.lines:
+		if line.open:
+			p.notebook["machine:" + line.data.id] = true
 	# Fase 14: la etapa (las partidas de la Fase 13 no la tienen: el galpón) y el tanque de subproductos. Una línea
 	# abierta de una etapa más alta (un archivo tocado a mano) sube la etapa hasta la suya.
 	p.stage = clampi(int(_num(data.get("stage"), 1.0)), 1, plant_balance.stage_prices.size())
@@ -1116,7 +1119,7 @@ static func from_dict(data: Dictionary, plant_balance: PlantBalance, datas: Arra
 	if saved_boxes is Array:
 		for box: Variant in saved_boxes:
 			var clean := p._read_box(box)
-			if not clean.is_empty() and p.truck_boxes.size() < plant_balance.truck_capacity:
+			if not clean.is_empty() and p.truck_boxes.size() < p.truck_capacity():
 				clean["line"] = clampi(int(_num((box as Dictionary).get("line"), 0.0)), 0, p.lines.size() - 1)
 				p.truck_boxes.append(clean)
 	return p
@@ -1170,7 +1173,7 @@ func _read_tray(t: Variant) -> Dictionary:
 	var bonus := _num(td.get("bonus"), 0.0)
 	_next_tray_id += 1
 	return {"id": _next_tray_id, "fresh": clampf(_num(td.get("fresh"), 100.0), 0.0, 100.0),
-		"bonus": balance.machine_bonus if bonus > 0.0 else 0.0}
+		"bonus": balance.machine_bonus if bonus > 0.0 else 0.0, "grade": clampi(int(_num(td.get("grade"), 0.0)), 0, 2)}
 
 
 func _read_box(b: Variant) -> Dictionary:
@@ -1180,7 +1183,7 @@ func _read_box(b: Variant) -> Dictionary:
 	var base := _num(bd.get("base"), -1.0)
 	if base <= 0.0 or base > 1.0e9:
 		return {}
-	return {"base": base, "fresh": clampf(_num(bd.get("fresh"), 100.0), 0.0, 100.0)}
+	return {"base": base, "fresh": clampf(_num(bd.get("fresh"), 100.0), 0.0, 100.0), "grade": clampi(int(_num(bd.get("grade"), 0.0)), 0, 2)}
 
 
 ## Solo un true de verdad cuenta (un texto o un número en un archivo dañado no).

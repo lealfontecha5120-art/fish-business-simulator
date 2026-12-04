@@ -14,8 +14,8 @@ const LINE_POS: Array[Vector3] = [Vector3(0, 0, -1.5), Vector3(0, 0, -7.5), Vect
 ## Fase 14: los edificios de las etapas 2 a 4 y el portón con el precio de cada uno (hasta comprarlo).
 var stage_buildings := {}
 var stage_gates := {}
-## Fase 14: si esta escena cambió la velocidad del juego (×2 o ×3, desde la oficina).
-var _speed_applied := false
+## Fase 14: la velocidad del juego en la finca (×1, ×2 o ×3, desde la oficina): apura la planta y el reloj.
+var game_speed := 1.0
 ## La planta con la que se armó la escena (Fase 15: al vender la empresa hay otra y la finca se vuelve a armar).
 var _built_for: Plant
 ## Fase 15: los barcos, las jaulas y el barco de carga en el fiordo (se rehacen cuando cambia cuántos hay) y los
@@ -102,9 +102,7 @@ func open_menu(menu_name: String) -> void:
 func _exit_tree() -> void:
 	super._exit_tree()
 	# La velocidad del juego es solo de la finca (Fase 14).
-	if _speed_applied:
-		Engine.time_scale = 1.0
-		_speed_applied = false
+	GameState.time_speed = 1.0
 	if GameState.plant and GameState.plant.sold.is_connected(_on_sold):
 		GameState.plant.sold.disconnect(_on_sold)
 
@@ -157,15 +155,12 @@ func _on_day_started() -> void:
 	apply_game_speed()
 
 
-## Fase 14: la velocidad del juego en la finca (×1, ×2 o ×3, desde la oficina; accesibilidad).
+## Fase 14: la velocidad del juego en la finca (×1, ×2 o ×3, desde la oficina; accesibilidad). Solo apura la planta
+## y el reloj (revisión ronda 1: con Engine.time_scale también iban más rápido la cámara, el jugador, los avisos, la
+## aguja del minijuego y la pausa del resumen).
 func apply_game_speed() -> void:
-	var speed := clampi(int(GameState.company.get("speed", 1)), 1, 3)
-	if speed > 1:
-		Engine.time_scale = float(speed)
-		_speed_applied = true
-	elif _speed_applied:
-		Engine.time_scale = 1.0
-		_speed_applied = false
+	game_speed = float(clampi(int(GameState.company.get("speed", 1)), 1, 3))
+	GameState.time_speed = game_speed
 
 
 ## Fase 14: lleva al jugador frente al tablero de una línea (desde la oficina: la planta es grande).
@@ -174,8 +169,10 @@ func go_to_line(li: int) -> void:
 		return
 	_set_top_view(false)
 	var view := line_views[li]
-	player.global_position = view.to_global(Vector3(PlantLineView.BELT_X0 + 1.5, 0.2, 2.2))
+	# Frente al tablero, mirándolo (revisión ronda 1: quedaba a 2,3 m con el tablero a un costado), como al empezar el día.
+	player.global_position = view.board.global_position + Vector3(0, 0.2, 1.6)
 	player.rotation.y = 0.0
+	player.head.rotation.x = 0.0
 	player.velocity = Vector3.ZERO
 
 
@@ -194,6 +191,9 @@ func _set_top_view(on: bool) -> void:
 		add_child(top_camera)
 		top_camera.fov = 60.0
 	if on:
+		# Cómo volver (revisión ronda 1: nada lo decía y con el mando la cruceta arriba la activa sin querer).
+		if hud:
+			hud.show_toast(Settings.key_text(tr("TOP_VIEW_HINT")), 6.0)
 		# Sin los techos: desde arriba se ven las líneas por dentro (revisión de las capturas de la Fase 14).
 		for roof in find_children("Roof*", "GreyboxBlock", true, false):
 			var mi := (roof as GreyboxBlock).get_mesh_instance()
@@ -212,7 +212,7 @@ func _set_top_view(on: bool) -> void:
 
 func _physics_process(delta: float) -> void:
 	if GameState.day_running and GameState.plant:
-		GameState.plant.tick(delta)
+		GameState.plant.tick(delta * game_speed)
 	# Si por algo cae por debajo del piso, vuelve a la recepción (no se pierde el día).
 	if player and player.global_position.y < -3.0:
 		player.global_position = player_spawn
@@ -246,6 +246,7 @@ func _on_plant_changed() -> void:
 	for st: int in stage_gates:
 		var gate: PlantSpot = stage_gates[st]
 		var bought: bool = stage >= st
+		_gate_label(st)
 		gate.visible = not bought
 		gate.collision_layer = 0 if bought else (PlantLineView.LAYER_WORLD | PlantLineView.LAYER_USABLE)
 	# Fase 15: los letreros del muelle y de la exportadora se usan cuando su etapa está comprada.
@@ -355,10 +356,19 @@ func _build_gate(st: int) -> PlantSpot:
 	return gate
 
 
+## El letrero del portón: el nombre y el precio, a la vista desde lejos (revisión ronda 1: se llenaba solo al
+## apuntarle de cerca).
+func _gate_label(st: int) -> void:
+	var p := GameState.plant
+	if p == null or not stage_gates.has(st):
+		return
+	var label := (stage_gates[st] as PlantSpot).get_node("Label") as Label3D
+	label.text = "%s · %s" % [FincaBuilder.stage_name(st), GameState.format_money(p.stage_price(st))]
+
+
 func _gate_text(st: int) -> String:
 	var p := GameState.plant
-	var label := (stage_gates[st] as PlantSpot).get_node("Label") as Label3D
-	label.text = "%s · %s" % [tr(FincaBuilder.STAGE_NAMES[st]), GameState.format_money(p.stage_price(st))]
+	_gate_label(st)
 	if p.stage + 1 != st:
 		return tr("PLANT_PROMPT_STAGE_LATER") % [FincaBuilder.stage_name(st), FincaBuilder.stage_name(p.stage + 1, true)]
 	return tr("PLANT_PROMPT_STAGE") % [FincaBuilder.stage_name(st, true), GameState.format_money(p.stage_price(st))]
@@ -595,3 +605,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	super._unhandled_input(event)
+
+
+func _notification(what: int) -> void:
+	# Al cambiar el idioma, los letreros de los portones también (llevan el nombre y el precio armados).
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_inside_tree():
+		for st: int in stage_gates:
+			_gate_label(st)
