@@ -21,6 +21,7 @@ func run() -> void:
 	await _test_summary_lines()
 	await _test_wanted_fish()
 	await _test_first_day_tips()
+	await _test_no_dead_air()
 
 
 func _open_site() -> Node:
@@ -170,6 +171,10 @@ func _test_reputation_reason() -> void:
 	var why := DaySummary.reputation_reason(s)
 	var lost_text := tr("SUMMARY_REP_WHY_LOST") % [5, 5 * -GameState.balance.rep_lost_customer]
 	check(why == Settings.key_text(lost_text), "con 5 clientes cansados, dice que fue por ellos y qué hacer (%s)" % why)
+	check(not why.contains(tr("SUMMARY_REP_QUIETER")), "en el barrio no le dice que vaya al barrio")
+	GameState.zone_id = "plaza"
+	check(DaySummary.reputation_reason(s).ends_with(tr("SUMMARY_REP_QUIETER")), "en la plaza le dice que en el barrio hay menos gente")
+	GameState.zone_id = "barrio"
 	s["lost"] = 0
 	s["too_expensive"] = 30
 	check(DaySummary.reputation_reason(s).begins_with(tr("SUMMARY_REP_WHY_EXPENSIVE").split("%")[0]), "con muchos \"muy caro\", dice que fue por los precios")
@@ -227,7 +232,8 @@ func _test_summary_lines() -> void:
 	var body: String = summary._body.text
 	var plan: String = summary._tomorrow.text
 	check(body.contains(tr("SUMMARY_REP_WHY_LOST").split("%d")[0]), "el resumen dice que la reputación bajó por los clientes que se cansaron")
-	check(plan.contains(tr("SUMMARY_REP_HOW")), "y, como la misión del local pide más reputación, cómo subirla")
+	check(plan.contains(tr("SUMMARY_REP_HOW")) and not plan.contains(tr("SUMMARY_REP_QUIETER")),
+		"y, como la misión del local pide más reputación, cómo subirla (sin decirle que vaya al barrio: ya está ahí)")
 	check(not plan.contains(tr("SUMMARY_LOW_MONEY").split("%s")[0]), "si mañana trabaja en la calle, no avisa (no se pagan sueldos)")
 	# Si mañana trabaja en su pescadería con empleados y le queda $1, avisa que no alcanza para los gastos y el pescado.
 	GameState.money = 1.0
@@ -300,5 +306,39 @@ func _test_first_day_tips() -> void:
 	await get_tree().process_frame
 	check(site.menus["wholesale"]._message.text == "", "desde el día 2 el mayorista ya no sugiere nada")
 	site.menus["wholesale"].close()
+	await _close_site(site)
+	GameState.new_game()
+
+
+## Segunda vuelta (P-09): con la fila vacía 60 s seguidos, pescado en la carretilla y de día, se acerca un comprador.
+func _test_no_dead_air() -> void:
+	print("-- Fase 18: nunca más de un minuto sin nadie en la fila")
+	GameState.new_game()
+	GameState.day = 3
+	var site: Node = await _open_site()
+	var spawner: Node = site.spawner
+	site.cart.store_fish(FishItem.create(GameState.get_species("mojarra"), 0.5, 95.0))
+	spawner.queue.clear()
+	var before: int = spawner.customers.size()
+	spawner._avoid_dead_air(30.0)
+	check(spawner.customers.size() == before, "a los 30 s sin nadie todavía no manda a nadie")
+	spawner._avoid_dead_air(31.0)
+	var sent: Array = spawner.customers.slice(before)
+	check(sent.size() == 1 and (sent[0] as Customer).wants_to_buy, "al minuto sin nadie en la fila, se acerca un comprador")
+	spawner._avoid_dead_air(59.0)
+	check(spawner.customers.size() == before + 1, "y vuelve a contar desde cero")
+	# Con alguien en la fila, o sin pescado, no manda a nadie.
+	var c: Customer = spawner.spawn_passerby(true, "habitual")
+	spawner.queue.append(c)
+	var with_queue: int = spawner.customers.size()
+	spawner._avoid_dead_air(120.0)
+	check(spawner.customers.size() == with_queue, "con alguien en la fila, no manda a nadie más")
+	spawner.queue.clear()
+	for f in site.cart.get_fish():
+		site.cart.remove_fish(f)
+		f.queue_free()
+	var empty_cart: int = spawner.customers.size()
+	spawner._avoid_dead_air(120.0)
+	check(spawner.customers.size() == empty_cart, "sin pescado en la carretilla, no manda compradores")
 	await _close_site(site)
 	GameState.new_game()

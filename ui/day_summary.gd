@@ -421,7 +421,11 @@ static func reputation_reason(s: Dictionary) -> String:
 	var top: Array = causes[0]
 	if float(top[1]) <= 0.0:
 		return ""
-	return Settings.key_text(TranslationServer.translate(str(top[2]))) % [int(s.get(str(top[0]), 0)), float(top[1])]
+	var text := Settings.key_text(TranslationServer.translate(str(top[2]))) % [int(s.get(str(top[0]), 0)), float(top[1])]
+	# Si fue por los clientes cansados y trabaja en otra zona, que en el barrio hay menos gente.
+	if top[0] == "lost" and GameState.zone_id != "barrio":
+		text += " " + TranslationServer.translate("SUMMARY_REP_QUIETER")
+	return text
 
 
 func _refresh_plan() -> void:
@@ -482,7 +486,7 @@ func _refresh_plan() -> void:
 		plan.append(mission_line(mission))
 		# Fase 18 (P-08): si la misión pide más reputación de la que tiene, cómo subirla.
 		if mission_reputation_needed(mission) > GameState.reputation + 0.001:
-			plan.append(tr("SUMMARY_REP_HOW"))
+			plan.append(tr("SUMMARY_REP_HOW") + ("" if GameState.zone_id == "barrio" else " " + tr("SUMMARY_REP_QUIETER")))
 	if GameState.quick_test:
 		plan.append(tr("MOD_NO_SAVE" if GameState.moderator else "QUICK_TEST_NO_SAVE"))
 	else:

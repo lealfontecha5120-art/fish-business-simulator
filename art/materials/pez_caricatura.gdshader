@@ -68,7 +68,7 @@ void fragment() {
 	SPECULAR = specular;
 	if (highlight > 0.001) {
 		float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-		EMISSION = highlight_color.rgb * highlight * (0.2 + 1.3 * smoothstep(0.45, 0.85, 1.0 - facing));
+		EMISSION = highlight_color.rgb * highlight * (0.06 + 1.2 * smoothstep(0.4, 0.85, 1.0 - facing));
 	}
 }
 

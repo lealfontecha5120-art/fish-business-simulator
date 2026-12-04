@@ -21,6 +21,11 @@ var customers: Array[Customer] = []
 var queue: Array[Customer] = []
 ## El día 1, antes de la primera venta, ya salió el cliente que compra seguro.
 var _first_buyer_sent := false
+## Fase 18 (segunda vuelta, P-09): nunca más de IDLE_SECONDS (a velocidad normal) con la fila vacía mientras hay pescado
+## en la carretilla y es de día: entonces se acerca un comprador. A poca reputación y a última hora pasaban más de dos
+## minutos sin nadie y el jugador solo esperaba (los perfiles de la novata y el impaciente).
+const IDLE_SECONDS := 60.0
+var _idle_time := 0.0
 
 
 func _ready() -> void:
@@ -39,6 +44,17 @@ func _process(delta: float) -> void:
 	# Llegadas al azar con la tasa del momento (proceso de Poisson).
 	if randf() < GameState.passersby_per_second() * delta:
 		spawn_passerby()
+	_avoid_dead_air(delta)
+
+
+func _avoid_dead_air(delta: float) -> void:
+	if not queue.is_empty() or cart == null or cart.get_fish().is_empty() or GameState.hour_flow_multiplier() <= 0.0:
+		_idle_time = 0.0
+		return
+	_idle_time += delta
+	if _idle_time >= IDLE_SECONDS:
+		_idle_time = 0.0
+		spawn_passerby(true)
 
 
 func _cart_x() -> float:
