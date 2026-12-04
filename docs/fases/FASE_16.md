@@ -57,7 +57,8 @@
   **puertas de atrás**, que el camión abre en el muelle y cierra al irse. Trabaja solo mientras hay cajas para subir;
   sin el camión, lo espera en el portón con la tarima. Gira siempre en su sitio y en lugares despejados, anda con el
   día y con la velocidad del juego (×2, ×3), espera si el jugador se le cruza y se ve desde la vista de arriba. Es
-  adorno: no tiene choque ni cambia el juego.
+  adorno: no cambia el juego. Quieto, su cuerpo choca (el jugador no lo atraviesa), pero nunca se prende con el jugador
+  encima; andando no choca y espera al jugador que se le cruza adelante o lo toca por el costado o por detrás.
 - **Gaviotas en el muelle** (las del puerto del primer acto, `world/art/birds.gd`): caminan por las tablas y salen
   volando cuando uno se acerca.
 - Capturas: `docs/fases/fase16/04_el_montacargas.jpg` (subiendo la tarima al camión), `06_la_cortina_del_cuarto_frio.jpg`
@@ -166,12 +167,28 @@ en reposo se apoyan en la máquina (0,000 m de aire). No pasó por un hallazgo m
 | Hallazgo | Arreglo | Cómo se prueba |
 |---|---|---|
 | [Media] Al abrirse, las tapas subían 18 cm sin nada que las sostuviera: en una foto de cada tres había una en el aire | La tapa da un golpecito de 2,5 cm al entrar cada bandeja, como una prensa | Medida cuadro a cuadro con la planta andando: nunca a más de 3 cm de su apoyo |
-| [Baja] Las pruebas no veían cinco cosas | Pruebas nuevas: la tapa medida en el tiempo, la cortina del cuarto frío, la boca oscura del camión abierto, la hoja delante del pilar y el frenado | Cada una falla si se quita lo que cuida |
+| [Baja] Las pruebas no veían cinco cosas | Pruebas nuevas: la tapa medida en el tiempo, la cortina del cuarto frío, la boca oscura del camión abierto, la hoja delante del pilar y el frenado | Tres fallaban si se quitaba lo que cuidan; las otras dos se reforzaron en la ronda 3 |
 | [Baja] El jugador atravesaba el montacargas, que espera el camión casi siempre en medio del portón; y la tarima, al girar, alcanzaba al jugador | Quieto, su cuerpo choca; andando no (frena antes). Frena con el jugador a 2,4 m (la tarima barre 1,96) | Prueba del choque quieto y andando, y del alcance |
 | [Baja] FASE_16 explicaba mal la diferencia entre el robot y el simulador | Corregido arriba (Paso 3) | — |
 | [Baja] Las 13 y 23 horas valen a velocidad normal | La tienda y este documento lo dicen | — |
 | [Baja] En la captura de la tienda de la planta flotaban dos relojes sin su letrero | La herramienta esconde también los íconos de las estaciones; captura nueva | Captura |
 | [Baja] Las puertas del camión cambiaban de golpe con el camión todavía andando | Se abren ya quieto en el muelle y se cierran al alejarse un metro | — |
+
+## Revisión independiente, ronda 3 (la última; no pasó; D-322)
+El revisor midió cuadro a cuadro que ninguna tapa pasa de 2,4 cm sobre su apoyo, que el montacargas no toca nada
+(148.274 cuadros) y no encierra al jugador contra el portón, el cuarto frío ni el camión (186 puntos al azar), que las
+horas de la tienda y la captura quedaron bien, y corrió todas las baterías (3.753 OK) y las dos pruebas de humo. No pasó
+por un hallazgo medio; se arregló igual, aunque ya no toca otra ronda (regla de las 3 vueltas):
+
+| Hallazgo | Arreglo | Cómo se prueba |
+|---|---|---|
+| [Media] El choque del montacargas se prendía con el jugador encima: al pararse lo sacaba de golpe (hasta 0,88 m) y, en una franja de 5 mm frente a una esquina, lo dejaba trabado | El choque solo se prende si el jugador no lo toca (su radio más 3 cm); andando, también espera al jugador que lo toca por el costado o por detrás | Prueba: con el jugador tocándolo, quieto no choca; sin nadie, sí; andando, espera al del costado. Falla si se quita el arreglo |
+| [Baja] Las pruebas del choque solo miraban una bandera; dos de las cinco de la ronda 2 no fallaban al quitar lo que cuidan | Pruebas nuevas: un punto en medio del cuerpo choca de verdad en la capa del mundo y la caja es del tamaño del cuerpo; la tapa está apoyada mientras la máquina trabaja; la boca oscura detrás de la cortina; lo que barre la tarima, medido en el modelo; las puertas cerradas mientras el camión llega y abiertas ya quieto | Comprobado rompiendo a propósito el arreglo del choque y la tapa: fallan 3 pruebas |
+| [Baja] FASE_16 y `forklift.gd` decían que el montacargas no tiene choque | Corregidos | — |
+
+**Lo que queda (regla de las 3 vueltas)**: el jugador puede meterse en las horquillas y la tarima (no tienen choque; es
+solo de vista, no lo traba ni lo empuja), y las puertas del camión se cierran de golpe al alejarse un metro. Los dos son
+detalles (bajos) y quedan anotados en `docs/beta/PROBLEMAS.md`.
 
 ## Pendiente
 - Medir los FPS en el PC mínimo y en la Steam Deck con la Prueba de rendimiento (necesita el equipo del dueño).

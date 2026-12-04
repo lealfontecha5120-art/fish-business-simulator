@@ -86,11 +86,23 @@ func _test_plant_art() -> void:
 	# donde se apoya ni sube más de LID_TRAVEL, y la mayor parte del tiempo está apoyada (en las fotos no flota).
 	var low := {}
 	var high := {}
+	var resting_checked := 0
+	var lifted_mid_work: Array[String] = []
 	for i in 90:
 		await get_tree().process_frame
 		for view: PlantLineView in site.line_views:
 			low[view] = minf(float(low.get(view, 99.0)), view.machine_lid.position.y)
 			high[view] = maxf(float(high.get(view, -99.0)), view.machine_lid.position.y)
+			# Revisión ronda 3: con la bandeja ya adentro (más del 60 % del trabajo), la tapa está apoyada; antes la
+			# prueba solo miraba la altura máxima y no veía una tapa subida todo el tiempo.
+			var st: Plant.Station = GameState.plant.lines[view.line].stations[view.data.machine_station]
+			if st.busy() and not st.finished and st.progress > 0.6:
+				resting_checked += 1
+				if view.machine_lid.position.y > view.lid_rest_y() + 0.003:
+					lifted_mid_work.append("%s (%.3f sobre su apoyo)" % [view.data.id, view.machine_lid.position.y - view.lid_rest_y()])
+	check(resting_checked > 0 and lifted_mid_work.is_empty(),
+		"mientras la máquina trabaja (bandeja ya adentro), la tapa está apoyada (%d cuadros revisados) %s" % [resting_checked, lifted_mid_work.slice(0, 4)])
+	check(PlantLineView.lid_open(0.0) == 1.0 and PlantLineView.lid_open(0.5) == 0.0, "la tapa se abre solo al entrar la bandeja")
 	# Revisión ronda 2: medida cuadro a cuadro, la tapa nunca se separa más de 3 cm de su apoyo (con más, sin nada que la
 	# sostenga, se ve flotando en una foto cualquiera).
 	var sunk: Array[String] = []
@@ -123,6 +135,17 @@ func _test_plant_art() -> void:
 		if v.x > 1.215 and v.x < 1.245 and absf(v.z) < 0.55 and v.y < 1.9:
 			strips += 1
 	check(strips >= 6 * 12, "el cuarto frío tiene la cortina de tiras donde entra el montacargas (%d vértices)" % strips)
+	# Revisión ronda 3: y detrás de las tiras, la boca oscura (sin ella la cortina se ve como una pared clara).
+	var doorway := 0
+	for si in cold.mesh.get_surface_count():
+		var arrays := cold.mesh.surface_get_arrays(si)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		for vi in verts.size():
+			var v := verts[vi]
+			if v.x > 1.195 and v.x < 1.225 and absf(v.z) < 0.56 and v.y < 1.95 and vi < colors.size() and colors[vi].get_luminance() < 0.4:
+				doorway += 1
+	check(doorway >= 8, "el cuarto frío tiene la boca oscura detrás de la cortina (%d vértices)" % doorway)
 	var belt := probe.get_node("Belt") as MeshInstance3D
 	var belt_aabb := belt.mesh.get_aabb()
 	check(belt.mesh.get_faces().size() > 1500 and is_equal_approx(belt_aabb.end.y, PlantLineView.BELT_TOP)
@@ -272,6 +295,18 @@ func _test_farm_life() -> void:
 	# Revisión ronda 2: frena antes de que la tarima, al girar, alcance al jugador (su ancho, 0,35 m), y quieto su cuerpo
 	# choca (andando no: frena antes de tocar al jugador).
 	check(Forklift.CLEARANCE >= Forklift.SWEEP_RADIUS + 0.35, "frena con el jugador a %.1f m: más que lo que barre la tarima al girar (%.2f m) más el ancho del jugador" % [Forklift.CLEARANCE, Forklift.SWEEP_RADIUS])
+	# Revisión ronda 3: lo que barre se mide en el modelo (las horquillas y la tarima), no solo en las constantes.
+	var sweep := 0.0
+	var to_local := idle.global_transform.affine_inverse()
+	var reach: Array = [[idle._carriage.global_transform, (idle._carriage.get_node("Forks") as MeshInstance3D).get_aabb()],
+		[idle._load.global_transform, (idle._load.get_node("Boxes") as MeshInstance3D).get_aabb()]]
+	for part: Array in reach:
+		var box: AABB = part[1]
+		for c in 8:
+			var corner: Vector3 = to_local * ((part[0] as Transform3D) * box.get_endpoint(c))
+			sweep = maxf(sweep, Vector2(corner.x, corner.z).length())
+	check(sweep > 1.0 and Forklift.SWEEP_RADIUS >= sweep - 0.02 and Forklift.CLEARANCE >= sweep + 0.35,
+		"lo que barre la tarima, medido en el modelo (%.2f m), cabe en SWEEP_RADIUS y CLEARANCE deja el ancho del jugador" % sweep)
 	check(idle.blocks_player(), "quieto (esperando trabajo), el montacargas choca: el jugador no lo atraviesa")
 	# Si el jugador se le cruza adelante, espera.
 	idle.work = true
@@ -296,6 +331,34 @@ func _test_farm_life() -> void:
 	for i in 30:
 		idle.update(1.0 / 30.0, blocker)
 	check(idle.position.distance_to(before) > 0.2 and not idle.blocks_player(), "y sigue cuando el jugador se quita (andando, no choca)")
+	# Revisión ronda 3: andando también espera al jugador que tiene al lado o detrás (lo toca), no solo adelante.
+	var side := idle.to_global(Vector3(Forklift.BODY_SIZE.x * 0.5 + 0.25, 0.0, Forklift.BODY_CENTER.z))
+	blocker.global_position = side
+	before = idle.position
+	for i in 30:
+		idle.update(1.0 / 30.0, blocker)
+	check(idle.touches(blocker) and idle.position.distance_to(before) < 0.001, "andando, si el jugador lo toca por el costado, el montacargas espera")
+	check(not idle.blocks_player(), "y con el jugador tocándolo, quieto no se prende el choque (antes lo sacaba de golpe o lo trababa)")
+	blocker.global_position = Vector3(0, -50, 0)
+	idle.work = false
+	for i in 900:
+		idle.update(1.0 / 30.0, blocker)
+	check(idle.blocks_player(), "quieto y sin nadie tocándolo, choca")
+	# El choque es una caja de verdad en la capa del mundo: un punto en medio del cuerpo la toca (no basta una bandera).
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var query := PhysicsPointQueryParameters3D.new()
+	query.position = idle.to_global(Forklift.BODY_CENTER)
+	query.collision_mask = PlantLineView.LAYER_WORLD
+	var body_hits := idle.get_world_3d().direct_space_state.intersect_point(query)
+	check(body_hits.any(func(h: Dictionary) -> bool: return h.collider and (h.collider as Node).get_parent() == idle),
+		"el cuerpo del montacargas choca de verdad en la capa del mundo")
+	var shape := (idle._body_shape.shape as BoxShape3D)
+	check(shape and shape.size.is_equal_approx(Forklift.BODY_SIZE) and Forklift.BODY_SIZE.x > 0.9 and Forklift.BODY_SIZE.z > 1.5,
+		"y del tamaño del cuerpo (%s)" % (shape.size if shape else Vector3.ZERO))
+	blocker.global_position = idle.to_global(Forklift.BODY_CENTER + Vector3(0.2, -Forklift.BODY_CENTER.y, 0.0))
+	idle.update(1.0 / 30.0, blocker)
+	check(not idle.blocks_player(), "si el jugador quedó dentro de la caja, el choque se apaga hasta que salga")
 	fl.queue_free()
 	idle.queue_free()
 	blocker.queue_free()
@@ -330,6 +393,19 @@ func _test_farm_life() -> void:
 	for i in 3:
 		await get_tree().process_frame
 	check(not site.forklift.truck_ready and closed_model.visible and not open_model.visible, "el camión de viaje: puertas cerradas y el montacargas no le sube nada")
+	# Revisión ronda 3: llegando (todavía andando, a menos de un metro del muelle) sigue con las puertas cerradas.
+	p.truck_timer = PlantSite.TRUCK_DRIVE * 0.04
+	for i in 3:
+		await get_tree().process_frame
+	var arriving := site.truck.position.distance_to(PlantSite.TRUCK_DOCK)
+	check(arriving > 0.0 and arriving < 1.0 and closed_model.visible and not open_model.visible,
+		"llegando al muelle (a %.2f m, andando) las puertas siguen cerradas" % arriving)
+	p.truck_state = Plant.Truck.PARKED
+	p.truck_timer = 0.0
+	for i in 3:
+		await get_tree().process_frame
+	check(site.truck.position.distance_to(PlantSite.TRUCK_DOCK) < 0.01 and open_model.visible and not closed_model.visible,
+		"ya quieto en el muelle, abre las puertas")
 	site.queue_free()
 	await get_tree().process_frame
 	GameState.new_game()
