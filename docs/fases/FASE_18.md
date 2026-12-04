@@ -64,21 +64,27 @@ partida:
 ### Aspecto 1: la primera hora (los seis perfiles, primera hora de juego)
 "Atascos" = más de 2 minutos sin vender, comprar, avanzar ni ganar plata mientras se trabaja en la calle.
 
-| Perfil | Antes: primera venta | Antes: atascos | Después (1.ª vuelta) | Después (2.ª vuelta): primera venta | Después (2.ª vuelta): atascos |
-|---|---|---|---|---|---|
-| Novata casual | 1,3 min | 1 | 3 | 0,8 min | 3 (atendiendo, con 2 o 3 en la fila) |
-| Jugador de simuladores | 0,6 min | 0 | 0 | 0,5 min | 1 (sin nadie en la fila a mediodía) |
-| Impaciente | 0,5 min | 3 | 5 | 2,2 min | 3 (2 atendiendo, 1 sin nadie a última hora) |
-| Solo mando | 0,6 min | 0 | 1 | 0,7 min | 0 |
-| Steam Deck | 0,6 min | 0 | 0 | 0,7 min | 0 |
-| Completista | 0,6 min | 1 | 0 | 0,6 min | 0 |
+| Perfil | Antes: primera venta | Antes: atascos | 1.ª vuelta: atascos | 2.ª vuelta: primera venta | 2.ª vuelta: atascos | Después del jurado: primera venta | Después del jurado: atascos |
+|---|---|---|---|---|---|---|---|
+| Novata casual | 1,3 min | 1 | 3 | 0,8 min | 3 | 0,8 min | 1 (sin nadie en la fila a última hora) |
+| Jugador de simuladores | 0,6 min | 0 | 0 | 0,5 min | 1 | 0,6 min | 0 |
+| Impaciente | 0,5 min | 3 | 5 | 2,2 min | 3 | 2,2 min | 3 (2 atendiendo, 1 sin nadie a la 13:19) |
+| Solo mando | 0,6 min | 0 | 1 | 0,7 min | 0 | 0,7 min | 0 |
+| Steam Deck | 0,6 min | 0 | 0 | 0,7 min | 0 | 0,7 min | 0 |
+| Completista | 0,6 min | 1 | 0 | 0,6 min | 0 | 0,6 min | 0 |
 
 "Antes" sale de las corridas largas de la Fase 17 (las mismas semillas; con el azar, cada corrida cambia un poco). En la
 primera vuelta subieron los ratos sin nadie en la fila (a poca reputación y a última hora); la segunda vuelta los quitó
-con pescado en la carretilla. **Lo que queda no es del juego**: la novata y el impaciente se atascan atendiendo porque el
-robot simula "cortes mal hechos" botando el pescado, algo que en el juego no pasa (la tabla hace solo los pasos del
-pedido); y los dos ratos sin nadie fueron con la carretilla vacía, cuando el objetivo y la flecha ya piden ir al
-mayorista (el robot no vuelve a comprar a mitad del día).
+con pescado en la carretilla. Después de los arreglos del jurado se midió dos veces: en la primera, la impaciente tuvo
+10 atascos, casi todos con pescado dañado y $1,60 a media mañana, sin nada que hacer hasta las 14:00 (un atasco de
+verdad: de ahí salió el préstamo del vecino durante el día); con ese arreglo, la tabla de arriba.
+
+**La meta (primera venta antes de 5 minutos) se cumple en los seis. "Ningún atasco de más de 2 minutos" se cumple en
+cuatro**; en los otros dos, los 4 atascos que quedan no son del juego: 2 son del robot que simula "cortes mal hechos"
+botando el pescado (en el juego no pasa: la tabla hace solo los pasos del pedido) y 2 son a última hora, con los
+precios puestos mal a propósito por el perfil (20 % de errores de precio) o con el robot que ya no compra después de las
+12:30 (el objetivo y la flecha sí piden ir al mayorista). La novata casi no tiene novedades después del día 2 (de 0:16 a
+1:20 sin nada nuevo): es el pozo de la reputación y el ritmo (P-01 y P-02), que toma la Fase 19.
 
 ### Aspecto 2: estabilidad y rendimiento
 | Medida | Antes (Fase 17) | Después (Fase 18) | Meta |
