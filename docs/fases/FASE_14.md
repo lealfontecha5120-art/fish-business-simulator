@@ -59,7 +59,7 @@
 
 ## Lo hecho
 
-Rama `fase-14` (sale de `fase-13` con las tres rondas de revisión de la Fase 13). Decisiones nuevas: D-284 a D-294, y D-295 y D-304 de las revisiones.
+Rama `fase-14` (sale de `fase-13` con las tres rondas de revisión de la Fase 13). Decisiones nuevas: D-284 a D-294, y D-295, D-304 y D-305 de las revisiones.
 
 | Paso | Estado | Qué quedó |
 |---|---|---|
@@ -111,7 +111,7 @@ que ahora tiene la finca llena como sexto recorrido (en el servidor no hay tarje
   caja a los 6 s, la línea 2 a los 22 min), desde la nave (la compra a los 15 min y abre la línea 3) y desde el
   complejo (las ocho líneas, el jefe, un día delegado, cuatro pedidos y la libreta completa), con la partida guardada,
   cargada y comparada cada noche.
-- Baterías en verde, 0 fallos (después de la ronda 2): `fase14` 1.521 OK, `fase13` 1.591 OK, `fase12` 1.886 OK y
+- Baterías en verde, 0 fallos (después de la ronda 3): `fase14` 1.525 OK, `fase13` 1.591 OK, `fase12` 1.886 OK y
   `graficos` 1.637 OK (con el sexto recorrido de la Prueba de rendimiento); todas juntas, antes de la revisión,
   3.502 OK.
 
@@ -159,6 +159,19 @@ corrigió (D-304):
 - *Observación y sospecha*: la oficina dice que la velocidad apura el reloj y la planta, no lo que uno hace a mano; y
   era cierto que al cargar el cuarto frío con la investigación de frío podía perder cajas (la investigación se lee
   después de las líneas): ahora el tope al cargar es el más alto posible, con su prueba.
+
+**Ronda 3 (la última): pasó** (sin altos ni medios; cuatro bajos, corregidos después; D-305). Comprobó las
+correcciones de la ronda 2 con capturas siguiendo el juego de verdad (el resumen después de delegar cabe en la Steam
+Deck al 120 y 140 % en los dos idiomas; Av Pág, Re Pág, Inicio y Fin, la rueda y el stick desplazan; esas teclas no
+chocan con nada; el resumen del primer acto no cambió; el cuarto frío no pierde cajas; las llamadas de dibujo
+coinciden con la tabla). Los bajos:
+- Al volver de la vista desde arriba se borraban todos los avisos que esperaban, y con un aviso importante en
+  pantalla el de cómo volver no salía: ahora al volver se quita solo ese aviso (los demás siguen en su fila) y, si hay
+  uno importante, el de cómo volver sale justo después.
+- La prueba del día delegado no calculaba el 60 % esperado (ahora compara con $12 por casilla, el mínimo al 60 %).
+- La prueba del resumen "en los dos idiomas" delegaba solo en español: ahora delega un día por cada idioma y tamaño de
+  letra. La de ×2 contra ×1 mide también el trabajo de la planta, y la del aviso mira que los demás sigan en la fila.
+- Un comentario fuera de lugar en `tests/medir_finca.gd`.
 
 ### Pendiente
 - Medir los FPS de la finca llena en el PC mínimo y en la Steam Deck con la Prueba de rendimiento (D-279).

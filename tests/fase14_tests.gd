@@ -569,8 +569,9 @@ func _test_review_round1() -> void:
 	check(help.contains(expected) and tr("HELP_PAD_PLANT").contains("↑"), "la ayuda de la finca (teclado y mando) nombra la vista desde arriba (%s)" % help.replace("\n", " / "))
 	site.hud.clear_toasts()
 	site.toggle_top_view()
-	var toast_text := str(site.hud._toast_current.get("text", "")) + " ".join(site.hud._toast_queue.map(func(t: Dictionary) -> String: return str(t.text)))
-	check(toast_text.contains(Settings.key_text("{build_mode}")), "al entrar a la vista desde arriba sale cómo volver (%s)" % toast_text)
+	# Lo que se ve en pantalla (el HUD pone la tecla o el botón al mostrar el aviso).
+	var toast_text: String = site.hud.get_toast_text()
+	check(toast_text.contains(Settings.key_text("{build_mode}")) and not toast_text.contains("{"), "al entrar a la vista desde arriba sale cómo volver (%s)" % toast_text)
 	site.toggle_top_view()
 	var gp2 := GameState.plant
 	gp2.stage = 4
@@ -636,28 +637,40 @@ func _key_event(code: Key) -> InputEventKey:
 ## con teclado se desplaza (Av Pág); el aviso de la vista desde arriba sale enseguida; y "Salió el camión" sin "1 cajas".
 func _test_review_round2() -> void:
 	print("-- Fase 14: revisión ronda 2")
-	# La velocidad: en el mismo tiempo, ×2 avanza el doble que ×1.
+	# La velocidad: en el mismo tiempo, ×2 avanza el doble que ×1, el reloj y la planta (ronda 3: antes solo el reloj).
 	var site := await _open_finca()
 	var p := GameState.plant
 	var st0 := p.lines[0].stations[0]
 	st0.operator = true
 	st0.learned = true
 	var gains: Array[float] = []
+	var work: Array[float] = []
+	var done := [0]
+	var count_done := func(line: int, station: int) -> void:
+		if line == 0 and station == 0:
+			done[0] += 1
+	p.tray_done.connect(count_done)
 	for speed in [1, 2]:
 		GameState.company["speed"] = speed
 		site.apply_game_speed()
 		var clock_before := GameState.time_minutes
+		var work_before: float = done[0] + st0.progress
 		for i in 20:
 			await get_tree().physics_frame
 		gains.append(GameState.time_minutes - clock_before)
+		work.append(done[0] + st0.progress - work_before)
+	p.tray_done.disconnect(count_done)
 	check(gains[1] > gains[0] * 1.6 and gains[1] < gains[0] * 2.4, "con ×2 el reloj de la finca avanza el doble que con ×1 (%.2f y %.2f min)" % [gains[0], gains[1]])
+	check(work[0] > 0.0 and work[1] > work[0] * 1.6 and work[1] < work[0] * 2.4, "con ×2 la estación con operario trabaja el doble que con ×1 (%.3f y %.3f)" % [work[0], work[1]])
 	GameState.company["speed"] = 3
 	var saved := JSON.parse_string(JSON.stringify(GameState.company_save_dict())) as Dictionary
 	GameState.company["speed"] = 1
 	GameState._read_company(saved)
 	check(int(GameState.company.get("speed", 0)) == 3, "la velocidad ×3 se guarda y vuelve al cargar")
+	GameState.company["speed"] = 1
 	await _close(site)
-	# El resumen después de dejarle el día al jefe, con las ocho líneas, en la Steam Deck.
+	# El resumen después de dejarle el día al jefe, con las ocho líneas, en la Steam Deck: un día delegado por cada idioma
+	# y tamaño de letra (ronda 3: antes se delegaba una vez en español y solo se cambiaba el idioma).
 	site = await _open_finca()
 	p = GameState.plant
 	p.stage = 4
@@ -670,30 +683,41 @@ func _test_review_round2() -> void:
 	for i in 3:
 		await get_tree().process_frame
 	var summary: DaySummary = site.menus["summary"]
-	var notebook_before := float(GameState.lifetime.get("notebook", 0))
-	var expected_reward := snappedf(snappedf(maxf(GameState.plant_balance.notebook_min, GameState.recent_plant_sales(3) * GameState.plant_balance.notebook_share), 1.0) * GameState.plant_balance.delegate_share, 1.0) if GameState.has_method("recent_plant_sales") else -1.0
 	var root := get_tree().root
 	var old_size := root.size
 	var old_scale := root.content_scale_factor
 	root.size = Vector2i(1280, 800)
-	root.content_scale_factor = 1.4
-	TranslationServer.set_locale("es")
-	summary._on_delegate()
-	for i in 6:
-		await get_tree().process_frame
+	# La libreta del día delegado: sin días anotados, cada casilla nueva paga el mínimo al 60 % (ronda 3: la prueba de
+	# antes no calculaba el monto esperado).
+	GameState.history.clear()
+	var expected_reward := snappedf(snappedf(GameState.plant_balance.notebook_min, 1.0) * GameState.plant_balance.delegate_share, 1.0)
+	var notebook_before := float(GameState.lifetime.get("notebook", 0))
 	var cut: Array[String] = []
-	for scale in [1.2, 1.4]:
-		root.content_scale_factor = scale
-		for loc in ["es", "en"]:
-			TranslationServer.set_locale(loc)
-			summary._fit_height()
-			for i in 6:
+	var english_ok := true
+	var first := true
+	for loc in ["es", "en"]:
+		TranslationServer.set_locale(loc)
+		for scale in [1.2, 1.4]:
+			root.content_scale_factor = scale
+			await get_tree().process_frame
+			summary._on_delegate()
+			for i in 8:
 				await get_tree().process_frame
+			if first:
+				first = false
+				var notebook_new := float(GameState.lifetime.get("notebook", 0)) - notebook_before
+				var paid := float(GameState.stats.get("notebook_rewards", 0.0))
+				check(notebook_new > 0 and is_equal_approx(paid, expected_reward * notebook_new),
+					"el día delegado paga cada casilla nueva al 60 %% (%s por %d casillas; %s cada una)" % [GameState.format_money(paid), int(notebook_new), GameState.format_money(expected_reward)])
+			if loc == "en":
+				# Todo en inglés: el aviso del día delegado y los resultados (no quedan en español de la vez anterior).
+				english_ok = english_ok and summary._message.text.begins_with("The plant manager") and not summary._body.text.contains("Línea")
 			var panel := summary._column.get_parent() as Control
 			if not root.get_visible_rect().grow(1.0).encloses(panel.get_global_rect()):
 				cut.append("%s %d %% %s" % [loc, roundi(scale * 100), panel.get_global_rect()])
+	check(cut.is_empty() and summary._message.text != "" and english_ok,
+		"después de dejarle el día al jefe, el resumen cabe en la Steam Deck al 120 y 140 %% en los dos idiomas %s" % [cut])
 	TranslationServer.set_locale("es")
-	check(cut.is_empty() and summary._message.text != "", "después de dejarle el día al jefe, el resumen cabe en la Steam Deck al 120 y 140 %% en los dos idiomas %s" % [cut])
 	# Con teclado: Av Pág desplaza los resultados cuando no entran.
 	summary._body_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	summary._body_scroll.custom_minimum_size.y = 120.0
@@ -705,19 +729,38 @@ func _test_review_round2() -> void:
 	check(summary._body_scroll.scroll_vertical > 0, "con teclado, Av Pág desplaza los resultados del resumen (%d)" % summary._body_scroll.scroll_vertical)
 	root.size = old_size
 	root.content_scale_factor = old_scale
-	var notebook_new := float(GameState.lifetime.get("notebook", 0)) - notebook_before
-	var paid := float(GameState.stats.get("notebook_rewards", 0.0))
-	check(notebook_new > 0 and (expected_reward < 0.0 or is_equal_approx(paid, expected_reward * notebook_new)),
-		"el día delegado paga cada casilla nueva al 60 %% (%s por %d casillas)" % [GameState.format_money(paid), int(notebook_new)])
 	summary.close()
 	get_tree().paused = false
 	await _close(site)
-	# El aviso de la vista desde arriba sale enseguida, aunque haya otro aviso en pantalla.
+	# El aviso de la vista desde arriba sale enseguida, aunque haya otro aviso en pantalla; al volver se quita solo él
+	# y los demás siguen en su fila (ronda 3: B y B borraba todos los avisos).
 	site = await _open_finca()
-	site.hud.show_toast("otro aviso largo", 8.0)
+	var hud := site.hud
+	var hint := tr("TOP_VIEW_HINT")
+	hud.clear_toasts()
+	hud.show_toast("aviso A", 8.0)
+	hud.show_toast("aviso B", 8.0)
 	site.toggle_top_view()
-	check(str(site.hud._toast_current.get("text", "")) == Settings.key_text(tr("TOP_VIEW_HINT")), "el aviso de la vista desde arriba no espera detrás de otros")
+	check(str(hud._toast_current.get("text", "")) == hint, "el aviso de la vista desde arriba no espera detrás de otros")
 	site.toggle_top_view()
+	var texts := func() -> Array:
+		var all := [str(hud._toast_current.get("text", ""))]
+		for t: Dictionary in hud._toast_queue:
+			all.append(str(t.text))
+		return all
+	var after: Array = texts.call()
+	check(not after.has(hint) and after.has("aviso A") and after.has("aviso B") and str(hud._toast_current.get("text", "")) == "aviso A",
+		"al volver de la vista desde arriba se quita solo su aviso y los demás siguen (%s)" % [after])
+	# Con un aviso importante en pantalla, el de cómo volver sale justo después (no se pierde).
+	hud.clear_toasts()
+	hud.show_toast("importante", 5.0, true)
+	site.toggle_top_view()
+	var waiting: Array = texts.call()
+	check(str(hud._toast_current.get("text", "")) == "importante" and waiting.size() > 1 and waiting[1] == hint,
+		"con un aviso importante en pantalla, el de la vista desde arriba espera primero en la fila (%s)" % [waiting])
+	site.toggle_top_view()
+	check(not texts.call().has(hint) and str(hud._toast_current.get("text", "")) == "importante", "y al volver se quita de la fila")
+	hud.clear_toasts()
 	await _close(site)
 	# Al cargar, el cuarto frío lleno con la investigación de frío no pierde cajas (la investigación se lee después de
 	# las líneas: el tope de antes dejaba afuera las cajas de más).
