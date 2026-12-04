@@ -159,7 +159,15 @@ y la animación. Las 25 acciones responden con las tres:
 | Cada una de las 8 máquinas al terminar una bandeja | ✓ | ✓ | ✓ |
 | Cobrar: el camión paga las cajas | ✓ | ✓ | ✓ |
 
-Falta la otra mitad de la meta: la nota del jurado (4 de 5 o más), con capturas en secuencia de cada acción.
+**El jurado (simulado), tres rondas con agentes distintos**: 3 de 5, 3,5 y **4 de 5** (primer acto 4, segundo 4):
+**la meta del aspecto 3 se cumple**. Entre rondas se arregló lo que pidieron (D-335 y D-337): el golpe que sonaba en cada
+paso de física a más de 60 FPS, el sonido al ritmo de la mano (y sin correrse), la herramienta de cada estación de la
+finca, un "terminado" distinto de cada golpe, la plata del HUD en el mismo cuadro del cobro, "menos movimiento" en los
+saltos nuevos y la cifra del camión. Después de la ronda 3, también su N1: de eviscerar a filetear (el mismo cuchillo)
+el golpe no vuelve a empezar. Quedan detalles de gravedad baja (en `docs/beta/jurado/fase19/sensacion_ronda3.md`); el
+más útil para otra fase: la herramienta de capturas trabaja una vez por cuadro a 30 FPS y exagera las chispas de la
+finca. Dos de las comprobaciones nuevas de la ronda 3 repiten la regla del sonido en la prueba en vez de llamar a la
+tabla: miden la regla, no la tabla entera.
 
 ### Paso 8: medir después y arreglar (vueltas 2 y 3)
 - **Segunda vuelta (D-331)**: la paciencia según la fila (arriba, en "Mediciones"). Con ella, la novata (120 días, cortada

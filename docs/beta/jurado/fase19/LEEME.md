@@ -1,0 +1,12 @@
+# Jurado de la Fase 19 (SIMULADO)
+
+> Revisiones hechas por agentes que no hicieron el trabajo. Ninguna persona jugó; los agentes leyeron el código, las
+> pruebas, los registros de los robots y las capturas en secuencia (`tests/capturar_fase19.tscn`).
+
+| Informe | Papel | Nota |
+|---|---|---|
+| `sensacion_ronda1.md` | Diseñador de sensación de juego | 3 de 5 (primer acto 3,5; segundo 3) |
+| `sensacion_ronda2.md` | Diseñador de sensación de juego (otro agente) | 3,5 de 5 |
+| `sensacion_ronda3.md` | Diseñador de sensación de juego (otro agente) | **4 de 5** (primer acto 4; segundo 4): meta del aspecto 3 cumplida |
+
+Lo que se arregló entre rondas está en `docs/DECISIONES.md` (D-335 y D-337) y en `docs/fases/FASE_19.md`.

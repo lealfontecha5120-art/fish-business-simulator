@@ -280,11 +280,12 @@ func work(delta: float) -> void:
 	if step == -1:
 		return
 	if step != _progress_step:
+		# Jurado de sensación (rondas 2 y 3): si cambia la herramienta, la mano arranca en el golpe y el sonido también;
+		# con la misma herramienta (de eviscerar a filetear, los dos con cuchillo) la mano sigue y el sonido también.
+		if _progress_step == -1 or FpHands.tool_for_step(step) != FpHands.tool_for_step(_progress_step):
+			_sound_timer = 0.0
 		progress = 0.0
 		_progress_step = step
-		# Jurado de sensación (ronda 2): al cambiar de paso cambia la herramienta y la mano arranca en el golpe; el
-		# sonido también.
-		_sound_timer = 0.0
 	# Fase 19 (aspecto 3): al empezar a trabajar (no venía trabajando el cuadro anterior) el golpe suena de una vez;
 	# antes el contador seguía del rato anterior y el primer sonido podía tardar hasta 0,35 s.
 	if not _was_working and not _worked_this_frame:

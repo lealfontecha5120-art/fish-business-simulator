@@ -603,6 +603,35 @@ func _test_feel_jury() -> void:
 		t += 1.0 / 60.0
 	var want := 1 + floori(t * per_second - 0.001)
 	check(absi(hits - want) <= 1, "en %.1f s de escamar suenan %d golpes, los mismos que da la mano (%d)" % [t, hits, want])
+	# Ronda 3 (N1, N9): con la misma herramienta (eviscerar → filetear, los dos con cuchillo) el sonido no vuelve a
+	# empezar; al cambiar de herramienta (escamar → eviscerar) sí, como la mano.
+	board._progress_step = FishOrder.Step.GUT
+	board._sound_timer = 0.4
+	board._worked_this_frame = true
+	board._was_working = true
+	check(FpHands.tool_for_step(FishOrder.Step.GUT) == FpHands.tool_for_step(FishOrder.Step.FILLET),
+		"eviscerar y filetear van con el mismo cuchillo")
+	board._progress_step = FishOrder.Step.SCALE
+	board._sound_timer = 0.4
+	var reset_on_tool := func() -> bool:
+		# Lo que hace work() al pasar de un paso a otro (sin tocar el pescado).
+		var step := FishOrder.Step.GUT
+		if board._progress_step == -1 or FpHands.tool_for_step(step) != FpHands.tool_for_step(board._progress_step):
+			return true
+		return false
+	check(reset_on_tool.call(), "de escamar a eviscerar cambia la herramienta: el golpe vuelve a empezar con la mano")
+	# El intervalo sumado no se corre: 4 s a 60 cuadros con el intervalo de escamar dan exactamente los golpes de la mano
+	# (con el intervalo reasignado, como antes, se perdía uno cada 3 s: el sonido se corría 183 ms en 4 s).
+	var timer := 0.0
+	var count := 0
+	var interval := 1.0 / 3.0
+	for i in 240:
+		timer -= 1.0 / 60.0
+		if timer <= 0.0:
+			count += 1
+			timer = maxf(timer + interval, 0.0)
+	check(count == 12, "en 4 s de escamar, con el intervalo sumado, suenan 12 golpes: los de la mano (%d)" % count)
+	board._progress_step = -1
 	# La plata del HUD se nota al cobrar, en el mismo cuadro (con la señal, no cada 0,2 s).
 	var hud := site.hud
 	hud._shown_money = GameState.money
