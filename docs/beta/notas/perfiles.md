@@ -40,3 +40,33 @@
 - Bien: todos venden su primer pescado antes de 5 minutos (de 0,5 a 1,3 min); ningún error ni aviso del motor en
   ninguna corrida; el robot de mando y el de Deck hacen todo el acto con eventos del mando sin quedar trabados en un
   menú (sus atascos de más de 2 minutos vendiendo son 5 y 6 en 120 días).
+
+
+# El segundo acto (la finca en Noruega), los seis perfiles (simulados)
+
+> **Simulado**: el robot del segundo acto (`tests/bot_tycoon.tscn`) con cada perfil, 90 días en la finca (100 el
+> completista), llegando desde la pescadería con el permiso de Noruega. Los registros están en `docs/beta/perfiles/`
+> (`<perfil>_acto2.md`). La copia del robot de estas corridas repetía el tramo abierto de cada noche: se dejaron con
+> una sola fila por tramo (`limpiar_tramos.py`, de la carpeta de trabajo; el conteo del encabezado ya está corregido).
+
+| Perfil | Jugado | Final (día del juego) | Novedades | Tramos de más de 20 min | De más de 30 min | El más largo | Atascos de más de 2 min | Errores / avisos del motor |
+|---|---|---|---|---|---|---|---|---|
+| Novata casual | 17:16 | 137 | 64 | 11 | 9 | 206 min | 0 | 0 / 0 |
+| Jugador de simuladores | 15:17 | 137 | 64 | 11 | 9 | 182 min | 0 | 0 / 0 |
+| Impaciente | 15:16 | 137 | 64 | 11 | 8 | 182 min | 0 | 0 / 0 |
+| Solo mando | 16:08 | 137 | 64 | 11 | 9 | 193 min | 0 | 0 / 0 |
+| Steam Deck | 16:21 | 137 | 64 | 12 | 10 | 195 min | 0 | 0 / 0 |
+| Completista | 17:55 | 137 | 64 | 11 | 9 | 191 min | 0 | 0 / 0 |
+
+## Lo que se encontró
+- Bien: los seis llegan al final el día 137 (unas 80 jornadas en la finca), sin atascos de más de 2 minutos y sin un
+  solo error ni aviso del motor. El perfil **Solo mando** y el de **Steam Deck** juegan el segundo acto completo con el
+  mando (lo que pide el aspecto 7 de la Fase 21 para este acto).
+- [MEDIA, siempre] **Los mismos huecos para todos**: en la finca el ritmo lo ponen las etapas y las puertas, no la mano
+  del jugador, así que los seis tienen los tramos largos en los mismos sitios: entre una línea y la siguiente a mitad
+  del acto (de 40 a 77 minutos) y, sobre todo, entre la línea 8 y la exportadora (de 148 a 206 minutos, con la flota
+  en medio). Es lo que ya decían P-12 y P-65; la Fase 19 los toma (la flota y la exportadora más baratas, el final
+  pide las tres rutas y metas de cajas a mitad de cada etapa).
+- El perfil casi no cambia el segundo acto (de 15:16 a 17:55 de juego, por lo que lee cada uno en los menús): el trabajo
+  a mano solo pesa en la primera hora, antes de los operarios.
+

@@ -24,6 +24,8 @@ no hay probadores, se usan sustitutos, y cada documento dice que son simulados:
 - Todo termina en **`docs/beta/PROBLEMAS.md`**: la lista de problemas ordenada por gravedad × frecuencia, que las
   Fases 18 a 23 van a ir arreglando.
 
+**Estado: cerrada** ✅. Lo que encontró está en `docs/beta/PROBLEMAS.md` y lo van arreglando las Fases 18 a 23.
+
 **Qué tiene que hacer usted ahora**: nada.
 
 **Cómo va**: ver "Lo hecho" abajo y `docs/ESTADO_AUTONOMO.md`.
@@ -43,7 +45,31 @@ no hay probadores, se usan sustitutos, y cada documento dice que son simulados:
 | 8 | **`docs/beta/PROBLEMAS.md`** ordenado por gravedad × frecuencia, `docs/IDEAS_DESPUES.md`, las mediciones de línea base para las Fases 18 a 23 y el cierre | Los documentos y la línea base | Mediano |
 
 ## Mediciones de antes (línea base)
-Se llenan en los Pasos 4, 5 y 8. Son las que las Fases 18 a 23 comparan para decir si mejoraron.
+Son las que las Fases 18 a 23 comparan para decir si mejoraron. Todo lo que dice "perfil" o "robot" es **simulado**.
+
+| # | Aspecto | Meta | Línea base (Fase 17) |
+|---|---|---|---|
+| 1 | Primera hora | Los 6 perfiles venden antes de 5 min; ninguno atascado más de 2 min en la primera hora | Primera venta: de 0,5 a 1,3 min (corridas largas) y de 0,8 a 2,2 min (corridas del día 1) ✅. Atascos en la primera hora: novata 1, impaciente 3, completista 1, los demás 0 (y en las corridas del día 1: novata 2, impaciente 1, simuladores 1) ❌ |
+| 2 | Estabilidad y rendimiento | Cero errores y partidas dañadas en 60 días de estrés; todo bajo 450 llamadas de dibujo; memoria estable | Estrés del primer acto, 60 días guardando, abriendo y comparando cada noche: igual las 60 veces, 0 errores, 0 nodos huérfanos; memoria de la plaza 174,7 → 187,2 MB en 54 días. Dibujo: calles 213 a 258, finca hasta 402 ✅. Seis corridas de 120 días del primer acto sin un error del motor |
+| 3 | Sensación al trabajar | Todo responde en el mismo cuadro con sonido, partícula y animación; jurado 4/5 o más | Sin medir (la Fase 19 llama al jurado) |
+| 4 | Ritmo y economía | Con la novata, ningún tramo de más de 30 min sin algo nuevo; ningún bloqueo por dinero | Novata: tramos de 92 a 400 min sin novedad; el pozo de la reputación la deja en 0; el de simuladores quedó sin plata y sin salida (−$2.459) ❌ |
+| 5 | Tienda | Tráiler de unos 50 s, cápsulas, capturas y textos aprobados por el jurado | El reseñador vota "No recomendado" por ahora; tráiler sin la finca; cápsulas = logo sobre captura ❌ |
+| 6 | Audio | Sonoridad pareja (±1 LU), cero recortes, bucles sin cortes, ningún efecto igual más de 6 veces por minuto | Cero recortes en los 56 efectos y en la música ✅. Música de juego de −20,9 a −18,1 LUFS (2,8 LU) ❌; la pieza de Semana Santa salta al dar la vuelta (5,4 veces el paso normal) y el ruido de la banda de la finca también (2,4 veces, cada 4 s) ❌; repeticiones por minuto sin medir |
+| 7 | Interfaz, mando y Deck | Solo mando termina los dos actos; nada cortado ni superpuesto a 1280×800 con texto al 120 % | Nada cortado a 1280×800 al 120 % en español e inglés ✅; el perfil de mando no termina el primer acto (el pozo de la reputación) ❌; el texto del mundo mide de 4 a 8 px ❌ |
+| 8 | Paso al segundo acto | La novata entiende la finca y saca su primera caja antes de 5 min | Primera caja a los 6 o 7 s (robot) ✅; que la entienda lo juzga el jurado en la Fase 22 |
+| 9 | Variedad | Ningún día repite eventos y clientes del anterior; cada semana algo distinto | Sin medir (la Fase 22) |
+| 10 | Idiomas y accesibilidad | El traductor no encuentra errores graves; daltonismo, texto y subtítulos completos y probados | Inglés 3,5/5 con 6 errores altos ❌; accesibilidad 3/5 ❌ |
+
+Detalle del sonido (medido con ffmpeg sobre los archivos, sin cambiar su frecuencia ni sus canales):
+
+| Pista | LUFS | Pico (dBFS) | Al dar la vuelta |
+|---|---|---|---|
+| cumbia, cumbia_b, plaza, colonial, ciudad (se turnan con fundido) | −20,0 · −20,2 · −19,2 · −19,7 · −20,9 | −4,4 a −3,9 | con fundido, no importa |
+| nordic, nordic_b (se turnan con fundido) | −18,1 · −18,3 | −5,1 · −5,2 | con fundido |
+| feria (sola todo el día) | −20,1 | −4,4 | limpio |
+| semana_santa (sola todo el día) | −20,6 | −5,1 | salta (de casi silencio a fuerte cada 44 s) |
+| resumen (la noche) | −23,1 | −5,9 | vuelve a empezar cada 23 s |
+| Ambientes | de −28,2 (pescadería) a −18,0 (banda de la finca) | | la banda de la finca salta cada 4 s; los demás, limpios |
 
 ## Lo hecho
 
@@ -188,8 +214,14 @@ godot --path . --resolution 1600x900 res://tests/capturar_pescados.tscn -- <carp
 - Durante la revisión se encontró que cuatro herramientas de capturas de la finca ignoraban la escala del texto (sus
   capturas "al 120 %" salían al 100 %); se arreglaron y se repitieron (no era un error del juego).
 
+## Cierre
+- Paso 4 terminado: el segundo acto de los seis perfiles está en `docs/beta/perfiles/` y lo que muestra en
+  `docs/beta/notas/perfiles.md` (todos llegan al final el día 137, sin atascos ni errores del motor; los mismos huecos
+  largos para todos, entre líneas y entre la línea 8 y la exportadora). No trajo problemas nuevos: es lo que ya decían
+  P-12 y P-65, que toma la Fase 19.
+- Paso 5 terminado: las capturas de 1920×1080 no mostraron nada nuevo frente a las de 1280×800
+  (`docs/beta/notas/revision_visual.md`).
+- `docs/beta/PROBLEMAS.md` queda con sus 72 problemas; las fases siguientes le suman lo que encuentren sus jurados.
+
 ## Pendiente
-- Paso 4: el segundo acto con los seis perfiles (corriendo).
-- Paso 5: las capturas de 1920×1080 y las de una sola combinación (corriendo).
-- Paso 8: cerrar `docs/beta/PROBLEMAS.md` (ya tiene 72 problemas; falta sumar lo del segundo acto de los perfiles y lo
-  de 1920×1080), la línea base y el cierre.
+- Nada: la fase está cerrada. Se une a `fase-18` y `fase-19`.
