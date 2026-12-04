@@ -92,6 +92,11 @@ var _cover: ColorRect
 static var _cmdline_handled := false
 
 
+## Al terminar la prueba pedida desde la línea de comandos, cerrar el juego (lo usa `tools/medir_mi_pc.bat`).
+static func quit_when_done() -> bool:
+	return OS.get_cmdline_args().has("--salir-al-terminar") or OS.get_cmdline_user_args().has("--salir-al-terminar")
+
+
 ## Se pidió la prueba desde la línea de comandos (`-- --benchmark` o `--prueba-rendimiento`), una vez.
 static func requested_from_cmdline() -> bool:
 	if _cmdline_handled:
@@ -175,6 +180,10 @@ func _run() -> void:
 	if from_cmdline:
 		print(report_text)
 	finished.emit(report_text)
+	# P-31 (Fase 20): `tools/medir_mi_pc.bat` abre el juego con `--salir-al-terminar` y copia el informe guardado.
+	if from_cmdline and quit_when_done():
+		get_tree().quit()
+		return
 	_show_report()
 
 

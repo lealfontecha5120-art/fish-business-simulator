@@ -13,6 +13,7 @@ func run() -> void:
 	print("== Pruebas de la Fase 20 ==")
 	_test_demo_end_text()
 	_test_benchmark_in_demo()
+	_test_measure_my_pc()
 
 
 ## P-15: el fin de la demo nombra todos los logros (no 16 de 26), el segundo acto y al "counter assistant" en inglés.
@@ -39,3 +40,19 @@ func _test_benchmark_in_demo() -> void:
 	GameState.demo_override = true
 	check(not places.call().has("finca") and places.call().has("barrio"), "en la demo no recorre la finca")
 	GameState.demo_override = false
+
+
+## P-31: `tools/medir_mi_pc.bat` abre el juego exportado con la prueba y `--salir-al-terminar`, y copia el informe de la
+## carpeta donde el juego lo guarda. Que los nombres coincidan con la exportación y con la carpeta de Godot.
+func _test_measure_my_pc() -> void:
+	print("-- Fase 20: medir mi PC")
+	var bat := FileAccess.get_file_as_string("res://tools/medir_mi_pc.bat")
+	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
+	check(bat.contains("\r\n") and bat.contains("--prueba-rendimiento --salir-al-terminar"),
+		"el .bat tiene saltos de línea de Windows y abre la prueba que se cierra sola")
+	check(presets.contains("builds/windows/FishBusinessSimulator.exe") and bat.contains("FishBusinessSimulator.exe"),
+		"el .bat busca el .exe con el nombre de la exportación")
+	var app_name := str(ProjectSettings.get_setting("application/config/name"))
+	check(bat.contains("app_userdata\\%s\\rendimiento" % app_name) and PerformanceTest.REPORT_DIR == "user://rendimiento",
+		"el .bat copia el informe de la carpeta donde el juego lo guarda")
+	check(not PerformanceTest.quit_when_done(), "sin la opción, la prueba no cierra el juego")
