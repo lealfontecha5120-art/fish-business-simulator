@@ -103,7 +103,8 @@ func _run_day(step: float) -> void:
 	best_day = maxf(best_day, profit)
 	if profit > 0.0:
 		earned += profit
-	if final_time < 0.0 and plant.stage >= balance.stage_prices.size() and profit >= balance.final_day_profit:
+	if final_time < 0.0 and plant.stage >= balance.stage_prices.size() and plant.routes.size() >= Plant.ROUTES.size() \
+			and profit >= balance.final_day_profit:
 		final_time = time
 		earned_at_final = earned
 	days.append(_today.duplicate())

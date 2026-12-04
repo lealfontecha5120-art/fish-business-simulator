@@ -13,7 +13,9 @@ extends Resource
 @export_group("Las etapas de la empresa (Fase 14)")
 ## Precio de cada etapa: 1 = el galpón (viene con la finca), 2 = la nave, 3 = la planta con muelle, 4 = el complejo,
 ## 5 = la flota y la acuicultura y 6 = la exportadora (Fase 15).
-@export var stage_prices: PackedFloat32Array = [0.0, 20000.0, 120000.0, 600000.0, 6000000.0, 15000000.0]
+## Fase 19 (P-12): la flota de $6 M a $4 M y la exportadora de $15 M a $9 M (cada una cuesta cerca de un día de ganancia
+## cuando se llega; antes había casi 5 horas con una sola cosa nueva entre la línea 8 y la exportadora).
+@export var stage_prices: PackedFloat32Array = [0.0, 20000.0, 120000.0, 600000.0, 4000000.0, 9000000.0]
 
 @export_group("La banda")
 ## Bandejas que caben en fila antes de cada estación.

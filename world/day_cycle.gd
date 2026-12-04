@@ -45,6 +45,9 @@ var _near_flat := true
 ## cuarto de grado, invisible), no en cada cuadro. Así el cielo, que se recalcula cada vez que el sol se
 ## mueve, no se recalcula en cada cuadro. -1 = ponerlo ya.
 var _sun_minute := -1
+## Fase 19 (P-64): hasta esta hora (sol bajo, sombras largas) el sol se mueve de a un cuarto de minuto de juego.
+const LOW_SUN_UNTIL_HOUR := 7.25
+const LOW_SUN_STEPS := 4
 var _cloud_material: StandardMaterial3D
 
 
@@ -238,11 +241,15 @@ func _update_sun() -> void:
 	if sun == null:
 		return
 	var hour := _hour()
-	var minute := floori(hour * 60.0)
-	if minute == _sun_minute:
+	# Fase 19 (P-64): con el sol bajo (al amanecer las sombras son largas) se mueve 4 veces por minuto de juego; el
+	# resto del día, una (D-232: cada movimiento obliga a recalcular la luz del cielo). Antes, hacia las 6:30, la sombra
+	# de un puesto saltaba unos 55 cm de una vez.
+	var steps_per_minute := LOW_SUN_STEPS if hour < LOW_SUN_UNTIL_HOUR else 1
+	var step := floori(hour * 60.0 * steps_per_minute)
+	if step == _sun_minute:
 		return
-	_sun_minute = minute
-	hour = minute / 60.0
+	_sun_minute = step
+	hour = step / (60.0 * steps_per_minute)
 	if look and ZoneLook.is_night(hour):
 		_set_night(true)
 		# Luna: luz fría y baja desde el este.

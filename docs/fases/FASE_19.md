@@ -1,0 +1,70 @@
+# Fase 19: la sensación al trabajar, el ritmo y la economía (aspectos 3 y 4)
+
+> Tercera fase del modo autónomo. Rama `fase-19`, que sale de `fase-18`. Toma de `docs/beta/PROBLEMAS.md` los problemas
+> del ritmo y la economía y mira la respuesta de cada acción del trabajo. Las reglas de siempre: pruebas en verde con
+> pruebas nuevas para lo nuevo, todas las vistas bajo 450 llamadas de dibujo, las partidas de las Fases 10 a 16 cargan,
+> textos en español e inglés, contenido congelado (lo nuevo va a `docs/IDEAS_DESPUES.md`). Todo lo que se mide con
+> "jugadores" es **simulado** (robots con perfiles y un jurado de agentes).
+
+## Resumen para el dueño
+
+**Estado: en curso.** Esta fase busca dos cosas:
+- que trabajar se sienta bien: escamar, cortar, empacar, cobrar y cada máquina tienen que responder en el mismo instante
+  con sonido, una partícula y una animación;
+- que el juego no tenga horas muertas: la jugadora más lenta (la "novata casual", simulada) no debe pasar más de 30
+  minutos sin algo nuevo en ninguno de los dos actos, ni quedarse trabada por plata.
+
+**Qué tiene que hacer usted ahora**: nada.
+
+## Las metas (de la sección 5 del encargo)
+
+| # | Aspecto | Meta | Cómo se mide |
+|---|---|---|---|
+| 3 | Sensación al trabajar | Escamar, cortar, empacar, cobrar y cada máquina responden en el mismo cuadro con sonido, partícula y animación; el jurado da 4 de 5 o más | Una prueba automática que hace cada acción en la escena de verdad y mira, en ese mismo cuadro, si sonó algo, si salió una partícula y si empezó una animación; capturas en secuencia de cada acción para el jurado (un diseñador de "sensación de juego") |
+| 4 | Ritmo y economía | Con la Novata casual, ningún tramo de más de 30 minutos sin algo nuevo en los dos actos, y ningún bloqueo por dinero | La novata en el primer acto (`tests/bot_campaign.tscn`, 120 días) y en el segundo (`tests/bot_tycoon.tscn`), con su registro; "algo nuevo" es lo que cuenta el registro (misiones, logros, herramientas, zonas, etapas, líneas, la libreta) más la primera vez de cada evento, temporada y tipo de cliente, sin contar las repeticiones (lo que propuso `docs/beta/perfiles/LEEME.md`) |
+
+## Los problemas que toma (de `docs/beta/PROBLEMAS.md`)
+
+| ID | Pts | Problema | Paso |
+|---|---|---|---|
+| P-01 | 9 | El pozo de la reputación: quien atiende lento pierde más de 1 de cada 6 clientes y la reputación baja sin parar | 1 |
+| P-02 | 9 | Horas sin nada nuevo en el primer acto | 2 |
+| P-12 | 6 | El final del segundo acto: casi 5 horas con una sola cosa nueva entre la línea 8 y la exportadora | 3 |
+| P-13 | 6 | El escamador no hace nada en la banda de la finca | 5 |
+| P-14 | 6 | El primer acto se ajustó con un robot de 4 s por pescado; a 7 s dura casi 14 horas | 2 |
+| P-29 | 4 | En la plaza va peor y nadie avisa | 4 |
+| P-64 | 2 | El sol avanza a saltos | 6 |
+| P-65 | 2 | A mitad del segundo acto, tramos de 58 a 80 minutos sin nada nuevo | 3 |
+
+## Pasos
+
+| Paso | Qué | Cómo se sabe que está hecho |
+|---|---|---|
+| 0 | **Medir antes**: la auditoría de la respuesta de cada acción (aspecto 3) y la novata en los dos actos con el código de la Fase 18 (aspecto 4) | Los números en "Mediciones" |
+| 1 | **El pozo de la reputación (P-01)**: cada cliente que se cansa quita menos; de noche, una reputación baja se recupera un poco; la misión del cuchillo antes que la de la reputación | Pruebas del balance y la novata sin caer a 0 |
+| 2 | **El ritmo del primer acto (P-02, P-14)**: el local y la casa más baratos (y su premio), y metas chicas donde la novata pasa más de 30 minutos sin nada nuevo | La novata sin tramos de más de 30 minutos en el primer acto |
+| 3 | **El ritmo del segundo acto (P-12, P-65)**: la flota y la exportadora más baratas, el final pide las 3 rutas y metas a mitad de cada etapa si hacen falta | La novata sin tramos de más de 30 minutos en el segundo acto |
+| 4 | **La plaza (P-29)**: al comprar el permiso, un aviso; si la reputación baja 3 días seguidos allá, la sugerencia de volver al barrio | Pruebas |
+| 5 | **El escamador en la banda (P-13)** | Prueba |
+| 6 | **El sol continuo (P-64)** | Prueba |
+| 7 | **La respuesta de cada acción (aspecto 3)**: lo que falte de sonido, partícula o animación | La auditoría en verde para todas las acciones |
+| 8 | **Medir después** con la novata en los dos actos, los seis perfiles en la primera hora (para no romper la Fase 18) y la prueba de estrés; el jurado (sensación de juego, economía y ritmo, jugador nuevo); hasta 3 rondas | Las metas cumplidas o, si no, por qué |
+| 9 | **Cierre**: este documento, `docs/beta/PROBLEMAS.md`, `docs/DECISIONES.md`, la hoja de ruta y `docs/ESTADO_AUTONOMO.md` | Subido a `fase-19` |
+
+## Mediciones (todas simuladas: robots en las escenas de verdad)
+
+### Aspecto 4: el ritmo de la novata (antes, Fase 17 y código de la Fase 18)
+
+| Acto | Jugado | Tramos de más de 20 min | El más largo | Bloqueos por dinero |
+|---|---|---|---|---|
+| Primer acto (Fase 17, 120 días; no terminó el acto) | 22:59 h (día 120) | 6 (recontados) | 400 min (registro) · 183 min (robot) | Sí: reputación cerca de 0 y días sin plata para pescado (40 atascos vendiendo) |
+| Segundo acto (Fase 17, 90 días en la finca) | 17:16 h (final el día 137) | 11 | 206 min (de la flota a la exportadora) | No |
+
+(Se completa con la corrida de la novata con el código de la Fase 18.)
+
+## Lo hecho
+
+(Se llena al avanzar.)
+
+## Pendiente
+- Todo: la fase empieza.

@@ -250,6 +250,8 @@ func _test_final() -> void:
 	GameState.end_day()
 	check(not bool(GameState.company.get("final", false)), "sin la exportadora, un gran día no es el final")
 	p.stage = 6
+	for r: Dictionary in Plant.ROUTES:  # Fase 19 (P-12): el final pide también las tres rutas
+		p.routes[str(r.id)] = 0
 	GameState.start_day()
 	GameState.earn(bal.final_day_profit + 1000.0, "plant_sales")
 	GameState.end_day()

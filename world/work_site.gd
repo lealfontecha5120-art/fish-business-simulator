@@ -302,6 +302,10 @@ func _on_objective_tick() -> void:
 	# Fase 18 (P-38): el segundo día, qué son la reputación, la energía y el ánimo de arriba a la derecha.
 	if GameState.day == 2 and GameState.day_running:
 		GameState.hint_once("stats")
+	# Fase 19 (P-29): la primera vez que trabaja en una calle con más gente que el barrio, que se le pueden juntar los
+	# clientes y que La Esperanza sirve para recuperarse (antes nadie lo decía y la reputación se hundía en la plaza).
+	if GameState.day_running and GameState.zone_id != "barrio" and GameState.get_zone().region == "colombia":
+		GameState.hint_once("busy_zone")
 	_mark_wanted_fish()
 	_check_day_loan()
 

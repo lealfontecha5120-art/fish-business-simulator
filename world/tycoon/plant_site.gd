@@ -496,8 +496,17 @@ func _cold_text(li: int) -> String:
 # --- Trabajo a mano, la máquina y las ventas ------------------------------------------
 
 ## Cuánto más rápido trabaja a mano el jugador: su cuchillo y el cansancio (D-270).
-func manual_multiplier() -> float:
-	return maxf(GameState.tool_effect("cut_speed"), 1.0) * GameState.work_speed_multiplier()
+## Fase 19 (P-13): las estaciones de limpiar el pescado, donde también sirve el escamador del primer acto.
+const SCALER_STATIONS: Array[String] = ["ST_RECEPTION", "ST_WASHING", "ST_GRADING"]
+
+
+## Qué tan rápido se trabaja a mano en una estación: con el cuchillo en todas y, en las de limpiar el pescado, con el
+## escamador si es mejor (D-263 prometía que los dos servían en la banda y el escamador no hacía nada).
+func manual_multiplier(station_key := "") -> float:
+	var speed := GameState.tool_effect("cut_speed")
+	if station_key in SCALER_STATIONS:
+		speed = maxf(speed, GameState.tool_effect("scale_speed"))
+	return maxf(speed, 1.0) * GameState.work_speed_multiplier()
 
 
 func on_manual_tray_done(station: PlantStation) -> void:

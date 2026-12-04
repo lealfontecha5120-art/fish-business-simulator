@@ -228,7 +228,8 @@ func _test_board_words() -> void:
 ## P-08: si la reputación bajó, el resumen dice por qué (lo que más la bajó) y qué hacer.
 func _test_reputation_reason() -> void:
 	print("-- Fase 18: por qué bajó la reputación")
-	var s := {"reputation_start": 3.0, "reputation": 2.4, "lost": 5, "too_expensive": 2, "bad_fish": 0, "deliveries_lost": 0}
+	# Fase 19: con −0,05 por cliente cansado, 5 explican 0,25 de una caída de 0,4 (más de la mitad).
+	var s := {"reputation_start": 3.0, "reputation": 2.6, "lost": 5, "too_expensive": 2, "bad_fish": 0, "deliveries_lost": 0}
 	var why := DaySummary.reputation_reason(s)
 	check(why == Settings.key_text(tr("SUMMARY_REP_WHY_LOST") % 5), "con 5 clientes cansados, dice que fue por ellos y qué hacer (%s)" % why)
 	check(why.contains("(hoy, 5)") and not why.contains("%"), "dice cuántos fueron, sin \"1 clientes\" (%s)" % why)
@@ -379,7 +380,7 @@ func _test_summary_lines() -> void:
 	var site: Node = await _open_site()
 	GameState.stats["reputation_start"] = 2.0
 	GameState.stats["lost"] = 6
-	GameState.reputation = 1.0
+	GameState.reputation = 1.5
 	GameState.employees.append("ayudante")
 	GameState.money = 1.0
 	GameState.loan_debt = 1000.0

@@ -412,6 +412,22 @@ static func loan_lines(s: Dictionary) -> PackedStringArray:
 	return out
 
 
+## Fase 19 (P-29): los tres últimos días fueron en la calle de otra zona de Colombia y en cada uno la reputación terminó
+## más baja que el día anterior (lo dice el libro de cuentas: no hace falta guardar nada nuevo).
+static func rep_falling_away_from_barrio() -> bool:
+	var h := GameState.history
+	if h.size() < 4:
+		return false
+	for i in range(h.size() - 3, h.size()):
+		var e: Dictionary = h[i]
+		var zone := GameState.get_zone(str(e.get("place", ""))) if GameState.unlocked_zones.has(str(e.get("place", ""))) else null
+		if zone == null or zone.id == "barrio" or zone.region != "colombia" or str(e.get("mode", "")) != "":
+			return false
+		if float(e.get("reputation", 0.0)) >= float((h[i - 1] as Dictionary).get("reputation", 0.0)) - 0.005:
+			return false
+	return true
+
+
 ## Revisión del jurado, ronda 2: si mañana trabaja en la calle de otra zona y la plata no alcanza para el permiso y tres
 ## pescados baratos, el resumen sugiere La Esperanza (allá el permiso es el más barato). Antes nada lo decía y, en
 ## Noruega, el préstamo del vecino se iba en el permiso cada noche.
@@ -539,6 +555,8 @@ func _refresh_plan() -> void:
 		needed += _fish_reserve(selected_zone.trim_prefix(GameState.SHOP_CHOICE_PREFIX))
 	if selected_zone.begins_with(GameState.SHOP_CHOICE_PREFIX) and GameState.total_wages() > 0.0 and GameState.money < needed:
 		plan.append(tr("SUMMARY_LOW_MONEY") % [GameState.format_money(GameState.money), GameState.format_money(needed)])
+	elif rep_falling_away_from_barrio() and selected_zone != "barrio":
+		plan.append(tr("SUMMARY_REP_FALLING") % tr(GameState.get_zone().name_key))
 	elif street_low_money(selected_zone):
 		plan.append(tr("SUMMARY_LOW_MONEY_STREET") % [GameState.format_money(GameState.money),
 			GameState.format_money(GameState.get_zone(selected_zone).daily_cost), GameState.format_money(GameState.get_zone("barrio").daily_cost)])

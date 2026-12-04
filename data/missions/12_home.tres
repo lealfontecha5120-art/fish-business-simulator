@@ -12,5 +12,5 @@ kind = 3
 stat = ""
 target = 1.0
 target_id = "casa_esperanza"
-reward = 120.0
+reward = 100.0
 steam_api_name = ""

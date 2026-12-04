@@ -436,6 +436,7 @@ func advance_day(next_choice := "") -> void:
 		activity = ""
 		activity_mode = ""
 	_sleep()
+	_recover_reputation()
 	absent_today.clear()
 	weather = forecast
 	forecast = _roll_weather()
@@ -1236,6 +1237,13 @@ func _sleep() -> void:
 	var home := best_home()
 	energy = 100.0 if home != "" and home_has_bed(home) else balance.energy_rented_room
 	mood = clampf(balance.mood_base + (home_comfort(home) * balance.mood_per_comfort if home != "" else 0.0), 0.0, 100.0)
+
+
+## Fase 19 (P-01): de noche, una reputación baja se recupera un poco (los vecinos olvidan); en la finca no cuenta.
+func _recover_reputation() -> void:
+	if is_plant() or reputation >= balance.rep_recovery_target:
+		return
+	change_reputation((balance.rep_recovery_target - reputation) * balance.rep_recovery_share)
 
 
 ## La casa propia con más comodidad ("" si no tiene).
@@ -2093,8 +2101,10 @@ func _track_company_day() -> void:
 		company["best_final_day"] = maxf(float(company.get("best_final_day", 0.0)), snappedf(day_profit, 0.01))
 	if day_profit > 0.0:
 		lifetime["company_earned"] = snappedf(float(lifetime.get("company_earned", 0.0)) + day_profit, 0.01)
+	# Fase 19 (P-12): el final pide también las tres rutas de exportación (antes llegaba 37 s después de comprar la
+	# exportadora y sus rutas se estrenaban cuando el juego ya había terminado).
 	if not bool(company.get("final", false)) and plant.stage >= plant_balance.stage_prices.size() \
-			and day_profit >= plant_balance.final_day_profit:
+			and plant.routes.size() >= Plant.ROUTES.size() and day_profit >= plant_balance.final_day_profit:
 		company["final"] = true
 		company["final_pending"] = true
 		lifetime["final_reached"] = 1

@@ -73,7 +73,13 @@ extends Resource
 @export var starting_reputation := 2.5
 @export var rep_happy := 0.025
 @export var rep_ok := 0.01
-@export var rep_lost_customer := -0.1
+## Fase 19 (P-01): de −0,10 a −0,05. Con −0,10, quien perdía más de 1 de cada 6 clientes (a 8 s por pescado en la plaza)
+## veía la reputación bajar sin parar; ahora baja solo si se pierde más del 25 al 30 %.
+@export var rep_lost_customer := -0.05
+## Fase 19 (P-01): de noche, una reputación bajo `rep_recovery_target` recupera esta parte de lo que le falta para
+## llegar ahí (desde 0 sube 0,25; desde 2, 0,05; nunca pasa del objetivo). Así la novata no queda en el fondo.
+@export var rep_recovery_target := 2.5
+@export var rep_recovery_share := 0.1
 @export var rep_bad_fish := -0.3
 @export var rep_too_expensive := -0.02
 @export var rep_haggle_accept := 0.02

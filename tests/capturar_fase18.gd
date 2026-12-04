@@ -68,7 +68,7 @@ func _ready() -> void:
 	GameState.stats["reputation_start"] = 2.0
 	GameState.stats["lost"] = 6
 	GameState.stats["served"] = 9
-	GameState.reputation = 1.0
+	GameState.reputation = 1.6
 	GameState.employees.append("ayudante")
 	GameState.end_day()
 	await _frames(5)

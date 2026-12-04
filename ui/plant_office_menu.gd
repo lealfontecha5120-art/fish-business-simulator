@@ -203,6 +203,8 @@ func _fleet_section(p: Plant) -> void:
 		else:
 			_row(tr("OFFICE_FINAL_GOAL") % [GameState.format_money(bal.final_day_profit),
 				GameState.format_money(maxf(float(GameState.company.get("best_final_day", 0.0)), 0.0))])
+			if p.routes.size() < Plant.ROUTES.size():
+				_row(tr("OFFICE_FINAL_ROUTES") % [p.routes.size(), Plant.ROUTES.size()])
 	if p.stage < 5:
 		return
 	var items: Array[Array] = []

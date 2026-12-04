@@ -22,8 +22,13 @@ func _process(delta: float) -> void:
 
 
 func station_name() -> String:
+	return tr(station_key())
+
+
+## La clave de la estación ("ST_GUTTING"…), para saber qué herramienta del jugador la acelera.
+func station_key() -> String:
 	var data: LineData = _plant().lines[line].data
-	return tr(data.station_keys[index])
+	return str(data.station_keys[index])
 
 
 func get_interaction_text() -> String:
@@ -66,6 +71,6 @@ func needs_work() -> bool:
 func work(delta: float) -> void:
 	if not needs_work():
 		return
-	var mult: float = site.manual_multiplier() if site else 1.0
+	var mult: float = site.manual_multiplier(station_key()) if site else 1.0
 	if _plant().work(line, index, delta, mult) and site:
 		site.on_manual_tray_done(self)
