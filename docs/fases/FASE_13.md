@@ -394,3 +394,71 @@ minutos se pasan rápido? El robot mide lo mismo (tiempo a la primera caja, mejo
 
 ## 7. Decisiones de esta fase
 D-260 a D-280 en `docs/DECISIONES.md`.
+
+## 8. Lo hecho (2026-12-04)
+
+Todo en la rama `fase-13`. El primer paso jugable está: la finca con la caballa, su enlatadora en gris y la línea 2
+(arenque) detrás de su puerta.
+
+| Paso | Qué quedó | Dónde |
+|---|---|---|
+| 0 y 1 | El modelo de la planta (líneas con cinco estaciones, bandejas, cuarto frío, camión, operarios, mejoras y puertas) y el acto 2 en el estado del juego. Partidas versión 2: las de antes cargan como primer acto (se probaron 15, de las Fases 10, 11 y 12) y los datos dañados vuelven a valores válidos | `systems/plant.gd`, `data/line_data.gd`, `data/plant_balance.*`, `data/lines/`, `autoload/game_state.gd`, `systems/save_game.gd` |
+| 2 | La oferta de la finca en el resumen de la noche (va primera en la lista), la pregunta de mudarse con lo que se lleva y lo que se queda, la compra que se guarda enseguida, la remesa de cada noche y vender la pescadería desde la oficina | `ui/finca_offer_menu.gd`, `ui/day_summary.gd`, `ui/plant_office_menu.gd` |
+| 3 | La finca en gris: galpón con portón al patio de carga, la banda, la oficina, la cabaña (dormir termina el día), el camión, el fiordo con montañas y pinos | `world/tycoon/finca.tscn`, `finca_builder.gd`, `plant_site.gd` |
+| 4 | Las bandejas por la banda (se deslizan de fila en fila), el trabajo a mano (mantener pulsado, más rápido con el cuchillo), las filas que se acumulan, la frescura | `world/tycoon/plant_line_view.gd`, `plant_station.gd` |
+| 5 | La enlatadora: trabaja sola; su minijuego (pulsar con la aguja en verde) termina la bandeja con +10 % y fallar no quita nada. El camión se lleva las cajas y paga | `ui/machine_gauge.gd` |
+| 6 | Los operarios y el tablero de cada línea (antes → después, "se paga con N cajas", verde con visto bueno), los camiones para toda la planta, los letreros "Sin operario", "No da abasto" (con un reloj) y "Cuarto frío lleno" | `ui/plant_board_menu.gd` |
+| 7 | El arenque (sus datos, su marinadora en gris) y su puerta; el resumen de la noche de la empresa (cajas, ventas y qué frenó cada línea); Tab abre la oficina | `data/lines/02_arenque.tres`, `ui/plant_door_menu.gd` |
+| 8 | 8 misiones y 4 logros del segundo acto (con sus íconos borrador y `docs/STEAM.md`); el premio de cada misión es medio día de ganancia o su mínimo; el simulador y el robot del tycoon; los números medidos (D-281) | `data/missions/4*.tres`, `data/achievements/17-20`, `tools/plant_sim.gd`, `tools/plant_report.gd`, `tests/bot_tycoon.gd` |
+| 9 | Capturas, pruebas, documentos y revisión independiente | `docs/fases/fase13/`, `tests/fase13_tests.gd` |
+
+También: la finca en el modo moderador (con "todo abierto", las dos líneas y se puede contratar en cada estación),
+la página de Metas por acto (en la finca, primero las de Noruega y después las de Colombia), la ayuda de teclas de la
+finca (sin ñapa ni modo construir; Tab: oficina), la barra de arriba sin la reputación (se quedó con la pescadería) y
+con las cajas de hoy.
+
+### Números medidos (provisionales, D-281)
+Del simulador (`docs/balance/TYCOON.md`, tres jugadores y tres llegadas) y del robot en las escenas de verdad
+(`docs/balance/TYCOON_ROBOT.md`):
+
+| Meta | Resultado |
+|---|---|
+| La primera caja en menos de 1 minuto | 10 a 45 s (el robot, que no camina: 6 s) ✅ |
+| La línea 2 en unos 30 a 45 minutos | 23 a 35 min, días 3 o 4 (el robot: 23 min) ✅ (al borde para quien llega con muchos ahorros) |
+| Ninguna mejora de más de 60 cajas antes de la línea 2 | 41 cajas como mucho ✅ |
+| Una compra cada 1 a 3 minutos en la primera hora | Unas 75 a 84 compras (una cada 45 a 50 s, casi todas al principio); el mayor rato sin comprar, unos 6 minutos, es el ahorro para la puerta. Se dejó así: es "siempre una mejora barata a la vista" |
+| Números que crecen sin ser absurdos | La ganancia de la planta pasa de unos $1.300 el primer día a unos $11.000 el sexto (el robot, de $2.100 a $17.300, con premios y remesa). Con las dos líneas al máximo, la planta llega a unas 288 cajas por día; después solo sube el valor de la caja |
+
+### Pruebas
+`tests/fase13_tests.gd` (batería `fase13`): el modelo (la primera caja a mano, operarios y cuello de botella que se
+mueve, mejoras y topes, cuarto frío y camión, guardar y cargar, datos imposibles), las partidas versión 2 y las
+viejas, la finca en gris, la primera caja en la escena (con el minijuego), el tablero, la puerta, el fin del día y
+el resumen, el día siguiente con sueldos, la mudanza desde el resumen de la pescadería (remesa y venta), las
+misiones del segundo acto, la finca del moderador y los cuatro menús nuevos en la Steam Deck al 120 % en los dos
+idiomas. Las baterías viejas se ajustaron donde el diseño cambió: la de ritmo de las misiones (Fase 12) mira solo las
+del primer acto y acepta "Una nueva vida" después de "Rey del salmón"; la de los logros cuenta 20.
+
+### Capturas
+En `docs/fases/fase13/`: la llegada (`01_llegada.jpg`), el galpón (`02`), la línea andando con sus operarios
+(`03`), la enlatadora con su minijuego (`04`), el tablero (`05`), el patio de carga (`06`), la línea 2 tapada (`07`),
+la finca desde afuera (`08`), el menú del tablero (`09`), la oficina (`10`), el resumen de la finca (`11`), el
+resumen de la pescadería con la oferta (`12`) y la pregunta de mudarse (`13`).
+
+### Pruebas para el dueño
+| # | Prueba | Cómo probarlo | Qué debe pasar | ✅/❌ |
+|---|---|---|---|---|
+| 1 | **Prueba de diversión de 10 minutos** | Desde el editor (F5) → menú principal → "Modo moderador" → Lugar: "La finca en Noruega", sin "Todo abierto", Entrar. Jueguen 10 minutos sin mirar este documento. | Se entiende qué hacer; la primera caja sale en menos de un minuto; contratar operarios se siente como pasar de trabajar a ser dueño; siempre hay algo barato que comprar; los 10 minutos se pasan rápido. **Cuéntenme qué sintieron.** | ⬜ |
+| 2 | La mudanza | Con una partida que tenga la pescadería abierta y el permiso de Noruega, terminen el día. | El resumen ofrece la finca arriba de la lista; "Ver la finca" dice qué se lleva y qué se queda; al comprarla, mañana se juega en la finca. | ⬜ |
+| 3 | La remesa y vender | En la finca, Tab (oficina). | Dice la remesa de cada noche; "Vender" pregunta antes y paga lo de siempre. | ⬜ |
+| 4 | Los letreros | Contraten los cuatro operarios y miren la banda un rato. | La enlatadora dice "No da abasto" con un reloj y las bandejas se acumulan delante; al mejorarla, el letrero pasa a otra estación. | ⬜ |
+| 5 | La línea 2 | Junten $2.400 y abran la puerta del arenque. | Se quita la lona y la línea 2 funciona igual, con su marinadora. | ⬜ |
+| 6 | Partidas de antes | Abran una partida de antes de esta fase. | Carga igual que siempre, en el primer acto. | ⬜ |
+
+### Pendiente
+- Medir los FPS de la finca en el PC y en la Steam Deck (la Prueba de rendimiento suma la planta en la Fase 14,
+  con MultiMesh, D-279). En el servidor, la finca con las dos líneas andando no pasa de unos 950 nodos.
+- Sonidos propios de las máquinas (hoy usan los que ya había: caja registradora, monedas, fanfarria) y el arte final
+  (Fase 15).
+- Las compras de la primera hora quedaron más seguidas que la meta (una cada 45 a 50 s); si en la prueba de
+  diversión se siente a demasiado, se suben los precios del valor de la caja.
+- El robot de la partida completa (primer acto) no compra la finca: el del tycoon empieza al final del primer acto.
