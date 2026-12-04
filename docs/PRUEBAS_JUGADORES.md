@@ -147,3 +147,28 @@ no llega a la meta de su calidad, péguenlos en el chat para ajustar los gráfic
 
 Ordenen por jugadores × gravedad: lo de arriba se arregla primero. Lo que solo le pasó a uno se anota, pero
 no se cambia el juego por eso solo. Guarden las hojas y los registros en una carpeta por fecha de prueba.
+
+## 8. Probar el segundo acto (la finca de Noruega)
+
+El segundo acto empieza unas 10 horas después del comienzo, así que se prueba aparte, en una sesión de 20 a 40
+minutos con jugadores que ya conozcan el primero (o con los mismos, otro día).
+
+1. Abran el juego con `--moderador` (en las opciones de lanzamiento de Steam o en un acceso directo) y, en el menú
+   principal, pulsen el botón chico de abajo a la izquierda (**Modo moderador**).
+2. Elijan **La finca** y **no** marquen "Todo abierto": así el jugador llega como al final del primer acto, con la
+   banda vieja y la primera línea. Pulsen **Entrar** y denle el control. (En este modo nada se guarda ni cuenta
+   para los logros: sirve solo para la prueba.)
+3. Observen igual que en la sección 2, sin ayudar. Lo que más importa en la finca:
+   - si entiende que la banda se trabaja **manteniendo** el botón en cada estación, y la máquina pulsando cuando
+     la aguja está en verde;
+   - si encuentra el **tablero** de la línea (contratar operarios y comprar mejoras) y la **oficina** (Tab);
+   - si sabe adónde va la caja (el cuarto frío y el camión) y cuándo se le paga;
+   - cuánto tarda en abrir la segunda línea (la puerta) y si se aburre esperando plata.
+4. Al final, además de las diez preguntas, pregunten:
+   - "¿Qué hacía cada parte de la banda?";
+   - "¿Qué le dio ganas de seguir: la plata, abrir otra línea o algo más?";
+   - "¿Hubo algo que hacía a mano y le hubiera gustado que alguien hiciera por usted?".
+
+El robot de la finca (`docs/balance/TYCOON_ROBOT.md`) mide el ritmo, pero no si es divertido: eso solo lo dice la
+gente.
+

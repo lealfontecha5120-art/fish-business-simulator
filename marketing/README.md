@@ -1,7 +1,7 @@
 # Material para la tienda de Steam (borradores)
 
 Rehecho al cerrar la Fase 12 con los gráficos nuevos (después del bloque de gráficos G0 a G9): las capturas se tomaron de nuevo (la carretilla con su tabla de precios, la plaza, Girón, Noruega y la Feria), con cinco cuadros de las tomas del tráiler (la tabla, la fila desde detrás de la carretilla, el local abandonado, el mismo local arreglado y la pescadería con clientes); las cápsulas salen de las capturas, y los íconos de los 16 logros llevan de fondo un recorte de una captura, teñido con el color del logro, con su dibujo encima. Se genera con:
-- `tools/marketing/capture_marketing.tscn -- marketing/capturas` (y `-- marketing/capturas temporadas` para la Feria): capturas sin interfaz;
+- `tools/marketing/capture_marketing.tscn -- marketing/capturas` (y `-- marketing/capturas temporadas` para la Feria, y `-- marketing/capturas finca` para el segundo acto: la planta, el muelle y la noche polar): capturas sin interfaz;
 - `tools/marketing/render_logo.tscn -- marketing/steam/logo.png 3`: el logo del juego (`ui/game_logo.gd`) en PNG;
 - `python3 tools/marketing/capsulas.py`: las cápsulas con ese logo sobre las capturas;
 - `python3 tools/marketing/iconos_logros.py`: los íconos de los logros (con las capturas ya tomadas: les sirven de fondo);
@@ -19,7 +19,7 @@ Son **borradores**: sirven para la página "Próximamente". Para el lanzamiento 
 | `steam/biblioteca_fondo_3840x1240.png` | Fondo de la biblioteca (sin texto) | 3840×1240 |
 | `steam/biblioteca_logo_1280x720.png` | Logo de la biblioteca (fondo transparente) | 1280×720 |
 | `capturas/*.png` | Capturas del juego sin interfaz, incluida la calle en la Feria (`steam_feria.png`; se rehace con `-- <carpeta> temporadas`), y cinco cuadros del tráiler: `steam_tabla.png`, `steam_clientes.png`, `steam_renovacion.png`, `steam_reformado.png` y `steam_pescaderia.png` (se copian de `builds/trailer/cuadros/` después de `grabar_trailer.sh`: `tabla_100`, `clientes_50`, `renovacion_0`, `reformado_0` y `pescaderia_100`) | 1920×1080 |
-| `logros/*.png` | Íconos de los 16 logros: a color (desbloqueado) y `_bloqueado` en gris. Se rehacen con `python3 tools/marketing/iconos_logros.py` | 256×256 |
+| `logros/*.png` | Íconos de los 26 logros: a color (desbloqueado) y `_bloqueado` en gris. Se rehacen con `python3 tools/marketing/iconos_logros.py` | 256×256 |
 
 - **Confirmen los tamaños en Steamworks** al subirlas: Steam los cambia a veces.
 - Para nuevas capturas dentro del juego: **F10** oculta la interfaz y **F12** guarda la imagen.

@@ -64,6 +64,16 @@
   mejoras y las puertas), **la empresa** (las etapas en sus portones, todo lo de la oficina, la vista desde arriba e
   "Ir a la línea") y **el final y los socios** (la meta, seguir jugando y vender la empresa).
 
+### Paso 5: la tienda y el kit de pruebas con el segundo acto
+- `docs/TIENDA_STEAM.md`, al día con la versión 1.0: la descripción corta y "Acerca de este juego" (español e inglés)
+  terminan en la mayor empresa de pescado de Noruega, con un párrafo del segundo acto; las características suman el
+  tycoon de la finca y los 26 logros; el Acceso Anticipado habla de unas 23 horas de juego, y se agrega la opción de
+  salir directamente como versión 1.0.
+- Tres capturas nuevas sin interfaz, a 1920×1080 (`marketing/capturas/steam_finca_planta.png`, `steam_finca_muelle.png`
+  y `steam_finca_aurora.png`), con el modo `finca` de `tools/marketing/capture_marketing.tscn`.
+- `docs/PRUEBAS_JUGADORES.md`: una sección para probar el segundo acto con jugadores (cómo empezar en la finca con el
+  modo moderador, qué observar y tres preguntas más).
+
 ## Pendiente
 - Medir los FPS en el PC mínimo y en la Steam Deck con la Prueba de rendimiento (necesita el equipo del dueño).
 - Publicar en Steam (no se hace desde aquí).

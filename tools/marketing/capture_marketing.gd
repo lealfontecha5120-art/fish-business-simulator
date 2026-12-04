@@ -11,6 +11,11 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	_out = args[0] if args.size() > 0 else OS.get_user_data_dir()
 	Settings.set_value("quality", Settings.Quality.ULTRA)
+	# Fase 16: la finca de Noruega (el segundo acto), con "-- <carpeta> finca".
+	if OS.get_cmdline_user_args().has("finca"):
+		await _finca()
+		get_tree().quit()
+		return
 	await _street("barrio", "steam_carretilla", Vector3(0.6, 0.2, 3.2), 172.0, -17.0, false)
 	await _street("plaza", "steam_plaza", Vector3(4.2, 0.2, 1.4), 142.0, -9.0, true)
 	await _street("giron", "steam_giron", Vector3(7.5, 0.2, 2.2), 122.0, 0.0, false)
@@ -79,3 +84,52 @@ func _street(zone: String, shot: String, pos: Vector3, yaw: float, pitch: float,
 	print("Captura: ", shot)
 	site.queue_free()
 	await get_tree().process_frame
+
+
+## Fase 16: tres capturas del segundo acto, sin interfaz: la planta por dentro con sus máquinas, el muelle con la flota
+## y las jaulas, y la noche polar con la aurora sobre el fiordo.
+func _finca() -> void:
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.quick_test = true
+	var scene := PerformanceTest.prepare_full_finca()
+	GameState.plant.forklift = true
+	GameState.weather = GameState.Weather.SUNNY
+	var site: PlantSite = load(scene).instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	site._on_plant_changed()
+	for i in 60:
+		await get_tree().process_frame
+	site.hud.set_photo_mode(true)
+	# Sin letreros flotantes (imagen más limpia para la tienda).
+	for label in site.find_children("*", "Label3D", true, false):
+		label.visible = false
+	var cam := Camera3D.new()
+	cam.fov = 58.0
+	add_child(cam)
+	cam.make_current()
+	ScreenFade.fade_in(0.01)
+	cam.global_position = Vector3(-37.5, 2.7, 3.2)
+	cam.look_at(Vector3(-27.0, 0.9, -6.5))
+	await _finca_shot("steam_finca_planta")
+	cam.global_position = Vector3(-9.0, 3.4, -43.0)
+	cam.look_at(Vector3(-25.0, 0.2, -66.0))
+	await _finca_shot("steam_finca_muelle")
+	GameState.day = 89
+	GameState.plant.season = GameState.plant_season_effects(89)
+	site._apply_season_look()
+	cam.global_position = Vector3(-17.0, 3.0, -40.0)
+	cam.look_at(Vector3(-15.0, 40.0, -150.0))
+	await _finca_shot("steam_finca_aurora")
+	site.queue_free()
+	await get_tree().process_frame
+
+
+func _finca_shot(shot: String) -> void:
+	for i in 30:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(_out.path_join(shot + ".png"))
+	print("Captura: ", shot)
