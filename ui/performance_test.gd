@@ -66,6 +66,11 @@ const TOURS := [
 	["PERF_PLACE_FINCA", "finca", "sunny", 0, FINCA_PATH],
 ]
 
+## P-51 (Fase 20): en la demo no se recorre la finca (el segundo acto no está en la demo).
+static func tours() -> Array:
+	return TOURS.filter(func(t: Array) -> bool: return not (GameState.is_demo() and t[1] == "finca"))
+
+
 ## Segundos de cada recorrido (las pruebas automáticas usan menos).
 var tour_seconds := TOUR_SECONDS
 ## Si se abrió desde la línea de comandos (al terminar, el informe también sale por la consola).
@@ -151,7 +156,7 @@ func _restore() -> void:
 
 
 func _run() -> void:
-	for i in TOURS.size():
+	for i in tours().size():
 		if _cancelled:
 			break
 		await _run_tour(i)
@@ -174,7 +179,7 @@ func _run() -> void:
 
 
 func _run_tour(index: int) -> void:
-	var tour: Array = TOURS[index]
+	var tour: Array = tours()[index]
 	var name_key: String = tour[0]
 	var place: String = tour[1]
 	_cleanup_site()
@@ -185,7 +190,7 @@ func _run_tour(index: int) -> void:
 	GameState.money = 2000.0
 	GameState.reputation = 4.0
 	GameState.weather = GameState.Weather.RAIN if tour[2] == "rain" else GameState.Weather.SUNNY
-	_overlay.text = tr("PERF_RUNNING") % [tr(name_key), index + 1, TOURS.size()]
+	_overlay.text = tr("PERF_RUNNING") % [tr(name_key), index + 1, tours().size()]
 	# Se entra como en el juego (G2): la escena se carga en segundo plano y, ya armada, se dibuja unos
 	# cuadros con la muestra de lo que sale después (así no se cuentan tirones que el juego no tiene).
 	var start := Time.get_ticks_usec()
@@ -233,7 +238,7 @@ func _run_tour(index: int) -> void:
 		last = now
 		frames.append(dt)
 		elapsed += dt / 1000.0
-		_overlay.text = tr("PERF_RUNNING_TIME") % [tr(name_key), index + 1, TOURS.size(), int(tour_seconds - elapsed)]
+		_overlay.text = tr("PERF_RUNNING_TIME") % [tr(name_key), index + 1, tours().size(), int(tour_seconds - elapsed)]
 	var stats := AutoQuality.fps_stats(frames)
 	stats["name"] = name_key
 	stats["hitches"] = frames.filter(func(v: float) -> bool: return v > HITCH_MS).size()

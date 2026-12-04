@@ -1106,14 +1106,16 @@ Missions completed: %d
 Money: %s"
 DEMO_END_FULL_TITLE,En el juego completo,In the full game
 DEMO_END_FULL,"• Arregle el local abandonado y abra su propia pescadería, con vitrinas y neveras
-• Contrate un ayudante, un domiciliario y un aseador
-• Despache domicilios y pedidos de restaurantes
-• Venda en Girón, Floridablanca y, al final, en Noruega
-• Compre su casa, viva las temporadas y las fiestas y gane 16 logros","• Fix up the abandoned shop and open your own fish shop, with display cases and fridges
-• Hire a helper, a delivery rider and a cleaner
-• Send out home deliveries and restaurant orders
-• Sell in Girón, Floridablanca and, at the end, in Norway
-• Buy your house, live through the seasons and festivals and earn 16 achievements"
+• Contrate un ayudante de mostrador, un domiciliario y un aseador
+• Despache domicilios y pedidos de restaurantes, y venda en Girón y Floridablanca
+• Compre su casa y viva las temporadas y las fiestas de Bucaramanga
+• Segundo acto: múdese a Noruega y convierta una planta vieja en la mayor empresa de pescado del país, con ocho líneas, barcos y exportación
+• 26 logros y un final","• Fix up the abandoned shop and open your own fish shop, with display cases and fridges
+• Hire a counter assistant, a delivery rider and a cleaner
+• Send out home deliveries and restaurant orders, and sell in Girón and Floridablanca
+• Buy your house and live through Bucaramanga's seasons and festivals
+• Act two: move to Norway and turn an old plant into the country's biggest fish company, with eight lines, boats and exports
+• 26 achievements and an ending"
 DEMO_END_WISHLIST,"¿Le gustó? Agregue Fish Business Simulator a su lista de deseados en Steam: Steam le avisa cuando salga. Su partida de la demo se puede seguir en el juego completo, en esta computadora.",Enjoyed it? Add Fish Business Simulator to your Steam wishlist and Steam will let you know when it's out. You can keep playing your demo save in the full game on this computer.
 DEMO_END_STORE,Agregar a la lista de deseados,Wishlist on Steam
 DEMO_END_BACK,Volver al menú principal,Back to main menu

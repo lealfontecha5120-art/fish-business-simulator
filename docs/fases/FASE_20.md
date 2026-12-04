@@ -84,11 +84,25 @@ permitida); las fechas salen de una búsqueda en la web que cita esa página y d
 
 ## Mediciones (todas simuladas)
 
-(Se llenan en el Paso 0 y al final.)
+### Antes (Paso 0)
+
+| Qué | Antes |
+|---|---|
+| Prueba de la cápsula (un agente que no conoce el juego ve solo la imagen) | Cápsula principal: "un puesto de pescado en una plaza de mercado latinoamericana; compra, pone precios y vende", 3 de 5 para hacer clic ("casi todo es piso vacío y un señor de espaldas; no se ven pescados ni plata; el logo parece de juego de celular"). Cabecera: "vender pescado desde una carretilla, poniendo el precio por kilo", 4 de 5 ("el logo tapa lo más interesante, el frente de la carretilla"). Ninguna de las dos deja ver el segundo acto |
+| Tráiler | El de la Fase 12: 50,0 s, 1920×1080 a 30 cuadros, −21,0 LUFS integrados, pico real −5,3 dBFS; 12 tomas, ninguna de la finca, todas paseos de cámara sin manos ni interfaz (P-17). No está en el repositorio (`builds/` no se sube) |
+| Demo exportada ("Windows Demo") | Paquete de 6,4 MB; la prueba de humo abre el menú y los 10 lugares sin errores (incluida la finca, que la demo no deja visitar) |
+| Fin de la demo | "Gane 16 logros" (son 26), no nombra el segundo acto, "helper" en inglés (P-15) |
+| Página de la tienda | `docs/TIENDA_STEAM.md` en Markdown, con "Acceso anticipado: sí" y notas internas (P-16, P-19) |
 
 ## Lo hecho
 
-(Se llena paso a paso.)
+### Pasos 1 y 3 (primera parte)
+- **1.0 y no Acceso Anticipado (P-16, D-341)**: el tráiler cierra con "Próximamente en Steam" / "Coming soon to Steam";
+  la hoja de ruta lo dice; la página y la guía se reescriben en los Pasos 6 y 7.
+- **El fin de la demo (P-15)**: nombra los 26 logros, el segundo acto en Noruega y al "counter assistant"; cabe en la
+  Steam Deck en los dos idiomas (la prueba de la Fase 12 sigue en verde).
+- **La Prueba de rendimiento en la demo (P-51)**: no recorre la finca.
+- Pruebas: batería nueva `fase20` (1.598 OK, 0 fallos, con las de base).
 
 ## Pendiente
 - Todo (la fase recién empieza).
