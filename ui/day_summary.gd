@@ -107,9 +107,10 @@ func _build(column: VBoxContainer) -> void:
 
 ## La tecla del mapa (Tab o Back) también abre el mapa desde el resumen, como dice su botón.
 ## Va en _input porque Tab también sirve para pasar de botón y la interfaz se lo quedaría.
+## En la finca no hay mapa (no se viaja; revisión ronda 2 de la Fase 13: abría el de Colombia y dejaba comprar locales).
 func _input(event: InputEvent) -> void:
 	if not visible or not event.is_action_pressed("tablet") or Time.get_ticks_msec() < _focus_blocked_until \
-			or GameState.is_demo_over():
+			or GameState.is_demo_over() or GameState.is_plant():
 		return
 	var top := _top_other_menu()
 	if top and top.is_greater_than(self):

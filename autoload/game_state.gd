@@ -863,6 +863,8 @@ func local_purchase_problem(id: String) -> String:
 	var l := get_local(id)
 	if l == null:
 		return "LOCAL_NOT_FOUND"
+	if is_plant():
+		return "LOCAL_FROM_FINCA"  # Revisión ronda 2: desde la finca la compra no servía para nada.
 	var p := get_property(id)
 	if p.owned:
 		return "LOCAL_ALREADY_OWNED"

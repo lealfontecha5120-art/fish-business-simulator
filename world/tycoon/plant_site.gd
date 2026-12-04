@@ -60,6 +60,13 @@ func _ready() -> void:
 	_connect_plant()
 
 
+## En la finca no hay mapa de la ciudad: no se viaja ni se compran locales en Colombia (revisión ronda 2).
+func open_menu(menu_name: String) -> void:
+	if menu_name == "map":
+		return
+	super.open_menu(menu_name)
+
+
 func _exit_tree() -> void:
 	super._exit_tree()
 	if GameState.plant and GameState.plant.sold.is_connected(_on_sold):

@@ -1266,7 +1266,7 @@ MISSION_PLANT_FIRST_BOX_DESC,Venda la primera caja de caballa en lata,Sell your 
 MISSION_PLANT_FIRST_OPERATOR,Manos a la banda,Hands on the line
 MISSION_PLANT_FIRST_OPERATOR_DESC,Contrate su primer operario,Hire your first worker
 MISSION_PLANT_CREW,Equipo completo,Full crew
-MISSION_PLANT_CREW_DESC,Tenga un operario en cada estación de la línea 1,Have a worker at every station of line 1
+MISSION_PLANT_CREW_DESC,Tenga un operario en cada estación de una línea,Have a worker at every station of one line
 MISSION_PLANT_BOXES_100,Cien cajas,A hundred boxes
 MISSION_PLANT_BOXES_100_DESC,Venda 100 cajas,Sell 100 boxes
 MISSION_PLANT_PURCHASES,La planta en marcha,The plant gets going
@@ -1298,3 +1298,5 @@ X: use    {hold}: work the station
 FINCA_BUY_SURE,"Sí, comprar y mudarse · %s","Yes, buy and move · %s"
 FINCA_UNFINISHED,"Su local sin terminar se vende al mudarse, por %s (desde la finca no se puede terminar).","Your unfinished shop is sold when you move, for %s (it can't be finished from the farm)."
 BOARD_MISSING,%s · faltan %s,%s · %s short
+LOCAL_FROM_FINCA,Desde la finca en Noruega no se compran locales en Colombia,You can't buy places in Colombia from the farm in Norway
+FINCA_CONFIRM_AGAIN,¿Está seguro? Pulse otra vez para comprar la finca y mudarse.,Are you sure? Press again to buy the farm and move.
