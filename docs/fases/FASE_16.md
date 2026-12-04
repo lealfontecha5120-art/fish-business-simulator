@@ -41,22 +41,27 @@
   (cubierta a rayas con su palanca), la marinadora (la tolva de la salmuera), el secadero y saladero (la tolva chica de
   la sal), el ahumadero (la chimenea), la fileteadora (el escáner y el brazo que corta), la sierra de rodajas (el
   escáner bajo con la hoja que gira), el cocedor y peladora (la olla) y el cocedor de cangrejo (la máquina con ventana
-  del Factory Kit). La tapa que sube y baja descansa sobre el techo de cada una (antes, a una altura fija) y el vapor
-  sale en nubes redondas desde arriba.
+  del Factory Kit). La tapa de cada máquina se apoya en lo más alto de ella y se abre al entrar cada bandeja (revisión
+  ronda 1); el vapor sale en nubes redondas desde arriba.
 - **Las cajas del producto**: la caja de cartón de Kenney con una franja del color del producto.
 - Todo va unido en las mallas que ya existían: **las llamadas de dibujo bajaron** (la planta de 397 a 379, el patio de
   394 a 377, desde afuera de 400 a 383, la vista desde arriba de 373 a 357).
 - Capturas en `docs/fases/fase16/`: la nave antes, la banda de cerca y las ocho máquinas. Herramienta nueva:
   `tests/capturar_maquinas.tscn`.
 
-### Paso 2: vida en la finca (D-310)
-- **El montacargas del surtidor** (`world/tycoon/forklift.gd`): cuando el surtidor está contratado, va y viene entre los
-  cuartos fríos del galpón y el camión, por el portón del patio de carga: carga una tarima con cajas, la deja junto al
-  camión y vuelve. Anda con el día y con la velocidad del juego (×2, ×3), y espera si el jugador se le cruza adelante.
-  Es adorno: no tiene choque ni cambia el juego.
+### Paso 2: vida en la finca (D-310, rehecho en la revisión ronda 1: D-311)
+- **El montacargas del surtidor** (`world/tycoon/forklift.gd`): cuando el surtidor está contratado, saca tarimas con
+  cajas de los cuartos fríos de las líneas 1 y 2 y las sube al camión. Entra con las horquillas por una **cortina de
+  tiras** en el lado del cuarto frío que da al portón (la tarima aparece detrás de la cortina, donde no se ve), sale en
+  reversa, gira en el pasillo entre los dos cuartos fríos, sube las horquillas y mete la tarima al camión por sus
+  **puertas de atrás**, que el camión abre en el muelle y cierra al irse. Trabaja solo mientras hay cajas para subir;
+  sin el camión, lo espera en el portón con la tarima. Gira siempre en su sitio y en lugares despejados, anda con el
+  día y con la velocidad del juego (×2, ×3), espera si el jugador se le cruza y se ve desde la vista de arriba. Es
+  adorno: no tiene choque ni cambia el juego.
 - **Gaviotas en el muelle** (las del puerto del primer acto, `world/art/birds.gd`): caminan por las tablas y salen
   volando cuando uno se acerca.
-- Capturas: `docs/fases/fase16/04_el_montacargas.jpg` y `05_gaviotas_en_el_muelle.jpg`.
+- Capturas: `docs/fases/fase16/04_el_montacargas.jpg` (subiendo la tarima al camión), `06_la_cortina_del_cuarto_frio.jpg`
+  y `05_gaviotas_en_el_muelle.jpg`.
 
 ### Paso 4: la ayuda del segundo acto
 - "Cómo jugar" (desde la pausa) tiene tres secciones nuevas, en español e inglés y con las teclas que tenga el
@@ -86,24 +91,49 @@
 ### Paso 7: medición y pruebas
 **Rendimiento** (la finca llena con el surtidor y su montacargas, la flota y la exportadora; `tests/medir_finca.tscn`):
 
-| Vista | Fase 15 | Fase 16 |
-|---|---|---|
-| Galpón | 235 | 233 |
-| Nave | 169 | 170 |
-| Planta con muelle | 397 | 378 |
-| Complejo | 256 | 246 |
-| Patio de carga | 394 | 381 |
-| Desde afuera | 400 | 386 |
-| El muelle | 83 | 84 |
-| La exportadora | 83 | 83 |
-| Vista desde arriba | 373 | 356 |
+| Vista | Fase 15 | Fase 16 | Fase 16, después de la revisión |
+|---|---|---|---|
+| Galpón | 235 | 233 | 237 |
+| Nave | 169 | 170 | 168 |
+| Planta con muelle | 397 | 378 | 388 |
+| Complejo | 256 | 246 | 250 |
+| Patio de carga | 394 | 381 | 386 |
+| Del patio al galpón (nueva: el camión y el montacargas) | — | — | 403 |
+| Desde afuera | 400 | 386 | 391 |
+| El muelle | 83 | 84 | 84 |
+| La exportadora | 83 | 83 | 83 |
+| Vista desde arriba | 373 | 356 | 359 |
 
-Todas dentro del límite de 450. La Prueba de rendimiento (sexto recorrido) ahora tiene el montacargas.
+Todas dentro del límite de 450 (la más alta, 403). Las diferencias de unas 5 a 10 llamadas entre corridas salen de lo
+que se mueve en ese momento (bandejas, operarios, vapor). El montacargas cuesta unas 10 (su carro con las horquillas
+es una malla aparte, porque sube y baja), y el camión con las puertas abiertas no suma: se ve uno o el otro. La Prueba
+de rendimiento (sexto recorrido) tiene el montacargas.
 
 **Pruebas**: `tests/fase16_tests.gd` (batería `fase16`): las piezas de Kenney y su licencia, el arte de cada máquina
-(sus piezas, la tapa sobre el techo mientras trabaja, el vapor, la banda a la altura de trabajo, las cajas), las
-gaviotas, el montacargas (solo con el surtidor, carga y deja la tarima, espera al jugador) y "Cómo jugar" con el
-segundo acto. Todas las baterías juntas: 3.734 OK y 0 fallos.
+(sus piezas, la tapa apoyada en la máquina medida con rayos y que solo se abre hacia arriba, el vapor, la banda a la
+altura de trabajo, las cajas), las gaviotas, el montacargas (solo con el surtidor y con cajas para subir; dos vueltas
+cuadro a cuadro sin atravesar nada; la tarima aparece y desaparece donde no se ve; espera el camión y al jugador; se
+ve desde arriba), "Cómo jugar" con el segundo acto (y sin él en la demo) y el kit de pruebas del segundo acto con el
+modo moderador.
+
+## Revisión independiente, ronda 1 (no pasó; D-311)
+Un revisor que no hizo el trabajo encontró tres hallazgos medios y siete bajos. Todos se corrigieron:
+
+| Hallazgo | Arreglo | Cómo se prueba |
+|---|---|---|
+| El montacargas se metía en el cuarto frío y en el camión en sus cuatro paradas, y la tarima desaparecía en el aire | Ruta nueva: entra por una cortina de tiras al cuarto frío y deja la tarima adentro del camión, por sus puertas de atrás abiertas; gira solo en lugares despejados | La prueba simula dos vueltas cuadro a cuadro y compara las cajas de sus piezas con las del cuarto frío, las paredes, la oficina y el camión; con el sitio de giro 0,65 m más cerca del camión, o entrando 0,5 m más al cuarto frío, falla |
+| Las tapas del ahumadero y de la enlatadora flotaban | Cada tapa se apoya en lo más alto de su máquina: la chimenea quedó centrada, la palanca salió de debajo de la tapa y la tapa de la marinadora tapa la boca de la tolva. La tapa ya no baja: se abre al entrar cada bandeja | Rayos hacia abajo en toda la huella de la tapa: a 2 cm o menos. Con la tapa 1 m más alta o la palanca donde estaba, falla |
+| El kit del segundo acto dejaba al jugador con todo comprado y plata infinita | El moderador, en la finca sin "Todo abierto", llega con $450 y la pescadería mandando $80 de remesa; el kit dice que se desmarquen las dos casillas | Prueba del moderador: la primera línea, $450, sin plata infinita y con la remesa |
+| La cabeza del surtidor atravesaba el techo | Los pies sobre el cuerpo (0,73 m) y el techo a 2,75 m | La cabeza llega a 2,58 m; el techo empieza a 2,725 |
+| La hoja de la sierra quedaba dentro del pilar del escáner | La hoja va delante del pilar (z 0,69) | Captura de cerca |
+| Las pruebas de la tapa no podían fallar | Las nuevas miden con rayos y se comprobaron rompiendo el código (cuatro cambios, cuatro fallas) | — |
+| Cinco piezas convertidas que no se usaban | Se quitaron del conversor, de `assets/kenney/`, de las descargas, de los créditos y de la prueba | La prueba lista las 13 que se usan |
+| El montacargas no se veía desde la vista de arriba | Se ve hasta 80 m (la cámara está a unos 57 m) | Prueba del alcance |
+| La medición no encuadraba el montacargas | Vista nueva "del patio al galpón" en `tests/medir_finca.gd` | Tabla de rendimiento |
+| Textos: "Cómo jugar" hablaba de la finca en la demo; el final no decía que la empresa se vende desde el complejo; una frase confusa en las notas de la versión; las capturas de la tienda dejaban el letrero de la flota en blanco | "Cómo jugar" oculta el segundo acto en la demo; el final lo dice; la frase se rehízo; la herramienta de capturas solo esconde los letreros de las estaciones | Pruebas de "Cómo jugar" y capturas nuevas |
+
+También se reforzó el origen del Conveyor Kit: sus 9 modelos y su textura son idénticos (md5) a los de otra copia
+pública que trae el `License.txt` de Kenney (CC0), que ahora va en `assets/descargas/kenney/conveyor/`.
 
 ## Pendiente
 - Medir los FPS en el PC mínimo y en la Steam Deck con la Prueba de rendimiento (necesita el equipo del dueño).

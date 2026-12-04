@@ -25,7 +25,8 @@ Para la página de Steam (anuncios) y el archivo del juego. El español habla de
 >   empezar, más rápido.
 > - 10 logros nuevos (26 en total), la velocidad del juego en la finca (×1 a ×3) y la vista desde arriba.
 >
-> Sus partidas de antes siguen sirviendo: cargan como siempre y, al llegar a Noruega, sigue desde ahí.
+> Sus partidas de antes siguen sirviendo: cargan como siempre, con todo lo que tenían. Si ya tiene el permiso de
+> Noruega y la pescadería abierta, el resumen de la noche le ofrece la finca.
 
 **English**
 
@@ -47,4 +48,5 @@ Para la página de Steam (anuncios) y el archivo del juego. El español habla de
 >   start over, faster.
 > - 10 new achievements (26 in total), game speed at the farm (×1 to ×3) and a top view.
 >
-> Your saves from before still work: they load as always and, once you reach Norway, you carry on from there.
+> Your saves from before still work: they load as always, with everything you had. If you already have the Norway
+> permit and your fish shop open, the night summary offers you the farm.

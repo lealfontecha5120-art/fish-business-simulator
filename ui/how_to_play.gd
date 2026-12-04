@@ -12,6 +12,17 @@ var _texts := {}
 const SECTIONS: Array[String] = ["HOWTO_FIRST_DAY", "HOWTO_CONTROLS", "HOWTO_STREET", "HOWTO_CUSTOMERS", "HOWTO_GROWTH",
 	"HOWTO_LOCAL", "HOWTO_BUILD", "HOWTO_SHOP", "HOWTO_STAFF", "HOWTO_HOME", "HOWTO_ZONES", "HOWTO_FINCA", "HOWTO_COMPANY",
 	"HOWTO_FINAL", "HOWTO_GOALS"]
+## Las del segundo acto: la demo no las muestra (en la demo no se ofrece la finca; revisión ronda 1 de la Fase 16).
+const ACT_2_SECTIONS: Array[String] = ["HOWTO_FINCA", "HOWTO_COMPANY", "HOWTO_FINAL"]
+
+
+## Las secciones que se muestran (sin las del segundo acto en la demo).
+static func sections() -> Array[String]:
+	var out: Array[String] = []
+	for key in SECTIONS:
+		if not (GameState.is_demo() and key in ACT_2_SECTIONS):
+			out.append(key)
+	return out
 
 
 func _ready() -> void:
@@ -33,7 +44,7 @@ func _ready() -> void:
 	body.size_flags_horizontal = SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 14)
 	_scroll.add_child(body)
-	for key in SECTIONS:
+	for key in sections():
 		var title := Label.new()
 		title.text = key + "_TITLE"
 		title.modulate = UIStyle.COLOR_HIGHLIGHT

@@ -155,9 +155,12 @@ minutos con jugadores que ya conozcan el primero (o con los mismos, otro día).
 
 1. Abran el juego con `--moderador` (en las opciones de lanzamiento de Steam o en un acceso directo) y, en el menú
    principal, pulsen el botón chico de abajo a la izquierda (**Modo moderador**).
-2. Elijan **La finca** y **no** marquen "Todo abierto": así el jugador llega como al final del primer acto, con la
-   banda vieja y la primera línea. Pulsen **Entrar** y denle el control. (En este modo nada se guarda ni cuenta
-   para los logros: sirve solo para la prueba.)
+2. Elijan **La finca** y **desmarquen** las dos casillas, "Dinero infinito" y "Todo abierto" (vienen marcadas).
+   Así el jugador llega como al final del primer acto: con la banda vieja y la primera línea, unos **$450** (lo que
+   suele quedar después de comprar la finca) y la pescadería del barrio a cargo de un encargado, que manda **$80 de
+   remesa** cada noche. Si dejan marcada alguna, el jugador llega con todo comprado o con plata que no se acaba, y no
+   se puede ver cuánto tarda en abrir la segunda línea. Pulsen **Entrar** y denle el control. (En este modo nada se
+   guarda ni cuenta para los logros: sirve solo para la prueba.)
 3. Observen igual que en la sección 2, sin ayudar. Lo que más importa en la finca:
    - si entiende que la banda se trabaja **manteniendo** el botón en cada estación, y la máquina pulsando cuando
      la aguja está en verde;

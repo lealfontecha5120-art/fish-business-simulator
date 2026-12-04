@@ -38,18 +38,36 @@ func _ready() -> void:
 	cam.global_position = v0.global_transform * Vector3(-3.0, 1.8, 2.6)
 	cam.look_at(v0.global_transform * Vector3(1.5, 0.9, 0.0))
 	await _shot(out + "/banda_de_cerca.png")
-	# El montacargas del surtidor, con la tarima, saliendo por el portón al camión.
-	GameState.plant.forklift = true
-	site.forklift.visible = true
-	var waited := 0
-	while not site.forklift.carrying and waited < 600:
-		await get_tree().process_frame
-		waited += 1
-	for i in 90:
-		await get_tree().process_frame
-	cam.global_position = Vector3(16.5, 2.6, 2.5)
-	cam.look_at(site.forklift.global_position + Vector3(0, 0.8, 0))
-	await _shot(out + "/montacargas.png")
+	# El montacargas del surtidor (revisión ronda 1): uno aparte, movido a mano y con el camión quieto en el muelle (con
+	# el día parado, la planta no se mueve). Primero saca la tarima por la cortina del cuarto frío de la línea 1...
+	GameState.day_running = false
+	GameState.plant.forklift = false
+	GameState.plant.truck_state = Plant.Truck.PARKED
+	var fl := Forklift.new()
+	site.add_child(fl)
+	fl.work = true
+	fl.truck_ready = true
+	fl.lines_open = [true, true]
+	var n := 0
+	while not fl.carrying and n < 3000:
+		fl.update(1.0 / 30.0, null)
+		n += 1
+	for i in 30:
+		fl.update(1.0 / 30.0, null)
+	cam.global_position = Vector3(13.9, 2.0, 0.6)
+	cam.look_at(Vector3(10.9, 0.6, -1.5))
+	await _shot(out + "/montacargas_cortina.png")
+	# ... y después la sube al camión por las puertas de atrás.
+	n = 0
+	while fl.position.x < Forklift.TURN_SPOT.x + 0.7 and n < 3000:
+		fl.update(1.0 / 30.0, null)
+		n += 1
+	cam.global_position = Vector3(12.0, 2.6, 0.5)
+	cam.look_at(Vector3(14.4, 1.0, -4.5))
+	await _shot(out + "/montacargas_camion.png")
+	cam.global_position = Vector3(11.0, 1.4, -6.8)
+	cam.look_at(Vector3(14.2, 1.0, -4.5))
+	await _shot(out + "/montacargas_de_lado.png")
 	# Las gaviotas en el muelle.
 	cam.global_position = Vector3(-27.0, 2.2, -46.0)
 	cam.look_at(Vector3(-32.0, 0.4, -51.5))

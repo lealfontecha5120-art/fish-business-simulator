@@ -17,6 +17,13 @@ const PLACES := [
 ]
 ## Hasta qué día se puede saltar: tres vueltas del calendario de temporadas (cada una de 42 días).
 const MAX_DAY := 126
+## La finca sin "Todo abierto" (para el kit de pruebas del segundo acto, docs/PRUEBAS_JUGADORES.md, sección 8): el
+## jugador llega como al final del primer acto, con la plata que suele quedar después de comprar la finca (unos $300 a
+## $600, docs/fases/FASE_13.md) y la pescadería del barrio a cargo de un encargado, que manda su remesa cada noche (la
+## mitad de unos $160 por día, lo que ganaba con empleados: docs/balance/BALANCE.md). Revisión ronda 1 de la Fase 16.
+const ARRIVAL_MONEY := 450.0
+const ARRIVAL_REMITTANCE := 80.0
+const ARRIVAL_SHOP := "local_esperanza"
 ## Eventos que se pueden hacer pasar en la calle y en la pescadería abierta (EventDirector).
 const STREET_EVENTS: Array[String] = ["inspection", "thief", "tourist_bus", "influencer", "wedding", "rival"]
 const SHOP_EVENTS: Array[String] = ["influencer", "wedding"]
@@ -115,6 +122,8 @@ static func apply(place: int, day: int, weather: int, reputation: float, infinit
 		_unlock_all()
 	GameState.day = clampi(day, 1, MAX_DAY)
 	var entry: Array = PLACES[clampi(place, 0, PLACES.size() - 1)]
+	if str(entry[1]) == "plant" and not unlock_all and not GameState.is_plant():
+		_finca_arrival(infinite_money)
 	if str(entry[1]) == "plant" and unlock_all:
 		GameState.enter_plant_directly()
 		# Todas las etapas compradas (Fase 14): la nave, la planta con muelle y el complejo.
@@ -133,6 +142,22 @@ static func apply(place: int, day: int, weather: int, reputation: float, infinit
 	GameState.day_finished = false
 	GameState.money_changed.emit(GameState.money)
 	GameState.reputation_changed.emit(GameState.reputation)
+
+
+## Llegar a la finca como al final del primer acto (ver ARRIVAL_MONEY): la plata de llegada (salvo con dinero
+## infinito) y la pescadería del barrio abierta, a cargo de un encargado y con su remesa (se puede vender desde la
+## oficina, como en una partida de verdad).
+static func _finca_arrival(infinite_money: bool) -> void:
+	if not infinite_money:
+		GameState.money = ARRIVAL_MONEY
+	var p := GameState.get_property(ARRIVAL_SHOP)
+	p["owned"] = true
+	p["sold"] = false
+	p["completed"] = true
+	if GameState.get_placed_furniture(ARRIVAL_SHOP).is_empty():
+		p["furniture"] = SHOP_FURNITURE.duplicate(true)
+		p["floor"] = "floor_white"
+	GameState.company = {"shops": {ARRIVAL_SHOP: ARRIVAL_REMITTANCE}, "moved_day": GameState.day}
 
 
 ## Todas las zonas abiertas, las mejores herramientas y los locales y la casa comprados (el del barrio, sin

@@ -103,9 +103,12 @@ func _finca() -> void:
 	for i in 60:
 		await get_tree().process_frame
 	site.hud.set_photo_mode(true)
-	# Sin letreros flotantes (imagen más limpia para la tienda).
+	# Sin los letreros de estado de las estaciones ni el del muelle, que va en el aire (imagen más limpia para la
+	# tienda). Los pintados en un tablero o una pared (el de la flota, los tableros de las líneas, los cuartos fríos, el
+	# galpón) se dejan: sin su texto quedaban como tableros en blanco (revisión ronda 1 de la Fase 16).
 	for label in site.find_children("*", "Label3D", true, false):
-		label.visible = false
+		if label.get_parent() is PlantStation or label.has_meta(&"floating"):
+			label.visible = false
 	var cam := Camera3D.new()
 	cam.fov = 58.0
 	add_child(cam)

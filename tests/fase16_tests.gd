@@ -15,14 +15,16 @@ func run() -> void:
 	await _test_plant_art()
 	await _test_farm_life()
 	_test_how_to_play()
+	_test_moderator_arrival()
 
 
 ## Los modelos de Kenney convertidos están, se cargan y están en los créditos con su licencia.
 func _test_kenney_assets() -> void:
 	print("-- Fase 16: los modelos de Kenney de la planta")
-	var pieces := ["conveyor-long-stripe-sides", "conveyor-stripe-sides", "cover-window", "cover-stripe-window", "cover-hopper",
-		"cover-stripe-top", "cover-top", "scanner-high", "scanner-low", "robot-arm-a", "robot-arm-b", "box-small", "box-wide",
-		"box-long", "hopper-round", "machine-window", "pipe-large-long", "lever-double"]
+	# Las 13 que usa la planta (revisión ronda 1: se quitaron cinco que no usaba nada).
+	var pieces := ["conveyor-long-stripe-sides", "cover-window", "cover-stripe-window", "cover-hopper", "cover-stripe-top",
+		"scanner-high", "scanner-low", "robot-arm-a", "box-small", "hopper-round", "machine-window", "pipe-large-long",
+		"lever-double"]
 	var bad: Array[String] = []
 	for piece: String in pieces:
 		var mesh := load(PlantLineView.KENNEY % piece) as ArrayMesh
@@ -32,8 +34,10 @@ func _test_kenney_assets() -> void:
 	var credits := FileAccess.get_file_as_string("res://docs/CREDITOS.md")
 	check(credits.contains("Conveyor Kit") and credits.contains("Factory Kit"), "los créditos nombran el Conveyor Kit y el Factory Kit de Kenney")
 	var license := FileAccess.get_file_as_string("res://assets/descargas/kenney/factory/License.txt")
+	var conveyor_license := FileAccess.get_file_as_string("res://assets/descargas/kenney/conveyor/License.txt")
 	var readme := FileAccess.get_file_as_string("res://assets/descargas/kenney/conveyor/LEEME.md")
-	check(license.contains("CC0") and readme.contains("CC0"), "los kits llevan su licencia (CC0) y de dónde se bajaron")
+	check(license.contains("CC0") and conveyor_license.contains("Conveyor Kit") and conveyor_license.contains("CC0")
+		and readme.contains("CC0") and readme.contains("md5"), "los dos kits llevan su licencia de Kenney (CC0), de dónde se bajaron y la comparación por md5")
 
 
 ## La planta usa las piezas: la banda en tramos, cada máquina con las suyas (y su tapa y su letrero encima), las cajas
@@ -65,9 +69,11 @@ func _test_plant_art() -> void:
 			small.append("%s %d" % [view.data.id, vertices])
 		var top := model.mesh.get_aabb().end.y
 		var name_label := st.get_node("Name") as Label3D
-		# La tapa sube y baja (hasta 0,25 m) sobre el techo de la máquina; nunca se hunde adentro.
-		if view.machine_lid.position.y < view._machine_top - 0.3 or name_label.position.y < view._machine_top + 0.3:
-			lids.append("%s tapa %.2f techo %.2f letrero %.2f" % [view.data.id, view.machine_lid.position.y, view._machine_top, name_label.position.y])
+		# Revisión ronda 1: la tapa en reposo se apoya en lo más alto de la máquina debajo de ella (medido con rayos:
+		# ni flota ni se mete), y el letrero va más arriba.
+		var air := _air_under_lid(view, model)
+		if absf(air) > 0.02 or name_label.position.y < view._machine_top + 0.3:
+			lids.append("%s aire bajo la tapa %.2f, letrero %.2f" % [view.data.id, air, name_label.position.y])
 		ids[vertices] = true
 		if view._steam and view._steam.position.y < view._machine_top:
 			lids.append(view.data.id + " vapor")
@@ -75,14 +81,26 @@ func _test_plant_art() -> void:
 			lids.append("%s alta %.1f" % [view.data.id, top])
 	check(small.is_empty(), "cada máquina tiene sus piezas de Kenney (más vértices que la gris: %d) %s" % [plain_vertices, small])
 	check(ids.size() >= 6, "las máquinas son distintas entre sí (%d formas)" % ids.size())
-	check(lids.is_empty(), "la tapa y el letrero van encima de cada máquina, el vapor sale de arriba y ninguna pasa de 3,2 m %s" % [lids])
-	for i in 60:
+	check(lids.is_empty(), "la tapa de cada máquina se apoya en ella (a 2 cm o menos, medido con rayos), el letrero va encima, el vapor sale de arriba y ninguna pasa de 3,2 m %s" % [lids])
+	# Con la planta andando, la tapa se abre al entrar cada bandeja y se cierra mientras la máquina trabaja: nunca baja de
+	# donde se apoya ni sube más de LID_TRAVEL, y la mayor parte del tiempo está apoyada (en las fotos no flota).
+	var low := {}
+	var high := {}
+	for i in 90:
 		await get_tree().process_frame
+		for view: PlantLineView in site.line_views:
+			low[view] = minf(float(low.get(view, 99.0)), view.machine_lid.position.y)
+			high[view] = maxf(float(high.get(view, -99.0)), view.machine_lid.position.y)
 	var sunk: Array[String] = []
 	for view: PlantLineView in site.line_views:
-		if view.machine_lid.position.y < view._machine_top - 0.3:
-			sunk.append("%s %.2f < %.2f" % [view.data.id, view.machine_lid.position.y, view._machine_top])
-	check(sunk.is_empty(), "con la planta andando, la tapa de cada máquina sube y baja sobre su techo (no se hunde) %s" % [sunk])
+		if float(low[view]) < view.lid_rest_y() - 0.001 or float(high[view]) > view.lid_rest_y() + PlantLineView.LID_TRAVEL + 0.001:
+			sunk.append("%s de %.2f a %.2f (apoyo %.2f)" % [view.data.id, low[view], high[view], view.lid_rest_y()])
+	var closed := 0
+	for k in 100:
+		if PlantLineView.lid_open(k / 100.0) == 0.0:
+			closed += 1
+	check(sunk.is_empty() and PlantLineView.lid_open(0.0) == 1.0 and closed >= 75,
+		"la tapa se abre al entrar cada bandeja (hasta %.2f m) y se apoya mientras trabaja (%d %% del tiempo), sin meterse en la máquina %s" % [PlantLineView.LID_TRAVEL, closed, sunk])
 	var belt := probe.get_node("Belt") as MeshInstance3D
 	var belt_aabb := belt.mesh.get_aabb()
 	check(belt.mesh.get_faces().size() > 1500 and is_equal_approx(belt_aabb.end.y, PlantLineView.BELT_TOP)
@@ -102,8 +120,39 @@ func _test_plant_art() -> void:
 	GameState.new_game()
 
 
-## Paso 2: las gaviotas del muelle y el montacargas del surtidor (solo con el surtidor contratado: va del cuarto frío
-## al camión con la tarima cargada, anda con la velocidad del juego y espera si el jugador se le cruza).
+## Cuánto aire queda entre la tapa en reposo y lo más alto de la máquina debajo de ella: rayos hacia abajo en toda la
+## huella de la tapa (negativo si la tapa se mete en la máquina). La tapa y la máquina están en la misma estación.
+func _air_under_lid(view: PlantLineView, model: MeshInstance3D) -> float:
+	var faces := model.mesh.get_faces()
+	var lid := view.machine_lid
+	var half := view.lid_size * 0.5
+	var cx := lid.position.x
+	var cz := lid.position.z
+	var near: Array[int] = []
+	for t in range(0, faces.size(), 3):
+		var a := faces[t]
+		var b := faces[t + 1]
+		var d := faces[t + 2]
+		if maxf(a.x, maxf(b.x, d.x)) < cx - half.x or minf(a.x, minf(b.x, d.x)) > cx + half.x:
+			continue
+		if maxf(a.z, maxf(b.z, d.z)) < cz - half.y or minf(a.z, minf(b.z, d.z)) > cz + half.y:
+			continue
+		near.append(t)
+	var highest := -INF
+	for ix in 9:
+		for iz in 9:
+			var from := Vector3(cx + half.x * (-1.0 + 0.25 * ix), 9.0, cz + half.y * (-1.0 + 0.25 * iz))
+			for t in near:
+				var hit: Variant = Geometry3D.ray_intersects_triangle(from, Vector3.DOWN, faces[t], faces[t + 1], faces[t + 2])
+				if hit != null:
+					highest = maxf(highest, (hit as Vector3).y)
+	return view.lid_rest_y() + lid.mesh.get_aabb().position.y - highest
+
+
+## Paso 2: las gaviotas del muelle y el montacargas del surtidor. Revisión ronda 1: el montacargas saca la tarima por
+## la cortina del cuarto frío y la mete al camión por sus puertas de atrás, sin atravesar nada (lo revisan las cajas de
+## sus piezas contra las del cuarto frío, las paredes, la oficina y el camión, cuadro a cuadro); espera el camión,
+## trabaja solo si hay cajas, frena si el jugador se le cruza y se ve desde la vista de arriba.
 func _test_farm_life() -> void:
 	print("-- Fase 16: vida en la finca")
 	GameState.game_active = false
@@ -118,34 +167,206 @@ func _test_farm_life() -> void:
 	check(site.gulls != null and site.gulls._gull and site.gulls._birds.size() >= 7, "hay gaviotas en el muelle de la finca (%d)" % (site.gulls._birds.size() if site.gulls else 0))
 	check(site.forklift != null and not site.forklift.visible, "sin el surtidor no anda el montacargas")
 	var p := GameState.plant
-	p.forklift = true
-	site.player.global_position = Vector3(-5.0, 0.2, 3.0)
-	var start := site.forklift.position
-	var loaded := false
-	var moved := 0.0
-	var start_ms := Time.get_ticks_msec()
-	# Unos segundos de juego (los cuadros sin pantalla son muy cortos): carga, sale y llega al camión.
-	while Time.get_ticks_msec() - start_ms < 6000 and not (loaded and not site.forklift.carrying):
-		await get_tree().process_frame
-		loaded = loaded or site.forklift.carrying
-		moved = maxf(moved, site.forklift.position.distance_to(start))
-	check(site.forklift.visible and moved > 2.0, "con el surtidor, el montacargas anda por el patio (%.1f m)" % moved)
-	check(loaded and not site.forklift.carrying and not (site.forklift.get_node("Load") as Node3D).visible,
-		"carga la tarima en el cuarto frío y la deja junto al camión")
+	# Las constantes del montacargas siguen a la finca.
+	check(is_equal_approx(Forklift.COLD_Z[0], PlantSite.LINE_POS[0].z) and is_equal_approx(Forklift.COLD_Z[1], PlantSite.LINE_POS[1].z)
+		and is_equal_approx(Forklift.TRUCK_SPOT.z, PlantSite.TRUCK_DOCK.z), "la ruta del montacargas va a los cuartos fríos de las líneas 1 y 2 y al camión")
+	# El surtidor va de pie con la cabeza bajo el techo de la jaula, y todo se ve desde la vista de arriba.
+	var fl := Forklift.new()
+	site.add_child(fl)
+	var driver_box := AABB()
+	var first := true
+	for mi in fl._driver.find_children("*", "MeshInstance3D", true, false):
+		var box := (mi as MeshInstance3D).global_transform * (mi as MeshInstance3D).get_aabb()
+		driver_box = box if first else driver_box.merge(box)
+		first = false
+	var feet := driver_box.position.y - fl.global_position.y
+	var head := driver_box.end.y - fl.global_position.y
+	check(feet >= 0.72 and head <= 2.72, "el surtidor va de pie sobre el montacargas y su cabeza no toca el techo (de %.2f a %.2f m; el techo, a 2,725)" % [feet, head])
+	var short_range: Array[String] = []
+	for g in fl.find_children("*", "GeometryInstance3D", true, false):
+		if (g as GeometryInstance3D).visibility_range_end > 0.0 and (g as GeometryInstance3D).visibility_range_end < 60.0:
+			short_range.append(String(g.name))
+	check(short_range.is_empty(), "el montacargas se ve desde la vista de arriba (la cámara está a unos 57 m) %s" % [short_range])
+	# Dos vueltas completas (una por cuarto frío), cuadro a cuadro, sin tocar nada.
+	var obstacles := _forklift_obstacles(site)
+	fl.work = true
+	fl.lines_open = [true, true]
+	fl.truck_ready = true
+	var hits: Array[String] = []
+	var picked_hidden := true
+	var dropped_inside := true
+	var picks := 0
+	var steps := 0
+	var delivered_before := fl.delivered
+	while fl.delivered - delivered_before < 2 and steps < 3600:
+		var was_carrying := fl.carrying
+		var was_delivered := fl.delivered
+		fl.update(1.0 / 30.0, null)
+		steps += 1
+		var touch := _forklift_touches(fl, obstacles)
+		if touch != "" and hits.size() < 5:
+			hits.append("%.1f s: %s" % [steps / 30.0, touch])
+		var pallet := _pallet_box(fl)
+		if fl.carrying and not was_carrying:
+			picks += 1
+			# La tarima aparece adentro del cuarto frío (detrás de la cortina), donde no se ve.
+			picked_hidden = picked_hidden and pallet.end.x <= PlantLineView.COLD_X + 1.2 + 0.001
+		if fl.delivered > was_delivered:
+			# Y desaparece ya adentro del furgón (detrás de la boca oscura).
+			dropped_inside = dropped_inside and pallet.position.x >= PlantSite.TRUCK_DOCK.x - 2.2 - 0.001
+	check(fl.delivered - delivered_before == 2 and picks == 2, "en %.0f s de juego, saca dos tarimas (una de cada cuarto frío) y las sube al camión" % (steps / 30.0))
+	check(hits.is_empty(), "el montacargas, las horquillas y la tarima no atraviesan el cuarto frío, las paredes, la oficina ni el camión (solo pasan por la cortina y por la boca del furgón) %s" % [hits])
+	check(picked_hidden and dropped_inside, "la tarima aparece detrás de la cortina del cuarto frío y desaparece ya adentro del camión")
+	# Sin el camión en el muelle, lo espera en el portón con la tarima (no la deja en el aire).
+	fl.truck_ready = false
+	var waited := fl.delivered
+	for i in 1500:
+		fl.update(1.0 / 30.0, null)
+		if _forklift_touches(fl, obstacles) != "" and hits.size() < 5:
+			hits.append("esperando el camión")
+	check(fl.delivered == waited and fl.carrying and fl.position.distance_to(Forklift.TURN_SPOT) < 0.01 and fl.lift() < 0.1,
+		"sin el camión en el muelle, espera en el portón con la tarima")
+	# Si el camión se va mientras entra, sale en reversa con la tarima.
+	fl.truck_ready = true
+	var entering := false
+	for i in 300:
+		fl.update(1.0 / 30.0, null)
+		if fl.position.x > Forklift.TURN_SPOT.x + 0.3:
+			entering = true
+			break
+	fl.truck_ready = false
+	for i in 200:
+		fl.update(1.0 / 30.0, null)
+	check(entering and fl.carrying and fl.delivered == waited and fl.position.distance_to(Forklift.TURN_SPOT) < 0.01 and fl.lift() < 0.1,
+		"si el camión se va mientras entra, sale en reversa con la tarima y lo vuelve a esperar")
+	# Sin cajas para subir, no trabaja.
+	var idle := Forklift.new()
+	site.add_child(idle)
+	idle.work = false
+	idle.truck_ready = true
+	for i in 600:
+		idle.update(1.0 / 30.0, null)
+	check(idle.position.distance_to(Forklift.TURN_SPOT) < 0.01 and not idle.carrying, "sin cajas para subir, el montacargas espera en su sitio")
 	# Si el jugador se le cruza adelante, espera.
-	site.forklift._wait = 0.0
-	var goal: Vector3 = Forklift.ROUTE[site.forklift._target][0]
-	var dir := (goal - site.forklift.position)
-	dir.y = 0.0
-	if dir.length() > 0.1:
-		site.player.global_position = site.forklift.global_position + dir.normalized() * 1.2 + Vector3(0, 0.2, 0)
-		var before := site.forklift.position
-		for i in 20:
-			await get_tree().process_frame
-		check(site.forklift.position.distance_to(before) < 0.05, "si el jugador se le cruza, el montacargas espera")
+	idle.work = true
+	var blocker := Node3D.new()
+	site.add_child(blocker)
+	blocker.global_position = Vector3(0, -50, 0)
+	var moving_dir := Vector3.ZERO
+	var before := idle.position
+	for i in 200:
+		before = idle.position
+		idle.update(1.0 / 30.0, blocker)
+		if idle.position.distance_to(before) > 0.01:
+			moving_dir = (idle.position - before).normalized()
+			break
+	blocker.global_position = idle.global_position + moving_dir * 1.2
+	before = idle.position
+	for i in 30:
+		idle.update(1.0 / 30.0, blocker)
+	check(moving_dir != Vector3.ZERO and idle.position.distance_to(before) < 0.001, "si el jugador se le cruza, el montacargas espera")
+	blocker.global_position = Vector3(0, -50, 0)
+	for i in 30:
+		idle.update(1.0 / 30.0, blocker)
+	check(idle.position.distance_to(before) > 0.2, "y sigue cuando el jugador se quita")
+	fl.queue_free()
+	idle.queue_free()
+	blocker.queue_free()
+	# En la finca de verdad: con el surtidor y cajas en el cuarto frío, el montacargas sabe que hay trabajo, que el
+	# camión está en el muelle (con las puertas abiertas) y qué líneas están abiertas.
+	p.forklift = true
+	p.lines[0].cold.append({"base": 30.0, "fresh": 100.0, "grade": 1})
+	for i in 3:
+		await get_tree().process_frame
+	var open_model := site.truck.get_node("TruckModelOpen") as Node3D
+	var closed_model := site.truck.get_node("TruckModel") as Node3D
+	check(site.forklift.visible and site.forklift.work and site.forklift.truck_ready and site.forklift.lines_open[0]
+		and not site.forklift.lines_open[1] and open_model.visible and not closed_model.visible,
+		"con el surtidor y cajas, el montacargas trabaja; el camión espera en el muelle con las puertas abiertas")
+	# Cuando el camión se va, cierra las puertas y el montacargas deja de subirle tarimas.
+	p.truck_state = Plant.Truck.AWAY
+	p.truck_timer = p.truck_trip_seconds() * 0.5
+	for i in 3:
+		await get_tree().process_frame
+	check(not site.forklift.truck_ready and closed_model.visible and not open_model.visible, "el camión de viaje: puertas cerradas y el montacargas no le sube nada")
 	site.queue_free()
 	await get_tree().process_frame
 	GameState.new_game()
+
+
+## Lo que el montacargas no puede atravesar: [nombre, caja en el mundo, boca por donde sí pueden pasar las horquillas y
+## la tarima (o una caja vacía), hacia dónde tienen que mirar para pasar].
+func _forklift_obstacles(site: PlantSite) -> Array:
+	var out := []
+	for li in 2:
+		var model := site.line_views[li].cold_spot.get_node("Model") as MeshInstance3D
+		var box := model.global_transform * model.get_aabb()
+		var z := PlantSite.LINE_POS[li].z
+		var opening := AABB(Vector3(box.position.x, 0.0, z - 0.55), Vector3(box.size.x, 1.9, 1.1))
+		out.append(["el cuarto frío %d" % (li + 1), box, opening, Vector3.LEFT])
+	var truck_box := AABB()
+	var first := true
+	for node_name in ["TruckModel", "TruckModelOpen"]:
+		var mi := site.truck.get_node(node_name) as MeshInstance3D
+		var tb := mi.global_transform * mi.get_aabb()
+		truck_box = tb if first else truck_box.merge(tb)
+		first = false
+	var door := AABB(Vector3(truck_box.position.x, 0.74, PlantSite.TRUCK_DOCK.z - 0.95), Vector3(truck_box.size.x, 1.94, 1.9))
+	out.append(["el camión", truck_box, door, Vector3.RIGHT])
+	var x := FincaBuilder.SHED_MAX.x - FincaBuilder.WALL * 0.5
+	out.append(["la pared de atrás del portón", AABB(Vector3(x, 0, FincaBuilder.SHED_MIN.z), Vector3(FincaBuilder.WALL, 6, FincaBuilder.DOCK_GAP.x - FincaBuilder.SHED_MIN.z)), AABB(), Vector3.ZERO])
+	out.append(["la pared de adelante del portón", AABB(Vector3(x, 0, FincaBuilder.DOCK_GAP.y), Vector3(FincaBuilder.WALL, 6, FincaBuilder.SHED_MAX.z - FincaBuilder.DOCK_GAP.y)), AABB(), Vector3.ZERO])
+	var office := site.office.get_node("Model") as MeshInstance3D
+	out.append(["la oficina", office.global_transform * office.get_aabb(), AABB(), Vector3.ZERO])
+	return out
+
+
+## "" si ninguna pieza del montacargas toca nada; si no, qué tocó. Las horquillas y la tarima pueden entrar por la
+## cortina del cuarto frío o por la boca del camión, de frente y sin salirse de ellas.
+func _forklift_touches(fl: Forklift, obstacles: Array) -> String:
+	for piece: Array in fl.collision_boxes():
+		var xf: Transform3D = piece[1]
+		var local: AABB = piece[2]
+		for ob: Array in obstacles:
+			var box: AABB = ob[1]
+			if not _obb_touches_box(xf, local, box):
+				continue
+			var opening: AABB = ob[2]
+			var through: Vector3 = ob[3]
+			if piece[0] != "body" and through != Vector3.ZERO and absf(wrapf(fl.rotation.y - Forklift.facing(through), -PI, PI)) < 0.01:
+				var world := xf * local
+				if world.position.z >= opening.position.z - 0.001 and world.end.z <= opening.end.z + 0.001 \
+						and world.position.y >= opening.position.y - 0.001 and world.end.y <= opening.end.y + 0.001:
+					continue
+			return "%s toca %s (en %.2f, %.2f)" % [piece[0], ob[0], fl.position.x, fl.position.z]
+	return ""
+
+
+## ¿Se tocan una caja girada solo en y (xf, local) y una caja del mundo alineada con los ejes? Ejes separadores en el
+## piso (x, z) y las alturas aparte.
+static func _obb_touches_box(xf: Transform3D, local: AABB, box: AABB) -> bool:
+	var world := xf * local
+	if world.position.y >= box.end.y or world.end.y <= box.position.y:
+		return false
+	var center3 := xf * local.get_center()
+	var c := Vector2(center3.x, center3.z) - Vector2(box.get_center().x, box.get_center().z)
+	var u := Vector2(xf.basis.x.x, xf.basis.x.z).normalized()
+	var v := Vector2(xf.basis.z.x, xf.basis.z.z).normalized()
+	var hx := local.size.x * 0.5
+	var hz := local.size.z * 0.5
+	var ax := box.size.x * 0.5
+	var az := box.size.z * 0.5
+	for axis: Vector2 in [Vector2(1, 0), Vector2(0, 1), u, v]:
+		var r1 := hx * absf(u.dot(axis)) + hz * absf(v.dot(axis))
+		var r2 := ax * absf(axis.x) + az * absf(axis.y)
+		if absf(c.dot(axis)) >= r1 + r2:
+			return false
+	return true
+
+
+func _pallet_box(fl: Forklift) -> AABB:
+	var mi := fl._load.get_node("Boxes") as MeshInstance3D
+	return mi.global_transform * mi.get_aabb()
 
 
 ## Paso 4: "Cómo jugar" explica el segundo acto (la finca, la empresa y el final con los socios), en los dos idiomas y
@@ -164,3 +385,35 @@ func _test_how_to_play() -> void:
 				bad.append("%s %s" % [loc, k])
 	TranslationServer.set_locale("es")
 	check(bad.is_empty(), "sus textos están en español e inglés, con las teclas puestas %s" % [bad])
+	# Revisión ronda 1: en la demo no se ofrece la finca, así que "Cómo jugar" no habla del segundo acto.
+	var full := HowToPlay.sections()
+	GameState.demo_override = true
+	var demo := HowToPlay.sections()
+	GameState.demo_override = false
+	check(keys.all(func(k: String) -> bool: return full.has(k) and not demo.has(k)) and demo.has("HOWTO_GOALS") and demo.size() == full.size() - 3,
+		"en la demo, Cómo jugar no muestra la finca, la empresa ni el final (en el juego completo, sí)")
+	# Y el final dice que la empresa se puede vender desde el complejo, sin esperar al final.
+	TranslationServer.set_locale("en")
+	var final_en := tr("HOWTO_FINAL")
+	TranslationServer.set_locale("es")
+	check(tr("HOWTO_FINAL").contains("complejo") and final_en.contains("complex"), "Cómo jugar dice que la empresa se vende desde el complejo industrial")
+
+
+## Revisión ronda 1: el kit de pruebas del segundo acto (docs/PRUEBAS_JUGADORES.md, sección 8) usa el modo moderador
+## con la finca y sin las dos casillas: el jugador llega como al final del primer acto, con la plata de llegada y la
+## remesa de la pescadería (no con todo comprado y plata infinita).
+func _test_moderator_arrival() -> void:
+	print("-- Fase 16: el kit de pruebas del segundo acto")
+	GameState.game_active = false
+	GameState.new_game()
+	var finca := Moderator.PLACES.find(["finca", "plant"])
+	Moderator.apply(finca, 1, 0, 3.0, false, false)
+	var p := GameState.plant
+	check(GameState.is_plant() and p.stage == 1 and p.open_lines() == 1 and is_equal_approx(GameState.money, Moderator.ARRIVAL_MONEY)
+		and not GameState.can_afford(Moderator.ARRIVAL_MONEY + 1.0),
+		"sin las dos casillas, llega a la finca con la primera línea y $%d (la plata no es infinita)" % roundi(Moderator.ARRIVAL_MONEY))
+	check(is_equal_approx(GameState.total_remittance(), Moderator.ARRIVAL_REMITTANCE) and GameState.owns_local(Moderator.ARRIVAL_SHOP),
+		"y la pescadería del barrio le manda $%d de remesa cada noche (se puede vender desde la oficina)" % roundi(Moderator.ARRIVAL_REMITTANCE))
+	var kit := FileAccess.get_file_as_string("res://docs/PRUEBAS_JUGADORES.md")
+	check(kit.contains("desmarquen") and kit.contains("Dinero infinito") and kit.contains("$450"), "el kit dice que se desmarquen las dos casillas y con cuánta plata llega")
+	GameState.new_game()

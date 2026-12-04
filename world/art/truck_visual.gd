@@ -7,7 +7,7 @@ extends RefCounted
 ## choque (la caja del camión) y el punto donde se compra no cambian.
 
 
-static func apply(truck: Node3D) -> void:
+static func apply(truck: Node3D, open_variant := false) -> void:
 	for child in truck.get_children():
 		if child is GreyboxBlock and not String(child.name).begins_with("Crate"):
 			(child as GreyboxBlock).detach_visual()
@@ -15,9 +15,26 @@ static func apply(truck: Node3D) -> void:
 	_build(mb)
 	_crates(mb, truck)
 	mb.commit_to(truck, "TruckModel")
+	# En la finca (Fase 16, revisión ronda 1): el mismo camión con las puertas de atrás abiertas, escondido. Se ve uno o
+	# el otro (set_doors_open), así que no suma llamadas de dibujo.
+	if open_variant:
+		var open_mb := MeshBuilder.new()
+		_build(open_mb, true)
+		open_mb.commit_to(truck, "TruckModelOpen").visible = false
 
 
-static func _build(mb: MeshBuilder) -> void:
+## En el muelle de la finca el camión abre las puertas de atrás (el montacargas sube las tarimas por ahí) y las cierra
+## para irse. Solo sirve con un camión armado con `apply(truck, true)`.
+static func set_doors_open(truck: Node3D, open: bool) -> void:
+	var closed_model := truck.get_node_or_null("TruckModel") as Node3D
+	var open_model := truck.get_node_or_null("TruckModelOpen") as Node3D
+	if closed_model == null or open_model == null:
+		return
+	closed_model.visible = not open
+	open_model.visible = open
+
+
+static func _build(mb: MeshBuilder, open_doors := false) -> void:
 	var white := Palette.color("cal_blanca")
 	var cab := Palette.color("turquesa")
 	var stripe := Palette.color("azul_anil")
@@ -36,10 +53,20 @@ static func _build(mb: MeshBuilder) -> void:
 		for side in [-1.0, 1.0]:
 			mb.add_box(Vector3(0.03, 2.0, 0.02), Vector3(-1.35 + 1.15 * i, 1.75, side * 1.01), steel, Vector3.ZERO, steel_k)
 	# Puertas traseras con manijas y el equipo de frío arriba al frente.
-	mb.add_box(Vector3(0.03, 1.9, 1.9), Vector3(2.22, 1.75, 0), white.darkened(0.05), Vector3.ZERO, gloss)
-	mb.add_box(Vector3(0.04, 1.9, 0.03), Vector3(2.24, 1.75, 0), steel, Vector3.ZERO, steel_k)
-	for side in [-1.0, 1.0]:
-		mb.add_box(Vector3(0.05, 0.3, 0.05), Vector3(2.25, 1.6, side * 0.12), steel, Vector3.ZERO, steel_k)
+	if open_doors:
+		# Abiertas: la boca oscura del furgón (de 0,74 a 2,68 m) con su umbral de acero, y las dos hojas dobladas
+		# contra los costados, con la manija y el canto por fuera.
+		mb.add_box(Vector3(0.02, 1.94, 1.9), Vector3(2.21, 1.71, 0), Palette.color("hierro").darkened(0.45))
+		mb.add_box(Vector3(0.06, 0.04, 1.94), Vector3(2.22, 0.72, 0), steel, Vector3.ZERO, steel_k)
+		for side in [-1.0, 1.0]:
+			mb.add_box(Vector3(0.95, 1.85, 0.03), Vector3(1.745, 1.775, side * 1.06), white.darkened(0.05), Vector3.ZERO, gloss)
+			mb.add_box(Vector3(0.03, 1.85, 0.02), Vector3(1.285, 1.775, side * 1.085), steel, Vector3.ZERO, steel_k)
+			mb.add_box(Vector3(0.05, 0.3, 0.05), Vector3(1.42, 1.6, side * 1.1), steel, Vector3.ZERO, steel_k)
+	else:
+		mb.add_box(Vector3(0.03, 1.9, 1.9), Vector3(2.22, 1.75, 0), white.darkened(0.05), Vector3.ZERO, gloss)
+		mb.add_box(Vector3(0.04, 1.9, 0.03), Vector3(2.24, 1.75, 0), steel, Vector3.ZERO, steel_k)
+		for side in [-1.0, 1.0]:
+			mb.add_box(Vector3(0.05, 0.3, 0.05), Vector3(2.25, 1.6, side * 0.12), steel, Vector3.ZERO, steel_k)
 	mb.add_box(Vector3(0.35, 0.6, 1.2), Vector3(-1.55, 2.35, 0), steel, Vector3.ZERO, steel_k)
 	# Cabina (x de -2.95 a -1.65) con capó, parabrisas, ventanas, farolas, parrilla y bómper.
 	mb.add_box(Vector3(1.3, 1.45, 1.9), Vector3(-2.3, 1.38, 0), cab, Vector3.ZERO, gloss)

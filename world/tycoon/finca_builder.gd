@@ -97,6 +97,8 @@ static func _quay(root: Node3D, r: Rect2) -> Node3D:
 	sign_label.text = STAGE_NAMES[5]
 	sign_label.position = Vector3(r.get_center().x, 3.2, r.end.y - 0.2)
 	ArtText.apply(sign_label, ArtText.Size.SIGN)
+	# El muelle no tiene pared: su letrero va en el aire (las capturas de la tienda lo esconden).
+	sign_label.set_meta(&"floating", true)
 	b.add_child(sign_label)
 	return b
 

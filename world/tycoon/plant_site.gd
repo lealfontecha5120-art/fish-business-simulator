@@ -270,6 +270,13 @@ func _process(delta: float) -> void:
 	# Fase 16: el montacargas del surtidor anda con el día (y con la velocidad del juego).
 	if forklift:
 		forklift.visible = GameState.plant != null and GameState.plant.forklift
+		if forklift.visible:
+			# Trabaja mientras hay cajas para subir (el camión carga o algún cuarto frío tiene) y solo va a los cuartos
+			# fríos de las líneas abiertas.
+			var p := GameState.plant
+			forklift.work = p.truck_state == Plant.Truck.LOADING or p._cold_boxes() > 0
+			for li in forklift.lines_open.size():
+				forklift.lines_open[li] = li < p.lines.size() and p.lines[li].open and line_views[li].visible
 		if GameState.day_running:
 			forklift.update(delta * game_speed, player)
 	_update_gauge()
@@ -540,7 +547,8 @@ func _build_truck() -> void:
 	truck.position = TRUCK_DOCK
 	truck.rotation.y = PI
 	add_child(truck)
-	TruckVisual.apply(truck)
+	# Con las puertas de atrás que se abren en el muelle (el montacargas sube las tarimas por ahí).
+	TruckVisual.apply(truck, true)
 	truck_spot = PlantSpot.new()
 	truck_spot.name = "TruckSpot"
 	truck_spot.kind = "truck"
@@ -583,6 +591,11 @@ func _update_truck(_delta: float) -> void:
 			pos = TRUCK_AWAY
 	truck.position = pos
 	truck.visible = pos.distance_to(TRUCK_AWAY) > 0.5
+	# Fase 16 (revisión ronda 1): en el muelle tiene las puertas de atrás abiertas; las cierra al alejarse un metro (más
+	# que lo que entran las horquillas). El montacargas sube tarimas solo con el camión quieto en el muelle.
+	TruckVisual.set_doors_open(truck, pos.distance_to(TRUCK_DOCK) < 1.0)
+	if forklift:
+		forklift.truck_ready = truck.visible and pos.distance_to(TRUCK_DOCK) < 0.01 and p.truck_state != Plant.Truck.AWAY
 
 
 # --- El minijuego de la máquina -----------------------------------------------------------

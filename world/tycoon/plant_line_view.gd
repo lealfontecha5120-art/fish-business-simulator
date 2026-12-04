@@ -64,8 +64,14 @@ const BELT_SPEED := 0.6
 const KENNEY := "res://assets/kenney/%s.res"
 const KIT_BELT_HEIGHT := 0.4
 const KIT_LIFT := BELT_TOP - KIT_BELT_HEIGHT
-## La altura de arriba de la máquina (para la tapa que sube y baja y el letrero).
+## La altura de arriba de la máquina (para la tapa que sube y baja y el letrero): lo más alto de la máquina debajo de
+## la tapa, donde la tapa se apoya (revisión ronda 1 de la Fase 16; lo mide con rayos fase16_tests).
 var _machine_top := 1.95
+## El tamaño de la tapa (x, z) y dónde va sobre la máquina (la de la marinadora tapa la boca de la tolva).
+var lid_size := Vector2(0.5, 0.5)
+var lid_offset := Vector3.ZERO
+## Cuánto sube la tapa mientras la máquina trabaja (de su apoyo hacia arriba: nunca se mete en la máquina).
+const LID_TRAVEL := 0.18
 ## Cuánto avanzó la banda (metros; ver banda.gdshader).
 var belt_offset := 0.0
 var _hum: AudioStreamPlayer3D
@@ -158,7 +164,7 @@ func _build_fx() -> void:
 		puff_mat.albedo_texture = _puff_texture()
 		puff.material = puff_mat
 		_steam.mesh = puff
-		_steam.position = Vector3(mx, _machine_top + 0.15, 0)
+		_steam.position = Vector3(mx, _machine_top + 0.15, 0) + lid_offset
 		_steam.visibility_range_end = 26.0
 		add_child(_steam)
 	if sound[0] == "saw":
@@ -167,7 +173,8 @@ func _build_fx() -> void:
 		blade_mb.add_cylinder(0.32, 0.02, Vector3.ZERO, Palette.color("zinc"), Vector3(PI * 0.5, 0, 0), Vector3.ONE, ArtMaterials.Kind.STEEL)
 		blade_mb.add_box(Vector3(0.6, 0.05, 0.025), Vector3.ZERO, Palette.color("hierro"))
 		_blade = blade_mb.commit_to(self, "Blade")
-		_blade.position = Vector3(mx, 1.25, 0.62)
+		# Delante del pilar del escáner (que llega a z 0,64; revisión ronda 1).
+		_blade.position = Vector3(mx, 1.25, 0.69)
 
 
 ## Una nube de vapor redonda (la misma textura para todas las líneas).
@@ -299,11 +306,13 @@ func _build_stations() -> void:
 			mb.add_box(Vector3(0.06, 2.0, 0.06), Vector3(0.62, 1.0, -0.5), _dark)
 		mb.commit_to(st, "Model")
 		if machine:
+			# La tapa, con su manija, apoyada en lo más alto de la máquina (revisión ronda 1 de la Fase 16).
 			var lid_mb := MeshBuilder.new()
-			lid_mb.add_box(Vector3(0.5, 0.12, 0.5), Vector3.ZERO, Palette.color("zinc"), Vector3.ZERO, ArtMaterials.Kind.STEEL)
-			lid_mb.add_cylinder(0.05, 0.6, Vector3(0, 0.36, 0), _dark)
+			lid_mb.add_box(Vector3(lid_size.x, 0.12, lid_size.y), Vector3.ZERO, Palette.color("zinc"), Vector3.ZERO, ArtMaterials.Kind.STEEL)
+			lid_mb.add_cylinder(0.04, 0.16, Vector3(0, 0.14, 0), _dark)
+			lid_mb.add_cylinder(0.09, 0.04, Vector3(0, 0.24, 0), _dark)
 			machine_lid = lid_mb.commit_to(st, "Lid")
-			machine_lid.position = Vector3(0, _machine_top + 0.06, 0)
+			machine_lid.position = lid_offset + Vector3(0, lid_rest_y(), 0)
 		# El letrero en un poste detrás de la banda: el nombre y, debajo, cómo va (con su ícono).
 		var name_label := Label3D.new()
 		name_label.name = "Name"
@@ -380,14 +389,16 @@ func _machine_mesh(mb: MeshBuilder) -> float:
 	var top := lift + 1.2
 	match data.id:
 		"caballa":
-			# La enlatadora: cubierta con rayas y ventana, la palanca arriba y las latas a un lado.
+			# La enlatadora: cubierta con rayas y ventana, la palanca arriba a un lado de la tapa (fuera de su huella) y
+			# las latas a un lado. La tapa se apoya en el techo.
 			_kit_add(mb, "cover-stripe-window", cover_scale, Vector3(0, lift, 0))
-			_kit_add(mb, "lever-double", Vector3.ONE, Vector3(0.3, top, 0))
-			top += 0.3
+			_kit_add(mb, "lever-double", Vector3(0.7, 0.7, 0.7), Vector3(0.5, top, 0))
 		"arenque":
-			# La marinadora: la tolva por donde entra la salmuera.
+			# La marinadora: la tolva por donde entra la salmuera; la tapa es más grande y tapa su boca (de x -0,41 a
+			# 0,42 y z ±0,27), apoyada en el borde.
 			_kit_add(mb, "cover-hopper", Vector3(1.4, 0.9, 0.85), Vector3(0, lift, 0))
 			top = lift + 1.62
+			lid_size = Vector2(1.0, 0.68)
 		"bacalao":
 			# El secadero y saladero: cubierta cerrada con la tolva chica de la sal arriba.
 			_kit_add(mb, "cover-stripe-top", cover_scale, Vector3(0, lift, 0))
@@ -396,8 +407,10 @@ func _machine_mesh(mb: MeshBuilder) -> float:
 		"trucha":
 			# El ahumadero: cubierta con ventana y la chimenea por donde sale el humo.
 			_kit_add(mb, "cover-window", cover_scale, Vector3(0, lift, 0))
-			_kit_add(mb, "pipe-large-long", Vector3(0.36, 0.36, 0.36), Vector3(0, top - 0.18, 0), Vector3(0, 0, PI * 0.5))
-			top += 0.55
+			# La pieza girada queda corrida 0,18 m hacia -x: se corre para que la chimenea (de 0,36 m) quede al centro,
+			# con la tapa encima como sombrerete. Asoma 0,18 m sobre el techo.
+			_kit_add(mb, "pipe-large-long", Vector3(0.36, 0.36, 0.36), Vector3(0.18, top - 0.18, 0), Vector3(0, 0, PI * 0.5))
+			top += 0.18
 		"salmon":
 			# La fileteadora: el escáner que monta sobre la banda y el brazo que corta, detrás.
 			_kit_add(mb, "scanner-high", Vector3(1.6, 1.0, 0.8), Vector3(0, lift, 0))
@@ -497,6 +510,15 @@ func _build_cold_room() -> void:
 	mb.add_box(Vector3(0.06, 0.3, 0.06), Vector3(0.38, 1.0, 1.26), _dark)
 	# La boca por donde entran las cajas desde el empaque.
 	mb.add_box(Vector3(0.05, 0.5, 0.6), Vector3(-1.21, BELT_TOP + 0.2, 0), _dark)
+	# Fase 16 (revisión ronda 1): la cortina de tiras del lado del portón, por donde el montacargas del surtidor saca
+	# las tarimas (la boca oscura, seis tiras y el marco de acero; de 1,1 m de ancho y 1,9 de alto).
+	mb.add_box(Vector3(0.02, 1.9, 1.1), Vector3(1.21, 0.95, 0), _dark)
+	var strip := Palette.color("azul_cielo").lerp(Palette.color("blanco_nordico"), 0.55)
+	for i in 6:
+		mb.add_box(Vector3(0.015, 1.86, 0.175), Vector3(1.23, 0.95, -0.4625 + 0.185 * i), strip)
+	mb.add_box(Vector3(0.05, 0.08, 1.3), Vector3(1.225, 1.94, 0), Palette.color("zinc"), Vector3.ZERO, ArtMaterials.Kind.STEEL)
+	for side in [-1.0, 1.0]:
+		mb.add_box(Vector3(0.05, 1.98, 0.08), Vector3(1.225, 0.99, side * 0.61), Palette.color("zinc"), Vector3.ZERO, ArtMaterials.Kind.STEEL)
 	mb.commit_to(cold_spot, "Model")
 	cold_label = Label3D.new()
 	cold_label.name = "Label"
@@ -761,6 +783,16 @@ func grade_marks_drawn() -> int:
 	return _grade_marks.multimesh.visible_instance_count
 
 
+## Dónde queda la tapa cuando no trabaja: apoyada en lo más alto de la máquina (la tapa mide 0,12 m de alto).
+func lid_rest_y() -> float:
+	return _machine_top + 0.06
+
+
+## Cuánto se abre la tapa (0 a 1) según lo que va de la bandeja: abierta al entrar y cerrada desde la quinta parte.
+static func lid_open(progress: float) -> float:
+	return clampf(1.0 - progress * 5.0, 0.0, 1.0)
+
+
 ## Cuántas bandejas se ven en la banda (las pruebas lo usan).
 func trays_drawn() -> int:
 	return _fish_trays.multimesh.visible_instance_count + _product_trays.multimesh.visible_instance_count
@@ -768,12 +800,14 @@ func trays_drawn() -> int:
 
 func _update_machine(p: Plant, _delta: float) -> void:
 	var st: Plant.Station = p.lines[line].stations[data.machine_station]
-	# La tapa descansa sobre el techo de la máquina (Fase 16: cada máquina tiene su altura).
-	var rest := _machine_top + 0.06
+	# La tapa descansa sobre lo más alto de la máquina (Fase 16: cada máquina tiene su altura).
+	var rest := lid_rest_y()
 	var y := rest
 	if st.busy() and not st.finished:
-		# La tapa baja mientras trabaja y sube de golpe al terminar cada bandeja.
-		y = rest - 0.25 * absf(sin(st.progress * PI * 2.0))
+		# Al entrar cada bandeja la tapa se abre (sube LID_TRAVEL) y se vuelve a cerrar enseguida; mientras la máquina
+		# trabaja queda apoyada. Nunca baja de donde se apoya (revisión ronda 1: antes bajaba 0,25 m y atravesaba el
+		# techo, y en las fotos parecía flotar).
+		y = rest + LID_TRAVEL * lid_open(st.progress)
 	machine_lid.position.y = lerpf(machine_lid.position.y, y, 0.3)
 	if _blade and st.busy() and not st.finished:
 		_blade.rotation.z += _delta * 22.0
