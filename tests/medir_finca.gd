@@ -44,21 +44,14 @@ func _ready() -> void:
 	for v: Array in VIEWS:
 		cam.global_position = v[1]
 		cam.look_at(v[2])
-		var draws := 0.0
-		var objects := 0.0
-		var prims := 0.0
-		var proc := 0.0
-		for i in 20:
-			await get_tree().process_frame
-		for i in 30:
-			await get_tree().process_frame
-			draws += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
-			objects += Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
-			prims += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
-			proc += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
-		rows.append("%s | %d | %d | %d | %.2f" % [v[0], roundi(draws / 30.0), roundi(objects / 30.0), roundi(prims / 30.0), proc / 30.0])
+		rows.append(await _measure_row(v[0]))
 		if v[0] == "patio" or v[0] == "planta":
 			rows.append("  " + _breakdown(cam))
+	# La vista desde arriba (B), con su propia cámara y sin techos (revisión ronda 2 de la Fase 14: no estaba en la tabla).
+	site.toggle_top_view()
+	rows.append(await _measure_row("vista_desde_arriba"))
+	site.toggle_top_view()
+	cam.make_current()
 	# Qué se repite más (candidatos a MultiMesh): piezas visibles agrupadas por tipo y malla.
 	var groups := {}
 	for n in site.find_children("*", "GeometryInstance3D", true, false):
@@ -100,6 +93,23 @@ func _ready() -> void:
 
 ## De qué se componen las llamadas de dibujo de esta vista: superficies a la vista y con sombra, por tipo de pieza
 ## (el nombre del padre y el de la pieza, sin números).
+## Una fila de la tabla: el promedio de 30 cuadros después de dejar asentar la vista 20.
+func _measure_row(label: String) -> String:
+	var draws := 0.0
+	var objects := 0.0
+	var prims := 0.0
+	var proc := 0.0
+	for i in 20:
+		await get_tree().process_frame
+	for i in 30:
+		await get_tree().process_frame
+		draws += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+		objects += Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
+		prims += Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)
+		proc += Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+	return "%s | %d | %d | %d | %.2f" % [label, roundi(draws / 30.0), roundi(objects / 30.0), roundi(prims / 30.0), proc / 30.0]
+
+
 func _breakdown(cam: Camera3D) -> String:
 	var planes := cam.get_frustum()
 	var shadow_distance: float = Settings.SHADOW_DISTANCE_BY_QUALITY[int(Settings.get_value("quality"))]

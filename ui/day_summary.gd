@@ -18,6 +18,11 @@ var _body: Label
 ## Revisión ronda 1 de la Fase 14: con la empresa grande (8 líneas) los resultados no cabían en la Steam Deck; van
 ## en una lista que se desplaza (rueda del ratón o stick derecho) cuando no entran.
 var _body_scroll: ScrollContainer
+## La columna de la derecha (planear mañana): en la finca es más angosta (ahí solo hay unos pocos renglones) para que
+## cada línea de la planta quepa en una fila (revisión ronda 2 de la Fase 14).
+var _right: VBoxContainer
+const RIGHT_WIDTH := 600.0
+const RIGHT_WIDTH_PLANT := 420.0
 var _tomorrow: Label
 var _zones_box: VBoxContainer
 var _zones_scroll: ScrollContainer
@@ -63,7 +68,8 @@ func _build(column: VBoxContainer) -> void:
 	columns.add_child(_body_scroll)
 
 	var right := VBoxContainer.new()
-	right.custom_minimum_size.x = 600
+	_right = right
+	right.custom_minimum_size.x = RIGHT_WIDTH
 	right.add_theme_constant_override("separation", 10)
 	columns.add_child(right)
 	var plan_title := make_label("SUMMARY_PLAN")
@@ -94,6 +100,8 @@ func _build(column: VBoxContainer) -> void:
 	zones_scroll.add_child(_zones_box)
 	_message = make_label("", 0, false)
 	_message.modulate = UIStyle.COLOR_HIGHLIGHT
+	# Parte renglones (revisión ronda 2: el aviso del día delegado era de una línea y ensanchaba el resumen).
+	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	right.add_child(_message)
 	var map_button := make_small_button("SUMMARY_OPEN_MAP")
 	map_button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
@@ -117,6 +125,23 @@ func _build(column: VBoxContainer) -> void:
 ## Va en _input porque Tab también sirve para pasar de botón y la interfaz se lo quedaría.
 ## En la finca no hay mapa (no se viaja; revisión ronda 2 de la Fase 13: abría el de Colombia y dejaba comprar locales).
 func _input(event: InputEvent) -> void:
+	# Revisión ronda 2 de la Fase 14: con teclado, Av Pág, Re Pág, Inicio y Fin desplazan los resultados largos.
+	if visible and _body_scroll and _body_scroll.vertical_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED \
+			and event is InputEventKey and (event as InputEventKey).pressed:
+		var step := 0
+		match (event as InputEventKey).keycode:
+			KEY_PAGEDOWN:
+				step = 220
+			KEY_PAGEUP:
+				step = -220
+			KEY_END:
+				step = 100000
+			KEY_HOME:
+				step = -100000
+		if step != 0:
+			_body_scroll.scroll_vertical += step
+			get_viewport().set_input_as_handled()
+			return
 	if not visible or not event.is_action_pressed("tablet") or Time.get_ticks_msec() < _focus_blocked_until \
 			or GameState.is_demo_over() or GameState.is_plant():
 		return
@@ -148,6 +173,7 @@ func show_summary(s: Dictionary) -> void:
 	_body.add_theme_font_size_override("font_size", UIStyle.SIZE_TEXT)
 	_body.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_body.custom_minimum_size.x = BODY_WIDTH
+	_right.custom_minimum_size.x = RIGHT_WIDTH_PLANT if s.get("activity_mode", "") == GameState.PLANT_MODE else RIGHT_WIDTH
 	# Alto de los resultados: el de su texto (se ajusta en _fit_height si no cabe).
 	_body_scroll.custom_minimum_size = Vector2.ZERO
 	_body_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -588,6 +614,8 @@ func _on_delegate() -> void:
 	show_summary(s)
 	_message.text = tr("SUMMARY_DELEGATED") % [GameState.day, _money(float(result["sales"])), _money(float(result["paid"])),
 		roundi(GameState.plant_balance.delegate_share * 100.0)]
+	# Con el aviso puesto, el resumen se vuelve a acomodar (revisión ronda 2: después de delegar no cabía).
+	_fit_height.call_deferred()
 
 
 func _choice_button(choice: String, key: String) -> Button:
@@ -660,7 +688,7 @@ func _fit_height() -> void:
 	elif h < ZONES_HEIGHT:
 		h = minf(ZONES_HEIGHT, h - over)
 	_zones_scroll.custom_minimum_size.y = h
-	if over > 0.0 and h <= ZONES_MIN_HEIGHT and _over_height() > 0.0:
+	if over > 0.0 and (h <= ZONES_MIN_HEIGHT or not _zones_scroll.visible) and _over_height() > 0.0:
 		_body.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
 		await get_tree().process_frame
 		if not is_inside_tree():

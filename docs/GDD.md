@@ -230,7 +230,7 @@ Presupuesto técnico: modelos low-poly, texturas ≤1K (atlas), máximo ~150 NPC
 ## 18. Segundo acto: la empresa de pescado en Noruega (Fases 13 a 15)
 
 > Diseño completo y números provisionales en [fases/FASE_13.md](fases/FASE_13.md); lo que sigue en
-> [FASE_14.md](fases/FASE_14.md) y [FASE_15.md](fases/FASE_15.md). Decisiones D-260 a D-303.
+> [FASE_14.md](fases/FASE_14.md) y [FASE_15.md](fases/FASE_15.md). Decisiones D-260 a D-304.
 
 - **La llegada**: con la pescadería abierta y el permiso de Noruega se ofrece la finca (*prov.* $2.000). Comprarla
   es mudarse (el viaje es de ida). La pescadería queda con un encargado que manda una remesa cada noche y se puede

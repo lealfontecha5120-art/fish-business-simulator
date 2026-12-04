@@ -59,7 +59,7 @@
 
 ## Lo hecho
 
-Rama `fase-14` (sale de `fase-13` con las tres rondas de revisión de la Fase 13). Decisiones nuevas: D-284 a D-294.
+Rama `fase-14` (sale de `fase-13` con las tres rondas de revisión de la Fase 13). Decisiones nuevas: D-284 a D-294, y D-295 y D-304 de las revisiones.
 
 | Paso | Estado | Qué quedó |
 |---|---|---|
@@ -87,16 +87,18 @@ Rama `fase-14` (sale de `fase-13` con las tres rondas de revisión de la Fase 13
 - Antes de medir (los números del plan) la línea 8 llegaba el día 21 con $6 millones por día.
 
 ### Rendimiento (la finca llena: 8 líneas, 32 operarios, un minuto andando; `tests/medir_finca.tscn`)
-| Vista | Llamadas de dibujo antes | Después |
+| Vista | Llamadas de dibujo antes de optimizar | Después (medido de nuevo en la ronda 2) |
 |---|---|---|
-| Galpón | 405 | 238 |
+| Galpón | 405 | 239 |
 | Nave | 243 | 163 |
-| Planta con muelle | 701 | 416 |
-| Complejo | 476 | 265 |
-| Patio de carga | 713 | 423 |
-| Desde afuera | 660 | 425 |
+| Planta con muelle | 701 | 419 |
+| Complejo | 476 | 267 |
+| Patio de carga | 713 | 428 |
+| Desde afuera | 660 | 430 |
+| Vista desde arriba (B) | — | 385 |
 
-Todas dentro del límite de 450 (D-094, D-120). Los FPS se miden en el PC de cada uno con la Prueba de rendimiento,
+Todas dentro del límite de 450 (D-094, D-120). La segunda columna ya trae las marcas de grado de la ronda 1 (unas
+pocas llamadas más) y la vista desde arriba, que antes no se medía. Los FPS se miden en el PC de cada uno con la Prueba de rendimiento,
 que ahora tiene la finca llena como sexto recorrido (en el servidor no hay tarjeta de video).
 
 ### Pruebas
@@ -109,8 +111,9 @@ que ahora tiene la finca llena como sexto recorrido (en el servidor no hay tarje
   caja a los 6 s, la línea 2 a los 22 min), desde la nave (la compra a los 15 min y abre la línea 3) y desde el
   complejo (las ocho líneas, el jefe, un día delegado, cuatro pedidos y la libreta completa), con la partida guardada,
   cargada y comparada cada noche.
-- Baterías en verde: todas juntas 3.502 OK y 0 fallos; `fase14` 1.492 OK, `fase13` 1.582 OK y `graficos` 1.625 OK
-  (con el sexto recorrido de la Prueba de rendimiento).
+- Baterías en verde, 0 fallos (después de la ronda 2): `fase14` 1.521 OK, `fase13` 1.591 OK, `fase12` 1.886 OK y
+  `graficos` 1.637 OK (con el sexto recorrido de la Prueba de rendimiento); todas juntas, antes de la revisión,
+  3.502 OK.
 
 ### Capturas (`docs/fases/fase14/`)
 1. Los lotes de las etapas desde afuera. 2. El portón de la nave. 3. La ventana de comprar la nave. 4. La nave por
@@ -140,6 +143,22 @@ llamadas de dibujo iguales a las del informe; la vista desde arriba, 381). Todo 
   surtidor perdía cajas al cargar; "Ir a la línea" deja al jugador frente al tablero, mirándolo; las pruebas que
   probaban poco (grados y máquinas al cargar, la velocidad, el resumen grande en la Steam Deck); y la sugerencia: las
   bandejas de primera y trofeo llevan una marca azul o dorada encima.
+
+**Ronda 2: no pasó** (dos medios y cinco bajos; sin cierres; las baterías en verde y el robot sin errores). Todo se
+corrigió (D-304):
+- *Medios*: después de dejarle el día al jefe, el resumen de la noche no cabía en la Steam Deck al 140 % en español
+  (el aviso del día delegado iba en un solo renglón y ensanchaba la ventana: ahora parte renglones, en la finca la
+  columna de planear mañana es más angosta y el resumen se vuelve a acomodar con el aviso puesto); con teclado no se
+  podían bajar los resultados largos (ahora Av Pág, Re Pág, Inicio y Fin; con el ratón, la rueda; con el mando, el
+  stick derecho).
+- *Bajos*: el aviso de la vista desde arriba esperaba detrás de otros avisos (ahora sale enseguida y se quita al
+  volver); las pruebas probaban poco (ahora comparan ×1 con ×2, guardan y cargan con ×3, prueban el resumen después de
+  delegar al 120 y 140 % en los dos idiomas, Av Pág y que la libreta del día delegado pague justo el 60 %); la tabla de
+  rendimiento estaba vieja (medida de nuevo y con la vista desde arriba); "1 cajas" en el aviso del camión; nada
+  explicaba las marcas azul y dorada de las bandejas (ahora lo dice la ventana de comprar la nave).
+- *Observación y sospecha*: la oficina dice que la velocidad apura el reloj y la planta, no lo que uno hace a mano; y
+  era cierto que al cargar el cuarto frío con la investigación de frío podía perder cajas (la investigación se lee
+  después de las líneas): ahora el tope al cargar es el más alto posible, con su prueba.
 
 ### Pendiente
 - Medir los FPS de la finca llena en el PC mínimo y en la Steam Deck con la Prueba de rendimiento (D-279).
