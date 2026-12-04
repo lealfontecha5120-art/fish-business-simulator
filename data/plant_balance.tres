@@ -4,3 +4,9 @@
 
 [resource]
 script = ExtResource("1_plant")
+finca_price = 2000.0
+operators_growth = 1.9
+machine_growth = 1.9
+value_growth = 1.45
+cold_growth = 1.6
+trucks_growth = 1.8

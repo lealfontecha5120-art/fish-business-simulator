@@ -48,7 +48,9 @@ func refresh() -> void:
 		child.queue_free()
 	# Fase 13: primero las misiones del acto de ahora; en la finca, después las de Colombia (las que quedaron sin
 	# hacer ya no se cumplen: son de allá).
-	var acts: Array[int] = [GameState.act] + ([1] if GameState.act >= 2 else [])
+	var acts: Array[int] = [GameState.act]
+	if GameState.act >= 2:
+		acts.append(1)
 	for act in acts:
 		var list := GameState.missions.filter(func(m: GoalData) -> bool: return m.act == act)
 		var done_count := list.filter(func(m: GoalData) -> bool: return GameState.missions_done.has(m.id)).size()

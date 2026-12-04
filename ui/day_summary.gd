@@ -371,6 +371,24 @@ func _refresh_plan() -> void:
 		child.queue_free()
 	if had_focus and visible:
 		_next_button.grab_focus()
+	# Fase 13: con la pescadería abierta y el permiso de Noruega, la finca (el segundo acto, D-261). Va primero en la
+	# lista: es el paso grande del juego y no debe quedar abajo, donde hay que desplazarse para verla.
+	if GameState.finca_offered():
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		var info := make_label(tr("SUMMARY_FINCA_OFFER") % _money(GameState.plant_balance.finca_price), 330, false)
+		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		info.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
+		info.modulate = UIStyle.COLOR_HIGHLIGHT
+		row.add_child(info)
+		var see := Button.new()
+		see.name = "SeeFinca"
+		see.custom_minimum_size = Vector2(150, 48)
+		see.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
+		see.text = "SUMMARY_FINCA_SEE"
+		see.pressed.connect(func() -> void: get_tree().call_group("menu_host", "open_menu", "finca"))
+		row.add_child(see)
+		_zones_box.add_child(row)
 	for z in GameState.zones:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 14)
@@ -426,23 +444,6 @@ func _refresh_plan() -> void:
 		else:
 			info.text = "%s\n%s" % [tr(l.name_key), tr("SUMMARY_LOCAL_PROGRESS") % int(GameState.renovation_progress(l.id) * 100)]
 			row.add_child(_choice_button(local_choice, "SUMMARY_RENOVATE"))
-		_zones_box.add_child(row)
-	# Fase 13: con la pescadería abierta y el permiso de Noruega, la finca (el segundo acto, D-261).
-	if GameState.finca_offered():
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
-		var info := make_label(tr("SUMMARY_FINCA_OFFER") % _money(GameState.plant_balance.finca_price), 330, false)
-		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		info.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
-		info.modulate = UIStyle.COLOR_HIGHLIGHT
-		row.add_child(info)
-		var see := Button.new()
-		see.name = "SeeFinca"
-		see.custom_minimum_size = Vector2(150, 48)
-		see.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
-		see.text = "SUMMARY_FINCA_SEE"
-		see.pressed.connect(func() -> void: get_tree().call_group("menu_host", "open_menu", "finca"))
-		row.add_child(see)
 		_zones_box.add_child(row)
 
 

@@ -294,8 +294,12 @@ func _build_tarp() -> void:
 	add_child(tarp)
 	var mb := MeshBuilder.new()
 	var length := BELT_X1 - BELT_X0
-	mb.add_box(Vector3(length + 0.3, 0.06, BELT_DEPTH + 0.5), Vector3((BELT_X0 + BELT_X1) * 0.5, BELT_TOP + 0.1, 0), Palette.color("ocre_nordico"))
-	mb.add_box(Vector3(1.7, 2.1, 1.5), Vector3(STATION_X[data.machine_station], 1.05, 0), Palette.color("ocre_nordico"))
+	# Una lona que cae hasta el piso a los dos lados de la banda (una mesa tapada) y otra sobre la máquina.
+	var tarp_color := Palette.color("ocre_nordico")
+	mb.add_box(Vector3(length + 0.3, 0.05, BELT_DEPTH + 0.4), Vector3((BELT_X0 + BELT_X1) * 0.5, BELT_TOP + 0.08, 0), tarp_color)
+	for side in [-1.0, 1.0]:
+		mb.add_box(Vector3(length + 0.3, BELT_TOP + 0.08, 0.04), Vector3((BELT_X0 + BELT_X1) * 0.5, (BELT_TOP + 0.08) * 0.5, side * (BELT_DEPTH * 0.5 + 0.2)), tarp_color.darkened(0.12))
+	mb.add_box(Vector3(1.7, 2.1, 1.5), Vector3(STATION_X[data.machine_station], 1.05, 0), tarp_color)
 	mb.commit_to(tarp, "Model")
 	door = PlantSpot.new()
 	door.name = "Door"

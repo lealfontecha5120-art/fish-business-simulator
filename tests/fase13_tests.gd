@@ -75,9 +75,9 @@ func _test_line_data() -> void:
 					problems.append("sin texto %s en %s" % [key, lang])
 		TranslationServer.set_locale("es")
 	check(problems.is_empty(), "cada línea tiene cinco estaciones con su máquina, su especie y sus textos %s" % [problems])
-	check(lines[0].door_boxes == 0 and lines[1].door_cost() == 60 * lines[1].base_profit
+	check(lines[0].door_boxes == 0 and lines[1].door_cost() == lines[1].door_boxes * lines[1].base_profit and lines[1].door_boxes > 0
 		and is_equal_approx(lines[1].base_profit, lines[0].base_profit * 2.0),
-		"la primera línea está abierta; la segunda paga el doble por caja y su puerta cuesta 60 cajas (%s)" % GameState.format_money(lines[1].door_cost()))
+		"la primera línea está abierta; la segunda paga el doble por caja y su puerta cuesta %d cajas (%s)" % [lines[1].door_boxes, GameState.format_money(lines[1].door_cost())])
 	check(GameState.get_species("arenque") == null and lines[1].species.id == "arenque",
 		"el arenque es solo de la planta: no aparece en el mayorista de la calle de Noruega (primer acto intacto)")
 
@@ -471,7 +471,7 @@ func _test_board_door_and_day_end() -> void:
 	var poor := board.find_child("Upgrade_value", true, false) as Button
 	check(poor.disabled and not poor.text.begins_with("✓"), "sin plata, el botón está apagado y sin visto bueno")
 	board.close()
-	GameState.money = 2000.0
+	GameState.money = 5000.0
 	var rewards_door := float(GameState.stats.get("mission_rewards", 0.0))
 	# La puerta de la línea 2.
 	site.open_door(1)
@@ -481,7 +481,7 @@ func _test_board_door_and_day_end() -> void:
 	await get_tree().process_frame
 	var v1: PlantLineView = site.line_views[1]
 	check(p.lines[1].open and not v1.tarp.visible and v1.board.visible and int(GameState.lifetime.get("plant_lines", 0)) == 2
-		and is_equal_approx(GameState.money, 2000.0 - GameState.lines_data[1].door_cost() + float(GameState.stats.get("mission_rewards", 0.0)) - rewards_door),
+		and is_equal_approx(GameState.money, 5000.0 - GameState.lines_data[1].door_cost() + float(GameState.stats.get("mission_rewards", 0.0)) - rewards_door),
 		"abrir la puerta cuesta %s, quita la lona y la línea 2 queda con su tablero" % GameState.format_money(GameState.lines_data[1].door_cost()))
 	check(GameState.missions_done.has("plant_line2") or GameState.next_mission() != null, "la misión de la segunda línea cuenta")
 	# Fin del día en la cabaña: el resumen de la empresa.

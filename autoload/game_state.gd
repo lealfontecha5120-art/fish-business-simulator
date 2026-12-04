@@ -1306,6 +1306,9 @@ func is_goal_met(g: GoalData) -> bool:
 ## Texto corto del avance, por ejemplo "12/20" o "3.0/3.5".
 func goal_progress_text(g: GoalData) -> String:
 	var p := goal_progress(g)
+	if g.kind == GoalData.Kind.ACT:
+		# "Una nueva vida": lo que cuesta la finca (un "1/2" no dice nada).
+		return format_money(plant_balance.finca_price) if p[0] < p[1] else "✓"
 	if g.kind == GoalData.Kind.REPUTATION:
 		return "%.1f/%.1f" % [minf(p[0], p[1]), p[1]]
 	if g.kind == GoalData.Kind.MONEY or (g.kind == GoalData.Kind.STAT and g.stat == "best_day_profit"):

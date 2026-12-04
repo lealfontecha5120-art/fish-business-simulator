@@ -5,7 +5,7 @@ extends Resource
 
 @export_group("La finca y la pescadería")
 ## Precio de la finca (comprarla es mudarse a Noruega).
-@export var finca_price := 1500.0
+@export var finca_price := 2000.0
 ## La remesa de cada pescadería: esta parte del promedio de lo que ganó en sus últimos días abiertos.
 @export var remittance_share := 0.5
 @export var remittance_days := 7
@@ -36,16 +36,16 @@ extends Resource
 @export var cold_max := 30
 ## Precio del nivel 1 en cajas de la línea y cuánto crece por nivel.
 @export var value_boxes := 2.0
-@export var value_growth := 1.37
+@export var value_growth := 1.45
 @export var operators_boxes := 3.0
-@export var operators_growth := 1.6
+@export var operators_growth := 1.9
 @export var machine_boxes := 3.0
-@export var machine_growth := 1.6
+@export var machine_growth := 1.9
 @export var cold_boxes := 4.0
-@export var cold_growth := 1.45
+@export var cold_growth := 1.6
 ## Camiones por hora (para toda la planta): precio en cajas de la línea 1.
 @export var trucks_boxes := 5.0
-@export var trucks_growth := 1.5
+@export var trucks_growth := 1.8
 
 @export_group("Operarios")
 ## Contratar: cajas de su línea; cada operario más de la misma línea cuesta ×hire_growth.

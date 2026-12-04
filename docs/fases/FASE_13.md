@@ -121,7 +121,7 @@
 | Árbol de investigación (I+D) | Se ajusta | Planta | 14 | Chico: frío, empaque y marca, tres niveles cada uno, con el complejo |
 | Energía como recurso | Se descarta | — | — | Solo ambientación (D-272) |
 | Averías suaves | Se descarta | — | — | Chocan con "Relajante" (D-272) |
-| ×2 por línea, puertas de 60 cajas, ×1,37 por nivel | Se mantiene | Planta | 13 | Se mide con el robot y el simulador (D-269) |
+| ×2 por línea, puertas de 60 cajas, ×1,37 por nivel | Se ajusta | Planta | 13 | ×2 por línea se mantiene; con el simulador, la puerta pasó a 200 cajas y los precios suben más rápido (D-269, D-281) |
 | Valor sin tope solo en la planta | Se mantiene | Planta | 13 | En la calle y la pescadería sigue la referencia de cada zona |
 | Premios medidos en tiempo de ganancias | Se mantiene | Planta | 13 | "Medio día de ganancia" vale igual al principio y al final (D-277) |
 | Tableros en la ferretería y la pescadería | Se pospone | Primer acto | — | Regla: no tocar el primer acto (D-275) |
@@ -148,8 +148,8 @@
 
 ### 3.1 La llegada (Fase 13)
 - **Terminar la pescadería** (D-261): con la pescadería abierta y el permiso de Noruega, el resumen de la noche y el
-  mapa ofrecen **"La finca en Noruega"** (*prov.* $1.500). El robot llega a Noruega con $1.900 a $2.600, así que la
-  finca está a pocos días.
+  mapa ofrecen **"La finca en Noruega"** (*prov.* $2.000; era $1.500, D-281). El robot llega a Noruega con $1.900 a $2.600,
+  así que la finca está a pocos días y se llega con unos $300 a $600.
 - **Comprarla es mudarse** (con una pregunta clara, porque no se vuelve): desde el día siguiente se juega en la finca.
 - **La pescadería** (D-262) queda a cargo de un encargado. Cada noche, el resumen dice "Pescadería en Bucaramanga:
   +$X" (la mitad del promedio de sus últimos 7 días abiertos; *prov.*). Desde la oficina de la finca se puede vender
@@ -257,12 +257,12 @@ planta los operarios empiezan en 1× porque la máquina hace la mitad del trabaj
 
 | Mejora | Por nivel | Tope | Precio del nivel 1 | Crece por nivel |
 |---|---|---|---|---|
-| Valor de la caja | +25 % | Sin tope | 2 cajas | ×1,37 |
-| Velocidad de los operarios | +0,5× | 5× (8 niveles) | 3 cajas | ×1,6 |
-| Velocidad de la máquina (con su nombre: "selladora más rápida") | +0,5× | 5× (8 niveles) | 3 cajas | ×1,6 |
-| Cuarto frío | +2 cajas | 30 (empieza en 10) | 4 cajas | ×1,45 |
+| Valor de la caja | +25 % | Sin tope | 2 cajas | ×1,45 (era ×1,37) |
+| Velocidad de los operarios | +0,5× | 5× (8 niveles) | 3 cajas | ×1,9 (era ×1,6) |
+| Velocidad de la máquina (con su nombre: "selladora más rápida") | +0,5× | 5× (8 niveles) | 3 cajas | ×1,9 (era ×1,6) |
+| Cuarto frío | +2 cajas | 30 (empieza en 10) | 4 cajas | ×1,6 (era ×1,45) |
 | Velocidad del surtidor (Fase 14) | +0,5× | 5× | 3 cajas | ×1,6 |
-| **Camiones por hora** (toda la planta) | +0,5× | 5× | 5 cajas de la línea 1 | ×1,5 |
+| **Camiones por hora** (toda la planta) | +0,5× | 5× | 5 cajas de la línea 1 | ×1,8 (era ×1,5) |
 
 - **I+D** (Fase 14): frío, empaque y marca, tres niveles cada uno, para toda la empresa.
 
@@ -270,7 +270,8 @@ planta los operarios empiezan en 1× porque la máquina hace la mitad del trabaj
 - **Ganancia por caja** de cada línea: **$6 × 2^(línea − 1)**: caballa $6, arenque $12, bacalao $24, trucha $48,
   salmón $96, fletán $192, gamba $384 y cangrejo real $768. Con ×2 por línea, tres niveles de valor (×1,95) igualan a
   la línea siguiente: vale la pena seguir mejorando las viejas.
-- **Puerta** de cada línea: 60 cajas de esa línea (arenque $720, bacalao $1.440, ...).
+- **Puerta** de cada línea: 200 cajas de esa línea (arenque $2.400; eran 60 cajas, $720: con los ahorros de la llegada
+  la línea 2 se abría el primer día y a los 11 a 18 minutos, D-281).
 - **Valor sin tope solo en la planta**. En la calle y la pescadería, el precio sigue topado por la referencia.
 - **Tiempo**: el día dura lo mismo que siempre (10 minutos de 6:00 a 14:00). En la noche, el resumen de la empresa.
 - **Premios de misión del segundo acto** = **medio día de ganancia de la empresa** (el promedio de los últimos 3 días;
@@ -375,9 +376,9 @@ Cada paso termina con sus pruebas en verde, el robot, la decisión anotada y los
 - **Paso 5**: la enlatadora hace latas; el acierto suma +10 % y fallar no quita; el camión se lleva las cajas, paga
   y suena; la primera caja se vende en menos de un minuto haciendo todo a mano.
 - **Paso 6**: un operario trabaja su estación solo; cada mejora sube lo que dice el tablero (antes → después); el
-  precio sube ×1,37, ×1,6 y ×1,45; los topes se respetan; verde con ícono si alcanza; los camiones por hora acortan la
+  precio sube ×1,45, ×1,9 y ×1,6; los topes se respetan; verde con ícono si alcanza; los camiones por hora acortan la
   espera.
-- **Paso 7**: el arenque existe con sus textos; la puerta cuesta 60 cajas de arenque; al abrirla la línea 2 funciona
+- **Paso 7**: el arenque existe con sus textos; la puerta cuesta 200 cajas de arenque; al abrirla la línea 2 funciona
   igual que la 1 con su máquina; el resumen de la noche dice cajas, ganancia y cuello de botella por línea.
 - **Paso 8**: las misiones del segundo acto solo aparecen en el acto 2 y pagan medio día de ganancia; los logros
   nuevos se ganan; el simulador y el robot escriben sus informes y los números quedan medidos.

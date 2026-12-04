@@ -232,7 +232,7 @@ Presupuesto técnico: modelos low-poly, texturas ≤1K (atlas), máximo ~150 NPC
 > Diseño completo y números provisionales en [fases/FASE_13.md](fases/FASE_13.md); lo que sigue en
 > [FASE_14.md](fases/FASE_14.md) y [FASE_15.md](fases/FASE_15.md). Decisiones D-260 a D-280.
 
-- **La llegada**: con la pescadería abierta y el permiso de Noruega se ofrece la finca (*prov.* $1.500). Comprarla
+- **La llegada**: con la pescadería abierta y el permiso de Noruega se ofrece la finca (*prov.* $2.000). Comprarla
   es mudarse (el viaje es de ida). La pescadería queda con un encargado que manda una remesa cada noche y se puede
   vender. Se conservan el dinero (en dólares), los logros, los récords, el libro de cuentas y las herramientas del
   jugador.

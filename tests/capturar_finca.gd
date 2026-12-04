@@ -60,6 +60,47 @@ func _ready() -> void:
 	for i in 10:
 		await get_tree().process_frame
 	await _shot(out + "/10_menu_oficina.png")
+	site.menus["office"].close()
+	# La noche en la finca: el resumen de la empresa.
+	get_tree().paused = false
+	site.end_day_early()
+	for i in 20:
+		await get_tree().process_frame
+	await _shot(out + "/11_resumen_finca.png")
+	# La llegada: la noche en la pescadería ofrece la finca.
+	get_tree().paused = false
+	site.queue_free()
+	await get_tree().process_frame
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.quick_test = true
+	var p_local := GameState.get_property("local_esperanza")
+	p_local["owned"] = true
+	p_local["completed"] = true
+	p_local["furniture"] = Moderator.SHOP_FURNITURE.duplicate(true)
+	p_local["floor"] = "floor_white"
+	GameState.unlocked_zones.assign(["barrio", "plaza", "giron", "floridablanca", "noruega"])
+	GameState.activity = "local_esperanza"
+	GameState.activity_mode = "shop"
+	for i in 7:
+		GameState.history.append({"day": 49 + i, "weekday": i % 7, "place": "local_esperanza", "mode": "shop",
+			"income": 520.0, "expenses": 190.0, "profit": 230.0 + 25.0 * i, "served": 70, "reputation": 5.0})
+	GameState.money = 2300.0
+	GameState.day = 56
+	var shop: Node = load(GameState.get_location_scene_path()).instantiate()
+	shop.set("change_scene_on_zone_change", false)
+	shop.set("autosave", false)
+	add_child(shop)
+	for i in 30:
+		await get_tree().process_frame
+	GameState.advance_minutes(GameState.balance.day_end_hour * 60.0 - GameState.time_minutes + 1.0)
+	for i in 20:
+		await get_tree().process_frame
+	await _shot(out + "/12_resumen_oferta_finca.png")
+	get_tree().call_group("menu_host", "open_menu", "finca")
+	for i in 10:
+		await get_tree().process_frame
+	await _shot(out + "/13_la_finca_en_noruega.png")
 	get_tree().quit()
 
 
