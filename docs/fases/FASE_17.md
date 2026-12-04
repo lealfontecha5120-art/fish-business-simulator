@@ -24,6 +24,8 @@ no hay probadores, se usan sustitutos, y cada documento dice que son simulados:
 - Todo termina en **`docs/beta/PROBLEMAS.md`**: la lista de problemas ordenada por gravedad × frecuencia, que las
   Fases 18 a 23 van a ir arreglando.
 
+**Estado: cerrada** ✅. Lo que encontró está en `docs/beta/PROBLEMAS.md` y lo van arreglando las Fases 18 a 23.
+
 **Qué tiene que hacer usted ahora**: nada.
 
 **Cómo va**: ver "Lo hecho" abajo y `docs/ESTADO_AUTONOMO.md`.
@@ -212,8 +214,14 @@ godot --path . --resolution 1600x900 res://tests/capturar_pescados.tscn -- <carp
 - Durante la revisión se encontró que cuatro herramientas de capturas de la finca ignoraban la escala del texto (sus
   capturas "al 120 %" salían al 100 %); se arreglaron y se repitieron (no era un error del juego).
 
+## Cierre
+- Paso 4 terminado: el segundo acto de los seis perfiles está en `docs/beta/perfiles/` y lo que muestra en
+  `docs/beta/notas/perfiles.md` (todos llegan al final el día 137, sin atascos ni errores del motor; los mismos huecos
+  largos para todos, entre líneas y entre la línea 8 y la exportadora). No trajo problemas nuevos: es lo que ya decían
+  P-12 y P-65, que toma la Fase 19.
+- Paso 5 terminado: las capturas de 1920×1080 no mostraron nada nuevo frente a las de 1280×800
+  (`docs/beta/notas/revision_visual.md`).
+- `docs/beta/PROBLEMAS.md` queda con sus 72 problemas; las fases siguientes le suman lo que encuentren sus jurados.
+
 ## Pendiente
-- Paso 4: el segundo acto con los seis perfiles (corriendo).
-- Paso 5: las capturas de 1920×1080 y las de una sola combinación (corriendo).
-- Paso 8: cerrar `docs/beta/PROBLEMAS.md` (ya tiene 72 problemas; falta sumar lo del segundo acto de los perfiles y lo
-  de 1920×1080), la línea base y el cierre.
+- Nada: la fase está cerrada. Se une a `fase-18` y `fase-19`.
