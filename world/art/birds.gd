@@ -13,6 +13,8 @@ const SPOTS := {
 	"giron": [[Vector3(-14.0, 0.0, -1.0), 1.5, 4], [Vector3(20.0, 0.0, 0.0), 1.2, 3]],
 	"floridablanca": [[Vector3(-16.0, 0.04, -1.0), 1.4, 4], [Vector3(18.0, 0.04, 0.5), 1.0, 3]],
 	"noruega": [[Vector3(-14.0, 0.06, 12.5), 1.2, 3], [Vector3(16.0, 0.06, 12.0), 1.0, 2]],
+	# Fase 16: gaviotas en el muelle de la finca (las tablas están a 0,3 m), lejos de la grúa y de los barcos.
+	"finca": [[Vector3(-32.0, 0.3, -51.5), 1.6, 4], [Vector3(-6.0, 0.3, -50.5), 1.2, 3]],
 }
 ## Distancia a la que el jugador las espanta.
 const SCARE_DISTANCE := 2.6
@@ -49,7 +51,7 @@ static func build(site: Node3D, zone: String, scarer: Node3D = null) -> Birds:
 	var b := Birds.new()
 	b.name = "Birds"
 	b.follow = scarer
-	b._gull = zone == "noruega"
+	b._gull = zone in ["noruega", "finca"]
 	b._climb = CLIMB.get(zone, CLIMB_DEFAULT)
 	site.add_child(b)
 	b._spawn(SPOTS[zone])

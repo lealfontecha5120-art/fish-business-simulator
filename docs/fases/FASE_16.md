@@ -49,6 +49,15 @@
 - Capturas en `docs/fases/fase16/`: la nave antes, la banda de cerca y las ocho máquinas. Herramienta nueva:
   `tests/capturar_maquinas.tscn`.
 
+### Paso 2: vida en la finca (D-310)
+- **El montacargas del surtidor** (`world/tycoon/forklift.gd`): cuando el surtidor está contratado, va y viene entre los
+  cuartos fríos del galpón y el camión, por el portón del patio de carga: carga una tarima con cajas, la deja junto al
+  camión y vuelve. Anda con el día y con la velocidad del juego (×2, ×3), y espera si el jugador se le cruza adelante.
+  Es adorno: no tiene choque ni cambia el juego.
+- **Gaviotas en el muelle** (las del puerto del primer acto, `world/art/birds.gd`): caminan por las tablas y salen
+  volando cuando uno se acerca.
+- Capturas: `docs/fases/fase16/04_el_montacargas.jpg` y `05_gaviotas_en_el_muelle.jpg`.
+
 ## Pendiente
 - Medir los FPS en el PC mínimo y en la Steam Deck con la Prueba de rendimiento (necesita el equipo del dueño).
 - Publicar en Steam (no se hace desde aquí).

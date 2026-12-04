@@ -38,6 +38,22 @@ func _ready() -> void:
 	cam.global_position = v0.global_transform * Vector3(-3.0, 1.8, 2.6)
 	cam.look_at(v0.global_transform * Vector3(1.5, 0.9, 0.0))
 	await _shot(out + "/banda_de_cerca.png")
+	# El montacargas del surtidor, con la tarima, saliendo por el portón al camión.
+	GameState.plant.forklift = true
+	site.forklift.visible = true
+	var waited := 0
+	while not site.forklift.carrying and waited < 600:
+		await get_tree().process_frame
+		waited += 1
+	for i in 90:
+		await get_tree().process_frame
+	cam.global_position = Vector3(16.5, 2.6, 2.5)
+	cam.look_at(site.forklift.global_position + Vector3(0, 0.8, 0))
+	await _shot(out + "/montacargas.png")
+	# Las gaviotas en el muelle.
+	cam.global_position = Vector3(-27.0, 2.2, -46.0)
+	cam.look_at(Vector3(-32.0, 0.4, -51.5))
+	await _shot(out + "/gaviotas.png")
 	get_tree().quit()
 
 

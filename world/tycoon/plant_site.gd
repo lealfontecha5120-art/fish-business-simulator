@@ -20,6 +20,9 @@ var game_speed := 1.0
 var _built_for: Plant
 ## Fase 15: la aurora de la noche polar (y la luz más baja ese tiempo).
 var aurora: MeshInstance3D
+## Fase 16: el montacargas del surtidor y las gaviotas del muelle.
+var forklift: Forklift
+var gulls: Birds
 var _sun_energy := -1.0
 ## Cómo estaba el cielo antes de la noche polar (para volver): [brillo del cielo, luz ambiente, luz y color de la neblina].
 var _sky_before: Array = []
@@ -92,6 +95,10 @@ func _ready() -> void:
 		fleet_spots.append(_build_fleet_spot(st))
 	_on_plant_changed()
 	_build_truck()
+	forklift = Forklift.new()
+	add_child(forklift)
+	forklift.visible = GameState.plant != null and GameState.plant.forklift
+	gulls = Birds.build(self, "finca", player)
 	var gauge_layer := CanvasLayer.new()
 	gauge_layer.layer = 5
 	add_child(gauge_layer)
@@ -260,6 +267,11 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	super._process(delta)
 	_update_truck(delta)
+	# Fase 16: el montacargas del surtidor anda con el día (y con la velocidad del juego).
+	if forklift:
+		forklift.visible = GameState.plant != null and GameState.plant.forklift
+		if GameState.day_running:
+			forklift.update(delta * game_speed, player)
 	_update_gauge()
 
 

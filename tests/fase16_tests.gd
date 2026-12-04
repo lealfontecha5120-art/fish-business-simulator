@@ -13,6 +13,7 @@ func run() -> void:
 	print("== Pruebas de la Fase 16 ==")
 	_test_kenney_assets()
 	await _test_plant_art()
+	await _test_farm_life()
 
 
 ## Los modelos de Kenney convertidos están, se cargan y están en los créditos con su licencia.
@@ -95,6 +96,52 @@ func _test_plant_art() -> void:
 			puff_ok = mat.albedo_texture is GradientTexture2D and (mat.albedo_texture as GradientTexture2D).fill == GradientTexture2D.FILL_RADIAL
 			break
 	check(puff_ok, "el vapor sale en nubes redondas (no en cuadros)")
+	site.queue_free()
+	await get_tree().process_frame
+	GameState.new_game()
+
+
+## Paso 2: las gaviotas del muelle y el montacargas del surtidor (solo con el surtidor contratado: va del cuarto frío
+## al camión con la tarima cargada, anda con la velocidad del juego y espera si el jugador se le cruza).
+func _test_farm_life() -> void:
+	print("-- Fase 16: vida en la finca")
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.enter_plant_directly()
+	var site: PlantSite = load(GameState.PLANT_SCENE).instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	for i in 3:
+		await get_tree().process_frame
+	check(site.gulls != null and site.gulls._gull and site.gulls._birds.size() >= 7, "hay gaviotas en el muelle de la finca (%d)" % (site.gulls._birds.size() if site.gulls else 0))
+	check(site.forklift != null and not site.forklift.visible, "sin el surtidor no anda el montacargas")
+	var p := GameState.plant
+	p.forklift = true
+	site.player.global_position = Vector3(-5.0, 0.2, 3.0)
+	var start := site.forklift.position
+	var loaded := false
+	var moved := 0.0
+	var start_ms := Time.get_ticks_msec()
+	# Unos segundos de juego (los cuadros sin pantalla son muy cortos): carga, sale y llega al camión.
+	while Time.get_ticks_msec() - start_ms < 6000 and not (loaded and not site.forklift.carrying):
+		await get_tree().process_frame
+		loaded = loaded or site.forklift.carrying
+		moved = maxf(moved, site.forklift.position.distance_to(start))
+	check(site.forklift.visible and moved > 2.0, "con el surtidor, el montacargas anda por el patio (%.1f m)" % moved)
+	check(loaded and not site.forklift.carrying and not (site.forklift.get_node("Load") as Node3D).visible,
+		"carga la tarima en el cuarto frío y la deja junto al camión")
+	# Si el jugador se le cruza adelante, espera.
+	site.forklift._wait = 0.0
+	var goal: Vector3 = Forklift.ROUTE[site.forklift._target][0]
+	var dir := (goal - site.forklift.position)
+	dir.y = 0.0
+	if dir.length() > 0.1:
+		site.player.global_position = site.forklift.global_position + dir.normalized() * 1.2 + Vector3(0, 0.2, 0)
+		var before := site.forklift.position
+		for i in 20:
+			await get_tree().process_frame
+		check(site.forklift.position.distance_to(before) < 0.05, "si el jugador se le cruza, el montacargas espera")
 	site.queue_free()
 	await get_tree().process_frame
 	GameState.new_game()
