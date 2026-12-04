@@ -57,7 +57,8 @@ static func stage_building(root: Node3D, stage: int) -> Node3D:
 	block(b, "WallLeft", Vector3(WALL, h, r.size.y), Vector3(r.position.x, 0, cz), wall)
 	block(b, "WallRight", Vector3(WALL, h, r.size.y), Vector3(r.end.x, 0, cz), wall)
 	block(b, "Floor", Vector3(r.size.x, 0.02, r.size.y), Vector3(cx, 0.0, cz), Palette.color("asfalto").lightened(0.25))
-	block(b, "Roof", Vector3(r.size.x + 1.2, 0.25, r.size.y + 1.4), Vector3(cx, h, cz), Palette.color("hierro"))
+	# Los techos no se unen a las demás piezas: la vista desde arriba los esconde (D-287).
+	block(b, "Roof", Vector3(r.size.x + 1.2, 0.25, r.size.y + 1.4), Vector3(cx, h, cz), Palette.color("hierro")).set_meta(&"no_merge", true)
 	block(b, "Fascia", Vector3(r.size.x + 1.2, 0.5, 0.2), Vector3(cx, h - 0.4, r.end.y + 0.7), trim)
 	for i in 4:
 		var x := lerpf(r.position.x, r.end.x, i / 3.0)
@@ -227,7 +228,7 @@ static func _shed(root: Node3D) -> int:
 	# Columnas del frente abierto y el techo (un poco por encima de las paredes).
 	for x in [-13.0, -6.5, 0.0, 6.5, 13.0]:
 		block(shed, "Column", Vector3(0.35, h, 0.35), Vector3(x, 0, SHED_MAX.z), trim)
-	block(shed, "Roof", Vector3(w + 1.2, 0.25, d + 1.4), Vector3(0, h, cz), Palette.color("hierro"))
+	block(shed, "Roof", Vector3(w + 1.2, 0.25, d + 1.4), Vector3(0, h, cz), Palette.color("hierro")).set_meta(&"no_merge", true)
 	block(shed, "Fascia", Vector3(w + 1.2, 0.5, 0.2), Vector3(0, h - 0.4, SHED_MAX.z + 0.7), trim)
 	# El letrero del galpón, al frente.
 	var sign_label := Label3D.new()

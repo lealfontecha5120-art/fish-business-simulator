@@ -631,7 +631,7 @@ func _test_act2_missions() -> void:
 	var problems := []
 	var act2 := GameState.missions.filter(func(m: GoalData) -> bool: return m.act == 2)
 	var known := ["boxes_sold", "plant_operators", "plant_line_crew", "plant_lines", "plant_upgrades_count", "plant_stage",
-		"plant_forklift", "trophies", "contracts_done", "star_contracts", "plant_manager", "notebook", "plant_seals"]
+		"plant_forklift", "trophies", "contracts_done", "star_contracts", "plant_manager", "notebook", "plant_seals", "plant_routes", "final_reached"]
 	for m: GoalData in act2:
 		if m.kind == GoalData.Kind.STAT and not known.has(m.stat):
 			problems.append("estadística %s en %s" % [m.stat, m.id])
@@ -760,7 +760,8 @@ func _test_review_round1() -> void:
 	board.close()
 	# Sin temporadas de la calle en la finca (el skrei es del mayorista de la calle de Noruega).
 	GameState.day = 9
-	check(GameState.active_season() == null and GameState.active_season(9, "norway") != null,
+	# Desde la Fase 15 la finca tiene sus temporadas (región "plant"), pero nunca las de la calle.
+	check((GameState.active_season() == null or GameState.active_season().region == "plant") and GameState.active_season(9, "norway") != null,
 		"en la finca no hay temporada de la calle, aunque en la calle de Noruega sea el skrei")
 	await _close_finca(site)
 	# "Equipo completo" es una línea entera: dos operarios en cada línea no la cumplen.

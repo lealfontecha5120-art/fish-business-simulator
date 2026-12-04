@@ -12,6 +12,9 @@ const VIEWS := [
 	["complejo", Vector3(-36.0, 1.7, -14.0), Vector3(-26.0, 1.0, -26.0)],
 	["patio", Vector3(8.0, 2.2, 3.5), Vector3(-20.0, 1.0, -15.0)],
 	["desde_afuera", Vector3(-17.0, 14.0, 20.0), Vector3(-17.0, 0.0, -15.0)],
+	# Fase 15: el muelle con la flota y las jaulas, y la exportadora.
+	["muelle", Vector3(-10.0, 3.0, -44.0), Vector3(-25.0, 0.0, -66.0)],
+	["exportadora", Vector3(27.0, 1.7, -18.0), Vector3(27.0, 1.0, -36.0)],
 ]
 
 var site: PlantSite

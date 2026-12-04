@@ -22,6 +22,7 @@ func run() -> void:
 	await _test_scene()
 	await _test_sell_and_ending_menus()
 	await _test_menus_fit()
+	await _test_art_and_sound()
 
 
 func _plant() -> Plant:
@@ -454,3 +455,35 @@ func _expect_fits(node: Node, what: String, cut: Array[String]) -> void:
 		cut.append("%s: no se abrió" % what)
 	if node is GameMenu:
 		(node as GameMenu).close()
+
+
+## El arte y el sonido de la planta: los sonidos hechos en el proyecto se cargan; cada línea tiene su zumbido, el
+## sonido de su máquina, la banda que avanza (solo abierta), el vapor en los cocedores y el ahumadero y la hoja de la
+## sierra que gira; un día delegado no hace sonar la máquina cien veces.
+func _test_art_and_sound() -> void:
+	print("-- Fase 15: arte y sonido de la planta")
+	var missing: Array[String] = []
+	for path in ["res://audio/ambience/plant_belt.ogg", "res://audio/sfx/steam.ogg", "res://audio/sfx/saw.ogg",
+			"res://audio/sfx/can_seal.ogg", "res://audio/sfx/ship_horn.ogg"]:
+		if not ResourceLoader.exists(path) or load(path) == null:
+			missing.append(path)
+	check(missing.is_empty(), "los sonidos de la planta (hechos en el proyecto) están y se cargan %s" % [missing])
+	var site := await _open_finca()
+	var p := GameState.plant
+	var v0: PlantLineView = site.line_views[0]
+	var v4: PlantLineView = site.line_views[4]
+	var v5: PlantLineView = site.line_views[5]
+	var v3: PlantLineView = site.line_views[3]
+	var speed0 := float((v0._belt_top.material_override as ShaderMaterial).get_shader_parameter("speed"))
+	var speed1 := float(((site.line_views[1] as PlantLineView)._belt_top.material_override as ShaderMaterial).get_shader_parameter("speed"))
+	check(speed0 > 0.0 and is_zero_approx(speed1), "la banda de la línea abierta avanza y la de la cerrada no")
+	check(v0._hum != null and v0._machine_audio != null and v0._machine_audio.stream != null
+		and v0._machine_audio.stream.resource_path.ends_with("can_seal.ogg"), "la enlatadora suena a lata que se cierra")
+	check(v3._steam != null and v5._blade != null and v4._blade != null and v0._steam == null,
+		"el ahumadero echa vapor y la sierra y la fileteadora tienen su hoja")
+	v0._last_machine_fx = 0
+	v0.on_machine_done()
+	var first := v0._last_machine_fx
+	v0.on_machine_done()
+	check(first > 0 and v0._last_machine_fx == first, "la máquina no suena dos veces seguidas en un instante (un día delegado no la satura)")
+	await _close(site)

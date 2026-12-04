@@ -16,7 +16,7 @@ static func merge_greybox(root: Node3D) -> int:
 	for node in root.find_children("*", "StaticBody3D", true, false):
 		var block := node as GreyboxBlock
 		if block == null or not _is_static(block, root) or block.color.a < 0.999 or not block.is_visible_in_tree() \
-				or block.finish == ArtMaterials.Kind.GLASS or block.custom_material != null:
+				or block.finish == ArtMaterials.Kind.GLASS or block.custom_material != null or block.has_meta(&"no_merge"):
 			continue
 		var mi := block.get_mesh_instance()
 		if mi == null or not mi.mesh is PrimitiveMesh:

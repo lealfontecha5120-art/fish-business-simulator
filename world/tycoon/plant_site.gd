@@ -70,6 +70,9 @@ func _ready() -> void:
 	for st in [2, 3, 4, 5, 6]:
 		stage_buildings[st] = FincaBuilder.stage_building(self, st)
 		stage_gates[st] = _build_gate(st)
+	# Fase 15 (rendimiento): las piezas fijas de los edificios (paredes, pisos, columnas, frentes) en pocas mallas, como
+	# en la calle (D-066); los techos quedan aparte (la vista desde arriba los esconde).
+	StaticMerger.merge_greybox(self)
 	fleet_root = Node3D.new()
 	fleet_root.name = "Fleet"
 	add_child(fleet_root)
@@ -126,6 +129,14 @@ func _create_menus() -> Dictionary:
 func _connect_plant() -> void:
 	if GameState.plant and not GameState.plant.sold.is_connected(_on_sold):
 		GameState.plant.sold.connect(_on_sold)
+	# Fase 15: el sonido y el vapor de cada máquina al terminar una bandeja.
+	if GameState.plant and not GameState.plant.tray_done.is_connected(_on_tray_done):
+		GameState.plant.tray_done.connect(_on_tray_done)
+
+
+func _on_tray_done(li: int, si: int) -> void:
+	if li >= 0 and li < line_views.size() and si == line_views[li].data.machine_station:
+		line_views[li].on_machine_done()
 
 
 func _prepare_day() -> void:
@@ -152,6 +163,9 @@ func _on_day_started() -> void:
 			hud.show_toast(tr("MORNING_PLANT_CONTRACT") % [int(p.contract["need"]), cname], 5.0)
 	if p.inspection_today:
 		hud.show_toast(tr("MORNING_PLANT_INSPECTION"), 5.0)
+	# Fase 15: con rutas de exportación, el barco de carga zarpa en la mañana.
+	if not p.routes.is_empty():
+		Audio.play("ship_horn", -14.0, 0.0)
 	apply_game_speed()
 
 

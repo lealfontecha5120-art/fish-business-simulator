@@ -52,6 +52,18 @@ var _product_trays: MultiMeshInstance3D
 ## dorada) para verlos en la banda; todas las marcas de la línea van en un MultiMesh con su color.
 var _grade_marks: MultiMeshInstance3D
 var _marks: Array = []
+## Fase 15 (arte y sonido): el zumbido de la banda cerca de la línea, el sonido de la máquina al terminar cada bandeja
+## (en su lugar), el vapor de los cocedores, el ahumadero y el secadero, la sierra que gira y la banda que avanza.
+## Sonidos hechos en el proyecto (tools/audio/sintetizar_planta.py, CC0).
+const MACHINE_SOUNDS := {"caballa": ["can_seal", 1.0], "arenque": ["can_seal", 1.35], "bacalao": ["steam", 0.8],
+	"trucha": ["steam", 1.0], "salmon": ["saw", 1.5], "fletan": ["saw", 1.0], "gamba": ["steam", 1.15], "cangrejo_real": ["steam", 0.9]}
+const BELT_SPEED := 0.6
+var _hum: AudioStreamPlayer3D
+var _machine_audio: AudioStreamPlayer3D
+var _steam: CPUParticles3D
+var _blade: Node3D
+var _belt_top: MeshInstance3D
+var _last_machine_fx := 0
 var _fish_mesh: Mesh
 var _product_mesh: Mesh
 var _gray := Color(0.62, 0.64, 0.67)
@@ -68,8 +80,95 @@ func setup(plant_site: Node, line_index: int) -> void:
 	_build_cold_room()
 	_build_board()
 	_build_tray_meshes()
+	_build_fx()
 	_no_sun_shadows()
 	refresh()
+
+
+func _build_fx() -> void:
+	# La banda que avanza: una tira encima con rayas que corren.
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(BELT_X1 - BELT_X0, BELT_DEPTH - 0.08)
+	_belt_top = MeshInstance3D.new()
+	_belt_top.name = "BeltTop"
+	_belt_top.mesh = plane
+	_belt_top.position = Vector3((BELT_X0 + BELT_X1) * 0.5, BELT_TOP + 0.003, 0)
+	var shader_mat := ShaderMaterial.new()
+	shader_mat.shader = preload("res://world/tycoon/banda.gdshader")
+	_belt_top.material_override = shader_mat
+	add_child(_belt_top)
+	# El zumbido de la banda (lazo) y el sonido de la máquina, donde están.
+	var belt_stream := load("res://audio/ambience/plant_belt.ogg") as AudioStreamOggVorbis
+	if belt_stream:
+		belt_stream.loop = true
+	_hum = AudioStreamPlayer3D.new()
+	_hum.name = "BeltHum"
+	_hum.stream = belt_stream
+	_hum.bus = "Ambience"
+	_hum.volume_db = -16.0
+	_hum.unit_size = 3.0
+	_hum.max_distance = 22.0
+	_hum.position = Vector3((BELT_X0 + BELT_X1) * 0.5, 1.0, 0)
+	add_child(_hum)
+	var mx := STATION_X[data.machine_station]
+	_machine_audio = AudioStreamPlayer3D.new()
+	_machine_audio.name = "MachineAudio"
+	_machine_audio.bus = "SFX"
+	_machine_audio.volume_db = -9.0
+	_machine_audio.unit_size = 3.0
+	_machine_audio.max_distance = 18.0
+	_machine_audio.position = Vector3(mx, 1.4, 0)
+	var sound: Array = MACHINE_SOUNDS.get(data.id, ["can_seal", 1.0])
+	_machine_audio.stream = load("res://audio/sfx/%s.ogg" % sound[0])
+	_machine_audio.pitch_scale = float(sound[1])
+	add_child(_machine_audio)
+	if sound[0] == "steam":
+		_steam = CPUParticles3D.new()
+		_steam.name = "Steam"
+		_steam.one_shot = true
+		_steam.emitting = false
+		_steam.amount = 10
+		_steam.lifetime = 1.4
+		_steam.explosiveness = 0.6
+		_steam.direction = Vector3.UP
+		_steam.spread = 18.0
+		_steam.gravity = Vector3(0, 0.5, 0)
+		_steam.initial_velocity_min = 0.5
+		_steam.initial_velocity_max = 0.9
+		_steam.scale_amount_min = 0.6
+		_steam.scale_amount_max = 1.2
+		var puff := QuadMesh.new()
+		puff.size = Vector2(0.35, 0.35)
+		var puff_mat := StandardMaterial3D.new()
+		puff_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		puff_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		puff_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		puff_mat.albedo_color = Color(0.95, 0.96, 0.98, 0.35)
+		puff.material = puff_mat
+		_steam.mesh = puff
+		_steam.position = Vector3(mx, 2.15, 0)
+		_steam.visibility_range_end = 26.0
+		add_child(_steam)
+	if sound[0] == "saw":
+		# La hoja de la sierra (o de la fileteadora), que gira mientras trabaja.
+		var blade_mb := MeshBuilder.new()
+		blade_mb.add_cylinder(0.32, 0.02, Vector3.ZERO, Palette.color("zinc"), Vector3(PI * 0.5, 0, 0), Vector3.ONE, ArtMaterials.Kind.STEEL)
+		blade_mb.add_box(Vector3(0.6, 0.05, 0.025), Vector3.ZERO, Palette.color("hierro"))
+		_blade = blade_mb.commit_to(self, "Blade")
+		_blade.position = Vector3(mx, 1.25, 0.62)
+
+
+## Fase 15: la máquina terminó una bandeja: su sonido y, en los cocedores y el ahumadero, una nube de vapor. Con un
+## mínimo entre una y otra (un día delegado pasa en un instante y no debe sonar cien veces).
+func on_machine_done() -> void:
+	var now := Time.get_ticks_msec()
+	if now - _last_machine_fx < 300 or not visible:
+		return
+	_last_machine_fx = now
+	if not Audio.silent and _machine_audio and is_inside_tree():
+		_machine_audio.play()
+	if _steam:
+		_steam.restart()
 
 
 ## Fase 14 (rendimiento): la línea está bajo un techo, que ya la deja a la sombra del sol; que sus piezas hagan sombra
@@ -443,6 +542,16 @@ func refresh() -> void:
 			operators[si].visible = open and p.lines[line].stations[si].operator
 	board.visible = open
 	board.collision_layer = (LAYER_WORLD | LAYER_USABLE) if open else 0
+	# Fase 15: la banda corre y zumba solo con la línea abierta.
+	if _belt_top:
+		var speed := float(site.get("game_speed")) if site and site.get("game_speed") != null else 1.0
+		(_belt_top.material_override as ShaderMaterial).set_shader_parameter("speed", BELT_SPEED * speed if open else 0.0)
+	if _hum and is_inside_tree():
+		var hum_on := open and not Audio.silent
+		if hum_on and not _hum.playing:
+			_hum.play(randf() * 3.5)
+		elif not hum_on and _hum.playing:
+			_hum.stop()
 	if not open and tarp == null:
 		_build_tarp()
 	if tarp:
@@ -538,6 +647,8 @@ func _update_machine(p: Plant, _delta: float) -> void:
 		# La tapa baja mientras trabaja y sube de golpe al terminar cada bandeja.
 		y = 1.45 - 0.35 * absf(sin(st.progress * PI * 2.0))
 	machine_lid.position.y = lerpf(machine_lid.position.y, y, 0.3)
+	if _blade and st.busy() and not st.finished:
+		_blade.rotation.z += _delta * 22.0
 	for si in operators.size():
 		var worker := operators[si]
 		if worker and worker.visible:
@@ -581,6 +692,8 @@ func _update_signs() -> void:
 
 ## Sin choques ni cosas para usar (la línea está en un edificio que todavía no se compró).
 func disable_all() -> void:
+	if _hum and _hum.playing:
+		_hum.stop()
 	for st in stations:
 		st.collision_layer = 0
 	board.collision_layer = 0
