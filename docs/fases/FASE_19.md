@@ -102,6 +102,20 @@ primer acto a todos (a 4 s por pescado ya dura unas 10 horas); lo que queda es u
 ("Ritmo tranquilo", `docs/IDEAS_DESPUES.md`, que se vuelve a mirar en la Fase 22 con los aspectos de accesibilidad) y la
 prueba con personas de `docs/PRUEBAS_JUGADORES.md` (la novata simulada es más lenta que una persona que aprende).
 
+### Para no romper la Fase 18 (aspectos 1 y 2), con el código de esta fase
+
+| Medición | Fase 18 | Fase 19 |
+|---|---|---|
+| Primera venta de los seis perfiles (primera hora, 7 días) | de 0,6 a 2,2 min | de 0,5 a 1,3 min |
+| Atascos de más de 2 min en la primera hora | novata 2, impaciente 2, los demás 0 | novata 2, impaciente 4, los demás 0 (con D-336; antes de D-336 el de simuladores tuvo 2 el día del matrimonio) |
+| Prueba de estrés (60 días guardando, cerrando y abriendo) | igual las 60 veces, 0 errores | igual las 60 veces, 0 errores; memoria de 158 a 187 MB según el lugar |
+| Llamadas de dibujo, finca llena (`tests/medir_finca`) | máximo 402 (del patio al galpón) | máximo 404 (las chispas nuevas viven menos de un segundo) |
+| Llamadas de dibujo, calles | de 213 a 258 | las mismas piezas (solo partículas que duran un instante) |
+
+Los atascos de la novata y del impaciente son del robot: los del impaciente pasan con la fila llena de clientes que él
+mismo decidió no atender (deja ir a 1 de cada 4) y que ahora esperan más (D-331); los de la novata, mientras va y
+vuelve del mayorista por un solo pescado.
+
 ## Lo hecho
 
 ### Pasos 1 a 6: el pozo de la reputación, el ritmo, la plaza, el escamador y el sol
