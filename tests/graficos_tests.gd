@@ -241,9 +241,9 @@ func _test_performance_report() -> void:
 	check(all_ok, "las traducciones del informe tienen los mismos valores que su formato (español e inglés)")
 
 
-## La prueba corre los cinco lugares (aquí, en un instante cada uno), guarda el informe y no toca la partida.
+## La prueba corre los seis lugares (aquí, en un instante cada uno), guarda el informe y no toca la partida.
 func _test_performance_run() -> void:
-	print("-- Gráficos G1: la prueba de rendimiento recorre los cinco lugares")
+	print("-- Gráficos G1: la prueba de rendimiento recorre los seis lugares")
 	var test: PerformanceTest = load(PerformanceTest.SCENE_PATH).instantiate()
 	test.tour_seconds = 0.2
 	var got := [""]
@@ -253,7 +253,8 @@ func _test_performance_run() -> void:
 		await get_tree().process_frame
 		if got[0] != "":
 			break
-	check(got[0] != "" and test.results.size() == 5, "recorre el barrio, la plaza llena, Girón, Noruega con lluvia y la pescadería (%d)" % test.results.size())
+	check(got[0] != "" and test.results.size() == 6 and got[0].contains(tr("PERF_PLACE_FINCA")),
+		"recorre el barrio, la plaza llena, Girón, Noruega con lluvia, la pescadería y la finca llena (%d)" % test.results.size())
 	check(test.report_path != "" and FileAccess.file_exists(test.report_path)
 		and FileAccess.get_file_as_string(test.report_path).contains(tr("PERF_PLACE_SHOP")), "guarda el informe en un archivo")
 	await get_tree().process_frame

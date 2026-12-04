@@ -79,11 +79,12 @@ func _test_lines_and_stages() -> void:
 	GameState.new_game()
 	GameState.enter_plant_directly()
 	GameState.plant.open_line(1)
-	GameState.money = 10000.0
+	var start_money := GameState.plant.stage_price(2) + 5000.0
+	GameState.money = start_money
 	var rewards_before := float(GameState.stats.get("mission_rewards", 0.0)) + float(GameState.stats.get("notebook_rewards", 0.0))
 	var bought := GameState.buy_plant_stage()
 	var rewards := float(GameState.stats.get("mission_rewards", 0.0)) + float(GameState.stats.get("notebook_rewards", 0.0)) - rewards_before
-	check(bought and GameState.plant.stage == 2 and is_equal_approx(GameState.money, 10000.0 - GameState.plant.stage_price(2) + rewards)
+	check(bought and GameState.plant.stage == 2 and is_equal_approx(GameState.money, start_money - GameState.plant.stage_price(2) + rewards)
 		and int(GameState.lifetime.get("plant_stage", 0)) == 2, "comprar la nave cobra su precio")
 	check(not GameState.buy_plant_stage(), "la etapa siguiente no se compra sin abrir antes las líneas de esta")
 	GameState.new_game()

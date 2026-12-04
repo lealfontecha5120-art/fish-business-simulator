@@ -5,7 +5,11 @@ extends Node
 ## tiene operario, ayuda a la máquina con su minijuego (espera la aguja en verde), contrata, compra la mejora del
 ## freno de ahora o el valor de la caja y abre la línea 2 en su puerta. Cada noche guarda y vuelve a cargar la
 ## partida (versión 2). Escribe un informe con el ritmo: la primera caja, las compras, la línea 2 y cada día.
-## Uso: godot --headless --path . res://tests/bot_tycoon.tscn -- <días en la finca> <informe.md> [velocidad]
+## Fase 14: con un cuarto argumento N, empieza en la finca después de N días del simulador (el mismo modelo: etapas,
+## líneas, operarios y mejoras como los dejaría un jugador) y sigue en la escena: compra las etapas, el surtidor, la
+## marca, el jefe de planta y el laboratorio, cumple pedidos, deja un día en manos del jefe y compara la partida
+## guardada cada noche (versión 3).
+## Uso: godot --headless --path . res://tests/bot_tycoon.tscn -- <días en la finca> <informe.md> [velocidad] [días del simulador]
 
 var days_to_play := 6
 var report_path := ""
@@ -24,6 +28,11 @@ var _first_sale := -1.0
 var _line2 := -1.0
 var _next_shop := 0.0
 var _arrival_money := 0.0
+## Fase 14: días del simulador antes de empezar (0 = desde el final del primer acto), cuándo se compró cada etapa y los
+## días dejados en manos del jefe de planta.
+var start_days := 0
+var _stage_times := {}
+var _delegated := 0
 
 
 func _ready() -> void:
@@ -40,7 +49,11 @@ func _ready() -> void:
 	SaveGame.delete()
 	GameState.achievements_path = "user://robot_tycoon_logros.json"
 	GameState.achievements_unlocked.clear()
-	_setup_end_of_act1()
+	start_days = int(args[3]) if args.size() > 3 else 0
+	if start_days > 0:
+		_setup_from_sim(start_days)
+	else:
+		_setup_end_of_act1()
 	GameState.day_ended.connect(_on_day_ended)
 	GameState.goal_completed.connect(func(g: GoalData, is_achievement: bool) -> void:
 		_novelties.append("%s %s: %s" % [_clock(), "Logro" if is_achievement else "Misión", tr(g.title_key)]))
@@ -73,6 +86,26 @@ func _setup_end_of_act1() -> void:
 	GameState.day = 56
 	for c in ToolData.Category.values():
 		GameState.tool_levels[c] = 3
+
+
+## Fase 14: la finca como la deja el simulador después de `n` días (llegada típica, jugador normal), para jugar en la
+## escena las etapas de más adelante sin esperar horas.
+func _setup_from_sim(n: int) -> void:
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.day = 55
+	GameState.enter_plant_directly()
+	var sim := PlantSim.new(450.0, 170.0, 0.7)
+	sim.run_days(n, 0.25)
+	GameState._set_plant(Plant.from_dict(sim.plant.to_dict(), GameState.plant_balance, GameState.lines_data))
+	GameState.money = snappedf(sim.money, 0.01)
+	GameState.day = 55 + n
+	GameState.lifetime["plant_stage"] = GameState.plant.stage
+	GameState.lifetime["plant_lines"] = GameState.plant.open_lines()
+	_arrival_day = GameState.day
+	_arrival_money = GameState.money
+	_novelties.append("Empieza después de %d días del simulador: etapa %d, %d líneas abiertas, %d operarios y %s"
+		% [n, GameState.plant.stage, GameState.plant.open_lines(), GameState.plant.operators_total(), GameState.format_money(GameState.money)])
 
 
 func _load_site() -> void:
@@ -162,7 +195,8 @@ func _play(s: PlantSite, p: Plant, delta: float) -> void:
 		target.work(delta)
 
 
-## Compra como el simulador: operarios, la puerta de la línea 2, el freno de ahora y el valor de la caja.
+## Compra como el simulador: operarios, la puerta de la línea siguiente (o la etapa siguiente), el jefe de planta, el
+## freno de ahora, el valor de la caja, el surtidor cuando los camiones no dan abasto, la marca y el laboratorio.
 func _shop(p: Plant) -> void:
 	for i in 10:
 		var bought := ""
@@ -177,8 +211,18 @@ func _shop(p: Plant) -> void:
 		if bought == "" and door >= 0 and GameState.can_afford(p.lines[door].data.door_cost()):
 			if GameState.open_plant_line(door):
 				bought = "puerta L%d" % (door + 1)
-				_line2 = _play_seconds
+				if _line2 < 0.0:
+					_line2 = _play_seconds
 				(site as PlantSite)._on_plant_changed()
+		var next_stage := p.next_stage() if door < 0 else -1
+		if bought == "" and next_stage > 0 and GameState.can_afford(p.stage_price(next_stage)):
+			if GameState.buy_plant_stage():
+				bought = "etapa %d" % next_stage
+				_stage_times[next_stage] = _play_seconds
+				_novelties.append("%s Compra la etapa %d (%s)" % [_clock(), next_stage, tr(FincaBuilder.STAGE_NAMES.get(next_stage, ""))])
+		if bought == "" and p.company_problem("manager") == "" and GameState.can_afford(p.company_cost("manager")):
+			if GameState.buy_company("manager"):
+				bought = "jefe de planta"
 		if bought == "":
 			var options: Array[Array] = []
 			for li in p.lines.size():
@@ -195,16 +239,32 @@ func _shop(p: Plant) -> void:
 					if not p.is_maxed(li, kind):
 						options.append([kind, li, p.upgrade_cost(li, kind)])
 				options.append(["value", li, p.upgrade_cost(li, "value")])
+			# Fase 14: el surtidor cuando los camiones no dan abasto; la marca y el laboratorio cuando se pueden.
+			var trucks_short := false
+			for li in p.lines.size():
+				trucks_short = trucks_short or (p.lines[li].open and (p.cold_full(li) or p.lines[li].cold_full_seconds > 10.0))
+			if trucks_short and p.company_problem("forklift") == "":
+				options.append(["company", "forklift", p.company_cost("forklift")])
+			for what in ["brand", "packing", "automation", "cold"]:
+				if p.company_problem(what) == "":
+					options.append(["company", what, p.company_cost(what)])
 			options.sort_custom(func(a: Array, b: Array) -> bool: return float(a[2]) < float(b[2]))
 			if options.is_empty():
 				return
 			var o: Array = options[0]
-			if door >= 0 and float(o[2]) > p.lines[door].data.door_cost() - GameState.money:
+			var goal := p.lines[door].data.door_cost() if door >= 0 else (p.stage_price(next_stage) if next_stage > 0 else -1.0)
+			if goal > 0.0 and float(o[2]) > goal - GameState.money:
 				return
-			var ok := GameState.buy_trucks() if o[0] == "trucks" else GameState.buy_plant_upgrade(o[1], o[0])
+			var ok := false
+			if o[0] == "trucks":
+				ok = GameState.buy_trucks()
+			elif o[0] == "company":
+				ok = GameState.buy_company(o[1])
+			else:
+				ok = GameState.buy_plant_upgrade(o[1], o[0])
 			if not ok:
 				return
-			bought = "%s L%d" % [o[0], int(o[1]) + 1]
+			bought = ("%s" % o[1]) if o[0] == "company" else "%s L%d" % [o[0], int(o[1]) + 1]
 		if bought == "":
 			return
 		_purchases.append({"t": _play_seconds, "what": bought})
@@ -260,6 +320,21 @@ func _on_day_ended(summary: Dictionary) -> void:
 		if _plant_days >= days_to_play:
 			_finish()
 			return
+		# Fase 14: con el jefe de planta, un día se deja en sus manos (desde el resumen, como el jugador).
+		if GameState.plant.manager and _delegated == 0:
+			var delegate := s.find_child("Delegate", true, false) as Button
+			if delegate == null or not delegate.visible or delegate.disabled:
+				_errors.append("día %d: con el jefe de planta no se ofreció dejarle el día" % GameState.day)
+			else:
+				var before_day := GameState.day
+				var before_money := GameState.money
+				delegate.pressed.emit()
+				await get_tree().process_frame
+				_delegated += 1
+				_novelties.append("Día %d en manos del jefe de planta: pagó %s" % [GameState.day, GameState.format_money(GameState.money - before_money)])
+				if GameState.day != before_day + 1 or GameState.money <= before_money or GameState.day_running:
+					_errors.append("el día delegado no pasó bien (día %d → %d, plata %s → %s)" % [before_day, GameState.day,
+						GameState.format_money(before_money), GameState.format_money(GameState.money)])
 	(func() -> void:
 		s.close()
 		get_tree().paused = false
@@ -271,12 +346,16 @@ func _on_day_ended(summary: Dictionary) -> void:
 			_errors.append("día %d: no se pudo guardar" % GameState.day)
 		elif GameState.is_plant():
 			var expect := [GameState.day, snappedf(GameState.money, 0.01), GameState.plant.open_lines(),
-				GameState.plant.operators_total(), GameState.plant.level(0, "value"), GameState.plant.boxes_made_total()]
+				GameState.plant.operators_total(), GameState.plant.level(0, "value"), GameState.plant.boxes_made_total(),
+				GameState.plant.stage, GameState.plant.notebook.size(), GameState.plant.forklift, GameState.plant.manager,
+				GameState.plant.brand_level, GameState.plant.research.duplicate()]
 			if not SaveGame.load_into_game():
 				_errors.append("día %d: no se pudo cargar la partida" % GameState.day)
 			else:
 				var got := [GameState.day, snappedf(GameState.money, 0.01), GameState.plant.open_lines(),
-					GameState.plant.operators_total(), GameState.plant.level(0, "value"), GameState.plant.boxes_made_total()]
+					GameState.plant.operators_total(), GameState.plant.level(0, "value"), GameState.plant.boxes_made_total(),
+					GameState.plant.stage, GameState.plant.notebook.size(), GameState.plant.forklift, GameState.plant.manager,
+					GameState.plant.brand_level, GameState.plant.research.duplicate()]
 				if got != expect:
 					_errors.append("día %d: la partida cargada no es igual (%s, se esperaba %s)" % [GameState.day, got, expect])
 		if GameState.get_location_scene_path() != before or not site.is_current_location():
@@ -289,14 +368,23 @@ func _finish() -> void:
 	_done = true
 	Engine.time_scale = 1.0
 	var lines: PackedStringArray = []
-	lines.append("# Robot del tycoon (Fase 13)")
+	lines.append("# Robot del tycoon (Fases 13 y 14)")
 	lines.append("")
 	lines.append("Generado por `tests/bot_tycoon.tscn`: llega desde la pescadería con el permiso de Noruega, compra la finca")
 	lines.append("en el resumen de la noche y juega %d días en la finca, en las escenas de verdad (ver el encabezado del" % _plant_days)
 	lines.append("script). Llega con %s después de comprar la finca, con la remesa de la pescadería cada noche." % GameState.format_money(_arrival_money))
 	lines.append("")
 	lines.append("- Primera caja: %s de juego en la finca." % ("%d s" % roundi(_first_box) if _first_box >= 0.0 else "no salió"))
-	lines.append("- La línea 2: %s." % ("a los %d min" % roundi(_line2 / 60.0) if _line2 >= 0.0 else "no se abrió"))
+	if start_days > 0:
+		lines.append("- Etapas compradas en la escena: %s." % (", ".join(_stage_times.keys().map(func(k: int) -> String:
+			return "la %d a los %d min" % [k, roundi(float(_stage_times[k]) / 60.0)])) if not _stage_times.is_empty() else "ninguna"))
+		lines.append("- Al terminar: etapa %d, %d líneas abiertas, %d operarios, surtidor %s, jefe de planta %s, marca nivel %d, laboratorio %s."
+			% [GameState.plant.stage, GameState.plant.open_lines(), GameState.plant.operators_total(), "sí" if GameState.plant.forklift else "no",
+				"sí" if GameState.plant.manager else "no", GameState.plant.brand_level, GameState.plant.research])
+		lines.append("- Pedidos cumplidos: %d; casillas de la libreta: %d de %d; días en manos del jefe: %d."
+			% [int(GameState.lifetime.get("contracts_done", 0)), GameState.plant.notebook.size(), GameState.plant.notebook_total(), _delegated])
+	else:
+		lines.append("- La línea 2: %s." % ("a los %d min" % roundi(_line2 / 60.0) if _line2 >= 0.0 else "no se abrió"))
 	var first_hour := _purchases.filter(func(e: Dictionary) -> bool: return float(e["t"]) <= 3600.0)
 	lines.append("- Compras en la primera hora: %d." % first_hour.size())
 	var gap := 0.0

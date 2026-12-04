@@ -39,8 +39,15 @@ var cold_icon: MeshInstance3D
 var board: PlantSpot
 var door: PlantSpot
 var tarp: Node3D
-var _tray_nodes := {}
-var _pool: Array[MeshInstance3D] = []
+## Las bandejas de la banda (Fase 14, rendimiento): dos MultiMesh por línea (pescado y producto), una llamada de
+## dibujo cada una en vez de un nodo por bandeja. Cada bandeja recuerda su posición para moverse suave a su lugar.
+const MAX_TRAYS := 64
+## Los letreros chicos de las estaciones se apagan de a poco lejos (ahorran dibujo con la planta llena; de lejos no
+## se leen). Los íconos de "No da abasto" y "Cuarto frío lleno" se ven siempre.
+const SIGN_RANGE := 24.0
+var _tray_pos := {}
+var _fish_trays: MultiMeshInstance3D
+var _product_trays: MultiMeshInstance3D
 var _fish_mesh: Mesh
 var _product_mesh: Mesh
 var _gray := Color(0.62, 0.64, 0.67)
@@ -57,7 +64,20 @@ func setup(plant_site: Node, line_index: int) -> void:
 	_build_cold_room()
 	_build_board()
 	_build_tray_meshes()
+	_no_sun_shadows()
 	refresh()
+
+
+## Fase 14 (rendimiento): la línea está bajo un techo, que ya la deja a la sombra del sol; que sus piezas hagan sombra
+## no se ve y costaba dibujarlas otra vez por cada corte de la sombra (con la planta llena, unas 200 llamadas). La
+## pieza de sombra de los operarios (una cápsula que solo hace sombra) se apaga: apagarle la sombra la mostraría.
+func _no_sun_shadows() -> void:
+	for node in find_children("*", "GeometryInstance3D", true, false):
+		var gi := node as GeometryInstance3D
+		if gi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			gi.visible = false
+		else:
+			gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _plant() -> Plant:
@@ -126,6 +146,8 @@ func _build_stations() -> void:
 			_machine_mesh(mb)
 		else:
 			_station_mesh(mb, si)
+			# El poste del letrero va en la misma malla (Fase 14: una llamada de dibujo menos por estación).
+			mb.add_box(Vector3(0.06, 2.0, 0.06), Vector3(0.62, 1.0, -0.5), _dark)
 		mb.commit_to(st, "Model")
 		if machine:
 			var lid_mb := MeshBuilder.new()
@@ -141,6 +163,7 @@ func _build_stations() -> void:
 		# La máquina tiene su letrero al frente, arriba de la ventana (detrás lo tapaba su techo).
 		name_label.position = Vector3(0, 2.6, 0.68) if machine else Vector3(0, 2.05, -0.45)
 		ArtText.apply(name_label, ArtText.Size.BUBBLE, 1.6)
+		_fade_far(name_label)
 		name_label.modulate = Palette.color("blanco_hueso")
 		st.add_child(name_label)
 		station_names.append(name_label)
@@ -148,6 +171,7 @@ func _build_stations() -> void:
 		status.name = "Status"
 		status.position = Vector3(0.12, 2.32, 0.68) if machine else Vector3(0.12, 1.8, -0.45)
 		ArtText.apply(status, ArtText.Size.BUBBLE, 1.6)
+		_fade_far(status)
 		st.add_child(status)
 		station_status.append(status)
 		var icon := _make_icon()
@@ -155,9 +179,6 @@ func _build_stations() -> void:
 		st.add_child(icon)
 		station_icons.append(icon)
 		if not machine:
-			var post := MeshBuilder.new()
-			post.add_box(Vector3(0.06, 2.0, 0.06), Vector3(0.62, 1.0, -0.5), _dark)
-			post.commit_to(st, "Post")
 			# El operario (se ve cuando se contrata), detrás de la banda, mirando al jugador.
 			var worker := Node3D.new()
 			worker.name = "Operator"
@@ -358,6 +379,31 @@ func _build_tray_meshes() -> void:
 		for k in 2:
 			product_mb.add_cylinder(0.06, 0.1, Vector3(-0.14 + i * 0.14, TRAY_SIZE.y + 0.05, -0.07 + k * 0.14), data.product_color)
 	_product_mesh = product_mb.commit()
+	_fish_trays = _tray_multimesh(_fish_mesh, "FishTrays")
+	_product_trays = _tray_multimesh(_product_mesh, "ProductTrays")
+
+
+func _tray_multimesh(mesh: Mesh, node_name: String) -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = MAX_TRAYS
+	mm.visible_instance_count = 0
+	var node := MultiMeshInstance3D.new()
+	node.name = node_name
+	node.multimesh = mm
+	# Bandejas chicas sobre la banda: su sombra casi no se ve y costaría dibujarlas otra vez por cada corte.
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
+	return node
+
+
+## Un letrero chico que se apaga de a poco lejos (y no hace sombra).
+static func _fade_far(label: Label3D, distance := SIGN_RANGE) -> void:
+	label.visibility_range_end = distance
+	label.visibility_range_end_margin = 4.0
+	label.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 # --- Cada cuadro ----------------------------------------------------------------
@@ -401,39 +447,50 @@ func _process(delta: float) -> void:
 
 func _update_trays(p: Plant, delta: float) -> void:
 	var seen := {}
+	var fish: Array[Vector3] = []
+	var products: Array[Vector3] = []
 	var st_list: Array = p.lines[line].stations
 	for si in st_list.size():
 		var st: Plant.Station = st_list[si]
 		var after_machine := si > data.machine_station or (si == data.machine_station and st.finished)
 		if st.busy():
-			_place_tray(st.tray, Vector3(STATION_X[si], BELT_TOP, 0), after_machine, delta, seen)
+			_place_tray(st.tray, Vector3(STATION_X[si], BELT_TOP, 0), after_machine, delta, seen, fish, products)
 		for k in st.queue.size():
 			var x := STATION_X[si] - QUEUE_START - QUEUE_STEP * k
-			_place_tray(st.queue[k], Vector3(x, BELT_TOP, 0), si > data.machine_station, delta, seen)
-	for id in _tray_nodes.keys():
+			_place_tray(st.queue[k], Vector3(x, BELT_TOP, 0), si > data.machine_station, delta, seen, fish, products)
+	for id in _tray_pos.keys():
 		if not seen.has(id):
-			var node: MeshInstance3D = _tray_nodes[id]
-			node.visible = false
-			_pool.append(node)
-			_tray_nodes.erase(id)
+			_tray_pos.erase(id)
+	_fill_trays(_fish_trays.multimesh, fish)
+	_fill_trays(_product_trays.multimesh, products)
 
 
-func _place_tray(tray: Dictionary, target: Vector3, product: bool, delta: float, seen: Dictionary) -> void:
+func _place_tray(tray: Dictionary, target: Vector3, product: bool, delta: float, seen: Dictionary,
+		fish: Array[Vector3], products: Array[Vector3]) -> void:
 	var id := int(tray.get("id", 0))
 	seen[id] = true
-	var node: MeshInstance3D = _tray_nodes.get(id)
-	if node == null:
-		node = _pool.pop_back() if not _pool.is_empty() else null
-		if node == null:
-			node = MeshInstance3D.new()
-			node.name = "Tray"
-			add_child(node)
-		node.visible = true
+	var pos: Vector3
+	if _tray_pos.has(id):
+		pos = _tray_pos[id]
+	else:
 		# Las bandejas nuevas entran por el comienzo de la banda (las del mayorista) o aparecen en su lugar.
-		node.position = Vector3(minf(target.x, BELT_X0 + 0.3), target.y, target.z) if target.x < STATION_X[0] else target
-		_tray_nodes[id] = node
-	node.mesh = _product_mesh if product else _fish_mesh
-	node.position = node.position.move_toward(target, TRAY_SPEED * delta)
+		pos = Vector3(minf(target.x, BELT_X0 + 0.3), target.y, target.z) if target.x < STATION_X[0] else target
+	pos = pos.move_toward(target, TRAY_SPEED * delta)
+	_tray_pos[id] = pos
+	(products if product else fish).append(pos)
+
+
+## Pone las bandejas en su MultiMesh (las que no caben no se dibujan; nunca pasa con la cola de cuatro).
+static func _fill_trays(mm: MultiMesh, positions: Array[Vector3]) -> void:
+	var n := mini(positions.size(), mm.instance_count)
+	for i in n:
+		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, positions[i]))
+	mm.visible_instance_count = n
+
+
+## Cuántas bandejas se ven en la banda (las pruebas lo usan).
+func trays_drawn() -> int:
+	return _fish_trays.multimesh.visible_instance_count + _product_trays.multimesh.visible_instance_count
 
 
 func _update_machine(p: Plant, _delta: float) -> void:

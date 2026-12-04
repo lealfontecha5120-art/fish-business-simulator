@@ -1,7 +1,8 @@
 class_name PerformanceTest
 extends Node
 ## Prueba de rendimiento (Fase 12, G1): un recorrido fijo de cámara de 30 s por cada lugar (el barrio, la
-## plaza llena, Girón, Noruega con lluvia y la pescadería con clientes), siempre igual, y un informe con
+## plaza llena, Girón, Noruega con lluvia, la pescadería con clientes y, desde la Fase 14, la finca con las ocho
+## líneas andando), siempre igual, y un informe con
 ## los FPS de promedio, el 1 % más lento, el peor cuadro y los tirones (cuadros de más de 50 ms), con la
 ## tarjeta de video, el controlador, la resolución, la calidad, la escala y el método de escalado.
 ## El informe se guarda en user://rendimiento/ y se puede copiar para pegarlo en el chat.
@@ -47,13 +48,22 @@ const SHOP_PATH := [
 	[23.0, Vector3(-0.7, 0.15, -1.8), 160.0, -12.0],
 	[30.0, Vector3(2.5, 0.15, 2.2), -60.0, -10.0],
 ]
-## Los cinco recorridos: [clave del nombre, lugar, clima, gente en la calle, camino].
+## La finca llena (Fase 14): entra al galpón, cruza hacia la planta con muelle y mira el complejo.
+const FINCA_PATH := [
+	[0.0, Vector3(0.0, 0.2, 5.0), 0.0, -8.0],
+	[8.0, Vector3(-4.0, 0.2, -4.5), 50.0, -10.0],
+	[16.0, Vector3(-14.0, 0.2, -3.0), 90.0, -6.0],
+	[24.0, Vector3(-24.0, 0.2, 3.0), 120.0, -8.0],
+	[30.0, Vector3(-32.0, 0.2, -14.0), 170.0, -6.0],
+]
+## Los seis recorridos: [clave del nombre, lugar, clima, gente en la calle, camino].
 const TOURS := [
 	["PERF_PLACE_BARRIO", "barrio", "sunny", 14, STREET_PATH],
 	["PERF_PLACE_PLAZA", "plaza", "sunny", 30, STREET_PATH],
 	["PERF_PLACE_GIRON", "giron", "sunny", 14, GIRON_PATH],
 	["PERF_PLACE_NORUEGA", "noruega", "rain", 12, STREET_PATH],
 	["PERF_PLACE_SHOP", "pescaderia", "sunny", 4, SHOP_PATH],
+	["PERF_PLACE_FINCA", "finca", "sunny", 0, FINCA_PATH],
 ]
 
 ## Segundos de cada recorrido (las pruebas automáticas usan menos).
@@ -234,6 +244,8 @@ func _run_tour(index: int) -> void:
 
 ## Deja el juego listo para entrar a `place` y devuelve la ruta de su escena.
 func _prepare_place(place: String) -> String:
+	if place == "finca":
+		return prepare_full_finca()
 	if place != "pescaderia":
 		GameState.zone_id = place
 		GameState.unlocked_zones = ["barrio", "plaza", place] as Array[String]
@@ -248,9 +260,28 @@ func _prepare_place(place: String) -> String:
 	return GameState.get_local("local_esperanza").scene_path
 
 
+## La finca llena (Fase 14): las cuatro etapas, las ocho líneas abiertas con todos sus operarios y un minuto de planta
+## andando (bandejas en todas las bandas y cajas en los cuartos fríos). Devuelve la escena de la finca.
+static func prepare_full_finca() -> String:
+	GameState.enter_plant_directly()
+	var p := GameState.plant
+	p.stage = GameState.plant_balance.stage_prices.size()
+	for li in p.lines.size():
+		p.open_line(li)
+		for si in p.lines[li].stations.size():
+			p.lines[li].stations[si].learned = true
+			p.hire(li, si)
+	for i in 600:
+		p.tick(0.1)
+	return GameState.PLANT_SCENE
+
+
 ## Sin guardar ni cambiar de escena.
 static func _configure(site: Node) -> void:
-	if site is WorkSite:
+	if site is PlantSite:
+		(site as PlantSite).change_scene_on_zone_change = false
+		(site as PlantSite).autosave = false
+	elif site is WorkSite:
 		(site as WorkSite).change_scene_on_zone_change = false
 		(site as WorkSite).autosave = false
 	elif site is RenovationSite:

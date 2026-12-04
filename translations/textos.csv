@@ -1433,3 +1433,4 @@ ACH_NOTEBOOK,La libreta completa,The full notebook
 ACH_NOTEBOOK_DESC,Llene todas las casillas de la libreta.,Fill every entry in the notebook.
 LOCAL_FROM_FINCA,Desde la finca en Noruega no se compran locales en Colombia,You can't buy places in Colombia from the farm in Norway
 FINCA_CONFIRM_AGAIN,¿Está seguro? Pulse otra vez para comprar la finca y mudarse.,Are you sure? Press again to buy the farm and move.
+PERF_PLACE_FINCA,La finca con las ocho líneas,The farm with all eight lines

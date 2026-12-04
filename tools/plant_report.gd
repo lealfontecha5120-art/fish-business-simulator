@@ -1,6 +1,7 @@
 extends Node
 ## Genera la hoja del simulador de la planta: docs/balance/TYCOON.md (Fase 13).
-## Uso: godot --headless --path . res://tools/plant_report.tscn -- [días] [archivo de salida]
+## Uso: godot --headless --path . res://tools/plant_report.tscn -- [días] [archivo de salida] [largo=80] [nombre=valor...]
+## Fase 14: además, partidas largas (80 días de la finca) con las etapas, para ver cuándo llega cada una.
 
 const OUTPUT := "res://docs/balance/TYCOON.md"
 ## Jugadores: [nombre, qué parte del tiempo trabaja de verdad].
@@ -14,12 +15,30 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	var n_days := int(args[0]) if args.size() > 0 else 6
 	var out_path: String = args[1] if args.size() > 1 else OUTPUT
+	var long_days := 80
+	var only_typical := false
 	# Para probar números sin tocar los datos: nombre=valor (campos de PlantBalance, "doors" = cajas de las puertas).
 	for arg in args.slice(2):
 		var kv := (arg as String).split("=")
 		if kv.size() != 2:
 			continue
-		if kv[0] == "doors":
+		if kv[0] == "largo":
+			long_days = int(kv[1])
+		elif kv[0] == "solo":
+			only_typical = true
+		elif kv[0].begins_with("stage") and kv[0].length() == 6:
+			GameState.plant_balance.stage_prices[int(kv[0].substr(5)) - 1] = float(kv[1])
+		elif kv[0] == "doors_late":
+			# Las puertas de la línea 3 en adelante: este número de cajas de su línea.
+			for l in GameState.lines_data:
+				if l.order >= 3:
+					l.door_boxes = int(kv[1])
+		elif kv[0] == "door_growth":
+			# Las puertas de la línea 3 en adelante: 200 cajas × este número por cada línea después de la 2.
+			for l in GameState.lines_data:
+				if l.order >= 3:
+					l.door_boxes = roundi(GameState.lines_data[1].door_boxes * pow(float(kv[1]), l.order - 2))
+		elif kv[0] == "doors":
 			for l in GameState.lines_data:
 				if l.door_boxes > 0:
 					l.door_boxes = int(kv[1])
@@ -81,6 +100,8 @@ func _ready() -> void:
 	lines.append(sep)
 	lines.append_array(day_rows)
 	lines.append("")
+	if long_days > 0:
+		lines.append_array(_stages_report(long_days, only_typical))
 	var file := FileAccess.open(out_path, FileAccess.WRITE)
 	file.store_string("\n".join(lines) + "\n")
 	file.close()
@@ -98,3 +119,60 @@ func _secs(t: float) -> String:
 
 func _mins(t: float) -> String:
 	return "no llega" if t < 0.0 else "%.0f min (día %d)" % [t / 60.0, int(t / 600.0) + 1]
+
+
+## Fase 14: partidas largas con las etapas. Cuándo se abre cada línea y cada etapa, lo de la empresa y la ganancia.
+func _stages_report(n_days: int, only_typical := false) -> PackedStringArray:
+	var bal := GameState.plant_balance
+	var out: PackedStringArray = []
+	out.append("## Las etapas (Fase 14): partidas de %d días en la finca" % n_days)
+	out.append("")
+	out.append("Etapas: la nave %s, la planta con muelle %s y el complejo %s. Surtidor %s, jefe de planta %s, marca desde %s,"
+		% [_m(bal.stage_prices[1]), _m(bal.stage_prices[2]), _m(bal.stage_prices[3]), _m(bal.forklift_hire), _m(bal.manager_hire), _m(bal.brand_base)])
+	out.append("laboratorio desde %s. Puertas: 200 cajas de su línea (bacalao %s, trucha %s, salmón %s, fletán %s, gamba %s y cangrejo %s)."
+		% [_m(bal.research_base), _m(GameState.lines_data[2].door_cost()), _m(GameState.lines_data[3].door_cost()), _m(GameState.lines_data[4].door_cost()),
+			_m(GameState.lines_data[5].door_cost()), _m(GameState.lines_data[6].door_cost()), _m(GameState.lines_data[7].door_cost())])
+	out.append("")
+	out.append("Metas (D-284): la nave hacia los días 8 a 14 de la finca (1,5 a 2,5 horas), la planta con muelle hacia los 18 a")
+	out.append("28, el complejo hacia los 32 a 45 y la línea 8 antes del día 60 (unas 10 horas de segundo acto, como el primero);")
+	out.append("ninguna espera de más de un día y medio sin algo que comprar; y el mejor día, de millones como mucho.")
+	out.append("")
+	out.append("| Llegada | Jugador | L2 | Nave | L3 | L4 | Planta | L5 | L6 | Complejo | L7 | L8 | Surtidor | Jefe | Mejor día | Pedidos | Mayor espera |")
+	out.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+	var profit_rows: PackedStringArray = []
+	for start in _starts:
+		for sk in SKILLS:
+			if only_typical and (start[0] != "Típica" or sk[0] != "Normal"):
+				continue
+			var sim := PlantSim.new(start[1], start[2], sk[1])
+			sim.run_days(n_days, 0.25)
+			var row := "| %s | %s |" % [start[0], sk[0]]
+			for key: Array in [["line", 1], ["stage", 2], ["line", 2], ["line", 3], ["stage", 3], ["line", 4], ["line", 5], ["stage", 4], ["line", 6], ["line", 7]]:
+				var t: float = sim.line_times.get(key[1], -1.0) if key[0] == "line" else sim.stage_times.get(key[1], -1.0)
+				row += " %s |" % _day_of(t)
+			row += " %s | %s | %s | %d | %.1f días |" % [_day_of(sim.company_times.get("forklift", -1.0)), _day_of(sim.company_times.get("manager", -1.0)),
+				_m(sim.best_day), sim.contracts_done, float(sim.purchases_in(n_days * 10.0)["max_gap_min"]) / 10.0]
+			out.append(row)
+			if sk[0] == "Normal":
+				var prow := "| %s |" % start[0]
+				for d in [10, 20, 30, 40, 50, 60, 70, 80]:
+					if d <= sim.days.size():
+						var e: Dictionary = sim.days[d - 1]
+						prow += " %s |" % _m(float(e["sales"]) - float(e["wages"]))
+					else:
+						prow += " — |"
+				profit_rows.append(prow)
+	out.append("")
+	out.append("(El día de la finca en que pasó; \"—\" si no llegó.)")
+	out.append("")
+	out.append("## Ganancia de un día de la finca (jugador normal)")
+	out.append("")
+	out.append("| Llegada | Día 10 | Día 20 | Día 30 | Día 40 | Día 50 | Día 60 | Día 70 | Día 80 |")
+	out.append("|---|---|---|---|---|---|---|---|---|")
+	out.append_array(profit_rows)
+	out.append("")
+	return out
+
+
+func _day_of(t: float) -> String:
+	return "—" if t < 0.0 else "%d" % (int(t / 600.0) + 1)

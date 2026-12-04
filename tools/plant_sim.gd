@@ -4,6 +4,9 @@ extends RefCounted
 ## jugador sencillo que primero hace todo a mano, contrata operarios apenas puede, ayuda donde no da abasto y compra
 ## lo que más rinde (la mejora del cuello de botella, el valor de la caja o la puerta de la línea siguiente). Mide
 ## el ritmo de la primera hora y la ganancia por día (tools/plant_report.gd escribe docs/balance/TYCOON.md).
+## Fase 14: ahorra para la etapa siguiente cuando ya abrió las líneas de la suya, y compra el surtidor (cuando los
+## camiones no dan abasto), la marca, el jefe de planta y el laboratorio. Los pedidos, la subasta, los grados, los
+## subproductos y la inspección los pone el modelo como en el juego.
 
 var plant: Plant
 var balance: PlantBalance
@@ -25,6 +28,13 @@ var first_sale_time := -1.0
 var line2_time := -1.0
 ## Mayor precio pagado por una mejora antes de abrir la línea 2, en cajas de la línea 1.
 var max_boxes_before_line2 := 0.0
+## Fase 14: cuándo se compró cada etapa y se abrió cada línea, y lo de la empresa (segundos desde la llegada).
+var stage_times := {}
+var line_times := {}
+var company_times := {}
+var contracts_done := 0
+## La caja más cara vendida y el mejor día (para ver que los números no se vuelvan absurdos).
+var best_day := 0.0
 var _today := {}
 var _next_purchase_check := 0.0
 var _machine_cooldown := 0.0
@@ -34,6 +44,10 @@ func _init(start_money: float, remittance_per_day := 0.0, player_skill := 0.7) -
 	balance = GameState.plant_balance
 	plant = Plant.create(balance, GameState.lines_data)
 	plant.sold.connect(_on_sold)
+	plant.byproducts_sold.connect(func(v: float) -> void:
+		money += v
+		_today["sales"] = float(_today.get("sales", 0.0)) + v)
+	plant.contract_done.connect(func(_c: Dictionary) -> void: contracts_done += 1)
 	money = start_money
 	remittance = remittance_per_day
 	skill = player_skill
@@ -55,7 +69,8 @@ func run_days(n: int, step := 0.2) -> void:
 func _run_day(step: float) -> void:
 	day += 1
 	_today = {"day": day, "sales": 0.0, "wages": 0.0, "spent": 0.0, "boxes": 0}
-	plant.start_day()
+	# El día del juego (la finca llega hacia el día 55): la subasta, el pedido y la inspección salen de él.
+	plant.start_day(day + 55)
 	var wages := plant.daily_wages()
 	money -= wages
 	_today["wages"] = wages
@@ -71,8 +86,10 @@ func _run_day(step: float) -> void:
 		t += step
 		time += step
 	plant.end_day()
+	plant.inspection_result()
 	money += remittance
 	_today["money"] = money
+	best_day = maxf(best_day, float(_today["sales"]) - float(_today["wages"]))
 	days.append(_today.duplicate())
 
 
@@ -121,13 +138,21 @@ func _shop() -> void:
 				plant.hire(choice["line"], choice["station"])
 			"door":
 				plant.open_line(choice["line"])
+				line_times[int(choice["line"])] = time
 				if line2_time < 0.0:
 					line2_time = time
+			"stage":
+				plant.buy_stage()
+				stage_times[plant.stage] = time
+			"company":
+				plant.apply_company(choice["what"])
+				if not company_times.has(choice["what"]):
+					company_times[choice["what"]] = time
 			"trucks":
 				plant.truck_level += 1
 			_:
 				plant.apply_upgrade(choice["line"], choice["kind"])
-		if line2_time < 0.0 and str(choice["kind"]) != "hire" and str(choice["kind"]) != "door":
+		if line2_time < 0.0 and not str(choice["kind"]) in ["hire", "door", "stage", "company"]:
 			max_boxes_before_line2 = maxf(max_boxes_before_line2, float(choice["cost"]) / plant.box_profit(0))
 		log.append({"t": time, "what": choice["label"], "cost": choice["cost"]})
 
@@ -140,10 +165,16 @@ func _best_purchase() -> Dictionary:
 		for si in plant.lines[li].stations.size():
 			if plant.hire_problem(li, si) == "":
 				return {"kind": "hire", "line": li, "station": si, "cost": plant.hire_cost(li), "label": "operario L%d E%d" % [li + 1, si + 1]}
-	# 2. La puerta de la línea siguiente, si alcanza.
+	# 2. La puerta de la línea siguiente, si alcanza; si las líneas de esta etapa ya están abiertas, la etapa siguiente.
 	var door := plant.next_door()
 	if door >= 0 and money >= plant.lines[door].data.door_cost():
 		return {"kind": "door", "line": door, "cost": plant.lines[door].data.door_cost(), "label": "puerta L%d" % (door + 1)}
+	var next_stage := plant.next_stage() if door < 0 else -1
+	if next_stage > 0 and money >= plant.stage_price(next_stage):
+		return {"kind": "stage", "cost": plant.stage_price(next_stage), "label": "etapa %d" % next_stage}
+	# El jefe de planta apenas se puede (los operarios ×1,5 en todas las líneas).
+	if plant.company_problem("manager") == "" and money >= plant.company_cost("manager"):
+		return {"kind": "company", "what": "manager", "cost": plant.company_cost("manager"), "label": "jefe de planta"}
 	# 3. Lo que frena: el cuarto frío lleno (camiones o cuarto frío) o la estación más lenta.
 	var options: Array[Dictionary] = []
 	for li in plant.lines.size():
@@ -160,10 +191,20 @@ func _best_purchase() -> Dictionary:
 			if not plant.is_maxed(li, kind):
 				options.append({"kind": kind, "line": li, "cost": plant.upgrade_cost(li, kind), "label": "%s L%d" % [kind, li + 1]})
 		options.append({"kind": "value", "line": li, "cost": plant.upgrade_cost(li, "value"), "label": "valor L%d" % (li + 1)})
+	# Fase 14: el surtidor cuando los camiones no dan abasto; la marca y el laboratorio cuando se pueden.
+	var trucks_short := false
+	for li in plant.lines.size():
+		trucks_short = trucks_short or (plant.lines[li].open and (plant.cold_full(li) or plant.lines[li].cold_full_seconds > 10.0))
+	if trucks_short and plant.company_problem("forklift") == "":
+		options.append({"kind": "company", "what": "forklift", "cost": plant.company_cost("forklift"), "label": "surtidor"})
+	for what in ["brand", "packing", "automation", "cold"]:
+		if plant.company_problem(what) == "":
+			options.append({"kind": "company", "what": what, "cost": plant.company_cost(what), "label": what})
 	options.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["cost"]) < float(b["cost"]))
-	# Ahorra para la puerta si la próxima mejora cuesta más que lo que falta para abrirla.
-	if door >= 0 and not options.is_empty():
-		var missing := plant.lines[door].data.door_cost() - money
+	# Ahorra para la puerta (o la etapa) si la próxima mejora cuesta más que lo que falta para abrirla.
+	var goal := plant.lines[door].data.door_cost() if door >= 0 else (plant.stage_price(next_stage) if next_stage > 0 else -1.0)
+	if goal > 0.0 and not options.is_empty():
+		var missing := goal - money
 		if float(options[0]["cost"]) > missing:
 			return {}
 	return options[0] if not options.is_empty() else {}
