@@ -230,7 +230,7 @@ Presupuesto técnico: modelos low-poly, texturas ≤1K (atlas), máximo ~150 NPC
 ## 18. Segundo acto: la empresa de pescado en Noruega (Fases 13 a 15)
 
 > Diseño completo y números provisionales en [fases/FASE_13.md](fases/FASE_13.md); lo que sigue en
-> [FASE_14.md](fases/FASE_14.md) y [FASE_15.md](fases/FASE_15.md). Decisiones D-260 a D-280.
+> [FASE_14.md](fases/FASE_14.md) y [FASE_15.md](fases/FASE_15.md). Decisiones D-260 a D-294.
 
 - **La llegada**: con la pescadería abierta y el permiso de Noruega se ofrece la finca (*prov.* $2.000). Comprarla
   es mudarse (el viaje es de ida). La pescadería queda con un encargado que manda una remesa cada noche y se puede
@@ -248,6 +248,16 @@ Presupuesto técnico: modelos low-poly, texturas ≤1K (atlas), máximo ~150 NPC
   con muelle, complejo industrial, flota y acuicultura y exportadora. El final es "la mayor empresa de pescado de
   Noruega", con una escena de cierre y el modo infinito; se puede vender la empresa y volver a empezar desde la finca
   con socios que suben las ganancias.
+- **Las etapas de la Fase 14** (números medidos, D-284): la **nave** ($20.000: bacalao y trucha, la subasta del puerto
+  con precios que cambian cada día, pescado de primera ×2 y ejemplares trofeo ×5, el surtidor con su montacargas),
+  la **planta con muelle** ($120.000: salmón y fletán, un pedido por día con +25 % por caja y a veces el restaurante
+  con estrella ×3 por filete muy fresco, la inspección que da el sello de calidad +10 % y la marca) y el **complejo
+  industrial** ($600.000: gamba y cangrejo real, el jefe de planta con operarios ×1,5 y días que lleva él, y el
+  laboratorio de frío, empaque y automatización). Cada línea suelta subproductos (aceite, huevas, piel, harina) que se
+  venden solos cada noche. La **libreta** junta las 8 especies en sus 3 grados y las 8 máquinas (cada casilla nueva da
+  un premio). En la finca: **velocidad del juego** ×1 a ×3, **vista desde arriba** sin techos (B) e "ir a la línea".
+  Ritmo medido: la nave hacia el día 11 de la finca, la planta hacia el 30, el complejo hacia el 49 y la línea 8 hacia
+  el 56 (unas 10 horas).
 - **Tableros por línea** con cada mejora en "antes → después" (valor de la caja, velocidad de los operarios y de la
   máquina, cuarto frío) y los camiones por hora para toda la planta. Ganancia por caja ×2 en cada línea nueva.
 - **Sin** averías, energía como recurso, ganancias mientras no se juega ni nada que pida apretar más. Pago único: todo

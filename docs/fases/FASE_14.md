@@ -56,3 +56,79 @@
 - Un día delegado paga el 60 % y no tiene eventos.
 - Con la planta llena se cumple la meta de FPS en la medición.
 - Una partida de la Fase 13 carga en la 14 sin perder nada.
+
+## Lo hecho
+
+Rama `fase-14` (sale de `fase-13` con las tres rondas de revisión de la Fase 13). Decisiones nuevas: D-284 a D-294.
+
+| Paso | Estado | Qué quedó |
+|---|---|---|
+| 0 | ✅ | Base: las correcciones de la Fase 13 pasadas a esta rama; partida versión 3 con migración desde la 2 |
+| 1 | ✅ (cambió) | La nave con su lote, su portón con el precio, la ventana de compra y su edificio. En vez de la pasarela elevada: la vista desde arriba sin techos (B) e "Ir a la línea" desde la oficina (D-292) |
+| 2 | ✅ | Bacalao (secadero y saladero) y trucha (ahumadero); el tanque de subproductos de cada línea se vende solo cada noche |
+| 3 | ✅ (cambió) | La subasta del puerto (cada línea paga ±12 % según el día) y el surtidor como más capacidad del camión (D-288). La cámara fría es la investigación de frío del laboratorio |
+| 4 | ✅ (cambió) | La planta con muelle: salmón (fileteadora) y fletán (sierra); un pedido por día y el restaurante con estrella (D-289); la inspección con su sello de calidad y la marca. Sin el contrato de lo que sobra (el último camión ya se lleva todo) ni un túnel de congelado aparte |
+| 5 | ✅ | Grados de primera (×2) y ejemplar trofeo (×5) desde la nave; la libreta de 32 casillas con premio (D-293) |
+| 6 | ✅ | El complejo: gamba y cangrejo real, el jefe de planta (operarios ×1,5), el laboratorio (D-294), días delegados desde el resumen (D-290) |
+| 7 | ✅ | Velocidad del juego en la oficina (D-291), vista desde arriba sin techos (D-287), "Ir a la línea"; la finca llena dentro del límite de dibujo (D-285) y en la Prueba de rendimiento (D-286) |
+| 8 | ✅ | Misiones 48 a 59 (con "Ojo de pescador") y logros 21 a 24; el simulador y el robot con las etapas; números medidos (D-284) |
+| 9 | ✅ | Capturas, documentos y revisión independiente (abajo) |
+
+### Números medidos (simulador, `docs/balance/TYCOON.md`)
+- Etapas: la nave $20.000, la planta con muelle $120.000 y el complejo $600.000. Puertas desde la línea 3: 800 cajas
+  de su línea la primera de cada etapa (bacalao $19.200, salmón $76.800, gamba $307.200) y 1.500 la segunda (trucha
+  $72.000, fletán $288.000, cangrejo $1.152.000).
+- Con cualquier llegada y jugador: la nave el día 11 o 12 de la finca, la planta el 29 o 30, el complejo del 48 al
+  50 y la línea 8 el 55 o 56 (unas 9 horas y media). La espera más larga ahorrando para una puerta o una etapa es de
+  1,9 a 2 días (unos 20 minutos; siempre hay una mejora para comprar si el jugador prefiere no ahorrar).
+- Ganancia de un día (llegada típica): $13.600 el día 10, $36.400 el 20, $85.400 el 30, $251.000 el 40, $849.000 el 50
+  y $3,6 millones el 60; el mejor día de los 80 ronda los $5,3 millones (millones, como dice la meta, solo con las
+  ocho líneas).
+- Antes de medir (los números del plan) la línea 8 llegaba el día 21 con $6 millones por día.
+
+### Rendimiento (la finca llena: 8 líneas, 32 operarios, un minuto andando; `tests/medir_finca.tscn`)
+| Vista | Llamadas de dibujo antes | Después |
+|---|---|---|
+| Galpón | 405 | 238 |
+| Nave | 243 | 163 |
+| Planta con muelle | 701 | 416 |
+| Complejo | 476 | 265 |
+| Patio de carga | 713 | 423 |
+| Desde afuera | 660 | 425 |
+
+Todas dentro del límite de 450 (D-094, D-120). Los FPS se miden en el PC de cada uno con la Prueba de rendimiento,
+que ahora tiene la finca llena como sexto recorrido (en el servidor no hay tarjeta de video).
+
+### Pruebas
+- `tests/fase14_tests.gd` (batería `fase14`): las líneas y las etapas, los grados y la subasta, los subproductos, los
+  pedidos y la inspección, el surtidor, el jefe, la marca y el laboratorio, el día delegado, la libreta, la partida
+  versión 3 (con migración desde la 2 y datos dañados), la escena con los edificios, los menús en la Steam Deck al
+  120 y 140 % en los dos idiomas, la finca llena (MultiMesh, sin sombras bajo techo, letreros que se apagan lejos) y
+  lo que mostraron las capturas (techos en la vista desde arriba, nombres de las etapas, el jefe contratado, "1 cajas").
+- Robot (`docs/balance/TYCOON_ROBOT.md`), sin errores en los tres casos: desde el final del primer acto (la primera
+  caja a los 6 s, la línea 2 a los 22 min), desde la nave (la compra a los 15 min y abre la línea 3) y desde el
+  complejo (las ocho líneas, el jefe, un día delegado, cuatro pedidos y la libreta completa), con la partida guardada,
+  cargada y comparada cada noche.
+- Baterías en verde: todas juntas 3.502 OK y 0 fallos; `fase14` 1.492 OK, `fase13` 1.582 OK y `graficos` 1.625 OK
+  (con el sexto recorrido de la Prueba de rendimiento).
+
+### Capturas (`docs/fases/fase14/`)
+1. Los lotes de las etapas desde afuera. 2. El portón de la nave. 3. La ventana de comprar la nave. 4. La nave por
+dentro (bacalao y trucha). 5. La planta con muelle (salmón y fletán). 6. El complejo (gamba y cangrejo). 7. El patio
+con todo. 8. La vista desde arriba sin techos. 9 y 10. La oficina con la empresa grande. 11. La libreta. 12. El
+resumen de la noche con subproductos, pedido, libreta y el botón para el jefe de planta.
+
+### Pruebas para el dueño
+- **Todo de una vez**: modo moderador → La finca → con todo desbloqueado. Están las cuatro etapas y las ocho líneas.
+  B muestra la planta desde arriba; Tab abre la oficina (las líneas con "Ir a la línea", la subasta y el pedido de
+  hoy, la empresa grande, la velocidad ×1 a ×3 y la libreta). Al terminar el día, el resumen tiene el botón "Que el
+  jefe de planta lleve mañana".
+- **Desde el principio**: modo moderador → La finca sin desbloquear, o una partida que llegue a la finca: comprar la
+  nave en su portón (detrás del galpón) cuando estén abiertas las dos primeras líneas.
+
+### Pendiente
+- Medir los FPS de la finca llena en el PC mínimo y en la Steam Deck con la Prueba de rendimiento (D-279).
+- El arte final de las máquinas, el surtidor caminando con su montacargas y los sonidos propios de cada máquina
+  (Fase 15).
+- La marca hoy sube el precio; "más camiones" del plan quedó en el surtidor. Un túnel de congelado como máquina
+  aparte no se hizo (el frío lo dan el cuarto frío y la investigación de frío).

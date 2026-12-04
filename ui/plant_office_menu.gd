@@ -146,7 +146,8 @@ func _company_section(p: Plant) -> void:
 		var row := _row(item[1])
 		var problem := p.company_problem(what)
 		if problem != "":
-			var l := make_label(tr(problem), 300, false)
+			# El jefe de planta ya contratado dice eso (no "Ya tiene operario", que es de las estaciones).
+			var l := make_label(tr("OFFICE_MANAGER_HIRED" if problem == "PLANT_ALREADY_HIRED" else problem), 300, false)
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			row.add_child(l)
 			continue

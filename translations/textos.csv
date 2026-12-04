@@ -1229,7 +1229,7 @@ DOOR_TEXT,"Su máquina: %s. Cada caja deja %s, el doble que la línea anterior. 
 DOOR_OPEN,Abrir · %s,Open · %s
 OFFICE_TITLE,La empresa,The company
 OFFICE_LINES,Líneas,Lines
-OFFICE_LINE_ROW,%s: %d cajas hoy · %s por caja · %d operarios,%s: %d boxes today · %s per box · %d workers
+OFFICE_LINE_ROW,%s · cajas hoy: %d · %s por caja · operarios: %d,%s · boxes today: %d · %s per box · workers: %d
 OFFICE_LINE_CLOSED,%s: cerrada (puerta: %s),%s: closed (door: %s)
 OFFICE_TRUCKS,Camiones: %s cada viaje de %d cajas,Trucks: %s per trip of %d boxes
 OFFICE_SHOPS,Pescaderías en Colombia,Fish shops in Colombia
@@ -1238,7 +1238,7 @@ OFFICE_SELL,Vender · %s,Sell · %s
 OFFICE_SELL_CONFIRM,¿Vender %s por %s? Su remesa se termina.,Sell %s for %s? Its nightly money stops.
 OFFICE_SOLD,Vendió %s por %s,You sold %s for %s
 OFFICE_NO_SHOPS,Ya no tiene pescaderías en Colombia.,You no longer have fish shops in Colombia.
-SUMMARY_PLANT_LINE,"%s: %d cajas hechas, %d vendidas: %s","%s: %d boxes made, %d sold: %s"
+SUMMARY_PLANT_LINE,"%s · cajas hechas: %d, vendidas: %d · %s","%s · boxes made: %d, sold: %d · %s"
 SUMMARY_PLANT_SLOW,   Lo que más la frenó: %s,   What slowed it most: %s
 SUMMARY_PLANT_SLOW_NO_OPERATOR,"   Lo que más la frenó: %s, que no tiene operario","   What slowed it most: %s, which has no worker"
 SUMMARY_PLANT_SLOW_COLD,   Lo que más la frenó: el cuarto frío lleno (mejore el cuarto frío o los camiones),   What slowed it most: the cold room was full (upgrade the cold room or the trucks)
@@ -1357,7 +1357,7 @@ STAGE_TEXT_2,"Una nave detrás del galpón para dos líneas más: el bacalao sec
 STAGE_TEXT_3,"Una planta con muelle para el salmón y el fletán. Llegan los pedidos de supermercados y restaurantes (y del restaurante con estrella), la inspección que da el sello de calidad y la marca de la empresa.","A plant with a dock for salmon and halibut. Orders from supermarkets and restaurants arrive (and from the starred restaurant), plus the inspection that gives the quality seal and the company brand."
 STAGE_TEXT_4,El complejo industrial para la gamba nórdica y el cangrejo real. Trae al jefe de planta (operarios más rápidos y días que lleva él) y el laboratorio.,The industrial complex for northern shrimp and king crab. It brings the plant manager (faster workers and days he runs) and the lab.
 STAGE_BUY,Comprar · %s,Buy · %s
-STAGE_BOUGHT,¡%s es suya!,%s is yours!
+STAGE_BOUGHT,¡Compró %s!,You bought %s!
 PLANT_CONTRACT_DONE,¡Pedido cumplido! Esas cajas pagaron un 25 %% más,Order complete! Those boxes paid 25 %% more
 PLANT_CONTRACT_DONE_STAR,¡El restaurante con estrella recibió su salmón! Esas cajas pagaron el triple,The starred restaurant got its salmon! Those boxes paid triple
 PLANT_NOTEBOOK_NEW,Libreta: %s (premio %s),Notebook: %s (reward %s)
@@ -1434,3 +1434,6 @@ ACH_NOTEBOOK_DESC,Llene todas las casillas de la libreta.,Fill every entry in th
 LOCAL_FROM_FINCA,Desde la finca en Noruega no se compran locales en Colombia,You can't buy places in Colombia from the farm in Norway
 FINCA_CONFIRM_AGAIN,¿Está seguro? Pulse otra vez para comprar la finca y mudarse.,Are you sure? Press again to buy the farm and move.
 PERF_PLACE_FINCA,La finca con las ocho líneas,The farm with all eight lines
+OFFICE_MANAGER_HIRED,Ya trabaja con usted,Already working for you
+MISSION_PLANT_SEAL,Ojo de pescador,A fisherman's eye
+MISSION_PLANT_SEAL_DESC,Pase una inspección con la frescura alta y gane el sello de calidad,Pass an inspection with high freshness and earn the quality seal

@@ -47,7 +47,9 @@ func refresh() -> void:
 		_grid.remove_child(child)
 		child.queue_free()
 	for header in ["", "GRADE_NORMAL", "GRADE_PRIME", "GRADE_TROPHY", "NOTEBOOK_MACHINE_COL"]:
-		var h := make_label(header)
+		# Los encabezados con mayúscula (los grados van en minúscula en medio de una frase).
+		var text := tr(header) if header != "" else ""
+		var h := make_label(text.substr(0, 1).to_upper() + text.substr(1), 0, false)
 		h.modulate = UIStyle.COLOR_HIGHLIGHT
 		h.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
 		_grid.add_child(h)

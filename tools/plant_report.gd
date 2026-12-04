@@ -129,13 +129,17 @@ func _stages_report(n_days: int, only_typical := false) -> PackedStringArray:
 	out.append("")
 	out.append("Etapas: la nave %s, la planta con muelle %s y el complejo %s. Surtidor %s, jefe de planta %s, marca desde %s,"
 		% [_m(bal.stage_prices[1]), _m(bal.stage_prices[2]), _m(bal.stage_prices[3]), _m(bal.forklift_hire), _m(bal.manager_hire), _m(bal.brand_base)])
-	out.append("laboratorio desde %s. Puertas: 200 cajas de su línea (bacalao %s, trucha %s, salmón %s, fletán %s, gamba %s y cangrejo %s)."
-		% [_m(bal.research_base), _m(GameState.lines_data[2].door_cost()), _m(GameState.lines_data[3].door_cost()), _m(GameState.lines_data[4].door_cost()),
+	out.append("laboratorio desde %s. Puertas desde la línea 3: la primera línea de cada etapa %d cajas de su línea y la segunda %d"
+		% [_m(bal.research_base), GameState.lines_data[2].door_boxes, GameState.lines_data[3].door_boxes])
+	out.append("(bacalao %s, trucha %s, salmón %s, fletán %s, gamba %s y cangrejo %s)."
+		% [_m(GameState.lines_data[2].door_cost()), _m(GameState.lines_data[3].door_cost()), _m(GameState.lines_data[4].door_cost()),
 			_m(GameState.lines_data[5].door_cost()), _m(GameState.lines_data[6].door_cost()), _m(GameState.lines_data[7].door_cost())])
 	out.append("")
-	out.append("Metas (D-284): la nave hacia los días 8 a 14 de la finca (1,5 a 2,5 horas), la planta con muelle hacia los 18 a")
-	out.append("28, el complejo hacia los 32 a 45 y la línea 8 antes del día 60 (unas 10 horas de segundo acto, como el primero);")
-	out.append("ninguna espera de más de un día y medio sin algo que comprar; y el mejor día, de millones como mucho.")
+	out.append("Metas (D-284): la nave hacia los días 10 a 14 de la finca, la planta con muelle hacia los 25 a 32, el complejo")
+	out.append("hacia los 45 a 52 y la línea 8 hacia los 55 a 60 (unas 10 horas de segundo acto, como el primero); ninguna espera")
+	out.append("de más de dos días (20 minutos) ahorrando para una puerta o una etapa; y el mejor día, de millones como mucho.")
+	out.append("Las esperas largas son del jugador simulado, que prefiere ahorrar cuando la mejora más barata cuesta más de lo")
+	out.append("que le falta: siempre hay una mejora para comprar.")
 	out.append("")
 	out.append("| Llegada | Jugador | L2 | Nave | L3 | L4 | Planta | L5 | L6 | Complejo | L7 | L8 | Surtidor | Jefe | Mejor día | Pedidos | Mayor espera |")
 	out.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")

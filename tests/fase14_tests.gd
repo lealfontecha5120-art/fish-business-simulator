@@ -21,6 +21,7 @@ func run() -> void:
 	_test_save_v3()
 	await _test_scene_stages()
 	await _test_menus_fit()
+	await _test_full_plant_and_captures()
 
 
 func _plant() -> Plant:
@@ -400,3 +401,86 @@ func _expect_fits(node: Node, what: String, cut: Array[String]) -> void:
 		cut.append("%s: no se abrió" % what)
 	if node is GameMenu:
 		(node as GameMenu).close()
+
+
+## La finca llena (rendimiento) y lo que mostraron las capturas: las bandejas van en MultiMesh, las piezas de las
+## líneas no hacen sombra del sol (están bajo techo), los letreros chicos se apagan lejos; la vista desde arriba no
+## dibuja los techos; los nombres de las etapas en medio de una frase van con minúscula; el jefe de planta contratado
+## dice eso y no "Ya tiene operario"; y las cajas del resumen y de la oficina no dicen "1 cajas".
+func _test_full_plant_and_captures() -> void:
+	print("-- Fase 14: la finca llena y las capturas")
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.quick_test = true
+	var site: PlantSite = load(PerformanceTest.prepare_full_finca()).instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	for i in 5:
+		await get_tree().process_frame
+	var p := GameState.plant
+	check(p.open_lines() == 8 and p.operators_total() == 32 and site.line_views.all(func(v: PlantLineView) -> bool: return v.visible),
+		"la finca llena de la Prueba de rendimiento tiene las ocho líneas abiertas con sus 32 operarios")
+	var trays := 0
+	var tray_nodes := 0
+	var shadows := 0
+	var far_signs := true
+	for v: PlantLineView in site.line_views:
+		trays += v.trays_drawn()
+		tray_nodes += v.find_children("Tray", "MeshInstance3D", true, false).size()
+		for n in v.find_children("*", "GeometryInstance3D", true, false):
+			var gi := n as GeometryInstance3D
+			if gi.is_visible_in_tree() and gi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+				shadows += 1
+		for l: Label3D in v.station_status + v.station_names:
+			far_signs = far_signs and l.visibility_range_end > 0.0 and l.visibility_range_end <= 30.0
+	check(trays > 40 and tray_nodes == 0, "las bandejas de las ocho bandas se dibujan con MultiMesh (%d bandejas, sin un nodo por bandeja)" % trays)
+	check(shadows == 0, "bajo los techos, las piezas de las líneas no hacen sombra del sol (%d la hacen)" % shadows)
+	check(far_signs, "los letreros chicos de las estaciones se apagan lejos")
+	# La vista desde arriba no dibuja los techos; la cámara del jugador sí.
+	site.toggle_top_view()
+	await get_tree().process_frame
+	var roofs := site.find_children("Roof*", "GreyboxBlock", true, false)
+	var roofs_hidden := not roofs.is_empty() and roofs.all(func(r: Node) -> bool:
+		return (r as GreyboxBlock).get_mesh_instance().layers == FincaBuilder.ROOF_LAYER)
+	check(site.top_view and roofs_hidden and not (site.top_camera.cull_mask & FincaBuilder.ROOF_LAYER)
+		and (site.player.get_active_camera().cull_mask & FincaBuilder.ROOF_LAYER) != 0,
+		"desde arriba no se dibujan los techos (%d) y se ven las líneas; en primera persona sí" % roofs.size())
+	site.toggle_top_view()
+	# El jefe de planta contratado y los nombres de las etapas.
+	p.manager = true
+	site.open_menu("office")
+	await get_tree().process_frame
+	var office_text := ""
+	for l in site.menus["office"].find_children("*", "Label", true, false):
+		office_text += (l as Label).text + "\n"
+	check(office_text.contains(tr("OFFICE_MANAGER_HIRED")) and not office_text.contains(tr("PLANT_ALREADY_HIRED")),
+		"con el jefe de planta contratado, la oficina dice \"%s\"" % tr("OFFICE_MANAGER_HIRED"))
+	site.menus["office"].close()
+	get_tree().paused = false
+	site.queue_free()
+	await get_tree().process_frame
+	var names: Array[String] = []
+	for loc in ["es", "en"]:
+		TranslationServer.set_locale(loc)
+		names.append(tr("STAGE_TITLE") % FincaBuilder.stage_name(2, true))
+		names.append(tr("STAGE_BOUGHT") % FincaBuilder.stage_name(4, true))
+	TranslationServer.set_locale("es")
+	check(names == ["Comprar la nave", "¡Compró el complejo industrial!", "Buy the processing hall", "You bought the industrial complex!"],
+		"los nombres de las etapas en medio de una frase van con minúscula y sin errores de género %s" % [names])
+	# "Ojo de pescador" (estaba en el plan): pasar la inspección da el sello y cumple la misión.
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.enter_plant_directly()
+	GameState.start_day()
+	var gp := GameState.plant
+	gp.stage = 3
+	gp.inspection_today = true
+	var fresh_box: Array[Dictionary] = [{"base": 6.0, "fresh": 100.0, "line": 0}]
+	gp._sell(fresh_box)
+	GameState.end_day()
+	check(GameState.stats.get("plant_inspection") == "pass" and int(GameState.lifetime.get("plant_seals", 0)) == 1
+		and GameState.missions_done.has("plant_seal") and gp.seal_days > 0, "pasar la inspección da el sello de calidad y cumple \"Ojo de pescador\"")
+	var one_box := tr("SUMMARY_PLANT_LINE") % ["Línea 1", 1, 1, "$6.00"] + tr("OFFICE_LINE_ROW") % ["Línea 1", 1, "$6.00", 1]
+	check(not one_box.contains("1 cajas") and not one_box.contains("1 operarios"), "con una sola caja no dice \"1 cajas\" (%s)" % one_box)
+	GameState.new_game()

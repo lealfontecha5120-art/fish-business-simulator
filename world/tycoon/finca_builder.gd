@@ -77,6 +77,14 @@ const BOUNDS := Rect2(-52.0, -46.0, 92.0, 74.0)
 ## la nave detrás del galpón, la planta con muelle a su izquierda y el complejo detrás de la planta.
 const STAGE_RECTS := {2: Rect2(-13.0, -40.0, 26.0, 22.0), 3: Rect2(-47.0, -12.0, 30.0, 18.0), 4: Rect2(-47.0, -40.0, 30.0, 22.0)}
 const STAGE_NAMES := {2: "STAGE_NAVE", 3: "STAGE_PLANTA", 4: "STAGE_COMPLEJO"}
+## Capa de dibujo de los techos: la vista desde arriba no la dibuja (así se ven las líneas por dentro).
+const ROOF_LAYER := 1 << 19
+
+
+## El nombre de una etapa en el idioma de ahora; en medio de una frase, con minúscula ("Comprar la nave").
+static func stage_name(st: int, mid_sentence := false) -> String:
+	var n := TranslationServer.translate(STAGE_NAMES.get(st, "STAGE_NAVE"))
+	return n.substr(0, 1).to_lower() + n.substr(1) if mid_sentence else n
 
 
 static func _bounds(root: Node3D) -> StaticBody3D:

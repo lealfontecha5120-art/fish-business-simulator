@@ -321,6 +321,9 @@ func end_day() -> void:
 		plant.end_day()
 		# Fase 14: la inspección de hoy (si vino) y su sello de calidad.
 		stats["plant_inspection"] = plant.inspection_result()
+		# Misión "Ojo de pescador": cuántas veces pasó la inspección (y ganó el sello de calidad).
+		if stats["plant_inspection"] == "pass":
+			lifetime["plant_seals"] = int(lifetime.get("plant_seals", 0)) + 1
 		var remittance := total_remittance()
 		if remittance > 0.0:
 			earn(remittance, "remittance")

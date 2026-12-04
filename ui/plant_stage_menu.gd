@@ -52,16 +52,16 @@ func refresh() -> void:
 	var p := GameState.plant
 	if p == null:
 		return
-	var stage_name := tr(FincaBuilder.STAGE_NAMES.get(stage, "STAGE_NAVE"))
-	_title.text = tr("STAGE_TITLE") % stage_name
+	var stage_name := FincaBuilder.stage_name(stage)
+	_title.text = tr("STAGE_TITLE") % FincaBuilder.stage_name(stage, true)
 	_text.text = tr("STAGE_TEXT_%d" % stage)
 	var price := p.stage_price(stage)
 	_buy.text = tr("STAGE_BUY") % GameState.format_money(price)
 	_buy.disabled = p.next_stage() != stage or not GameState.can_afford(price)
 	if p.stage >= stage:
-		_message.text = tr("STAGE_BOUGHT") % stage_name
+		_message.text = tr("STAGE_BOUGHT") % FincaBuilder.stage_name(stage, true)
 	elif p.next_stage() != stage:
-		_message.text = tr("PLANT_PROMPT_STAGE_LATER") % [stage_name, tr(FincaBuilder.STAGE_NAMES.get(p.stage + 1, "STAGE_NAVE"))]
+		_message.text = tr("PLANT_PROMPT_STAGE_LATER") % [stage_name, FincaBuilder.stage_name(p.stage + 1, true)]
 	elif not GameState.can_afford(price):
 		_message.text = tr("BOARD_MISSING") % [_buy.text, GameState.format_money(price - GameState.money)]
 	_first_focus = _buy if not _buy.disabled else (find_child("Back", true, false) as Control)
@@ -72,7 +72,7 @@ func _on_buy() -> void:
 		Audio.play("fanfare", -3.0)
 		var site := get_tree().get_first_node_in_group("menu_host")
 		if site and site.get("hud"):
-			site.hud.show_toast(tr("STAGE_BOUGHT") % tr(FincaBuilder.STAGE_NAMES.get(stage, "STAGE_NAVE")), 4.0, true)
+			site.hud.show_toast(tr("STAGE_BOUGHT") % FincaBuilder.stage_name(stage, true), 4.0, true)
 		close()
 	else:
 		refresh()

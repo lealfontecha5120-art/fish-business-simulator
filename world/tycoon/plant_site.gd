@@ -120,6 +120,8 @@ func _prepare_day() -> void:
 
 
 func _on_day_started() -> void:
+	# El día empieza en primera persona aunque el anterior terminara mirando desde arriba.
+	_set_top_view(false)
 	var p := GameState.plant
 	if p.boxes_made_total() == 0:
 		# El primer día en la finca (o hasta la primera caja): qué es esto y qué hacer.
@@ -174,6 +176,12 @@ func _set_top_view(on: bool) -> void:
 		add_child(top_camera)
 		top_camera.fov = 60.0
 	if on:
+		# Sin los techos: desde arriba se ven las líneas por dentro (revisión de las capturas de la Fase 14).
+		for roof in find_children("Roof*", "GreyboxBlock", true, false):
+			var mi := (roof as GreyboxBlock).get_mesh_instance()
+			if mi:
+				mi.layers = FincaBuilder.ROOF_LAYER
+		top_camera.cull_mask = 0xFFFFF & ~FincaBuilder.ROOF_LAYER
 		top_camera.global_position = Vector3(-14.0, 48.0, 12.0)
 		top_camera.look_at(Vector3(-14.0, 0.0, -14.0), Vector3.FORWARD)
 		top_camera.current = true
@@ -271,8 +279,8 @@ func _gate_text(st: int) -> String:
 	var label := (stage_gates[st] as PlantSpot).get_node("Label") as Label3D
 	label.text = "%s · %s" % [tr(FincaBuilder.STAGE_NAMES[st]), GameState.format_money(p.stage_price(st))]
 	if p.stage + 1 != st:
-		return tr("PLANT_PROMPT_STAGE_LATER") % [tr(FincaBuilder.STAGE_NAMES[st]), tr(FincaBuilder.STAGE_NAMES[p.stage + 1])]
-	return tr("PLANT_PROMPT_STAGE") % [tr(FincaBuilder.STAGE_NAMES[st]), GameState.format_money(p.stage_price(st))]
+		return tr("PLANT_PROMPT_STAGE_LATER") % [FincaBuilder.stage_name(st), FincaBuilder.stage_name(p.stage + 1, true)]
+	return tr("PLANT_PROMPT_STAGE") % [FincaBuilder.stage_name(st, true), GameState.format_money(p.stage_price(st))]
 
 
 func open_stage(st: int) -> void:
@@ -451,7 +459,7 @@ func _objective() -> Dictionary:
 	var door := p.next_door()
 	var next_stage := p.next_stage()
 	if door < 0 and next_stage > 0 and stage_gates.has(next_stage):
-		var stage_name := tr(FincaBuilder.STAGE_NAMES[next_stage])
+		var stage_name := FincaBuilder.stage_name(next_stage, true)
 		if GameState.can_afford(p.stage_price(next_stage)):
 			return {"text": tr("OBJ_PLANT_STAGE") % [stage_name, GameState.format_money(p.stage_price(next_stage))], "target": stage_gates[next_stage]}
 		return {"text": tr("OBJ_PLANT_SAVE_STAGE") % [GameState.format_money(p.stage_price(next_stage)), stage_name], "target": null}

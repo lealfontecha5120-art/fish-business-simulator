@@ -1,25 +1,30 @@
-# Robot del tycoon (Fase 13)
+# Robot del tycoon (Fases 13 y 14)
 
-Generado por `tests/bot_tycoon.tscn`: llega desde la pescadería con el permiso de Noruega, compra la finca
-en el resumen de la noche y juega 6 días en la finca, en las escenas de verdad (ver el encabezado del
-script). Llega con $396.00 después de comprar la finca, con la remesa de la pescadería cada noche.
+Generado por `tests/bot_tycoon.tscn` en las escenas de verdad, a velocidad ×8. Cada noche guarda la partida, la
+vuelve a cargar (como cerrar y abrir el juego) y compara la finca (día, plata, líneas, operarios, mejoras, cajas,
+etapa, libreta, surtidor, jefe de planta, marca y laboratorio). Con un cuarto argumento empieza en la finca como la
+deja el simulador después de esos días (el mismo modelo) y sigue jugando en la escena: compra etapas, el surtidor,
+la marca, el jefe de planta y el laboratorio, cumple pedidos y deja un día en manos del jefe desde el resumen.
+Al empezar desde el simulador, las misiones de antes se cumplen todas juntas en el primer momento (por eso la
+ganancia del segundo día del último caso incluye muchos premios).
+
+## Desde el final del primer acto (compra la finca y juega 3 días)
+
+`godot --headless --path . res://tests/bot_tycoon.tscn -- 3 informe.md 8`
 
 - Primera caja: 6 s de juego en la finca.
-- La línea 2: a los 23 min.
-- Compras en la primera hora: 84.
-- Mayor rato sin comprar en la primera hora: 6.1 min.
+- La línea 2: a los 22 min.
+- Compras en la primera hora: 62.
+- Mayor rato sin comprar en la primera hora: 5.4 min.
 - Errores: ninguno.
 
 | Día en la finca | Cajas | Pagaron los camiones | Ganancia del día | Plata | Líneas | Operarios |
 |---|---|---|---|---|---|---|
-| 1 | 93 | $1883.85 | $2095.89 | $707.10 | 1 | 4 |
-| 2 | 138 | $3681.15 | $4734.94 | $1670.47 | 1 | 4 |
-| 3 | 195 | $6262.80 | $8669.09 | $562.64 | 2 | 8 |
-| 4 | 258 | $9461.25 | $9525.04 | $1951.40 | 2 | 8 |
-| 5 | 277 | $11235.00 | $11298.79 | $2831.54 | 2 | 8 |
-| 6 | 287 | $12720.00 | $17276.79 | $737.87 | 2 | 8 |
+| 1 | 93 | $1912.65 | $2144.69 | $310.20 | 1 | 4 |
+| 2 | 142 | $3781.35 | $4849.14 | $1809.47 | 1 | 4 |
+| 3 | 214 | $7249.05 | $10005.34 | $851.20 | 2 | 8 |
 
-## Lo que pasó
+### Lo que pasó
 
 - 0:00 Logro: Cinco estrellas
 - 0:00 Logro: Manos a la obra
@@ -35,15 +40,13 @@ script). Llega con $396.00 después de comprar la finca, con la remesa de la pes
 - 0:09 Misión: La primera caja
 - 1:54 Misión: Equipo completo
 - 1:54 Logro: Dueño de la banda
-- 2:39 Misión: La planta en marcha
-- 10:51 Misión: Cien cajas
-- 22:30 Misión: La segunda línea
-- 22:30 Logro: Dos líneas
-- 24:02 Misión: Dos líneas en marcha
-- 51:44 Misión: Mil cajas
-- 51:44 Logro: Mil cajas
+- 1:54 Misión: La planta en marcha
+- 10:48 Misión: Cien cajas
+- 21:42 Misión: La segunda línea
+- 21:42 Logro: Dos líneas
+- 22:26 Misión: Dos líneas en marcha
 
-## Compras de la primera hora
+### Compras de la primera hora
 
 - 0:00 value L1
 - 0:00 value L1
@@ -59,73 +62,293 @@ script). Llega con $396.00 después de comprar la finca, con la remesa de la pes
 - 1:54 machine L1
 - 1:54 operators L1
 - 1:54 machine L1
-- 2:39 operators L1
+- 1:54 operators L1
+- 1:54 machine L1
 - 2:39 machine L1
-- 3:24 machine L1
 - 3:24 operators L1
 - 4:09 value L1
-- 5:45 value L1
+- 4:55 value L1
 - 6:30 machine L1
-- 7:15 operators L1
-- 8:46 value L1
-- 10:01 machine L1
+- 6:30 operators L1
+- 8:01 value L1
+- 9:36 machine L1
 - 10:01 operators L1
-- 10:55 value L1
-- 10:55 value L1
-- 13:15 machine L1
-- 16:25 value L1
-- 22:30 puerta L2
-- 22:30 value L2
-- 22:30 value L2
-- 22:30 value L2
-- 22:30 value L2
-- 22:30 value L2
-- 22:30 value L2
-- 22:30 value L2
-- 22:30 value L2
-- 22:30 value L2
-- 22:34 operario L2 Recepción y pesaje
-- 23:18 operario L2 Eviscerado
-- 23:18 operario L2 Fileteado
-- 24:02 operario L2 Empaque y carga
-- 24:02 machine L2
-- 24:02 operators L2
-- 24:02 machine L2
-- 24:02 machine L2
-- 24:02 operators L2
-- 24:02 machine L2
-- 24:02 operators L2
-- 24:02 machine L2
-- 24:02 operators L2
-- 24:46 value L2
-- 25:06 cold L1
-- 25:30 trucks L1
-- 25:30 cold L1
-- 25:30 trucks L1
-- 25:30 cold L1
-- 25:30 trucks L1
-- 25:30 cold L1
-- 26:14 cold L1
-- 26:14 trucks L1
-- 26:38 cold L1
-- 26:54 trucks L1
-- 27:14 cold L1
-- 27:46 trucks L1
-- 28:34 cold L1
-- 29:38 machine L2
-- 30:42 value L2
-- 32:22 value L2
-- 34:02 value L1
-- 35:46 machine L1
-- 36:19 operators L1
-- 37:58 machine L2
-- 38:31 operators L2
-- 40:23 value L2
-- 42:31 value L1
-- 45:08 value L2
-- 47:49 value L1
-- 50:30 machine L2
-- 51:24 operators L2
-- 51:45 value L2
-- 54:51 value L1
-- 59:36 value L2
+- 10:38 cold L1
+- 10:50 value L1
+- 10:50 value L1
+- 13:11 machine L1
+- 16:21 value L1
+- 21:42 puerta L2
+- 21:42 value L2
+- 21:42 value L2
+- 21:42 value L2
+- 21:42 value L2
+- 21:42 value L2
+- 21:42 value L2
+- 21:42 value L2
+- 21:42 value L2
+- 21:42 value L2
+- 21:46 operario L2 Recepción y pesaje
+- 22:26 operario L2 Eviscerado
+- 22:26 operario L2 Fileteado
+- 22:26 operario L2 Empaque y carga
+- 22:26 machine L2
+- 22:26 operators L2
+- 22:26 machine L2
+- 22:26 machine L2
+- 22:26 operators L2
+- 22:26 machine L2
+- 22:26 operators L2
+- 22:30 machine L2
+- 22:30 operators L2
+- 23:42 trucks L1
+- 23:42 cold L1
+- 23:50 trucks L1
+- 23:50 cold L1
+- 23:58 value L2
+- 25:10 machine L2
+- 26:02 value L2
+- 27:50 value L2
+- 29:34 value L1
+
+## Desde la nave (empieza después de 9 días del simulador y juega 3 días)
+
+`godot --headless --path . res://tests/bot_tycoon.tscn -- 3 informe.md 8 9`
+
+- Primera caja: 0 s de juego en la finca.
+- Etapas compradas en la escena: la 2 a los 15 min.
+- Al terminar: etapa 2, 3 líneas abiertas, 12 operarios, surtidor no, jefe de planta no, marca nivel 0, laboratorio { "cold": 0, "packing": 0, "automation": 0 }.
+- Pedidos cumplidos: 0; casillas de la libreta: 12 de 32; días en manos del jefe: 0.
+- Compras en la primera hora: 42.
+- Mayor rato sin comprar en la primera hora: 13.9 min.
+- Errores: ninguno.
+
+| Día en la finca | Cajas | Pagaron los camiones | Ganancia del día | Plata | Líneas | Operarios |
+|---|---|---|---|---|---|---|
+| 1 | 288 | $14238.15 | $14576.15 | $13396.45 | 2 | 8 |
+| 2 | 309 | $17537.25 | $70868.85 | $1833.33 | 3 | 12 |
+| 3 | 412 | $30590.45 | $41428.10 | $16394.48 | 3 | 12 |
+
+### Lo que pasó
+
+- Empieza después de 9 días del simulador: etapa 1, 2 líneas abiertas, 8 operarios y $8454.27
+- 0:00 Primera caja
+- 0:04 Misión: Una nueva vida
+- 0:04 Misión: La primera caja
+- 0:04 Misión: La segunda línea
+- 0:04 Logro: Vikingo
+- 0:04 Logro: Nueva vida en Noruega
+- 0:04 Logro: Dos líneas
+- 3:47 Misión: Cien cajas
+- 7:57 Logro: Empresario del mar
+- 9:59 Logro: Día de récord
+- 14:50 Misión: La nave
+- 14:50 Compra la etapa 2 (La nave)
+- 17:20 Misión: Un ejemplar trofeo
+- 17:20 Logro: Ejemplar trofeo
+- 17:22 Misión: Bacalao de Lofoten
+- 17:26 Misión: Manos a la banda
+- 17:26 Misión: Dos líneas en marcha
+- 17:26 Misión: La planta en marcha
+- 17:58 Misión: Equipo completo
+- 17:58 Logro: Dueño de la banda
+- 29:59 Misión: Mil cajas
+- 29:59 Logro: Mil cajas
+
+### Compras de la primera hora
+
+- 0:53 value L1
+- 14:50 etapa 2
+- 17:22 puerta L3
+- 17:22 value L3
+- 17:22 value L3
+- 17:22 value L3
+- 17:22 value L3
+- 17:22 value L3
+- 17:22 value L3
+- 17:22 value L3
+- 17:22 value L3
+- 17:22 value L3
+- 17:26 operario L3 Recepción y pesaje
+- 17:26 value L3
+- 17:26 value L3
+- 17:26 value L3
+- 17:26 value L3
+- 17:26 value L3
+- 17:26 value L3
+- 17:30 operario L3 Eviscerado
+- 17:30 operario L3 Abierto en mariposa
+- 17:58 operario L3 Empaque y carga
+- 17:58 machine L3
+- 17:58 machine L3
+- 17:58 operators L3
+- 17:58 machine L3
+- 17:58 operators L3
+- 17:58 machine L3
+- 17:58 machine L3
+- 17:58 operators L3
+- 17:58 machine L3
+- 18:02 operators L3
+- 18:02 machine L3
+- 19:22 trucks L1
+- 19:22 cold L1
+- 19:42 cold L1
+- 19:46 machine L3
+- 19:58 trucks L1
+- 19:58 cold L1
+- 20:02 operators L3
+- 24:18 value L3
+- 28:26 value L2
+
+## Desde el complejo (empieza después de 46 días del simulador y juega 4 días)
+
+`godot --headless --path . res://tests/bot_tycoon.tscn -- 4 informe.md 8 46`
+
+- Primera caja: 0 s de juego en la finca.
+- Etapas compradas en la escena: la 4 a los 13 min.
+- Al terminar: etapa 4, 8 líneas abiertas, 32 operarios, surtidor sí, jefe de planta sí, marca nivel 6, laboratorio { "cold": 3, "packing": 3, "automation": 3 }.
+- Pedidos cumplidos: 4; casillas de la libreta: 32 de 32; días en manos del jefe: 1.
+- Compras en la primera hora: 93.
+- Mayor rato sin comprar en la primera hora: 6.4 min.
+- Errores: ninguno.
+
+| Día en la finca | Cajas | Pagaron los camiones | Ganancia del día | Plata | Líneas | Operarios |
+|---|---|---|---|---|---|---|
+| 1 | 786 | $422819.10 | $446252.09 | $37631.94 | 6 | 24 |
+| 2 | 1227 | $1003520.00 | $3155113.41 | $387762.28 | 7 | 28 |
+| 3 | 1578 | $2546092.80 | $3539155.84 | $266049.51 | 8 | 32 |
+| 4 | 1640 | $2510252.99 | $2620854.64 | $260171.23 | 8 | 32 |
+
+### Lo que pasó
+
+- Empieza después de 46 días del simulador: etapa 3, 6 líneas abiertas, 24 operarios y $124015.08
+- 0:00 Primera caja
+- 0:15 Misión: Una nueva vida
+- 0:15 Misión: La primera caja
+- 0:15 Misión: La segunda línea
+- 0:15 Misión: La nave
+- 0:15 Misión: Bacalao de Lofoten
+- 0:15 Misión: La planta con muelle
+- 0:15 Logro: Vikingo
+- 0:15 Logro: Empresario del mar
+- 0:15 Logro: Nueva vida en Noruega
+- 0:15 Logro: Dos líneas
+- 1:19 Misión: Cien cajas
+- 9:59 Logro: Día de récord
+- 10:47 Misión: Una estrella en el plato
+- 10:47 Logro: Una estrella
+- 12:56 Misión: Mil cajas
+- 12:56 Logro: Mil cajas
+- 12:59 Misión: El complejo industrial
+- 12:59 Compra la etapa 4 (El complejo industrial)
+- 12:59 Misión: El jefe de planta
+- 12:59 Misión: La libreta casi llena
+- 13:03 Misión: Manos a la banda
+- 13:03 Misión: Dos líneas en marcha
+- 13:03 Misión: La planta en marcha
+- 13:27 Misión: Equipo completo
+- 13:27 Logro: Dueño de la banda
+- 14:21 Misión: El montacargas
+- 19:59 Misión: Un ejemplar trofeo
+- 19:59 Logro: Ejemplar trofeo
+- Día 103 en manos del jefe de planta: pagó $1222298.22
+- 20:02 Misión: Ocho líneas
+- 20:02 Logro: Ocho líneas
+- 21:32 Misión: Pedidos cumplidos
+- 22:44 Logro: La libreta completa
+
+### Compras de la primera hora
+
+- 3:16 value L2
+- 9:40 value L1
+- 12:59 etapa 4
+- 12:59 jefe de planta
+- 12:59 puerta L7
+- 12:59 value L7
+- 12:59 value L7
+- 12:59 value L7
+- 12:59 value L7
+- 12:59 value L7
+- 12:59 value L7
+- 12:59 value L7
+- 13:03 operario L7 Recepción y pesaje
+- 13:03 value L7
+- 13:03 value L7
+- 13:03 value L7
+- 13:03 value L7
+- 13:03 value L7
+- 13:03 packing
+- 13:03 automation
+- 13:03 cold
+- 13:03 value L7
+- 13:07 operario L7 Lavado
+- 13:07 value L7
+- 13:07 value L7
+- 13:07 packing
+- 13:07 automation
+- 13:27 operario L7 Clasificado
+- 13:27 operario L7 Empaque y carga
+- 13:27 machine L7
+- 13:27 machine L7
+- 13:27 machine L7
+- 13:27 machine L7
+- 13:27 operators L7
+- 13:27 machine L7
+- 13:27 machine L7
+- 13:27 machine L7
+- 13:32 operators L7
+- 13:32 machine L7
+- 14:21 forklift
+- 14:21 forklift
+- 14:21 forklift
+- 14:21 forklift
+- 14:21 forklift
+- 14:21 forklift
+- 14:21 forklift
+- 14:21 forklift
+- 14:38 cold
+- 16:00 forklift
+- 17:38 value L7
+- 20:02 puerta L8
+- 20:02 value L8
+- 20:02 value L8
+- 20:02 value L8
+- 20:02 value L8
+- 20:02 value L8
+- 20:02 value L8
+- 20:02 value L8
+- 20:02 value L8
+- 20:02 value L8
+- 20:06 operario L8 Tanques de agua viva
+- 20:06 value L8
+- 20:06 value L8
+- 20:06 value L8
+- 20:06 value L8
+- 20:06 value L8
+- 20:18 value L8
+- 20:26 operario L8 Corte de patas
+- 20:38 operario L8 Congelado
+- 20:38 operario L8 Empaque y carga
+- 20:38 machine L8
+- 20:38 machine L8
+- 20:38 machine L8
+- 20:38 machine L8
+- 20:38 operators L8
+- 20:38 machine L8
+- 20:58 machine L8
+- 21:14 operators L8
+- 21:14 machine L8
+- 21:34 machine L8
+- 21:50 value L7
+- 22:46 value L6
+- 23:58 value L5
+- 25:30 value L4
+- 26:42 value L3
+- 28:14 value L2
+- 29:26 value L1
+- 30:54 value L8
+- 32:42 value L7
+- 34:52 value L6
+- 36:39 packing
+- 38:10 automation
+- 39:50 cold
