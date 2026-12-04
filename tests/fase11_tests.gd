@@ -565,7 +565,7 @@ func _test_fish_models() -> void:
 	add_child(fish)
 	await get_tree().process_frame
 	var mi := fish.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
-	check(mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and fish._body_material.roughness < 0.4,
+	check(mi.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and float(fish._body_material.get_shader_parameter("roughness")) < 0.4,
 		"el pescado brilla (piel mojada) y no proyecta sombra")
 	# Acostado de lado (como en el hielo de una pesquería): desde arriba se ve la silueta.
 	check(is_equal_approx(fish._visual_root.rotation.x, -PI * 0.5), "el pescado entero se acuesta de lado")
@@ -574,7 +574,7 @@ func _test_fish_models() -> void:
 	check(absf(bottom + fish.species.length_m * 0.2) < 0.001, "suelto, el pescado se apoya donde se apoya su choque")
 	fish.add_step(FishOrder.Step.STEAKS)
 	await get_tree().process_frame
-	check(is_zero_approx(fish._visual_root.rotation.x) and fish._body_material.metallic == 0.0,
+	check(is_zero_approx(fish._visual_root.rotation.x) and float(fish._body_material.get_shader_parameter("metallic")) == 0.0,
 		"las postas van acostadas con el corte hacia arriba y la carne no brilla como metal")
 	fish.add_step(FishOrder.Step.FILLET)
 	await get_tree().process_frame
