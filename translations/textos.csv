@@ -1494,7 +1494,7 @@ MISSION_PLANT_EXPORT_DESC,Compre la exportadora,Buy the export house
 MISSION_PLANT_ROUTES,Al mundo entero,To the whole world
 MISSION_PLANT_ROUTES_DESC,Abra las tres rutas de exportación,Open all three export routes
 MISSION_PLANT_FINAL,La mayor empresa de Noruega,The biggest company in Norway
-MISSION_PLANT_FINAL_DESC,"Con la exportadora, llegue a la meta final de ganancia de un día (está en la oficina)","With the export house, reach the final one-day profit goal (shown at the office)"
+MISSION_PLANT_FINAL_DESC,"Con la exportadora, llegue a la meta final: un día con la ganancia que dice la oficina","With the export house, reach the final goal: a day with the profit shown at the office"
 ACH_FINAL,La mayor empresa de Noruega,The biggest company in Norway
 ACH_FINAL_DESC,Llegue al final del segundo acto.,Reach the end of the second act.
 ACH_PARTNERS,Socios,Partners

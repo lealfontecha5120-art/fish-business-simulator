@@ -79,7 +79,10 @@ Rama `fase-15` (sale de `fase-14`, con las correcciones de su revisión). Decisi
   socios y juega cinco días de la segunda partida, sin errores y con la partida guardada, cargada y comparada cada
   noche (versión 4). Mostró un error que se corrigió: después de vender, la primera misión pagaba millones con lo
   vendido por la empresa anterior (ahora los premios salen solo de los días de la empresa de ahora).
-- BATERIAS_PENDIENTES
+- Baterías en verde, 0 fallos: todas juntas 3.673 OK; `fase15` 1.578 OK, `fase14` 1.590 OK, `fase13` 1.656 OK,
+  `fase12` 1.951 OK y `graficos` 1.702 OK. Todas juntas mostraron dos fallos que las de cada fase no tenían, ya
+  corregidos: la descripción de la misión del final terminaba en paréntesis, y la prueba de que existe cada sonido
+  leía como sonidos los nombres de las líneas de la lista de las máquinas (ahora lee el sonido de cada línea).
 
 ### Rendimiento (la finca llena con la flota, las jaulas y la exportadora; `tests/medir_finca.tscn`)
 | Vista | Llamadas de dibujo |

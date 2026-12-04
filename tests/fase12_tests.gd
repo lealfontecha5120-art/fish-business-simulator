@@ -1547,6 +1547,9 @@ func _missing_sounds() -> Array:
 	var own_calls := RegEx.create_from_string("[^.\\w]play\\(")
 	var lists := RegEx.create_from_string("const [A-Z_]*SOUNDS[^=]*=\\s*\\{([^}]*)\\}")
 	var names := RegEx.create_from_string("\"([a-z0-9_]+)\"")
+	# En las listas de sonidos con nombre (MACHINE_SOUNDS de la Fase 15: la línea → [sonido, tono]) el sonido es el valor,
+	# no la clave: cuenta el texto que va después de los dos puntos.
+	var values := RegEx.create_from_string(":\\s*\\[?\\s*\"([a-z0-9_]+)\"")
 	var inner_lists := RegEx.create_from_string("\\[[^\\]]*\\]")
 	var folders := ["res://autoload", "res://world", "res://ui", "res://npc", "res://player", "res://systems"]
 	while not folders.is_empty():
@@ -1563,13 +1566,16 @@ func _missing_sounds() -> Array:
 			if file == "audio.gd":
 				for m in own_calls.search_all(code):
 					parts.append(inner_lists.sub(_first_argument(code, m.get_end()), "", true))
-			for m in lists.search_all(code):
-				parts.append(m.get_string(1))
+			var found: Array[String] = []
 			for part in parts:
 				for n in names.search_all(part):
-					var sound := n.get_string(1)
-					if not ResourceLoader.exists(Audio.SFX_DIR + sound + ".ogg") and not missing.has(sound):
-						missing.append(sound)
+					found.append(n.get_string(1))
+			for m in lists.search_all(code):
+				for n in values.search_all(m.get_string(1)):
+					found.append(n.get_string(1))
+			for sound in found:
+				if not ResourceLoader.exists(Audio.SFX_DIR + sound + ".ogg") and not missing.has(sound):
+					missing.append(sound)
 	return missing
 
 
