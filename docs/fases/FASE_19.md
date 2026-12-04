@@ -83,6 +83,25 @@ gente y se vuelven a ir.
 | **0,5 (la elegida)** | **10,4 / 0,9** | **3,80** | **día 9** | **día 24** |
 | 1,0 | 10,8 / 0,5 | 4,3 | día 4 | día 9 (demasiado fácil para quien se equivoca en 1 de cada 5) |
 
+### Aspecto 4, primer acto: las tres vueltas (la novata simulada, 120 días)
+
+| Vuelta | Tramos de más de 20 min | De más de 30 min (suman) | El más largo | Novedades | Atendidos / perdidos por día | Primera mejora | Plaza | Al día 120 |
+|---|---|---|---|---|---|---|---|---|
+| Antes (Fase 18) | 9 | 6 (1.219 min) | 664 min | 26 | 6,6 / 3,4 | día 41 | — | Reputación 0,00, $13 |
+| 1 (D-325 a D-329) | 10 | 9 (1.281 min) | 733 min | 26 | 7,1 / 4,9 | día 39 | — | Reputación 0,66, $5 |
+| 2 (D-331; cortada en el día 88) | 11 | 10 (863 min) | 302 min | 38 | 9,7 / 1,6 | día 17 | día 46 | (día 88) reputación 4,5, $254 |
+| **3 (D-331 a D-334)** | **10** | **10 (1.166 min; sin el último, 9 y 599)** | **567 min** | **42** | **8,7 / 2,6** | **día 23** | **día 26** | **Reputación 4,5, $388** |
+
+**La meta no se cumplió en tres vueltas** (todas las que permite el encargo), y esta es la mejor versión. Qué se ganó: la
+novata ya no cae en el pozo de la reputación (de 0 a 4,5–5), saca la plaza el día 26 en vez de nunca, casi duplica lo
+nuevo (26 → 42) y hasta la hora 9 los tramos largos son de 31 a 68 minutos en vez de horas. **Por qué no alcanza**: lo
+que falta es plata. La novata (12 s por cada movimiento, 1 de cada 5 cortes y precios mal) atiende a unos 9 clientes por
+día y gana cerca de $1 por pescado: unos $5 a $10 por día. Desde la hora 13 solo le queda ahorrar para el local ($300, y
+el robot guarda además $200 de reserva con este perfil) y pasa 9 horas sin nada nuevo. Bajar más los precios acortaría el
+primer acto a todos (a 4 s por pescado ya dura unas 10 horas); lo que queda es una opción para quien juega despacio
+("Ritmo tranquilo", `docs/IDEAS_DESPUES.md`, que se vuelve a mirar en la Fase 22 con los aspectos de accesibilidad) y la
+prueba con personas de `docs/PRUEBAS_JUGADORES.md` (la novata simulada es más lenta que una persona que aprende).
+
 ## Lo hecho
 
 ### Pasos 1 a 6: el pozo de la reputación, el ritmo, la plaza, el escamador y el sol

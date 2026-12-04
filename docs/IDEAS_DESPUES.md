@@ -8,7 +8,7 @@
 |---|---|---|
 | **Escena de cámara del final**: la cámara sale de la planta, pasa por el muelle y la flota y termina en la carretilla de Bucaramanga | Jurado, reseñador de Steam (P-34) | Es una escena nueva; para la 1.0 basta una pantalla de final con los números de toda la partida |
 | **Fiado del mayorista o un préstamo del banco** | Jurado, jugador nuevo y reseñador (P-07) | El arreglo mínimo (los cobros no bajan de $0 y el préstamo del vecino también en la pescadería) evita la trampa sin un sistema nuevo |
-| **Opción "Ritmo tranquilo"** (clientes con más paciencia, plazos y días más largos) | Jurado, accesibilidad (P-01) | Primero se arregla el balance (P-01); si los perfiles lentos siguen trabados, se vuelve a mirar |
+| **Opción "Ritmo tranquilo"** (clientes con más paciencia, plazos y días más largos, y en el primer acto un poco más de ganancia por pescado) | Jurado, accesibilidad (P-01); Fase 19 | Fase 19: con el balance arreglado (D-325, D-331 a D-334) la novata simulada ya no se traba por reputación, pero gana unos $5 a $10 por día y espera horas para el local. Se vuelve a mirar en la Fase 22 (accesibilidad), con la prueba con personas |
 | **Tarjeta "Fila" en el HUD** con los pedidos en orden y su paciencia | Jurado, accesibilidad (P-04) | El arreglo de P-04 es que el texto del mundo crezca con la opción |
 | **Ver los precios en pesos colombianos** (opción) | Jurado, reseñador y jugador nuevo (P-48) | Cambia la economía que se muestra en todo el juego; para la 1.0 basta decir en la página que los precios van en dólares |
 | **Más muebles y decoración para la casa** (cuadros, alfombras, color de las paredes) | Jurado, reseñador (página: "Viva su vida") | Contenido nuevo; para la 1.0 se baja el tono de la página (P-19) |
