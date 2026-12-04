@@ -81,6 +81,18 @@ var wholesale_prices := {}
 var sell_prices := {}
 ## Estadísticas del día actual.
 var stats := {}
+## Cuentas cerradas: el resumen del día ya se mostró. Lo que se gane o gaste desde ahí
+## (comprar herramientas o zonas en la noche, premios, préstamo, venta al viajar) se anota
+## en night_stats y pasa al día siguiente, para que ningún peso quede sin explicar.
+var books_closed := false
+var night_stats := {}
+## Dinero al empezar el día (antes de lo que se movió en la noche): para cuadrar las cuentas.
+var money_start := 0.0
+## Categorías que no son del negocio del día sino inversiones (cambian el dinero, no la ganancia).
+const INVESTMENT_OUT: Array[String] = ["tools_bought", "permits_bought", "property_bought", "furniture"]
+const INVESTMENT_IN: Array[String] = ["property_sold", "furniture_sold"]
+## Otros ingresos que no son ventas: préstamo del vecino y pescado vendido al viajar.
+const OTHER_INCOME: Array[String] = ["loan", "travel_sellback"]
 ## Se vuelve true cuando el jugador abre la pizarra de precios (para el tutorial).
 var prices_reviewed := false
 ## Contenido de la carretilla entre días: {"ice": float, "fish": [diccionarios de FishItem]}
@@ -199,6 +211,9 @@ func new_game() -> void:
 	market_news = []
 	next_market_news = []
 	stats = _empty_stats()
+	books_closed = false
+	night_stats = {}
+	money_start = money
 	day_running = false
 	game_active = true
 	quick_test = false
@@ -208,6 +223,15 @@ func new_game() -> void:
 func start_day() -> void:
 	time_minutes = balance.day_start_hour * 60.0
 	stats = _empty_stats()
+	# Lo que pasó en la noche (después del resumen de ayer) entra en las cuentas de hoy.
+	var night_net := 0.0
+	for category: String in night_stats:
+		var amount := float(night_stats[category])
+		stats[category] = float(stats.get(category, 0.0)) + amount
+		night_net += amount if _is_income_category(category) else -amount
+	night_stats = {}
+	books_closed = false
+	money_start = money - night_net
 	day_flow_bonus = 1.0
 	_apply_wholesale_prices()
 	if is_at_property():
@@ -235,6 +259,7 @@ func end_day() -> void:
 	_merge_day_into_lifetime()
 	check_goals()
 	var summary := get_summary()
+	books_closed = true
 	record_history(summary)
 	_update_records(summary)
 	# Los récords pueden desbloquear logros (no dan dinero, así que el resumen no cambia).
@@ -270,6 +295,9 @@ func record_history(summary: Dictionary) -> void:
 		"expenses": snappedf(float(summary.get("expenses", 0.0)), 0.01),
 		"profit": snappedf(float(summary.get("profit", 0.0)), 0.01),
 		"served": int(summary.get("served", 0)), "reputation": snappedf(reputation, 0.01),
+		"investments": snappedf(float(summary.get("investments", 0.0)), 0.01),
+		"other_income": snappedf(float(summary.get("other_income", 0.0)), 0.01),
+		"money": snappedf(float(summary.get("money", money)), 0.01),
 	})
 	while history.size() > HISTORY_MAX:
 		history.remove_at(0)
@@ -355,6 +383,18 @@ func get_summary() -> Dictionary:
 	s["expenses"] = s["fish_cost"] + s["ice_cost"] + s["permit"] + s["fines"] + s["materials"] \
 		+ s["wages"] + s["staff_hiring"]
 	s["profit"] = s["income"] - s["expenses"]
+	# Inversiones y otros movimientos: no son ganancia del día, pero explican el dinero.
+	var investments := 0.0
+	for c in INVESTMENT_OUT:
+		investments += float(s.get(c, 0.0))
+	for c in INVESTMENT_IN:
+		investments -= float(s.get(c, 0.0))
+	var other := 0.0
+	for c in OTHER_INCOME:
+		other += float(s.get(c, 0.0))
+	s["investments"] = investments
+	s["other_income"] = other
+	s["money_start"] = money_start
 	s["money"] = money
 	s["reputation"] = reputation
 	s["zone"] = zone_id
@@ -481,7 +521,7 @@ func spend(amount: float, category: String) -> bool:
 ## Cobra aunque no alcance (permisos y multas): el dinero puede quedar negativo.
 func _charge(amount: float, category: String) -> void:
 	money -= amount
-	stats[category] = stats.get(category, 0.0) + amount
+	_book(amount, category)
 	money_changed.emit(money)
 
 
@@ -492,8 +532,19 @@ func charge_fine(amount: float) -> void:
 
 func earn(amount: float, category: String) -> void:
 	money += amount
-	stats[category] = stats.get(category, 0.0) + amount
+	_book(amount, category)
 	money_changed.emit(money)
+
+
+## Anota un movimiento en las cuentas de hoy, o en las de la noche si el resumen ya salió.
+func _book(amount: float, category: String) -> void:
+	var book := night_stats if books_closed else stats
+	book[category] = float(book.get(category, 0.0)) + amount
+
+
+static func _is_income_category(category: String) -> bool:
+	return category in ["revenue", "tips", "reno_rewards", "delivery_revenue", "mission_rewards"] \
+		or category in INVESTMENT_IN or category in OTHER_INCOME
 
 
 static func format_money(amount: float) -> String:
@@ -1221,6 +1272,8 @@ func to_save_dict() -> Dictionary:
 		"energy": energy, "mood": mood, "tutorial": tutorial.duplicate(),
 		"employees": employees.duplicate(), "lifetime": lifetime.duplicate(), "missions_done": missions_done.duplicate(),
 		"history": history.duplicate(true),
+		# Lo comprado o ganado después del resumen: se suma a las cuentas del día siguiente.
+		"night_stats": night_stats.duplicate(),
 		# Hora exacta de guardado: "Continuar" abre la ranura que se guardó por última vez.
 		"saved_at": Time.get_unix_time_from_system(),
 	}
@@ -1255,6 +1308,12 @@ func from_save_dict(data: Dictionary) -> bool:
 	energy = clampf(float(data.get("energy", 100.0)), 0.0, 100.0)
 	mood = clampf(float(data.get("mood", balance.mood_base)), 0.0, 100.0)
 	lifetime = (data.get("lifetime", {}) as Dictionary).duplicate()
+	night_stats = {}
+	var saved_night: Variant = data.get("night_stats", {})
+	if saved_night is Dictionary:
+		for key in saved_night:
+			night_stats[str(key)] = float(saved_night[key])
+	books_closed = true
 	# Libro de cuentas (las partidas viejas no lo tienen: empieza vacío).
 	history.clear()
 	var saved_history: Variant = data.get("history", [])

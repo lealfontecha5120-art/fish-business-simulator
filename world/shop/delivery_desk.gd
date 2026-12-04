@@ -182,6 +182,9 @@ func _complete(o: Dictionary) -> void:
 
 func _expire(o: Dictionary) -> void:
 	orders.erase(o)
+	# Lo que ya se había entregado se paga (como al cerrar el día): el pescado ya salió.
+	if float(o.paid) > 0.0:
+		GameState.earn(float(o.paid), "delivery_revenue")
 	GameState.stats["deliveries_lost"] = int(GameState.stats.get("deliveries_lost", 0)) + 1
 	GameState.change_reputation(GameState.balance.rep_delivery_expired)
 	GameState.report(tr("DELIVERY_EXPIRED") % order_text(o))

@@ -334,6 +334,15 @@ func _test_deliveries() -> void:
 	desk._process(1.0)
 	check(desk.orders.is_empty() and GameState.reputation < rep and int(GameState.stats["deliveries_lost"]) == 1,
 		"un domicilio que no llega a tiempo se cancela y baja la reputación")
+	# Si ya se había entregado parte, eso se paga aunque el pedido se cancele (el pescado ya salió).
+	var partial := desk.new_order(1)
+	partial.paid = 12.5
+	partial.delivered = 1
+	var before := GameState.money
+	partial.minutes_left = 0.5
+	desk._process(1.0)
+	check(desk.orders.is_empty() and is_equal_approx(GameState.money - before, 12.5),
+		"si un pedido se cancela a medias, se cobra lo que ya se entregó")
 
 	# Llegan pedidos solos durante el día (con el tiempo)
 	desk.auto_orders = true

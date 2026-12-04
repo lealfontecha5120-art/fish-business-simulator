@@ -62,7 +62,7 @@ func _run_all() -> void:
 	if only.is_empty():
 		await _test_main_menu()
 		await _test_street()
-	for suite_path: String in ["res://tests/fase2_tests.gd", "res://tests/fase3_tests.gd", "res://tests/fase4_tests.gd", "res://tests/fase5_tests.gd", "res://tests/fase6_tests.gd", "res://tests/fase7_tests.gd", "res://tests/fase8_tests.gd", "res://tests/fase9_tests.gd"]:
+	for suite_path: String in ["res://tests/fase2_tests.gd", "res://tests/fase3_tests.gd", "res://tests/fase4_tests.gd", "res://tests/fase5_tests.gd", "res://tests/fase6_tests.gd", "res://tests/fase7_tests.gd", "res://tests/fase8_tests.gd", "res://tests/fase9_tests.gd", "res://tests/revision_tests.gd"]:
 		if only.is_empty() or Array(only).any(func(o: String) -> bool: return suite_path.contains(o)):
 			await _run_suite(suite_path)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.achievements_path))
