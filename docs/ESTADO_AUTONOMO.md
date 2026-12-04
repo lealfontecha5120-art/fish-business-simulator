@@ -4,38 +4,37 @@
 > próxima sesión lo lee en la rama `fase-N` con el N más alto y sigue exactamente desde "Siguiente paso".
 
 ## Dónde va
-- **Fase y paso**: **Fase 19** (aspectos 3 y 4), rama `fase-19` (sale de `fase-18`). Hechos los Pasos 1 a 6 (D-325 a
-  D-329: el pozo de la reputación, los precios del ritmo, el final con las rutas, la plaza, el escamador en la banda y
-  el sol del amanecer). Corren las mediciones de la novata (antes y después) con el registro nuevo, que cuenta además
-  la primera vez de cada evento, temporada y tipo de cliente. Falta el Paso 7 (la respuesta de cada acción: sonido,
-  partícula y animación en el mismo cuadro), medir después, el jurado y el cierre.
-- **La Fase 18 está cerrada** (✅). **La Fase 17** sigue con mediciones que corren solas (D-315): la segunda tanda del
-  segundo acto y las capturas "pocas"; la primera tanda del segundo acto ya terminó (`perfiles_largo/limpios/`).
+- **Fase y paso**: **Fase 19** (aspectos 3 y 4), rama `fase-19`, Paso 8 (medir después), **tercera vuelta**. Hechos:
+  Pasos 1 a 7 (D-325 a D-330) y, en las vueltas 2 y 3, D-331 (paciencia según la fila), D-332 (un precio caro baja la
+  reputación pocas veces por día), D-333 (los clientes nuevos llegan de a uno), D-334 (17 metas chicas al final de la
+  lista de cada acto) y D-335 (lo que pidió el jurado de sensación en la ronda 1, que dio 3 de 5). El simulador de la
+  finca compra las rutas (final el día 79) y `docs/balance/TYCOON.md` está al día.
+- **Corriendo** (carpeta temporal de la sesión, se pierde si se reinicia): la novata en los dos actos con todo
+  (`f19_v3/`), la ronda 2 del jurado de sensación (`jurado19b/sensacion.md`) y, de la Fase 17, el segundo acto del
+  completista (`perfiles_largo/`; el de mando y el de Deck ya terminaron).
 - **Ojo**: otra sesión de Claude puede subir a estas ramas. Antes de subir, siempre `git fetch` y, si la rama remota
   avanzó, `git merge origin/fase-N` (nunca `push --force`).
 - **Ramas**: `fase-16` (cerrada), `fase-17`, `fase-18` (cerrada), `fase-19` (en curso).
-- **Último commit**: el de este archivo (ver `git log -1` en `fase-19`).
+- **Último commit**: ver `git log -1` en `fase-19`.
 
 ## Hecho
-- Fases 16, 17 (salvo sus últimas mediciones) y 18: ver sus `docs/fases/FASE_N.md`.
+- Fases 16, 17 (salvo sus últimas mediciones) y 18: ver sus `docs/fases/FASE_N.md`. Fase 19: ver `FASE_19.md`.
 
 ## Falta
-1. Fase 17: documentar el segundo acto de los seis perfiles (Paso 4: copiar los registros limpios a
-   `docs/beta/perfiles/` con `limpiar_tramos.py` y escribir lo que muestran en `docs/beta/notas/perfiles.md`), las
-   capturas de 1920×1080 y las "pocas" (Paso 5, `docs/beta/notas/revision_visual.md`: hasta ahora no aparece nada nuevo
-   frente a 1280×800) y cerrarla (resumen, hoja de ruta ✅); unir `fase-17` a `fase-18` y a `fase-19`.
-2. Fase 19: plan en `docs/fases/FASE_19.md`, medir antes (la sensación al trabajar con una auditoría automática de cada
-   acción y el ritmo de la novata en los dos actos), arreglar P-01, P-02, P-12, P-13, P-14, P-29, P-64 y P-65, medir
-   después y el jurado (hasta 3 rondas).
+1. Fase 19: leer la tercera vuelta de la novata (tramos de más de 30 minutos en los dos actos; si siguen, una vuelta
+   más es la última permitida: anotar por qué y dejar la mejor versión); la ronda 2 del jurado de sensación (si queda
+   bajo 4, arreglar y ronda 3); el jurado de economía y ritmo y el de jugador nuevo; medir los seis perfiles en la
+   primera hora (`bot_primera_hora`, para no romper la Fase 18), la prueba de estrés y las llamadas de dibujo; cerrar
+   (FASE_19, `docs/beta/PROBLEMAS.md`, hoja de ruta, este archivo) y crear `fase-20`.
+2. Fase 17: documentar el segundo acto de los seis perfiles (Paso 4: `limpiar_tramos.py`, copiar a
+   `docs/beta/perfiles/`, `docs/beta/notas/perfiles.md`), cerrarla y unir `fase-17` a `fase-18` y `fase-19`.
 
 ## Siguiente paso
-- Crear `fase-19` desde `fase-18` (si no existe) y escribir el plan de la Fase 19. Los arreglos de economía con números
-  ya propuestos están en `docs/beta/jurado/economia.md` (P-01: `rep_lost_customer` de −0,10 a −0,05, recuperación de
-  noche bajo 2,5 y misiones 2 ↔ 3; P-14: local de $400 a $300 y casa de $1.200 a $1.000; P-12: flota de $6 M a $4 M,
-  exportadora de $15 M a $9 M y el final pide las 3 rutas).
-- Si la sesión se cortó y la carpeta temporal se perdió: para la Fase 17, volver a correr el segundo acto de los perfiles
-  que falten (`godot --headless --path . res://tests/bot_tycoon.tscn -- 90 <robot.md> 8 perfil=<id> registro=<md>`,
-  unas 2 horas cada uno, de a tres) y las capturas (`revision_visual/capturar.sh` está descrito en `FASE_17.md`).
+- Esperar `f19_v3/progreso.txt` ("termina" de los dos) y comparar con las vueltas anteriores (tabla en `FASE_19.md`,
+  "Mediciones"). Si la sesión se cortó y se perdió la carpeta temporal: volver a correr la novata con el comando de
+  `FASE_19.md` (primer acto: `bot_campaign.tscn -- 120 0 7 <robot.md> 4 seguir perfil=novata registro=<md>`; segundo
+  acto: `bot_tycoon.tscn -- 90 <robot.md> 8 perfil=novata registro=<md>`) y el jurado de sensación con capturas nuevas
+  (`tests/capturar_fase19.tscn`).
 
 ## Cómo se corre todo (para la próxima sesión)
 - Pruebas: `godot --headless --path . --import` (después de clases o textos nuevos) y

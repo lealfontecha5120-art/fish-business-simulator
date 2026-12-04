@@ -128,6 +128,25 @@ y la animación. Las 25 acciones responden con las tres:
 
 Falta la otra mitad de la meta: la nota del jurado (4 de 5 o más), con capturas en secuencia de cada acción.
 
+### Paso 8: medir después y arreglar (vueltas 2 y 3)
+- **Segunda vuelta (D-331)**: la paciencia según la fila (arriba, en "Mediciones"). Con ella, la novata (120 días, cortada
+  en el día 88 para pasar a la tercera vuelta) llegó a reputación 4 a 5 y sacó la plaza el día 46, pero siguió con 10
+  tramos de más de 30 minutos (el más largo, 302): gana unos $8 por día (cerca de $1 por pescado en el barrio) y todo
+  lo nuevo del primer acto llegaba junto o se compraba con plata.
+- **Tercera vuelta**:
+  - D-332: un precio caro baja la reputación solo con los 3 primeros clientes de cada pescado en el día, y con el
+    tercero sale un aviso con el precio de siempre (había días con 43 "¡qué caro!" y −0,86 de reputación).
+  - D-333: los tipos de cliente llegan de a uno en los primeros días (antes, los seis en el primer minuto).
+  - D-334: 17 metas chicas al final de la lista de cada acto (una escalera de ventas en el primer acto y cajas a mitad
+    de cada etapa en el segundo); el registro cuenta además cada ruta de exportación.
+  - El simulador de la finca no compraba las rutas aunque le alcanzara (un error de esta fase); ahora las compra los
+    días 66, 72 y 79 y llega al final el 79 (la meta de D-297: del 75 al 80).
+- **El jurado de sensación, ronda 1: 3 de 5** (primer acto 3,5; segundo 3). Lo más grave: a más de 60 FPS cada paso de
+  física parecía un clic nuevo (el golpe sonaba 20 veces por segundo). Arreglado con lo demás que pidió (D-335); las
+  pruebas de 60 FPS fallan sin el arreglo y pasan con él.
+- Pruebas: todas las baterías en una carpeta limpia, 4.038 OK y 0 fallos.
+
 ## Pendiente
-- Paso 0 y 8: la novata en los dos actos, antes y después (corren).
-- La nota del jurado al aspecto 3 y el jurado de la fase; el cierre.
+- La tercera vuelta de la novata en los dos actos (corre) y la ronda 2 del jurado de sensación (corre).
+- El jurado de economía y ritmo y el de jugador nuevo; los seis perfiles en la primera hora, la prueba de estrés y las
+  llamadas de dibujo; el cierre.
