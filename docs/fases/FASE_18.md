@@ -8,16 +8,30 @@
 
 ## Resumen para el dueño
 
-**Qué hace esta fase.** Arregla lo que hace que un jugador nuevo se trabe en su primera hora y lo que podría romper una
-partida:
-- que la plata nunca quede negativa sin salida (hoy una partida puede morir: sin plata no hay pescado y los sueldos
-  siguen);
-- que el ladrón y el inspector no lleguen en plena guía del primer día;
-- que el juego explique por qué baja la reputación y qué hacer;
-- que los avisos duren lo que hace falta para leerlos;
-- que se vea cuál pescado pide el cliente;
-- en inglés, que la guía del primer día no llame "board" a dos cosas distintas;
-- y una prueba de estrés de 60 días guardando y cargando cada noche, con la memoria y las llamadas de dibujo.
+**Estado: cerrada ✅.** Esta fase arregló lo que hacía que un jugador nuevo se trabara en su primera hora y lo que podía
+dejar una partida sin salida:
+- **La plata nunca queda negativa sin salida.** Los gastos del día y las multas cobran como mucho hasta $0 (lo que falta
+  se perdona y se avisa). Si se queda sin plata y sin pescado, un vecino le presta (de noche o a media jornada) y se le
+  devuelve solo, con la mitad de lo que gane cada día; la deuda se ve arriba a la derecha y en el resumen. En la
+  pescadería, el empleado al que no se le puede pagar ese día no viene.
+- **El primer día es tranquilo**: sin lluvia y sin ladrón ni inspector hasta la primera venta.
+- **El juego explica la reputación**: el resumen dice qué la bajó y qué hacer, y "Cómo jugar" tiene una sección nueva.
+- **Los avisos se alcanzan a leer** (duran según su largo, y hay una opción para alargarlos al doble).
+- **Se ve cuál pescado pide el cliente** (borde dorado), y el mayorista sugiere qué comprar el primer día.
+- En inglés, la guía ya no llama "board" a dos cosas distintas.
+
+**Cómo se midió (todo SIMULADO, sin personas):** seis robots con perfiles de jugador jugaron la primera hora en las
+escenas de verdad, una prueba de estrés jugó 60 días guardando y abriendo la partida cada noche, y dos revisores
+(agentes que no hicieron el trabajo) revisaron en tres rondas.
+- Los seis venden su primer pescado antes de 2,3 minutos (meta: 5). Cuatro no se atascan nunca; los otros dos se
+  atascan 2 veces cada uno, por cosas del robot que en el juego no pasan (ver la tabla).
+- 60 días guardando y abriendo cada noche: la partida queda igual las 60 veces, sin errores ni memoria que crezca sin
+  parar. La prueba encontró un error pequeño del guardado (una partida guardada antes de la primera mejora no quedaba
+  idéntica al abrirla) y quedó arreglado.
+- El jurado subió sus notas: entender la primera hora 4 → 4,5 de 5; inglés 3,5 → 4; economía 3 → 3,5.
+
+**Qué queda para otras fases**: el pozo de la reputación para quien atiende lento (Fase 19), releer los avisos y otros
+detalles de pantalla (Fase 21), y detalles de accesibilidad e inglés (Fase 22). Todo está en `docs/beta/PROBLEMAS.md`.
 
 **Qué tiene que hacer usted ahora**: nada.
 
@@ -91,8 +105,8 @@ es el pozo de la reputación y el ritmo (P-01 y P-02), que toma la Fase 19.
 ### Aspecto 2: estabilidad y rendimiento
 | Medida | Antes (Fase 17) | Después (Fase 18) | Meta |
 |---|---|---|---|
-| Prueba de estrés del primer acto: 60 días, cada noche guarda, abre la partida en un juego nuevo y compara | Igual las 60 veces · 0 errores del motor · 0 nodos huérfanos | Igual las 60 veces · 0 errores · 0 huérfanos | Cero errores y cero partidas dañadas ✅ |
-| Memoria por lugar (del primer día al último en ese lugar) | Plaza 174,7 → 187,2 MB (días 3 a 57); pescadería 145,8 → 153,0; Floridablanca 159,1 → 172,1 | Plaza 174,1 → 187,7; pescadería 147,5 → 160,7; Floridablanca 163,9 → 160,7 | Estable ✅ (sube un poco con el progreso, más muebles y gente; sin nodos perdidos y sin crecer sin parar) |
+| Prueba de estrés del primer acto: 60 días, cada noche guarda, abre la partida en un juego nuevo y compara | Igual las 60 veces · 0 errores del motor · 0 nodos huérfanos | Igual las 60 veces · 0 errores · 0 huérfanos (con el código final; una corrida intermedia encontró una diferencia, el contador de mejoras de una partida guardada antes de la primera mejora, que quedó arreglada con su prueba) | Cero errores y cero partidas dañadas ✅ |
+| Memoria por lugar (del primer día al último en ese lugar) | Plaza 174,7 → 187,2 MB (días 3 a 57); pescadería 145,8 → 153,0; Floridablanca 159,1 → 172,1 | Plaza 180,1 → 184,3; pescadería 148,3 → 154,7; Floridablanca 153,5 → 165,6; Girón 182,6 → 177,4 | Estable ✅ (sube un poco con el progreso, más muebles y gente; sin nodos perdidos y sin crecer sin parar) |
 | Segundo acto: el robot guarda, abre y compara la finca cada noche | (las corridas de los seis perfiles del segundo acto, Fase 17) | (las mismas) | Ver `docs/beta/perfiles/` |
 | Llamadas de dibujo, calles (Prueba de rendimiento, 30 personas, calidad media) | Barrio 251 · plaza 258 · Girón 232 · Floridablanca 224 · Noruega 213 | Igual (la Fase 18 no agrega piezas: el borde dorado es la misma malla) | Bajo 450 ✅ |
 | Llamadas de dibujo, finca llena (`tests/medir_finca`) | Galpón 234 · nave 167 · planta 386 · complejo 249 · patio 385 · del patio al galpón 402 · desde afuera 390 · muelle 84 · exportadora 83 · desde arriba 358 | Igual | Bajo 450 ✅ (la más alta, 402) |
@@ -191,6 +205,19 @@ Los dos pidieron una ronda 3 corta, sobre todo por el préstamo con deuda, que e
 
 Lo que no se arregla aquí queda con su fase en `docs/beta/PROBLEMAS.md` (P-73 a P-78).
 
-## Pendiente
-- Paso 8: medir otra vez la primera hora con los seis perfiles después de la segunda ronda, y la ronda 2 del jurado.
-- Paso 9: cierre.
+## Lo que queda (con su fase, en `docs/beta/PROBLEMAS.md`)
+- **P-01** (Fase 19): quien atiende lento sigue perdiendo reputación; la Fase 18 solo explica por qué.
+- **P-09**: los atascos que quedan en las mediciones son del robot, no del juego (cortes mal hechos que botan el pescado
+  y precios mal puestos que el robot no corrige en el día).
+- **P-73, P-74, P-76 y P-77** (Fase 21): releer los avisos, los avisos que tapan los globos, el riel del deslizador
+  nuevo y el aviso de poca plata sin color.
+- **P-75 y P-78** (Fase 22): la marca dorada por luz y no solo por color, y las causas de la reputación que el resumen
+  todavía no dice (la inspección y las reseñas).
+
+## Cierre
+- Pruebas: batería `fase18` (1.635 revisiones) y todas las baterías juntas en una carpeta limpia, **3.917 OK y 0
+  fallos**. Las 21 partidas guardadas de las Fases 10 a 16 cargan con su día y su plata (la prueba de la Fase 17 sigue en
+  verde); el campo nuevo `loan_debt` es opcional y las partidas de antes cargan sin deuda.
+- Llamadas de dibujo: sin piezas nuevas en el mundo (el renglón de la deuda es de la interfaz); todas las vistas bajo
+  450 (la más alta, 402 en la finca).
+- Decisiones: D-315 a D-321, D-323 y D-324 (D-322 es de la Fase 16).

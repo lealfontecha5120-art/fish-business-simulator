@@ -4,49 +4,41 @@
 > próxima sesión lo lee en la rama `fase-N` con el N más alto y sigue exactamente desde "Siguiente paso".
 
 ## Dónde va
-- **Fase y paso**: **Fase 18** (primera hora y estabilidad), Paso 8 (el jurado, ronda 2). La ronda 1 del jurado y su
-  segunda ronda de arreglos (D-323) están hechas y subidas (`1e84f5a`), y se volvió a medir: los seis perfiles venden
-  antes de 2,3 minutos y 4 de 6 no tienen ningún atasco (los 4 atascos que quedan son del robot). Corren la ronda 2 del
-  jurado (dos revisores, informes en `jurado18/ronda2_*.md` de la carpeta temporal) y la prueba de estrés de después.
-- **La Fase 17** quedó con su lista de problemas hecha (`docs/beta/PROBLEMAS.md`; desde ahora esa lista se edita solo en
-  `fase-18`) y le faltan mediciones que corren solas (D-315): el segundo acto con los seis perfiles (la copia del robot
-  repetía los tramos sin novedad cada noche: se limpian con `limpiar_tramos.py` de `perfiles_largo/` antes de
-  copiarlos) y las capturas de 1920×1080; cuando terminen se documentan en `fase-17` y se unen a `fase-18`.
-- **La Fase 16 está cerrada** (✅).
+- **La Fase 18 está cerrada** (✅, `docs/fases/FASE_18.md`): tres rondas del jurado (D-323 y D-324), la medición final de
+  la primera hora y la prueba de estrés final (igual las 60 veces). Todas las baterías en una carpeta limpia: 3.917 OK y
+  0 fallos.
+- **Siguiente fase: la 19** (aspectos 3 y 4). Su rama `fase-19` sale de `fase-18`.
+- **La Fase 17** sigue con mediciones que corren solas (D-315): la segunda tanda del segundo acto (mando, Deck y
+  completista, terminan hacia las 20:00 del 4 de diciembre) y las capturas de las herramientas "pocas" a 1280×800 en
+  inglés al 120 % y a 1920×1080 en español al 100 %. La primera tanda del segundo acto (novata, simuladores, impaciente)
+  ya terminó: las tres llegan al final el día 137, sin atascos ni errores; sus tramos sin novedad están limpios en
+  `perfiles_largo/limpios/` (el más largo, 162 a 206 minutos entre la línea 8, la flota y la exportadora: P-12).
+  `docs/beta/PROBLEMAS.md` se edita solo en `fase-18`/`fase-19` desde ahora.
 - **Ojo**: otra sesión de Claude puede subir a estas ramas. Antes de subir, siempre `git fetch` y, si la rama remota
   avanzó, `git merge origin/fase-N` (nunca `push --force`).
-- **Ramas**: `fase-16` (cerrada), `fase-17` (sale de `fase-16`), `fase-18` (sale de `fase-17`; ya tiene unidas las dos).
-- **Último commit**: el de este archivo (ver `git log -1` en `fase-18`).
+- **Ramas**: `fase-16` (cerrada), `fase-17` (sale de `fase-16`), `fase-18` (cerrada; sale de `fase-17`), `fase-19`.
+- **Último commit**: el de este archivo (ver `git log -1` en la rama de la fase más alta).
 
 ## Hecho
-- Fases 16 y 17: ver `docs/fases/FASE_16.md` y `docs/fases/FASE_17.md`.
-- Fase 18 (`docs/fases/FASE_18.md`): la plata nunca queda negativa sin salida (D-316 y D-323: el empleado que no se
-  puede pagar no viene; el préstamo del vecino cubre los gastos de mañana, también llega de día si no queda pescado ni
-  plata, y se devuelve con la mitad de cada venta), sin eventos el día 1 ni antes de la primera venta, inglés de la guía,
-  por qué bajó la reputación, avisos legibles, borde dorado en el pescado pedido y detalles de la primera hora. Batería
-  `fase18` (1.611 OK); todas juntas en una carpeta limpia, 3.886 OK y 0 fallos (correr siempre con una carpeta de datos
-  nueva: los registros y copias de corridas anteriores hacen fallar 9 pruebas de la Fase 12). La prueba de estrés de
-  antes: 60 días iguales al guardar y cargar, 0 errores, 0 huérfanos. `PROBLEMAS.md` con el estado de los de la Fase 18 y
-  P-73 a P-77 nuevos.
+- Fases 16, 17 (salvo sus últimas mediciones) y 18: ver sus `docs/fases/FASE_N.md`.
 
 ## Falta
-1. Fase 18, Paso 8: leer los dos informes de la ronda 2 del jurado; si piden arreglos de esta fase, una ronda 3 (la
-   última); la prueba de estrés de después (`f18_ronda3/estres_acto1.md`) en la tabla del aspecto 2.
-2. Fase 18, Paso 9: cerrar `FASE_18.md` (resumen y pendientes), el estado de P-09 en `PROBLEMAS.md`, la hoja de ruta
-   (18 ✅) y este archivo; todas las pruebas otra vez en una carpeta limpia; después, la rama `fase-19` desde `fase-18`.
-3. Fase 17: documentar el segundo acto de los perfiles (Paso 4), las capturas de 1920×1080 (Paso 5) y cerrarla
-   (resumen, hoja de ruta ✅); unirla a `fase-18`.
+1. Fase 17: documentar el segundo acto de los seis perfiles (Paso 4: copiar los registros limpios a
+   `docs/beta/perfiles/` con `limpiar_tramos.py` y escribir lo que muestran en `docs/beta/notas/perfiles.md`), las
+   capturas de 1920×1080 y las "pocas" (Paso 5, `docs/beta/notas/revision_visual.md`: hasta ahora no aparece nada nuevo
+   frente a 1280×800) y cerrarla (resumen, hoja de ruta ✅); unir `fase-17` a `fase-18` y a `fase-19`.
+2. Fase 19: plan en `docs/fases/FASE_19.md`, medir antes (la sensación al trabajar con una auditoría automática de cada
+   acción y el ritmo de la novata en los dos actos), arreglar P-01, P-02, P-12, P-13, P-14, P-29, P-64 y P-65, medir
+   después y el jurado (hasta 3 rondas).
 
 ## Siguiente paso
-- Si la sesión se cortó: la carpeta temporal se pierde. Volver a lanzar la ronda 2 del jurado de la Fase 18 (dos
-  revisores: jugador nuevo y accesibilidad; inglés y economía; que verifiquen los problemas de la ronda 1, que están
-  resumidos en `FASE_18.md`, contra el código de `fase-18`) y la prueba de estrés (`godot --headless --fixed-fps 60
-  --path . res://tests/bot_campaign.tscn -- 60 4 12 <informe.md> 4 estres`). Para la Fase 17, las corridas de
-  "Siguiente paso" de la versión de este archivo en `fase-17`.
-- Después, la **Fase 19** (aspectos 3 y 4: sensación al trabajar, ritmo y economía): P-01 (el pozo de la reputación:
-  `rep_lost_customer` de −0,10 a −0,05, recuperación de noche y misiones 2 ↔ 3, ver `docs/beta/jurado/economia.md`),
-  P-02, P-12 (en el segundo acto la novata pasa 162 y 206 minutos sin nada nuevo entre la línea 8, la flota y la
-  exportadora), P-13, P-14, P-29, P-64 y P-65, con el jurado midiendo la sensación al trabajar.
+- Crear `fase-19` desde `fase-18` (si no existe) y escribir el plan de la Fase 19. Los arreglos de economía con números
+  ya propuestos están en `docs/beta/jurado/economia.md` (P-01: `rep_lost_customer` de −0,10 a −0,05, recuperación de
+  noche bajo 2,5 y misiones 2 ↔ 3; P-14: local de $400 a $300 y casa de $1.200 a $1.000; P-12: flota de $6 M a $4 M,
+  exportadora de $15 M a $9 M y el final pide las 3 rutas).
+- Si la sesión se cortó y la carpeta temporal se perdió: para la Fase 17, volver a correr el segundo acto de los perfiles
+  que falten (`godot --headless --path . res://tests/bot_tycoon.tscn -- 90 <robot.md> 8 perfil=<id> registro=<md>`,
+  unas 2 horas cada uno, de a tres) y las capturas (`revision_visual/capturar.sh` está descrito en `FASE_17.md`).
 
 ## Cómo se corre todo (para la próxima sesión)
 - Pruebas: `godot --headless --path . --import` (después de clases o textos nuevos) y
