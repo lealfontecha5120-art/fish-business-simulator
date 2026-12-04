@@ -33,6 +33,7 @@ func run() -> void:
 	# Revisión ronda 1.
 	await _test_review_round1()
 	await _test_review_round2()
+	await _test_review_round3()
 
 
 func _new_plant() -> Plant:
@@ -912,12 +913,119 @@ func _test_review_round2() -> void:
 	await get_tree().process_frame
 	finca_menu.close()
 	await get_tree().process_frame
-	await get_tree().process_frame
+	var paused_until := summary2._focus_blocked_until
+	# Ronda 3: el foco vuelve después de la pausa corta.
+	await get_tree().create_timer(0.8, true).timeout
 	var f2 := get_viewport().gui_get_focus_owner()
-	check(f2 != null and f2.name == "SeeFinca" and summary2._focus_blocked_until > Time.get_ticks_msec(),
+	check(f2 != null and f2.name == "SeeFinca" and paused_until > Time.get_ticks_msec() - 800,
 		"al cerrar la ventana de la finca el foco vuelve a \"Ver la finca\" con una pausa corta (%s)" % (f2.name if f2 else "nada"))
 	summary2.close()
 	get_tree().paused = false
 	shop.queue_free()
 	await get_tree().process_frame
+	GameState.new_game()
+
+
+func _tab_key(pressed: bool) -> InputEventKey:
+	var ev := InputEventKey.new()
+	ev.physical_keycode = KEY_TAB
+	ev.keycode = KEY_TAB
+	ev.pressed = pressed
+	return ev
+
+
+## Revisión ronda 3 de la Fase 13: cerrar la ventana de la finca sin comprar no cambia el lugar elegido para mañana;
+## al cerrarla hay una pausa de verdad sin foco y después el foco vuelve a "Ver la finca"; después de comprarla el foco
+## va a "Siguiente día" (no a un botón escondido); Tab de verdad en el resumen recién comprada la finca no abre el
+## mapa de Colombia; y en el tablero, al comprar el último nivel de una mejora, el foco queda en el botón siguiente.
+func _test_review_round3() -> void:
+	print("-- Fase 13: revisión ronda 3")
+	_setup_act1_with_shop(5000.0)
+	var shop: Node = load(GameState.get_location_scene_path()).instantiate()
+	shop.set("change_scene_on_zone_change", false)
+	shop.set("autosave", false)
+	add_child(shop)
+	for i in 3:
+		await get_tree().process_frame
+	GameState.advance_minutes(GameState.balance.day_end_hour * 60.0 - GameState.time_minutes + 1.0)
+	for i in 3:
+		await get_tree().process_frame
+	var summary: DaySummary = shop.menus["summary"]
+	var finca_menu: FincaOfferMenu = shop.menus["finca"]
+	# Pasa la pausa del resumen recién abierto (la de la ventana de la finca tiene que ser otra, nueva).
+	await get_tree().create_timer(0.8, true).timeout
+	summary._select_zone("barrio")
+	(summary.find_child("SeeFinca", true, false) as Button).pressed.emit()
+	await get_tree().process_frame
+	finca_menu.close()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var now := Time.get_ticks_msec()
+	var focus_during := get_viewport().gui_get_focus_owner()
+	check(summary.selected_zone == "barrio", "cerrar la ventana de la finca sin comprar deja el lugar que eligió el jugador (%s)" % summary.selected_zone)
+	check(summary._focus_blocked_until - now > 300 and (focus_during == null or not summary.is_ancestor_of(focus_during)),
+		"al cerrarla, el resumen espera un momento sin foco (un \"Aceptar\" no aprieta nada)")
+	await get_tree().create_timer(0.8, true).timeout
+	var focus_after := get_viewport().gui_get_focus_owner()
+	check(focus_after != null and focus_after.name == "SeeFinca", "y después el foco vuelve a \"Ver la finca\" (%s)" % (focus_after.name if focus_after else "nada"))
+	# Comprarla: después de la pausa, el foco va a "Siguiente día", que se ve.
+	(summary.find_child("SeeFinca", true, false) as Button).pressed.emit()
+	await get_tree().process_frame
+	var buy := finca_menu.find_child("Buy", true, false) as Button
+	buy.pressed.emit()
+	await get_tree().process_frame
+	buy.pressed.emit()
+	await get_tree().create_timer(0.8, true).timeout
+	var focus_bought := get_viewport().gui_get_focus_owner()
+	check(GameState.is_plant() and focus_bought == summary._next_button and focus_bought.is_visible_in_tree(),
+		"después de comprar la finca el foco queda en \"Siguiente día\", que se ve (%s)" % (focus_bought.name if focus_bought else "nada"))
+	# Tab de verdad en ese resumen (todavía en la escena de Colombia) no abre el mapa.
+	Input.parse_input_event(_tab_key(true))
+	await get_tree().process_frame
+	Input.parse_input_event(_tab_key(false))
+	await get_tree().process_frame
+	check(summary.visible and not shop.menus["map"].visible, "Tab de verdad en el resumen, recién comprada la finca, no abre el mapa de Colombia")
+	summary.close()
+	get_tree().paused = false
+	shop.queue_free()
+	await get_tree().process_frame
+	# En el primer acto, Tab de verdad en el resumen sí abre el mapa (no cambió).
+	_setup_act1_with_shop(100.0)
+	shop = load(GameState.get_location_scene_path()).instantiate()
+	shop.set("change_scene_on_zone_change", false)
+	shop.set("autosave", false)
+	add_child(shop)
+	for i in 3:
+		await get_tree().process_frame
+	GameState.advance_minutes(GameState.balance.day_end_hour * 60.0 - GameState.time_minutes + 1.0)
+	await get_tree().create_timer(0.8, true).timeout
+	Input.parse_input_event(_tab_key(true))
+	await get_tree().process_frame
+	Input.parse_input_event(_tab_key(false))
+	await get_tree().process_frame
+	check(shop.menus["map"].visible, "en el primer acto, Tab en el resumen sigue abriendo el mapa")
+	shop.menus["map"].close()
+	shop.menus["summary"].close()
+	get_tree().paused = false
+	shop.queue_free()
+	await get_tree().process_frame
+	# El tablero: al comprar el último nivel del cuarto frío, el foco pasa al botón que quedó en su lugar.
+	var site := await _open_finca()
+	var p := GameState.plant
+	for st in p.lines[0].stations:
+		st.learned = not st.machine
+	p.lines[0].levels["cold"] = p.max_level("cold") - 1
+	GameState.money = 50000.0
+	site.open_board(0)
+	await get_tree().process_frame
+	var board: PlantBoardMenu = site.menus["board"]
+	var index := board._order.find("Upgrade_cold")
+	(board.find_child("Upgrade_cold", true, false) as Button).pressed.emit()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var focus := get_viewport().gui_get_focus_owner()
+	check(p.is_maxed(0, "cold") and index > 0 and focus != null and focus.name == board._order[mini(index, board._order.size() - 1)]
+		and focus.name != board._order[0], "al comprar el último nivel, el foco queda en el botón siguiente (%s), no arriba de todo" % (focus.name if focus else "nada"))
+	board.close()
+	await _close_finca(site)
 	GameState.new_game()

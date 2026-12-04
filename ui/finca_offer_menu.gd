@@ -118,15 +118,34 @@ func close() -> void:
 	super.close()
 	if not was_open:
 		return
-	# El resumen de la noche, si está abierto debajo, muestra el plan de mañana (la finca).
+	# El resumen de la noche, si está abierto debajo: si se acaba de comprar, el plan de mañana es la finca; si no, la
+	# elección del jugador no cambia (revisión ronda 3: cerrar sin comprar la devolvía a la pescadería).
 	for m in get_tree().get_nodes_in_group(GROUP):
 		if m is DaySummary and (m as Control).visible:
 			var summary := m as DaySummary
-			summary.selected_zone = GameState.default_next_choice()
+			if GameState.is_plant():
+				summary.selected_zone = GameState.default_next_choice()
 			summary._refresh_plan()
-			# Revisión ronda 2: el foco vuelve a "Ver la finca" (si ya se compró, a "Siguiente día"), y el resumen
-			# espera un momento antes de aceptar teclas: el "Aceptar" que cerró esta ventana no pasa el día.
+			# Revisiones rondas 2 y 3: el resumen espera un momento sin foco (el "Aceptar" que cerró esta ventana no
+			# aprieta nada) y después el foco vuelve a "Ver la finca", o a "Siguiente día" si ya se compró.
 			summary._focus_blocked_until = Time.get_ticks_msec() + int(focus_delay * 1000.0)
-			var see := summary.find_child("SeeFinca", true, false) as Control
-			if see and not see.is_queued_for_deletion():
-				see.grab_focus.call_deferred()
+			(func() -> void:
+				var owner := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+				if owner and summary.is_ancestor_of(owner):
+					owner.release_focus()).call_deferred()
+			get_tree().create_timer(focus_delay, true).timeout.connect(_focus_summary.bind(summary))
+
+
+## Después de la pausa corta: el foco vuelve a "Ver la finca" si sigue a la vista; si no (se compró), al botón de
+## siempre del resumen ("Siguiente día").
+func _focus_summary(summary: DaySummary) -> void:
+	if not is_instance_valid(summary) or not summary.is_inside_tree() or not summary.visible:
+		return
+	var top := summary._top_other_menu()
+	if top and top.is_greater_than(summary):
+		return  # Se abrió otro menú encima mientras tanto.
+	var see := summary.find_child("SeeFinca", true, false) as Control
+	if see and not see.is_queued_for_deletion() and see.is_visible_in_tree():
+		see.grab_focus()
+	else:
+		summary.focus_first()
