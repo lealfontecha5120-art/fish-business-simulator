@@ -170,5 +170,26 @@ godot --path . --resolution 1600x900 res://tests/capturar_pescados.tscn -- <carp
 - Se aprovechó para cerrar una duda de D-309: los cuatro modelos del Factory Kit son idénticos (md5) a los de otra
   copia pública con la licencia de Kenney (`assets/descargas/kenney/factory/LEEME.md`).
 
+### Paso 7: el jurado independiente (simulado)
+- Cinco revisores (agentes que no hicieron el trabajo), cada uno con un papel, miraron las capturas de la revisión
+  visual, los registros de los perfiles, los textos, la página de la tienda y el código. Sus informes están en
+  `docs/beta/jurado/` (con un `LEEME.md`).
+
+| Papel | Notas | Lo más grave |
+|---|---|---|
+| Jugador nuevo | Entiende qué hacer: 4/5 · Ganas de seguir: 3/5 | El pozo de la reputación; horas sin nada nuevo; la plata sin salida |
+| Reseñador exigente de Steam | "No recomendado" por ahora (US$9,99 hoy; US$14,99 con los arreglos) | La plata sin salida; la reputación; el segundo acto se ve de prototipo; la página promete más de lo que se ve |
+| Accesibilidad | General 3/5 · Steam Deck Verified 3/5 ("Jugable", no "Verificado") | El texto del mundo mide 4 a 8 px y no crece; el minijuego de reparaciones pide reflejos |
+| Traductor nativo de inglés | 3,5/5 (6 altas, 25 medias, 22 bajas) | "Buy the farm" (= morir); "board" para dos cosas en la guía; plurales con 1; la ñapa como "extra" |
+| Economía | Ritmo del primer acto 2/5 · del segundo 3/5 · justicia 2/5 | La plata sin salida; el pozo de la reputación; la novata en 0 (con arreglos en números) |
+
+- Ronda única: el jurado de esta fase no revisa arreglos (en la Fase 17 no se arregla nada del juego); sus hallazgos
+  van a `docs/beta/PROBLEMAS.md` y cada fase de la 18 a la 23 vuelve a llamar a su jurado para medir sus arreglos.
+- Durante la revisión se encontró que cuatro herramientas de capturas de la finca ignoraban la escala del texto (sus
+  capturas "al 120 %" salían al 100 %); se arreglaron y se repitieron (no era un error del juego).
+
 ## Pendiente
-- Pasos 4, 5, 7 y 8.
+- Paso 4: el segundo acto con los seis perfiles (corriendo).
+- Paso 5: las capturas de 1920×1080 y las de una sola combinación (corriendo).
+- Paso 8: cerrar `docs/beta/PROBLEMAS.md` (ya tiene 72 problemas; falta sumar lo del segundo acto de los perfiles y lo
+  de 1920×1080), la línea base y el cierre.

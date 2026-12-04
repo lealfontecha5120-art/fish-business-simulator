@@ -1,0 +1,20 @@
+# Ideas para después
+
+> Desde la Fase 17 el contenido está congelado (D-313): cada cambio sale de `docs/beta/PROBLEMAS.md` o de una meta de
+> las Fases 18 a 23. Las ideas nuevas, que serían funciones o contenido nuevo, se guardan aquí para después del
+> lanzamiento (una actualización o un DLC gratis). Ninguna se hace antes sin una decisión nueva en `docs/DECISIONES.md`.
+
+| Idea | De dónde salió | Por qué no ahora |
+|---|---|---|
+| **Escena de cámara del final**: la cámara sale de la planta, pasa por el muelle y la flota y termina en la carretilla de Bucaramanga | Jurado, reseñador de Steam (P-34) | Es una escena nueva; para la 1.0 basta una pantalla de final con los números de toda la partida |
+| **Fiado del mayorista o un préstamo del banco** | Jurado, jugador nuevo y reseñador (P-07) | El arreglo mínimo (los cobros no bajan de $0 y el préstamo del vecino también en la pescadería) evita la trampa sin un sistema nuevo |
+| **Opción "Ritmo tranquilo"** (clientes con más paciencia, plazos y días más largos) | Jurado, accesibilidad (P-01) | Primero se arregla el balance (P-01); si los perfiles lentos siguen trabados, se vuelve a mirar |
+| **Tarjeta "Fila" en el HUD** con los pedidos en orden y su paciencia | Jurado, accesibilidad (P-04) | El arreglo de P-04 es que el texto del mundo crezca con la opción |
+| **Ver los precios en pesos colombianos** (opción) | Jurado, reseñador y jugador nuevo (P-48) | Cambia la economía que se muestra en todo el juego; para la 1.0 basta decir en la página que los precios van en dólares |
+| **Más muebles y decoración para la casa** (cuadros, alfombras, color de las paredes) | Jurado, reseñador (página: "Viva su vida") | Contenido nuevo; para la 1.0 se baja el tono de la página (P-19) |
+| **Modo foto de verdad** (cámara libre, ocultar al jugador, desenfoque) | Jurado, reseñador (página: "modo foto") | Función nueva; para la 1.0 se quita de la lista de la página o se dice lo que es (P-19) |
+| **Frases cortas de los clientes al regatear** ("clientes con personalidad") | Jurado, reseñador | Contenido nuevo (textos en dos idiomas y quizá voces) |
+| **Reloj de 12 horas en inglés** (6 AM a 2 PM) | Jurado, traductor de inglés | Es una opción nueva del reloj; la Fase 22 decide si el texto en inglés queda con 24 h igual que el HUD |
+| **Mira que se pega sola a lo que se puede usar** | Jurado, accesibilidad (P-35) | Para la 1.0 alcanzan las teclas para mirar |
+| **Ilustración hecha a mano para la cápsula** | Jurado, reseñador (P-18) | Pide un ilustrador (no se puede comprar ni encargar desde aquí); la Fase 20 arma una escena del juego a propósito |
+| **Clientes con frases y ropa por zona** (más allá de la ropa de frío de Noruega) | Jurado, reseñador (P-44) | Contenido nuevo |
