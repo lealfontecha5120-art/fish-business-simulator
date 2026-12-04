@@ -9,6 +9,24 @@ const SPOILED_COLOR := Color(0.42, 0.48, 0.32)
 const SPOILED_TINT := Color(0.62, 0.72, 0.45)
 const FLESH_COLOR := Color(0.96, 0.78, 0.72)
 const BAG_COLOR := Color(0.95, 0.97, 1.0, 0.45)
+## Piel de caricatura (Fase 17): bandas de luz suaves, gota de brillo mojado y coleteo (ver el shader).
+const SKIN_SHADER := preload("res://art/materials/pez_caricatura.gdshader")
+## Coleteo (Fase 17): en la mano colea seguido; sobre el hielo da un saltito cada tanto. Cuanto más fresco,
+## más se mueve; desde "regular" para abajo ya no colea (se ve de lejos cuál está fresco).
+const HELD_WIGGLE := 0.55
+const FLOP_WIGGLE := 0.9
+## Qué tan rápido se calma el coleteo (unidades por segundo).
+const WIGGLE_CALM := 1.3
+## Cada cuánto (segundos, al azar entre los dos) da un saltito sobre el hielo.
+const FLOP_EVERY := Vector2(6.0, 16.0)
+## Frescura desde la que colea (por debajo, quieto) y desde la que colea con toda la fuerza.
+const LIVELY_FROM := 45.0
+const LIVELY_FULL := 85.0
+## Estirar y aplastar (Fase 17): estirón al agarrarlo y aplastón al caer (según la velocidad del golpe).
+const GRAB_STRETCH := 3.2
+const LAND_SQUASH_PER_MS := 0.075
+const LAND_SQUASH_MAX := 0.38
+const PLACE_SQUASH := 0.16
 
 var species: FishSpecies
 var weight_kg := 0.5
@@ -19,8 +37,16 @@ var steps: Array[int] = []
 ## Lo marca la carretilla mientras está guardado con hielo.
 var cooled := false
 
-var _body_material := StandardMaterial3D.new()
+var _body_material := ShaderMaterial.new()
 var _visual_root: Node3D
+## Entre el pescado y su dibujo: estirar y aplastar (art/rebote.gd).
+var _bounce: Rebote
+## Coleteo actual (0 = quieto); se calma solo hacia 0, o hacia HELD_WIGGLE si va en la mano.
+var _wiggle := 0.0
+var _flop_timer := 0.0
+## Mientras cae (después de soltarlo o lanzarlo) se mira la velocidad para el aplastón al tocar el piso.
+var _falling_speed := 0.0
+var _watch_time := 0.0
 ## Distancia del centro del pescado a la superficie donde descansa. -1 = la de su forma de choque
 ## (en el piso o en la tabla); la carretilla y las vitrinas ponen la suya. Solo mueve el dibujo.
 var rest_height := -1.0
@@ -53,8 +79,15 @@ func _ready() -> void:
 	collision.shape = capsule
 	collision.rotation.z = PI * 0.5
 	add_child(collision)
+	_bounce = Rebote.new()
+	_bounce.name = "Rebote"
+	add_child(_bounce)
 	_visual_root = Node3D.new()
-	add_child(_visual_root)
+	_bounce.add_child(_visual_root)
+	_body_material.shader = SKIN_SHADER
+	_body_material.set_shader_parameter("wiggle_phase", randf() * TAU)
+	_flop_timer = randf_range(FLOP_EVERY.x, FLOP_EVERY.y)
+	set_physics_process(false)
 	_rebuild_visual()
 
 
@@ -62,6 +95,95 @@ func _process(delta: float) -> void:
 	var hours := GameState.game_hours_per_second() * delta
 	if hours > 0.0:
 		decay(hours)
+	_animate_wiggle(delta)
+
+
+# --- Animación de caricatura (Fase 17) -----------------------------------
+
+## 0 = no se mueve (dañado, cortado o empacado), 1 = recién pescado.
+func liveliness() -> float:
+	if _is_cut() or is_packed() or UIStyle.reduce_motion():
+		return 0.0
+	return clampf((freshness - LIVELY_FROM) / (LIVELY_FULL - LIVELY_FROM), 0.0, 1.0)
+
+
+func get_wiggle() -> float:
+	return _wiggle
+
+
+## Saltito: colea un momento (sobre el hielo, al caer o al ponerlo en su lugar).
+func flop(strength := FLOP_WIGGLE) -> void:
+	_wiggle = maxf(_wiggle, strength * liveliness())
+	_set_wiggle_param()
+
+
+func _animate_wiggle(delta: float) -> void:
+	var lively := liveliness()
+	var target := HELD_WIGGLE * lively if is_held else 0.0
+	if not is_held and lively > 0.0:
+		_flop_timer -= delta
+		if _flop_timer <= 0.0:
+			_flop_timer = randf_range(FLOP_EVERY.x, FLOP_EVERY.y)
+			flop()
+	if is_equal_approx(_wiggle, target):
+		return
+	_wiggle = move_toward(_wiggle, target, WIGGLE_CALM * delta)
+	_set_wiggle_param()
+
+
+func _set_wiggle_param() -> void:
+	_body_material.set_shader_parameter("wiggle", _wiggle)
+
+
+func on_grabbed() -> void:
+	super()
+	# Estirón al levantarlo, desde el centro (va en el aire).
+	_bounce.pivot = Vector3.ZERO
+	_bounce.kick(GRAB_STRETCH)
+	flop()
+	_stop_watching_fall()
+
+
+func on_released() -> void:
+	super()
+	# Al soltarlo o lanzarlo se mira la caída para aplastarlo al tocar el piso.
+	_falling_speed = 0.0
+	_watch_time = 0.0
+	set_physics_process(true)
+
+
+func _physics_process(delta: float) -> void:
+	_watch_time += delta
+	if is_held or freeze or _watch_time > 4.0 or (sleeping and _watch_time > 0.2):
+		_stop_watching_fall()
+		return
+	var vy := linear_velocity.y
+	# Venía cayendo y frenó de golpe: tocó algo. El aplastón crece con la velocidad del golpe.
+	if _falling_speed > 1.0 and vy > -_falling_speed * 0.4:
+		land(_falling_speed)
+	_falling_speed = maxf(-vy, 0.0)
+
+
+## Aplastón al caer sobre algo a `speed` metros por segundo (también lo usan las pruebas).
+func land(speed: float) -> void:
+	_bounce.pivot = _rest_point()
+	_bounce.squash(-minf(speed * LAND_SQUASH_PER_MS, LAND_SQUASH_MAX))
+	flop(minf(0.4 + speed * 0.1, FLOP_WIGGLE))
+
+
+func _stop_watching_fall() -> void:
+	_falling_speed = 0.0
+	set_physics_process(false)
+
+
+## Punto donde el pescado toca la superficie (en su propio espacio): ahí no se mueve al aplastarse.
+func _rest_point() -> Vector3:
+	var rest := rest_height if rest_height >= 0.0 else species.length_m * 0.2
+	return Vector3(0, -rest, 0) + rest_offset
+
+
+func _is_cut() -> bool:
+	return has_step(FishOrder.Step.FILLET) or has_step(FishOrder.Step.STEAKS)
 
 
 ## Pierde frescura por el paso del tiempo (más lento si está con hielo).
@@ -190,22 +312,18 @@ func _rebuild_visual() -> void:
 	var length := species.length_m
 	var radius := length * 0.2
 	var scaled := has_step(FishOrder.Step.SCALE)
-	_body_material.vertex_color_use_as_albedo = true
-	_body_material.vertex_color_is_srgb = true
-	# Piel mojada que brilla (docs/ESTILO.md, paso 2). Con escamas brilla con destellos (un poco de
-	# metal); ya escamado queda liso y más lustroso. Con más metal reflejaba el cielo y los
-	# pescados plateados parecían de cromo, todos iguales (revisión del Paso 2).
-	_body_material.roughness = 0.22 if scaled else 0.32
-	_body_material.metallic = 0.05 if scaled else 0.1
-	_body_material.metallic_specular = 0.5
-	_body_material.rim_enabled = true
-	_body_material.rim = 0.15
-	_body_material.rim_tint = 0.4
-	# Piel mojada (G5): una capa brillante encima ("clearcoat"), como el agua sobre el pescado fresco. En el
-	# renderizador de respaldo (OpenGL) no se dibuja y queda como antes.
-	_body_material.clearcoat_enabled = true
-	_body_material.clearcoat = 0.45
-	_body_material.clearcoat_roughness = 0.12
+	var m := _body_material
+	m.set_shader_parameter("body_length", length)
+	# Piel mojada que brilla (docs/ESTILO.md, paso 2; Fase 17 en caricatura). Con escamas, una gota de luz
+	# más pequeña y un poco de metal; ya escamado queda liso, con una gota más grande. Con más metal
+	# reflejaba el cielo y los pescados plateados parecían de cromo, todos iguales (revisión del Paso 2).
+	m.set_shader_parameter("roughness", 0.22 if scaled else 0.32)
+	m.set_shader_parameter("metallic", 0.05 if scaled else 0.1)
+	m.set_shader_parameter("specular", 0.5)
+	m.set_shader_parameter("gloss", 0.5)
+	m.set_shader_parameter("gloss_size", 0.55 if scaled else 0.4)
+	m.set_shader_parameter("rim", 0.35)
+	_bounce.settle()
 	_last_quality = -1
 	_update_tint()
 
@@ -234,14 +352,16 @@ func _rebuild_visual() -> void:
 			_visual_root.rotation.x = -PI * 0.5
 			_visual_bottom = FishVisual.half_width(species)
 		if cut:
-			# La carne cortada no brilla como metal: es mate y algo húmeda.
-			_body_material.metallic = 0.0
-			_body_material.roughness = 0.42
-			_body_material.rim = 0.12
-			# La carne cortada está húmeda, pero brilla menos que la piel.
-			_body_material.clearcoat = 0.25
+			# La carne cortada no brilla como metal: es mate y algo húmeda (brilla menos que la piel).
+			m.set_shader_parameter("metallic", 0.0)
+			m.set_shader_parameter("roughness", 0.42)
+			m.set_shader_parameter("rim", 0.2)
+			m.set_shader_parameter("gloss", 0.25)
 		# Los pescados son pequeños: no proyectan sombra (ahorra una llamada por corte de sombra).
 		var mi := mb.commit_to(_visual_root, "FishMesh", _body_material)
+		# Cortado o empacado no colea.
+		_wiggle = 0.0
+		_set_wiggle_param()
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mesh = mi.mesh
 	_place_visual()
@@ -264,6 +384,12 @@ func set_rest_height(value: float, yaw := 0.0, offset := Vector3.ZERO) -> void:
 	rest_yaw = yaw
 	rest_offset = offset
 	_place_visual()
+	# Al ponerlo en su lugar (carretilla, vitrina, tabla): un aplastoncito y un coletazo (Fase 17). No al
+	# agarrarlo (la carretilla lo suelta mientras ya va en la mano: ahí manda el estirón).
+	if is_inside_tree() and _bounce != null and not is_held:
+		_bounce.pivot = _rest_point()
+		_bounce.squash(-PLACE_SQUASH)
+		flop(0.6)
 
 
 ## Grueso del dibujo tal como está apoyado (entero de lado, postas o filetes).
@@ -296,4 +422,4 @@ func _update_tint() -> void:
 	_last_quality = q
 	var spoil := clampf(1.0 - freshness / 100.0, 0.0, 1.0)
 	# El color va en la malla; el material lo multiplica: blanco = fresco, verdoso = dañado.
-	_body_material.albedo_color = Color.WHITE.lerp(SPOILED_TINT, spoil * 0.85)
+	_body_material.set_shader_parameter("tint", Color.WHITE.lerp(SPOILED_TINT, spoil * 0.85))

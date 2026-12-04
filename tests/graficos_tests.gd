@@ -1430,7 +1430,7 @@ func _test_workstation() -> void:
 	var fish := FishItem.create(GameState.get_species("mojarra"), 1.0, 100.0)
 	site.add_child(fish)
 	await get_tree().process_frame
-	check(fish._body_material.clearcoat_enabled and fish._body_material.clearcoat > 0.3, "la piel del pescado brilla mojada")
+	check(float(fish._body_material.get_shader_parameter("gloss")) > 0.3, "la piel del pescado brilla mojada")
 	fish.queue_free()
 	var chunks := IceChunks.build(Vector2(0.78, 0.86))
 	var box := chunks.get_aabb()

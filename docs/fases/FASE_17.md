@@ -33,27 +33,28 @@ no hay probadores, se usan sustitutos, y cada documento dice que son simulados:
 | Paso | Qué | Cómo se sabe que está hecho | Tamaño |
 |---|---|---|---|
 | 0 | Preparar: leer los documentos del proyecto, crear `docs/ESTADO_AUTONOMO.md` y este plan; la hoja de ruta con las Fases 17 a 23 | Los documentos existen y están subidos | Pequeño |
-| 1 | **Beta congelada**: la versión pasa a `1.0.0-beta.1` (se ve en el menú, en el registro de la sesión y en el informe de errores, y en las exportaciones); partidas guardadas de las Fases 15 y 16 para las pruebas, y una prueba que carga las de las Fases 10 a 16 | Pruebas en verde; prueba de humo del juego y la demo | Pequeño |
-| 2 | **Los seis perfiles** de jugador sintético sobre los robots que ya existen (`tests/bot_primera_hora`, `bot_campaign`, `bot_tycoon`), cada uno con su registro: minuto de la primera venta, cada atasco de más de 2 minutos y dónde, cada tramo de más de 20 minutos sin algo nuevo, curva de plata, errores, avisos, FPS del servidor y llamadas de dibujo | Una corrida corta de cada perfil escribe su registro | Grande |
-| 3 | **Los dos actos con los seis perfiles** (las corridas largas en segundo plano) | Un registro completo por perfil en `docs/beta/perfiles/` | Grande (en segundo plano) |
-| 4 | **Revisión visual completa**: cada pantalla, menú y momento clave a 1920×1080 y a 1280×800, en español e inglés, con el texto al 100 % y al 120 % | Hojas de capturas revisadas; lo ilegible, cortado, superpuesto, confuso o feo, anotado | Grande |
-| 5 | **Las 140 decisiones "por aprobar"** (D-171 a D-310) | Cada una "Revisada por Claude" con su evidencia, o revertida con su motivo | Mediano |
-| 6 | **Jurado independiente** (cinco papeles) sobre las capturas y los registros | Problemas con su gravedad, de cada jurado | Mediano |
-| 7 | **`docs/beta/PROBLEMAS.md`** ordenado por gravedad × frecuencia, `docs/IDEAS_DESPUES.md`, las mediciones de línea base para las Fases 18 a 23 y el cierre | Los documentos y la línea base | Mediano |
+| 1 | **Estilo caricatura en los pescados** (hecho en otra sesión, commit `c09d6b3`, antes de congelar el contenido): piel en bandas, coleteo según la frescura y estirar y aplastar | 26 pruebas en la batería `fase17` | Hecho |
+| 2 | **Beta congelada**: la versión pasa a `1.0.0-beta.1` (se ve en el menú, en el registro de la sesión y en el informe de errores, y en las exportaciones); partidas guardadas de las Fases 15 y 16 para las pruebas, y una prueba que carga las de las Fases 10 a 16 | Pruebas en verde; prueba de humo del juego y la demo | Pequeño |
+| 3 | **Los seis perfiles** de jugador sintético sobre los robots que ya existen (`tests/bot_primera_hora`, `bot_campaign`, `bot_tycoon`), cada uno con su registro: minuto de la primera venta, cada atasco de más de 2 minutos y dónde, cada tramo de más de 20 minutos sin algo nuevo, curva de plata, errores, avisos, FPS del servidor y llamadas de dibujo | Una corrida corta de cada perfil escribe su registro | Grande |
+| 4 | **Los dos actos con los seis perfiles** (las corridas largas en segundo plano) | Un registro completo por perfil en `docs/beta/perfiles/` | Grande (en segundo plano) |
+| 5 | **Revisión visual completa**: cada pantalla, menú y momento clave a 1920×1080 y a 1280×800, en español e inglés, con el texto al 100 % y al 120 % | Hojas de capturas revisadas; lo ilegible, cortado, superpuesto, confuso o feo, anotado | Grande |
+| 6 | **Las 140 decisiones "por aprobar"** (D-171 a D-310) | Cada una "Revisada por Claude" con su evidencia, o revertida con su motivo | Mediano |
+| 7 | **Jurado independiente** (cinco papeles) sobre las capturas y los registros | Problemas con su gravedad, de cada jurado | Mediano |
+| 8 | **`docs/beta/PROBLEMAS.md`** ordenado por gravedad × frecuencia, `docs/IDEAS_DESPUES.md`, las mediciones de línea base para las Fases 18 a 23 y el cierre | Los documentos y la línea base | Mediano |
 
 ## Mediciones de antes (línea base)
-Se llenan en los Pasos 3, 4 y 7. Son las que las Fases 18 a 23 comparan para decir si mejoraron.
+Se llenan en los Pasos 4, 5 y 8. Son las que las Fases 18 a 23 comparan para decir si mejoraron.
 
 ## Lo hecho
 
 ### Paso 0: preparar
 - Leídos enteros al empezar: `README.md`, `docs/ROADMAP.md`, `docs/PROMPT_MAESTRO.md`, `docs/STEAM.md`,
   `docs/TRAILER.md`, `docs/balance/TYCOON.md` y `docs/fases/FASE_16.md`; de `docs/DECISIONES.md`, el encabezado, las
-  últimas y la lista de las 140 "por aprobar" (se leen una por una en el Paso 5). `docs/GDD.md` (los pilares),
+  últimas y la lista de las 140 "por aprobar" (se leen una por una en el Paso 6). `docs/GDD.md` (los pilares),
   `docs/ESTILO.md`, `docs/fases/FASE_12.md` a `FASE_15.md`, `docs/PRUEBAS_JUGADORES.md`, `docs/TIENDA_STEAM.md` y
   `docs/balance/BALANCE.md` se escribieron en las fases anteriores de esta misma sesión: se repasaron por sus
   secciones y se leen enteros en el paso que los usa (los perfiles, la revisión visual y la tienda).
-- Lo que ya se ve para la lista de problemas (se confirma y ordena en el Paso 7):
+- Lo que ya se ve para la lista de problemas (se confirma y ordena en el Paso 8):
   - `README.md` sigue en la Fase 10 ("Entregada, en pruebas", el `.zip` de la Fase 10) y dice que el sonido es
     generado, cuando desde la Fase 12 la mayoría es de Kenney.
   - El guion del tráiler (`docs/TRAILER.md`) termina en el puerto de Noruega y dice "Acceso anticipado": no muestra el
@@ -63,5 +64,55 @@ Se llenan en los Pasos 3, 4 y 7. Son las que las Fases 18 a 23 comparan para dec
 - Creados `docs/ESTADO_AUTONOMO.md` (dónde va el trabajo y el siguiente paso exacto) y este plan; la hoja de ruta
   tiene las Fases 17 a 23.
 
+### Paso 1: estilo caricatura en los pescados (otra sesión)
+Lo hizo otra sesión de Claude en esta misma rama (commit `c09d6b3`, sobre la Fase 16 de antes de su revisión) y se unió
+con este trabajo sin cambiarlo. Queda en la beta: como cambia cómo se ve y se siente el trabajo con el pescado, entra en
+la revisión visual (Paso 5), en el jurado (Paso 7) y en el aspecto 3 de la Fase 19 ("sensación al trabajar"). Decisión:
+D-312.
+
+**Objetivo**: que los pescados se vean y se muevan como dibujos animados (blanditos, con rebote y vida) **sin cambiar la jugabilidad**: no cambian colisiones, puntos de interacción, reglas ni números.
+
+
+#### Piel de caricatura (`art/materials/pez_caricatura.gdshader`)
+- Luz en **tres bandas suaves**: sol de frente, media luz y sombra. La sombra nunca llega a negro y es un poco fría, como pintada a mano (`shade_floor`, `mid_light`, `shade_tint`).
+- **Gota de brillo mojado** con borde definido, en lugar del reflejo realista (`gloss`, `gloss_size`). Escamado, la gota es más grande; la carne cortada brilla menos.
+- **Línea clara en la silueta**, solo del lado iluminado (`rim`).
+- Sigue tomando el color de los vértices: es una sola malla y un solo material por pescado (las mismas llamadas de dibujo que antes).
+
+#### Coleteo (en el mismo shader y en `fish/fish_item.gd`)
+- **En la mano**, el pescado fresco colea seguido.
+- **Sobre el hielo** da un saltito cada 6 a 16 segundos (al azar), y otro al caer o al ponerlo en la carretilla, la vitrina o la tabla.
+- **Cuanto más fresco, más se mueve**: por debajo de 45 % de frescura ya no colea. Se ve de lejos cuál está fresco.
+- Las postas, los filetes y lo empacado no colean.
+
+#### Estirar y aplastar (`art/rebote.gd`)
+- Un resorte entre el pescado y su dibujo: **se estira al agarrarlo** y **se aplasta al caer** (más fuerte cuanto más rápido cae) o al ponerlo en su lugar, y vuelve con un par de rebotes.
+- Conserva el volumen (lo que se aplasta se ensancha) y siempre es hacia abajo en el mundo, aunque el pescado esté girado. El punto de apoyo no se hunde en el hielo.
+- Quieto no gasta nada: el proceso se apaga solo.
+- Solo es dibujo: la forma de choque y la física no cambian.
+
+#### Accesibilidad
+Con **"Menos movimiento"** (Opciones) los pescados no colean y los rebotes son un 30 % de lo normal.
+
+#### Ajustes rápidos
+Los números están arriba de cada archivo: `HELD_WIGGLE`, `FLOP_WIGGLE`, `FLOP_EVERY`, `LIVELY_FROM`, `GRAB_STRETCH`, `LAND_SQUASH_PER_MS` y `PLACE_SQUASH` en `fish/fish_item.gd`; `STIFFNESS` y `DAMPING` (qué tan rápido y cuántas veces rebota) en `art/rebote.gd`.
+
+#### Capturas
+`docs/arte/antes_despues/fase17/`: arriba antes y abajo después. En la de cerca se ven el pargo en la mano (estirado y coleando) y la mojarra recién caída (aplastada). Se toman con:
+```bash
+godot --path . --resolution 1600x900 res://tests/capturar_pescados.tscn -- <carpeta>
+```
+
+#### Pruebas
+`tests/fase17_tests.gd` (26 pruebas: shader, resorte, volumen, punto de apoyo, coleteo por frescura, cortes y "Menos movimiento"). Todas las baterías juntas: **3.757 OK, 0 fallos**.
+
+#### Cómo probarlo
+1. Abra la rama `fase-17` en Godot 4.7.2 y pulse **F5**.
+2. Agarre un pescado fresco de la carretilla: se estira y colea en la mano.
+3. Suéltelo o lánzelo al piso: se aplasta al caer y rebota.
+4. Póngalo en la tabla o en la carretilla: se aplasta un poquito y da un coletazo.
+5. Espere frente a la carretilla: cada tanto algún pescado fresco da un saltito.
+6. Active **Opciones → Menos movimiento**: los pescados quedan quietos.
+
 ## Pendiente
-- Pasos 1 a 7.
+- Pasos 2 a 8.
