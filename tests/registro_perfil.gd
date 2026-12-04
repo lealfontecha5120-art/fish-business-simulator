@@ -112,7 +112,37 @@ func novelty(text: String) -> void:
 	progress()
 
 
+## Fase 19: lo nuevo también es la primera vez de cada evento, temporada y tipo de cliente (sin contar las
+## repeticiones), como propuso `docs/beta/perfiles/LEEME.md` para la meta del aspecto 4.
+var _firsts := {}
+var _last_firsts_scan := -10.0
+
+
+func _first_time(key: String, text: String) -> void:
+	if _firsts.has(key):
+		return
+	_firsts[key] = true
+	novelty(text)
+
+
+func _scan_firsts() -> void:
+	for ev: Dictionary in GameState.street_events:
+		if bool(ev.get("fired", false)):
+			_first_time("event_" + str(ev.get("type", "")), "Evento nuevo: " + str(ev.get("type", "")))
+	var season := GameState.active_season()
+	if season and GameState.day_running:
+		_first_time("season_" + season.id, "Temporada: " + tr(season.name_key))
+	for spawner: Node in get_tree().get_nodes_in_group(CustomerSpawner.GROUP):
+		for c: Variant in spawner.customers:
+			if is_instance_valid(c) and c is Customer and (c as Customer).ctype:
+				var ctype: CustomerType = (c as Customer).ctype
+				_first_time("customer_" + ctype.id, "Cliente nuevo: " + tr(ctype.name_key))
+
+
 func _watch() -> void:
+	if t - _last_firsts_scan >= 1.0:
+		_last_firsts_scan = t
+		_scan_firsts()
 	# Ventas (primer acto) y cajas (segundo acto) son avance; la primera venta se anota aparte.
 	var sold := int(GameState.stats.get("fish_sold", 0)) if GameState.stats else 0
 	if sold != _sold:

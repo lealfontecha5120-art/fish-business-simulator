@@ -4,20 +4,17 @@
 > próxima sesión lo lee en la rama `fase-N` con el N más alto y sigue exactamente desde "Siguiente paso".
 
 ## Dónde va
-- **La Fase 18 está cerrada** (✅, `docs/fases/FASE_18.md`): tres rondas del jurado (D-323 y D-324), la medición final de
-  la primera hora y la prueba de estrés final (igual las 60 veces). Todas las baterías en una carpeta limpia: 3.917 OK y
-  0 fallos.
-- **Siguiente fase: la 19** (aspectos 3 y 4). Su rama `fase-19` sale de `fase-18`.
-- **La Fase 17** sigue con mediciones que corren solas (D-315): la segunda tanda del segundo acto (mando, Deck y
-  completista, terminan hacia las 20:00 del 4 de diciembre) y las capturas de las herramientas "pocas" a 1280×800 en
-  inglés al 120 % y a 1920×1080 en español al 100 %. La primera tanda del segundo acto (novata, simuladores, impaciente)
-  ya terminó: las tres llegan al final el día 137, sin atascos ni errores; sus tramos sin novedad están limpios en
-  `perfiles_largo/limpios/` (el más largo, 162 a 206 minutos entre la línea 8, la flota y la exportadora: P-12).
-  `docs/beta/PROBLEMAS.md` se edita solo en `fase-18`/`fase-19` desde ahora.
+- **Fase y paso**: **Fase 19** (aspectos 3 y 4), rama `fase-19` (sale de `fase-18`). Hechos los Pasos 1 a 6 (D-325 a
+  D-329: el pozo de la reputación, los precios del ritmo, el final con las rutas, la plaza, el escamador en la banda y
+  el sol del amanecer). Corren las mediciones de la novata (antes y después) con el registro nuevo, que cuenta además
+  la primera vez de cada evento, temporada y tipo de cliente. Falta el Paso 7 (la respuesta de cada acción: sonido,
+  partícula y animación en el mismo cuadro), medir después, el jurado y el cierre.
+- **La Fase 18 está cerrada** (✅). **La Fase 17** sigue con mediciones que corren solas (D-315): la segunda tanda del
+  segundo acto y las capturas "pocas"; la primera tanda del segundo acto ya terminó (`perfiles_largo/limpios/`).
 - **Ojo**: otra sesión de Claude puede subir a estas ramas. Antes de subir, siempre `git fetch` y, si la rama remota
   avanzó, `git merge origin/fase-N` (nunca `push --force`).
-- **Ramas**: `fase-16` (cerrada), `fase-17` (sale de `fase-16`), `fase-18` (cerrada; sale de `fase-17`), `fase-19`.
-- **Último commit**: el de este archivo (ver `git log -1` en la rama de la fase más alta).
+- **Ramas**: `fase-16` (cerrada), `fase-17`, `fase-18` (cerrada), `fase-19` (en curso).
+- **Último commit**: el de este archivo (ver `git log -1` en `fase-19`).
 
 ## Hecho
 - Fases 16, 17 (salvo sus últimas mediciones) y 18: ver sus `docs/fases/FASE_N.md`.

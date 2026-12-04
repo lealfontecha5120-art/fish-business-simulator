@@ -64,7 +64,24 @@
 
 ## Lo hecho
 
-(Se llena al avanzar.)
+### Pasos 1 a 6: el pozo de la reputación, el ritmo, la plaza, el escamador y el sol
+- **El pozo de la reputación (P-01, D-325)**: un cliente que se cansa de esperar quita 0,05 (antes 0,10); de noche, una
+  reputación bajo 2,5 recupera el 10 % de lo que le falta (desde 0 sube 0,25); la misión de la primera mejora ($30) va
+  antes que la de llegar a 3 estrellas. "Cómo jugar" lo dice.
+- **El ritmo (P-02, P-12, P-14, D-326)**: el primer local cuesta $300 (antes $400), la casa $1.000 (antes $1.200; su
+  premio, $100), la flota $4 M (antes $6 M) y la exportadora $9 M (antes $15 M); el final pide además las tres rutas de
+  exportación (la oficina y "Cómo jugar" lo dicen).
+- **La plaza avisa (P-29, D-327)**: la primera vez en una calle con más gente que el barrio, una explicación; si la
+  reputación baja tres días seguidos fuera del barrio, el resumen sugiere volver.
+- **El escamador en la banda (P-13, D-328)**: en recibir, lavar y clasificar sirve la mejor de las dos herramientas.
+- **El sol al amanecer (P-64, D-329)**: hasta las 7:15 se mueve de a un cuarto de minuto de juego.
+- **La medición**: el registro de los perfiles cuenta ahora también la primera vez de cada evento, temporada y tipo de
+  cliente (la definición de "algo nuevo" que propuso `docs/beta/perfiles/LEEME.md`). La línea base se volvió a correr
+  con el registro nuevo para comparar igual.
+- Pruebas: batería nueva `fase19`; todas las baterías juntas en una carpeta limpia, 3.925 OK y 0 fallos (antes de los
+  Pasos 4 a 6, que tienen sus pruebas en verde en `fase19`).
 
 ## Pendiente
-- Todo: la fase empieza.
+- Paso 0 y 8: la novata en los dos actos, antes y después (corren).
+- Paso 7: la auditoría de la respuesta de cada acción (aspecto 3) y lo que falte.
+- El jurado y el cierre.
