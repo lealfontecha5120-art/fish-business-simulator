@@ -3700,8 +3700,8 @@ func _test_achievements_and_cloud_doc() -> void:
 		if m:
 			table[m.get_string(1)] = m.get_string(2)
 	var problems: Array[String] = []
-	# 16 del primer acto y, desde la Fase 13, 4 del segundo.
-	check(GameState.achievements.size() == 20 and table.size() == 20, "20 logros en el juego y en docs/STEAM.md (%d y %d)" % [GameState.achievements.size(), table.size()])
+	# 16 del primer acto y, desde las Fases 13 y 14, 8 del segundo.
+	check(GameState.achievements.size() == 24 and table.size() == 24, "24 logros en el juego y en docs/STEAM.md (%d y %d)" % [GameState.achievements.size(), table.size()])
 	for a in GameState.achievements:
 		if not table.has(a.steam_api_name):
 			problems.append("%s no está en docs/STEAM.md" % a.steam_api_name)

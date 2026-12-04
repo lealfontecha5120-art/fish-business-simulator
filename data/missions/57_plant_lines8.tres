@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GoalData" format=3]
+
+[ext_resource type="Script" path="res://data/goal_data.gd" id="1_goal"]
+
+[resource]
+script = ExtResource("1_goal")
+id = "plant_lines8"
+title_key = "MISSION_PLANT_LINES8"
+description_key = "MISSION_PLANT_LINES8_DESC"
+order = 118
+kind = 0
+stat = "plant_lines"
+target = 8.0
+target_id = ""
+reward = 10000.0
+steam_api_name = ""
+act = 2

@@ -255,7 +255,42 @@ def draw_thousand_boxes(d):
     text(d, 128, 214, "1000", 44)
 
 
+def draw_trophy(d):
+    # Un pescado grande dorado sobre un pedestal.
+    rect(d, 92, 176, 164, 200, (150, 100, 40), radius=6)
+    fish(d, 128, 120, 150, (250, 205, 70))
+
+
+def draw_star(d):
+    # Un plato con una estrella encima.
+    ellipse(d, 50, 150, 206, 200, (245, 240, 230))
+    ellipse(d, 70, 158, 186, 192, (220, 215, 205))
+    poly(d, star_points(128, 100, 54, 24), (250, 205, 70), outline=(190, 140, 30), width=3)
+
+
+def draw_eight_lines(d):
+    for i in range(4):
+        y = 64 + i * 36
+        rect(d, 40, y, 216, y + 14, (70, 80, 90), radius=4)
+        for x in (60, 130):
+            rect(d, x, y - 10, x + 30, y + 2, (80, 200, 170) if i % 2 else (250, 205, 70), radius=3)
+    text(d, 180, 200, "8", 56)
+
+
+def draw_notebook(d):
+    rect(d, 62, 56, 194, 206, (130, 90, 50), radius=10)
+    rect(d, 74, 66, 186, 196, (245, 240, 220), radius=6)
+    for i in range(4):
+        y = 92 + i * 26
+        d.line([P(90, y), P(170, y)], fill=DARK, width=3 * S)
+    fish(d, 128, 172, 56, (60, 110, 160))
+
+
 DRAWINGS = {
+    "trophy": ((190, 140, 30), draw_trophy),
+    "star": ((170, 50, 60), draw_star),
+    "eight_lines": ((40, 150, 140), draw_eight_lines),
+    "notebook": ((130, 90, 50), draw_notebook),
     "finca": ((190, 60, 50), draw_finca),
     "line_owner": ((40, 110, 200), draw_plant_crew),
     "two_lines": ((40, 150, 140), draw_two_lines),
@@ -292,6 +327,8 @@ PHOTOS = {
     # Fase 13: hasta que haya capturas de la finca, los del segundo acto usan la de Noruega.
     "finca": ("steam_noruega.png", 0.35, 0.45), "line_owner": ("steam_noruega.png", 0.55, 0.5),
     "two_lines": ("steam_noruega.png", 0.65, 0.45), "thousand_boxes": ("steam_noruega.png", 0.45, 0.55),
+    "trophy": ("steam_noruega.png", 0.3, 0.5), "star": ("steam_noruega.png", 0.7, 0.5),
+    "eight_lines": ("steam_noruega.png", 0.5, 0.4), "notebook": ("steam_noruega.png", 0.5, 0.6),
 }
 
 

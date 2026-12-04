@@ -20,6 +20,10 @@ signal box_made(line: int)
 signal tray_done(line: int, station: int)
 ## Se vendió lo del tanque de subproductos (Fase 14): aceite de hígado, huevas, piel, harina...
 signal byproducts_sold(amount: float)
+## Fase 14: se cumplió el pedido del día.
+signal contract_done(contract: Dictionary)
+## Fase 14: una casilla nueva de la libreta (especie y grado, o máquina).
+signal notebook_entry(key: String)
 
 const UPGRADES: Array[String] = ["value", "operators", "machine", "cold"]
 ## Segundos del día con el cuarto frío lleno desde los que el resumen dice que eso frenó la línea.
@@ -79,6 +83,28 @@ var stage := 1
 ## Fase 14: lo que vale lo juntado en el tanque de subproductos (se vende solo al terminar el día).
 var byproduct_tank := 0.0
 var today_byproducts := 0.0
+## Fase 14: grados del pescado (0 normal, 1 de primera, 2 ejemplar trofeo), al azar con este generador.
+var rng := RandomNumberGenerator.new()
+## Fase 14: lo que paga hoy cada línea por la subasta del puerto (1 = como siempre; desde la nave).
+var market: Array[float] = []
+## Fase 14: el pedido de hoy ({} = ninguno): {"line", "need", "done", "mult", "min_fresh", "kind"}.
+var contract := {}
+## Fase 14: personal de la planta (el surtidor con su montacargas y el jefe de planta) y la marca.
+var forklift := false
+var forklift_level := 0
+var manager := false
+var brand_level := 0
+## Fase 14: el laboratorio (I+D): nivel de cada investigación.
+var research := {"cold": 0, "packing": 0, "automation": 0}
+## Fase 14: días que quedan con el sello de calidad (+10 % al precio) y si hoy viene la inspección.
+var seal_days := 0
+var inspection_today := false
+var _today_fresh_sum := 0.0
+var _today_fresh_count := 0
+## Fase 14: la libreta (casillas descubiertas: "especie:grado" y "machine:<línea>").
+var notebook := {}
+## Fase 14: cajas de cada grado vendidas hoy (para el resumen).
+var today_grades: Array[int] = [0, 0, 0]
 
 
 ## Una planta nueva: la primera línea abierta (con su primera bandeja esperando en la recepción) y las demás
@@ -97,13 +123,36 @@ static func create(plant_balance: PlantBalance, datas: Array[LineData]) -> Plant
 			line.stations.append(st)
 		if line.open and not line.stations.is_empty():
 			line.stations[0].queue.append(p._new_tray())
+			# La máquina de una línea abierta desde el principio ya está en la libreta (sin premio).
+			p.notebook["machine:" + d.id] = true
 		p.lines.append(line)
 	return p
 
 
 func _new_tray() -> Dictionary:
 	_next_tray_id += 1
-	return {"id": _next_tray_id, "fresh": 100.0, "bonus": 0.0}
+	return {"id": _next_tray_id, "fresh": 100.0, "bonus": 0.0, "grade": _roll_grade()}
+
+
+## Fase 14: el grado de una bandeja nueva (de primera o ejemplar trofeo, a veces; solo desde la nave).
+func _roll_grade() -> int:
+	if stage < 2 or balance == null:
+		return 0
+	var r := rng.randf()
+	if r < balance.grade_trophy_chance:
+		return 2
+	if r < balance.grade_trophy_chance + balance.grade_prime_chance:
+		return 1
+	return 0
+
+
+func grade_mult(grade: int) -> float:
+	match grade:
+		1:
+			return balance.grade_prime_mult
+		2:
+			return balance.grade_trophy_mult
+	return 1.0
 
 
 # --- Avanzar el tiempo ---------------------------------------------------
@@ -135,22 +184,18 @@ func _tick_line(li: int, delta: float) -> void:
 			_push(li, si)
 		_pull(st)
 		if st.busy() and not st.finished:
-			var rate := 0.0
-			if st.machine:
-				rate = speed(li, "machine") / st.seconds
-			elif st.operator:
-				rate = speed(li, "operators") / st.seconds
+			var rate := station_rate(li, si)
 			if rate > 0.0:
 				st.progress += rate * delta
 				if st.progress >= 1.0:
 					_finish(li, si)
-		var decay := balance.band_decay_per_second * delta
+		var decay := balance.band_decay_per_second * delta * cold_decay_mult()
 		for tray in st.queue:
 			tray["fresh"] = maxf(float(tray["fresh"]) - decay, 0.0)
 		if st.busy():
 			st.tray["fresh"] = maxf(float(st.tray["fresh"]) - decay, 0.0)
 	for box in line.cold:
-		box["fresh"] = maxf(float(box["fresh"]) - balance.cold_decay_per_second * delta, 0.0)
+		box["fresh"] = maxf(float(box["fresh"]) - balance.cold_decay_per_second * delta * cold_decay_mult(), 0.0)
 	if line.cold.size() >= cold_capacity(li):
 		line.cold_full_seconds += delta
 
@@ -179,7 +224,7 @@ func _push(li: int, si: int) -> bool:
 		if line.cold.size() >= cold_capacity(li):
 			return false
 		var base := box_base(li, st.tray)
-		line.cold.append({"base": base, "fresh": float(st.tray.get("fresh", 100.0))})
+		line.cold.append({"base": base, "fresh": float(st.tray.get("fresh", 100.0)), "grade": int(st.tray.get("grade", 0))})
 		byproduct_tank += base * line.data.byproduct_share
 		line.today_boxes += 1
 		line.boxes_total += 1
@@ -244,9 +289,31 @@ func machine_hit(li: int) -> bool:
 
 # --- Valores -------------------------------------------------------------
 
-## Lo que paga una caja con frescura completa (con el valor de la línea y el minijuego).
+## Lo que paga una caja con frescura completa: el valor de la línea, el minijuego, el grado (Fase 14), la subasta de
+## hoy, la marca, el empaque del laboratorio y el sello de calidad.
 func box_base(li: int, tray: Dictionary) -> float:
-	return box_profit(li) * (1.0 + float(tray.get("bonus", 0.0)))
+	return box_profit(li) * (1.0 + float(tray.get("bonus", 0.0))) * grade_mult(int(tray.get("grade", 0))) \
+		* market_mult(li) * price_mult()
+
+
+## Fase 14: lo que suma o resta la subasta de hoy a la línea (1 = nada).
+func market_mult(li: int) -> float:
+	return market[li] if li >= 0 and li < market.size() else 1.0
+
+
+## Fase 14: la marca (+5 % por nivel), el empaque del laboratorio (+10 % por nivel) y el sello de calidad (+10 %).
+func price_mult() -> float:
+	var m := (1.0 + balance.brand_step * brand_level) * (1.0 + balance.packing_step * int(research.get("packing", 0)))
+	return m * (1.0 + balance.seal_bonus) if seal_days > 0 else m
+
+
+## Fase 14: los operarios con el jefe de planta (×1,5) y la automatización del laboratorio.
+func crew_mult() -> float:
+	return (balance.manager_mult if manager else 1.0) * automation_mult()
+
+
+func automation_mult() -> float:
+	return 1.0 + balance.automation_step * int(research.get("automation", 0))
 
 
 ## Ganancia por caja de la línea hoy (con sus mejoras de valor, sin minijuego).
@@ -274,7 +341,7 @@ func speed(li: int, kind: String, level := -1) -> float:
 
 func cold_capacity(li: int, level := -1) -> int:
 	var lvl: int = lines[li].levels["cold"] if level < 0 else level
-	return mini(balance.cold_base + balance.cold_step * lvl, balance.cold_max)
+	return mini(balance.cold_base + balance.cold_step * lvl, balance.cold_max) + balance.cold_research_capacity * int(research.get("cold", 0))
 
 
 func truck_speed(level := -1) -> float:
@@ -284,6 +351,17 @@ func truck_speed(level := -1) -> float:
 
 func truck_trip_seconds() -> float:
 	return balance.truck_trip_seconds / truck_speed()
+
+
+## Fase 14: con el surtidor, el camión lleva más cajas y carga el doble de rápido.
+func truck_capacity() -> int:
+	if not forklift:
+		return balance.truck_capacity
+	return balance.truck_capacity + balance.forklift_capacity + balance.forklift_capacity_step * forklift_level
+
+
+func truck_load_seconds() -> float:
+	return balance.truck_load_seconds * (0.5 if forklift else 1.0)
 
 
 # --- Mejoras, operarios y puertas -----------------------------------------
@@ -382,11 +460,15 @@ func hire(li: int, si: int) -> bool:
 	return true
 
 
-## Sueldos del día: cada operario cobra wage_boxes cajas de su línea.
+## Sueldos del día: cada operario cobra wage_boxes cajas de su línea; el surtidor y el jefe de planta, lo suyo.
 func daily_wages() -> float:
 	var total := 0.0
 	for li in lines.size():
 		total += operators_in(li) * balance.wage_boxes * lines[li].data.base_profit
+	if forklift:
+		total += balance.forklift_wage
+	if manager:
+		total += balance.manager_wage
 	return total
 
 
@@ -430,6 +512,8 @@ func open_line(li: int) -> bool:
 		return false
 	lines[li].open = true
 	lines[li].stations[0].queue.append(_new_tray())
+	# La libreta anota la máquina nueva (Fase 14).
+	_note("machine:" + lines[li].data.id)
 	return true
 
 
@@ -453,19 +537,19 @@ func _tick_truck(delta: float) -> void:
 		Truck.LOADING:
 			truck_timer += delta
 			var loaded := false
-			while truck_timer >= balance.truck_load_seconds and truck_boxes.size() < balance.truck_capacity:
+			while truck_timer >= truck_load_seconds() and truck_boxes.size() < truck_capacity():
 				var box := _take_best_box()
 				if box.is_empty():
 					break
 				truck_boxes.append(box)
-				truck_timer -= balance.truck_load_seconds
+				truck_timer -= truck_load_seconds()
 				loaded = true
 			if loaded:
 				_truck_idle = 0.0
 			else:
 				_truck_idle += delta
-				truck_timer = minf(truck_timer, balance.truck_load_seconds)
-			if truck_boxes.size() >= balance.truck_capacity \
+				truck_timer = minf(truck_timer, truck_load_seconds())
+			if truck_boxes.size() >= truck_capacity() \
 					or (not truck_boxes.is_empty() and _truck_idle >= balance.truck_wait_seconds):
 				_depart()
 			elif truck_boxes.is_empty() and _cold_boxes() == 0:
@@ -520,12 +604,33 @@ func _sell(boxes: Array[Dictionary]) -> float:
 	var amount := 0.0
 	for box in boxes:
 		var v := box_value(box)
-		amount += v
 		var li := int(box.get("line", 0))
+		var fresh := float(box.get("fresh", 100.0))
+		# Fase 14: el pedido del día paga más por las cajas de su línea (y de su frescura) hasta completarlo.
+		if not contract.is_empty() and int(contract.get("line", -1)) == li and int(contract["done"]) < int(contract["need"]) \
+				and fresh >= float(contract.get("min_fresh", 0.0)):
+			v *= float(contract.get("mult", 1.0))
+			contract["done"] = int(contract["done"]) + 1
+			if int(contract["done"]) >= int(contract["need"]):
+				contract_done.emit(contract)
+		amount += v
+		_today_fresh_sum += fresh
+		_today_fresh_count += 1
+		var grade := clampi(int(box.get("grade", 0)), 0, 2)
+		today_grades[grade] += 1
 		if li >= 0 and li < lines.size():
 			lines[li].today_sold += 1
 			lines[li].today_sales += v
+			var species: FishSpecies = lines[li].data.species
+			_note("%s:%d" % [species.id if species else lines[li].data.id, grade])
 	return snappedf(amount, 0.01)
+
+
+## Fase 14: anota una casilla de la libreta (y avisa si es nueva).
+func _note(key: String) -> void:
+	if not notebook.has(key):
+		notebook[key] = true
+		notebook_entry.emit(key)
 
 
 ## Cajas que van en el camión o esperan en los cuartos fríos.
@@ -535,10 +640,22 @@ func boxes_waiting() -> int:
 
 # --- El día ---------------------------------------------------------------
 
-## Empieza el día: las cuentas de hoy vuelven a cero (las bandejas siguen donde quedaron).
-func start_day() -> void:
+## Empieza el día: las cuentas de hoy vuelven a cero (las bandejas siguen donde quedaron). Fase 14: la subasta de
+## hoy, el pedido de hoy y si viene la inspección (con un generador por día: lo mismo si se vuelve a cargar).
+func start_day(day_number := 0) -> void:
 	today_trips = 0
 	today_byproducts = 0.0
+	today_grades = [0, 0, 0]
+	_today_fresh_sum = 0.0
+	_today_fresh_count = 0
+	var day_rng := RandomNumberGenerator.new()
+	day_rng.seed = hash("finca-%d" % day_number)
+	market.clear()
+	for li in lines.size():
+		market.append(1.0 + day_rng.randf_range(-balance.market_spread, balance.market_spread) if stage >= 2 else 1.0)
+	contract = _roll_contract(day_rng)
+	inspection_today = stage >= 3 and day_rng.randf() < balance.inspection_chance
+	rng.seed = hash("bandejas-%d" % day_number)
 	for line in lines:
 		line.today_boxes = 0
 		line.today_sold = 0
@@ -558,6 +675,9 @@ func end_day() -> float:
 	truck_state = Truck.PARKED
 	truck_timer = 0.0
 	_truck_idle = 0.0
+	# Fase 14: el sello de calidad se gasta un día; la inspección de hoy lo da si la frescura promedio alcanzó.
+	if seal_days > 0:
+		seal_days -= 1
 	# El tanque de subproductos se vende solo cada noche (Fase 14).
 	if byproduct_tank > 0.0:
 		var oil := snappedf(byproduct_tank, 0.01)
@@ -593,9 +713,9 @@ func bottleneck(li: int) -> Dictionary:
 func station_rate(li: int, si: int) -> float:
 	var st := lines[li].stations[si]
 	if st.machine:
-		return speed(li, "machine") / st.seconds
+		return speed(li, "machine") * automation_mult() / st.seconds
 	if st.operator:
-		return speed(li, "operators") / st.seconds
+		return speed(li, "operators") * crew_mult() / st.seconds
 	return 0.0
 
 
@@ -644,6 +764,128 @@ func _valid(li: int, si: int) -> bool:
 	return li >= 0 and li < lines.size() and si >= 0 and si < lines[li].stations.size()
 
 
+# --- Fase 14: la empresa grande ---------------------------------------------------
+
+## Fase 14: frío del laboratorio (la frescura baja menos).
+func cold_decay_mult() -> float:
+	return maxf(1.0 - balance.cold_decay_cut * int(research.get("cold", 0)), 0.1)
+
+
+## El pedido del día (desde la planta con muelle): a veces el restaurante con estrella pide filete de salmón fresco
+## (×3); si no, un supermercado o un restaurante pide cajas de una línea abierta (+25 %). {} si hoy no hay.
+func _roll_contract(day_rng: RandomNumberGenerator) -> Dictionary:
+	if stage < 3:
+		return {}
+	var open_ids: Array[int] = []
+	for li in lines.size():
+		if lines[li].open:
+			open_ids.append(li)
+	if open_ids.is_empty():
+		return {}
+	var salmon := -1
+	for li in open_ids:
+		if lines[li].data.id == "salmon":
+			salmon = li
+	if salmon >= 0 and day_rng.randf() < 0.35:
+		return {"line": salmon, "need": balance.star_boxes, "done": 0, "mult": balance.star_mult,
+			"min_fresh": balance.star_min_fresh, "kind": "star"}
+	var li: int = open_ids[day_rng.randi_range(0, open_ids.size() - 1)]
+	return {"line": li, "need": balance.contract_boxes, "done": 0, "mult": balance.contract_mult, "min_fresh": 0.0,
+		"kind": "super" if day_rng.randf() < 0.5 else "restaurant"}
+
+
+## La inspección de hoy, al terminar el día: pasa si la frescura promedio de lo vendido alcanzó (da el sello de
+## calidad por unos días). Nunca quita nada. Devuelve "" (no vino), "pass" o "fail".
+func inspection_result() -> String:
+	if not inspection_today:
+		return ""
+	if _today_fresh_count > 0 and _today_fresh_sum / _today_fresh_count >= balance.inspection_fresh:
+		seal_days = balance.seal_days
+		return "pass"
+	return "fail"
+
+
+func forklift_cost() -> float:
+	if not forklift:
+		return balance.forklift_hire
+	return snappedf(balance.forklift_level_cost * pow(balance.forklift_growth, forklift_level), 0.01)
+
+
+func forklift_maxed() -> bool:
+	return forklift and forklift_level >= balance.forklift_max
+
+
+func brand_cost() -> float:
+	return snappedf(balance.brand_base * pow(balance.brand_growth, brand_level), 0.01)
+
+
+func research_cost(kind: String) -> float:
+	return snappedf(balance.research_base * pow(balance.research_growth, int(research.get(kind, 0))), 0.01)
+
+
+## "" si se puede comprar algo de la empresa grande; si no, la clave del motivo.
+func company_problem(what: String) -> String:
+	match what:
+		"forklift":
+			if stage < 2:
+				return "PLANT_NEEDS_STAGE_2"
+			if forklift_maxed():
+				return "BOARD_MAXED"
+		"manager":
+			if stage < 4:
+				return "PLANT_NEEDS_STAGE_4"
+			if manager:
+				return "PLANT_ALREADY_HIRED"
+		"brand":
+			if stage < 3:
+				return "PLANT_NEEDS_STAGE_3"
+			if brand_level >= balance.brand_max:
+				return "BOARD_MAXED"
+		"cold", "packing", "automation":
+			if stage < 4:
+				return "PLANT_NEEDS_STAGE_4"
+			if int(research.get(what, 0)) >= balance.research_max:
+				return "BOARD_MAXED"
+		_:
+			return "PLANT_LINE_CLOSED"
+	return ""
+
+
+func company_cost(what: String) -> float:
+	match what:
+		"forklift":
+			return forklift_cost()
+		"manager":
+			return balance.manager_hire
+		"brand":
+			return brand_cost()
+	return research_cost(what)
+
+
+## Compra (sin cobrar: GameState.buy_company cobra).
+func apply_company(what: String) -> bool:
+	if company_problem(what) != "":
+		return false
+	match what:
+		"forklift":
+			if forklift:
+				forklift_level += 1
+			else:
+				forklift = true
+		"manager":
+			manager = true
+		"brand":
+			brand_level += 1
+		_:
+			research[what] = int(research.get(what, 0)) + 1
+	return true
+
+
+## Casillas de la libreta: cada especie de la planta con sus tres grados y cada máquina.
+func notebook_total() -> int:
+	return lines.size() * 4
+
+
 # --- Guardar y cargar ------------------------------------------------------
 
 func to_dict() -> Dictionary:
@@ -656,7 +898,9 @@ func to_dict() -> Dictionary:
 		saved_lines.append({"id": line.data.id, "open": line.open, "levels": line.levels.duplicate(),
 			"stations": stations, "cold": line.cold.duplicate(true), "boxes_total": line.boxes_total})
 	return {"lines": saved_lines, "truck_level": truck_level, "truck_boxes": truck_boxes.duplicate(true), "stage": stage,
-		"byproduct_tank": byproduct_tank}
+		"byproduct_tank": byproduct_tank, "forklift": forklift, "forklift_level": forklift_level, "manager": manager,
+		"brand_level": brand_level, "research": research.duplicate(), "seal_days": seal_days, "notebook": notebook.keys(),
+		"contract": contract.duplicate(), "market": market.duplicate()}
 
 
 ## Lee una planta guardada. Lo que falta o no sirve (números imposibles, niveles fuera de rango, filas
@@ -679,6 +923,33 @@ static func from_dict(data: Dictionary, plant_balance: PlantBalance, datas: Arra
 		if line.open:
 			p.stage = maxi(p.stage, line.data.stage)
 	p.byproduct_tank = clampf(_num(data.get("byproduct_tank"), 0.0), 0.0, 1.0e9)
+	p.forklift = _flag(data.get("forklift")) and p.stage >= 2
+	p.forklift_level = clampi(int(_num(data.get("forklift_level"), 0.0)), 0, plant_balance.forklift_max) if p.forklift else 0
+	p.manager = _flag(data.get("manager")) and p.stage >= 4
+	p.brand_level = clampi(int(_num(data.get("brand_level"), 0.0)), 0, plant_balance.brand_max) if p.stage >= 3 else 0
+	var saved_research: Variant = data.get("research", {})
+	if saved_research is Dictionary and p.stage >= 4:
+		for kind in p.research:
+			p.research[kind] = clampi(int(_num((saved_research as Dictionary).get(kind), 0.0)), 0, plant_balance.research_max)
+	p.seal_days = clampi(int(_num(data.get("seal_days"), 0.0)), 0, plant_balance.seal_days)
+	var saved_notebook: Variant = data.get("notebook", [])
+	if saved_notebook is Array:
+		for key: Variant in saved_notebook:
+			if key is String and (key as String).length() < 64:
+				p.notebook[key] = true
+	var saved_contract: Variant = data.get("contract", {})
+	if saved_contract is Dictionary and not (saved_contract as Dictionary).is_empty():
+		var c := saved_contract as Dictionary
+		var li := int(_num(c.get("line"), -1.0))
+		if li >= 0 and li < p.lines.size() and p.lines[li].open:
+			p.contract = {"line": li, "need": clampi(int(_num(c.get("need"), 0.0)), 0, 1000),
+				"done": clampi(int(_num(c.get("done"), 0.0)), 0, 1000), "mult": clampf(_num(c.get("mult"), 1.0), 1.0, plant_balance.star_mult),
+				"min_fresh": clampf(_num(c.get("min_fresh"), 0.0), 0.0, 100.0), "kind": str(c.get("kind", "super"))}
+	var saved_market: Variant = data.get("market", [])
+	if saved_market is Array:
+		for v: Variant in saved_market:
+			if p.market.size() < p.lines.size():
+				p.market.append(clampf(_num(v, 1.0), 1.0 - plant_balance.market_spread, 1.0 + plant_balance.market_spread))
 	var saved_boxes: Variant = data.get("truck_boxes", [])
 	if saved_boxes is Array:
 		for box: Variant in saved_boxes:

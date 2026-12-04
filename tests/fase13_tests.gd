@@ -276,7 +276,7 @@ func _test_plant_save_sanitized() -> void:
 
 func _test_save_v2() -> void:
 	print("-- Fase 13: partidas guardadas versión 2")
-	check(GameState.SAVE_VERSION == 2, "el formato de las partidas es la versión 2")
+	check(GameState.SAVE_VERSION >= 2, "el formato de las partidas es la versión 2 o más nueva (%d)" % GameState.SAVE_VERSION)
 	GameState.game_active = false
 	GameState.new_game()
 	var v1 := GameState.to_save_dict()
@@ -298,7 +298,7 @@ func _test_save_v2() -> void:
 	GameState.day = 5
 	GameState.money = 1234.5
 	var saved := JSON.parse_string(JSON.stringify(GameState.to_save_dict())) as Dictionary
-	check(int(saved.version) == 2 and int(saved.act) == 2 and (saved.company as Dictionary).has("plant"),
+	check(int(saved.version) == GameState.SAVE_VERSION and int(saved.act) == 2 and (saved.company as Dictionary).has("plant"),
 		"la partida guarda el acto y la empresa")
 	GameState.new_game()
 	check(GameState.from_save_dict(SaveGame.migrate(saved)) and GameState.is_plant()
@@ -368,8 +368,9 @@ func _close_finca(site: Node) -> void:
 func _test_finca_scene() -> void:
 	print("-- Fase 13: la finca en gris")
 	var site := await _open_finca()
-	check(GameState.day_running and GameState.is_plant() and site.line_views.size() == 2,
-		"la finca abre con el día corriendo y sus dos líneas")
+	check(GameState.day_running and GameState.is_plant() and site.line_views.size() == GameState.lines_data.size()
+		and site.line_views.filter(func(v: PlantLineView) -> bool: return v.visible).size() == 2,
+		"la finca abre con el día corriendo y las dos líneas del galpón a la vista (las demás, en sus edificios cerrados)")
 	var v0: PlantLineView = site.line_views[0]
 	var v1: PlantLineView = site.line_views[1]
 	check(v0.stations.size() == 5 and v0.stations[3].machine and v0.board.visible and v0.cold_spot != null,
@@ -441,7 +442,7 @@ func _test_first_box_in_scene() -> void:
 		p.tick(0.1)
 	await get_tree().process_frame
 	var paid := snappedf(p.lines[0].data.base_profit * 1.1, 0.01)
-	var rewards := float(GameState.stats.get("mission_rewards", 0.0))
+	var rewards := float(GameState.stats.get("mission_rewards", 0.0)) + float(GameState.stats.get("notebook_rewards", 0.0))
 	check(is_equal_approx(float(GameState.stats.get("plant_sales", 0.0)), paid) and is_equal_approx(GameState.money, money_before + paid + rewards)
 		and int(GameState.stats.get("boxes_sold", 0)) == 1,
 		"el camión se la lleva y paga %s (con el +10 %%); plata %s → %s" % [GameState.format_money(paid),
@@ -490,7 +491,7 @@ func _test_board_door_and_day_end() -> void:
 	check(poor.disabled and not poor.text.begins_with("✓"), "sin plata, el botón está apagado y sin visto bueno")
 	board.close()
 	GameState.money = 5000.0
-	var rewards_door := float(GameState.stats.get("mission_rewards", 0.0))
+	var rewards_door := float(GameState.stats.get("mission_rewards", 0.0)) + float(GameState.stats.get("notebook_rewards", 0.0))
 	# La puerta de la línea 2.
 	site.open_door(1)
 	await get_tree().process_frame
@@ -499,7 +500,7 @@ func _test_board_door_and_day_end() -> void:
 	await get_tree().process_frame
 	var v1: PlantLineView = site.line_views[1]
 	check(p.lines[1].open and not v1.tarp.visible and v1.board.visible and int(GameState.lifetime.get("plant_lines", 0)) == 2
-		and is_equal_approx(GameState.money, 5000.0 - GameState.lines_data[1].door_cost() + float(GameState.stats.get("mission_rewards", 0.0)) - rewards_door),
+		and is_equal_approx(GameState.money, 5000.0 - GameState.lines_data[1].door_cost() + float(GameState.stats.get("mission_rewards", 0.0)) + float(GameState.stats.get("notebook_rewards", 0.0)) - rewards_door),
 		"abrir la puerta cuesta %s, quita la lona y la línea 2 queda con su tablero" % GameState.format_money(GameState.lines_data[1].door_cost()))
 	check(GameState.missions_done.has("plant_line2"), "abrir la línea 2 cumple la misión \"La segunda línea\"")
 	# Fin del día en la cabaña: el resumen de la empresa.
@@ -627,7 +628,8 @@ func _test_act2_missions() -> void:
 	print("-- Fase 13: misiones del segundo acto")
 	var problems := []
 	var act2 := GameState.missions.filter(func(m: GoalData) -> bool: return m.act == 2)
-	var known := ["boxes_sold", "plant_operators", "plant_line_crew", "plant_lines", "plant_upgrades_count"]
+	var known := ["boxes_sold", "plant_operators", "plant_line_crew", "plant_lines", "plant_upgrades_count", "plant_stage",
+		"plant_forklift", "trophies", "contracts_done", "star_contracts", "plant_manager", "notebook"]
 	for m: GoalData in act2:
 		if m.kind == GoalData.Kind.STAT and not known.has(m.stat):
 			problems.append("estadística %s en %s" % [m.stat, m.id])

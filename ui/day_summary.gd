@@ -253,6 +253,25 @@ func _show_plant_summary(s: Dictionary) -> void:
 			_:
 				lines.append(tr("SUMMARY_PLANT_NO_SLOW"))
 	lines.append(tr("SUMMARY_PLANT_TRIPS") % int(plant.get("trips", 0)))
+	# Fase 14: los grados, los subproductos, el pedido, la inspección y la libreta.
+	var grades: Array = plant.get("grades", [0, 0, 0])
+	if grades.size() == 3 and int(grades[1]) + int(grades[2]) > 0:
+		lines.append(tr("SUMMARY_PLANT_GRADES") % [int(grades[1]), int(grades[2])])
+	if float(plant.get("byproducts", 0.0)) > 0.0:
+		lines.append(tr("SUMMARY_PLANT_BYPRODUCTS") % _money(float(plant["byproducts"])))
+	var contract: Dictionary = plant.get("contract", {})
+	if not contract.is_empty():
+		if int(contract.get("done", 0)) >= int(contract.get("need", 1)):
+			lines.append(tr("SUMMARY_PLANT_CONTRACT_OK") % int(contract["need"]))
+		else:
+			lines.append(tr("SUMMARY_PLANT_CONTRACT_OPEN") % [int(contract.get("done", 0)), int(contract.get("need", 0))])
+	match str(plant.get("inspection", "")):
+		"pass":
+			lines.append(tr("SUMMARY_PLANT_INSPECTION_PASS") % int(plant.get("seal_days", 0)))
+		"fail":
+			lines.append(tr("SUMMARY_PLANT_INSPECTION_FAIL"))
+	if float(s.get("notebook_rewards", 0.0)) > 0.0:
+		lines.append(tr("SUMMARY_PLANT_NOTEBOOK") % _money(float(s["notebook_rewards"])))
 	if float(s.get("remittance", 0.0)) > 0.0:
 		lines.append(tr("SUMMARY_PLANT_REMITTANCE") % _money(s["remittance"]))
 	if s.get("mission_rewards", 0.0) > 0.0:
@@ -468,7 +487,40 @@ func _refresh_plant_plan() -> void:
 		plan.append(tr("SUMMARY_AUTOSAVE") if day_saved else tr("SUMMARY_AUTOSAVE_RETRY"))
 	_next_button.text = "SUMMARY_NEXT_DAY"
 	_tomorrow.text = "\n".join(plan)
+	_update_delegate_button()
 	_fit_height.call_deferred()
+
+
+## Fase 14: con el jefe de planta, "Que el jefe de planta lleve mañana" (un día delegado: 60 %, sin eventos).
+var _delegate_button: Button
+
+
+func _update_delegate_button() -> void:
+	var can := GameState.is_plant() and GameState.plant and GameState.plant.manager and not GameState.day_running
+	if _delegate_button == null:
+		if not can:
+			return
+		_delegate_button = make_small_button("SUMMARY_DELEGATE")
+		_delegate_button.name = "Delegate"
+		_delegate_button.custom_minimum_size.x = 360
+		_delegate_button.size_flags_horizontal = SIZE_SHRINK_CENTER
+		_delegate_button.pressed.connect(_on_delegate)
+		_next_button.get_parent().add_child(_delegate_button)
+		_next_button.get_parent().move_child(_delegate_button, _next_button.get_index())
+	_delegate_button.visible = can
+
+
+func _on_delegate() -> void:
+	var result := GameState.delegate_day()
+	if result.is_empty():
+		return
+	Audio.play("register", -3.0)
+	if retry_save.is_valid():
+		day_saved = retry_save.call()
+	var s := GameState.get_summary()
+	show_summary(s)
+	_message.text = tr("SUMMARY_DELEGATED") % [GameState.day, _money(float(result["sales"])), _money(float(result["paid"])),
+		roundi(GameState.plant_balance.delegate_share * 100.0)]
 
 
 func _choice_button(choice: String, key: String) -> Button:

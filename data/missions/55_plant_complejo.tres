@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GoalData" format=3]
+
+[ext_resource type="Script" path="res://data/goal_data.gd" id="1_goal"]
+
+[resource]
+script = ExtResource("1_goal")
+id = "plant_complejo"
+title_key = "MISSION_PLANT_COMPLEJO"
+description_key = "MISSION_PLANT_COMPLEJO_DESC"
+order = 116
+kind = 0
+stat = "plant_stage"
+target = 4.0
+target_id = ""
+reward = 5000.0
+steam_api_name = ""
+act = 2

@@ -7,6 +7,18 @@ extends DaySite
 ## empresa y las pescaderías de Colombia) en vez del mapa de la ciudad.
 
 const LINE_Z: Array[float] = [-1.5, -7.5]
+## Dónde está cada línea (Fase 14): las dos del galpón, las dos de la nave (detrás), las dos de la planta con muelle
+## (a la izquierda) y las dos del complejo (detrás de la planta).
+const LINE_POS: Array[Vector3] = [Vector3(0, 0, -1.5), Vector3(0, 0, -7.5), Vector3(0, 0, -23.5), Vector3(0, 0, -29.5),
+	Vector3(-30, 0, -1.5), Vector3(-30, 0, -7.5), Vector3(-30, 0, -23.5), Vector3(-30, 0, -29.5)]
+## Fase 14: los edificios de las etapas 2 a 4 y el portón con el precio de cada uno (hasta comprarlo).
+var stage_buildings := {}
+var stage_gates := {}
+## Fase 14: si esta escena cambió la velocidad del juego (×2 o ×3, desde la oficina).
+var _speed_applied := false
+## Fase 14: la vista desde arriba (B en la finca) y su cámara.
+var top_camera: Camera3D
+var top_view := false
 ## El camión, estacionado en el patio de carga con la parte de atrás hacia el portón del galpón.
 const TRUCK_DOCK := Vector3(16.6, 0, -4.5)
 const TRUCK_AWAY := Vector3(48.0, 0, -4.5)
@@ -41,13 +53,16 @@ func _ready() -> void:
 	cabin.use_func = end_day_early
 	for li in GameState.lines_data.size():
 		var view := PlantLineView.new()
-		view.position = Vector3(0, 0, LINE_Z[li] if li < LINE_Z.size() else LINE_Z[0] - 6.0 * li)
+		view.position = LINE_POS[li] if li < LINE_POS.size() else Vector3(0, 0, -6.0 * li)
 		add_child(view)
 		view.setup(self, li)
 		view.board.text_func = func() -> String: return tr("PLANT_PROMPT_BOARD")
 		view.board.use_func = open_board.bind(li)
 		view.cold_spot.text_func = _cold_text.bind(li)
 		line_views.append(view)
+	for st in [2, 3, 4]:
+		stage_buildings[st] = FincaBuilder.stage_building(self, st)
+		stage_gates[st] = _build_gate(st)
 	_on_plant_changed()
 	_build_truck()
 	var gauge_layer := CanvasLayer.new()
@@ -62,6 +77,10 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	super._exit_tree()
+	# La velocidad del juego es solo de la finca (Fase 14).
+	if _speed_applied:
+		Engine.time_scale = 1.0
+		_speed_applied = false
 	if GameState.plant and GameState.plant.sold.is_connected(_on_sold):
 		GameState.plant.sold.disconnect(_on_sold)
 
@@ -77,7 +96,8 @@ func is_current_location() -> bool:
 
 
 func _create_menus() -> Dictionary:
-	return {"board": PlantBoardMenu.new(), "office": PlantOfficeMenu.new(), "door": PlantDoorMenu.new()}
+	return {"board": PlantBoardMenu.new(), "office": PlantOfficeMenu.new(), "door": PlantDoorMenu.new(),
+		"stage": PlantStageMenu.new(), "notebook": PlantNotebookMenu.new()}
 
 
 func _connect_plant() -> void:
@@ -93,10 +113,68 @@ func _prepare_day() -> void:
 
 
 func _on_day_started() -> void:
-	if GameState.plant.boxes_made_total() == 0:
+	var p := GameState.plant
+	if p.boxes_made_total() == 0:
 		# El primer día en la finca (o hasta la primera caja): qué es esto y qué hacer.
 		hud.show_toast(tr("PLANT_WELCOME"), 7.0, true)
-	_first_sale_announced = GameState.plant.boxes_made_total() > 0
+	_first_sale_announced = p.boxes_made_total() > 0
+	# Fase 14: el pedido y la inspección de hoy se anuncian en la mañana.
+	if not p.contract.is_empty():
+		var cname := tr(p.lines[int(p.contract["line"])].data.name_key)
+		if str(p.contract.get("kind", "")) == "star":
+			hud.show_toast(tr("MORNING_PLANT_STAR") % [int(p.contract["need"]), cname], 5.0)
+		else:
+			hud.show_toast(tr("MORNING_PLANT_CONTRACT") % [int(p.contract["need"]), cname], 5.0)
+	if p.inspection_today:
+		hud.show_toast(tr("MORNING_PLANT_INSPECTION"), 5.0)
+	apply_game_speed()
+
+
+## Fase 14: la velocidad del juego en la finca (×1, ×2 o ×3, desde la oficina; accesibilidad).
+func apply_game_speed() -> void:
+	var speed := clampi(int(GameState.company.get("speed", 1)), 1, 3)
+	if speed > 1:
+		Engine.time_scale = float(speed)
+		_speed_applied = true
+	elif _speed_applied:
+		Engine.time_scale = 1.0
+		_speed_applied = false
+
+
+## Fase 14: lleva al jugador frente al tablero de una línea (desde la oficina: la planta es grande).
+func go_to_line(li: int) -> void:
+	if li < 0 or li >= line_views.size() or not line_views[li].visible:
+		return
+	_set_top_view(false)
+	var view := line_views[li]
+	player.global_position = view.to_global(Vector3(PlantLineView.BELT_X0 + 1.5, 0.2, 2.2))
+	player.rotation.y = 0.0
+	player.velocity = Vector3.ZERO
+
+
+## Fase 14: la vista desde arriba (B): una cámara alta que mira la planta; otra vez B vuelve.
+func toggle_top_view() -> void:
+	_set_top_view(not top_view)
+
+
+func _set_top_view(on: bool) -> void:
+	if on == top_view:
+		return
+	top_view = on
+	if top_camera == null:
+		top_camera = Camera3D.new()
+		top_camera.name = "TopCamera"
+		add_child(top_camera)
+		top_camera.fov = 60.0
+	if on:
+		top_camera.global_position = Vector3(-14.0, 48.0, 12.0)
+		top_camera.look_at(Vector3(-14.0, 0.0, -14.0), Vector3.FORWARD)
+		top_camera.current = true
+		player.input_enabled = false
+	else:
+		top_camera.current = false
+		player.input_enabled = true
+		player.use_own_camera()
 
 
 func _physics_process(delta: float) -> void:
@@ -131,11 +209,67 @@ func end_day_early() -> void:
 
 
 func _on_plant_changed() -> void:
+	var stage := GameState.plant.stage if GameState.plant else 1
+	for st: int in stage_gates:
+		var gate: PlantSpot = stage_gates[st]
+		var bought: bool = stage >= st
+		gate.visible = not bought
+		gate.collision_layer = 0 if bought else (PlantLineView.LAYER_WORLD | PlantLineView.LAYER_USABLE)
 	for view in line_views:
+		# Las líneas de una etapa que todavía no se compró no se ven (solo su edificio cerrado).
+		view.visible = view.data.stage <= stage
 		view.refresh()
+		if not view.visible:
+			view.disable_all()
 		if view.door:
 			view.door.text_func = _door_text.bind(view.line)
 			view.door.use_func = open_door.bind(view.line)
+
+
+## Fase 14: el portón de un edificio que todavía no se compró, con su nombre y su precio.
+func _build_gate(st: int) -> PlantSpot:
+	var r: Rect2 = FincaBuilder.STAGE_RECTS[st]
+	var gate := PlantSpot.new()
+	gate.name = "Gate%d" % st
+	gate.kind = "stage"
+	gate.line = st
+	gate.position = Vector3(r.get_center().x, 0, r.end.y)
+	gate.collision_layer = PlantLineView.LAYER_WORLD | PlantLineView.LAYER_USABLE
+	gate.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(r.size.x, FincaBuilder.SHED_MAX.y, 0.3)
+	shape.shape = box
+	shape.position = Vector3(0, FincaBuilder.SHED_MAX.y * 0.5, 0)
+	gate.add_child(shape)
+	var mb := MeshBuilder.new()
+	mb.add_box(Vector3(r.size.x, FincaBuilder.SHED_MAX.y - 0.5, 0.12), Vector3(0, (FincaBuilder.SHED_MAX.y - 0.5) * 0.5, 0), Palette.color("zinc"), Vector3.ZERO, ArtMaterials.Kind.STEEL)
+	for i in 8:
+		mb.add_box(Vector3(r.size.x, 0.05, 0.14), Vector3(0, 0.6 + i * 0.65, 0.01), Palette.color("hierro"))
+	mb.commit_to(gate, "Model")
+	var label := Label3D.new()
+	label.name = "Label"
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.position = Vector3(0, 2.6, 0.12)
+	ArtText.apply(label, ArtText.Size.HINT, 6.0)
+	gate.add_child(label)
+	add_child(gate)
+	gate.text_func = _gate_text.bind(st)
+	gate.use_func = open_stage.bind(st)
+	return gate
+
+
+func _gate_text(st: int) -> String:
+	var p := GameState.plant
+	var label := (stage_gates[st] as PlantSpot).get_node("Label") as Label3D
+	label.text = "%s · %s" % [tr(FincaBuilder.STAGE_NAMES[st]), GameState.format_money(p.stage_price(st))]
+	if p.stage + 1 != st:
+		return tr("PLANT_PROMPT_STAGE_LATER") % [tr(FincaBuilder.STAGE_NAMES[st]), tr(FincaBuilder.STAGE_NAMES[p.stage + 1])]
+	return tr("PLANT_PROMPT_STAGE") % [tr(FincaBuilder.STAGE_NAMES[st]), GameState.format_money(p.stage_price(st))]
+
+
+func open_stage(st: int) -> void:
+	(menus["stage"] as PlantStageMenu).open_for(st)
 
 
 func _door_text(li: int) -> String:
@@ -308,6 +442,12 @@ func _objective() -> Dictionary:
 		return {"text": tr("OBJ_PLANT_UPGRADE") % [cheapest["name"], GameState.format_money(cheapest["cost"])],
 			"target": line_views[cheapest["line"]].board}
 	var door := p.next_door()
+	var next_stage := p.next_stage()
+	if door < 0 and next_stage > 0 and stage_gates.has(next_stage):
+		var stage_name := tr(FincaBuilder.STAGE_NAMES[next_stage])
+		if GameState.can_afford(p.stage_price(next_stage)):
+			return {"text": tr("OBJ_PLANT_STAGE") % [stage_name, GameState.format_money(p.stage_price(next_stage))], "target": stage_gates[next_stage]}
+		return {"text": tr("OBJ_PLANT_SAVE_STAGE") % [GameState.format_money(p.stage_price(next_stage)), stage_name], "target": null}
 	if door >= 0:
 		var data: LineData = p.lines[door].data
 		if GameState.can_afford(data.door_cost()):
@@ -347,7 +487,13 @@ func _cheapest_upgrade() -> Dictionary:
 func _unhandled_input(event: InputEvent) -> void:
 	# Tab abre la oficina (la empresa) en vez del mapa de la ciudad: en la finca no se viaja.
 	if event.is_action_pressed("tablet") and not get_tree().paused:
+		_set_top_view(false)
 		open_menu("office")
+		get_viewport().set_input_as_handled()
+		return
+	# B (el modo construir, que aquí no hay) es la vista desde arriba (Fase 14).
+	if event.is_action_pressed("build_mode") and not get_tree().paused:
+		toggle_top_view()
 		get_viewport().set_input_as_handled()
 		return
 	super._unhandled_input(event)

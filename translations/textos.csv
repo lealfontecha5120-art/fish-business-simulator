@@ -1344,3 +1344,90 @@ BYPRODUCT_SHELLS,Caparazones,Shells
 FINCA_BUY_SURE,"Sí, comprar y mudarse · %s","Yes, buy and move · %s"
 FINCA_UNFINISHED,"Su local sin terminar se vende al mudarse, por %s (desde la finca no se puede terminar).","Your unfinished shop is sold when you move, for %s (it can't be finished from the farm)."
 BOARD_MISSING,%s · faltan %s,%s · %s short
+STAGE_NAVE,La nave,The processing hall
+STAGE_PLANTA,La planta con muelle,The plant with a dock
+STAGE_COMPLEJO,El complejo industrial,The industrial complex
+PLANT_PROMPT_STAGE,{interact}: comprar %s (%s),{interact}: buy %s (%s)
+PLANT_PROMPT_STAGE_LATER,%s: primero compre %s,%s: buy %s first
+PLANT_NEEDS_STAGE_2,Llega con la nave,Comes with the processing hall
+PLANT_NEEDS_STAGE_3,Llega con la planta con muelle,Comes with the plant with a dock
+PLANT_NEEDS_STAGE_4,Llega con el complejo industrial,Comes with the industrial complex
+STAGE_TITLE,Comprar %s,Buy %s
+STAGE_TEXT_2,"Una nave detrás del galpón para dos líneas más: el bacalao seco y salado (y su aceite de hígado) y la trucha ahumada (y sus huevas). Trae la subasta del puerto (el pescado cambia de precio cada día), el surtidor con su montacargas y pescado de primera y ejemplares trofeo.","A hall behind the shed for two more lines: dried and salted cod (and its liver oil) and smoked trout (and its roe). It brings the port auction (fish changes price every day), the forklift driver and prime fish and trophy specimens."
+STAGE_TEXT_3,"Una planta con muelle para el salmón y el fletán. Llegan los pedidos de supermercados y restaurantes (y del restaurante con estrella), la inspección que da el sello de calidad y la marca de la empresa.","A plant with a dock for salmon and halibut. Orders from supermarkets and restaurants arrive (and from the starred restaurant), plus the inspection that gives the quality seal and the company brand."
+STAGE_TEXT_4,El complejo industrial para la gamba nórdica y el cangrejo real. Trae al jefe de planta (operarios más rápidos y días que lleva él) y el laboratorio.,The industrial complex for northern shrimp and king crab. It brings the plant manager (faster workers and days he runs) and the lab.
+STAGE_BUY,Comprar · %s,Buy · %s
+STAGE_BOUGHT,¡%s es suya!,%s is yours!
+PLANT_CONTRACT_DONE,¡Pedido cumplido! Esas cajas pagaron un 25 %% más,Order complete! Those boxes paid 25 %% more
+PLANT_CONTRACT_DONE_STAR,¡El restaurante con estrella recibió su salmón! Esas cajas pagaron el triple,The starred restaurant got its salmon! Those boxes paid triple
+PLANT_NOTEBOOK_NEW,Libreta: %s (premio %s),Notebook: %s (reward %s)
+NOTEBOOK_MACHINE,Máquina: %s,Machine: %s
+GRADE_NORMAL,normal,regular
+GRADE_PRIME,de primera,prime
+GRADE_TROPHY,ejemplar trofeo,trophy specimen
+NOTEBOOK_TITLE,La libreta (%d de %d),The notebook (%d of %d)
+NOTEBOOK_HELP,Cada especie con sus tres grados y cada máquina. Cada casilla nueva da un premio.,Every species in its three grades and every machine. Each new entry gives a reward.
+NOTEBOOK_UNKNOWN,—,—
+OFFICE_COMPANY,La empresa grande,The big company
+OFFICE_FORKLIFT_HIRE,Surtidor con montacargas: el camión lleva %d cajas más y carga el doble de rápido (%s por día),Forklift driver: the truck takes %d more boxes and loads twice as fast (%s per day)
+OFFICE_FORKLIFT_LEVEL,Montacargas: %d → %d cajas por viaje,Forklift: %d → %d boxes per trip
+OFFICE_MANAGER,"Jefe de planta: operarios ×1,5 y puede llevar un día (%s por día)",Plant manager: workers ×1.5 and can run a day (%s per day)
+OFFICE_BRAND,Marca de la empresa: +%d %% → +%d %% al precio,Company brand: +%d %% → +%d %% on prices
+OFFICE_RESEARCH_COLD,"Laboratorio, frío: la frescura dura más y el cuarto frío lleva %d cajas más (nivel %d → %d)","Lab, cold: freshness lasts longer and the cold room holds %d more boxes (level %d → %d)"
+OFFICE_RESEARCH_PACKING,"Laboratorio, empaque: +10 %% al valor (nivel %d → %d)","Lab, packaging: +10 %% value (level %d → %d)"
+OFFICE_RESEARCH_AUTOMATION,"Laboratorio, automatización: operarios y máquinas +0,25× (nivel %d → %d)","Lab, automation: workers and machines +0.25× (level %d → %d)"
+OFFICE_SPEED,Velocidad del juego en la finca,Game speed at the farm
+OFFICE_GO_LINE,Ir a la línea %d,Go to line %d
+OFFICE_NOTEBOOK,Abrir la libreta,Open the notebook
+OFFICE_MARKET,Subasta de hoy: %s,Today's auction: %s
+OFFICE_CONTRACT,Pedido de hoy: %d de %d cajas de %s (%s),Today's order: %d of %d boxes of %s (%s)
+OFFICE_CONTRACT_STAR,Restaurante con estrella: %d de %d cajas de %s con frescura %d o más (paga el triple),Starred restaurant: %d of %d boxes of %s at freshness %d or more (pays triple)
+OFFICE_SEAL,Sello de calidad: %d días más (+10 %% al precio),Quality seal: %d more days (+10 %% on prices)
+OFFICE_INSPECTION_TODAY,"Hoy viene la inspección: si lo que vende sale fresco (85 o más), le da el sello de calidad","The inspector comes today: if what you sell is fresh (85 or more), you get the quality seal"
+SUMMARY_PLANT_BYPRODUCTS,"Subproductos (aceite, huevas, piel, harina): %s","By-products (oil, roe, skin, meal): %s"
+SUMMARY_PLANT_GRADES,De primera: %d cajas · ejemplares trofeo: %d,Prime: %d boxes · trophy specimens: %d
+SUMMARY_PLANT_CONTRACT_OK,Pedido cumplido: %d cajas,Order complete: %d boxes
+SUMMARY_PLANT_CONTRACT_OPEN,Pedido sin completar: %d de %d cajas (no pasa nada),Order not completed: %d of %d boxes (no harm done)
+SUMMARY_PLANT_INSPECTION_PASS,Pasó la inspección: sello de calidad por %d días,Passed the inspection: quality seal for %d days
+SUMMARY_PLANT_INSPECTION_FAIL,La inspección no dio el sello esta vez (no pasa nada),The inspection didn't give the seal this time (no harm done)
+SUMMARY_PLANT_NOTEBOOK,Premios de la libreta: %s,Notebook rewards: %s
+SUMMARY_DELEGATE,Que el jefe de planta lleve mañana,Let the plant manager run tomorrow
+SUMMARY_DELEGATED,El jefe de planta llevó el día %d: la planta vendió %s y a usted le tocan %s (el %d %%).,The plant manager ran day %d: the plant sold %s and you get %s (%d %%).
+MORNING_PLANT_CONTRACT,Pedido de hoy: %d cajas de %s pagan un 25 %% más,Today's order: %d boxes of %s pay 25 %% more
+MORNING_PLANT_STAR,Hoy el restaurante con estrella quiere %d cajas de %s muy frescas: pagan el triple,Today the starred restaurant wants %d very fresh boxes of %s: they pay triple
+MORNING_PLANT_INSPECTION,Hoy viene la inspección: lo que salga fresco le da el sello de calidad,The inspector comes today: fresh boxes earn you the quality seal
+BOARD_MARKET,Subasta de hoy: %s por caja,Today's auction: %s per box
+OBJ_PLANT_STAGE,Compre %s para abrir más líneas (%s),Buy %s to open more lines (%s)
+OBJ_PLANT_SAVE_STAGE,Junte %s para %s,Save %s for %s
+PROMPT_TOP_VIEW,{build_mode}: vista desde arriba,{build_mode}: top view
+NOTEBOOK_MACHINE_COL,Máquina,Machine
+MISSION_PLANT_NAVE,La nave,The processing hall
+MISSION_PLANT_NAVE_DESC,Compre la nave detrás del galpón,Buy the processing hall behind the shed
+MISSION_PLANT_LINE3,Bacalao de Lofoten,Lofoten cod
+MISSION_PLANT_LINE3_DESC,Abra la línea del bacalao seco y salado,Open the dried and salted cod line
+MISSION_PLANT_FORKLIFT,El montacargas,The forklift
+MISSION_PLANT_FORKLIFT_DESC,Contrate al surtidor con su montacargas (en la oficina),Hire the forklift driver (at the office)
+MISSION_PLANT_TROPHY,Un ejemplar trofeo,A trophy specimen
+MISSION_PLANT_TROPHY_DESC,Venda una caja de un ejemplar trofeo,Sell a box from a trophy specimen
+MISSION_PLANT_PLANTA,La planta con muelle,The plant with a dock
+MISSION_PLANT_PLANTA_DESC,Compre la planta con muelle,Buy the plant with a dock
+MISSION_PLANT_CONTRACTS,Pedidos cumplidos,Orders delivered
+MISSION_PLANT_CONTRACTS_DESC,Cumpla 3 pedidos de supermercados o restaurantes,Complete 3 orders from supermarkets or restaurants
+MISSION_PLANT_STAR,Una estrella en el plato,A star on the plate
+MISSION_PLANT_STAR_DESC,Cumpla un pedido del restaurante con estrella,Complete an order for the starred restaurant
+MISSION_PLANT_COMPLEJO,El complejo industrial,The industrial complex
+MISSION_PLANT_COMPLEJO_DESC,Compre el complejo industrial,Buy the industrial complex
+MISSION_PLANT_MANAGER,El jefe de planta,The plant manager
+MISSION_PLANT_MANAGER_DESC,Contrate al jefe de planta (en la oficina),Hire the plant manager (at the office)
+MISSION_PLANT_LINES8,Ocho líneas,Eight lines
+MISSION_PLANT_LINES8_DESC,Abra las ocho líneas de la planta,Open all eight lines of the plant
+MISSION_PLANT_NOTEBOOK,La libreta casi llena,An almost full notebook
+MISSION_PLANT_NOTEBOOK_DESC,Llene 24 casillas de la libreta,Fill 24 entries in the notebook
+ACH_TROPHY,Ejemplar trofeo,Trophy specimen
+ACH_TROPHY_DESC,Venda una caja de un ejemplar trofeo.,Sell a box from a trophy specimen.
+ACH_STAR,Una estrella,A star
+ACH_STAR_DESC,Cumpla un pedido del restaurante con estrella.,Complete an order for the starred restaurant.
+ACH_EIGHT_LINES,Ocho líneas,Eight lines
+ACH_EIGHT_LINES_DESC,Abra las ocho líneas de la planta.,Open all eight lines of the plant.
+ACH_NOTEBOOK,La libreta completa,The full notebook
+ACH_NOTEBOOK_DESC,Llene todas las casillas de la libreta.,Fill every entry in the notebook.

@@ -3,39 +3,30 @@ extends GameMenu
 ## La oficina de la finca (Fase 13; también con Tab): cómo va cada línea hoy, los camiones, la misión de ahora y
 ## las pescaderías que quedaron en Colombia con su remesa de cada noche. Una pescadería se puede vender desde aquí
 ## (con una pregunta antes): paga lo de siempre y su remesa termina (D-262).
+## Fase 14: la subasta, el pedido y el sello de hoy; la empresa grande (el surtidor con su montacargas, la marca, el
+## jefe de planta y el laboratorio); la velocidad del juego; ir a cada línea y la libreta. Todo dentro de una lista
+## que se desplaza (en la Steam Deck no cabe de una vez).
 
-var _lines: Label
-var _mission: Label
-var _shops: VBoxContainer
+var _scroll: ScrollContainer
+var _body: VBoxContainer
 var _message: Label
 var _confirm_id := ""
 
 
 func _init() -> void:
-	panel_width = 980.0
+	panel_width = 1040.0
 
 
 func _build(column: VBoxContainer) -> void:
 	column.add_child(UIStyle.make_title("OFFICE_TITLE", UIStyle.SIZE_SUBTITLE))
-	var lines_title := make_label("OFFICE_LINES")
-	lines_title.add_theme_font_size_override("font_size", UIStyle.SIZE_SECTION)
-	lines_title.modulate = UIStyle.COLOR_HIGHLIGHT
-	column.add_child(lines_title)
-	_lines = make_label("", 0, false)
-	_lines.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(_lines)
-	_mission = make_label("", 0, false)
-	_mission.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_mission.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
-	_mission.modulate = UIStyle.COLOR_HIGHLIGHT
-	column.add_child(_mission)
-	var shops_title := make_label("OFFICE_SHOPS")
-	shops_title.add_theme_font_size_override("font_size", UIStyle.SIZE_SECTION)
-	shops_title.modulate = UIStyle.COLOR_HIGHLIGHT
-	column.add_child(shops_title)
-	_shops = VBoxContainer.new()
-	_shops.add_theme_constant_override("separation", 6)
-	column.add_child(_shops)
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.follow_focus = true
+	column.add_child(_scroll)
+	_body = VBoxContainer.new()
+	_body.add_theme_constant_override("separation", 6)
+	_body.size_flags_horizontal = SIZE_EXPAND_FILL
+	_scroll.add_child(_body)
 	_message = make_label("", 0, false)
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_message.modulate = UIStyle.COLOR_HIGHLIGHT
@@ -54,49 +45,156 @@ func open() -> void:
 	super.open()
 
 
+func _process(delta: float) -> void:
+	if visible:
+		UIStyle.scroll_with_gamepad(_scroll, delta, false)
+
+
 func refresh() -> void:
 	var p := GameState.plant
 	if p == null:
 		return
-	var rows: PackedStringArray = []
+	for child in _body.get_children():
+		_body.remove_child(child)
+		child.queue_free()
+	_section("OFFICE_LINES")
 	for li in p.lines.size():
 		var data: LineData = p.lines[li].data
 		var line_name := tr("SIGN_LINE") % [li + 1, tr(data.name_key)]
 		if p.lines[li].open:
-			rows.append(tr("OFFICE_LINE_ROW") % [line_name, p.lines[li].today_boxes, GameState.format_money(p.box_profit(li)),
+			var row := _row(tr("OFFICE_LINE_ROW") % [line_name, p.lines[li].today_boxes, GameState.format_money(p.box_profit(li)),
 				p.operators_in(li)])
-		else:
-			rows.append(tr("OFFICE_LINE_CLOSED") % [line_name, GameState.format_money(data.door_cost())])
-	rows.append(tr("OFFICE_TRUCKS") % ["%.1f×" % p.truck_speed(), p.balance.truck_capacity])
-	_lines.text = "\n".join(rows)
+			var go := _button(tr("OFFICE_GO_LINE") % (li + 1), true, true)
+			go.name = "Go%d" % li
+			go.pressed.connect(_on_go.bind(li))
+			row.add_child(go)
+		elif data.stage <= p.stage:
+			_row(tr("OFFICE_LINE_CLOSED") % [line_name, GameState.format_money(data.door_cost())])
+	_row(tr("OFFICE_TRUCKS") % ["%.1f×" % p.truck_speed(), p.truck_capacity()])
+	# Lo de hoy (Fase 14): la subasta, el pedido, la inspección y el sello.
+	var today := _today_lines(p)
+	if not today.is_empty():
+		var info := make_label("\n".join(today), 0, false)
+		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		info.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
+		_body.add_child(info)
 	var mission := GameState.next_mission()
-	_mission.text = DaySummary.mission_line(mission) if mission else ""
-	_mission.visible = mission != null
-	for child in _shops.get_children():
-		_shops.remove_child(child)
-		child.queue_free()
+	if mission:
+		var m := make_label(DaySummary.mission_line(mission), 0, false)
+		m.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		m.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
+		m.modulate = UIStyle.COLOR_HIGHLIGHT
+		_body.add_child(m)
+	if p.stage >= 2:
+		_company_section(p)
+	_speed_section()
+	var notebook := _button(tr("OFFICE_NOTEBOOK") + " (%d/%d)" % [p.notebook.size(), p.notebook_total()], true, true)
+	notebook.name = "Notebook"
+	notebook.pressed.connect(func() -> void:
+		get_tree().call_group("menu_host", "open_menu", "notebook"))
+	_body.add_child(notebook)
+	_shops_section()
+	_fit_scroll.call_deferred()
+
+
+func _today_lines(p: Plant) -> PackedStringArray:
+	var lines: PackedStringArray = []
+	if p.stage >= 2 and not p.market.is_empty():
+		var parts: PackedStringArray = []
+		for li in p.lines.size():
+			if p.lines[li].open and li < p.market.size():
+				parts.append("%s %+d %%" % [tr(p.lines[li].data.species.name_key) if p.lines[li].data.species else p.lines[li].data.id,
+					roundi((p.market[li] - 1.0) * 100.0)])
+		if not parts.is_empty():
+			lines.append(tr("OFFICE_MARKET") % ", ".join(parts))
+	if not p.contract.is_empty():
+		var c := p.contract
+		var cname := tr(p.lines[int(c["line"])].data.name_key)
+		if str(c.get("kind", "")) == "star":
+			lines.append(tr("OFFICE_CONTRACT_STAR") % [int(c["done"]), int(c["need"]), cname, int(c.get("min_fresh", 90))])
+		else:
+			lines.append(tr("OFFICE_CONTRACT") % [int(c["done"]), int(c["need"]), cname, "+%d %%" % roundi((float(c["mult"]) - 1.0) * 100.0)])
+	if p.inspection_today:
+		lines.append(tr("OFFICE_INSPECTION_TODAY"))
+	if p.seal_days > 0:
+		lines.append(tr("OFFICE_SEAL") % p.seal_days)
+	return lines
+
+
+## La empresa grande: lo que se puede comprar según la etapa (el surtidor desde la nave, la marca desde la planta con
+## muelle, el jefe de planta y el laboratorio desde el complejo).
+func _company_section(p: Plant) -> void:
+	_section("OFFICE_COMPANY")
+	var bal := p.balance
+	var items: Array[Array] = []
+	if p.forklift:
+		items.append(["forklift", tr("OFFICE_FORKLIFT_LEVEL") % [p.truck_capacity(), p.truck_capacity() + bal.forklift_capacity_step]])
+	else:
+		items.append(["forklift", tr("OFFICE_FORKLIFT_HIRE") % [bal.forklift_capacity, GameState.format_money(bal.forklift_wage)]])
+	if p.stage >= 3:
+		items.append(["brand", tr("OFFICE_BRAND") % [roundi(bal.brand_step * 100.0 * p.brand_level), roundi(bal.brand_step * 100.0 * (p.brand_level + 1))]])
+	if p.stage >= 4:
+		items.append(["manager", tr("OFFICE_MANAGER") % GameState.format_money(bal.manager_wage)])
+		var cold_lvl := int(p.research.get("cold", 0))
+		items.append(["cold", tr("OFFICE_RESEARCH_COLD") % [bal.cold_research_capacity, cold_lvl, cold_lvl + 1]])
+		var pack_lvl := int(p.research.get("packing", 0))
+		items.append(["packing", tr("OFFICE_RESEARCH_PACKING") % [pack_lvl, pack_lvl + 1]])
+		var auto_lvl := int(p.research.get("automation", 0))
+		items.append(["automation", tr("OFFICE_RESEARCH_AUTOMATION") % [auto_lvl, auto_lvl + 1]])
+	for item in items:
+		var what: String = item[0]
+		var row := _row(item[1])
+		var problem := p.company_problem(what)
+		if problem != "":
+			var l := make_label(tr(problem), 300, false)
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			row.add_child(l)
+			continue
+		var cost := p.company_cost(what)
+		var text := tr("BOARD_BUY") % GameState.format_money(cost)
+		var b := _button(text, GameState.can_afford(cost), true, cost)
+		b.name = "Company_" + what
+		b.pressed.connect(_on_company.bind(what))
+		row.add_child(b)
+
+
+func _speed_section() -> void:
+	var row := _row(tr("OFFICE_SPEED"))
+	var current := int(GameState.company.get("speed", 1))
+	var group := ButtonGroup.new()
+	for speed in [1, 2, 3]:
+		var b := make_small_button("")
+		b.name = "Speed%d" % speed
+		b.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+		b.text = "×%d" % speed
+		b.toggle_mode = true
+		b.button_group = group
+		b.custom_minimum_size.x = 90
+		b.set_pressed_no_signal(speed == current)
+		b.pressed.connect(_on_speed.bind(speed))
+		row.add_child(b)
+
+
+func _shops_section() -> void:
+	_section("OFFICE_SHOPS")
 	var shops: Dictionary = GameState.company.get("shops", {})
 	if shops.is_empty():
-		_shops.add_child(make_label(tr("OFFICE_NO_SHOPS"), 0, false))
+		_body.add_child(make_label(tr("OFFICE_NO_SHOPS"), 0, false))
 		return
 	for id: String in shops:
 		var l := GameState.get_local(id)
 		if l == null:
 			continue
 		var shop_name := tr(l.renovated_name_key if l.renovated_name_key != "" else l.name_key)
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 16)
-		var info := make_label(tr("OFFICE_SHOP_ROW") % [shop_name, GameState.format_money(float(shops[id]))], 0, false)
-		info.size_flags_horizontal = SIZE_EXPAND_FILL
-		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		row.add_child(info)
+		var row := _row(tr("OFFICE_SHOP_ROW") % [shop_name, GameState.format_money(float(shops[id]))])
+		var info := row.get_child(0) as Control
 		var value := GameState.sale_value(id)
 		var b := make_small_button("")
 		b.name = "Sell_" + id
 		b.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 		b.custom_minimum_size.x = 280
 		if _confirm_id == id:
-			info.text = tr("OFFICE_SELL_CONFIRM") % [shop_name, GameState.format_money(value)]
+			((info as VBoxContainer).get_child(0) as Label).text = tr("OFFICE_SELL_CONFIRM") % [shop_name, GameState.format_money(value)]
 			b.text = tr("OFFICE_SELL_YES")
 			b.pressed.connect(_on_sell.bind(id, shop_name))
 			var no := make_small_button("MENU_BACK")
@@ -113,7 +211,69 @@ func refresh() -> void:
 				_confirm_id = id
 				refresh())
 			row.add_child(b)
-		_shops.add_child(row)
+
+
+func _section(key: String) -> void:
+	var title := make_label(key)
+	title.add_theme_font_size_override("font_size", UIStyle.SIZE_SECTION)
+	title.modulate = UIStyle.COLOR_HIGHLIGHT
+	_body.add_child(title)
+
+
+func _row(text: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = SIZE_EXPAND_FILL
+	var l := make_label(text, 0, false)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.add_child(l)
+	row.add_child(info)
+	_body.add_child(row)
+	return row
+
+
+func _button(text: String, affordable: bool, enabled: bool, cost := 0.0) -> Button:
+	var b := make_small_button("")
+	b.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+	b.custom_minimum_size.x = 280
+	b.text = ("✓ " + text) if enabled and affordable and cost > 0.0 else text
+	b.disabled = not enabled or not affordable
+	if enabled and not affordable and cost > 0.0:
+		b.text = tr("BOARD_MISSING") % [text, GameState.format_money(cost - GameState.money)]
+	return b
+
+
+func _fit_scroll() -> void:
+	if _scroll == null or not is_inside_tree():
+		return
+	var content := _body.get_combined_minimum_size().y
+	var outside := 0.0
+	for child in _column.get_children():
+		if child != _scroll and child is Control and (child as Control).visible:
+			outside += (child as Control).get_combined_minimum_size().y + 12.0
+	var available := maxf(get_viewport_rect().size.y - outside - 120.0, 160.0)
+	_scroll.custom_minimum_size.y = minf(content, available)
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if content > available else ScrollContainer.SCROLL_MODE_DISABLED
+
+
+func _on_go(li: int) -> void:
+	close()
+	get_tree().call_group("menu_host", "go_to_line", li)
+
+
+func _on_company(what: String) -> void:
+	if GameState.buy_company(what):
+		Audio.play("coins", -4.0)
+	refresh()
+	var b := _body.find_child("Company_" + what, true, false) as Button
+	if b and not b.disabled:
+		b.grab_focus.call_deferred()
+
+
+func _on_speed(speed: int) -> void:
+	GameState.company["speed"] = speed
+	get_tree().call_group("menu_host", "apply_game_speed")
 
 
 func _on_sell(id: String, shop_name: String) -> void:

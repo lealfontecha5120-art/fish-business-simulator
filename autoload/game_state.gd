@@ -45,8 +45,10 @@ const LOCAL_CHOICE_PREFIX := "local:"
 ## Prefijo de la opción "abrir la pescadería" de un local.
 const SHOP_CHOICE_PREFIX := "shop:"
 ## Versión del formato de la partida guardada. La 2 (Fase 13) agrega el acto y la empresa de Noruega; las
-## partidas de la versión 1 cargan como primer acto sin perder nada (D-280).
-const SAVE_VERSION := 2
+## partidas de la versión 1 cargan como primer acto sin perder nada (D-280). La 3 (Fase 14) agrega a la planta las
+## etapas, el tanque de subproductos, el personal, la marca, el laboratorio, el sello y la libreta (lo que falta en
+## una partida de la versión 2 queda como en una planta de la Fase 13).
+const SAVE_VERSION := 3
 ## El segundo acto (Fase 13): la finca en Noruega con su planta. Es el lugar de todos los días del acto 2.
 const PLANT_ID := "finca"
 const PLANT_MODE := "plant"
@@ -283,7 +285,7 @@ func start_day() -> void:
 	if is_plant():
 		# La finca (acto 2): sin eventos de la calle; los operarios cobran en la mañana, como los empleados.
 		street_events = []
-		plant.start_day()
+		plant.start_day(day)
 		var wages := plant.daily_wages()
 		if wages > 0.0:
 			_charge(wages, "wages")
@@ -317,6 +319,8 @@ func end_day() -> void:
 	if is_plant():
 		# El último camión se lleva lo del cuarto frío y llegan las remesas de las pescaderías (D-262).
 		plant.end_day()
+		# Fase 14: la inspección de hoy (si vino) y su sello de calidad.
+		stats["plant_inspection"] = plant.inspection_result()
 		var remittance := total_remittance()
 		if remittance > 0.0:
 			earn(remittance, "remittance")
@@ -441,7 +445,7 @@ func _empty_stats() -> Dictionary:
 		"shop_inspection": -1, "inspections_passed": 0, "messes_cleaned": 0,
 		"fish_sold": 0, "mission_rewards": 0.0, "influencer_review": 0, "wedding": 0, "rival": 0,
 		"plant_sales": 0.0, "remittance": 0.0, "plant_hiring": 0.0, "plant_upgrades": 0.0, "property_sold": 0.0,
-		"boxes_sold": 0,
+		"boxes_sold": 0, "plant_byproducts": 0.0, "notebook_rewards": 0.0, "plant_inspection": "", "contracts_done": 0,
 	}
 
 
@@ -455,7 +459,7 @@ func get_summary() -> Dictionary:
 	if is_plant():
 		# La finca: lo que pagaron los camiones y las remesas; los operarios contratados hoy son gasto del día
 		# (como contratar en la pescadería). Las mejoras son inversión, como las de la ferretería.
-		s["income"] += s["plant_sales"] + s["remittance"]
+		s["income"] += s["plant_sales"] + s["remittance"] + s["plant_byproducts"] + s["notebook_rewards"]
 		s["expenses"] += s["plant_hiring"]
 		s["plant"] = plant_day_summary()
 	s["profit"] = s["income"] - s["expenses"]
@@ -474,7 +478,9 @@ func get_summary() -> Dictionary:
 
 ## Lo de la finca para el resumen de la noche: por línea abierta, las cajas, lo que pagaron y qué la frenó.
 func plant_day_summary() -> Dictionary:
-	var result := {"lines": [], "trips": plant.today_trips, "remittance": stats.get("remittance", 0.0)}
+	var result := {"lines": [], "trips": plant.today_trips, "remittance": stats.get("remittance", 0.0),
+		"byproducts": plant.today_byproducts, "grades": plant.today_grades.duplicate(), "contract": plant.contract.duplicate(),
+		"inspection": stats.get("plant_inspection", ""), "seal_days": plant.seal_days}
 	for li in plant.lines.size():
 		var line := plant.lines[li]
 		if not line.open:
@@ -1534,12 +1540,79 @@ func is_plant() -> bool:
 func _set_plant(p: Plant) -> void:
 	if plant and plant.sold.is_connected(_on_plant_sold):
 		plant.sold.disconnect(_on_plant_sold)
+		plant.byproducts_sold.disconnect(_on_byproducts_sold)
+		plant.contract_done.disconnect(_on_contract_done)
+		plant.notebook_entry.disconnect(_on_notebook_entry)
 	plant = p
 	if plant:
 		plant.sold.connect(_on_plant_sold)
+		plant.byproducts_sold.connect(_on_byproducts_sold)
+		plant.contract_done.connect(_on_contract_done)
+		plant.notebook_entry.connect(_on_notebook_entry)
+
+
+## Mientras el jefe de planta lleva un día (Fase 14): lo que se vende se junta aquí y se paga una parte al final.
+var _delegated_sales := -1.0
+
+
+func _on_byproducts_sold(amount: float) -> void:
+	if _delegated_sales >= 0.0:
+		_delegated_sales += amount
+		return
+	earn(amount, "plant_byproducts")
+
+
+func _on_contract_done(c: Dictionary) -> void:
+	stats["contracts_done"] = int(stats.get("contracts_done", 0)) + 1
+	lifetime["contracts_done"] = int(lifetime.get("contracts_done", 0)) + 1
+	if str(c.get("kind", "")) == "star":
+		lifetime["star_contracts"] = int(lifetime.get("star_contracts", 0)) + 1
+	report(tr("PLANT_CONTRACT_DONE_STAR" if str(c.get("kind", "")) == "star" else "PLANT_CONTRACT_DONE"))
+	check_goals()
+
+
+## Una casilla nueva de la libreta: un premio chico (una parte de un día de ventas, con un mínimo) y su aviso.
+func _on_notebook_entry(key: String) -> void:
+	lifetime["notebook"] = plant.notebook.size()
+	if key.ends_with(":2"):
+		lifetime["trophies"] = int(lifetime.get("trophies", 0)) + 1
+	if _delegated_sales >= 0.0:
+		return
+	var total := 0.0
+	var n := 0
+	for i in range(history.size() - 1, -1, -1):
+		if str(history[i].get("place", "")) == PLANT_ID:
+			total += float(history[i].get("sales", 0.0))
+			n += 1
+			if n >= 3:
+				break
+	var reward := snappedf(maxf(plant_balance.notebook_min, (total / n if n > 0 else 0.0) * plant_balance.notebook_share), 1.0)
+	earn(reward, "notebook_rewards")
+	report(tr("PLANT_NOTEBOOK_NEW") % [notebook_entry_name(key), format_money(reward)])
+	check_goals()
+
+
+## El nombre de una casilla de la libreta: "Caballa · de primera" o "Máquina: Enlatadora".
+func notebook_entry_name(key: String) -> String:
+	if key.begins_with("machine:"):
+		for d in lines_data:
+			if d.id == key.trim_prefix("machine:"):
+				return tr("NOTEBOOK_MACHINE") % tr(d.machine_key)
+		return key
+	var parts := key.split(":")
+	var species_name := parts[0]
+	for d in lines_data:
+		if d.species and d.species.id == parts[0]:
+			species_name = tr(d.species.name_key)
+	var grade := int(parts[1]) if parts.size() > 1 else 0
+	return "%s · %s" % [species_name, tr(["GRADE_NORMAL", "GRADE_PRIME", "GRADE_TROPHY"][clampi(grade, 0, 2)])]
 
 
 func _on_plant_sold(amount: float, boxes: int) -> void:
+	if _delegated_sales >= 0.0:
+		_delegated_sales += amount
+		stats["boxes_sold"] = int(stats.get("boxes_sold", 0)) + boxes
+		return
 	stats["boxes_sold"] = int(stats.get("boxes_sold", 0)) + boxes
 	earn(amount, "plant_sales")
 	check_goals()
@@ -1701,6 +1774,75 @@ func hire_operator(li: int, si: int) -> bool:
 	lifetime["plant_line_crew"] = maxi(int(lifetime.get("plant_line_crew", 0)), plant.operators_in(li))
 	_plant_bought()
 	return true
+
+
+## Fase 14: compra la etapa siguiente de la empresa (la nave, la planta con muelle o el complejo).
+func buy_plant_stage() -> bool:
+	if not is_plant():
+		return false
+	var next := plant.next_stage()
+	if next != plant.stage + 1:
+		return false
+	if not spend(plant.stage_price(next), "plant_upgrades"):
+		return false
+	plant.buy_stage()
+	lifetime["plant_stage"] = plant.stage
+	_plant_bought()
+	return true
+
+
+## Fase 14: el surtidor (o una mejora del montacargas), el jefe de planta, la marca o una investigación del
+## laboratorio ("forklift", "manager", "brand", "cold", "packing" o "automation").
+func buy_company(what: String) -> bool:
+	if not is_plant() or plant.company_problem(what) != "":
+		return false
+	var category := "plant_hiring" if what in ["manager"] or (what == "forklift" and not plant.forklift) else "plant_upgrades"
+	if not spend(plant.company_cost(what), category):
+		return false
+	plant.apply_company(what)
+	if what == "manager":
+		lifetime["plant_manager"] = 1
+	elif what == "forklift":
+		lifetime["plant_forklift"] = 1
+	_plant_bought()
+	return true
+
+
+## Fase 14: el jefe de planta lleva el día de mañana ("Que el equipo abra mañana"): la planta trabaja sola el día
+## entero, sin eventos, y paga una parte (el 60 %) de lo que vendió. Se llama desde el resumen de la noche: pasa un
+## día completo y devuelve {"sales", "paid", "boxes"} (o {} si no se puede).
+func delegate_day() -> Dictionary:
+	if not is_plant() or not plant.manager or day_running:
+		return {}
+	advance_day(PLANT_CHOICE)
+	start_day()
+	# Un día delegado no tiene eventos: ni pedido ni inspección.
+	plant.contract = {}
+	plant.inspection_today = false
+	_delegated_sales = 0.0
+	var boxes_before := int(stats.get("boxes_sold", 0))
+	var t := 0.0
+	var length := (balance.day_end_hour - balance.day_start_hour) * balance.real_seconds_per_game_hour
+	while t < length:
+		plant.tick(0.5)
+		t += 0.5
+	plant.end_day()
+	var sales := _delegated_sales
+	_delegated_sales = -1.0
+	var paid := snappedf(sales * plant_balance.delegate_share, 0.01)
+	earn(paid, "plant_sales")
+	var remittance := total_remittance()
+	if remittance > 0.0:
+		earn(remittance, "remittance")
+	time_minutes = balance.day_end_hour * 60.0
+	day_running = false
+	stats["delegated"] = true
+	_merge_day_into_lifetime()
+	var summary := get_summary()
+	record_history(summary)
+	_update_records(summary)
+	check_goals()
+	return {"sales": sales, "paid": paid, "boxes": int(stats.get("boxes_sold", 0)) - boxes_before}
 
 
 ## Abre la puerta de la línea siguiente (las puertas van en orden).

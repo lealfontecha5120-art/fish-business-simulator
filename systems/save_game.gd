@@ -299,6 +299,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 		# La versión 2 (Fase 13) agrega el segundo acto: las partidas de antes son del primero (D-280).
 		data["act"] = 1
 		data["company"] = {}
+	# La versión 3 (Fase 14) agrega campos a la planta; lo que no está queda como en una planta de la Fase 13
+	# (Plant.from_dict lo completa).
 	if version < GameState.SAVE_VERSION:
 		data["version"] = GameState.SAVE_VERSION
 	return data

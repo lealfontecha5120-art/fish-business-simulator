@@ -117,6 +117,8 @@ static func apply(place: int, day: int, weather: int, reputation: float, infinit
 	var entry: Array = PLACES[clampi(place, 0, PLACES.size() - 1)]
 	if str(entry[1]) == "plant" and unlock_all:
 		GameState.enter_plant_directly()
+		# Todas las etapas compradas (Fase 14): la nave, la planta con muelle y el complejo.
+		GameState.plant.stage = GameState.plant_balance.stage_prices.size()
 		for li in GameState.plant.lines.size():
 			GameState.plant.open_line(li)
 			for st in GameState.plant.lines[li].stations:

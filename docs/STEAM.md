@@ -3,7 +3,7 @@
 El juego ya tiene todo lo necesario **dentro del código** para Steam. Falta lo que solo pueden hacer ustedes: la cuenta de Steamworks y el número de la aplicación (App ID).
 
 ## Qué ya está hecho
-- **Logros**: 20 logros en `data/achievements/` (los 4 últimos son del segundo acto, Fase 13), cada uno con su nombre de Steam (`steam_api_name`, por ejemplo `ACH_FIRST_SALE`). Cuando un logro se desbloquea en el juego, se envía a Steam. Si se ganó antes de tener Steam, se envía al abrir el juego con Steam.
+- **Logros**: 24 logros en `data/achievements/` (los 8 últimos son del segundo acto, Fases 13 y 14), cada uno con su nombre de Steam (`steam_api_name`, por ejemplo `ACH_FIRST_SALE`). Cuando un logro se desbloquea en el juego, se envía a Steam. Si se ganó antes de tener Steam, se envía al abrir el juego con Steam.
 - **Sin Steam el juego funciona igual**. En el editor, en las pruebas o en otras tiendas, la parte de Steam simplemente no hace nada (`autoload/steam_service.gd`).
 - **Versión demo**: la exportación "Windows Demo" (ver [EXPORTAR.md](EXPORTAR.md)) dura 7 días e incluye solo el barrio, la plaza y el local de La Esperanza. El resumen de cada día dice cuántos quedan y el último día lo avisa al empezar. Al terminarlo, una página muestra lo que logró el jugador, lo que trae el juego completo y la invitación a agregarlo a la **lista de deseados**; con Steam abierto, un botón abre la página del juego completo en el overlay de Steam (sin navegador). La partida de la demo se puede seguir en el juego completo: es el mismo archivo, en la misma carpeta.
 - **Guardado**: la partida y los logros son archivos pequeños, listos para la nube de Steam (ver abajo; las opciones se quedan en cada computadora).
@@ -12,7 +12,7 @@ El juego ya tiene todo lo necesario **dentro del código** para Steam. Falta lo 
 1. **Cuenta de Steamworks**: https://partner.steamgames.com. Piden datos de identidad, fiscales y bancarios. La tarifa es de **US$100 por juego**; se recupera cuando el juego vende US$1.000.
 2. **Crear la aplicación**: Steamworks les da un **App ID** (un número). Si quieren publicar una demo aparte, Steam les da otro App ID para la demo.
 3. **Página de la tienda en "Próximamente" lo antes posible**: capturas, descripción en español e inglés, tráiler e imágenes *capsule*. Las listas de deseos se empiezan a acumular desde ese momento.
-4. **Logros en Steamworks**: en *Stats & Achievements*, creen los 20 logros con **exactamente** estos nombres de API:
+4. **Logros en Steamworks**: en *Stats & Achievements*, creen los 24 logros con **exactamente** estos nombres de API:
 
 | Nombre de API | Logro |
 |---|---|
@@ -36,6 +36,10 @@ El juego ya tiene todo lo necesario **dentro del código** para Steam. Falta lo 
 | ACH_PLANT_CREW | Dueño de la banda |
 | ACH_TWO_LINES | Dos líneas |
 | ACH_THOUSAND_BOXES | Mil cajas |
+| ACH_TROPHY | Ejemplar trofeo |
+| ACH_STAR | Una estrella |
+| ACH_EIGHT_LINES | Ocho líneas |
+| ACH_NOTEBOOK | La libreta completa |
 
    Los textos en español e inglés están en `translations/textos.csv` (claves `ACH_...` y `ACH_..._DESC`). Hay **íconos borrador** de cada logro en `marketing/logros/` (256×256: `NOMBRE.png` desbloqueado y `NOMBRE_bloqueado.png` en gris), hechos con `tools/marketing/iconos_logros.py`. Confirmen el tamaño en Steamworks al subirlos; para el lanzamiento se pueden reemplazar por unos dibujados a mano.
 5. **Instalar GodotSteam** (complemento gratuito que conecta Godot con Steam): en Godot, pestaña **AssetLib**, buscar "GodotSteam GDExtension" (la versión para Godot 4.7) e instalarlo. Me avisan cuando esté, porque hay que revisar que su versión coincida con el código.

@@ -66,6 +66,60 @@ extends Resource
 @export var truck_load_seconds := 0.35
 @export var truck_wait_seconds := 2.5
 
+@export_group("La empresa grande (Fase 14)")
+## Grados del pescado (desde la nave): de primera y ejemplar trofeo, y lo que multiplican la caja.
+@export var grade_prime_chance := 0.06
+@export var grade_trophy_chance := 0.012
+@export var grade_prime_mult := 2.0
+@export var grade_trophy_mult := 5.0
+## La subasta del puerto (desde la nave): cada día cada línea paga hasta ± esta parte.
+@export var market_spread := 0.12
+## El surtidor con su montacargas (desde la nave): contratarlo, su sueldo, cuántas cajas más lleva el camión y cada
+## mejora del montacargas.
+@export var forklift_hire := 3000.0
+@export var forklift_wage := 100.0
+@export var forklift_capacity := 6
+@export var forklift_capacity_step := 3
+@export var forklift_level_cost := 1500.0
+@export var forklift_growth := 1.7
+@export var forklift_max := 10
+## El jefe de planta (desde el complejo): contratarlo, su sueldo, cuánto más rápidos van los operarios y la parte de
+## la ganancia de un día que se deja en sus manos.
+@export var manager_hire := 60000.0
+@export var manager_wage := 600.0
+@export var manager_mult := 1.5
+@export var delegate_share := 0.6
+## La marca (desde la planta con muelle): +5 % al precio por nivel.
+@export var brand_step := 0.05
+@export var brand_base := 5000.0
+@export var brand_growth := 2.2
+@export var brand_max := 10
+## El laboratorio (desde el complejo): tres investigaciones de tres niveles.
+@export var research_base := 50000.0
+@export var research_growth := 3.0
+@export var research_max := 3
+## Frío: la frescura baja esta parte menos por nivel y el cuarto frío lleva esta cantidad de cajas más.
+@export var cold_decay_cut := 0.3
+@export var cold_research_capacity := 4
+## Empaque: +10 % al valor por nivel. Automatización: +0,25× a operarios y máquinas por nivel.
+@export var packing_step := 0.1
+@export var automation_step := 0.25
+## Pedidos (desde la planta con muelle): el del supermercado o el restaurante y el del restaurante con estrella.
+@export var contract_boxes := 30
+@export var contract_mult := 1.25
+@export var star_boxes := 10
+@export var star_mult := 3.0
+@export var star_min_fresh := 90.0
+## La inspección (desde la planta con muelle): la probabilidad de que venga un día, la frescura promedio para
+## pasarla y los días del sello de calidad (+10 % al precio).
+@export var inspection_chance := 0.15
+@export var inspection_fresh := 85.0
+@export var seal_days := 7
+@export var seal_bonus := 0.1
+## Cada casilla nueva de la libreta paga esta parte del promedio de ventas de un día (con un mínimo).
+@export var notebook_share := 0.05
+@export var notebook_min := 20.0
+
 @export_group("Misiones del segundo acto")
 ## El premio es esta parte del promedio de ganancia de los últimos días de la empresa, con un mínimo.
 @export var mission_reward_share := 0.5

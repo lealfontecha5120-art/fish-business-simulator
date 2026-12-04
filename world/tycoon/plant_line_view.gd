@@ -362,11 +362,16 @@ func _build_tray_meshes() -> void:
 
 # --- Cada cuadro ----------------------------------------------------------------
 
-## Pone todo como dice el modelo (lo llama la finca al abrir la línea, al contratar y al comprar).
+## Pone todo como dice el modelo (lo llama la finca al abrir la línea, al contratar y al comprar). Una línea de una
+## etapa que todavía no se compró está escondida y sin choques (Fase 14).
 func refresh() -> void:
 	var p := _plant()
+	if not visible:
+		disable_all()
+		return
 	var open := p != null and p.lines[line].open
-	visible = true
+	(get_node("BeltBody") as StaticBody3D).collision_layer = LAYER_WORLD
+	cold_spot.collision_layer = LAYER_WORLD | LAYER_USABLE
 	for si in stations.size():
 		stations[si].visible = open
 		stations[si].collision_layer = (LAYER_WORLD | LAYER_USABLE if stations[si].machine else LAYER_USABLE) if open else 0
@@ -477,6 +482,17 @@ func _update_signs() -> void:
 		_set_text(cold_label, "%s  %d/%d" % [tr("SIGN_COLD_ROOM"), count, cap])
 		cold_label.modulate = Palette.color("blanco_hueso")
 		cold_icon.visible = false
+
+
+## Sin choques ni cosas para usar (la línea está en un edificio que todavía no se compró).
+func disable_all() -> void:
+	for st in stations:
+		st.collision_layer = 0
+	board.collision_layer = 0
+	cold_spot.collision_layer = 0
+	(get_node("BeltBody") as StaticBody3D).collision_layer = 0
+	if door:
+		door.collision_layer = 0
 
 
 func _set_text(label: Label3D, text: String) -> void:

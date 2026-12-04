@@ -91,6 +91,8 @@ func refresh() -> void:
 	_title.text = tr("BOARD_TITLE") % [line + 1, tr(data.name_key)]
 	_today.text = tr("BOARD_TODAY") % [p.lines[line].today_boxes, GameState.format_money(p.lines[line].today_sales),
 		GameState.format_money(p.box_profit(line))]
+	if p.stage >= 2 and absf(p.market_mult(line) - 1.0) > 0.001:
+		_today.text += "   ·   " + tr("BOARD_MARKET") % ("%+d %%" % roundi((p.market_mult(line) - 1.0) * 100.0))
 	for child in _body.get_children():
 		_body.remove_child(child)
 		child.queue_free()

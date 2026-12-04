@@ -39,10 +39,44 @@ static func build(site: Node3D) -> Dictionary:
 	return parts
 
 
+## Fase 14: el edificio de una etapa (la nave, la planta con muelle o el complejo): paredes, techo y columnas en gris,
+## con el frente abierto (lo tapa un portón hasta comprarlo, PlantSite) y su letrero.
+static func stage_building(root: Node3D, stage: int) -> Node3D:
+	var r: Rect2 = STAGE_RECTS[stage]
+	var b := Node3D.new()
+	b.name = "Stage%d" % stage
+	root.add_child(b)
+	var wall := Palette.color("rojo_falu").darkened(0.08 * (stage - 1))
+	var trim := Palette.color("blanco_nordico")
+	var h := SHED_MAX.y
+	var cx := r.get_center().x
+	var cz := r.get_center().y
+	block(b, "WallBack", Vector3(r.size.x, h, WALL), Vector3(cx, 0, r.position.y), wall)
+	block(b, "WallLeft", Vector3(WALL, h, r.size.y), Vector3(r.position.x, 0, cz), wall)
+	block(b, "WallRight", Vector3(WALL, h, r.size.y), Vector3(r.end.x, 0, cz), wall)
+	block(b, "Floor", Vector3(r.size.x, 0.02, r.size.y), Vector3(cx, 0.0, cz), Palette.color("asfalto").lightened(0.25))
+	block(b, "Roof", Vector3(r.size.x + 1.2, 0.25, r.size.y + 1.4), Vector3(cx, h, cz), Palette.color("hierro"))
+	block(b, "Fascia", Vector3(r.size.x + 1.2, 0.5, 0.2), Vector3(cx, h - 0.4, r.end.y + 0.7), trim)
+	for i in 4:
+		var x := lerpf(r.position.x, r.end.x, i / 3.0)
+		block(b, "Column%d" % i, Vector3(0.35, h, 0.35), Vector3(x, 0, r.end.y), trim)
+	var sign_label := Label3D.new()
+	sign_label.name = "Sign"
+	sign_label.text = STAGE_NAMES[stage]
+	sign_label.position = Vector3(cx, h - 0.15, r.end.y + 0.82)
+	ArtText.apply(sign_label, ArtText.Size.SIGN)
+	b.add_child(sign_label)
+	return b
+
+
 ## Paredes que no se ven alrededor de la finca (revisión ronda 1: se podía caminar fuera del piso y caer al vacío).
 ## Encierran la finca, el patio de carga y el camino a la cabaña; el camión sale por el camino sin chocar (no es un
 ## cuerpo físico).
-const BOUNDS := Rect2(-40.0, -36.0, 80.0, 64.0)
+const BOUNDS := Rect2(-52.0, -46.0, 92.0, 74.0)
+## Fase 14: los edificios de las etapas 2 a 4 (x, z, ancho, fondo), con el frente abierto hacia +z como el galpón:
+## la nave detrás del galpón, la planta con muelle a su izquierda y el complejo detrás de la planta.
+const STAGE_RECTS := {2: Rect2(-13.0, -40.0, 26.0, 22.0), 3: Rect2(-47.0, -12.0, 30.0, 18.0), 4: Rect2(-47.0, -40.0, 30.0, 22.0)}
+const STAGE_NAMES := {2: "STAGE_NAVE", 3: "STAGE_PLANTA", 4: "STAGE_COMPLEJO"}
 
 
 static func _bounds(root: Node3D) -> StaticBody3D:
@@ -90,7 +124,10 @@ static func _shed(root: Node3D) -> int:
 	var shed := Node3D.new()
 	shed.name = "Shed"
 	root.add_child(shed)
-	block(shed, "WallBack", Vector3(w, h, WALL), Vector3(0, 0, SHED_MIN.z), wall)
+	# La pared de atrás tiene una puerta a la izquierda (x de -12,5 a -9,5) que lleva a la nave (Fase 14).
+	block(shed, "WallBackLeft", Vector3(0.5, h, WALL), Vector3(SHED_MIN.x + 0.25, 0, SHED_MIN.z), wall)
+	block(shed, "WallBackRight", Vector3(SHED_MAX.x + 9.5, h, WALL), Vector3((SHED_MAX.x - 9.5) * 0.5, 0, SHED_MIN.z), wall)
+	block(shed, "WallBackLintel", Vector3(3.0, h - 2.6, WALL), Vector3(-11.0, 2.6, SHED_MIN.z), wall)
 	block(shed, "WallLeft", Vector3(WALL, h, d), Vector3(SHED_MIN.x, 0, cz), wall)
 	# El lado derecho tiene el portón al patio de carga.
 	var back_len := DOCK_GAP.x - SHED_MIN.z
@@ -211,9 +248,9 @@ static func _scenery(root: Node3D) -> int:
 		mb.add_cone(0.0, 26.0 + float((i * 13) % 9), hgt, p + Vector3(0, hgt * 0.5, 0), rock)
 		mb.add_cone(0.0, 9.0, hgt * 0.32, p + Vector3(0, hgt - hgt * 0.16, 0), snow)
 	var pine := Palette.color("verde_colonial").darkened(0.25)
-	var spots := [Vector3(-24, 0, -4), Vector3(-27, 0, 3), Vector3(-30, 0, -10), Vector3(-25, 0, -18), Vector3(28, 0, -16),
-		Vector3(31, 0, -8), Vector3(29, 0, 4), Vector3(-12, 0, 22), Vector3(-26, 0, 18), Vector3(8, 0, 24), Vector3(30, 0, 12),
-		Vector3(-6, 0, -24), Vector3(6, 0, -26), Vector3(18, 0, -24), Vector3(-20, 0, -26)]
+	var spots := [Vector3(-50, 0, 12), Vector3(-44, 0, 20), Vector3(-36, 0, 22), Vector3(22, 0, -30), Vector3(28, 0, -16),
+		Vector3(31, 0, -8), Vector3(29, 0, 4), Vector3(-12, 0, 22), Vector3(-28, 0, 18), Vector3(8, 0, 24), Vector3(30, 0, 12),
+		Vector3(18, 0, -38), Vector3(32, 0, -40), Vector3(18, 0, -22), Vector3(-50, 0, -44)]
 	for i in spots.size():
 		var s: Vector3 = spots[i]
 		var t := 4.5 + float((i * 7) % 4)
