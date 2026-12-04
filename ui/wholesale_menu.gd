@@ -291,6 +291,7 @@ func _on_buy_lemons() -> void:
 
 
 func open() -> void:
-	_message.text = ""
+	# Fase 18 (P-39): el primer día, con la carretilla vacía, una sugerencia de qué y cuánto comprar.
+	_message.text = tr("WHOLESALE_FIRST_DAY_TIP") if GameState.day <= 1 and GameState.cart_state.get("fish", []).is_empty() else ""
 	_repeated = false
 	super.open()

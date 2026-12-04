@@ -107,6 +107,8 @@ const DEFAULTS := {
 	"colorblind": false,
 	"reduce_motion": false,
 	"subtitles": false,
+	# Fase 18 (P-10): cuánto más duran los avisos para leerlos (1 = lo normal, hasta 2 = el doble).
+	"toast_time": 1.0,
 	"pad_sensitivity": 1.0,
 	# Registro de la sesión para las pruebas con jugadores (Paso 9): -1 sin preguntar, 0 no, 1 sí.
 	"session_log": -1,
@@ -182,6 +184,7 @@ const RANGES := {
 	"volume_sfx": [0.0, 1.0],
 	"ui_scale": [0.85, 1.4],
 	"pad_sensitivity": [0.3, 3.0],
+	"toast_time": [1.0, 2.0],
 	"session_log": [-1, 1],
 }
 

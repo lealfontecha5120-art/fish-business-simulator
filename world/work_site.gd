@@ -296,6 +296,23 @@ func _on_objective_tick() -> void:
 	super._on_objective_tick()
 	if cart.get_fish().any(func(f: FishItem) -> bool: return f.get_quality() == Economy.Quality.BAD):
 		GameState.hint_once("spoiled")
+	# Fase 18 (P-38): el segundo día, qué son la reputación, la energía y el ánimo de arriba a la derecha.
+	if GameState.day == 2 and GameState.day_running:
+		GameState.hint_once("stats")
+	_mark_wanted_fish()
+
+
+## Fase 18 (P-11): los pescados de la carretilla que sirven para el pedido de quien está primero en la fila llevan un
+## borde dorado, mientras el jugador todavía no tiene uno en la mano ni en la tabla (antes había que apuntar uno por
+## uno para saber cuál era: varios se parecen). El dañado no se marca.
+func _mark_wanted_fish() -> void:
+	var order := spawner.get_front_order() if GameState.day_running else null
+	var held := player.interactor.held_item if player else null
+	var busy := (board.fish != null and order != null and board.fish.is_compatible_with(order)) \
+		or (held is FishItem and order != null and (held as FishItem).is_compatible_with(order))
+	for fish in cart.get_fish():
+		fish.set_highlight(order != null and not busy and fish.is_compatible_with(order)
+			and fish.get_quality() != Economy.Quality.BAD)
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -246,6 +246,9 @@ func show_summary(s: Dictionary) -> void:
 		lines.append(tr("SUMMARY_DISCARDED") % s["discarded"])
 	lines.append(tr("SUMMARY_LEFTOVER_SHOP" if s.get("activity_mode", "") == "shop" else "SUMMARY_LEFTOVER") % s.get("leftover", 0))
 	lines.append(tr("SUMMARY_REPUTATION") % [s["reputation_start"], s["reputation"]])
+	var why := reputation_reason(s)
+	if why != "":
+		lines.append(why)
 	_body.text = "\n".join(lines)
 	_refresh_plan()
 	open()
@@ -366,25 +369,59 @@ func _show_plant_summary(s: Dictionary) -> void:
 static func mission_line(mission: GoalData) -> String:
 	var task := Settings.key_text(TranslationServer.translate(mission.description_key)).trim_suffix(".")
 	var status := GameState.goal_progress_text(mission)
-	var reputation_needed := 0.0
+	var reputation_needed := mission_reputation_needed(mission)
 	if mission.kind == GoalData.Kind.ZONE and GameState.get_zone(mission.target_id):
 		status = GameState.format_money(GameState.get_zone(mission.target_id).unlock_cost)
-		reputation_needed = GameState.get_zone(mission.target_id).unlock_reputation
 	elif mission.kind == GoalData.Kind.LOCAL_OWNED:
-		var local := GameState.get_local(mission.target_id)
-		# "Su propio local" no pide uno en especial: el más barato que todavía no es suyo.
-		if mission.target_id == "":
-			for l in GameState.locals:
-				if l.kind == "shop" and not GameState.get_property(l.id).get("owned", false) and (local == null or l.price < local.price):
-					local = l
+		var local := _mission_local(mission)
 		if local:
 			status = GameState.format_money(local.price)
 			if mission.target_id == "":
 				status = TranslationServer.translate("SUMMARY_PRICE_FROM") % status
-			reputation_needed = local.required_reputation
 	if reputation_needed > GameState.reputation + 0.001:
 		status = TranslationServer.translate("SUMMARY_MISSION_NEEDS_REPUTATION") % [status, reputation_needed]
 	return TranslationServer.translate("SUMMARY_NEXT_MISSION") % [task, status, GameState.format_money(GameState.mission_reward(mission))]
+
+
+## El local de una misión de comprar local ("Su propio local" no pide uno en especial: el más barato que todavía no es
+## suyo).
+static func _mission_local(mission: GoalData) -> LocalData:
+	var local := GameState.get_local(mission.target_id)
+	if mission.target_id == "":
+		for l in GameState.locals:
+			if l.kind == "shop" and not GameState.get_property(l.id).get("owned", false) and (local == null or l.price < local.price):
+				local = l
+	return local
+
+
+## La reputación que pide la próxima misión (la zona o el local que hay que comprar), o 0.
+static func mission_reputation_needed(mission: GoalData) -> float:
+	if mission.kind == GoalData.Kind.ZONE and GameState.get_zone(mission.target_id):
+		return GameState.get_zone(mission.target_id).unlock_reputation
+	if mission.kind == GoalData.Kind.LOCAL_OWNED:
+		var local := _mission_local(mission)
+		return local.required_reputation if local else 0.0
+	return 0.0
+
+
+## Fase 18 (P-08): si la reputación bajó hoy, por qué (lo que más la bajó entre los clientes que se cansaron de
+## esperar, los que encontraron caro, el pescado dañado y los domicilios vencidos) y qué hacer. Antes el resumen
+## decía "Perdidos: 5" y "Reputación 2,1 → 1,6" en renglones separados, sin unirlos. Vacío si no bajó.
+static func reputation_reason(s: Dictionary) -> String:
+	if float(s.get("reputation", 0.0)) >= float(s.get("reputation_start", 0.0)) - 0.01:
+		return ""
+	var b := GameState.balance
+	var causes := [
+		["lost", int(s.get("lost", 0)) * -b.rep_lost_customer, "SUMMARY_REP_WHY_LOST"],
+		["too_expensive", int(s.get("too_expensive", 0)) * -b.rep_too_expensive, "SUMMARY_REP_WHY_EXPENSIVE"],
+		["bad_fish", int(s.get("bad_fish", 0)) * -b.rep_bad_fish, "SUMMARY_REP_WHY_BAD_FISH"],
+		["deliveries_lost", int(s.get("deliveries_lost", 0)) * -b.rep_delivery_expired, "SUMMARY_REP_WHY_DELIVERIES"],
+	]
+	causes.sort_custom(func(x: Array, y: Array) -> bool: return float(x[1]) > float(y[1]))
+	var top: Array = causes[0]
+	if float(top[1]) <= 0.0:
+		return ""
+	return Settings.key_text(TranslationServer.translate(str(top[2]))) % [int(s.get(str(top[0]), 0)), float(top[1])]
 
 
 func _refresh_plan() -> void:
@@ -432,10 +469,20 @@ func _refresh_plan() -> void:
 	else:
 		plan.append_array(news)
 	plan.append("")
+	# Fase 18 (P-07): si mañana trabaja en su pescadería con empleados y la plata no alcanza para los servicios, los
+	# sueldos y algo de pescado, se avisa esta noche (antes se podía gastar todo en el resumen y amanecer sin con qué
+	# comprar pescado). En la calle no se pagan sueldos y el permiso es poco.
+	var fixed := GameState.fixed_costs_for_choice(selected_zone)
+	if selected_zone.begins_with(GameState.SHOP_CHOICE_PREFIX) and GameState.total_wages() > 0.0 \
+			and GameState.money < fixed + GameState.cheapest_fish_cost() * 3.0:
+		plan.append(tr("SUMMARY_LOW_MONEY") % [GameState.format_money(GameState.money), GameState.format_money(fixed)])
 	plan.append(GameState.get_next_goal_text())
 	var mission := GameState.next_mission()
 	if mission:
 		plan.append(mission_line(mission))
+		# Fase 18 (P-08): si la misión pide más reputación de la que tiene, cómo subirla.
+		if mission_reputation_needed(mission) > GameState.reputation + 0.001:
+			plan.append(tr("SUMMARY_REP_HOW"))
 	if GameState.quick_test:
 		plan.append(tr("MOD_NO_SAVE" if GameState.moderator else "QUICK_TEST_NO_SAVE"))
 	else:

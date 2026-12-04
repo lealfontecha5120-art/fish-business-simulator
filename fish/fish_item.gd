@@ -135,8 +135,23 @@ func _set_wiggle_param() -> void:
 	_body_material.set_shader_parameter("wiggle", _wiggle)
 
 
+## Fase 18 (P-11): marca dorada del pescado que sirve para el pedido de quien está primero (la pone la calle).
+var highlighted := false
+
+
+func set_highlight(on: bool) -> void:
+	if on == highlighted:
+		return
+	highlighted = on
+	_body_material.set_shader_parameter("highlight", 1.0 if on else 0.0)
+	if on:
+		_body_material.set_shader_parameter("highlight_color", Palette.color("dorado_moneda"))
+
+
 func on_grabbed() -> void:
 	super()
+	# Ya en la mano no lleva la marca del pedido (la calle la vuelve a poner si lo deja en la carretilla).
+	set_highlight(false)
 	# Estirón al levantarlo, desde el centro (va en el aire).
 	_bounce.pivot = Vector3.ZERO
 	_bounce.kick(GRAB_STRETCH)

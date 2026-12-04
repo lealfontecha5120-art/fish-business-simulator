@@ -290,17 +290,20 @@ func start_day() -> void:
 		plant.season = plant_season_effects()
 		var wages := plant.daily_wages()
 		if wages > 0.0:
-			_charge(wages, "wages")
+			_charge_up_to(wages, "wages")
 	elif is_at_property():
 		# En la pescadería también llegan la organizadora de un matrimonio y la influenciadora (Paso 6).
 		street_events = _roll_shop_events() if is_shop_open() else []
 		if is_shop_open():
-			_charge(get_local(activity).utilities_per_day, "permit")
+			_charge_up_to(get_local(activity).utilities_per_day, "permit")
 			if total_wages() > 0.0:
-				_charge(total_wages(), "wages")
+				_charge_up_to(total_wages(), "wages")
 	else:
 		street_events = _roll_street_events()
-		_charge(get_zone().daily_cost, "permit")
+		_charge_up_to(get_zone().daily_cost, "permit")
+	# Fase 18 (P-07): si no alcanzó para los gastos fijos, se pagó lo que había y se avisa en la mañana.
+	if float(stats.get("unpaid", 0.0)) > 0.005:
+		overnight_notes.append(tr("HUD_UNPAID_TODAY") % format_money(float(stats["unpaid"])))
 	day_running = true
 	day_started.emit(day)
 	money_changed.emit(money)
@@ -523,18 +526,56 @@ func apply_overnight_to_cart() -> void:
 			data["freshness"] = maxf(float(data.get("freshness", 0.0)) - balance.overnight_loss_iced * mult, 0.0)
 
 
-## Si el jugador quedó sin dinero ni pescado, un vecino le presta para no quedar atascado.
+## Si el jugador quedó sin dinero ni pescado para vender, un vecino le presta para no quedar atascado. Fase 18 (P-07):
+## cuenta solo el pescado que todavía se puede vender (el dañado no sirve) y, si mañana trabaja en su pescadería, el de
+## sus neveras y vitrinas; y lo que necesita incluye los gastos fijos de mañana (antes solo miraba si la carretilla
+## estaba vacía, así que en la pescadería nunca llegaba).
 func _check_rescue_loan() -> void:
-	if is_plant():
+	if is_plant() or activity_mode in ["home", "renovate"]:
 		# En la finca nunca se queda atascado: la banda se trabaja a mano y el pescado llega sin pagarlo antes.
 		return
+	if sellable_fish_count() > 0:
+		return
+	if money < cheapest_fish_cost() + fixed_costs_for_choice(default_next_choice()):
+		earn(balance.rescue_loan, "loan")
+		overnight_notes.append(tr("HUD_RESCUE_LOAN") % format_money(balance.rescue_loan))
+
+
+## Lo que cuesta el pescado más barato del mayorista (el más pesado, con el precio del día más alto).
+func cheapest_fish_cost() -> float:
 	var cheapest := INF
 	for s in species:
 		cheapest = minf(cheapest, s.wholesale_price_per_kg * (1.0 + balance.wholesale_daily_variation) * s.max_weight_kg)
-	var needed := cheapest + get_zone().daily_cost
-	if cart_state.get("fish", []).is_empty() and money < needed:
-		earn(balance.rescue_loan, "loan")
-		overnight_notes.append(tr("HUD_RESCUE_LOAN") % format_money(balance.rescue_loan))
+	return cheapest if is_finite(cheapest) else 0.0
+
+
+## Pescados que todavía se pueden vender donde se trabaja: los de la carretilla en la calle o los de las neveras y
+## vitrinas en la pescadería (el que está dañado no cuenta).
+func sellable_fish_count() -> int:
+	var fish: Array = []
+	if activity_mode == "shop" and activity != "":
+		fish = (get_property(activity).get("stock", {}) as Dictionary).get("fish", [])
+	else:
+		fish = cart_state.get("fish", [])
+	var count := 0
+	for data: Dictionary in fish:
+		if float(data.get("freshness", 0.0)) >= balance.regular_min:
+			count += 1
+	return count
+
+
+## Los gastos fijos de trabajar mañana en un lugar (como lo elige el resumen): el permiso de la zona, o los servicios
+## de la pescadería y los sueldos; en la finca, los sueldos de los operarios; en la casa o la obra, nada.
+func fixed_costs_for_choice(choice: String) -> float:
+	if is_plant():
+		return plant.daily_wages()
+	if choice.begins_with(SHOP_CHOICE_PREFIX):
+		var shop := get_local(choice.trim_prefix(SHOP_CHOICE_PREFIX))
+		return (shop.utilities_per_day if shop else 0.0) + total_wages()
+	if choice.begins_with(LOCAL_CHOICE_PREFIX):
+		return 0.0
+	var z := get_zone(choice) if choice != "" and unlocked_zones.has(choice) else get_zone()
+	return z.daily_cost if z else 0.0
 
 
 # --- Reloj y calendario --------------------------------------------------
@@ -663,8 +704,24 @@ func _charge(amount: float, category: String) -> void:
 	money_changed.emit(money)
 
 
+## Fase 18 (P-07): los gastos fijos del día (permiso, servicios y sueldos) y las multas nunca dejan la plata bajo cero:
+## se cobra lo que haya y lo que falta se perdona (queda en stats["unpaid"] para avisarle al jugador). Antes la plata
+## podía quedar negativa: sin plata no se compraba pescado, no se vendía y los sueldos seguían, sin salida.
+## Devuelve lo que no se pudo cobrar.
+func _charge_up_to(amount: float, category: String) -> float:
+	if not is_finite(amount) or amount <= 0.0:
+		return 0.0
+	var paid := amount if moderator and moderator_infinite_money else clampf(amount, 0.0, maxf(money, 0.0))
+	if paid > 0.0:
+		_charge(paid, category)
+	var unpaid := amount - paid
+	if unpaid > 0.005:
+		stats["unpaid"] = float(stats.get("unpaid", 0.0)) + unpaid
+	return unpaid
+
+
 func charge_fine(amount: float) -> void:
-	_charge(amount, "fines")
+	_charge_up_to(amount, "fines")
 	Audio.play("fine", -4.0, 0.0)
 
 
@@ -2194,6 +2251,10 @@ func _roll_market_news() -> Array:
 
 func _roll_street_events() -> Array:
 	var result := []
+	# Fase 18 (P-28): el primer día no llega ningún evento (ni el ladrón ni el inspector): es el día de la guía y el
+	# aviso del evento tapaba el paso que el jugador estaba siguiendo ("Primer día · paso 2 de 5: ¡Un ladrón…!").
+	if day <= 1:
+		return result
 	var start := balance.day_start_hour * 60
 	var end := balance.day_end_hour * 60
 	if randf() < balance.inspection_chance * season_event_chance("inspection"):

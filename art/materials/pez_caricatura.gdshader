@@ -33,6 +33,11 @@ uniform float gloss_size = 0.45;
 uniform float rim = 0.35;
 uniform vec4 rim_color : source_color = vec4(1.0, 0.97, 0.9, 1.0);
 
+// Fase 18 (P-11): marca del pescado que sirve para el pedido de quien está primero en la fila: un brillo dorado propio
+// (emisión, así se ve igual de día, de noche y en la sombra), más fuerte en la silueta. 0 = sin marca.
+uniform float highlight = 0.0;
+uniform vec4 highlight_color : source_color = vec4(1.0, 0.78, 0.25, 1.0);
+
 // Coleteo: 0 = quieto, 1 = coleteo fuerte. El largo del cuerpo es el de la especie (metros).
 uniform float wiggle = 0.0;
 uniform float wiggle_speed = 15.0;
@@ -61,6 +66,10 @@ void fragment() {
 	ROUGHNESS = roughness;
 	METALLIC = metallic;
 	SPECULAR = specular;
+	if (highlight > 0.001) {
+		float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+		EMISSION = highlight_color.rgb * highlight * (0.2 + 1.3 * smoothstep(0.45, 0.85, 1.0 - facing));
+	}
 }
 
 void light() {

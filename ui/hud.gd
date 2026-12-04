@@ -66,7 +66,11 @@ const IMPORTANT_SECONDS := 6.0
 ## Avisos en fila (Fase 12, Paso 2): ninguno tapa al que se está leyendo. Si hay otros esperando, uno
 ## común se acorta, pero no antes de alcanzar a leerlo; los importantes duran lo suyo. Lo que responde a
 ## una tecla (cámara, color de pintura...) sale de una vez, salvo encima de uno importante.
-const READ_CHARS_PER_SECOND := 25.0
+## Fase 18 (P-10): se lee con calma a unas 14 letras por segundo (antes se contaban 25: un aviso de 132 letras
+## duraba 2,5 s). Cada aviso dura lo que se pidió, pero nunca menos que darse cuenta de que salió (1,5 s) más
+## leerlo así, y la opción "Tiempo de lectura de los avisos" (Accesibilidad) lo estira hasta el doble.
+const READ_CHARS_PER_SECOND := 14.0
+const NOTICE_SECONDS := 1.5
 const MIN_TOAST_SECONDS := 1.5
 const MAX_TOAST_QUEUE := 6
 var _toast_queue: Array[Dictionary] = []
@@ -550,10 +554,20 @@ func get_toast_text() -> String:
 	return _toast.text if _toast_time_left > 0.0 else ""
 
 
-## Lo que tarda en leerse un aviso (25 letras por segundo), sin pasar de lo que dura.
+## Lo que tarda en leerse un aviso con calma (con la opción de tiempo de lectura), sin pasar de lo que dura.
 func _read_seconds(entry: Dictionary) -> float:
-	return clampf(str(entry.get("text", "")).length() / READ_CHARS_PER_SECOND, MIN_TOAST_SECONDS,
-		maxf(float(entry.get("seconds", 2.0)), MIN_TOAST_SECONDS))
+	var reading := str(entry.get("text", "")).length() / READ_CHARS_PER_SECOND * float(Settings.get_value("toast_time"))
+	return clampf(reading, MIN_TOAST_SECONDS, maxf(toast_seconds(entry), MIN_TOAST_SECONDS))
+
+
+## Fase 18 (P-10): cuánto se ve un aviso. Lo que responde a una tecla dura lo que se pidió; los demás, nunca menos que
+## darse cuenta de que salió y leerlo con calma, y la opción de tiempo de lectura lo estira.
+static func toast_seconds(entry: Dictionary) -> float:
+	var seconds := float(entry.get("seconds", 2.0))
+	if bool(entry.get("feedback", false)):
+		return seconds
+	var calm := NOTICE_SECONDS + str(entry.get("text", "")).length() / READ_CHARS_PER_SECOND
+	return maxf(seconds, calm) * float(Settings.get_value("toast_time"))
 
 
 func _display_toast(entry: Dictionary) -> void:
@@ -567,7 +581,7 @@ func _display_toast(entry: Dictionary) -> void:
 	_fit_toast()
 	_toast_card.visible = true
 	_toast.visible = true
-	_toast_time_left = entry.seconds
+	_toast_time_left = toast_seconds(entry)
 
 
 func is_help_visible() -> bool:
@@ -654,7 +668,9 @@ func _update_tutorial() -> void:
 	# El paso que toca es el primero sin hacer (en una partida vieja puede faltar uno del medio).
 	var current := TUTORIAL_STEPS.find_custom(func(step: String) -> bool: return not bool(GameState.tutorial.get(step, true)))
 	_tutorial.visible = current != -1 and not GameState.is_at_property()
-	_tutorial.text = tr("TUTORIAL_PROGRESS") % [current + 1, TUTORIAL_STEPS.size()]
+	# Fase 18 (P-37): el último paso dice cuál es (antes salía "paso 5 de 5" con la primera venta y parecía terminado).
+	_tutorial.text = tr("TUTORIAL_LAST_STEP" if current == TUTORIAL_STEPS.size() - 1 else "TUTORIAL_PROGRESS") \
+		% [current + 1, TUTORIAL_STEPS.size()]
 
 
 ## Oculta la ayuda de teclas sin cambiar lo que eligió el jugador (la Prueba de rendimiento, G1: ahí Esc

@@ -63,7 +63,29 @@ partida:
 (Se llenan en el Paso 0.)
 
 ## Lo hecho
-(Se llena en cada paso.)
+
+### Pasos 1 a 7: los arreglos de la primera hora y la plata
+- **La plata nunca queda negativa sin salida (P-07, D-316)**: el permiso, los servicios, los sueldos, los operarios y
+  las multas cobran como mucho hasta dejar $0; lo que falta se perdona y se avisa en la mañana ("No le alcanzó la plata
+  para los gastos de hoy…"). El préstamo del vecino cuenta solo el pescado que se puede vender, mira la pescadería
+  cuando se trabaja ahí y suma los gastos de mañana. Si mañana trabaja en su pescadería con empleados y no le alcanza,
+  el resumen de la noche lo avisa. Las compras siguen pidiendo tener la plata.
+- **La copia de respaldo** queda como estaba (D-317: la de la misma noche pierde menos).
+- **Sin eventos el día 1 (P-28, D-318).**
+- **Inglés (P-05)**: "price board", "cutting board", "task board" y "line board" en los 25 textos que decían "board"
+  solo (la guía del primer día, los avisos, "Cómo jugar" y la finca). Una prueba revisa que no quede ninguno.
+- **Por qué bajó la reputación (P-08, D-321)**: el resumen dice lo que más la bajó y qué hacer; si la próxima misión
+  pide más reputación, cómo subirla.
+- **Avisos legibles (P-10, D-319)**: 1,5 s más unas 14 letras por segundo; la opción "Tiempo de lectura de los avisos"
+  (Accesibilidad, 100 a 200 %).
+- **El pescado que pide el cliente (P-11, D-320)**: borde dorado en los pescados de la carretilla que sirven para el
+  pedido de quien está primero.
+- **Detalles (P-37 a P-39)**: "Primer día · paso 5 de 5: siga vendiendo hasta las 14:00"; el día 2, qué son la
+  reputación, la energía y el ánimo; el primer día, el mayorista sugiere qué comprar.
+- Pruebas: batería nueva `fase18` (52 revisiones); todas las baterías juntas, **3.835 OK y 0 fallos** (antes 3.783).
+  Una prueba vieja de la Fase 9 pedía la influenciadora el día 1: ahora lo hace el día 2.
 
 ## Pendiente
-- Todo.
+- Paso 0 (medir antes): la prueba de estrés de antes corre; la línea base de dibujo, también.
+- Paso 8: medir después (perfiles, estrés, dibujo) y el jurado.
+- Paso 9: cierre.

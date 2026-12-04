@@ -1899,6 +1899,7 @@ func _test_influencer() -> void:
 		check(not zone.customer_weights.has("influencer"), "la influenciadora no aparece al azar en %s (solo como evento)" % zone.id)
 	GameState.new_game()
 	GameState.reputation = 3.5
+	GameState.day = 2  # Fase 18 (P-28): el día 1 no trae eventos
 	var found := false
 	for i in 200:
 		for ev: Dictionary in GameState._roll_street_events():
