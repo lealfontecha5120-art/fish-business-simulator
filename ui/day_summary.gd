@@ -138,8 +138,8 @@ func show_summary(s: Dictionary) -> void:
 	lines.append(profit_line)
 	if s.get("record", false):
 		lines.append(tr("SUMMARY_RECORD"))
+	lines.append_array(_money_lines(s))
 	lines.append_array([
-		tr("SUMMARY_MONEY") % _money(s["money"]),
 		"",
 		tr("SUMMARY_SERVED") % [s["served"], s["kg_sold"]],
 		tr("SUMMARY_LOST") % s["lost"],
@@ -176,9 +176,9 @@ func _show_renovation_summary(s: Dictionary) -> void:
 		lines.append(tr("SUMMARY_MISSION_REWARDS") % _money(s["mission_rewards"]))
 	lines.append_array([
 		tr("SUMMARY_PROFIT") % _money(s["profit"]),
-		tr("SUMMARY_MONEY") % _money(s["money"]),
-		tr("SUMMARY_REPUTATION") % [s["reputation_start"], s["reputation"]],
 	])
+	lines.append_array(_money_lines(s))
+	lines.append(tr("SUMMARY_REPUTATION") % [s["reputation_start"], s["reputation"]])
 	_body.text = "\n".join(lines)
 	_refresh_plan()
 	open()
@@ -310,6 +310,23 @@ func _unlock_zone(zone_id: String) -> void:
 		selected_zone = zone_id
 		_message.text = tr("ZONE_UNLOCKED_MSG") % tr(GameState.get_zone(zone_id).name_key)
 	_refresh_plan()
+
+
+## Cómo cambió el dinero: con qué se empezó, inversiones (herramientas, zonas, locales,
+## muebles), otros ingresos (préstamo, venta al viajar) y el dinero final. Así cuadra siempre.
+func _money_lines(s: Dictionary) -> PackedStringArray:
+	var lines: PackedStringArray = []
+	var investments := float(s.get("investments", 0.0))
+	var other := float(s.get("other_income", 0.0))
+	if absf(investments) >= 0.005:
+		lines.append(tr("SUMMARY_INVESTMENTS") % _money(investments))
+	if other >= 0.005:
+		lines.append(tr("SUMMARY_OTHER_INCOME") % _money(other))
+	if s.has("money_start"):
+		lines.append(tr("SUMMARY_MONEY_FROM_TO") % [_money(float(s["money_start"])), _money(float(s["money"]))])
+	else:
+		lines.append(tr("SUMMARY_MONEY") % _money(float(s["money"])))
+	return lines
 
 
 func _money(amount: float) -> String:

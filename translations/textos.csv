@@ -811,3 +811,9 @@ ACH_FERIA,Fiestero,Fair trader
 ACH_FERIA_DESC,Venda 30 pescados durante la Feria de Bucaramanga,Sell 30 fish during the Bucaramanga Fair
 SUMMARY_YESTERDAY,(ayer: %s),(yesterday: %s)
 SUMMARY_RECORD,¡Nuevo récord! Es su mejor día hasta ahora,New record! Your best day so far
+SUMMARY_INVESTMENTS,"Inversiones (herramientas, zonas, locales, muebles): %s","Investments (tools, zones, properties, furniture): %s"
+SUMMARY_OTHER_INCOME,"Otros ingresos (préstamo, venta al viajar): %s","Other income (loan, sold before travel): %s"
+SUMMARY_MONEY_FROM_TO,Dinero: empezó con %s y terminó con %s,Money: started with %s and ended with %s
+LEDGER_ROW_INVESTMENTS,Inversiones %s,Investments %s
+LEDGER_ROW_OTHER,Otros ingresos %s,Other income %s
+LEDGER_ROW_MONEY,Dinero al cerrar %s,Money at close %s

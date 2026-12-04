@@ -81,17 +81,23 @@ func _ready() -> void:
 
 func _on_day_ended(summary: Dictionary) -> void:
 	_results.append(summary)
-	_buy_upgrades()
-	print("Día %d (%s, %s, %s): ventas %s, gastos %s, ganancia %s, atendidos %d, perdidos %d, caro %d, regateos %d, robado %d, multas %s, reputación %.2f, dinero %s" % [
+	print("Día %d (%s, %s, %s): empezó con %s, ventas %s, gastos %s, ganancia %s, inversiones %s, otros ingresos %s, atendidos %d, perdidos %d, caro %d, regateos %d, robado %d, multas %s, reputación %.2f, dinero %s" % [
 		summary.day, GameState.get_weekday_name(summary.day), GameState.get_weather_name(summary.weather), summary.zone,
+		GameState.format_money(summary.money_start),
 		GameState.format_money(summary.income), GameState.format_money(summary.expenses),
-		GameState.format_money(summary.profit), summary.served, summary.lost, summary.too_expensive,
+		GameState.format_money(summary.profit), GameState.format_money(summary.investments),
+		GameState.format_money(summary.other_income), summary.served, summary.lost, summary.too_expensive,
 		summary.haggles, summary.stolen, GameState.format_money(summary.fines), summary.reputation,
 		GameState.format_money(summary.money)])
 	if summary.get("activity_mode", "") == "shop":
 		print("    ayudante entregó %d · domicilios %d (%s) · cancelados %d · sueldos %s · inspección %d" % [
 			summary.get("assistant_served", 0), summary.get("deliveries", 0), GameState.format_money(summary.get("delivery_revenue", 0.0)),
 			summary.get("deliveries_lost", 0), GameState.format_money(summary.get("wages", 0.0)), summary.get("shop_inspection", -1)])
+	var drift: float = summary.money - (summary.money_start + summary.profit - summary.investments + summary.other_income)
+	if absf(drift) > 0.01:
+		push_error("Las cuentas no cuadran el día %d: faltan %s" % [summary.day, GameState.format_money(drift)])
+	# Compras de la noche (después del resumen): salen en las cuentas del día siguiente.
+	_buy_upgrades()
 	if _results.size() >= days:
 		get_tree().quit()
 		return

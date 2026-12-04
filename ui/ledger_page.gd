@@ -103,6 +103,16 @@ func _add_row(e: Dictionary) -> void:
 		_money(profit), int(e.get("served", 0))]
 	detail.add_theme_font_size_override("font_size", 18)
 	detail.modulate = ProfitChart.COLOR_GAIN if profit >= 0.0 else ProfitChart.COLOR_LOSS
+	# Inversiones y otros ingresos del día (no cuentan como ganancia, pero mueven el dinero).
+	var extra: PackedStringArray = []
+	if absf(float(e.get("investments", 0.0))) >= 0.005:
+		extra.append(tr("LEDGER_ROW_INVESTMENTS") % _money(float(e["investments"])))
+	if float(e.get("other_income", 0.0)) >= 0.005:
+		extra.append(tr("LEDGER_ROW_OTHER") % _money(float(e["other_income"])))
+	if e.has("money"):
+		extra.append(tr("LEDGER_ROW_MONEY") % _money(float(e["money"])))
+	if not extra.is_empty():
+		detail.text += "\n" + " · ".join(extra)
 	_body.add_child(detail)
 
 
