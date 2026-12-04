@@ -690,6 +690,8 @@ func _update_status() -> void:
 	_place.text = GameState.get_location_name()
 	_weather.text = GameState.get_weather_name()
 	_weather_icon.kind = [HudIcon.Kind.SUN, HudIcon.Kind.CLOUD, HudIcon.Kind.RAIN][clampi(int(GameState.weather), 0, 2)]
+	if GameState.weather == GameState.Weather.SUNNY and GameState.polar_night_now():
+		_weather_icon.kind = HudIcon.Kind.STAR
 	_season.get_parent().visible = season != null
 	_season.text = tr(season.name_key) if season else ""
 	_reputation.text = "%s %.1f / 5" % [tr("HUD_REPUTATION"), GameState.reputation]

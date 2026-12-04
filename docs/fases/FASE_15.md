@@ -47,7 +47,7 @@
 
 ## Lo hecho
 
-Rama `fase-15` (sale de `fase-14`, con las correcciones de su revisión). Decisiones nuevas: D-296 a D-303.
+Rama `fase-15` (sale de `fase-14`, con las correcciones de su revisión). Decisiones nuevas: D-296 a D-303 y D-306.
 
 | Paso | Estado | Qué quedó |
 |---|---|---|
@@ -74,8 +74,34 @@ Rama `fase-15` (sale de `fase-14`, con las correcciones de su revisión). Decisi
   cero), el final (una sola vez), las partidas versión 4 (con migración y datos dañados), el muelle y la exportadora en
   la escena, vender y el final desde el resumen, los menús nuevos en la Steam Deck al 120 y 140 % en los dos idiomas,
   y el arte y el sonido de la planta (incluida la aurora).
-- ROBOT_PENDIENTE
+- Robot (`docs/balance/TYCOON_ROBOT.md`, cuarto caso): empieza en la exportadora (74 días del simulador), compra la
+  ruta a Japón y dos barcos de carga, llega al final el día 133 (la escena sale esa noche), vende la empresa con 24
+  socios y juega cinco días de la segunda partida, sin errores y con la partida guardada, cargada y comparada cada
+  noche (versión 4). Mostró un error que se corrigió: después de vender, la primera misión pagaba millones con lo
+  vendido por la empresa anterior (ahora los premios salen solo de los días de la empresa de ahora).
 - BATERIAS_PENDIENTES
+
+### Rendimiento (la finca llena con la flota, las jaulas y la exportadora; `tests/medir_finca.tscn`)
+| Vista | Llamadas de dibujo |
+|---|---|
+| Galpón | 235 |
+| Nave | 169 |
+| Planta con muelle | 397 |
+| Complejo | 256 |
+| Patio de carga | 394 |
+| Desde afuera | 400 |
+| El muelle (flota y jaulas) | 83 |
+| La exportadora | 83 |
+| Vista desde arriba (B) | 373 |
+
+Todas dentro del límite de 450 (D-094, D-120): sin unir las piezas fijas (D-303) la finca llena llegaba a 482. Los FPS
+se miden en el PC de cada uno con la Prueba de rendimiento (en el servidor no hay tarjeta de video).
+
+### Capturas (`docs/fases/fase15/`)
+1. El muelle con los barcos y las jaulas. 2. El barco de carga. 3. La exportadora. 4. La oficina con la flota y la
+exportadora. 5. La noche polar: el crepúsculo azul, la aurora y en la barra "Despejado" con la temporada. 6. El
+resumen de la noche con lo exportado, la flota y el botón para vender la empresa. 7. La ventana de vender la empresa.
+8. La escena del final.
 
 ### Pruebas para el dueño
 - **El final**: modo moderador → La finca con todo desbloqueado. En la oficina, compre barcos, jaulas y las tres rutas;
@@ -83,7 +109,8 @@ Rama `fase-15` (sale de `fase-14`, con las correcciones de su revisión). Decisi
   pero la ganancia del día hay que hacerla con la planta: mejore el valor de las líneas grandes).
 - **Vender la empresa**: con el complejo comprado, en el resumen de la noche está "Vender la empresa (N socios)". Pide
   confirmar; al día siguiente la finca empieza de cero y cada caja paga más por los socios.
-- **La noche polar**: cada 56 días de juego, ocho días con menos luz y la aurora sobre el fiordo.
+- **La noche polar**: cada 56 días de juego, ocho días de crepúsculo azul con la aurora sobre el fiordo (en la barra,
+  "Despejado" en vez de "Soleado"). Con el moderador se puede ir directo a un día de la noche polar (por ejemplo el 89).
 
 ### Pendiente
 - Medir los FPS de la finca llena (con la flota) en el PC mínimo y en la Steam Deck con la Prueba de rendimiento.

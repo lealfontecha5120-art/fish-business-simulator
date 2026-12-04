@@ -1223,7 +1223,7 @@ BOARD_TRIP,vuelve en %d s,back in %d s
 BOARD_PAYS_WITH,cuesta lo que %d cajas,costs as much as %d boxes
 BOARD_BUY,Comprar · %s,Buy · %s
 BOARD_MAXED,Al máximo,Maxed out
-BOARD_TODAY,Hoy: %d cajas · %s · la caja vale %s,Today: %d boxes · %s · a box is worth %s
+BOARD_TODAY,Hoy · cajas: %d · %s · la caja vale %s,Today · boxes: %d · %s · a box is worth %s
 DOOR_TITLE,Abrir la línea %d: %s,Open line %d: %s
 DOOR_TEXT,"Su máquina: %s. Cada caja deja %s, el doble que la línea anterior. Llega con su banda y sus cinco estaciones; los operarios se contratan aparte.","Its machine: %s. Each box makes %s, twice the previous line. It comes with its belt and its five stations; workers are hired separately."
 DOOR_OPEN,Abrir · %s,Open · %s
@@ -1464,12 +1464,12 @@ OFFICE_BOATS,"Barcos propios: %d de %d (+%d %% a las cajas de pesca, hasta %d po
 OFFICE_CAGES,Jaulas del fiordo: %d de %d (+%d %% a la trucha y el salmón),Fjord pens: %d of %d (+%d%% on trout and salmon)
 OFFICE_ROUTE,"%s: %s ×%s, hasta %d cajas por día","%s: %s ×%s, up to %d boxes a day"
 OFFICE_ROUTE_FRESH,"%s: %s con frescura %d o más ×%s, hasta %d cajas por día","%s: %s with freshness %d or more ×%s, up to %d boxes a day"
-OFFICE_SHIP,Barco de carga para %s: +%d cajas por día,Cargo ship for %s: +%d boxes a day
+OFFICE_SHIP,%s · barco de carga: +%d cajas por día,%s · cargo ship: +%d boxes a day
 OFFICE_PARTNERS,Socios: %d (+%d %% al precio de cada caja),Partners: %d (+%d%% on every box's price)
 OFFICE_FINAL_GOAL,Meta final: un día con %s de ganancia (el mejor hasta hoy: %s),Final goal: a day with %s profit (best so far: %s)
 OFFICE_FINAL_DONE,¡La mayor empresa de pescado de Noruega!,The biggest fish company in Norway!
 BOARD_BUY_ONE,Comprar · %s,Buy · %s
-SUMMARY_EXPORTED,Exportado hoy: %d cajas (%s),Exported today: %d boxes (%s)
+SUMMARY_EXPORTED,Exportado hoy · cajas: %d · %s,Exported today · boxes: %d · %s
 SUMMARY_FLEET,Cajas con el premio de la flota: %d,Boxes with the fleet bonus: %d
 SUMMARY_SEASON,Temporada: %s. %s,Season: %s. %s
 SUMMARY_SELL_COMPANY,Vender la empresa (%d socios),Sell the company (%d partners)
@@ -1510,3 +1510,4 @@ LAB_AUTOMATION,automatización,automation
 TOP_VIEW_HINT,Vista desde arriba: {build_mode} para volver,Top view: {build_mode} to go back
 SUMMARY_PLANT_SLOW_SHORT,frenó: %s,slowed by: %s
 SUMMARY_PLANT_SLOW_COLD_SHORT,frenó: el cuarto frío lleno,slowed by: full cold room
+WEATHER_POLAR_CLEAR,Despejado,Clear

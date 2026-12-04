@@ -21,8 +21,15 @@ var _built_for: Plant
 ## Fase 15: la aurora de la noche polar (y la luz más baja ese tiempo).
 var aurora: MeshInstance3D
 var _sun_energy := -1.0
-## Cómo estaba el cielo antes de la noche polar (para volver): [brillo del cielo, luz ambiente, niebla].
+## Cómo estaba el cielo antes de la noche polar (para volver): [brillo del cielo, luz ambiente, luz y color de la neblina].
 var _sky_before: Array = []
+## La noche polar: cuánto queda del sol, del cielo, de la luz ambiente y de la neblina (que toma un azul de crepúsculo).
+## Las naves tienen sus lámparas: adentro se sigue viendo todo.
+const POLAR_SUN := 0.3
+const POLAR_SKY := 0.08
+const POLAR_AMBIENT := 0.45
+const POLAR_FOG := 0.12
+const POLAR_FOG_COLOR := Color(0.45, 0.55, 0.85)
 ## Fase 15: los barcos, las jaulas y el barco de carga en el fiordo (se rehacen cuando cambia cuántos hay) y los
 ## letreros del muelle y de la exportadora (abren la oficina, donde se compran).
 var fleet_root: Node3D
@@ -297,19 +304,21 @@ func _apply_season_look() -> void:
 	if sun:
 		if _sun_energy < 0.0:
 			_sun_energy = sun.light_energy
-		sun.light_energy = _sun_energy * (0.45 if polar else 1.0)
-	# El cielo y la luz ambiente también bajan (si no, la aurora se pierde en un cielo claro de día).
+		sun.light_energy = _sun_energy * (POLAR_SUN if polar else 1.0)
+	# El cielo, la neblina y la luz ambiente también bajan (si no, la aurora se pierde en un cielo claro de día). La
+	# neblina tapa el cielo a lo lejos: es ella la que da el azul oscuro del crepúsculo polar.
 	var env_node := get_tree().get_first_node_in_group("world_environment") as WorldEnvironment
 	if env_node and env_node.environment:
 		if _sky_before.is_empty():
 			# Una copia propia: el ambiente de la escena se comparte entre cargas y no debe quedar oscuro después.
 			env_node.environment = env_node.environment.duplicate()
 			var e0 := env_node.environment
-			_sky_before = [e0.background_energy_multiplier, e0.ambient_light_energy, e0.fog_light_energy]
+			_sky_before = [e0.background_energy_multiplier, e0.ambient_light_energy, e0.fog_light_energy, e0.fog_light_color]
 		var env := env_node.environment
-		env.background_energy_multiplier = float(_sky_before[0]) * (0.18 if polar else 1.0)
-		env.ambient_light_energy = float(_sky_before[1]) * (0.55 if polar else 1.0)
-		env.fog_light_energy = float(_sky_before[2]) * (0.3 if polar else 1.0)
+		env.background_energy_multiplier = float(_sky_before[0]) * (POLAR_SKY if polar else 1.0)
+		env.ambient_light_energy = float(_sky_before[1]) * (POLAR_AMBIENT if polar else 1.0)
+		env.fog_light_energy = float(_sky_before[2]) * (POLAR_FOG if polar else 1.0)
+		env.fog_light_color = POLAR_FOG_COLOR if polar else (_sky_before[3] as Color)
 	if polar and aurora == null:
 		var plane := PlaneMesh.new()
 		plane.size = Vector2(220.0, 40.0)

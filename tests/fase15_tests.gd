@@ -23,6 +23,7 @@ func run() -> void:
 	await _test_sell_and_ending_menus()
 	await _test_menus_fit()
 	await _test_art_and_sound()
+	_test_one_box_texts()
 
 
 func _plant() -> Plant:
@@ -173,6 +174,15 @@ func _test_plant_seasons() -> void:
 	var summary := GameState.plant_day_summary()
 	check(str(summary.get("season", "")) == "plant_skrei", "el resumen de la noche dice la temporada")
 	GameState.end_day()
+	# En la noche polar no sale el sol: la barra dice "Despejado" en vez de "Soleado" (en la calle, igual que siempre).
+	GameState.day = 89
+	GameState.weather = GameState.Weather.SUNNY
+	check(GameState.polar_night_now() and GameState.get_weather_name() == tr("WEATHER_POLAR_CLEAR")
+		and GameState.get_weather_name(GameState.Weather.SUNNY) == tr("WEATHER_SUNNY"), "en la noche polar un día sin nubes se lee \"Despejado\"")
+	GameState.new_game()
+	GameState.day = 89
+	GameState.weather = GameState.Weather.SUNNY
+	check(not GameState.polar_night_now() and GameState.get_weather_name() == tr("WEATHER_SUNNY"), "en la calle el mismo día sigue \"Soleado\"")
 	GameState.new_game()
 
 
@@ -497,11 +507,34 @@ func _test_art_and_sound() -> void:
 	# La noche polar: menos luz y la aurora sobre el fiordo; otro día, todo como siempre.
 	var sun := site.get_tree().get_first_node_in_group("sun") as DirectionalLight3D
 	var energy := sun.light_energy
+	var we := site.get_tree().get_first_node_in_group("world_environment") as WorldEnvironment
+	var scene_env := we.environment
+	var fog_before := [scene_env.fog_light_energy, scene_env.fog_light_color, scene_env.background_energy_multiplier, scene_env.ambient_light_energy]
 	p.season = GameState.plant_season_effects(89)
 	site._apply_season_look()
-	var polar_ok := site.aurora != null and site.aurora.visible and sun.light_energy < energy
+	var env := we.environment
+	var polar_ok := site.aurora != null and site.aurora.visible and sun.light_energy < energy and env.fog_light_energy < float(fog_before[0]) * 0.5 \
+		and env.background_energy_multiplier < float(fog_before[2]) * 0.5 and env.ambient_light_energy < float(fog_before[3])
 	p.season = {}
 	site._apply_season_look()
 	check(str(GameState.plant_season_effects(89).get("id", "")) == "plant_noche_polar" and polar_ok and not site.aurora.visible
 		and is_equal_approx(sun.light_energy, energy), "en la noche polar baja la luz y sale la aurora; después vuelve todo")
+	check(is_equal_approx(env.fog_light_energy, float(fog_before[0])) and env.fog_light_color.is_equal_approx(fog_before[1] as Color)
+		and is_equal_approx(env.background_energy_multiplier, float(fog_before[2])) and is_equal_approx(env.ambient_light_energy, float(fog_before[3]))
+		and is_equal_approx(scene_env.fog_light_energy, float(fog_before[0])),
+		"el cielo, la neblina y la luz ambiente vuelven al pasar la noche polar (y el ambiente de la escena no se oscurece: es una copia)")
 	await _close(site)
+
+
+## Las capturas de la Fase 15 mostraron "Exportado hoy: 1 cajas"; el tablero de cada línea decía igual "Hoy: 1 cajas".
+## Con una sola caja, ningún texto de la finca dice "1 cajas" ni "1 boxes".
+func _test_one_box_texts() -> void:
+	print("-- Fase 15: textos con una sola caja")
+	var bad: Array[String] = []
+	for loc in ["es", "en"]:
+		TranslationServer.set_locale(loc)
+		for text in [tr("SUMMARY_EXPORTED") % [1, "$9.00"], tr("BOARD_TODAY") % [1, "$9.00", "$9.00"], tr("PLANT_TRUCK_LEFT") % [1, "$9.00"]]:
+			if text.contains("1 cajas") or text.contains("1 boxes"):
+				bad.append(text)
+	TranslationServer.set_locale("es")
+	check(bad.is_empty(), "con una caja no dice \"1 cajas\" %s" % [bad])

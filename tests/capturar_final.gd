@@ -46,11 +46,16 @@ func _ready() -> void:
 		await get_tree().process_frame
 	await _shot(out + "/04_oficina_flota_y_exportadora.png")
 	site.menus["office"].close()
-	# La noche polar: menos luz y la aurora.
+	# La noche polar (el día 89): menos luz, la aurora y en la barra "Despejado" con la temporada.
+	var day_before := GameState.day
+	GameState.day = 89
+	GameState.weather = GameState.Weather.SUNNY
 	p.season = GameState.plant_season_effects(89)
 	site._apply_season_look()
 	_look(Vector3(-17.0, 3.0, -40.0), Vector3(-15.0, 40.0, -150.0))
+	site.hud._update_status()
 	await _shot(out + "/05_noche_polar_aurora.png")
+	GameState.day = day_before
 	p.season = {}
 	site._apply_season_look()
 	# La noche: vender la empresa y el final.

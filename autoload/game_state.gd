@@ -594,7 +594,18 @@ func get_weekday_name(for_day := -1) -> String:
 
 
 func get_weather_name(w: int = -1) -> String:
+	# En la noche polar de la finca no sale el sol: un día soleado es un cielo despejado (Fase 15).
+	if w < 0 and weather == Weather.SUNNY and polar_night_now():
+		return tr("WEATHER_POLAR_CLEAR")
 	return tr(WEATHER_KEYS[weather if w < 0 else w])
+
+
+## Fase 15: ¿hoy es la noche polar en la finca?
+func polar_night_now() -> bool:
+	if not is_plant():
+		return false
+	var s := active_season()
+	return s != null and s.id == "plant_noche_polar"
 
 
 func _roll_weather() -> Weather:
