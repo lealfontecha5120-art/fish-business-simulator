@@ -1206,7 +1206,7 @@ PLANT_LINE_OPENED,¡Línea %d abierta: %s!,Line %d open: %s!
 PLANT_MACHINE_HIT,¡Justo! +10 %% a esta caja,Right on! +10 %% for this box
 PLANT_MACHINE_MISS,Casi: inténtelo otra vez,Almost: try again
 PLANT_LEARNED,Ya sabe hacer %s: puede contratar un operario en el tablero,You know how to do %s now: you can hire a worker at the board
-BOARD_TITLE,Tablero: %s,Board: %s
+BOARD_TITLE,Tablero de la línea %d: %s,Line %d board: %s
 BOARD_OPERATORS,Operarios (sueldo: %s por día cada uno),Workers (wage: %s per day each)
 BOARD_HIRE,Contratar · %s,Hire · %s
 BOARD_HIRED,Trabajando,Working
@@ -1220,7 +1220,7 @@ UPG_TRUCKS,Camiones,Trucks
 BOARD_PER_BOX,%s por caja,%s per box
 BOARD_CAPACITY,%d cajas,%d boxes
 BOARD_TRIP,vuelve en %d s,back in %d s
-BOARD_PAYS_WITH,se paga con %d cajas,pays for itself in %d boxes
+BOARD_PAYS_WITH,cuesta lo que %d cajas,costs as much as %d boxes
 BOARD_BUY,Comprar · %s,Buy · %s
 BOARD_MAXED,Al máximo,Maxed out
 BOARD_TODAY,Hoy: %d cajas · %s · la caja vale %s,Today: %d boxes · %s · a box is worth %s
@@ -1295,3 +1295,6 @@ X: usar    {hold}: trabajar la estación
 {pad_start}: pausa    {pad_back}: oficina    Cruceta ↓: ayuda","Left stick: move    Right stick: look    L3: run    A: jump    Y: switch camera
 X: use    {hold}: work the station
 {pad_start}: pause    {pad_back}: office    D-pad ↓: help"
+FINCA_BUY_SURE,"Sí, comprar y mudarse · %s","Yes, buy and move · %s"
+FINCA_UNFINISHED,"Su local sin terminar se vende al mudarse, por %s (desde la finca no se puede terminar).","Your unfinished shop is sold when you move, for %s (it can't be finished from the farm)."
+BOARD_MISSING,%s · faltan %s,%s · %s short

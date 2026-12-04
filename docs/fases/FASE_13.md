@@ -454,6 +454,24 @@ resumen de la pescadería con la oferta (`12`) y la pregunta de mudarse (`13`).
 | 5 | La línea 2 | Junten $2.400 y abran la puerta del arenque. | Se quita la lona y la línea 2 funciona igual, con su marinadora. | ⬜ |
 | 6 | Partidas de antes | Abran una partida de antes de esta fase. | Carga igual que siempre, en el primer acto. | ⬜ |
 
+### Revisión independiente
+**Ronda 1: no pasó** (un alto, tres medios y nueve bajos; sin cierres ni partidas dañadas: las 15 partidas viejas
+cargan, comprar la finca y cerrar el juego en el resumen sigue bien, datos dañados del acto 2 cargan una planta
+válida, la Steam Deck al 120 y 140 % en los dos idiomas). Todo se corrigió:
+- *Alto*: dos "Aceptar" seguidos compraban la finca (la ventana abría con el foco en Comprar). Ahora abre con el
+  foco en Volver y la pausa corta del resumen, y Comprar pregunta antes ("Sí, comprar y mudarse").
+- *Medios*: se podía salir caminando de la finca y caer al vacío (ahora tiene un borde y, si alguien cae, vuelve a
+  la recepción); "se paga con N cajas" no era lo que tarda en recuperarse (ahora "cuesta lo que N cajas"); la misión
+  de la finca quedaba antes de las 8 de contar de Colombia (ahora es la última del primer acto, el robot de la
+  partida completa termina al llegar a ella y las órdenes de las demás quedaron como en la Fase 12; D-282).
+- *Bajos*: el letrero de la máquina va al frente (el techo lo tapaba); "Cuarto frío lleno" tiene su ícono de caja
+  llena; en la finca no hay temporadas de la calle (el skrei salía en la barra y el resumen); el tablero abre en el
+  primer botón que se puede usar y, después de comprar, el foco queda en una compra y no en Cerrar; "Equipo completo"
+  y "Dueño de la banda" piden una línea entera; un local de pescadería sin terminar se vende al mudarse (al 90 %) y la
+  finca lo avisa; un botón que no alcanza dice cuánto falta; el título del tablero sin dos ":"; las pruebas que no
+  probaban (la misión de la segunda línea, qué frenó la línea, la Steam Deck al 140 %, y el robot ahora carga la
+  partida de verdad cada noche y la compara).
+
 ### Pendiente
 - Medir los FPS de la finca en el PC y en la Steam Deck (la Prueba de rendimiento suma la planta en la Fase 14,
   con MultiMesh, D-279). En el servidor, la finca con las dos líneas andando no pasa de unos 950 nodos.

@@ -138,14 +138,15 @@ func _build_stations() -> void:
 		name_label.name = "Name"
 		# La clave se traduce sola (también al cambiar el idioma).
 		name_label.text = data.station_keys[si]
-		name_label.position = Vector3(0, 2.55 if machine else 2.05, -0.45)
+		# La máquina tiene su letrero al frente, arriba de la ventana (detrás lo tapaba su techo).
+		name_label.position = Vector3(0, 2.6, 0.68) if machine else Vector3(0, 2.05, -0.45)
 		ArtText.apply(name_label, ArtText.Size.BUBBLE, 1.6)
 		name_label.modulate = Palette.color("blanco_hueso")
 		st.add_child(name_label)
 		station_names.append(name_label)
 		var status := Label3D.new()
 		status.name = "Status"
-		status.position = Vector3(0.12, 2.3 if machine else 1.8, -0.45)
+		status.position = Vector3(0.12, 2.32, 0.68) if machine else Vector3(0.12, 1.8, -0.45)
 		ArtText.apply(status, ArtText.Size.BUBBLE, 1.6)
 		st.add_child(status)
 		station_status.append(status)
@@ -220,6 +221,19 @@ func _make_icon() -> MeshInstance3D:
 	return mi
 
 
+## Una caja llena (con tapa que no cierra y una franja), en naranja: "cuarto frío lleno" (D-271).
+func _make_box_icon() -> MeshInstance3D:
+	var mb := MeshBuilder.new()
+	var orange := Palette.color("naranja_pez")
+	mb.add_box(Vector3(0.2, 0.14, 0.03), Vector3(0, -0.02, 0), orange)
+	mb.add_box(Vector3(0.22, 0.03, 0.035), Vector3(0, 0.07, 0.005), orange.darkened(0.25), Vector3(0, 0, 0.18))
+	mb.add_box(Vector3(0.18, 0.025, 0.035), Vector3(0, -0.02, 0.01), Palette.color("blanco_hueso"))
+	var mi := mb.commit_to(self, "BoxIcon")
+	remove_child(mi)
+	mi.visible = false
+	return mi
+
+
 func _build_cold_room() -> void:
 	cold_spot = PlantSpot.new()
 	cold_spot.name = "ColdRoom"
@@ -247,8 +261,8 @@ func _build_cold_room() -> void:
 	cold_label.position = Vector3(0, 2.3, 1.24)
 	ArtText.apply(cold_label, ArtText.Size.HINT, 2.3)
 	cold_spot.add_child(cold_label)
-	cold_icon = _make_icon()
-	cold_icon.position = Vector3(-0.95, 2.25, 1.26)
+	cold_icon = _make_box_icon()
+	cold_icon.position = Vector3(-0.95, 2.3, 1.26)
 	cold_spot.add_child(cold_icon)
 
 

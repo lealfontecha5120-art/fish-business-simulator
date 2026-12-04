@@ -35,7 +35,37 @@ static func build(site: Node3D) -> Dictionary:
 	parts["office"] = _office(root)
 	parts["cabin"] = _cabin(root)
 	parts["scenery"] = _scenery(root)
+	parts["bounds"] = _bounds(root)
 	return parts
+
+
+## Paredes que no se ven alrededor de la finca (revisión ronda 1: se podía caminar fuera del piso y caer al vacío).
+## Encierran la finca, el patio de carga y el camino a la cabaña; el camión sale por el camino sin chocar (no es un
+## cuerpo físico).
+const BOUNDS := Rect2(-40.0, -36.0, 80.0, 64.0)
+
+
+static func _bounds(root: Node3D) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = "Bounds"
+	body.collision_layer = PlantLineView.LAYER_WORLD
+	body.collision_mask = 0
+	root.add_child(body)
+	var r := BOUNDS
+	var walls := [
+		[Vector3(r.size.x + 2.0, 6.0, 1.0), Vector3(r.get_center().x, 3.0, r.position.y)],
+		[Vector3(r.size.x + 2.0, 6.0, 1.0), Vector3(r.get_center().x, 3.0, r.end.y)],
+		[Vector3(1.0, 6.0, r.size.y + 2.0), Vector3(r.position.x, 3.0, r.get_center().y)],
+		[Vector3(1.0, 6.0, r.size.y + 2.0), Vector3(r.end.x, 3.0, r.get_center().y)],
+	]
+	for w in walls:
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = w[0]
+		shape.shape = box
+		shape.position = w[1]
+		body.add_child(shape)
+	return body
 
 
 static func _ground(root: Node3D) -> int:

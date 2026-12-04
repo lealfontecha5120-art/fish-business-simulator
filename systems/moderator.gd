@@ -79,7 +79,7 @@ static func place_region(index: int) -> String:
 	var entry: Array = PLACES[clampi(index, 0, PLACES.size() - 1)]
 	var zone_id: String = entry[0]
 	if str(entry[1]) == "plant":
-		return "norway"
+		return "plant"
 	if str(entry[1]) != "":
 		var l := GameState.get_local(zone_id)
 		zone_id = l.zone_id if l else "barrio"

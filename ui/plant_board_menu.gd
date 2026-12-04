@@ -88,7 +88,7 @@ func refresh() -> void:
 	if p == null:
 		return
 	var data: LineData = p.lines[line].data
-	_title.text = tr("BOARD_TITLE") % (tr("SIGN_LINE") % [line + 1, tr(data.name_key)])
+	_title.text = tr("BOARD_TITLE") % [line + 1, tr(data.name_key)]
 	_today.text = tr("BOARD_TODAY") % [p.lines[line].today_boxes, GameState.format_money(p.lines[line].today_sales),
 		GameState.format_money(p.box_profit(line))]
 	for child in _body.get_children():
@@ -104,12 +104,31 @@ func refresh() -> void:
 	_section(tr("BOARD_PLANT"))
 	buttons.append(_trucks_row())
 	# Arriba y abajo recorren los botones de la lista; izquierda y derecha no la dejan.
-	var usable := buttons.filter(func(b: Button) -> bool: return b != null)
-	for i in usable.size():
-		var b: Button = usable[i]
-		b.focus_neighbor_left = NodePath(".")
-		b.focus_neighbor_right = NodePath(".")
+	_order.clear()
+	for b in buttons:
+		if b != null:
+			b.focus_neighbor_left = NodePath(".")
+			b.focus_neighbor_right = NodePath(".")
+			_order.append(b.name)
+	var first := _first_enabled(0)
+	_first_focus = first if first else (_column.find_child("Close", true, false) as Control)
 	_fit_scroll.call_deferred()
+
+
+## Los botones de compra en orden (por su nombre), para dejar el foco en el más cercano después de comprar.
+var _order: Array[String] = []
+
+
+func _first_enabled(from: int) -> Button:
+	for i in range(from, _order.size()):
+		var b := _body.find_child(_order[i], true, false) as Button
+		if b and not b.disabled and not b.is_queued_for_deletion():
+			return b
+	for i in range(mini(from, _order.size()) - 1, -1, -1):
+		var b := _body.find_child(_order[i], true, false) as Button
+		if b and not b.disabled and not b.is_queued_for_deletion():
+			return b
+	return null
 
 
 func _section(text: String) -> void:
@@ -139,11 +158,14 @@ func _row(info_text: String, detail: String) -> HBoxContainer:
 	return row
 
 
-func _buy_button(row: HBoxContainer, text: String, affordable: bool, enabled: bool) -> Button:
+func _buy_button(row: HBoxContainer, text: String, affordable: bool, enabled: bool, cost := 0.0) -> Button:
 	var b := make_small_button("")
 	b.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	b.custom_minimum_size.x = 300
 	b.text = ("✓ " + text) if enabled and affordable else text
+	if enabled and not affordable and cost > 0.0:
+		# Además del color, cuánto falta (revisión ronda 1: el candado del plan no estaba).
+		b.text = tr("BOARD_MISSING") % [text, GameState.format_money(cost - GameState.money)]
 	b.disabled = not enabled or not affordable
 	if enabled and affordable:
 		b.add_theme_color_override("font_color", UIStyle.good(Color(0.6, 1.0, 0.6)))
@@ -169,7 +191,7 @@ func _operator_row(si: int) -> Button:
 	var problem := p.hire_problem(line, si)
 	var cost := p.hire_cost(line)
 	var row := _row(station_name, tr(problem) if problem != "" else tr("SIGN_NO_OPERATOR"))
-	var b := _buy_button(row, tr("BOARD_HIRE") % GameState.format_money(cost), GameState.can_afford(cost), problem == "")
+	var b := _buy_button(row, tr("BOARD_HIRE") % GameState.format_money(cost), GameState.can_afford(cost), problem == "", cost)
 	b.name = "Hire%d" % si
 	b.pressed.connect(_on_hire.bind(si))
 	return b
@@ -187,7 +209,7 @@ func _upgrade_row(kind: String) -> Button:
 	var cost := p.upgrade_cost(line, kind)
 	var boxes := ceili(cost / maxf(p.box_profit(line), 0.01))
 	var row := _row(name_text, "%s   ·   %s" % [before_after(line, kind), tr("BOARD_PAYS_WITH") % boxes])
-	var b := _buy_button(row, tr("BOARD_BUY") % GameState.format_money(cost), GameState.can_afford(cost), true)
+	var b := _buy_button(row, tr("BOARD_BUY") % GameState.format_money(cost), GameState.can_afford(cost), true, cost)
 	b.name = "Upgrade_" + kind
 	b.pressed.connect(_on_upgrade.bind(kind))
 	return b
@@ -206,7 +228,7 @@ func _trucks_row() -> Button:
 	var detail := "%.1f× → %.1f× (%s → %s)   ·   %s" % [p.truck_speed(), p.truck_speed(p.truck_level + 1),
 		tr("BOARD_TRIP") % now_trip, tr("BOARD_TRIP") % next_trip, tr("BOARD_PAYS_WITH") % boxes]
 	var row := _row(tr("UPG_TRUCKS"), detail)
-	var b := _buy_button(row, tr("BOARD_BUY") % GameState.format_money(cost), GameState.can_afford(cost), true)
+	var b := _buy_button(row, tr("BOARD_BUY") % GameState.format_money(cost), GameState.can_afford(cost), true, cost)
 	b.name = "Upgrade_trucks"
 	b.pressed.connect(_on_trucks)
 	return b
@@ -233,12 +255,16 @@ func _process(delta: float) -> void:
 		UIStyle.scroll_with_gamepad(_scroll, delta, false)
 
 
+## Después de comprar: el mismo botón si se puede seguir usando; si no, el siguiente que sí (o el anterior). El foco
+## se pide en el cuadro siguiente y solo si el botón sigue ahí (revisión ronda 1: pedirlo a uno que se rehízo daba
+## error).
 func _keep_focus(button_name: String) -> void:
-	var b := _body.find_child(button_name, true, false) as Button
-	if b and b.visible and not b.disabled:
-		b.grab_focus.call_deferred()
-	else:
-		focus_first.call_deferred()
+	var index := _order.find(button_name)
+	var b := _first_enabled(maxi(index, 0))
+	var target: Control = b if b else (_column.find_child("Close", true, false) as Control)
+	(func() -> void:
+		if is_instance_valid(target) and target.is_inside_tree() and target.is_visible_in_tree():
+			target.grab_focus()).call_deferred()
 
 
 func _on_hire(si: int) -> void:
@@ -246,7 +272,7 @@ func _on_hire(si: int) -> void:
 		Audio.play("coins", -4.0)
 		_message.text = tr("PLANT_HIRED") % tr(GameState.plant.lines[line].data.station_keys[si])
 	refresh()
-	_keep_focus("Hire%d" % (si + 1))
+	_keep_focus("Hire%d" % si)
 
 
 func _on_upgrade(kind: String) -> void:
