@@ -2,7 +2,7 @@ class_name Forklift
 extends Node3D
 ## El montacargas del surtidor (Fase 16; rehecho en la revisión ronda 1): cuando el surtidor está contratado (Fase 14),
 ## saca tarimas con cajas de los cuartos fríos de las líneas 1 y 2 por la cortina de tiras que da al portón y las sube
-## al camión por sus puertas de atrás. Es solo adorno (no tiene choque ni cambia el juego), pero sigue al modelo: trabaja
+## al camión por sus puertas de atrás. Es solo adorno (no cambia el juego; quieto, su cuerpo choca), pero sigue al modelo: trabaja
 ## mientras hay cajas para subir (el camión está cargando o algún cuarto frío tiene cajas), sube la tarima solo con el
 ## camión en el muelle (si no, lo espera en el portón) y frena si el jugador se le cruza. Gira siempre en su sitio y en
 ## lugares despejados, así que ni las horquillas ni la tarima atraviesan el cuarto frío, las paredes o el camión (lo
@@ -29,6 +29,13 @@ const STOP_SECONDS := 0.5
 ## Si el jugador está adelante (o cerca mientras gira) a menos de esto, espera. Revisión ronda 2: más que lo que barren
 ## las horquillas con la tarima al girar (1,96 m) más el ancho del jugador (0,35 m).
 const CLEARANCE := 2.4
+## Revisión ronda 3: el jugador "toca" el montacargas si su centro está a menos de esto del borde del cuerpo (su radio,
+## 0,35 m, más 3 cm de margen). Tocándolo, andando lo espera (también si está al lado o detrás) y quieto no se prende el
+## choque (antes se prendía con el jugador adentro y lo sacaba de golpe, o lo dejaba trabado en una esquina).
+const PLAYER_TOUCH := 0.38
+## La caja del cuerpo (la del choque), en el espacio del montacargas.
+const BODY_CENTER := Vector3(0, 1.375, 0.0825)
+const BODY_SIZE := Vector3(1.06, 2.75, 1.69)
 ## Lo que alcanza la tarima al girar (para la prueba de CLEARANCE).
 const SWEEP_RADIUS := 1.96
 ## Se ve también desde la vista de arriba (su cámara está a unos 57 m).
@@ -123,9 +130,9 @@ func _ready() -> void:
 	body.collision_mask = 0
 	_body_shape = CollisionShape3D.new()
 	var box_shape := BoxShape3D.new()
-	box_shape.size = Vector3(1.06, 2.75, 1.69)
+	box_shape.size = BODY_SIZE
 	_body_shape.shape = box_shape
-	_body_shape.position = Vector3(0, 1.375, 0.0825)
+	_body_shape.position = BODY_CENTER
 	body.add_child(_body_shape)
 	add_child(body)
 	_steps = [{"do": "plan"}]
@@ -148,8 +155,19 @@ func update(delta: float, blocker: Node3D) -> void:
 	var before := transform
 	_advance(delta, blocker)
 	var still := transform.is_equal_approx(before)
-	if _body_shape and _body_shape.disabled == still:
-		_body_shape.disabled = not still
+	# Quieto choca, salvo con el jugador tocándolo: entonces espera a que se quite (revisión ronda 3).
+	var solid := still and not touches(blocker)
+	if _body_shape and _body_shape.disabled == solid:
+		_body_shape.disabled = not solid
+
+
+## true si el jugador (su centro, visto desde arriba) está a menos de PLAYER_TOUCH del cuerpo del montacargas.
+func touches(blocker: Node3D) -> bool:
+	if blocker == null or not is_instance_valid(blocker) or not blocker.is_inside_tree() or not is_inside_tree():
+		return false
+	var p := to_local(blocker.global_position)
+	return absf(p.x - BODY_CENTER.x) < BODY_SIZE.x * 0.5 + PLAYER_TOUCH \
+		and absf(p.z - BODY_CENTER.z) < BODY_SIZE.z * 0.5 + PLAYER_TOUCH
 
 
 func _advance(delta: float, blocker: Node3D) -> void:
@@ -299,7 +317,9 @@ func _blocked(blocker: Node3D, dir: Vector3) -> bool:
 		return false
 	var rel := blocker.global_position - global_position
 	rel.y = 0.0
-	return rel.length() < CLEARANCE and rel.normalized().dot(dir) > 0.3
+	# Adelante frena a CLEARANCE; al lado o detrás, si el jugador lo toca (revisión ronda 3: andando no tiene choque y
+	# el jugador se le metía por el costado).
+	return (rel.length() < CLEARANCE and rel.normalized().dot(dir) > 0.3) or touches(blocker)
 
 
 ## El giro (rotation.y) con el que las horquillas miran hacia `dir`.
