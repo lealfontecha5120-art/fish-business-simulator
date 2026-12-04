@@ -41,3 +41,18 @@
   day of the demo.") queda montado sobre ese mismo letrero de la carretilla.
 - Las ayudas del mando, la flecha al mayorista, los avisos de la primera venta y de "muy caro", y "Cómo jugar" caben
   y se leen.
+
+## Todo lo de más texto, 1280×800, español, 120 % (menús, calle, pescadería y casa, finca, final, mando, demo, primera hora)
+- El español (más largo que el inglés) también cabe al 120 %: nada cortado ni superpuesto en ninguna pantalla.
+- Se repite lo que ya estaba en inglés: el aviso del ladrón salió como "paso 2 de 5" de la guía del primer día; los
+  letreros flotantes de los pedidos se cortan en el borde izquierdo; la plata sin separador de miles ("$1240.50" en
+  "Elija una partida", "$29993180.00" en la finca); el fin de la demo dice "gane 16 logros" y no habla de la finca; el
+  cartel del último día de la demo queda montado sobre el letrero de la carretilla; la oficina y el resumen de la
+  noche son listas largas de letra chica.
+- [Baja] La exportadora: su letrero en el aire ("La exportadora") queda detrás de la franja de arriba de la pantalla.
+- [Baja, español] El final también dice "1 días de trabajo" (como en inglés).
+- [Herramienta, arreglado] `capturar_empresa`, `capturar_final`, `capturar_finca` y `capturar_moderador` ponían la
+  escala de la interfaz en 100 % si no se les pasaba otra, sin mirar la opción: sus capturas "al 120 %" salieron al
+  100 %. Ahora usan la opción (y la variable `captura_interfaz`); se repitieron al 120 %. No era un error del juego: en
+  la finca, el texto sí crece con la opción (lo prueba `tests/fase15_tests.gd`, que cambia la escala y mide la
+  oficina).

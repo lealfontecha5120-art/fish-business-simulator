@@ -11,7 +11,7 @@ func _ready() -> void:
 	Settings.use_tool_defaults()
 	var args := OS.get_cmdline_user_args()
 	var out := args[0] if args.size() > 0 else "user://final"
-	var scale := float(args[1]) if args.size() > 1 else 1.0
+	var scale := float(args[1]) if args.size() > 1 else float(Settings.get_value("ui_scale"))
 	DirAccess.make_dir_recursive_absolute(out)
 	get_tree().root.content_scale_factor = scale
 	GameState.game_active = false
