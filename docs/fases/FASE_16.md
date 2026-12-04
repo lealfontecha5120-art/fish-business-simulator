@@ -58,6 +58,12 @@
   volando cuando uno se acerca.
 - Capturas: `docs/fases/fase16/04_el_montacargas.jpg` y `05_gaviotas_en_el_muelle.jpg`.
 
+### Paso 4: la ayuda del segundo acto
+- "Cómo jugar" (desde la pausa) tiene tres secciones nuevas, en español e inglés y con las teclas que tenga el
+  jugador: **la finca en Noruega** (cómo se llega, la banda, la máquina, el cuarto frío, el camión, los operarios, las
+  mejoras y las puertas), **la empresa** (las etapas en sus portones, todo lo de la oficina, la vista desde arriba e
+  "Ir a la línea") y **el final y los socios** (la meta, seguir jugando y vender la empresa).
+
 ## Pendiente
 - Medir los FPS en el PC mínimo y en la Steam Deck con la Prueba de rendimiento (necesita el equipo del dueño).
 - Publicar en Steam (no se hace desde aquí).

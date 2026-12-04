@@ -14,6 +14,7 @@ func run() -> void:
 	_test_kenney_assets()
 	await _test_plant_art()
 	await _test_farm_life()
+	_test_how_to_play()
 
 
 ## Los modelos de Kenney convertidos están, se cargan y están en los créditos con su licencia.
@@ -145,3 +146,21 @@ func _test_farm_life() -> void:
 	site.queue_free()
 	await get_tree().process_frame
 	GameState.new_game()
+
+
+## Paso 4: "Cómo jugar" explica el segundo acto (la finca, la empresa y el final con los socios), en los dos idiomas y
+## con las teclas que tenga el jugador.
+func _test_how_to_play() -> void:
+	print("-- Fase 16: Cómo jugar con el segundo acto")
+	var keys := ["HOWTO_FINCA", "HOWTO_COMPANY", "HOWTO_FINAL"]
+	check(keys.all(func(k: String) -> bool: return HowToPlay.SECTIONS.has(k)), "Cómo jugar tiene la finca, la empresa y el final")
+	var bad: Array[String] = []
+	for loc in ["es", "en"]:
+		TranslationServer.set_locale(loc)
+		for k: String in keys:
+			var title := tr(k + "_TITLE")
+			var text := Settings.key_text(tr(k), true)
+			if title == k + "_TITLE" or text == k or text.contains("{") or text.length() < 200:
+				bad.append("%s %s" % [loc, k])
+	TranslationServer.set_locale("es")
+	check(bad.is_empty(), "sus textos están en español e inglés, con las teclas puestas %s" % [bad])
