@@ -286,7 +286,26 @@ def draw_notebook(d):
     fish(d, 128, 172, 56, (60, 110, 160))
 
 
+def draw_final(d):
+    # Fase 15: un barco de carga con contenedores y una corona encima: la mayor empresa de Noruega.
+    poly(d, [(40, 150), (216, 150), (196, 196), (60, 196)], (40, 60, 100))
+    for i, col in enumerate([(200, 70, 60), (250, 205, 70), (80, 160, 120), (200, 70, 60)]):
+        rect(d, 62 + i * 34, 118, 92 + i * 34, 148, col, radius=3)
+    poly(d, [(84, 100), (92, 60), (112, 84), (128, 52), (144, 84), (164, 60), (172, 100)], (250, 205, 70), outline=(190, 140, 30), width=3)
+
+
+def draw_partners(d):
+    # Fase 15: dos manos que se dan la mano sobre una moneda: los socios.
+    ellipse(d, 64, 60, 192, 188, (250, 205, 70))
+    ellipse(d, 80, 76, 176, 172, (230, 180, 50))
+    rect(d, 70, 112, 132, 140, (240, 200, 160), radius=12)
+    rect(d, 124, 112, 186, 140, (200, 150, 110), radius=12)
+    text(d, 128, 214, "+2%", 40)
+
+
 DRAWINGS = {
+    "final": ((40, 60, 100), draw_final),
+    "partners": ((190, 140, 30), draw_partners),
     "trophy": ((190, 140, 30), draw_trophy),
     "star": ((170, 50, 60), draw_star),
     "eight_lines": ((40, 150, 140), draw_eight_lines),
@@ -327,6 +346,7 @@ PHOTOS = {
     # Fase 13: hasta que haya capturas de la finca, los del segundo acto usan la de Noruega.
     "finca": ("steam_noruega.png", 0.35, 0.45), "line_owner": ("steam_noruega.png", 0.55, 0.5),
     "two_lines": ("steam_noruega.png", 0.65, 0.45), "thousand_boxes": ("steam_noruega.png", 0.45, 0.55),
+    "final": ("steam_noruega.png", 0.5, 0.5), "partners": ("steam_noruega.png", 0.4, 0.6),
     "trophy": ("steam_noruega.png", 0.3, 0.5), "star": ("steam_noruega.png", 0.7, 0.5),
     "eight_lines": ("steam_noruega.png", 0.5, 0.4), "notebook": ("steam_noruega.png", 0.5, 0.6),
 }

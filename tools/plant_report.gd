@@ -102,6 +102,7 @@ func _ready() -> void:
 	lines.append("")
 	if long_days > 0:
 		lines.append_array(_stages_report(long_days, only_typical))
+		lines.append_array(_final_report())
 	var file := FileAccess.open(out_path, FileAccess.WRITE)
 	file.store_string("\n".join(lines) + "\n")
 	file.close()
@@ -180,3 +181,37 @@ func _stages_report(n_days: int, only_typical := false) -> PackedStringArray:
 
 func _day_of(t: float) -> String:
 	return "—" if t < 0.0 else "%d" % (int(t / 600.0) + 1)
+
+
+## Fase 15: la flota, la exportadora, el final y los socios: una partida típica de 90 días y dos segundas partidas
+## (vendiendo la empresa en el complejo, con unos 10 socios, y al final, con unos 50).
+func _final_report() -> PackedStringArray:
+	var bal := GameState.plant_balance
+	var out: PackedStringArray = []
+	out.append("## La mayor empresa de Noruega (Fase 15)")
+	out.append("")
+	out.append("La flota y la acuicultura %s, la exportadora %s; el final, con la exportadora, un día de %s de ganancia. Socios ="
+		% [_m(bal.stage_prices[4]), _m(bal.stage_prices[5]), _m(bal.final_day_profit)])
+	out.append("raíz de (ganancia total ÷ %s), +%d %% cada uno al precio de cada caja. Llegada típica y jugador normal (que para"
+		% [_m(bal.partner_divisor), roundi(bal.partner_bonus * 100.0)])
+	out.append("la flota y la exportadora ahorra: solo compras chicas mientras junta).")
+	out.append("")
+	out.append("Metas (D-297): la flota hacia el día 60, la exportadora hacia el 70 y el final hacia el 75 a 80; unos 10 socios al")
+	out.append("llegar al complejo; y una segunda partida con socios que llegue al final bastante antes.")
+	out.append("")
+	out.append("| Partida | Socios al empezar | L8 | Complejo | Flota | Exportadora | Final | Socios al llegar al complejo | Mejor día |")
+	out.append("|---|---|---|---|---|---|---|---|---|")
+	for partners in [0, 10, 50]:
+		seed(2026)
+		var sim := PlantSim.new(450.0, 170.0, 0.7, partners)
+		var final_day := -1
+		for d in 90:
+			sim.run_days(1, 0.25)
+			if final_day < 0 and sim.final_time >= 0.0:
+				final_day = d + 1
+		var name := "Primera" if partners == 0 else ("Segunda (vendió en el complejo)" if partners == 10 else "Segunda (vendió al final)")
+		out.append("| %s | %d | %s | %s | %s | %s | %s | %d | %s |" % [name, partners, _day_of(sim.line_times.get(7, -1.0)),
+			_day_of(sim.stage_times.get(4, -1.0)), _day_of(sim.stage_times.get(5, -1.0)), _day_of(sim.stage_times.get(6, -1.0)),
+			("%d" % final_day) if final_day > 0 else "—", int(floor(sqrt(maxf(sim.earned_at_complejo, 0.0) / bal.partner_divisor))), _m(sim.best_day)])
+	out.append("")
+	return out

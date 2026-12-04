@@ -203,6 +203,14 @@ func _test_partners() -> void:
 	check(GameState.achievements_unlocked.has("partners") and GameState.achievements_unlocked.size() > before_achievements,
 		"la primera venta da el logro \"Socios\"")
 	check(is_equal_approx(np.price_mult(), 1.0 + bal.partner_bonus * 12), "cada socio suma +2 % al precio de cada caja")
+	# Los premios (misiones y libreta) salen de los días de la empresa de ahora, no de la vendida (lo mostró el robot).
+	for i in 3:
+		GameState.history.append({"day": GameState.day - 3 + i, "place": GameState.PLANT_ID, "sales": 5.0e6})
+	var m: GoalData = GameState.missions.filter(func(g: GoalData) -> bool: return g.id == "plant_crew")[0]
+	check(is_zero_approx(GameState.recent_plant_sales(3)) and is_equal_approx(GameState.mission_reward(m), maxf(m.reward, bal.mission_reward_min)),
+		"después de vender, los premios no salen de los días de la empresa vieja")
+	GameState.history.append({"day": GameState.day + 1, "place": GameState.PLANT_ID, "sales": 1000.0})
+	check(is_equal_approx(GameState.recent_plant_sales(3), 1000.0), "los días de la empresa nueva sí cuentan")
 	# Para tener el doble hay que ganar cuatro veces más; los que ya tiene no se pierden.
 	np.stage = 4
 	GameState.lifetime["company_earned"] = bal.partner_divisor * 400.0
@@ -486,4 +494,14 @@ func _test_art_and_sound() -> void:
 	var first := v0._last_machine_fx
 	v0.on_machine_done()
 	check(first > 0 and v0._last_machine_fx == first, "la máquina no suena dos veces seguidas en un instante (un día delegado no la satura)")
+	# La noche polar: menos luz y la aurora sobre el fiordo; otro día, todo como siempre.
+	var sun := site.get_tree().get_first_node_in_group("sun") as DirectionalLight3D
+	var energy := sun.light_energy
+	p.season = GameState.plant_season_effects(89)
+	site._apply_season_look()
+	var polar_ok := site.aurora != null and site.aurora.visible and sun.light_energy < energy
+	p.season = {}
+	site._apply_season_look()
+	check(str(GameState.plant_season_effects(89).get("id", "")) == "plant_noche_polar" and polar_ok and not site.aurora.visible
+		and is_equal_approx(sun.light_energy, energy), "en la noche polar baja la luz y sale la aurora; después vuelve todo")
 	await _close(site)

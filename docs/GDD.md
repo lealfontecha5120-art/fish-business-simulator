@@ -230,7 +230,7 @@ Presupuesto técnico: modelos low-poly, texturas ≤1K (atlas), máximo ~150 NPC
 ## 18. Segundo acto: la empresa de pescado en Noruega (Fases 13 a 15)
 
 > Diseño completo y números provisionales en [fases/FASE_13.md](fases/FASE_13.md); lo que sigue en
-> [FASE_14.md](fases/FASE_14.md) y [FASE_15.md](fases/FASE_15.md). Decisiones D-260 a D-294.
+> [FASE_14.md](fases/FASE_14.md) y [FASE_15.md](fases/FASE_15.md). Decisiones D-260 a D-303.
 
 - **La llegada**: con la pescadería abierta y el permiso de Noruega se ofrece la finca (*prov.* $2.000). Comprarla
   es mudarse (el viaje es de ida). La pescadería queda con un encargado que manda una remesa cada noche y se puede
@@ -258,6 +258,14 @@ Presupuesto técnico: modelos low-poly, texturas ≤1K (atlas), máximo ~150 NPC
   un premio). En la finca: **velocidad del juego** ×1 a ×3, **vista desde arriba** sin techos (B) e "ir a la línea".
   Ritmo medido: la nave hacia el día 11 de la finca, la planta hacia el 30, el complejo hacia el 49 y la línea 8 hacia
   el 56 (unas 10 horas).
+- **La mayor empresa de Noruega (Fase 15)**: con las ocho líneas, la **flota y la acuicultura** ($6.000.000: barcos que
+  pagan más las cajas de las líneas de pesca hasta la cuota del día y jaulas que suben la trucha y el salmón) y la
+  **exportadora** ($15.000.000: rutas a Japón, España y Estados Unidos con sus barcos de carga). Las **temporadas de la
+  planta** (sol de medianoche, skrei, gamba, noche polar con auroras y cangrejo real) cambian qué paga más. **El
+  final**: con la exportadora, un día de $7.500.000 de ganancia es "la mayor empresa de pescado de Noruega", con una
+  escena de cierre que sale una vez; después se sigue jugando (modo infinito). Desde el complejo se puede **vender la
+  empresa a los socios** y volver a empezar en la finca: cada socio suma un 2 % al precio de cada caja (D-296 a D-300).
+  Ritmo medido: la flota hacia el día 59 de la finca, la exportadora hacia el 69 y el final hacia el 78.
 - **Tableros por línea** con cada mejora en "antes → después" (valor de la caja, velocidad de los operarios y de la
   máquina, cuarto frío) y los camiones por hora para toda la planta. Ganancia por caja ×2 en cada línea nueva.
 - **Sin** averías, energía como recurso, ganancias mientras no se juega ni nada que pida apretar más. Pago único: todo

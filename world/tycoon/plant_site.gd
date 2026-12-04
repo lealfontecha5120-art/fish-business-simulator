@@ -18,6 +18,9 @@ var stage_gates := {}
 var game_speed := 1.0
 ## La planta con la que se armó la escena (Fase 15: al vender la empresa hay otra y la finca se vuelve a armar).
 var _built_for: Plant
+## Fase 15: la aurora de la noche polar (y la luz más baja ese tiempo).
+var aurora: MeshInstance3D
+var _sun_energy := -1.0
 ## Fase 15: los barcos, las jaulas y el barco de carga en el fiordo (se rehacen cuando cambia cuántos hay) y los
 ## letreros del muelle y de la exportadora (abren la oficina, donde se compran).
 var fleet_root: Node3D
@@ -163,6 +166,7 @@ func _on_day_started() -> void:
 			hud.show_toast(tr("MORNING_PLANT_CONTRACT") % [int(p.contract["need"]), cname], 5.0)
 	if p.inspection_today:
 		hud.show_toast(tr("MORNING_PLANT_INSPECTION"), 5.0)
+	_apply_season_look()
 	# Fase 15: con rutas de exportación, el barco de carga zarpa en la mañana.
 	if not p.routes.is_empty():
 		Audio.play("ship_horn", -14.0, 0.0)
@@ -278,6 +282,32 @@ func _on_plant_changed() -> void:
 		if view.door:
 			view.door.text_func = _door_text.bind(view.line)
 			view.door.use_func = open_door.bind(view.line)
+
+
+## Fase 15: cómo se ve la temporada de hoy: en la noche polar, menos luz y la aurora sobre el fiordo.
+func _apply_season_look() -> void:
+	var polar := GameState.plant != null and str(GameState.plant.season.get("id", "")) == "plant_noche_polar"
+	var sun := get_tree().get_first_node_in_group("sun") as DirectionalLight3D
+	if sun:
+		if _sun_energy < 0.0:
+			_sun_energy = sun.light_energy
+		sun.light_energy = _sun_energy * (0.45 if polar else 1.0)
+	if polar and aurora == null:
+		var plane := PlaneMesh.new()
+		plane.size = Vector2(220.0, 40.0)
+		plane.subdivide_width = 40
+		plane.orientation = PlaneMesh.FACE_Z
+		aurora = MeshInstance3D.new()
+		aurora.name = "Aurora"
+		aurora.mesh = plane
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://world/tycoon/aurora.gdshader")
+		aurora.material_override = mat
+		aurora.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		aurora.position = Vector3(-10.0, 62.0, -150.0)
+		add_child(aurora)
+	if aurora:
+		aurora.visible = polar
 
 
 ## Fase 15: los barcos, las jaulas y el barco de carga, según lo comprado.

@@ -1355,17 +1355,27 @@ func next_mission() -> GoalData:
 func mission_reward(m: GoalData) -> float:
 	if m.act < 2:
 		return m.reward
+	var share := recent_plant_sales(plant_balance.mission_reward_days) * plant_balance.mission_reward_share
+	return snappedf(maxf(maxf(m.reward, plant_balance.mission_reward_min), share), 1.0)
+
+
+## Lo que pagaron los camiones en promedio en los últimos `days` días de la finca (0 si no hay). Fase 15: solo los
+## días de la empresa de ahora; después de venderla, los días de la empresa vieja no cuentan (el robot lo mostró: la
+## primera misión de la segunda partida pagaba millones).
+func recent_plant_sales(days: int) -> float:
+	var sold_day := int(company.get("sold_day", -1))
 	var total := 0.0
 	var n := 0
 	for i in range(history.size() - 1, -1, -1):
 		var e: Dictionary = history[i]
+		if int(e.get("day", 0)) <= sold_day:
+			break
 		if str(e.get("place", "")) == PLANT_ID:
 			total += float(e.get("sales", 0.0))
 			n += 1
-			if n >= plant_balance.mission_reward_days:
+			if n >= days:
 				break
-	var share := total / n * plant_balance.mission_reward_share if n > 0 else 0.0
-	return snappedf(maxf(maxf(m.reward, plant_balance.mission_reward_min), share), 1.0)
+	return total / n if n > 0 else 0.0
 
 
 ## Revisa misiones y logros: paga los premios y avisa. Se llama en los momentos clave.
@@ -1594,15 +1604,7 @@ func _on_notebook_entry(key: String) -> void:
 	if key.ends_with(":2"):
 		lifetime["trophies"] = int(lifetime.get("trophies", 0)) + 1
 	var delegated := _delegated_sales >= 0.0
-	var total := 0.0
-	var n := 0
-	for i in range(history.size() - 1, -1, -1):
-		if str(history[i].get("place", "")) == PLANT_ID:
-			total += float(history[i].get("sales", 0.0))
-			n += 1
-			if n >= 3:
-				break
-	var reward := snappedf(maxf(plant_balance.notebook_min, (total / n if n > 0 else 0.0) * plant_balance.notebook_share), 1.0)
+	var reward := snappedf(maxf(plant_balance.notebook_min, recent_plant_sales(3) * plant_balance.notebook_share), 1.0)
 	# Revisión ronda 1: en un día delegado la casilla también paga (el 60 %, como lo vendido) y sale en el resumen.
 	if delegated:
 		reward = snappedf(reward * plant_balance.delegate_share, 1.0)
@@ -1965,7 +1967,8 @@ func company_save_dict() -> Dictionary:
 		return {}
 	return {"shops": (company.get("shops", {}) as Dictionary).duplicate(), "moved_day": company.get("moved_day", day),
 		"plant": plant.to_dict(), "final": bool(company.get("final", false)), "final_pending": bool(company.get("final_pending", false)),
-		"sold_times": int(company.get("sold_times", 0)), "speed": clampi(int(company.get("speed", 1)), 1, 3)}
+		"sold_times": int(company.get("sold_times", 0)), "sold_day": int(company.get("sold_day", -1)),
+		"speed": clampi(int(company.get("speed", 1)), 1, 3)}
 
 
 func _read_company(data: Dictionary) -> void:
@@ -1981,7 +1984,8 @@ func _read_company(data: Dictionary) -> void:
 		"speed": clampi(int(_num(data.get("speed"), 1.0)), 1, 3),
 		# Fase 15: el final (si ya se llegó y si falta mostrar su escena) y cuántas veces se vendió la empresa.
 		"final": data.get("final") == true, "final_pending": data.get("final_pending") == true,
-		"sold_times": clampi(int(_num(data.get("sold_times"), 0.0)), 0, 100000)}
+		"sold_times": clampi(int(_num(data.get("sold_times"), 0.0)), 0, 100000),
+		"sold_day": clampi(int(_num(data.get("sold_day"), -1.0)), -1, day)}
 	var saved_plant: Variant = data.get("plant", {})
 	_set_plant(Plant.from_dict(saved_plant if saved_plant is Dictionary else {}, plant_balance, lines_data))
 	_go_to_plant()

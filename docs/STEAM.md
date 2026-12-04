@@ -3,7 +3,7 @@
 El juego ya tiene todo lo necesario **dentro del código** para Steam. Falta lo que solo pueden hacer ustedes: la cuenta de Steamworks y el número de la aplicación (App ID).
 
 ## Qué ya está hecho
-- **Logros**: 24 logros en `data/achievements/` (los 8 últimos son del segundo acto, Fases 13 y 14), cada uno con su nombre de Steam (`steam_api_name`, por ejemplo `ACH_FIRST_SALE`). Cuando un logro se desbloquea en el juego, se envía a Steam. Si se ganó antes de tener Steam, se envía al abrir el juego con Steam.
+- **Logros**: 26 logros en `data/achievements/` (los 10 últimos son del segundo acto, Fases 13 a 15), cada uno con su nombre de Steam (`steam_api_name`, por ejemplo `ACH_FIRST_SALE`). Cuando un logro se desbloquea en el juego, se envía a Steam. Si se ganó antes de tener Steam, se envía al abrir el juego con Steam.
 - **Sin Steam el juego funciona igual**. En el editor, en las pruebas o en otras tiendas, la parte de Steam simplemente no hace nada (`autoload/steam_service.gd`).
 - **Versión demo**: la exportación "Windows Demo" (ver [EXPORTAR.md](EXPORTAR.md)) dura 7 días e incluye solo el barrio, la plaza y el local de La Esperanza. El resumen de cada día dice cuántos quedan y el último día lo avisa al empezar. Al terminarlo, una página muestra lo que logró el jugador, lo que trae el juego completo y la invitación a agregarlo a la **lista de deseados**; con Steam abierto, un botón abre la página del juego completo en el overlay de Steam (sin navegador). La partida de la demo se puede seguir en el juego completo: es el mismo archivo, en la misma carpeta.
 - **Guardado**: la partida y los logros son archivos pequeños, listos para la nube de Steam (ver abajo; las opciones se quedan en cada computadora).
@@ -12,7 +12,7 @@ El juego ya tiene todo lo necesario **dentro del código** para Steam. Falta lo 
 1. **Cuenta de Steamworks**: https://partner.steamgames.com. Piden datos de identidad, fiscales y bancarios. La tarifa es de **US$100 por juego**; se recupera cuando el juego vende US$1.000.
 2. **Crear la aplicación**: Steamworks les da un **App ID** (un número). Si quieren publicar una demo aparte, Steam les da otro App ID para la demo.
 3. **Página de la tienda en "Próximamente" lo antes posible**: capturas, descripción en español e inglés, tráiler e imágenes *capsule*. Las listas de deseos se empiezan a acumular desde ese momento.
-4. **Logros en Steamworks**: en *Stats & Achievements*, creen los 24 logros con **exactamente** estos nombres de API:
+4. **Logros en Steamworks**: en *Stats & Achievements*, creen los 26 logros con **exactamente** estos nombres de API:
 
 | Nombre de API | Logro |
 |---|---|
@@ -40,6 +40,8 @@ El juego ya tiene todo lo necesario **dentro del código** para Steam. Falta lo 
 | ACH_STAR | Una estrella |
 | ACH_EIGHT_LINES | Ocho líneas |
 | ACH_NOTEBOOK | La libreta completa |
+| ACH_FINAL | La mayor empresa de Noruega |
+| ACH_PARTNERS | Socios |
 
    Los textos en español e inglés están en `translations/textos.csv` (claves `ACH_...` y `ACH_..._DESC`). Hay **íconos borrador** de cada logro en `marketing/logros/` (256×256: `NOMBRE.png` desbloqueado y `NOMBRE_bloqueado.png` en gris), hechos con `tools/marketing/iconos_logros.py`. Confirmen el tamaño en Steamworks al subirlos; para el lanzamiento se pueden reemplazar por unos dibujados a mano.
 5. **Instalar GodotSteam** (complemento gratuito que conecta Godot con Steam): en Godot, pestaña **AssetLib**, buscar "GodotSteam GDExtension" (la versión para Godot 4.7) e instalarlo. Me avisan cuando esté, porque hay que revisar que su versión coincida con el código.
@@ -73,3 +75,9 @@ Lo que Valve revisa para darle al juego el sello "Verificado" y cómo está:
 | **Teclado en pantalla** | El juego no tiene campos para escribir (una prueba lo vigila). Si algún día se agrega uno (por ejemplo, el nombre de la partida), debe abrir el teclado de Steam (`showGamepadTextInput` de GodotSteam) | `tests/fase12_tests.gd` (Paso 8) |
 | **Pantalla y resolución** | 1280×800 (16:10) en pantalla completa; la interfaz se ajusta sola | Capturas a 1280×800 |
 | **Rendimiento** | Sin medir en una Deck: la calidad Baja es la pensada para ella (en el servidor, la plaza llena en Baja dibuja menos que en Media) | **Pendiente**: medir con F3 en una Deck |
+
+## Clasificaciones (Fase 15)
+El plan pedía clasificaciones de Steam opcionales ("mayor ganancia en un día"). **No se hicieron**: subir un puntaje
+manda datos del jugador a internet, y la regla del proyecto lo prohíbe (D-301). Quedan los récords locales del libro de
+cuentas. Si el dueño lo aprueba más adelante, se agregan con Steamworks, apagadas de fábrica y con una opción para
+encenderlas.
