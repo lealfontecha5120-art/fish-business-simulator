@@ -11,6 +11,9 @@ Aquí van los archivos originales de los packs, tal como se bajaron. Godot no lo
   directamente: `tools/audio/generar_sonidos.py` los pasa a `audio/` con el volumen del juego (Fase 12, Paso 4).
 - `kenney/rpg_audio/`, `kenney/interface_sounds/` y `kenney/music_jingles/`: packs de sonidos de Kenney (CC0),
   bajados de copias en GitHub (ver el `LEEME.md` de cada carpeta). También los pasa a `audio/` el generador.
+- `kenney/conveyor/` y `kenney/factory/`: modelos del Conveyor Kit y del Factory Kit de Kenney (CC0) para la planta de
+  la finca (Fase 16), bajados de copias públicas en GitHub (ver el `LEEME.md` y el `License.txt` de cada carpeta).
+  `tools/arte/convertir_kenney.gd` los pasa a `assets/kenney/`.
 - `sonidos/`: aquí van los sonidos reales que el equipo baje (CC0), con el nombre del sonido del juego que
   reemplazan (`chop.ogg`, `chop_2.ogg`...). Ver `docs/SONIDOS.md`.
 

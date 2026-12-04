@@ -15,6 +15,26 @@ const DEST := "res://assets/kenney/"
 ## La moto de Kenney mide 1,09 x 1,27 x 2,44 m; queda de 0,82 x 1,09 x 2,0 m, como una moto de barrio.
 const MODELS := {
 	"racing/vehicle-motorcycle.glb": Vector3(0.75, 0.86, 0.82),
+	# Fase 16: la planta de la finca (Conveyor Kit y Factory Kit). En tamaño original (1 unidad = 1 m): la planta
+	# los escala al ponerlos (la banda mide 0,7 m de ancho y su tablero va a 0,9 m del piso).
+	"conveyor/conveyor-long-stripe-sides.glb": Vector3.ONE,
+	"conveyor/conveyor-stripe-sides.glb": Vector3.ONE,
+	"conveyor/cover-window.glb": Vector3.ONE,
+	"conveyor/cover-stripe-window.glb": Vector3.ONE,
+	"conveyor/cover-hopper.glb": Vector3.ONE,
+	"conveyor/cover-stripe-top.glb": Vector3.ONE,
+	"conveyor/cover-top.glb": Vector3.ONE,
+	"conveyor/scanner-high.glb": Vector3.ONE,
+	"conveyor/scanner-low.glb": Vector3.ONE,
+	"conveyor/robot-arm-a.glb": Vector3.ONE,
+	"conveyor/robot-arm-b.glb": Vector3.ONE,
+	"conveyor/box-small.glb": Vector3.ONE,
+	"conveyor/box-wide.glb": Vector3.ONE,
+	"conveyor/box-long.glb": Vector3.ONE,
+	"factory/hopper-round.glb": Vector3.ONE,
+	"factory/machine-window.glb": Vector3.ONE,
+	"factory/pipe-large-long.glb": Vector3.ONE,
+	"factory/lever-double.glb": Vector3.ONE,
 }
 
 

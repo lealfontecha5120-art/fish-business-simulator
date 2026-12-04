@@ -58,6 +58,14 @@ var _marks: Array = []
 const MACHINE_SOUNDS := {"caballa": ["can_seal", 1.0], "arenque": ["can_seal", 1.35], "bacalao": ["steam", 0.8],
 	"trucha": ["steam", 1.0], "salmon": ["saw", 1.5], "fletan": ["saw", 1.0], "gamba": ["steam", 1.15], "cangrejo_real": ["steam", 0.9]}
 const BELT_SPEED := 0.6
+## Fase 16: el arte de la planta con el Conveyor Kit y el Factory Kit de Kenney (CC0), convertidos a la paleta con
+## tools/arte/convertir_kenney.gd. Las piezas del kit miden en metros y su piso es el de la banda de Kenney (0,4 m de
+## alto): se suben KIT_LIFT para que la banda quede a la altura de trabajo (BELT_TOP).
+const KENNEY := "res://assets/kenney/%s.res"
+const KIT_BELT_HEIGHT := 0.4
+const KIT_LIFT := BELT_TOP - KIT_BELT_HEIGHT
+## La altura de arriba de la máquina (para la tapa que sube y baja y el letrero).
+var _machine_top := 1.95
 ## Cuánto avanzó la banda (metros; ver banda.gdshader).
 var belt_offset := 0.0
 var _hum: AudioStreamPlayer3D
@@ -146,9 +154,11 @@ func _build_fx() -> void:
 		puff_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		puff_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 		puff_mat.albedo_color = Color(0.95, 0.96, 0.98, 0.35)
+		# Fase 16: nubes redondas (un degradado del centro al borde), no cuadros, que salen de arriba de la máquina.
+		puff_mat.albedo_texture = _puff_texture()
 		puff.material = puff_mat
 		_steam.mesh = puff
-		_steam.position = Vector3(mx, 2.15, 0)
+		_steam.position = Vector3(mx, _machine_top + 0.15, 0)
 		_steam.visibility_range_end = 26.0
 		add_child(_steam)
 	if sound[0] == "saw":
@@ -158,6 +168,23 @@ func _build_fx() -> void:
 		blade_mb.add_box(Vector3(0.6, 0.05, 0.025), Vector3.ZERO, Palette.color("hierro"))
 		_blade = blade_mb.commit_to(self, "Blade")
 		_blade.position = Vector3(mx, 1.25, 0.62)
+
+
+## Una nube de vapor redonda (la misma textura para todas las líneas).
+static var _puff: GradientTexture2D
+static func _puff_texture() -> GradientTexture2D:
+	if _puff == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 1))
+		g.set_color(1, Color(1, 1, 1, 0))
+		_puff = GradientTexture2D.new()
+		_puff.gradient = g
+		_puff.fill = GradientTexture2D.FILL_RADIAL
+		_puff.fill_from = Vector2(0.5, 0.5)
+		_puff.fill_to = Vector2(0.5, 0.0)
+		_puff.width = 32
+		_puff.height = 32
+	return _puff
 
 
 ## Fase 15: la máquina terminó una bandeja: su sonido y, en los cocedores y el ahumadero, una nube de vapor. Con un
@@ -197,15 +224,30 @@ func _build_belt() -> void:
 	var mb := MeshBuilder.new()
 	var length := BELT_X1 - BELT_X0
 	var center := (BELT_X0 + BELT_X1) * 0.5
-	# La banda: un tablero oscuro con rodillos a la vista en los bordes, sobre patas de hierro.
-	mb.add_box(Vector3(length, 0.08, BELT_DEPTH), Vector3(center, BELT_TOP - 0.04, 0), _dark)
-	mb.add_box(Vector3(length, 0.14, 0.06), Vector3(center, BELT_TOP - 0.05, BELT_DEPTH * 0.5), _gray, Vector3.ZERO, ArtMaterials.Kind.STEEL)
-	mb.add_box(Vector3(length, 0.14, 0.06), Vector3(center, BELT_TOP - 0.05, -BELT_DEPTH * 0.5), _gray, Vector3.ZERO, ArtMaterials.Kind.STEEL)
-	var x := BELT_X0 + 0.4
-	while x < BELT_X1:
-		for z in [BELT_DEPTH * 0.45, -BELT_DEPTH * 0.45]:
-			mb.add_box(Vector3(0.06, BELT_TOP - 0.1, 0.06), Vector3(x, (BELT_TOP - 0.1) * 0.5, z), _dark)
-		x += 1.6
+	var kit_belt := load(KENNEY % "conveyor-long-stripe-sides") as ArrayMesh
+	if kit_belt:
+		# Fase 16: tramos de 2 m de la banda de Kenney (con sus barandas y rayas amarillas), estirados apenas para
+		# cubrir el largo justo, sobre patas de hierro; arriba queda a la altura de trabajo.
+		var n := maxi(roundi(length / 2.0), 1)
+		var seg := length / n
+		for i in n:
+			var at := Vector3(BELT_X0 + seg * (i + 0.5), KIT_LIFT, 0)
+			mb.add_mesh(kit_belt, Transform3D(Basis.from_scale(Vector3(seg / 2.0, 1.0, BELT_DEPTH)), at))
+		var x := BELT_X0 + 0.3
+		while x < BELT_X1:
+			for z in [BELT_DEPTH * 0.38, -BELT_DEPTH * 0.38]:
+				mb.add_box(Vector3(0.08, KIT_LIFT, 0.08), Vector3(x, KIT_LIFT * 0.5, z), _dark)
+			x += 2.0
+	else:
+		# La banda: un tablero oscuro con rodillos a la vista en los bordes, sobre patas de hierro.
+		mb.add_box(Vector3(length, 0.08, BELT_DEPTH), Vector3(center, BELT_TOP - 0.04, 0), _dark)
+		mb.add_box(Vector3(length, 0.14, 0.06), Vector3(center, BELT_TOP - 0.05, BELT_DEPTH * 0.5), _gray, Vector3.ZERO, ArtMaterials.Kind.STEEL)
+		mb.add_box(Vector3(length, 0.14, 0.06), Vector3(center, BELT_TOP - 0.05, -BELT_DEPTH * 0.5), _gray, Vector3.ZERO, ArtMaterials.Kind.STEEL)
+		var x := BELT_X0 + 0.4
+		while x < BELT_X1:
+			for z in [BELT_DEPTH * 0.45, -BELT_DEPTH * 0.45]:
+				mb.add_box(Vector3(0.06, BELT_TOP - 0.1, 0.06), Vector3(x, (BELT_TOP - 0.1) * 0.5, z), _dark)
+			x += 1.6
 	# Marcas en el piso delante de cada estación de trabajo (dónde pararse).
 	for si in data.station_count():
 		if si != data.machine_station:
@@ -250,7 +292,7 @@ func _build_stations() -> void:
 		stations.append(st)
 		var mb := MeshBuilder.new()
 		if machine:
-			_machine_mesh(mb)
+			_machine_top = _machine_mesh(mb)
 		else:
 			_station_mesh(mb, si)
 			# El poste del letrero va en la misma malla (Fase 14: una llamada de dibujo menos por estación).
@@ -261,14 +303,14 @@ func _build_stations() -> void:
 			lid_mb.add_box(Vector3(0.5, 0.12, 0.5), Vector3.ZERO, Palette.color("zinc"), Vector3.ZERO, ArtMaterials.Kind.STEEL)
 			lid_mb.add_cylinder(0.05, 0.6, Vector3(0, 0.36, 0), _dark)
 			machine_lid = lid_mb.commit_to(st, "Lid")
-			machine_lid.position = Vector3(0, 1.45, 0)
+			machine_lid.position = Vector3(0, _machine_top + 0.06, 0)
 		# El letrero en un poste detrás de la banda: el nombre y, debajo, cómo va (con su ícono).
 		var name_label := Label3D.new()
 		name_label.name = "Name"
 		# La clave se traduce sola (también al cambiar el idioma).
 		name_label.text = data.station_keys[si]
 		# La máquina tiene su letrero al frente, arriba de la ventana (detrás lo tapaba su techo).
-		name_label.position = Vector3(0, 2.6, 0.68) if machine else Vector3(0, 2.05, -0.45)
+		name_label.position = Vector3(0, maxf(2.6, _machine_top + 0.55), 0.68) if machine else Vector3(0, 2.05, -0.45)
 		ArtText.apply(name_label, ArtText.Size.BUBBLE, 1.6)
 		_fade_far(name_label)
 		name_label.modulate = Palette.color("blanco_hueso")
@@ -276,7 +318,7 @@ func _build_stations() -> void:
 		station_names.append(name_label)
 		var status := Label3D.new()
 		status.name = "Status"
-		status.position = Vector3(0.12, 2.32, 0.68) if machine else Vector3(0.12, 1.8, -0.45)
+		status.position = Vector3(0.12, name_label.position.y - 0.28, 0.68) if machine else Vector3(0.12, 1.8, -0.45)
 		ArtText.apply(status, ArtText.Size.BUBBLE, 1.6)
 		_fade_far(status)
 		st.add_child(status)
@@ -323,8 +365,80 @@ func _station_mesh(mb: MeshBuilder, si: int) -> void:
 				mb.add_box(Vector3(0.36, 0.03, 0.24), Vector3(0.28, BELT_TOP + 0.06 + k * 0.035, -0.46), Palette.color("madera_clara"))
 
 
-## La máquina de la especie, en gris: un cuerpo que monta sobre la banda con su ventana y su tapa que sube y baja.
-func _machine_mesh(mb: MeshBuilder) -> void:
+## La máquina de la especie (Fase 16): una cubierta del Conveyor Kit de Kenney que monta sobre la banda, con lo que la
+## distingue (la tolva de la marinadora, la chimenea del ahumadero, el escáner y el brazo de la fileteadora...), sobre un
+## zócalo y con una franja del color de la línea para reconocerla de lejos. Devuelve la altura de arriba.
+func _machine_mesh(mb: MeshBuilder) -> float:
+	var cover := _kit("cover-window")
+	if cover == null:
+		_machine_mesh_plain(mb)
+		return 1.95
+	var lift := KIT_LIFT
+	mb.add_box(Vector3(1.4, lift, 1.2), Vector3(0, lift * 0.5, 0), data.machine_color.darkened(0.45))
+	# Las cubiertas miden 1 × 1,2 × 1,4 m: más anchas a lo largo de la banda y un poco menos hondas.
+	var cover_scale := Vector3(1.4, 1.0, 0.85)
+	var top := lift + 1.2
+	match data.id:
+		"caballa":
+			# La enlatadora: cubierta con rayas y ventana, la palanca arriba y las latas a un lado.
+			_kit_add(mb, "cover-stripe-window", cover_scale, Vector3(0, lift, 0))
+			_kit_add(mb, "lever-double", Vector3.ONE, Vector3(0.3, top, 0))
+			top += 0.3
+		"arenque":
+			# La marinadora: la tolva por donde entra la salmuera.
+			_kit_add(mb, "cover-hopper", Vector3(1.4, 0.9, 0.85), Vector3(0, lift, 0))
+			top = lift + 1.62
+		"bacalao":
+			# El secadero y saladero: cubierta cerrada con la tolva chica de la sal arriba.
+			_kit_add(mb, "cover-stripe-top", cover_scale, Vector3(0, lift, 0))
+			_kit_add(mb, "hopper-round", Vector3(0.5, 0.5, 0.5), Vector3(0, top, 0))
+			top += 0.5
+		"trucha":
+			# El ahumadero: cubierta con ventana y la chimenea por donde sale el humo.
+			_kit_add(mb, "cover-window", cover_scale, Vector3(0, lift, 0))
+			_kit_add(mb, "pipe-large-long", Vector3(0.36, 0.36, 0.36), Vector3(0, top - 0.18, 0), Vector3(0, 0, PI * 0.5))
+			top += 0.55
+		"salmon":
+			# La fileteadora: el escáner que monta sobre la banda y el brazo que corta, detrás.
+			_kit_add(mb, "scanner-high", Vector3(1.6, 1.0, 0.8), Vector3(0, lift, 0))
+			_kit_add(mb, "robot-arm-a", Vector3(0.5, 0.5, 0.5), Vector3(0, 0, -0.9))
+		"fletan":
+			# La sierra de rodajas: el escáner bajo con la hoja que gira al frente.
+			_kit_add(mb, "scanner-low", Vector3(1.6, 1.0, 0.8), Vector3(0, lift, 0))
+			top = lift + 1.0
+		"gamba":
+			# El cocedor y peladora: cubierta con ventana y la olla redonda arriba.
+			_kit_add(mb, "cover-window", cover_scale, Vector3(0, lift, 0))
+			_kit_add(mb, "hopper-round", Vector3(0.7, 0.6, 0.7), Vector3(0, top, 0))
+			top += 0.6
+		_:
+			# El cocedor de cangrejo: la máquina con ventana del Factory Kit y su olla.
+			_kit_add(mb, "machine-window", Vector3(1.15, 1.0, 0.8), Vector3(0, lift, 0))
+			_kit_add(mb, "hopper-round", Vector3(0.6, 0.5, 0.6), Vector3(0, lift + 1.29, 0))
+			top = lift + 1.79
+	# La franja del color de la línea.
+	mb.add_box(Vector3(1.42, 0.1, 1.22), Vector3(0, lift - 0.05, 0), data.machine_color)
+	# Una fila de latas o frascos del producto a un lado (lo que hace la máquina).
+	for k in 4:
+		mb.add_cylinder(0.07, 0.12, Vector3(0.95 + k * 0.17, BELT_TOP + 0.08, -0.5), data.product_color)
+	mb.add_box(Vector3(0.8, 0.04, 0.22), Vector3(1.2, BELT_TOP + 0.01, -0.5), Palette.color("zinc"), Vector3.ZERO, ArtMaterials.Kind.STEEL)
+	return top
+
+
+## Una pieza de Kenney (o null si falta el archivo).
+func _kit(piece: String) -> ArrayMesh:
+	return load(KENNEY % piece) as ArrayMesh if ResourceLoader.exists(KENNEY % piece) else null
+
+
+## Agrega una pieza de Kenney a la malla: escalada, girada y puesta en su lugar (si falta el archivo, nada).
+func _kit_add(mb: MeshBuilder, piece: String, scale: Vector3, pos: Vector3, rotation := Vector3.ZERO) -> void:
+	var mesh := _kit(piece)
+	if mesh:
+		mb.add_mesh(mesh, Transform3D(Basis.from_euler(rotation) * Basis.from_scale(scale), pos))
+
+
+## La máquina de antes (en gris), si faltan las piezas de Kenney.
+func _machine_mesh_plain(mb: MeshBuilder) -> void:
 	var body := data.machine_color
 	mb.add_box(Vector3(1.4, 0.55, 1.2), Vector3(0, 0.28, 0), body.darkened(0.25))
 	mb.add_box(Vector3(0.22, 1.3, 1.2), Vector3(-0.62, 1.2, 0), body)
@@ -481,10 +595,16 @@ func _build_tray_meshes() -> void:
 		fish_mb.add_capsule_rotated(0.035, 0.3, Vector3(0.02 * (k % 2), TRAY_SIZE.y + 0.035, z), fish_color, Vector3(0, 0, PI * 0.5))
 	_fish_mesh = fish_mb.commit()
 	var product_mb := MeshBuilder.new()
-	product_mb.add_box(TRAY_SIZE, Vector3(0, TRAY_SIZE.y * 0.5, 0), tray_color)
-	for i in 3:
-		for k in 2:
-			product_mb.add_cylinder(0.06, 0.1, Vector3(-0.14 + i * 0.14, TRAY_SIZE.y + 0.05, -0.07 + k * 0.14), data.product_color)
+	var box := _kit("box-small")
+	if box:
+		# Fase 16: la caja de cartón de Kenney (0,46 × 0,22 × 0,34 m) con la franja del color del producto.
+		product_mb.add_mesh(box, Transform3D(Basis.from_scale(Vector3(0.92, 0.44, 0.68)), Vector3.ZERO))
+		product_mb.add_box(Vector3(0.47, 0.06, 0.35), Vector3(0, 0.12, 0), data.product_color)
+	else:
+		product_mb.add_box(TRAY_SIZE, Vector3(0, TRAY_SIZE.y * 0.5, 0), tray_color)
+		for i in 3:
+			for k in 2:
+				product_mb.add_cylinder(0.06, 0.1, Vector3(-0.14 + i * 0.14, TRAY_SIZE.y + 0.05, -0.07 + k * 0.14), data.product_color)
 	_product_mesh = product_mb.commit()
 	_fish_trays = _tray_multimesh(_fish_mesh, "FishTrays")
 	_product_trays = _tray_multimesh(_product_mesh, "ProductTrays")
@@ -648,10 +768,12 @@ func trays_drawn() -> int:
 
 func _update_machine(p: Plant, _delta: float) -> void:
 	var st: Plant.Station = p.lines[line].stations[data.machine_station]
-	var y := 1.45
+	# La tapa descansa sobre el techo de la máquina (Fase 16: cada máquina tiene su altura).
+	var rest := _machine_top + 0.06
+	var y := rest
 	if st.busy() and not st.finished:
 		# La tapa baja mientras trabaja y sube de golpe al terminar cada bandeja.
-		y = 1.45 - 0.35 * absf(sin(st.progress * PI * 2.0))
+		y = rest - 0.25 * absf(sin(st.progress * PI * 2.0))
 	machine_lid.position.y = lerpf(machine_lid.position.y, y, 0.3)
 	if _blade and st.busy() and not st.finished:
 		_blade.rotation.z += _delta * 22.0
