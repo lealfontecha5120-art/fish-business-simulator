@@ -552,9 +552,9 @@ func on_manual_tray_done(station: PlantStation) -> void:
 	Audio.play("done" if packed else "step", -5.0, 0.02, 0.05, 1.0 + 0.08 * station.index)
 	var color: Color = Palette.color("dorado_moneda") if packed else (_station_feel(station)[1] as Color).lerp(Color.WHITE, 0.45)
 	# El "terminado": más alto, más grande y dorado en el borde, distinto de las chispitas de cada golpe.
-	AmbientFx.sparkle_at(self, station.global_position + Vector3(0, 1.3, 0), color, 22 if packed else 18, 2.8)
+	AmbientFx.sparkle_at(self, station.global_position + Vector3(0, 1.3, 0), color, 22 if packed else 18, 2.2)
 	if not packed:
-		AmbientFx.sparkle_at(self, station.global_position + Vector3(0, 1.3, 0), Palette.color("dorado_moneda"), 8, 2.8)
+		AmbientFx.sparkle_at(self, station.global_position + Vector3(0, 1.3, 0), Palette.color("dorado_moneda"), 8, 2.2)
 	if station.line < line_views.size():
 		line_views[station.line].bump_station(station.index, 1.6)
 		# La caja empacada desaparece de la banda: lo que salta es el letrero del cuarto frío, adonde llega.
@@ -594,14 +594,15 @@ func _on_sold(amount: float, boxes: int) -> void:
 	if not is_inside_tree() or amount <= 0.0 or get_tree().paused or GameState.is_delegating():
 		return
 	Audio.play("register", -3.0)
-	var popup := MoneyPopup.spawn(self, truck.global_position + Vector3(0, 3.4, 0), "+" + GameState.format_money(amount),
+	var popup := MoneyPopup.spawn(self, truck.global_position + Vector3(0, 4.6, 0), "+" + GameState.format_money(amount),
 		UIStyle.good(Palette.color("verde_bien")))
 	if popup:
 		# Jurado de sensación (ronda 2): se ve desde lejos (el camión está a varios metros).
-		popup.font_size = roundi(popup.font_size * 2.0)
-		popup.outline_size = roundi(popup.outline_size * 2.0)
+		popup.font_size = roundi(popup.font_size * 3.0)
+		popup.outline_size = roundi(popup.outline_size * 2.5)
 	# Fase 19 (aspecto 3): monedas que brillan sobre el camión al cobrar (antes, sin partícula).
-	AmbientFx.sparkle_at(self, truck.global_position + Vector3(0, 3.3, 0), Palette.color("dorado_moneda"), 30, 3.2)
+	# Las monedas, sobre el techo y debajo de la cifra (encima la tapaban).
+	AmbientFx.sparkle_at(self, truck.global_position + Vector3(0, 3.7, 0), Palette.color("dorado_moneda"), 30, 3.2)
 	if not _first_sale_announced:
 		_first_sale_announced = true
 		Audio.play("fanfare", -6.0)
