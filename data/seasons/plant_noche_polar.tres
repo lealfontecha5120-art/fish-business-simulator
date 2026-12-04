@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SeasonData" format=3]
+
+[ext_resource type="Script" path="res://data/season_data.gd" id="1_season"]
+
+[resource]
+script = ExtResource("1_season")
+id = "plant_noche_polar"
+name_key = "SEASON_POLAR_NIGHT"
+description_key = "SEASON_POLAR_NIGHT_DESC"
+region = "plant"
+cycle_days = 56
+start_day = 33
+duration_days = 8
+priority = 10
+line_price = {
+"trucha": 1.35
+}
+truck_speed = 1.0

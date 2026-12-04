@@ -11,8 +11,9 @@ extends Resource
 @export var remittance_days := 7
 
 @export_group("Las etapas de la empresa (Fase 14)")
-## Precio de cada etapa: 1 = el galpón (viene con la finca), 2 = la nave, 3 = la planta con muelle, 4 = el complejo.
-@export var stage_prices: PackedFloat32Array = [0.0, 20000.0, 120000.0, 600000.0]
+## Precio de cada etapa: 1 = el galpón (viene con la finca), 2 = la nave, 3 = la planta con muelle, 4 = el complejo,
+## 5 = la flota y la acuicultura y 6 = la exportadora (Fase 15).
+@export var stage_prices: PackedFloat32Array = [0.0, 20000.0, 120000.0, 600000.0, 6000000.0, 15000000.0]
 
 @export_group("La banda")
 ## Bandejas que caben en fila antes de cada estación.
@@ -119,6 +120,40 @@ extends Resource
 ## Cada casilla nueva de la libreta paga esta parte del promedio de ventas de un día (con un mínimo).
 @export var notebook_share := 0.05
 @export var notebook_min := 20.0
+
+@export_group("La mayor empresa de Noruega (Fase 15)")
+## La flota (desde la etapa 5): cada barco propio suma esta parte al valor de las cajas de las líneas de pesca (las
+## que no son de cría), en las primeras `boat_quota` cajas del día de cada línea (la cuota, blanda: lo que pasa se
+## vende al precio de siempre). Hasta `boat_max` barcos; cada uno cuesta más que el anterior.
+@export var boat_base := 1500000.0
+@export var boat_growth := 1.8
+@export var boat_max := 4
+@export var boat_bonus := 0.15
+@export var boat_quota := 400
+## Las jaulas del fiordo (desde la etapa 5): cada una suma esta parte al valor de las líneas de cría (trucha y
+## salmón), y con al menos una la subasta nunca les baja el precio.
+@export var cage_base := 500000.0
+@export var cage_growth := 1.6
+@export var cage_max := 4
+@export var cage_bonus := 0.25
+## La exportadora (etapa 6): cada ruta lleva hasta `route_capacity` cajas por día de su línea (más
+## `ship_capacity` por cada barco de carga de más) y las paga más caras.
+@export var route_base := 4000000.0
+@export var route_growth := 1.5
+@export var route_capacity := 200
+@export var ship_base := 2000000.0
+@export var ship_growth := 1.7
+@export var ship_capacity := 100
+@export var ship_max := 5
+## Socios (vender la empresa, desde el complejo): socios = raíz de (ganancia total de la empresa ÷ este número), cada
+## uno +2 % al precio de las cajas; la primera venta da socios de regalo. Al vender se empieza de nuevo en la finca con
+## esta plata.
+@export var partner_divisor := 63000.0
+@export var partner_bonus := 0.02
+@export var partner_first_gift := 2
+@export var restart_money := 2500.0
+## El final: "La mayor empresa de pescado de Noruega" con la exportadora y un día de esta ganancia.
+@export var final_day_profit := 7500000.0
 
 @export_group("Misiones del segundo acto")
 ## El premio es esta parte del promedio de ganancia de los últimos días de la empresa, con un mínimo.

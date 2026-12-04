@@ -23,3 +23,4 @@ product_color = Color(0.95, 0.6, 0.5, 1)
 stage = 3
 byproduct_share = 0.05
 byproduct_key = "BYPRODUCT_SKIN"
+farmed = true

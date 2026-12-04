@@ -255,7 +255,7 @@ func _test_notebook() -> void:
 
 func _test_save_v3() -> void:
 	print("-- Fase 14: partidas versión 3")
-	check(GameState.SAVE_VERSION == 3, "el formato de las partidas es la versión 3")
+	check(GameState.SAVE_VERSION >= 3, "el formato de las partidas es la versión 3 o más nueva")
 	var p := _plant()
 	p.open_line(1)
 	p.stage = 4
@@ -317,7 +317,7 @@ func _close(site: Node) -> void:
 func _test_scene_stages() -> void:
 	print("-- Fase 14: los edificios de la finca")
 	var site := await _open_finca()
-	check(site.stage_buildings.size() == 3 and site.stage_gates.size() == 3 and (site.stage_gates[2] as PlantSpot).visible,
+	check(site.stage_buildings.size() >= 3 and site.stage_gates.size() >= 3 and (site.stage_gates[2] as PlantSpot).visible,
 		"la nave, la planta con muelle y el complejo están, cerrados con su portón")
 	var hidden_ok := true
 	for li in range(2, 8):

@@ -35,14 +35,20 @@ var company_times := {}
 var contracts_done := 0
 ## La caja más cara vendida y el mejor día (para ver que los números no se vuelvan absurdos).
 var best_day := 0.0
+## Fase 15: lo ganado por la empresa (para los socios), cuándo se llegó al final y lo ganado al comprar el complejo.
+var earned := 0.0
+var final_time := -1.0
+var earned_at_complejo := -1.0
 var _today := {}
 var _next_purchase_check := 0.0
 var _machine_cooldown := 0.0
 
 
-func _init(start_money: float, remittance_per_day := 0.0, player_skill := 0.7) -> void:
+func _init(start_money: float, remittance_per_day := 0.0, player_skill := 0.7, start_partners := 0) -> void:
 	balance = GameState.plant_balance
 	plant = Plant.create(balance, GameState.lines_data)
+	# Fase 15: una segunda partida después de vender la empresa empieza con sus socios.
+	plant.partners = start_partners
 	plant.sold.connect(_on_sold)
 	plant.byproducts_sold.connect(func(v: float) -> void:
 		money += v
@@ -71,6 +77,8 @@ func _run_day(step: float) -> void:
 	_today = {"day": day, "sales": 0.0, "wages": 0.0, "spent": 0.0, "boxes": 0}
 	# El día del juego (la finca llega hacia el día 55): la subasta, el pedido y la inspección salen de él.
 	plant.start_day(day + 55)
+	# Fase 15: las temporadas de la planta, como en el juego.
+	plant.season = GameState.plant_season_effects(day + 55)
 	var wages := plant.daily_wages()
 	money -= wages
 	_today["wages"] = wages
@@ -89,7 +97,12 @@ func _run_day(step: float) -> void:
 	plant.inspection_result()
 	money += remittance
 	_today["money"] = money
-	best_day = maxf(best_day, float(_today["sales"]) - float(_today["wages"]))
+	var profit := float(_today["sales"]) - float(_today["wages"])
+	best_day = maxf(best_day, profit)
+	if profit > 0.0:
+		earned += profit
+	if final_time < 0.0 and plant.stage >= balance.stage_prices.size() and profit >= balance.final_day_profit:
+		final_time = time
 	days.append(_today.duplicate())
 
 
@@ -144,6 +157,8 @@ func _shop() -> void:
 			"stage":
 				plant.buy_stage()
 				stage_times[plant.stage] = time
+				if plant.stage == 4:
+					earned_at_complejo = earned
 			"company":
 				plant.apply_company(choice["what"])
 				if not company_times.has(choice["what"]):
@@ -197,7 +212,11 @@ func _best_purchase() -> Dictionary:
 		trucks_short = trucks_short or (plant.lines[li].open and (plant.cold_full(li) or plant.lines[li].cold_full_seconds > 10.0))
 	if trucks_short and plant.company_problem("forklift") == "":
 		options.append({"kind": "company", "what": "forklift", "cost": plant.company_cost("forklift"), "label": "surtidor"})
-	for what in ["brand", "packing", "automation", "cold"]:
+	var company: Array[String] = ["brand", "packing", "automation", "cold", "boat", "cage"]
+	for r: Dictionary in Plant.ROUTES:
+		company.append("route:" + str(r["id"]))
+		company.append("ship:" + str(r["id"]))
+	for what in company:
 		if plant.company_problem(what) == "":
 			options.append({"kind": "company", "what": what, "cost": plant.company_cost(what), "label": what})
 	options.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["cost"]) < float(b["cost"]))
@@ -205,7 +224,9 @@ func _best_purchase() -> Dictionary:
 	var goal := plant.lines[door].data.door_cost() if door >= 0 else (plant.stage_price(next_stage) if next_stage > 0 else -1.0)
 	if goal > 0.0 and not options.is_empty():
 		var missing := goal - money
-		if float(options[0]["cost"]) > missing:
+		# Fase 15: para la flota y la exportadora (muy caras) ahorra de verdad: solo compras chicas mientras junta.
+		var limit := missing * (0.2 if next_stage >= 5 else 1.0)
+		if float(options[0]["cost"]) > limit:
 			return {}
 	return options[0] if not options.is_empty() else {}
 

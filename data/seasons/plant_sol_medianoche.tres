@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SeasonData" format=3]
+
+[ext_resource type="Script" path="res://data/season_data.gd" id="1_season"]
+
+[resource]
+script = ExtResource("1_season")
+id = "plant_sol_medianoche"
+name_key = "SEASON_MIDNIGHT_SUN"
+description_key = "SEASON_MIDNIGHT_SUN_DESC"
+region = "plant"
+cycle_days = 56
+start_day = 5
+duration_days = 8
+priority = 10
+line_price = {}
+truck_speed = 1.3

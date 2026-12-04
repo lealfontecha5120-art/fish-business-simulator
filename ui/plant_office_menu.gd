@@ -87,6 +87,8 @@ func refresh() -> void:
 		_body.add_child(m)
 	if p.stage >= 2:
 		_company_section(p)
+	if p.stage >= 5 or p.partners > 0:
+		_fleet_section(p)
 	_speed_section()
 	var notebook := _button(tr("OFFICE_NOTEBOOK") + " (%d/%d)" % [p.notebook.size(), p.notebook_total()], true, true)
 	notebook.name = "Notebook"
@@ -155,6 +157,52 @@ func _company_section(p: Plant) -> void:
 		var text := tr("BOARD_BUY") % GameState.format_money(cost)
 		var b := _button(text, GameState.can_afford(cost), true, cost)
 		b.name = "Company_" + what
+		b.pressed.connect(_on_company.bind(what))
+		row.add_child(b)
+
+
+## Fase 15: la flota y la exportadora (barcos, jaulas, rutas y barcos de carga), los socios y la meta final.
+func _fleet_section(p: Plant) -> void:
+	_section("OFFICE_FLEET")
+	var bal := p.balance
+	if p.partners > 0:
+		_row(tr("OFFICE_PARTNERS") % [p.partners, roundi(bal.partner_bonus * 100.0 * p.partners)])
+	if p.stage >= 6:
+		if bool(GameState.company.get("final", false)):
+			var done := _row(tr("OFFICE_FINAL_DONE"))
+			done.get_child(0).modulate = UIStyle.COLOR_HIGHLIGHT
+		else:
+			_row(tr("OFFICE_FINAL_GOAL") % [GameState.format_money(bal.final_day_profit),
+				GameState.format_money(float(GameState.lifetime.get("best_company_day", 0.0)))])
+	if p.stage < 5:
+		return
+	var items: Array[Array] = []
+	items.append(["boat", tr("OFFICE_BOATS") % [p.boats, bal.boat_max, roundi(bal.boat_bonus * 100.0), bal.boat_quota]])
+	items.append(["cage", tr("OFFICE_CAGES") % [p.cages, bal.cage_max, roundi(bal.cage_bonus * 100.0)]])
+	if p.stage >= 6:
+		for r: Dictionary in Plant.ROUTES:
+			var li := p.line_index(str(r["line"]))
+			var line_name := tr(p.lines[li].data.name_key) if li >= 0 else str(r["line"])
+			var mult := ("%.1f" % float(r["mult"])).replace(".", "," if TranslationServer.get_locale().begins_with("es") else ".")
+			var cap := maxi(p.route_capacity(r["id"]), bal.route_capacity)
+			if float(r["min_fresh"]) > 0.0:
+				items.append(["route:" + str(r["id"]), tr("OFFICE_ROUTE_FRESH") % [tr(r["name_key"]), line_name, int(r["min_fresh"]), mult, cap]])
+			else:
+				items.append(["route:" + str(r["id"]), tr("OFFICE_ROUTE") % [tr(r["name_key"]), line_name, mult, cap]])
+			if p.routes.has(r["id"]):
+				items.append(["ship:" + str(r["id"]), tr("OFFICE_SHIP") % [tr(r["name_key"]), bal.ship_capacity]])
+	for item in items:
+		var what: String = item[0]
+		var row := _row(item[1])
+		var problem := p.company_problem(what)
+		if problem != "":
+			var l := make_label(tr(problem), 300, false)
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			row.add_child(l)
+			continue
+		var cost := p.company_cost(what)
+		var b := _button(tr("BOARD_BUY") % GameState.format_money(cost), GameState.can_afford(cost), true, cost)
+		b.name = "Company_" + what.replace(":", "_")
 		b.pressed.connect(_on_company.bind(what))
 		row.add_child(b)
 

@@ -301,6 +301,8 @@ static func migrate(data: Dictionary) -> Dictionary:
 		data["company"] = {}
 	# La versión 3 (Fase 14) agrega campos a la planta; lo que no está queda como en una planta de la Fase 13
 	# (Plant.from_dict lo completa).
+	# La versión 4 (Fase 15) agrega a la planta la flota, las jaulas, las rutas, los socios y la temporada, y a la
+	# empresa el final y las ventas: lo que no está queda en cero (como en una empresa de la Fase 14).
 	if version < GameState.SAVE_VERSION:
 		data["version"] = GameState.SAVE_VERSION
 	return data

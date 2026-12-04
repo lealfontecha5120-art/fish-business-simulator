@@ -37,6 +37,8 @@ extends Resource
 ## piel, harina), que se vende solo cada noche. 0 = sin subproducto.
 @export var byproduct_share := 0.0
 @export var byproduct_key := ""
+## Fase 15: una especie de cría (trucha y salmón: las jaulas del fiordo); las demás son de pesca (los barcos).
+@export var farmed := false
 
 
 func station_count() -> int:

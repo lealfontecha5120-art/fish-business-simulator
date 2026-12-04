@@ -48,7 +48,7 @@ const SHOP_CHOICE_PREFIX := "shop:"
 ## partidas de la versión 1 cargan como primer acto sin perder nada (D-280). La 3 (Fase 14) agrega a la planta las
 ## etapas, el tanque de subproductos, el personal, la marca, el laboratorio, el sello y la libreta (lo que falta en
 ## una partida de la versión 2 queda como en una planta de la Fase 13).
-const SAVE_VERSION := 3
+const SAVE_VERSION := 4
 ## El segundo acto (Fase 13): la finca en Noruega con su planta. Es el lugar de todos los días del acto 2.
 const PLANT_ID := "finca"
 const PLANT_MODE := "plant"
@@ -286,6 +286,8 @@ func start_day() -> void:
 		# La finca (acto 2): sin eventos de la calle; los operarios cobran en la mañana, como los empleados.
 		street_events = []
 		plant.start_day(day)
+		# Fase 15: la temporada de hoy en la planta (qué línea paga más, camiones más rápidos).
+		plant.season = plant_season_effects()
 		var wages := plant.daily_wages()
 		if wages > 0.0:
 			_charge(wages, "wages")
@@ -327,6 +329,7 @@ func end_day() -> void:
 		var remittance := total_remittance()
 		if remittance > 0.0:
 			earn(remittance, "remittance")
+		_track_company_day()
 	_merge_day_into_lifetime()
 	check_goals()
 	var summary := get_summary()
@@ -483,7 +486,12 @@ func get_summary() -> Dictionary:
 func plant_day_summary() -> Dictionary:
 	var result := {"lines": [], "trips": plant.today_trips, "remittance": stats.get("remittance", 0.0),
 		"byproducts": plant.today_byproducts, "grades": plant.today_grades.duplicate(), "contract": plant.contract.duplicate(),
-		"inspection": stats.get("plant_inspection", ""), "seal_days": plant.seal_days}
+		"inspection": stats.get("plant_inspection", ""), "seal_days": plant.seal_days,
+		# Fase 15: lo exportado, las cajas con el premio de la flota y la temporada de hoy.
+		"exported": plant.today_export.values().reduce(func(a: int, b: Variant) -> int: return a + int(b), 0),
+		"exported_sales": snappedf(plant.today_exported_sales, 0.01),
+		"fleet_boxes": plant.today_quota.values().reduce(func(a: int, b: Variant) -> int: return a + int(b), 0),
+		"season": str(plant.season.get("id", ""))}
 	for li in plant.lines.size():
 		var line := plant.lines[li]
 		if not line.open:
@@ -1209,11 +1217,10 @@ func region_of_choice(choice: String) -> String:
 
 ## La temporada de ese día (hoy si no se dice) en la región (la de hoy si no se dice).
 func active_season(for_day := -1, in_region := "") -> SeasonData:
-	# En la finca no hay temporadas de la calle (revisión ronda 1: el skrei salía en la barra y en el resumen).
-	if in_region == "" and is_plant():
-		return null
+	# En la finca no hay temporadas de la calle (revisión ronda 1 de la Fase 13: el skrei salía en la barra y en el
+	# resumen); desde la Fase 15 tiene las suyas (la región "plant": la gamba, el cangrejo, el sol de medianoche...).
 	var d := day if for_day < 0 else for_day
-	var region := in_region if in_region != "" else current_region()
+	var region := in_region if in_region != "" else ("plant" if is_plant() else current_region())
 	for s in seasons:
 		if s.region == region and s.is_active_on(d):
 			return s
@@ -1809,6 +1816,12 @@ func buy_company(what: String) -> bool:
 		lifetime["plant_manager"] = 1
 	elif what == "forklift":
 		lifetime["plant_forklift"] = 1
+	elif what == "boat":
+		lifetime["plant_boats"] = maxi(int(lifetime.get("plant_boats", 0)), plant.boats)
+	elif what == "cage":
+		lifetime["plant_cages"] = maxi(int(lifetime.get("plant_cages", 0)), plant.cages)
+	elif what.begins_with("route:"):
+		lifetime["plant_routes"] = maxi(int(lifetime.get("plant_routes", 0)), plant.routes.size())
 	_plant_bought()
 	return true
 
@@ -1842,12 +1855,83 @@ func delegate_day() -> Dictionary:
 	time_minutes = balance.day_end_hour * 60.0
 	day_running = false
 	stats["delegated"] = true
+	_track_company_day()
 	_merge_day_into_lifetime()
 	var summary := get_summary()
 	record_history(summary)
 	_update_records(summary)
 	check_goals()
 	return {"sales": sales, "paid": paid, "boxes": int(stats.get("boxes_sold", 0)) - boxes_before}
+
+
+## Fase 15: la temporada de la planta de ese día ({} si no hay): {"id", "lines": {id de la línea: ×}, "trucks": ×}.
+func plant_season_effects(for_day := -1) -> Dictionary:
+	var s := active_season(for_day, "plant")
+	if s == null:
+		return {}
+	return {"id": s.id, "lines": s.line_price.duplicate(), "trucks": s.truck_speed}
+
+
+## Fase 15: la ganancia del día de la empresa (lo que pagaron los camiones y el tanque menos los sueldos) suma para
+## los socios; y con la exportadora, un día de `final_day_profit` es el final: "La mayor empresa de pescado de
+## Noruega" (la escena de cierre sale una sola vez, en el resumen de esa noche; después se sigue jugando).
+func _track_company_day() -> void:
+	var day_profit := float(stats.get("plant_sales", 0.0)) + float(stats.get("plant_byproducts", 0.0)) - float(stats.get("wages", 0.0))
+	stats["company_profit"] = snappedf(day_profit, 0.01)
+	lifetime["best_company_day"] = maxf(float(lifetime.get("best_company_day", 0.0)), snappedf(day_profit, 0.01))
+	if day_profit > 0.0:
+		lifetime["company_earned"] = snappedf(float(lifetime.get("company_earned", 0.0)) + day_profit, 0.01)
+	if not bool(company.get("final", false)) and plant.stage >= plant_balance.stage_prices.size() \
+			and day_profit >= plant_balance.final_day_profit:
+		company["final"] = true
+		company["final_pending"] = true
+		lifetime["final_reached"] = 1
+
+
+## Fase 15: los socios que tendría al vender la empresa hoy (D-274): la raíz de la ganancia total de la empresa ÷ el
+## divisor (nunca menos de los que ya tiene), más los de regalo la primera vez.
+func partners_if_sold() -> int:
+	if not is_plant():
+		return 0
+	var total := maxf(float(lifetime.get("company_earned", 0.0)), 0.0)
+	var by_profit := int(floor(sqrt(total / maxf(plant_balance.partner_divisor, 1.0))))
+	var gift := plant_balance.partner_first_gift if int(lifetime.get("company_sold", 0)) == 0 else 0
+	return maxi(plant.partners, by_profit) + gift
+
+
+## "" si se puede vender la empresa (desde el complejo, de noche); si no, la clave del motivo.
+func sell_company_problem() -> String:
+	if not is_plant():
+		return "PLANT_LINE_CLOSED"
+	if plant.stage < 4:
+		return "PLANT_NEEDS_STAGE_4"
+	if day_running:
+		return "SELL_COMPANY_AT_NIGHT"
+	return ""
+
+
+## Fase 15: vende la empresa. Se vuelve a empezar en la finca (el galpón con la línea 1, sin mejoras ni operarios) con
+## los socios nuevos; se conservan los logros, los récords, el libro de cuentas, la libreta, las misiones y las
+## pescaderías de Colombia; la plata vuelve a `restart_money`. Devuelve los socios (o -1 si no se pudo).
+func sell_company() -> int:
+	if sell_company_problem() != "":
+		return -1
+	var new_partners := partners_if_sold()
+	var notebook: Dictionary = plant.notebook.duplicate()
+	var fresh := Plant.create(plant_balance, lines_data)
+	fresh.partners = new_partners
+	for key: String in notebook:
+		fresh.notebook[key] = true
+	_set_plant(fresh)
+	money = plant_balance.restart_money
+	money_changed.emit(money)
+	lifetime["company_sold"] = int(lifetime.get("company_sold", 0)) + 1
+	lifetime["partners"] = new_partners
+	company["sold_times"] = int(company.get("sold_times", 0)) + 1
+	company["sold_day"] = day
+	plant_changed.emit()
+	check_goals()
+	return new_partners
 
 
 ## Abre la puerta de la línea siguiente (las puertas van en orden).
@@ -1872,7 +1956,8 @@ func company_save_dict() -> Dictionary:
 	if not is_plant():
 		return {}
 	return {"shops": (company.get("shops", {}) as Dictionary).duplicate(), "moved_day": company.get("moved_day", day),
-		"plant": plant.to_dict()}
+		"plant": plant.to_dict(), "final": bool(company.get("final", false)), "final_pending": bool(company.get("final_pending", false)),
+		"sold_times": int(company.get("sold_times", 0))}
 
 
 func _read_company(data: Dictionary) -> void:
@@ -1884,7 +1969,10 @@ func _read_company(data: Dictionary) -> void:
 			var l := get_local(str(id))
 			if l and l.kind == "shop" and owns_local(l.id):
 				shops[l.id] = clampf(_num((saved_shops as Dictionary)[id], 0.0), 0.0, 1.0e6)
-	company = {"shops": shops, "moved_day": clampi(int(_num(data.get("moved_day"), day)), 1, day)}
+	company = {"shops": shops, "moved_day": clampi(int(_num(data.get("moved_day"), day)), 1, day),
+		# Fase 15: el final (si ya se llegó y si falta mostrar su escena) y cuántas veces se vendió la empresa.
+		"final": data.get("final") == true, "final_pending": data.get("final_pending") == true,
+		"sold_times": clampi(int(_num(data.get("sold_times"), 0.0)), 0, 100000)}
 	var saved_plant: Variant = data.get("plant", {})
 	_set_plant(Plant.from_dict(saved_plant if saved_plant is Dictionary else {}, plant_balance, lines_data))
 	_go_to_plant()

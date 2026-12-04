@@ -16,6 +16,13 @@ var stage_buildings := {}
 var stage_gates := {}
 ## Fase 14: si esta escena cambió la velocidad del juego (×2 o ×3, desde la oficina).
 var _speed_applied := false
+## La planta con la que se armó la escena (Fase 15: al vender la empresa hay otra y la finca se vuelve a armar).
+var _built_for: Plant
+## Fase 15: los barcos, las jaulas y el barco de carga en el fiordo (se rehacen cuando cambia cuántos hay) y los
+## letreros del muelle y de la exportadora (abren la oficina, donde se compran).
+var fleet_root: Node3D
+var _fleet_counts := Vector3i(-1, -1, -1)
+var fleet_spots: Array[PlantSpot] = []
 ## Fase 14: la vista desde arriba (B en la finca) y su cámara.
 var top_camera: Camera3D
 var top_view := false
@@ -60,9 +67,14 @@ func _ready() -> void:
 		view.board.use_func = open_board.bind(li)
 		view.cold_spot.text_func = _cold_text.bind(li)
 		line_views.append(view)
-	for st in [2, 3, 4]:
+	for st in [2, 3, 4, 5, 6]:
 		stage_buildings[st] = FincaBuilder.stage_building(self, st)
 		stage_gates[st] = _build_gate(st)
+	fleet_root = Node3D.new()
+	fleet_root.name = "Fleet"
+	add_child(fleet_root)
+	for st in [5, 6]:
+		fleet_spots.append(_build_fleet_spot(st))
 	_on_plant_changed()
 	_build_truck()
 	var gauge_layer := CanvasLayer.new()
@@ -73,6 +85,11 @@ func _ready() -> void:
 	super._ready()
 	GameState.plant_changed.connect(_on_plant_changed)
 	_connect_plant()
+	_built_for = GameState.plant
+	# Fase 15: vender la empresa y la escena del final guardan la partida enseguida (como comprar la finca).
+	var summary: DaySummary = menus["summary"]
+	(menus["sell"] as SellCompanyMenu).save_now = func() -> void: summary.day_saved = _save_finished_day()
+	(menus["ending"] as EndingMenu).save_now = func() -> void: summary.day_saved = _save_finished_day()
 
 
 ## En la finca no hay mapa de la ciudad: no se viaja ni se compran locales en Colombia (revisión ronda 2).
@@ -99,12 +116,13 @@ func _claim_location() -> void:
 
 
 func is_current_location() -> bool:
-	return GameState.is_plant()
+	# Fase 15: si se vendió la empresa, la finca se vuelve a armar (la planta es otra).
+	return GameState.is_plant() and (_built_for == null or GameState.plant == _built_for)
 
 
 func _create_menus() -> Dictionary:
 	return {"board": PlantBoardMenu.new(), "office": PlantOfficeMenu.new(), "door": PlantDoorMenu.new(),
-		"stage": PlantStageMenu.new(), "notebook": PlantNotebookMenu.new()}
+		"stage": PlantStageMenu.new(), "notebook": PlantNotebookMenu.new(), "sell": SellCompanyMenu.new(), "ending": EndingMenu.new()}
 
 
 func _connect_plant() -> void:
@@ -230,6 +248,12 @@ func _on_plant_changed() -> void:
 		var bought: bool = stage >= st
 		gate.visible = not bought
 		gate.collision_layer = 0 if bought else (PlantLineView.LAYER_WORLD | PlantLineView.LAYER_USABLE)
+	# Fase 15: los letreros del muelle y de la exportadora se usan cuando su etapa está comprada.
+	for i in fleet_spots.size():
+		var on := stage >= 5 + i
+		fleet_spots[i].visible = on
+		fleet_spots[i].collision_layer = PlantLineView.LAYER_USABLE if on else 0
+	_update_fleet()
 	for view in line_views:
 		# Las líneas de una etapa que todavía no se compró no se ven (solo su edificio cerrado).
 		view.visible = view.data.stage <= stage
@@ -239,6 +263,63 @@ func _on_plant_changed() -> void:
 		if view.door:
 			view.door.text_func = _door_text.bind(view.line)
 			view.door.use_func = open_door.bind(view.line)
+
+
+## Fase 15: los barcos, las jaulas y el barco de carga, según lo comprado.
+func _update_fleet() -> void:
+	var p := GameState.plant
+	if p == null or fleet_root == null:
+		return
+	var counts := Vector3i(p.boats, p.cages, 1 if not p.routes.is_empty() else 0)
+	if counts == _fleet_counts:
+		return
+	_fleet_counts = counts
+	for child in fleet_root.get_children():
+		fleet_root.remove_child(child)
+		child.queue_free()
+	var boat_spots := [Vector3(-21, 0, -61), Vector3(-13, 0, -61), Vector3(-21, 0, -69), Vector3(-13, 0, -69)]
+	for i in mini(p.boats, boat_spots.size()):
+		FincaBuilder.boat(fleet_root, i).position = boat_spots[i]
+	var cage_spots := [Vector3(-44, 0, -64), Vector3(-35, 0, -64), Vector3(-44, 0, -74), Vector3(-35, 0, -74)]
+	for i in mini(p.cages, cage_spots.size()):
+		FincaBuilder.cage(fleet_root, i).position = cage_spots[i]
+	if counts.z > 0:
+		var ship := FincaBuilder.cargo_ship(fleet_root)
+		ship.position = Vector3(2, 0, -63)
+		ship.rotation.y = PI * 0.5
+	for n in fleet_root.find_children("*", "GeometryInstance3D", true, false):
+		(n as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## Fase 15: el letrero del muelle (la flota) o de la exportadora: dice qué se compra ahí y abre la oficina.
+func _build_fleet_spot(st: int) -> PlantSpot:
+	var r: Rect2 = FincaBuilder.STAGE_RECTS[st]
+	var spot := PlantSpot.new()
+	spot.name = "FleetSpot%d" % st
+	spot.kind = "office"
+	spot.position = Vector3(r.get_center().x - 3.0, 0, r.end.y - 1.0) if st == 5 else Vector3(r.get_center().x, 0, r.position.y + 2.0)
+	spot.collision_layer = PlantLineView.LAYER_USABLE
+	spot.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.6, 2.2, 0.4)
+	shape.shape = box
+	shape.position = Vector3(0, 1.1, 0)
+	spot.add_child(shape)
+	var mb := MeshBuilder.new()
+	mb.add_box(Vector3(1.6, 1.0, 0.1), Vector3(0, 1.6, 0), Palette.color("azul_noche"))
+	mb.add_box(Vector3(0.1, 1.2, 0.1), Vector3(0, 0.6, 0), Palette.color("hierro"))
+	mb.commit_to(spot, "Model")
+	var label := Label3D.new()
+	label.name = "Label"
+	label.text = "STAGE_FLOTA" if st == 5 else "STAGE_EXPORT"
+	label.position = Vector3(0, 1.6, 0.08)
+	ArtText.apply(label, ArtText.Size.BUBBLE, 1.4)
+	spot.add_child(label)
+	add_child(spot)
+	spot.text_func = func() -> String: return tr("PLANT_PROMPT_FLEET")
+	spot.use_func = func() -> void: open_menu("office")
+	return spot
 
 
 ## Fase 14: el portón de un edificio que todavía no se compró, con su nombre y su precio.
@@ -461,7 +542,9 @@ func _objective() -> Dictionary:
 	if door < 0 and next_stage > 0 and stage_gates.has(next_stage):
 		var stage_name := FincaBuilder.stage_name(next_stage, true)
 		if GameState.can_afford(p.stage_price(next_stage)):
-			return {"text": tr("OBJ_PLANT_STAGE") % [stage_name, GameState.format_money(p.stage_price(next_stage))], "target": stage_gates[next_stage]}
+			# Las etapas 5 y 6 no traen líneas nuevas (Fase 15).
+			var key := "OBJ_PLANT_STAGE" if next_stage <= 4 else "OBJ_PLANT_STAGE_NEXT"
+			return {"text": tr(key) % [stage_name, GameState.format_money(p.stage_price(next_stage))], "target": stage_gates[next_stage]}
 		return {"text": tr("OBJ_PLANT_SAVE_STAGE") % [GameState.format_money(p.stage_price(next_stage)), stage_name], "target": null}
 	if door >= 0:
 		var data: LineData = p.lines[door].data

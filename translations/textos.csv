@@ -1437,3 +1437,67 @@ PERF_PLACE_FINCA,La finca con las ocho líneas,The farm with all eight lines
 OFFICE_MANAGER_HIRED,Ya trabaja con usted,Already working for you
 MISSION_PLANT_SEAL,Ojo de pescador,A fisherman's eye
 MISSION_PLANT_SEAL_DESC,Pase una inspección con la frescura alta y gane el sello de calidad,Pass an inspection with high freshness and earn the quality seal
+SEASON_MIDNIGHT_SUN,Sol de medianoche,Midnight sun
+SEASON_MIDNIGHT_SUN_DESC,Días largos: los camiones van y vuelven un 30 % más rápido.,Long days: trucks come and go 30% faster.
+SEASON_PLANT_SKREI,Temporada del skrei,Skrei season
+SEASON_PLANT_SKREI_DESC,Llega el bacalao de Lofoten: las cajas de bacalao pagan un 30 % más.,The Lofoten cod arrives: cod boxes pay 30% more.
+SEASON_SHRIMP,Temporada de la gamba,Shrimp season
+SEASON_SHRIMP_DESC,La gamba nórdica está en su mejor momento: sus cajas pagan un 30 % más.,Northern shrimp is at its best: its boxes pay 30% more.
+SEASON_POLAR_NIGHT,Noche polar,Polar night
+SEASON_POLAR_NIGHT_DESC,Poca luz y auroras: se piden más ahumados y la trucha ahumada paga un 35 % más.,Little light and auroras: smoked fish is in demand and smoked trout pays 35% more.
+SEASON_KING_CRAB,Temporada del cangrejo real,King crab season
+SEASON_KING_CRAB_DESC,Se abre la pesca del cangrejo real: sus cajas pagan un 30 % más.,King crab fishing opens: its boxes pay 30% more.
+STAGE_FLOTA,La flota y la acuicultura,The fleet and fish farm
+STAGE_EXPORT,La exportadora,The export house
+STAGE_TEXT_5,"Un muelle en el fiordo para barcos propios y jaulas de salmón. Cada barco paga más las cajas de las seis líneas de pesca (hasta la cuota de cada línea por día; lo que pasa se vende al precio de siempre) y cada jaula sube el valor de la trucha y el salmón, que ya no bajan en la subasta.","A quay on the fjord for your own boats and salmon pens. Each boat pays more for boxes from the six fishing lines (up to each line's daily quota; anything over sells at the usual price) and each pen raises the value of trout and salmon, which no longer drop at the auction."
+STAGE_TEXT_6,"La exportadora: barcos de carga a Japón (salmón de calidad sushi, muy fresco), a España (bacalao) y a Estados Unidos (cangrejo real), que pagan más por las cajas de su línea hasta lo que lleva cada ruta por día. Con ella se puede llegar al final: la mayor empresa de pescado de Noruega.","The export house: cargo ships to Japan (sushi-grade salmon, very fresh), Spain (cod) and the United States (king crab), which pay more for their line's boxes up to what each route carries per day. With it you can reach the ending: the biggest fish company in Norway."
+PLANT_NEEDS_STAGE_5,Primero compre la flota y la acuicultura,Buy the fleet and fish farm first
+PLANT_NEEDS_STAGE_6,Primero compre la exportadora,Buy the export house first
+PLANT_ROUTE_OPEN,Ruta abierta,Route open
+PLANT_ROUTE_FIRST,Primero abra la ruta,Open the route first
+SELL_COMPANY_AT_NIGHT,"La empresa se vende de noche, desde el resumen del día","The company is sold at night, from the day summary"
+ROUTE_JAPAN,Ruta a Japón,Route to Japan
+ROUTE_SPAIN,Ruta a España,Route to Spain
+ROUTE_USA,Ruta a Estados Unidos,Route to the United States
+OFFICE_FLEET,La flota y la exportadora,Fleet and exports
+OFFICE_BOATS,"Barcos propios: %d de %d (+%d %% a las cajas de pesca, hasta %d por línea al día)","Own boats: %d of %d (+%d%% on fishing boxes, up to %d per line a day)"
+OFFICE_CAGES,Jaulas del fiordo: %d de %d (+%d %% a la trucha y el salmón),Fjord pens: %d of %d (+%d%% on trout and salmon)
+OFFICE_ROUTE,"%s: %s ×%s, hasta %d cajas por día","%s: %s ×%s, up to %d boxes a day"
+OFFICE_ROUTE_FRESH,"%s: %s con frescura %d o más ×%s, hasta %d cajas por día","%s: %s with freshness %d or more ×%s, up to %d boxes a day"
+OFFICE_SHIP,Barco de carga para %s: +%d cajas por día,Cargo ship for %s: +%d boxes a day
+OFFICE_PARTNERS,Socios: %d (+%d %% al precio de cada caja),Partners: %d (+%d%% on every box's price)
+OFFICE_FINAL_GOAL,Meta final: un día con %s de ganancia (el mejor hasta hoy: %s),Final goal: a day with %s profit (best so far: %s)
+OFFICE_FINAL_DONE,¡La mayor empresa de pescado de Noruega!,The biggest fish company in Norway!
+BOARD_BUY_ONE,Comprar · %s,Buy · %s
+SUMMARY_EXPORTED,Exportado hoy: %d cajas (%s),Exported today: %d boxes (%s)
+SUMMARY_FLEET,Cajas con el premio de la flota: %d,Boxes with the fleet bonus: %d
+SUMMARY_SEASON,Temporada: %s. %s,Season: %s. %s
+SUMMARY_SELL_COMPANY,Vender la empresa (%d socios),Sell the company (%d partners)
+SUMMARY_SOLD,"Mañana empieza de nuevo en la finca, con %d socios (+%d %% a cada caja).","Tomorrow you start over at the farm, with %d partners (+%d%% on every box)."
+SELL_TITLE,Vender la empresa,Sell the company
+SELL_TEXT,"Vende la empresa a sus socios y vuelve a empezar en la finca: el galpón con la línea de la caballa, sin mejoras ni operarios y con %s. Se queda con sus logros, sus récords, el libro de cuentas, la libreta y sus pescaderías de Colombia.","You sell the company to your partners and start over at the farm: the shed with the mackerel line, with no upgrades or workers and %s. You keep your achievements, records, account book, notebook and your shops in Colombia."
+SELL_PARTNERS,"Tendría %d socios (hoy tiene %d): cada uno sube un %d %% el precio de cada caja, para siempre.","You would have %d partners (you have %d now): each raises every box's price by %d%%, forever."
+SELL_HOW,Los socios salen de todo lo que ganó la empresa: para tener el doble hay que ganar cuatro veces más. La primera vez llegan %d de regalo.,"Partners come from everything the company has earned: to double them you must earn four times as much. The first time, %d join as a gift."
+SELL_NO_GAIN,Todavía no suma socios nuevos: gane más con la empresa antes de venderla.,It wouldn't add new partners yet: earn more with the company before selling it.
+SELL_BUY,Vender · %d socios,Sell · %d partners
+SELL_CONFIRM,¿Está seguro? Pulse otra vez para vender la empresa y empezar de nuevo.,Are you sure? Press again to sell the company and start over.
+SELL_SURE,"Sí, vender · %d socios","Yes, sell · %d partners"
+ENDING_TITLE,La mayor empresa de pescado de Noruega,The biggest fish company in Norway
+ENDING_TEXT,"Empezó con una carretilla en Bucaramanga y hoy su empresa es la más grande de Noruega: %d días de trabajo, %s cajas vendidas en la finca y %s ganados con la empresa.","You started with a cart in Bucaramanga and today your company is the biggest in Norway: %d days of work, %s boxes sold at the farm and %s earned with the company."
+ENDING_INFINITE,"Puede seguir jugando todo lo que quiera, o vender la empresa a sus socios y empezar de nuevo en la finca, más rápido.","You can keep playing as long as you like, or sell the company to your partners and start over at the farm, faster."
+ENDING_THANKS,¡Gracias por jugar!,Thank you for playing!
+ENDING_CONTINUE,Seguir jugando,Keep playing
+MISSION_PLANT_FLEET,La flota propia,Your own fleet
+MISSION_PLANT_FLEET_DESC,Compre la flota y la acuicultura,Buy the fleet and fish farm
+MISSION_PLANT_EXPORT,Mercados lejanos,Faraway markets
+MISSION_PLANT_EXPORT_DESC,Compre la exportadora,Buy the export house
+MISSION_PLANT_ROUTES,Al mundo entero,To the whole world
+MISSION_PLANT_ROUTES_DESC,Abra las tres rutas de exportación,Open all three export routes
+MISSION_PLANT_FINAL,La mayor empresa de Noruega,The biggest company in Norway
+MISSION_PLANT_FINAL_DESC,"Con la exportadora, llegue a la meta final de ganancia de un día (está en la oficina)","With the export house, reach the final one-day profit goal (shown at the office)"
+ACH_FINAL,La mayor empresa de Noruega,The biggest company in Norway
+ACH_FINAL_DESC,Llegue al final del segundo acto.,Reach the end of the second act.
+ACH_PARTNERS,Socios,Partners
+ACH_PARTNERS_DESC,Venda la empresa por primera vez.,Sell the company for the first time.
+PLANT_PROMPT_FLEET,"{interact}: comprar barcos, jaulas y rutas (en la oficina)","{interact}: buy boats, pens and routes (at the office)"
+OBJ_PLANT_STAGE_NEXT,Compre %s en su portón (%s),Buy %s at its gate (%s)

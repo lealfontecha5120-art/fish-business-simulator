@@ -36,6 +36,10 @@ extends Resource
 @export var decor := ""
 ## Colores de los banderines (se repiten en orden).
 @export var decor_colors: Array[Color] = []
+## Fase 15 (las temporadas de la planta, región "plant"): cuánto más paga cada línea (id de la línea → ×) y cuánto
+## más rápido van los camiones.
+@export var line_price := {}
+@export var truck_speed := 1.0
 
 
 ## ¿Está activa ese día?

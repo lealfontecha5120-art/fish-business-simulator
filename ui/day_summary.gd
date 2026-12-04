@@ -273,6 +273,16 @@ func _show_plant_summary(s: Dictionary) -> void:
 			lines.append(tr("SUMMARY_PLANT_INSPECTION_FAIL"))
 	if float(s.get("notebook_rewards", 0.0)) > 0.0:
 		lines.append(tr("SUMMARY_PLANT_NOTEBOOK") % _money(float(s["notebook_rewards"])))
+	# Fase 15: la flota, lo exportado y la temporada.
+	if int(plant.get("fleet_boxes", 0)) > 0:
+		lines.append(tr("SUMMARY_FLEET") % int(plant["fleet_boxes"]))
+	if int(plant.get("exported", 0)) > 0:
+		lines.append(tr("SUMMARY_EXPORTED") % [int(plant["exported"]), _money(float(plant.get("exported_sales", 0.0)))])
+	var season_id := str(plant.get("season", ""))
+	if season_id != "":
+		for season in GameState.seasons:
+			if season.id == season_id:
+				lines.append(tr("SUMMARY_SEASON") % [tr(season.name_key), tr(season.description_key)])
 	if float(s.get("remittance", 0.0)) > 0.0:
 		lines.append(tr("SUMMARY_PLANT_REMITTANCE") % _money(s["remittance"]))
 	if s.get("mission_rewards", 0.0) > 0.0:
@@ -293,6 +303,9 @@ func _show_plant_summary(s: Dictionary) -> void:
 	_body.text = "\n".join(lines)
 	_refresh_plan()
 	open()
+	# Fase 15: la noche en que se llega al final, la escena de cierre (una sola vez).
+	if bool(GameState.company.get("final_pending", false)):
+		(func() -> void: get_tree().call_group("menu_host", "open_menu", "ending")).call_deferred()
 
 
 ## La próxima misión en el plan de mañana: qué hay que hacer (su descripción, no solo el nombre) y, si pide
@@ -478,6 +491,12 @@ func _refresh_plant_plan() -> void:
 	var moved_tonight := int(GameState.company.get("moved_day", -1)) == GameState.day and GameState.history.size() > 0 \
 		and str(GameState.history[GameState.history.size() - 1].get("place", "")) != GameState.PLANT_ID
 	plan.append(tr("SUMMARY_FINCA_BOUGHT" if moved_tonight else "SUMMARY_PLANT_TOMORROW"))
+	# Fase 15: la venta de esta noche y la temporada de mañana.
+	if int(GameState.company.get("sold_day", -1)) == GameState.day:
+		plan.append(tr("SUMMARY_SOLD") % [GameState.plant.partners, roundi(GameState.plant_balance.partner_bonus * 100.0 * GameState.plant.partners)])
+	var tomorrow_season := GameState.active_season(tomorrow, "plant")
+	if tomorrow_season:
+		plan.append(tr("SUMMARY_SEASON") % [tr(tomorrow_season.name_key), tr(tomorrow_season.description_key)])
 	plan.append("")
 	var mission := GameState.next_mission()
 	if mission:
@@ -489,6 +508,7 @@ func _refresh_plant_plan() -> void:
 	_next_button.text = "SUMMARY_NEXT_DAY"
 	_tomorrow.text = "\n".join(plan)
 	_update_delegate_button()
+	_update_sell_button()
 	_fit_height.call_deferred()
 
 
@@ -509,6 +529,28 @@ func _update_delegate_button() -> void:
 		_next_button.get_parent().add_child(_delegate_button)
 		_next_button.get_parent().move_child(_delegate_button, _next_button.get_index())
 	_delegate_button.visible = can
+
+
+## Fase 15: desde el complejo, "Vender la empresa (N socios)": abre la ventana de vender (D-274).
+var _sell_button: Button
+
+
+func _update_sell_button() -> void:
+	var can := GameState.is_plant() and GameState.plant and GameState.plant.stage >= 4 and not GameState.day_running
+	if _sell_button == null:
+		if not can:
+			return
+		_sell_button = make_small_button("")
+		_sell_button.name = "SellCompany"
+		_sell_button.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+		_sell_button.custom_minimum_size.x = 360
+		_sell_button.size_flags_horizontal = SIZE_SHRINK_CENTER
+		_sell_button.pressed.connect(func() -> void: get_tree().call_group("menu_host", "open_menu", "sell"))
+		_next_button.get_parent().add_child(_sell_button)
+		_next_button.get_parent().move_child(_sell_button, _next_button.get_index())
+	_sell_button.visible = can
+	if can:
+		_sell_button.text = tr("SUMMARY_SELL_COMPANY") % GameState.partners_if_sold()
 
 
 func _on_delegate() -> void:

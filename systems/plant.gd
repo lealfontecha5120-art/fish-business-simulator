@@ -28,6 +28,13 @@ signal notebook_entry(key: String)
 const UPGRADES: Array[String] = ["value", "operators", "machine", "cold"]
 ## Segundos del día con el cuarto frío lleno desde los que el resumen dice que eso frenó la línea.
 const COLD_FULL_SECONDS := 30.0
+## Fase 15: las rutas de la exportadora: a qué mercado va, de qué línea, cuánto más paga y qué frescura pide (Japón
+## compra el salmón de calidad sushi: muy fresco).
+const ROUTES: Array[Dictionary] = [
+	{"id": "japan", "line": "salmon", "mult": 1.6, "min_fresh": 90.0, "name_key": "ROUTE_JAPAN"},
+	{"id": "spain", "line": "bacalao", "mult": 1.5, "min_fresh": 0.0, "name_key": "ROUTE_SPAIN"},
+	{"id": "usa", "line": "cangrejo_real", "mult": 1.4, "min_fresh": 0.0, "name_key": "ROUTE_USA"},
+]
 enum Truck { PARKED, LOADING, AWAY }
 
 
@@ -105,6 +112,18 @@ var _today_fresh_count := 0
 var notebook := {}
 ## Fase 14: cajas de cada grado vendidas hoy (para el resumen).
 var today_grades: Array[int] = [0, 0, 0]
+## Fase 15: los barcos propios (la flota), las jaulas del fiordo, las rutas de exportación compradas (id → barcos de
+## carga de más), los socios (por vender la empresa) y la temporada de hoy en la planta ({"id", "lines": {id de la
+## línea: ×}, "trucks": ×}; la pone GameState al empezar el día).
+var boats := 0
+var cages := 0
+var routes := {}
+var partners := 0
+var season := {}
+## Hoy: cuántas cajas de cada línea llevaron el premio de la flota (la cuota) y cuántas llevó cada ruta.
+var today_quota := {}
+var today_export := {}
+var today_exported_sales := 0.0
 
 
 ## Una planta nueva: la primera línea abierta (con su primera bandeja esperando en la recepción) y las demás
@@ -293,17 +312,30 @@ func machine_hit(li: int) -> bool:
 ## hoy, la marca, el empaque del laboratorio y el sello de calidad.
 func box_base(li: int, tray: Dictionary) -> float:
 	return box_profit(li) * (1.0 + float(tray.get("bonus", 0.0))) * grade_mult(int(tray.get("grade", 0))) \
-		* market_mult(li) * price_mult()
+		* market_mult(li) * price_mult() * farm_mult(li)
+
+
+## Fase 15: las jaulas del fiordo suben el valor de las líneas de cría (trucha y salmón).
+func farm_mult(li: int) -> float:
+	if cages <= 0 or li < 0 or li >= lines.size() or not lines[li].data.farmed:
+		return 1.0
+	return 1.0 + balance.cage_bonus * cages
 
 
 ## Fase 14: lo que suma o resta la subasta de hoy a la línea (1 = nada).
 func market_mult(li: int) -> float:
-	return market[li] if li >= 0 and li < market.size() else 1.0
+	var m := market[li] if li >= 0 and li < market.size() else 1.0
+	# Fase 15: con jaulas propias, la subasta nunca baja el precio de las líneas de cría.
+	if cages > 0 and li >= 0 and li < lines.size() and lines[li].data.farmed:
+		m = maxf(m, 1.0)
+	return m
 
 
 ## Fase 14: la marca (+5 % por nivel), el empaque del laboratorio (+10 % por nivel) y el sello de calidad (+10 %).
 func price_mult() -> float:
 	var m := (1.0 + balance.brand_step * brand_level) * (1.0 + balance.packing_step * int(research.get("packing", 0)))
+	# Fase 15: cada socio suma su parte al precio.
+	m *= 1.0 + balance.partner_bonus * partners
 	return m * (1.0 + balance.seal_bonus) if seal_days > 0 else m
 
 
@@ -350,7 +382,20 @@ func truck_speed(level := -1) -> float:
 
 
 func truck_trip_seconds() -> float:
-	return balance.truck_trip_seconds / truck_speed()
+	return balance.truck_trip_seconds / (truck_speed() * season_trucks())
+
+
+## Fase 15: cuánto más rápido van hoy los camiones por la temporada (el sol de medianoche).
+func season_trucks() -> float:
+	return clampf(float(season.get("trucks", 1.0)), 0.5, 3.0)
+
+
+## Fase 15: cuánto más paga hoy la línea por la temporada (la gamba, el cangrejo, el skrei, la noche polar).
+func season_line_mult(li: int) -> float:
+	if li < 0 or li >= lines.size():
+		return 1.0
+	var by_line: Variant = season.get("lines", {})
+	return clampf(float((by_line as Dictionary).get(lines[li].data.id, 1.0)), 0.5, 3.0) if by_line is Dictionary else 1.0
 
 
 ## Fase 14: con el surtidor, el camión lleva más cajas y carga el doble de rápido.
@@ -492,7 +537,8 @@ func next_stage() -> int:
 	for li in lines.size():
 		if not lines[li].open:
 			return lines[li].data.stage if lines[li].data.stage > stage else -1
-	return -1
+	# Fase 15: con las ocho líneas abiertas, la flota y la acuicultura y después la exportadora (no traen líneas).
+	return stage + 1 if stage < balance.stage_prices.size() else -1
 
 
 func stage_price(st: int) -> float:
@@ -613,6 +659,18 @@ func _sell(boxes: Array[Dictionary]) -> float:
 			contract["done"] = int(contract["done"]) + 1
 			if int(contract["done"]) >= int(contract["need"]):
 				contract_done.emit(contract)
+		if li >= 0 and li < lines.size():
+			# Fase 15: la temporada de hoy, la cuota de la flota (las líneas de pesca) y la exportación.
+			v *= season_line_mult(li)
+			if boats > 0 and not lines[li].data.farmed and int(today_quota.get(li, 0)) < balance.boat_quota:
+				v *= 1.0 + balance.boat_bonus * boats
+				today_quota[li] = int(today_quota.get(li, 0)) + 1
+			var route := route_for_line(li)
+			if not route.is_empty() and routes.has(route["id"]) and fresh >= float(route["min_fresh"]) \
+					and int(today_export.get(route["id"], 0)) < route_capacity(route["id"]):
+				v *= float(route["mult"])
+				today_export[route["id"]] = int(today_export.get(route["id"], 0)) + 1
+				today_exported_sales += v
 		amount += v
 		_today_fresh_sum += fresh
 		_today_fresh_count += 1
@@ -646,6 +704,9 @@ func start_day(day_number := 0) -> void:
 	today_trips = 0
 	today_byproducts = 0.0
 	today_grades = [0, 0, 0]
+	today_quota = {}
+	today_export = {}
+	today_exported_sales = 0.0
 	_today_fresh_sum = 0.0
 	_today_fresh_count = 0
 	var day_rng := RandomNumberGenerator.new()
@@ -846,8 +907,29 @@ func company_problem(what: String) -> String:
 				return "PLANT_NEEDS_STAGE_4"
 			if int(research.get(what, 0)) >= balance.research_max:
 				return "BOARD_MAXED"
+		"boat", "cage":
+			if stage < 5:
+				return "PLANT_NEEDS_STAGE_5"
+			if (boats if what == "boat" else cages) >= (balance.boat_max if what == "boat" else balance.cage_max):
+				return "BOARD_MAXED"
 		_:
-			return "PLANT_LINE_CLOSED"
+			# "route:japan" abre una ruta; "ship:japan" le suma un barco de carga.
+			var parts := what.split(":")
+			var route := route_info(parts[1]) if parts.size() == 2 else {}
+			if route.is_empty() or not parts[0] in ["route", "ship"]:
+				return "PLANT_LINE_CLOSED"
+			if stage < 6:
+				return "PLANT_NEEDS_STAGE_6"
+			var li := line_index(str(route["line"]))
+			if li < 0 or not lines[li].open:
+				return "PLANT_LINE_CLOSED"
+			if parts[0] == "route" and routes.has(parts[1]):
+				return "PLANT_ROUTE_OPEN"
+			if parts[0] == "ship":
+				if not routes.has(parts[1]):
+					return "PLANT_ROUTE_FIRST"
+				if int(routes[parts[1]]) >= balance.ship_max:
+					return "BOARD_MAXED"
 	return ""
 
 
@@ -859,6 +941,14 @@ func company_cost(what: String) -> float:
 			return balance.manager_hire
 		"brand":
 			return brand_cost()
+		"boat":
+			return snappedf(balance.boat_base * pow(balance.boat_growth, boats), 0.01)
+		"cage":
+			return snappedf(balance.cage_base * pow(balance.cage_growth, cages), 0.01)
+	if what.begins_with("route:"):
+		return snappedf(balance.route_base * pow(balance.route_growth, routes.size()), 0.01)
+	if what.begins_with("ship:"):
+		return snappedf(balance.ship_base * pow(balance.ship_growth, int(routes.get(what.trim_prefix("ship:"), 0))), 0.01)
 	return research_cost(what)
 
 
@@ -876,9 +966,48 @@ func apply_company(what: String) -> bool:
 			manager = true
 		"brand":
 			brand_level += 1
+		"boat":
+			boats += 1
+		"cage":
+			cages += 1
 		_:
-			research[what] = int(research.get(what, 0)) + 1
+			if what.begins_with("route:"):
+				routes[what.trim_prefix("route:")] = 0
+			elif what.begins_with("ship:"):
+				var id := what.trim_prefix("ship:")
+				routes[id] = int(routes[id]) + 1
+			else:
+				research[what] = int(research.get(what, 0)) + 1
 	return true
+
+
+## Fase 15: la ruta de exportación de una línea ({} si no tiene).
+func route_for_line(li: int) -> Dictionary:
+	for r in ROUTES:
+		if r["line"] == lines[li].data.id:
+			return r
+	return {}
+
+
+func route_info(id: String) -> Dictionary:
+	for r in ROUTES:
+		if r["id"] == id:
+			return r
+	return {}
+
+
+## Cuántas cajas por día lleva una ruta comprada (con sus barcos de carga de más).
+func route_capacity(id: String) -> int:
+	if not routes.has(id):
+		return 0
+	return balance.route_capacity + balance.ship_capacity * int(routes[id])
+
+
+func line_index(id: String) -> int:
+	for li in lines.size():
+		if lines[li].data.id == id:
+			return li
+	return -1
 
 
 ## Casillas de la libreta: cada especie de la planta con sus tres grados y cada máquina.
@@ -900,7 +1029,9 @@ func to_dict() -> Dictionary:
 	return {"lines": saved_lines, "truck_level": truck_level, "truck_boxes": truck_boxes.duplicate(true), "stage": stage,
 		"byproduct_tank": byproduct_tank, "forklift": forklift, "forklift_level": forklift_level, "manager": manager,
 		"brand_level": brand_level, "research": research.duplicate(), "seal_days": seal_days, "notebook": notebook.keys(),
-		"contract": contract.duplicate(), "market": market.duplicate()}
+		"contract": contract.duplicate(), "market": market.duplicate(),
+		"boats": boats, "cages": cages, "routes": routes.duplicate(), "partners": partners, "season": season.duplicate(true),
+		"today_quota": today_quota.duplicate(), "today_export": today_export.duplicate()}
 
 
 ## Lee una planta guardada. Lo que falta o no sirve (números imposibles, niveles fuera de rango, filas
@@ -950,6 +1081,37 @@ static func from_dict(data: Dictionary, plant_balance: PlantBalance, datas: Arra
 		for v: Variant in saved_market:
 			if p.market.size() < p.lines.size():
 				p.market.append(clampf(_num(v, 1.0), 1.0 - plant_balance.market_spread, 1.0 + plant_balance.market_spread))
+	# Fase 15: la flota, las jaulas, las rutas, los socios, la temporada de hoy y lo que ya se usó hoy de la cuota y de
+	# las rutas (las partidas de la Fase 14 no los tienen: cero).
+	p.boats = clampi(int(_num(data.get("boats"), 0.0)), 0, plant_balance.boat_max) if p.stage >= 5 else 0
+	p.cages = clampi(int(_num(data.get("cages"), 0.0)), 0, plant_balance.cage_max) if p.stage >= 5 else 0
+	var saved_routes: Variant = data.get("routes", {})
+	if saved_routes is Dictionary and p.stage >= 6:
+		for id: Variant in saved_routes:
+			if not p.route_info(str(id)).is_empty():
+				p.routes[str(id)] = clampi(int(_num((saved_routes as Dictionary)[id], 0.0)), 0, plant_balance.ship_max)
+	p.partners = clampi(int(_num(data.get("partners"), 0.0)), 0, 100000)
+	var saved_season: Variant = data.get("season", {})
+	if saved_season is Dictionary and not (saved_season as Dictionary).is_empty():
+		var lines_mult := {}
+		var saved_lines_mult: Variant = (saved_season as Dictionary).get("lines", {})
+		if saved_lines_mult is Dictionary:
+			for id: Variant in saved_lines_mult:
+				if p.line_index(str(id)) >= 0:
+					lines_mult[str(id)] = clampf(_num((saved_lines_mult as Dictionary)[id], 1.0), 0.5, 3.0)
+		p.season = {"id": str((saved_season as Dictionary).get("id", "")), "lines": lines_mult,
+			"trucks": clampf(_num((saved_season as Dictionary).get("trucks"), 1.0), 0.5, 3.0)}
+	var saved_quota: Variant = data.get("today_quota", {})
+	if saved_quota is Dictionary:
+		for k: Variant in saved_quota:
+			var li := int(_num(k, -1.0)) if not k is String else int(str(k)) if str(k).is_valid_int() else -1
+			if li >= 0 and li < p.lines.size():
+				p.today_quota[li] = clampi(int(_num((saved_quota as Dictionary)[k], 0.0)), 0, plant_balance.boat_quota)
+	var saved_export: Variant = data.get("today_export", {})
+	if saved_export is Dictionary:
+		for id: Variant in saved_export:
+			if p.routes.has(str(id)):
+				p.today_export[str(id)] = clampi(int(_num((saved_export as Dictionary)[id], 0.0)), 0, p.route_capacity(str(id)))
 	var saved_boxes: Variant = data.get("truck_boxes", [])
 	if saved_boxes is Array:
 		for box: Variant in saved_boxes:

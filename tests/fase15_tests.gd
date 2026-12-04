@@ -1,0 +1,456 @@
+extends Node
+## Pruebas de la Fase 15 (la mayor empresa de pescado de Noruega): las etapas 5 y 6, la flota con su cuota, las
+## jaulas del fiordo, las rutas de exportación, las temporadas de la planta, los socios (vender la empresa), el
+## final y su escena, las partidas versión 4 y la escena con el muelle, la exportadora y sus menús.
+
+var runner: Node
+
+
+func check(condition: bool, description: String) -> void:
+	runner.check(condition, description)
+
+
+func run() -> void:
+	print("== Pruebas de la Fase 15 ==")
+	_test_stages_5_and_6()
+	_test_fleet_and_cages()
+	_test_export_routes()
+	_test_plant_seasons()
+	_test_partners()
+	_test_final()
+	_test_save_v4()
+	await _test_scene()
+	await _test_sell_and_ending_menus()
+	await _test_menus_fit()
+
+
+func _plant() -> Plant:
+	return Plant.create(GameState.plant_balance, GameState.lines_data)
+
+
+## Una planta con las ocho líneas abiertas en la etapa que se pida.
+func _big_plant(stage: int) -> Plant:
+	var p := _plant()
+	p.stage = 4
+	for li in p.lines.size():
+		p.open_line(li)
+	p.stage = stage
+	return p
+
+
+func _box(li: int, base := 10.0, fresh := 100.0) -> Dictionary:
+	return {"base": base, "fresh": fresh, "line": li}
+
+
+func _sell_one(p: Plant, li: int, fresh := 100.0) -> float:
+	var boxes: Array[Dictionary] = [_box(li, 10.0, fresh)]
+	return p._sell(boxes)
+
+
+func _test_stages_5_and_6() -> void:
+	print("-- Fase 15: la flota y la exportadora")
+	var bal := GameState.plant_balance
+	check(bal.stage_prices.size() == 6 and bal.stage_prices[3] < bal.stage_prices[4] and bal.stage_prices[4] < bal.stage_prices[5],
+		"hay seis etapas y la flota y la exportadora cuestan más que el complejo")
+	var p := _big_plant(3)
+	p.lines[7].open = false
+	p.lines[6].open = false
+	check(p.next_stage() == 4, "con líneas cerradas, la etapa siguiente es la de esas líneas (el complejo)")
+	p = _big_plant(4)
+	check(p.next_stage() == 5 and p.buy_stage() and p.stage == 5 and p.next_stage() == 6 and p.buy_stage() and p.stage == 6,
+		"con las ocho líneas abiertas siguen la flota (5) y la exportadora (6)")
+	check(p.next_stage() == -1 and not p.buy_stage(), "después de la exportadora no hay más etapas")
+	var q := _plant()
+	check(q.next_stage() == -1, "en el galpón, sin abrir la línea 2, no se ofrece ninguna etapa")
+	for key in ["STAGE_FLOTA", "STAGE_EXPORT", "STAGE_TEXT_5", "STAGE_TEXT_6"]:
+		for lang in ["es", "en"]:
+			TranslationServer.set_locale(lang)
+			if tr(key) == key:
+				check(false, "falta el texto %s (%s)" % [key, lang])
+	TranslationServer.set_locale("es")
+	check(FincaBuilder.stage_name(5, true) == "la flota y la acuicultura" and FincaBuilder.stage_name(6) == "La exportadora",
+		"los nombres de las etapas nuevas")
+
+
+func _test_fleet_and_cages() -> void:
+	print("-- Fase 15: barcos y jaulas")
+	var bal := GameState.plant_balance
+	var p := _big_plant(4)
+	check(p.company_problem("boat") == "PLANT_NEEDS_STAGE_5" and p.company_problem("cage") == "PLANT_NEEDS_STAGE_5",
+		"los barcos y las jaulas piden la flota y la acuicultura")
+	p.stage = 5
+	var first := p.company_cost("boat")
+	check(p.company_problem("boat") == "" and p.apply_company("boat") and p.boats == 1 and p.company_cost("boat") > first,
+		"comprar un barco suma uno y el siguiente cuesta más")
+	# La cuota: las cajas de las líneas de pesca pagan más hasta la cuota de cada línea por día (sin el pedido del día,
+	# que también sube el precio).
+	p.start_day(60)
+	p.contract = {}
+	var caballa := p.line_index("caballa")
+	var salmon := p.line_index("salmon")
+	var with_boat := _sell_one(p, caballa)
+	check(is_equal_approx(with_boat, 10.0 * (1.0 + bal.boat_bonus)) and int(p.today_quota[caballa]) == 1,
+		"una caja de caballa con un barco paga +%d %% y cuenta para la cuota" % roundi(bal.boat_bonus * 100.0))
+	check(is_equal_approx(_sell_one(p, salmon), 10.0), "el salmón (de cría) no lleva el premio de la flota")
+	p.today_quota[caballa] = bal.boat_quota
+	check(is_equal_approx(_sell_one(p, caballa), 10.0), "pasada la cuota, la caja se vende al precio de siempre (la cuota es blanda)")
+	p.start_day(61)
+	check(p.today_quota.is_empty(), "la cuota vuelve a empezar cada día")
+	for i in bal.boat_max:
+		p.apply_company("boat")
+	check(p.boats == bal.boat_max and p.company_problem("boat") == "BOARD_MAXED", "hasta %d barcos" % bal.boat_max)
+	# Las jaulas: la trucha y el salmón valen más y la subasta no les baja el precio.
+	var trucha := p.line_index("trucha")
+	p.market[trucha] = 0.9
+	p.market[salmon] = 1.1
+	var before := p.box_base(trucha, {"grade": 0})
+	p.apply_company("cage")
+	check(is_equal_approx(p.market_mult(trucha), 1.0) and is_equal_approx(p.market_mult(salmon), 1.1)
+		and is_equal_approx(p.box_base(trucha, {"grade": 0}), before / 0.9 * (1.0 + bal.cage_bonus)),
+		"con una jaula, la trucha vale +%d %% y la subasta ya no le baja el precio" % roundi(bal.cage_bonus * 100.0))
+	check(is_equal_approx(p.farm_mult(caballa), 1.0), "las jaulas no cambian las líneas de pesca")
+
+
+func _test_export_routes() -> void:
+	print("-- Fase 15: las rutas de exportación")
+	var bal := GameState.plant_balance
+	var p := _big_plant(5)
+	check(p.company_problem("route:japan") == "PLANT_NEEDS_STAGE_6" and p.company_problem("route:nada") == "PLANT_LINE_CLOSED",
+		"las rutas piden la exportadora (y una ruta que no existe no se compra)")
+	p.stage = 6
+	check(p.company_problem("ship:japan") == "PLANT_ROUTE_FIRST", "un barco de carga pide su ruta abierta")
+	var c1 := p.company_cost("route:japan")
+	check(p.apply_company("route:japan") and p.routes.has("japan") and p.company_problem("route:japan") == "PLANT_ROUTE_OPEN"
+		and p.company_cost("route:spain") > c1, "abrir una ruta la deja abierta y la siguiente cuesta más")
+	p.start_day(62)
+	p.contract = {}
+	var salmon := p.line_index("salmon")
+	check(is_equal_approx(_sell_one(p, salmon, 95.0), 16.0) and int(p.today_export["japan"]) == 1 and is_equal_approx(p.today_exported_sales, 16.0),
+		"Japón paga ×1,6 el salmón muy fresco y lo cuenta como exportado")
+	check(is_equal_approx(_sell_one(p, salmon, 80.0), 10.0), "el salmón con frescura menor de 90 no va a Japón")
+	p.today_export["japan"] = p.route_capacity("japan")
+	check(is_equal_approx(_sell_one(p, salmon, 99.0), 10.0), "con la ruta llena del día, la caja se vende al precio de siempre")
+	var cap := p.route_capacity("japan")
+	check(p.apply_company("ship:japan") and p.route_capacity("japan") == cap + bal.ship_capacity,
+		"cada barco de carga suma %d cajas por día a su ruta" % bal.ship_capacity)
+	p.lines[p.line_index("cangrejo_real")].open = false
+	check(p.company_problem("route:usa") == "PLANT_LINE_CLOSED", "la ruta de una línea cerrada no se compra")
+
+
+func _test_plant_seasons() -> void:
+	print("-- Fase 15: las temporadas de la planta")
+	var plant_seasons := GameState.seasons.filter(func(s: SeasonData) -> bool: return s.region == "plant")
+	check(plant_seasons.size() == 5, "hay cinco temporadas de la planta (%d)" % plant_seasons.size())
+	# Nunca dos el mismo día, y en cada ciclo hay de todo.
+	var overlap := false
+	var seen := {}
+	for d in range(1, 57):
+		var on := plant_seasons.filter(func(s: SeasonData) -> bool: return s.is_active_on(d))
+		overlap = overlap or on.size() > 1
+		for s: SeasonData in on:
+			seen[s.id] = true
+	check(not overlap and seen.size() == 5, "no se pisan y cada una sale en cada ciclo de 56 días")
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.enter_plant_directly()
+	GameState.day = 61
+	var midnight := GameState.active_season()
+	check(midnight != null and midnight.id == "plant_sol_medianoche" and GameState.active_season(61, "norway") == null or GameState.active_season(61, "norway") != midnight,
+		"en la finca, la temporada de hoy es la de la planta (sol de medianoche el día 61)")
+	GameState.start_day()
+	var p := GameState.plant
+	check(float(p.season.get("trucks", 1.0)) > 1.0 and p.truck_trip_seconds() < GameState.plant_balance.truck_trip_seconds / p.truck_speed(),
+		"con el sol de medianoche los camiones van y vuelven más rápido")
+	GameState.end_day()
+	GameState.day = 73
+	GameState.start_day()
+	var bacalao := p.line_index("bacalao")
+	check(str(p.season.get("id", "")) == "plant_skrei" and is_equal_approx(p.season_line_mult(bacalao), 1.3)
+		and is_equal_approx(p.season_line_mult(p.line_index("caballa")), 1.0), "en la temporada del skrei el bacalao paga ×1,3 y lo demás igual")
+	p.lines[bacalao].open = true
+	check(is_equal_approx(_sell_one(p, bacalao), 13.0), "la venta del bacalao lleva la temporada")
+	var summary := GameState.plant_day_summary()
+	check(str(summary.get("season", "")) == "plant_skrei", "el resumen de la noche dice la temporada")
+	GameState.end_day()
+	GameState.new_game()
+
+
+func _test_partners() -> void:
+	print("-- Fase 15: vender la empresa")
+	var bal := GameState.plant_balance
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.enter_plant_directly()
+	check(GameState.sell_company_problem() == "PLANT_NEEDS_STAGE_4", "antes del complejo no se puede vender la empresa")
+	var p := GameState.plant
+	p.stage = 4
+	for li in p.lines.size():
+		p.open_line(li)
+	GameState.start_day()
+	check(GameState.sell_company_problem() == "SELL_COMPANY_AT_NIGHT", "de día no se vende (se vende en el resumen de la noche)")
+	GameState.end_day()
+	GameState.lifetime["company_earned"] = bal.partner_divisor * 100.0
+	check(GameState.partners_if_sold() == 10 + bal.partner_first_gift, "con 100 veces el divisor ganado: 10 socios y %d de regalo la primera vez" % bal.partner_first_gift)
+	p._note("caballa:2")
+	GameState.money = 5.0e6
+	var before_achievements := GameState.achievements_unlocked.size()
+	var got := GameState.sell_company()
+	var np := GameState.plant
+	check(got == 12 and np != p and np.stage == 1 and np.open_lines() == 1 and np.partners == 12 and np.notebook.has("caballa:2")
+		and is_equal_approx(GameState.money, bal.restart_money) and int(GameState.lifetime.get("company_sold", 0)) == 1,
+		"vender deja la finca de cero con 12 socios, la libreta y %s" % GameState.format_money(bal.restart_money))
+	check(GameState.achievements_unlocked.has("partners") and GameState.achievements_unlocked.size() > before_achievements,
+		"la primera venta da el logro \"Socios\"")
+	check(is_equal_approx(np.price_mult(), 1.0 + bal.partner_bonus * 12), "cada socio suma +2 % al precio de cada caja")
+	# Para tener el doble hay que ganar cuatro veces más; los que ya tiene no se pierden.
+	np.stage = 4
+	GameState.lifetime["company_earned"] = bal.partner_divisor * 400.0
+	check(GameState.partners_if_sold() == 20, "con cuatro veces más ganado, el doble de socios (sin regalo la segunda vez)")
+	GameState.lifetime["company_earned"] = bal.partner_divisor * 4.0
+	check(GameState.partners_if_sold() == 12, "nunca menos socios de los que ya tiene")
+	GameState.new_game()
+
+
+func _test_final() -> void:
+	print("-- Fase 15: el final")
+	var bal := GameState.plant_balance
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.enter_plant_directly()
+	var p := GameState.plant
+	p.stage = 4
+	for li in p.lines.size():
+		p.open_line(li)
+	p.stage = 5
+	GameState.start_day()
+	GameState.earn(bal.final_day_profit + 1000.0, "plant_sales")
+	GameState.end_day()
+	check(not bool(GameState.company.get("final", false)), "sin la exportadora, un gran día no es el final")
+	p.stage = 6
+	GameState.start_day()
+	GameState.earn(bal.final_day_profit + 1000.0, "plant_sales")
+	GameState.end_day()
+	check(bool(GameState.company.get("final", false)) and bool(GameState.company.get("final_pending", false))
+		and GameState.missions_done.has("plant_final") and GameState.achievements_unlocked.has("final"),
+		"con la exportadora y un día de %s llega el final (misión y logro)" % GameState.format_money(bal.final_day_profit))
+	GameState.company["final_pending"] = false
+	GameState.start_day()
+	GameState.earn(bal.final_day_profit * 2.0, "plant_sales")
+	GameState.end_day()
+	check(not bool(GameState.company.get("final_pending", false)), "el final sale una sola vez; después se sigue jugando")
+	GameState.new_game()
+
+
+func _test_save_v4() -> void:
+	print("-- Fase 15: partidas versión 4")
+	check(GameState.SAVE_VERSION == 4, "el formato de las partidas es la versión 4")
+	var p := _big_plant(6)
+	p.apply_company("boat")
+	p.apply_company("boat")
+	p.apply_company("cage")
+	p.apply_company("route:spain")
+	p.apply_company("ship:spain")
+	p.partners = 7
+	p.season = {"id": "plant_gamba", "lines": {"gamba": 1.3}, "trucks": 1.0}
+	p.today_quota = {0: 25, 2: 7}
+	p.today_export = {"spain": 9}
+	var data := JSON.parse_string(JSON.stringify(p.to_dict())) as Dictionary
+	var q := Plant.from_dict(data, GameState.plant_balance, GameState.lines_data)
+	check(q.stage == 6 and q.boats == 2 and q.cages == 1 and int(q.routes.get("spain", -1)) == 1 and q.partners == 7
+		and is_equal_approx(q.season_line_mult(q.line_index("gamba")), 1.3) and int(q.today_quota.get(2, 0)) == 7
+		and int(q.today_export.get("spain", 0)) == 9, "la flota, las jaulas, las rutas, los socios, la temporada y la cuota de hoy vuelven igual")
+	# Una planta de la Fase 14 (versión 3) carga sin flota ni socios.
+	var v3 := {"lines": [{"id": "caballa", "open": true}], "stage": 4, "manager": true}
+	var old := Plant.from_dict(v3, GameState.plant_balance, GameState.lines_data)
+	check(old.stage == 4 and old.boats == 0 and old.cages == 0 and old.routes.is_empty() and old.partners == 0 and old.season.is_empty(),
+		"una planta de la Fase 14 carga igual, sin flota ni socios")
+	# Datos imposibles.
+	var bad := {"stage": 4, "boats": 99, "cages": -3, "routes": {"japan": 50, "luna": 3}, "partners": "muchos",
+		"season": {"id": 5, "lines": {"caballa": 99.0, "nada": 2.0}, "trucks": NAN}, "today_quota": {"x": 3, "1": 1.0e9},
+		"today_export": "lleno"}
+	var r := Plant.from_dict(bad, GameState.plant_balance, GameState.lines_data)
+	check(r.boats == 0 and r.cages == 0 and r.routes.is_empty() and r.partners == 0 and r.season_line_mult(0) <= 3.0
+		and r.season_trucks() == 1.0 and int(r.today_quota.get(1, 0)) <= GameState.plant_balance.boat_quota and r.today_export.is_empty(),
+		"datos dañados o imposibles cargan una planta válida (sin flota antes de su etapa, rutas que no existen, números locos)")
+	# La empresa: el final y las ventas se guardan; una partida de la Fase 14 no los tiene.
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.enter_plant_directly()
+	GameState.company["final"] = true
+	GameState.company["sold_times"] = 2
+	var saved := JSON.parse_string(JSON.stringify(GameState.company_save_dict())) as Dictionary
+	GameState.company = {}
+	GameState._read_company(saved)
+	check(bool(GameState.company.get("final", false)) and not bool(GameState.company.get("final_pending", false))
+		and int(GameState.company.get("sold_times", 0)) == 2, "el final y las ventas de la empresa vuelven al cargar")
+	GameState._read_company({"shops": {}, "moved_day": 1, "plant": {}})
+	check(not bool(GameState.company.get("final", false)) and int(GameState.company.get("sold_times", 0)) == 0,
+		"una empresa de la Fase 14 carga sin final ni ventas")
+	var migrated := SaveGame.migrate({"version": 3, "act": 2, "company": {}})
+	check(int(migrated.get("version", 0)) == 4, "una partida versión 3 pasa a la 4")
+	GameState.new_game()
+
+
+func _open_finca() -> PlantSite:
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.enter_plant_directly()
+	GameState.money = 50.0
+	var site: PlantSite = load(GameState.PLANT_SCENE).instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	for i in 3:
+		await get_tree().process_frame
+	return site
+
+
+func _close(site: Node) -> void:
+	get_tree().paused = false
+	site.queue_free()
+	await get_tree().process_frame
+	GameState.new_game()
+
+
+func _test_scene() -> void:
+	print("-- Fase 15: el muelle y la exportadora en la finca")
+	var site := await _open_finca()
+	check(site.stage_buildings.has(5) and site.stage_buildings.has(6) and (site.stage_gates[5] as PlantSpot).visible
+		and (site.stage_gates[6] as PlantSpot).visible and site.fleet_spots.all(func(s: PlantSpot) -> bool: return not s.visible),
+		"el muelle y la exportadora están, cerrados con su portón, y sus letreros no se usan todavía")
+	var r: Rect2 = FincaBuilder.BOUNDS
+	check(r.has_point(Vector2(-17, -50)) and r.has_point(Vector2(27, -32)), "el muelle y la exportadora quedan dentro del borde de la finca")
+	var p := GameState.plant
+	p.stage = 4
+	for li in p.lines.size():
+		p.open_line(li)
+	p.stage = 6
+	p.boats = 3
+	p.cages = 2
+	p.routes = {"japan": 0}
+	site._on_plant_changed()
+	await get_tree().process_frame
+	var boats := site.fleet_root.find_children("Boat*", "Node3D", false, false).size()
+	var cages := site.fleet_root.find_children("Cage*", "Node3D", false, false).size()
+	check(boats == 3 and cages == 2 and site.fleet_root.has_node("CargoShip") and not (site.stage_gates[5] as PlantSpot).visible
+		and site.fleet_spots.all(func(s: PlantSpot) -> bool: return s.visible),
+		"con lo comprado se ven los barcos (%d), las jaulas (%d) y el barco de carga, y los letreros abren la oficina" % [boats, cages])
+	site.fleet_spots[0].interact(site.player)
+	await get_tree().process_frame
+	check(site.menus["office"].visible, "el letrero del muelle abre la oficina")
+	site.menus["office"].close()
+	get_tree().paused = false
+	# El objetivo de las etapas 5 y 6 no dice que abren líneas (no traen líneas nuevas).
+	var obj5 := tr("OBJ_PLANT_STAGE_NEXT") % [FincaBuilder.stage_name(5, true), "$1"]
+	check(obj5.contains(FincaBuilder.stage_name(5, true)) and not obj5.contains("línea") and tr("OBJ_PLANT_STAGE").contains("línea"),
+		"el objetivo de la flota no dice que abre líneas (%s)" % obj5)
+	await _close(site)
+
+
+func _test_sell_and_ending_menus() -> void:
+	print("-- Fase 15: vender la empresa y el final, desde el resumen")
+	var site := await _open_finca()
+	var p := GameState.plant
+	p.stage = 4
+	for li in p.lines.size():
+		p.open_line(li)
+	site._on_plant_changed()
+	GameState.lifetime["company_earned"] = GameState.plant_balance.partner_divisor * 25.0
+	GameState.advance_minutes(GameState.balance.day_end_hour * 60.0 - GameState.time_minutes + 1.0)
+	for i in 3:
+		await get_tree().process_frame
+	var summary: DaySummary = site.menus["summary"]
+	var sell_button := summary.find_child("SellCompany", true, false) as Button
+	check(summary.visible and sell_button != null and sell_button.visible and sell_button.text.contains("%d" % GameState.partners_if_sold()),
+		"con el complejo, el resumen de la noche ofrece vender la empresa (%s)" % (sell_button.text if sell_button else "no está"))
+	sell_button.pressed.emit()
+	await get_tree().process_frame
+	var menu: SellCompanyMenu = site.menus["sell"]
+	var sell := menu.find_child("Sell", true, false) as Button
+	check(menu.visible and menu._first_focus == menu.find_child("Back", true, false) and menu.focus_delay >= 0.5,
+		"la ventana de vender abre con el foco en Volver y una pausa corta")
+	sell.pressed.emit()
+	await get_tree().process_frame
+	check(GameState.plant == p and menu._armed and menu._message.text == tr("SELL_CONFIRM"), "el primer clic en Vender solo pregunta")
+	sell.pressed.emit()
+	await get_tree().process_frame
+	check(GameState.plant != p and GameState.plant.partners == 5 + GameState.plant_balance.partner_first_gift and not menu.visible
+		and summary._tomorrow.text.contains(tr("SUMMARY_SOLD") % [GameState.plant.partners, roundi(GameState.plant_balance.partner_bonus * 100.0 * GameState.plant.partners)]),
+		"el segundo vende y el plan de mañana dice que se empieza de nuevo con los socios")
+	check(not site.is_current_location(), "al día siguiente la finca se vuelve a armar con la planta nueva")
+	summary.close()
+	get_tree().paused = false
+	await _close(site)
+	# El final: el resumen de esa noche muestra la escena una sola vez.
+	site = await _open_finca()
+	GameState.company["final"] = true
+	GameState.company["final_pending"] = true
+	GameState.advance_minutes(GameState.balance.day_end_hour * 60.0 - GameState.time_minutes + 1.0)
+	for i in 4:
+		await get_tree().process_frame
+	var ending: EndingMenu = site.menus["ending"]
+	check(ending.visible and ending._text.text.contains("%d" % GameState.day), "la noche del final sale la escena de cierre (%s)" % ending._text.text)
+	ending.close()
+	check(not bool(GameState.company.get("final_pending", true)), "al cerrarla no vuelve a salir (se sigue jugando)")
+	site.menus["summary"].close()
+	get_tree().paused = false
+	await _close(site)
+
+
+func _test_menus_fit() -> void:
+	print("-- Fase 15: los menús nuevos caben en la Steam Deck")
+	var site := await _open_finca()
+	var p := GameState.plant
+	p.stage = 4
+	for li in p.lines.size():
+		p.open_line(li)
+	p.stage = 6
+	p.apply_company("boat")
+	p.apply_company("route:japan")
+	p.partners = 14
+	site._on_plant_changed()
+	GameState.money = 1.0e9
+	GameState.company["final"] = false
+	var root := get_tree().root
+	var old_size := root.size
+	var old_scale := root.content_scale_factor
+	root.size = Vector2i(1280, 800)
+	var cut: Array[String] = []
+	for scale in [1.2, 1.4]:
+		root.content_scale_factor = scale
+		for loc in ["es", "en"]:
+			TranslationServer.set_locale(loc)
+			var what := "%s %d %%" % [loc, roundi(scale * 100)]
+			site.open_menu("office")
+			await _expect_fits(site.menus["office"], "oficina " + what, cut)
+			site.open_stage(6)
+			await _expect_fits(site.menus["stage"], "etapa " + what, cut)
+			site.open_menu("sell")
+			(site.menus["sell"] as SellCompanyMenu)._armed = true
+			(site.menus["sell"] as SellCompanyMenu).refresh()
+			await _expect_fits(site.menus["sell"], "vender " + what, cut)
+			site.open_menu("ending")
+			await _expect_fits(site.menus["ending"], "final " + what, cut)
+	TranslationServer.set_locale("es")
+	root.size = old_size
+	root.content_scale_factor = old_scale
+	check(cut.is_empty(), "la oficina con la flota, la exportadora, vender la empresa y el final caben al 120 y 140 %% %s" % [cut])
+	await _close(site)
+
+
+func _expect_fits(node: Node, what: String, cut: Array[String]) -> void:
+	for i in 3:
+		await get_tree().process_frame
+	var visible := get_tree().root.get_visible_rect()
+	var found := false
+	for scroll in node.find_children("PanelScroll", "ScrollContainer", true, false):
+		if not (scroll as Control).is_visible_in_tree():
+			continue
+		found = true
+		var panel := (scroll as Node).get_child(0).get_child(0) as Control
+		if not visible.grow(1.0).encloses(panel.get_global_rect()):
+			cut.append("%s %s" % [what, panel.get_global_rect()])
+	if not found:
+		cut.append("%s: no se abrió" % what)
+	if node is GameMenu:
+		(node as GameMenu).close()
