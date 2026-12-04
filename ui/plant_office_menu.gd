@@ -127,20 +127,31 @@ func _company_section(p: Plant) -> void:
 	_section("OFFICE_COMPANY")
 	var bal := p.balance
 	var items: Array[Array] = []
-	if p.forklift:
+	# Al máximo, solo lo de ahora (revisión ronda 1: seguía diciendo el nivel siguiente junto a "Al máximo").
+	if p.forklift and p.forklift_maxed():
+		items.append(["forklift", tr("OFFICE_FORKLIFT_MAXED") % p.truck_capacity()])
+	elif p.forklift:
 		items.append(["forklift", tr("OFFICE_FORKLIFT_LEVEL") % [p.truck_capacity(), p.truck_capacity() + bal.forklift_capacity_step]])
 	else:
 		items.append(["forklift", tr("OFFICE_FORKLIFT_HIRE") % [bal.forklift_capacity, GameState.format_money(bal.forklift_wage)]])
-	if p.stage >= 3:
+	if p.stage >= 3 and p.brand_level >= bal.brand_max:
+		items.append(["brand", tr("OFFICE_BRAND_MAXED") % roundi(bal.brand_step * 100.0 * p.brand_level)])
+	elif p.stage >= 3:
 		items.append(["brand", tr("OFFICE_BRAND") % [roundi(bal.brand_step * 100.0 * p.brand_level), roundi(bal.brand_step * 100.0 * (p.brand_level + 1))]])
 	if p.stage >= 4:
 		items.append(["manager", tr("OFFICE_MANAGER") % GameState.format_money(bal.manager_wage)])
 		var cold_lvl := int(p.research.get("cold", 0))
-		items.append(["cold", tr("OFFICE_RESEARCH_COLD") % [bal.cold_research_capacity, cold_lvl, cold_lvl + 1]])
 		var pack_lvl := int(p.research.get("packing", 0))
-		items.append(["packing", tr("OFFICE_RESEARCH_PACKING") % [pack_lvl, pack_lvl + 1]])
 		var auto_lvl := int(p.research.get("automation", 0))
-		items.append(["automation", tr("OFFICE_RESEARCH_AUTOMATION") % [auto_lvl, auto_lvl + 1]])
+		var texts := {"cold": tr("OFFICE_RESEARCH_COLD") % [bal.cold_research_capacity, cold_lvl, cold_lvl + 1],
+			"packing": tr("OFFICE_RESEARCH_PACKING") % [pack_lvl, pack_lvl + 1],
+			"automation": tr("OFFICE_RESEARCH_AUTOMATION") % [auto_lvl, auto_lvl + 1]}
+		for kind in ["cold", "packing", "automation"]:
+			var lvl := int(p.research.get(kind, 0))
+			if lvl >= bal.research_max:
+				items.append([kind, tr("OFFICE_RESEARCH_MAXED") % [tr("LAB_" + kind.to_upper()), lvl]])
+			else:
+				items.append([kind, texts[kind]])
 	for item in items:
 		var what: String = item[0]
 		var row := _row(item[1])

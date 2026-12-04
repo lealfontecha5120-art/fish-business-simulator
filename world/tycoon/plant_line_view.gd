@@ -48,6 +48,10 @@ const SIGN_RANGE := 24.0
 var _tray_pos := {}
 var _fish_trays: MultiMeshInstance3D
 var _product_trays: MultiMeshInstance3D
+## Revisión ronda 1 de la Fase 14: las bandejas de primera y los ejemplares trofeo llevan una marca encima (azul y
+## dorada) para verlos en la banda; todas las marcas de la línea van en un MultiMesh con su color.
+var _grade_marks: MultiMeshInstance3D
+var _marks: Array = []
 var _fish_mesh: Mesh
 var _product_mesh: Mesh
 var _gray := Color(0.62, 0.64, 0.67)
@@ -381,6 +385,20 @@ func _build_tray_meshes() -> void:
 	_product_mesh = product_mb.commit()
 	_fish_trays = _tray_multimesh(_fish_mesh, "FishTrays")
 	_product_trays = _tray_multimesh(_product_mesh, "ProductTrays")
+	var mark_mb := MeshBuilder.new()
+	mark_mb.add_box(Vector3(0.16, 0.16, 0.16), Vector3.ZERO, Color.WHITE, Vector3(PI * 0.25, 0, PI * 0.25))
+	mark_mb.add_cylinder(0.012, 0.22, Vector3(0, -0.16, 0), Color.WHITE)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = mark_mb.commit()
+	mm.instance_count = MAX_TRAYS
+	mm.visible_instance_count = 0
+	_grade_marks = MultiMeshInstance3D.new()
+	_grade_marks.name = "GradeMarks"
+	_grade_marks.multimesh = mm
+	_grade_marks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_grade_marks)
 
 
 func _tray_multimesh(mesh: Mesh, node_name: String) -> MultiMeshInstance3D:
@@ -449,6 +467,7 @@ func _update_trays(p: Plant, delta: float) -> void:
 	var seen := {}
 	var fish: Array[Vector3] = []
 	var products: Array[Vector3] = []
+	_marks.clear()
 	var st_list: Array = p.lines[line].stations
 	for si in st_list.size():
 		var st: Plant.Station = st_list[si]
@@ -463,6 +482,15 @@ func _update_trays(p: Plant, delta: float) -> void:
 			_tray_pos.erase(id)
 	_fill_trays(_fish_trays.multimesh, fish)
 	_fill_trays(_product_trays.multimesh, products)
+	var mm := _grade_marks.multimesh
+	var n := mini(_marks.size(), mm.instance_count)
+	var t := Time.get_ticks_msec() * 0.003
+	for i in n:
+		var mark: Array = _marks[i]
+		var pos: Vector3 = mark[0] + Vector3(0, 0.42 + 0.03 * sin(t + i), 0)
+		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, t + i), pos))
+		mm.set_instance_color(i, Palette.color("dorado_moneda") if int(mark[1]) == 2 else Color(0.45, 0.75, 1.0))
+	mm.visible_instance_count = n
 
 
 func _place_tray(tray: Dictionary, target: Vector3, product: bool, delta: float, seen: Dictionary,
@@ -475,9 +503,14 @@ func _place_tray(tray: Dictionary, target: Vector3, product: bool, delta: float,
 	else:
 		# Las bandejas nuevas entran por el comienzo de la banda (las del mayorista) o aparecen en su lugar.
 		pos = Vector3(minf(target.x, BELT_X0 + 0.3), target.y, target.z) if target.x < STATION_X[0] else target
-	pos = pos.move_toward(target, TRAY_SPEED * delta)
+	# Con la velocidad del juego (×2, ×3) las bandejas también se mueven más rápido en la banda.
+	var speed := float(site.get("game_speed")) if site and site.get("game_speed") != null else 1.0
+	pos = pos.move_toward(target, TRAY_SPEED * delta * speed)
 	_tray_pos[id] = pos
 	(products if product else fish).append(pos)
+	var grade := int(tray.get("grade", 0))
+	if grade > 0:
+		_marks.append([pos, grade])
 
 
 ## Pone las bandejas en su MultiMesh (las que no caben no se dibujan; nunca pasa con la cola de cuatro).
@@ -486,6 +519,11 @@ static func _fill_trays(mm: MultiMesh, positions: Array[Vector3]) -> void:
 	for i in n:
 		mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, positions[i]))
 	mm.visible_instance_count = n
+
+
+## Cuántas marcas de grado se ven en la banda (las pruebas lo usan).
+func grade_marks_drawn() -> int:
+	return _grade_marks.multimesh.visible_instance_count
 
 
 ## Cuántas bandejas se ven en la banda (las pruebas lo usan).
