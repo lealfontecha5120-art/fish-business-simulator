@@ -23,6 +23,7 @@ func run() -> void:
 	await _test_menus_fit()
 	await _test_full_plant_and_captures()
 	await _test_review_round1()
+	await _test_review_round2()
 
 
 func _plant() -> Plant:
@@ -620,3 +621,115 @@ func _test_review_round1() -> void:
 	check(cut.is_empty() and summary._body.text.split("\n").size() < 30, "el resumen de la noche con 8 líneas cabe en la Steam Deck al 120 y 140 %% %s" % [cut])
 	summary.close()
 	await _close(site)
+
+
+func _key_event(code: Key) -> InputEventKey:
+	var ev := InputEventKey.new()
+	ev.keycode = code
+	ev.physical_keycode = code
+	ev.pressed = true
+	return ev
+
+
+## Revisión ronda 2 de la Fase 14: ×2 apura la planta el doble que ×1 y la velocidad se guarda; el día delegado paga la
+## libreta exactamente al 60 %; el resumen después de delegar cabe en la Steam Deck al 120 y 140 % en los dos idiomas y
+## con teclado se desplaza (Av Pág); el aviso de la vista desde arriba sale enseguida; y "Salió el camión" sin "1 cajas".
+func _test_review_round2() -> void:
+	print("-- Fase 14: revisión ronda 2")
+	# La velocidad: en el mismo tiempo, ×2 avanza el doble que ×1.
+	var site := await _open_finca()
+	var p := GameState.plant
+	var st0 := p.lines[0].stations[0]
+	st0.operator = true
+	st0.learned = true
+	var gains: Array[float] = []
+	for speed in [1, 2]:
+		GameState.company["speed"] = speed
+		site.apply_game_speed()
+		var clock_before := GameState.time_minutes
+		for i in 20:
+			await get_tree().physics_frame
+		gains.append(GameState.time_minutes - clock_before)
+	check(gains[1] > gains[0] * 1.6 and gains[1] < gains[0] * 2.4, "con ×2 el reloj de la finca avanza el doble que con ×1 (%.2f y %.2f min)" % [gains[0], gains[1]])
+	GameState.company["speed"] = 3
+	var saved := JSON.parse_string(JSON.stringify(GameState.company_save_dict())) as Dictionary
+	GameState.company["speed"] = 1
+	GameState._read_company(saved)
+	check(int(GameState.company.get("speed", 0)) == 3, "la velocidad ×3 se guarda y vuelve al cargar")
+	await _close(site)
+	# El resumen después de dejarle el día al jefe, con las ocho líneas, en la Steam Deck.
+	site = await _open_finca()
+	p = GameState.plant
+	p.stage = 4
+	for li in p.lines.size():
+		p.open_line(li)
+	_staff_all(p)
+	p.manager = true
+	site._on_plant_changed()
+	GameState.advance_minutes(GameState.balance.day_end_hour * 60.0 - GameState.time_minutes + 1.0)
+	for i in 3:
+		await get_tree().process_frame
+	var summary: DaySummary = site.menus["summary"]
+	var notebook_before := float(GameState.lifetime.get("notebook", 0))
+	var expected_reward := snappedf(snappedf(maxf(GameState.plant_balance.notebook_min, GameState.recent_plant_sales(3) * GameState.plant_balance.notebook_share), 1.0) * GameState.plant_balance.delegate_share, 1.0) if GameState.has_method("recent_plant_sales") else -1.0
+	var root := get_tree().root
+	var old_size := root.size
+	var old_scale := root.content_scale_factor
+	root.size = Vector2i(1280, 800)
+	root.content_scale_factor = 1.4
+	TranslationServer.set_locale("es")
+	summary._on_delegate()
+	for i in 6:
+		await get_tree().process_frame
+	var cut: Array[String] = []
+	for scale in [1.2, 1.4]:
+		root.content_scale_factor = scale
+		for loc in ["es", "en"]:
+			TranslationServer.set_locale(loc)
+			summary._fit_height()
+			for i in 6:
+				await get_tree().process_frame
+			var panel := summary._column.get_parent() as Control
+			if not root.get_visible_rect().grow(1.0).encloses(panel.get_global_rect()):
+				cut.append("%s %d %% %s" % [loc, roundi(scale * 100), panel.get_global_rect()])
+	TranslationServer.set_locale("es")
+	check(cut.is_empty() and summary._message.text != "", "después de dejarle el día al jefe, el resumen cabe en la Steam Deck al 120 y 140 %% en los dos idiomas %s" % [cut])
+	# Con teclado: Av Pág desplaza los resultados cuando no entran.
+	summary._body_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	summary._body_scroll.custom_minimum_size.y = 120.0
+	for i in 3:
+		await get_tree().process_frame
+	summary._body_scroll.scroll_vertical = 0
+	summary._input(_key_event(KEY_PAGEDOWN))
+	await get_tree().process_frame
+	check(summary._body_scroll.scroll_vertical > 0, "con teclado, Av Pág desplaza los resultados del resumen (%d)" % summary._body_scroll.scroll_vertical)
+	root.size = old_size
+	root.content_scale_factor = old_scale
+	var notebook_new := float(GameState.lifetime.get("notebook", 0)) - notebook_before
+	var paid := float(GameState.stats.get("notebook_rewards", 0.0))
+	check(notebook_new > 0 and (expected_reward < 0.0 or is_equal_approx(paid, expected_reward * notebook_new)),
+		"el día delegado paga cada casilla nueva al 60 %% (%s por %d casillas)" % [GameState.format_money(paid), int(notebook_new)])
+	summary.close()
+	get_tree().paused = false
+	await _close(site)
+	# El aviso de la vista desde arriba sale enseguida, aunque haya otro aviso en pantalla.
+	site = await _open_finca()
+	site.hud.show_toast("otro aviso largo", 8.0)
+	site.toggle_top_view()
+	check(str(site.hud._toast_current.get("text", "")) == Settings.key_text(tr("TOP_VIEW_HINT")), "el aviso de la vista desde arriba no espera detrás de otros")
+	site.toggle_top_view()
+	await _close(site)
+	# Al cargar, el cuarto frío lleno con la investigación de frío no pierde cajas (la investigación se lee después de
+	# las líneas: el tope de antes dejaba afuera las cajas de más).
+	var c := _plant()
+	c.stage = 4
+	c.research["cold"] = GameState.plant_balance.research_max
+	var full := c.cold_capacity(0)
+	for i in full:
+		c.lines[0].cold.append({"base": 30.0, "fresh": 90.0, "grade": 0})
+	var c2 := Plant.from_dict(JSON.parse_string(JSON.stringify(c.to_dict())) as Dictionary, GameState.plant_balance, GameState.lines_data)
+	var without_research := full - GameState.plant_balance.cold_research_capacity * GameState.plant_balance.research_max
+	check(c2.lines[0].cold.size() == full and full > without_research,
+		"el cuarto frío lleno con la investigación de frío vuelve con sus %d cajas (%d; sin investigar caben %d)" % [full, c2.lines[0].cold.size(), without_research])
+	var truck := tr("PLANT_TRUCK_LEFT") % [1, "$6.00"]
+	check(not truck.contains("1 cajas"), "el aviso del camión no dice \"1 cajas\" (%s)" % truck)

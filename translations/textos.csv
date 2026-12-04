@@ -1200,7 +1200,7 @@ OBJ_PLANT_SAVE_DOOR,"Junte %s para abrir la línea %d, %s","Save %s to open line
 OBJ_PLANT_RUNNING,La planta trabaja sola: ayude en la estación que no da abasto o mejore en el tablero,The plant runs itself: help at the station that can't keep up or upgrade at the board
 PLANT_WELCOME,Bienvenido a su finca en Noruega. La banda vieja todavía funciona: llegó la primera bandeja de caballa.,Welcome to your farm in Norway. The old line still works: the first tray of mackerel is here.
 PLANT_FIRST_SALE,¡Primera caja vendida! %s,First box sold! %s
-PLANT_TRUCK_LEFT,El camión se llevó %d cajas: %s,The truck took %d boxes: %s
+PLANT_TRUCK_LEFT,Salió el camión · cajas: %d · pagaron %s,The truck left · boxes: %d · paid %s
 PLANT_HIRED,Contrató un operario para %s,You hired a worker for %s
 PLANT_LINE_OPENED,¡Línea %d abierta: %s!,Line %d open: %s!
 PLANT_MACHINE_HIT,¡Justo! +10 %% a esta caja,Right on! +10 %% for this box
@@ -1353,7 +1353,7 @@ PLANT_NEEDS_STAGE_2,Llega con la nave,Comes with the processing hall
 PLANT_NEEDS_STAGE_3,Llega con la planta con muelle,Comes with the plant with a dock
 PLANT_NEEDS_STAGE_4,Llega con el complejo industrial,Comes with the industrial complex
 STAGE_TITLE,Comprar %s,Buy %s
-STAGE_TEXT_2,"Una nave detrás del galpón para dos líneas más: el bacalao seco y salado (y su aceite de hígado) y la trucha ahumada (y sus huevas). Trae la subasta del puerto (el pescado cambia de precio cada día), el surtidor con su montacargas y pescado de primera y ejemplares trofeo.","A hall behind the shed for two more lines: dried and salted cod (and its liver oil) and smoked trout (and its roe). It brings the port auction (fish changes price every day), the forklift driver and prime fish and trophy specimens."
+STAGE_TEXT_2,"Una nave detrás del galpón para dos líneas más: el bacalao seco y salado (y su aceite de hígado) y la trucha ahumada (y sus huevas). Trae la subasta del puerto (el pescado cambia de precio cada día), el surtidor con su montacargas y pescado de primera y ejemplares trofeo (en la banda, las bandejas de primera llevan una marca azul y los ejemplares trofeo, una dorada).","A hall behind the shed for two more lines: dried and salted cod (and its liver oil) and smoked trout (and its roe). It brings the port auction (fish changes price every day), the forklift driver and prime fish and trophy specimens (on the belt, prime trays carry a blue mark and trophy specimens a gold one)."
 STAGE_TEXT_3,"Una planta con muelle para el salmón y el fletán. Llegan los pedidos de supermercados y restaurantes (y del restaurante con estrella), la inspección que da el sello de calidad y la marca de la empresa.","A plant with a dock for salmon and halibut. Orders from supermarkets and restaurants arrive (and from the starred restaurant), plus the inspection that gives the quality seal and the company brand."
 STAGE_TEXT_4,El complejo industrial para la gamba nórdica y el cangrejo real. Trae al jefe de planta (operarios más rápidos y días que lleva él) y el laboratorio.,The industrial complex for northern shrimp and king crab. It brings the plant manager (faster workers and days he runs) and the lab.
 STAGE_BUY,Comprar · %s,Buy · %s
@@ -1376,7 +1376,7 @@ OFFICE_BRAND,Marca de la empresa: +%d %% → +%d %% al precio,Company brand: +%d
 OFFICE_RESEARCH_COLD,"Laboratorio, frío: la frescura dura más y el cuarto frío lleva %d cajas más (nivel %d → %d)","Lab, cold: freshness lasts longer and the cold room holds %d more boxes (level %d → %d)"
 OFFICE_RESEARCH_PACKING,"Laboratorio, empaque: +10 %% al valor (nivel %d → %d)","Lab, packaging: +10 %% value (level %d → %d)"
 OFFICE_RESEARCH_AUTOMATION,"Laboratorio, automatización: operarios y máquinas +0,25× (nivel %d → %d)","Lab, automation: workers and machines +0.25× (level %d → %d)"
-OFFICE_SPEED,Velocidad del juego en la finca,Game speed at the farm
+OFFICE_SPEED,Velocidad del juego en la finca (el reloj y la planta; lo que usted hace a mano va igual),Game speed at the farm (the clock and the plant; your own work stays the same)
 OFFICE_GO_LINE,Ir a la línea %d,Go to line %d
 OFFICE_NOTEBOOK,Abrir la libreta,Open the notebook
 OFFICE_MARKET,Subasta de hoy: %s,Today's auction: %s

@@ -998,7 +998,8 @@ func _read_line(li: int, saved: Dictionary) -> void:
 	if cold is Array:
 		for box: Variant in cold:
 			var clean := _read_box(box)
-			if not clean.is_empty() and line.cold.size() < cold_capacity(li):
+			# El tope más alto posible (con la investigación de frío, que se lee después): al cargar no se pierden cajas.
+			if not clean.is_empty() and line.cold.size() < cold_capacity(li) + balance.cold_research_capacity * balance.research_max:
 				line.cold.append(clean)
 	if line.open and line.stations[0].queue.is_empty() and not line.stations[0].busy():
 		line.stations[0].queue.append(_new_tray())
