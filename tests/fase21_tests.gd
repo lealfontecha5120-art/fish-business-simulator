@@ -16,6 +16,7 @@ func run() -> void:
 	_test_money_format()
 	_test_symbol_fallback()
 	_test_sound_variety()
+	_test_world_text_minimum()
 
 
 ## P-32: cada pieza tiene su ganancia para sonar a −20 LUFS (la medición está en tools/audio/medir_audio.py).
@@ -101,6 +102,9 @@ func _test_symbol_fallback() -> void:
 			if not font.has_char(c):
 				missing.append(String.chr(c))
 		check(missing.is_empty(), "%s muestra todos los signos de los textos %s" % [path.get_file(), missing])
+	for size in [ArtText.Size.SIGN, ArtText.Size.BUBBLE]:
+		var f3d := ArtText.font(size)
+		check(f3d.has_char("✓".unicode_at(0)) and f3d.has_char("→".unicode_at(0)), "el texto 3D (%s) también muestra ✓ y →" % ArtText.SIZE_NAMES[size])
 	check(FileAccess.file_exists("res://assets/fonts/OFL_NotoSansSymbols2.txt"), "la licencia OFL de Noto Sans Symbols 2 va con el juego")
 
 
@@ -127,3 +131,33 @@ func _test_sound_variety() -> void:
 			repeated = repeated or p == last
 			last = p
 		check(heard.size() == n and not repeated, "%s: en cada vuelta suenan sus %d tomas y nunca la misma dos veces seguidas" % [sound, n])
+
+
+## P-04: el texto del mundo crece con "Tamaño del texto" y tiene un mínimo en pantalla (9 px), con un tope.
+func _test_world_text_minimum() -> void:
+	print("-- Fase 21: el texto del mundo se lee")
+	var label := Label3D.new()
+	label.text = "Mojarra roja · limpio"
+	add_child(label)
+	ArtText.apply(label, ArtText.Size.BUBBLE)
+	check(label.is_in_group(WorldText.GROUP) and is_equal_approx(float(label.get_meta(WorldText.META_BASE)), label.pixel_size),
+		"un globo guarda su tamaño de siempre y entra al grupo del mínimo")
+	var sign := Label3D.new()
+	add_child(sign)
+	ArtText.apply(sign, ArtText.Size.SIGN)
+	check(not sign.is_in_group(WorldText.GROUP), "los letreros de los negocios no cambian")
+	# Una cámara que mira hacia -Z desde el origen; 800 px de alto y 75° de campo.
+	var focal := 800.0 / (2.0 * tan(deg_to_rad(75.0) * 0.5))
+	var at := func(depth: float) -> Transform3D:
+		label.global_position = Vector3(0, 0, -depth)
+		return Transform3D.IDENTITY
+	var near_grow := WorldText.grow(label, at.call(1.0), focal, 1.0)
+	var far_grow := WorldText.grow(label, at.call(6.0), focal, 1.0)
+	var far_px := ArtText.CAP_HEIGHT[ArtText.Size.BUBBLE] * focal / 6.0
+	check(is_equal_approx(near_grow, 1.0), "de cerca (1 m, %.0f px) el globo queda igual" % (ArtText.CAP_HEIGHT[ArtText.Size.BUBBLE] * focal))
+	check(far_grow > 1.0 and far_px * far_grow >= WorldText.MIN_PX - 0.01,
+		"a 6 m (%.1f px) crece ×%.2f hasta 9 px" % [far_px, far_grow])
+	check(WorldText.grow(label, at.call(1.0), focal, 1.2) >= 1.2, "con el texto al 120 %, de cerca también crece ×1,2")
+	check(WorldText.grow(label, at.call(30.0), focal, 1.0) <= WorldText.MAX_GROW["bubble"] + 0.001, "lejísimos no pasa del tope (×1,6)")
+	label.queue_free()
+	sign.queue_free()

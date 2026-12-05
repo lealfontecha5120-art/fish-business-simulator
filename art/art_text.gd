@@ -57,6 +57,11 @@ static func apply(label: Label3D, size: Size, width := -1.0) -> void:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.width = w / label.pixel_size
 	label.set_meta(META_SIZE, SIZE_NAMES[size])
+	# Fase 21 (P-04): los textos que se leen de cerca crecen con "Tamaño del texto" y tienen un mínimo en
+	# pantalla (autoload/world_text.gd). El tamaño de siempre queda guardado.
+	if size != Size.SIGN:
+		label.set_meta(WorldText.META_BASE, label.pixel_size)
+		label.add_to_group(WorldText.GROUP)
 
 
 ## Aplica el tamaño a todos los textos 3D de `root` que lo dicen en su metadato.
@@ -123,6 +128,8 @@ static func font(size: Size) -> Font:
 		var base := FontFile.new()
 		base.data = src.data
 		base.generate_mipmaps = true
+		# Las letras de reserva de la fuente importada (flechas, ✓, ✗...: Fase 21, P-22) también en el texto 3D.
+		base.fallbacks = src.fallbacks
 		var v := FontVariation.new()
 		v.base_font = base
 		# Las claves son etiquetas OpenType en número ("wght" = peso); con texto no se aplican.
