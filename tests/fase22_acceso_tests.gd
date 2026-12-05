@@ -29,6 +29,7 @@ func _run() -> void:
 	_test_controls_help()
 	await _test_slow_clock()
 	await _test_gold_mark()
+	await _test_finca_card()
 
 
 ## P-60: la primera vez que se va a jugar, el juego ofrece los subtítulos (B o Esc es "No"); la respuesta queda en
@@ -381,3 +382,15 @@ func _test_gold_mark() -> void:
 	check(shader.contains("0.18 + 2.0 * smoothstep"), "el borde dorado brilla más (antes 0,06 + 1,2)")
 	check(ShopStock.new().has_method("mark_wanted_fish"), "las vitrinas de la pescadería también marcan el pescado del pedido")
 	fish.queue_free()
+
+
+## P-62: la oferta de la finca va en su propia tarjeta, arriba del plan (no dentro de la lista que se desplaza).
+func _test_finca_card() -> void:
+	print("-- Fase 22: la finca en su tarjeta")
+	var s := DaySummary.new()
+	add_child(s)
+	await get_tree().process_frame
+	check(s.finca_card != null and s.finca_card.find_child("SeeFinca", true, false) != null and not s._zones_box.is_ancestor_of(s.finca_card)
+		and s.finca_card.get_index() < s._tomorrow.get_index(), "la tarjeta de la finca está fuera de la lista de lugares y arriba del plan")
+	s.queue_free()
+	await get_tree().process_frame

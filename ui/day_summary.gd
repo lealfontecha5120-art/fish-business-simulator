@@ -27,6 +27,10 @@ var _tomorrow: Label
 ## Fase 21 (P-77): el aviso de poca plata (o de la reputación que baja) va aparte, arriba del plan y en color de aviso;
 ## antes iba en blanco en medio del plan y se perdía.
 var warning: Label
+## Fase 22 (P-62): la oferta de la finca (la mitad del juego) en su propia tarjeta, arriba del plan de mañana (antes
+## era un renglón dentro de la lista de lugares, que se desplaza).
+var finca_card: PanelContainer
+var _finca_info: Label
 var _zones_box: VBoxContainer
 var _zones_scroll: ScrollContainer
 ## Alto de la lista "¿Dónde trabajar mañana?"; con un plan largo y el texto grande se achica (se
@@ -87,6 +91,7 @@ func _build(column: VBoxContainer) -> void:
 	warning.modulate = UIStyle.COLOR_HIGHLIGHT
 	warning.visible = false
 	right.add_child(warning)
+	_build_finca_card(right)
 	_tomorrow = make_label("", 0, false)
 	_tomorrow.add_theme_font_size_override("font_size", UIStyle.SIZE_TEXT)
 	_tomorrow.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -128,6 +133,40 @@ func _build(column: VBoxContainer) -> void:
 	_next_button.pressed.connect(_on_next_day)
 	column.add_child(_next_button)
 	_first_focus = _next_button
+
+
+func _build_finca_card(parent: Control) -> void:
+	finca_card = PanelContainer.new()
+	finca_card.name = "FincaCard"
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.09, 0.16, 0.22, 0.95)
+	box.border_color = Palette.color("dorado_moneda")
+	box.set_border_width_all(3)
+	box.set_corner_radius_all(10)
+	box.set_content_margin_all(12)
+	finca_card.add_theme_stylebox_override("panel", box)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	finca_card.add_child(v)
+	var title := make_label("FINCA_TITLE")
+	title.add_theme_font_size_override("font_size", UIStyle.SIZE_SECTION)
+	title.add_theme_font_override("font", UIStyle.font_title(700))
+	title.modulate = UIStyle.COLOR_HIGHLIGHT
+	v.add_child(title)
+	_finca_info = make_label("", 0, false)
+	_finca_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_finca_info.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
+	v.add_child(_finca_info)
+	var see := Button.new()
+	see.name = "SeeFinca"
+	see.custom_minimum_size = Vector2(220, 48)
+	see.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	see.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
+	see.text = "SUMMARY_FINCA_SEE"
+	see.pressed.connect(func() -> void: get_tree().call_group("menu_host", "open_menu", "finca"))
+	v.add_child(see)
+	finca_card.visible = false
+	parent.add_child(finca_card)
 
 
 ## La tecla del mapa (Tab o Back) también abre el mapa desde el resumen, como dice su botón.
@@ -521,6 +560,11 @@ func _refresh_plan() -> void:
 	# Último día de la demo: no hay mañana que planear; el botón lleva a la página del fin de la demo.
 	var demo_over := GameState.is_demo_over()
 	warning.visible = false
+	# La tarjeta de la finca se vuelve a mostrar más abajo solo si sigue en oferta (comprada, el plan es otro).
+	var focus_in_card := finca_card.is_ancestor_of(get_viewport().gui_get_focus_owner()) if is_inside_tree() and get_viewport().gui_get_focus_owner() else false
+	finca_card.visible = false
+	if focus_in_card and visible:
+		_next_button.grab_focus()
 	_plan_title.text = "DEMO_END_PLAN_TITLE" if demo_over else "SUMMARY_PLAN"
 	for c: Control in [_zones_title, _zones_scroll, _map_button]:
 		c.visible = not demo_over
@@ -602,30 +646,17 @@ func _refresh_plan() -> void:
 
 	# Si el foco estaba en un botón de la lista, pasa a "Siguiente día" (los botones se rehacen).
 	var focus := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
-	var had_focus := focus != null and _zones_box.is_ancestor_of(focus)
+	var had_focus := focus != null and (_zones_box.is_ancestor_of(focus) or finca_card.is_ancestor_of(focus))
 	for child in _zones_box.get_children():
 		_zones_box.remove_child(child)
 		child.queue_free()
 	if had_focus and visible:
 		_next_button.grab_focus()
-	# Fase 13: con la pescadería abierta y el permiso de Noruega, la finca (el segundo acto, D-261). Va primero en la
-	# lista: es el paso grande del juego y no debe quedar abajo, donde hay que desplazarse para verla.
-	if GameState.finca_offered():
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 10)
-		var info := make_label(tr("SUMMARY_FINCA_OFFER") % _money(GameState.plant_balance.finca_price), 330, false)
-		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		info.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
-		info.modulate = UIStyle.COLOR_HIGHLIGHT
-		row.add_child(info)
-		var see := Button.new()
-		see.name = "SeeFinca"
-		see.custom_minimum_size = Vector2(150, 48)
-		see.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
-		see.text = "SUMMARY_FINCA_SEE"
-		see.pressed.connect(func() -> void: get_tree().call_group("menu_host", "open_menu", "finca"))
-		row.add_child(see)
-		_zones_box.add_child(row)
+	# Fase 13: con la pescadería abierta y el permiso de Noruega, la finca (el segundo acto, D-261). Fase 22 (P-62): en
+	# su tarjeta, arriba del plan.
+	finca_card.visible = GameState.finca_offered() and not GameState.is_plant()
+	if finca_card.visible:
+		_finca_info.text = tr("SUMMARY_FINCA_OFFER") % _money(GameState.plant_balance.finca_price)
 	for z in GameState.zones:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 14)
