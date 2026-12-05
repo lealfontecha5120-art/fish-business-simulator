@@ -421,18 +421,21 @@ func _test_summary_lines() -> void:
 	GameState.money = money_was
 	check(plan.contains(tr("SUMMARY_REP_HOW")) and not plan.contains(tr("SUMMARY_REP_QUIETER")),
 		"y, como la misión del local pide más reputación, cómo subirla (sin decirle que vaya al barrio: ya está ahí)")
-	check(not plan.contains(tr("SUMMARY_LOW_MONEY").split("%s")[0]), "si mañana trabaja en la calle, no avisa (no se pagan sueldos)")
+	check(not summary.warning.text.contains(tr("SUMMARY_LOW_MONEY").split("%s")[0]), "si mañana trabaja en la calle, no avisa (no se pagan sueldos)")
 	# Si mañana trabaja en su pescadería con empleados y le queda $1, avisa que no alcanza para los gastos y el pescado.
 	GameState.money = 1.0
 	summary.selected_zone = GameState.SHOP_CHOICE_PREFIX + "local_esperanza"
 	summary._refresh_plan()
-	plan = summary._tomorrow.text
+	plan = summary.warning.text
 	var needed := GameState.fixed_costs_for_choice(summary.selected_zone) + DaySummary._fish_reserve("local_esperanza")
 	check(plan.contains(tr("SUMMARY_LOW_MONEY") % [GameState.format_money(1.0), GameState.format_money(needed)]),
 		"con empleados y $1, avisa que mañana en la pescadería no alcanza, con la cifra que cuenta en la mañana (gastos y tres pescados)")
+	# Fase 21 (P-77): el aviso va aparte, arriba del plan y en color de aviso.
+	check(summary.warning.visible and summary.warning.modulate == UIStyle.COLOR_HIGHLIGHT
+		and not summary._tomorrow.text.contains(tr("SUMMARY_LOW_MONEY").split("%s")[0]), "el aviso va aparte del plan, en color de aviso")
 	GameState.money = 500.0
 	summary._refresh_plan()
-	check(not summary._tomorrow.text.contains(tr("SUMMARY_LOW_MONEY").split("%s")[0]), "con plata, no avisa")
+	check(not summary.warning.visible, "con plata, no avisa")
 	await _close_site(site)
 	GameState.new_game()
 

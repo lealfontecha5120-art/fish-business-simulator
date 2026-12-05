@@ -24,6 +24,9 @@ var _right: VBoxContainer
 const RIGHT_WIDTH := 600.0
 const RIGHT_WIDTH_PLANT := 420.0
 var _tomorrow: Label
+## Fase 21 (P-77): el aviso de poca plata (o de la reputación que baja) va aparte, arriba del plan y en color de aviso;
+## antes iba en blanco en medio del plan y se perdía.
+var warning: Label
 var _zones_box: VBoxContainer
 var _zones_scroll: ScrollContainer
 ## Alto de la lista "¿Dónde trabajar mañana?"; con un plan largo y el texto grande se achica (se
@@ -78,6 +81,12 @@ func _build(column: VBoxContainer) -> void:
 	plan_title.modulate = UIStyle.COLOR_HIGHLIGHT
 	right.add_child(plan_title)
 	_plan_title = plan_title
+	warning = make_label("", 0, false)
+	warning.add_theme_font_size_override("font_size", UIStyle.SIZE_TEXT)
+	warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	warning.modulate = UIStyle.COLOR_HIGHLIGHT
+	warning.visible = false
+	right.add_child(warning)
 	_tomorrow = make_label("", 0, false)
 	_tomorrow.add_theme_font_size_override("font_size", UIStyle.SIZE_TEXT)
 	_tomorrow.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -507,6 +516,7 @@ static func quieter_tip_applies() -> bool:
 func _refresh_plan() -> void:
 	# Último día de la demo: no hay mañana que planear; el botón lleva a la página del fin de la demo.
 	var demo_over := GameState.is_demo_over()
+	warning.visible = false
 	_plan_title.text = "DEMO_END_PLAN_TITLE" if demo_over else "SUMMARY_PLAN"
 	for c: Control in [_zones_title, _zones_scroll, _map_button]:
 		c.visible = not demo_over
@@ -557,13 +567,16 @@ func _refresh_plan() -> void:
 	var needed := GameState.fixed_costs_for_choice(selected_zone)
 	if selected_zone.begins_with(GameState.SHOP_CHOICE_PREFIX):
 		needed += _fish_reserve(selected_zone.trim_prefix(GameState.SHOP_CHOICE_PREFIX))
+	var warn := ""
 	if selected_zone.begins_with(GameState.SHOP_CHOICE_PREFIX) and GameState.total_wages() > 0.0 and GameState.money < needed:
-		plan.append(tr("SUMMARY_LOW_MONEY") % [GameState.format_money(GameState.money), GameState.format_money(needed)])
+		warn = tr("SUMMARY_LOW_MONEY") % [GameState.format_money(GameState.money), GameState.format_money(needed)]
 	elif rep_falling_away_from_barrio() and selected_zone != "barrio":
-		plan.append(tr("SUMMARY_REP_FALLING") % tr(GameState.get_zone().name_key))
+		warn = tr("SUMMARY_REP_FALLING") % tr(GameState.get_zone().name_key)
 	elif street_low_money(selected_zone):
-		plan.append(tr("SUMMARY_LOW_MONEY_STREET") % [GameState.format_money(GameState.money),
-			GameState.format_money(GameState.get_zone(selected_zone).daily_cost), GameState.format_money(GameState.get_zone("barrio").daily_cost)])
+		warn = tr("SUMMARY_LOW_MONEY_STREET") % [GameState.format_money(GameState.money),
+			GameState.format_money(GameState.get_zone(selected_zone).daily_cost), GameState.format_money(GameState.get_zone("barrio").daily_cost)]
+	warning.text = warn
+	warning.visible = warn != ""
 	plan.append(GameState.get_next_goal_text())
 	var mission := GameState.next_mission()
 	if mission:
