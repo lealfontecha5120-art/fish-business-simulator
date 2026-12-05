@@ -82,7 +82,10 @@ const TAKES := {
 		"look_from": Vector3(1.2, 0.7, 1.8), "to": Vector3(-3.7, 1.75, -2.8), "look_to": Vector3(1.2, 0.7, 1.8)},
 	"foto_muelle": {"seconds": 1.0, "kind": "ojos", "place": "finca", "sin_avisos": true, "from": Vector3(-4.5, 3.4, -42.5),
 		"look_from": Vector3(-24.0, 0.6, -66.0), "to": Vector3(-4.5, 3.4, -42.5), "look_to": Vector3(-24.0, 0.6, -66.0)},
-	"foto_reformado": {"seconds": 1.0, "kind": "ojos", "warmup": 240, "place": "local_esperanza_abierto", "from": Vector3(-3.7, 1.75, -2.8),
+	"foto_pescaderia": {"seconds": 1.0, "kind": "ojos", "place": "local_plaza", "warmup": 150,
+		"from": Vector3(-3.3, 1.7, 2.7), "look_from": Vector3(1.2, 0.9, -1.8), "to": Vector3(-3.3, 1.7, 2.7),
+		"look_to": Vector3(1.2, 0.9, -1.8)},
+	"foto_reformado": {"seconds": 1.0, "kind": "ojos", "warmup": 300, "place": "local_esperanza_abierto", "from": Vector3(-3.7, 1.75, -2.8),
 		"look_from": Vector3(1.2, 0.7, 1.8), "to": Vector3(-3.7, 1.75, -2.8), "look_to": Vector3(1.2, 0.7, 1.8)},
 }
 
@@ -126,6 +129,8 @@ func _ready() -> void:
 	Settings.use_tool_defaults()  # español (o captura_idioma), interfaz al 100 %, sin tocar los archivos del jugador
 	# En Ultra; con tomas_rapidas=1, en Alta (en un servidor sin tarjeta de video, Ultra tarda el doble).
 	Settings.set_value("quality", Settings.Quality.HIGH if OS.get_environment("tomas_rapidas") == "1" else Settings.Quality.ULTRA)
+	# Sin la música del lugar (el montaje pone la cumbia encima); los sonidos y el ambiente sí se graban.
+	Settings.set_value("volume_music", 0.0)
 	var args := OS.get_cmdline_user_args()
 	_name = args[0] if args.size() > 0 else "barrio"
 	if not TAKES.has(_name):
@@ -371,6 +376,15 @@ func _process(_delta: float) -> void:
 				(node as Node3D).visible = false
 	_frame += 1
 	var f := _frame - _warmup
+	if _name.begins_with("foto_") and f == -2:
+		# En las capturas, los letreros pegados a la cámara (el del teléfono) salían enormes y cortados en el borde.
+		var cam := get_viewport().get_camera_3d()
+		for label in _site.find_children("*", "Label3D", true, false):
+			if cam and (label as Label3D).global_position.distance_to(cam.global_position) < 2.5:
+				(label as Label3D).visible = false
+			elif label.get_parent() is ShopPhone:
+				# El del teléfono queda pegado a la pared y la pared lo cortaba ("Teléf").
+				(label as Label3D).visible = false
 	if f == -8 or (f > -8 and bool(_take.get("sin_avisos", false))):
 		# Los avisos de la mañana (el día, la bienvenida a la finca, cómo salir de la vista de arriba) no van en las
 		# tomas: el juego los muestra al empezar.

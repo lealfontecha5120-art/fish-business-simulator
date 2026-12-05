@@ -30,14 +30,18 @@ WARMUP = {"venta": 150}
 DEFAULT_WARMUP = 60
 FADE = 0.4
 END_CARD = 4.5
-CRF = 20
+# Calidad del video final: con este tope de tasa, 52 s quedan por debajo de 30 MB (lo que pide el paquete).
+CRF = 21
+MAXRATE = "4000k"
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 FONT = os.path.join(ROOT, "assets", "fonts", "Baloo2[wght].ttf")
 LOGO = os.path.join(ROOT, "marketing", "steam", "logo_ancho.png")
 MUSIC = os.path.join(ROOT, "audio", "music", "cumbia.ogg")
-# Volumen de cada parte antes de igualar la sonoridad: la música va debajo de los sonidos del juego.
-MUSIC_DB = -9.0
-GAME_DB = 3.0
+# Volumen de cada parte antes de igualar la sonoridad: los golpes del juego (la caja, el cuchillo, los muebles) se oyen
+# sobre la cumbia; el ambiente queda debajo. (Las tomas grabadas antes de apagar la música del lugar en
+# trailer_tomas.gd la traen bajita: queda tapada por la cumbia.)
+MUSIC_DB = -6.0
+GAME_DB = -2.0
 
 # (toma, segundos que se ven, desde qué segundo de la toma (después del arranque), textos). Cada texto es
 # (español, inglés); si una toma tiene dos, se reparten su tiempo. Sin texto: [].
@@ -182,7 +186,8 @@ def main():
                 f"linear=true,aresample=48000")
         # 5. Todo junto: H.264 1920×1080 a 30 cuadros y AAC.
         run(["ffmpeg", "-y", "-i", silent, "-i", premix, "-map", "0:v", "-map", "1:a", "-af", norm,
-             "-c:v", "libx264", "-crf", str(CRF), "-preset", "slow", "-profile:v", "high", "-pix_fmt", "yuv420p",
+             "-c:v", "libx264", "-crf", str(CRF), "-maxrate", MAXRATE, "-bufsize", "8000k", "-preset", "slow",
+             "-profile:v", "high", "-pix_fmt", "yuv420p",
              "-r", str(FPS), "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart",
              "-shortest", out])
         # 6. Una tira de cuadros para revisar el montaje (uno cada 2 s).
