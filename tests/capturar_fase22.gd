@@ -37,6 +37,12 @@ func _ready() -> void:
 	site.open_menu("prices")
 	await _frames(15)
 	_save("1_pizarra_palabras")
+	# 1b. La misma pizarra con los colores para daltonismo.
+	Settings.set_value("colorblind", true)
+	site.menus["prices"].refresh()
+	await _frames(10)
+	_save("1b_pizarra_daltonismo")
+	Settings.set_value("colorblind", false)
 	site.menus["prices"].close()
 	get_tree().paused = false
 	await _frames(5)
