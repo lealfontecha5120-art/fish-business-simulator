@@ -81,6 +81,7 @@ func _ready() -> void:
 		novelty(("Logro: " if is_achievement else "Misión: ") + tr(g.title_key)))
 	GameState.tool_bought.connect(func(tool: ToolData) -> void: novelty("Herramienta: " + tr(tool.name_key)))
 	GameState.zone_unlocked.connect(func(z: String) -> void: novelty("Zona: " + tr(GameState.get_zone(z).name_key)))
+	GameState.day_started.connect(func(_day: int) -> void: _begin_day())
 	GameState.notify_important.connect(func(text: String) -> void:
 		if notices.size() < 40:
 			notices.append("%s  %s" % [clock(t), text.replace("\n", " / ")]))
@@ -145,6 +146,10 @@ func novelty(text: String) -> void:
 ## repeticiones), como propuso `docs/beta/perfiles/LEEME.md` para la meta del aspecto 4.
 var _firsts := {}
 var _last_firsts_scan := -10.0
+## Fase 22 (aspecto 9): lo que pasó cada día, para ver si un día repite al anterior: {day, place, weather, season,
+## news, events: {tipo: true}, customers: {tipo: veces}}.
+var days: Array[Dictionary] = []
+var _seen_customers := {}
 
 
 func _first_time(key: String, text: String) -> void:
@@ -154,10 +159,24 @@ func _first_time(key: String, text: String) -> void:
 	novelty(text)
 
 
+## Fase 22: abre el registro del día que empieza (el clima, la temporada y las noticias se saben en la mañana).
+func _begin_day() -> void:
+	var season := GameState.active_season()
+	var news: Array[String] = []
+	for n: Dictionary in GameState.market_news:
+		news.append("%s %s" % [n.get("type", ""), n.get("species", "")])
+	days.append({"day": GameState.day, "place": "finca" if GameState.is_plant() else (GameState.activity if GameState.activity != "" else GameState.zone_id),
+		"weather": GameState.Weather.keys()[GameState.weather].to_lower(), "season": season.id if season else "",
+		"news": ", ".join(news), "events": {}, "customers": {}})
+
+
 func _scan_firsts() -> void:
+	var today: Dictionary = days.back() if not days.is_empty() and int(days.back()["day"]) == GameState.day else {}
 	for ev: Dictionary in GameState.street_events:
 		if bool(ev.get("fired", false)):
 			_first_time("event_" + str(ev.get("type", "")), "Evento nuevo: " + str(ev.get("type", "")))
+			if not today.is_empty():
+				today["events"][str(ev.get("type", ""))] = true
 	var season := GameState.active_season()
 	if season and GameState.day_running:
 		_first_time("season_" + season.id, "Temporada: " + tr(season.name_key))
@@ -166,6 +185,10 @@ func _scan_firsts() -> void:
 			if is_instance_valid(c) and c is Customer and (c as Customer).ctype:
 				var ctype: CustomerType = (c as Customer).ctype
 				_first_time("customer_" + ctype.id, "Cliente nuevo: " + tr(ctype.name_key))
+				# Cada persona cuenta una vez por día (se la ve en muchos barridos).
+				if not today.is_empty() and not _seen_customers.has(c.get_instance_id()):
+					_seen_customers[c.get_instance_id()] = true
+					today["customers"][ctype.id] = int(today["customers"].get(ctype.id, 0)) + 1
 
 
 func _watch() -> void:
@@ -219,6 +242,59 @@ func _novel_value(text: String, key: String) -> void:
 	_seen[key] = true
 	if _seen.size() > 1:
 		novelty(text)
+
+
+## Fase 22 (aspecto 9): un día repite al anterior si tuvo los mismos eventos y los mismos tipos de cliente (y en el
+## mismo lugar). Una semana trae algo si tiene una novedad (una primera vez de cualquier cosa).
+static func same_as(a: Dictionary, b: Dictionary) -> bool:
+	return a["place"] == b["place"] and (a["events"] as Dictionary).keys().size() == (b["events"] as Dictionary).keys().size() \
+		and (a["events"] as Dictionary).keys().all(func(k: Variant) -> bool: return (b["events"] as Dictionary).has(k)) \
+		and (a["customers"] as Dictionary).keys().size() == (b["customers"] as Dictionary).keys().size() \
+		and (a["customers"] as Dictionary).keys().all(func(k: Variant) -> bool: return (b["customers"] as Dictionary).has(k))
+
+
+func repeated_days() -> Array[int]:
+	var result: Array[int] = []
+	for i in range(1, days.size()):
+		if same_as(days[i], days[i - 1]):
+			result.append(int(days[i]["day"]))
+	return result
+
+
+func weeks_without_novelty() -> Array[int]:
+	var result: Array[int] = []
+	if days.is_empty():
+		return result
+	var last_day := int(days.back()["day"])
+	for week in range(1, last_day / 7 + 1):
+		var from := (week - 1) * 7 + 1
+		if not novelties.any(func(n: Dictionary) -> bool: return int(n["day"]) >= from and int(n["day"]) < from + 7):
+			result.append(week)
+	return result
+
+
+func days_section() -> PackedStringArray:
+	var lines: PackedStringArray = []
+	if days.is_empty():
+		return lines
+	var rep := repeated_days()
+	var empty_weeks := weeks_without_novelty()
+	lines.append("## Cada día (variedad, aspecto 9)")
+	lines.append("Días iguales al anterior (mismo lugar, mismos eventos y mismos tipos de cliente): **%d**%s. Semanas sin nada nuevo: **%d**%s." % [
+		rep.size(), "" if rep.is_empty() else " (" + ", ".join(rep.map(func(d: int) -> String: return str(d))) + ")",
+		empty_weeks.size(), "" if empty_weeks.is_empty() else " (" + ", ".join(empty_weeks.map(func(w: int) -> String: return str(w))) + ")"])
+	lines.append("")
+	lines.append("| Día | Lugar | Clima | Temporada | Noticias | Eventos | Clientes (tipo × veces) | ¿Igual al anterior? |")
+	lines.append("|---|---|---|---|---|---|---|---|")
+	for i in days.size():
+		var d: Dictionary = days[i]
+		var customers: PackedStringArray = []
+		for k: String in d["customers"]:
+			customers.append("%s ×%d" % [k, d["customers"][k]])
+		lines.append("| %d | %s | %s | %s | %s | %s | %s | %s |" % [d["day"], d["place"], d["weather"], d["season"], d["news"],
+			", ".join((d["events"] as Dictionary).keys()), ", ".join(customers), "**sí**" if rep.has(int(d["day"])) else ""])
+	lines.append("")
+	return lines
 
 
 static func clock(seconds: float) -> String:
@@ -286,6 +362,7 @@ func write(extra: PackedStringArray = PackedStringArray()) -> void:
 	for g in all_gaps:
 		lines.append("- de %s a %s (%.0f min), hasta: %s" % [clock(g["from"]), clock(g["to"]), (float(g["to"]) - float(g["from"])) / 60.0, g["next"]])
 	lines.append("")
+	lines.append_array(days_section())
 	lines.append("## La plata")
 	lines.append("| Tiempo | Día | Plata |")
 	lines.append("|---|---|---|")
