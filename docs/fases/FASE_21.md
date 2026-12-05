@@ -56,7 +56,21 @@ píxeles, desde donde lo ve el jugador en la carretilla, mirando la fila y yendo
 | Letreros | 21,8 px | 9 px |
 
 ### Después
-(Se completa al cerrar la fase.)
+
+**Sonido** (los informes en `docs/beta/medidas/fase21/` y `docs/beta/perfiles/fase21/`):
+
+| Medida | Antes | Después | Meta |
+|---|---|---|---|
+| Música, de la más baja a la más fuerte (como la oye el jugador) | 5,0 LU | **0,1 LU** | 2 LU o menos ✅ |
+| Recortes | 0 | **0** | 0 ✅ |
+| Bucles con clic al dar la vuelta | 1 ambiente (la banda) y 3 piezas que daban la vuelta en seco | **0** (la banda, salto de 0,16 a 0,02; la música se cruza consigo misma) | 0 ✅ |
+| Efecto idéntico más veces en un minuto, primera hora (simuladores / novata) | 8 / 6 | **4 / 3** | 6 o menos ✅ |
+| Lo mismo, 10 días en la finca (simuladores) | 12 | **5** | 6 o menos ✅ |
+
+**El aspecto 6 cumple su meta** con los sustitutos (medido sin oídos; la música generada pasa las medidas, así que no
+se cambió por otra).
+
+**Texto del mundo**: (se mide otra vez con el tope final de los globos, ×1,4).
 
 ## Lo hecho
 
