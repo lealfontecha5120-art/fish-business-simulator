@@ -807,6 +807,8 @@ OPT_VOLUME_MASTER,Volumen general,Master volume
 OPT_VOLUME_MUSIC,Música,Music
 OPT_VOLUME_SFX,Efectos y ambiente,Effects and ambience
 OPT_UI_SCALE,Tamaño del texto y los menús,Text and menu size
+FMT_PERCENT,%d %%,%d%%
+FMT_PERCENT_SIGNED,%+d %%,%+d%%
 OPT_HOLD_TO_WORK,"Mantener pulsado para trabajar (si lo apaga, basta un toque)",Hold to work (turn off to use a single press)
 OPT_CONTROLS,Cambiar teclas,Key bindings
 CONTROLS_TITLE,Cambiar teclas,Key bindings
@@ -1613,5 +1615,3 @@ SUMMARY_LOW_MONEY_STREET,"Ojo: tiene %s y mañana el permiso aquí cuesta %s, m�
 OFFICE_FINAL_ROUTES,También pide las rutas de exportación abiertas: %d de %d,It also needs your export routes open: %d of %d
 HINT_BUSY_ZONE,"Aquí hay más gente que en La Esperanza y regatean más: con herramientas básicas se le pueden juntar los clientes. Si la reputación le baja, vuelva un tiempo al barrio y compre mejores herramientas.","It's busier here than in La Esperanza and people haggle more: with basic tools, customers can pile up. If your reputation drops, go back to the neighborhood for a while and buy better tools."
 SUMMARY_REP_FALLING,Su reputación lleva tres días bajando en %s. En La Esperanza hay menos gente: trabaje allá unos días mientras compra mejores herramientas.,Your reputation has dropped three days in a row in %s. La Esperanza is quieter: work there for a few days while you buy better tools.
-FMT_PERCENT,%d %%,%d%%
-FMT_PERCENT_SIGNED,%+d %%,%+d%%

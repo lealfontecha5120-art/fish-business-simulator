@@ -218,6 +218,21 @@ func _test_percent() -> void:
 		"en inglés: %s, %s, %s" % en)
 	check(es[0] == "100 %" and es[1] == "-5 %" and es[2].contains("+10 %") and not es[2].contains("%%"),
 		"en español: %s, %s, %s" % es)
-	for path: String in ["res://ui/options_menu.gd", "res://ui/plant_board_menu.gd", "res://ui/plant_office_menu.gd"]:
+	for path: String in ["res://ui/plant_board_menu.gd", "res://ui/plant_office_menu.gd"]:
 		var code := FileAccess.get_file_as_string(path)
 		check(not code.contains("d %%\""), "%s arma los porcentajes con FMT_PERCENT" % path.get_file())
+	# Los deslizadores de Opciones: un "%d %%" fijo (también el de uno nuevo) se muestra según el idioma.
+	TranslationServer.set_locale("en")
+	for access_page: String in ["", "access"]:
+		var menu := OptionsMenu.new()
+		menu.page = access_page
+		add_child(menu)
+		var shown: Array[String] = []
+		for label: Label in menu.find_children("*", "Label", true, false):
+			if label.text.ends_with("%"):
+				shown.append(label.text)
+		check(not shown.is_empty() and shown.all(func(t: String) -> bool: return not t.contains(" %")),
+			"en inglés los deslizadores de Opciones%s dicen \"100%%\" %s" % [" (Accesibilidad)" if access_page else "", shown])
+		remove_child(menu)
+		menu.free()
+	TranslationServer.set_locale("es")

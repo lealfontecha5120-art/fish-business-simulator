@@ -407,11 +407,13 @@ func _add_check(grid: GridContainer, label_key: String, setting: String) -> void
 
 ## Deslizador con su valor a la derecha. `display_mult` permite mostrar,
 ## por ejemplo, 0.75 como "75 %". `fmt` puede ser una clave de los textos (Fase 22: "FMT_PERCENT" dice
-## "75 %" en español y "75%" en inglés).
+## "75 %" en español y "75%" en inglés; un "%d %%" fijo se cambia por esa clave).
 func _add_slider(grid: GridContainer, label_key: String, setting: String,
 		min_value: float, max_value: float, step: float, fmt: String,
 		display_mult := 1.0) -> void:
 	_add_label(grid, label_key)
+	if fmt == "%d %%":
+		fmt = "FMT_PERCENT"
 	var row := HBoxContainer.new()
 	row.custom_minimum_size.x = 340
 	var slider := HSlider.new()
