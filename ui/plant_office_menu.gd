@@ -120,7 +120,7 @@ func _today_lines(p: Plant) -> PackedStringArray:
 		for li in p.lines.size():
 			if p.lines[li].open and li < p.market.size():
 				# Lo que se aplica de verdad (revisión ronda 1 de la Fase 15: con jaulas, la trucha y el salmón no bajan).
-				parts.append("%s %+d %%" % [tr(p.lines[li].data.species.name_key) if p.lines[li].data.species else p.lines[li].data.id,
+				parts.append(("%s " + tr("FMT_PERCENT_SIGNED")) % [tr(p.lines[li].data.species.name_key) if p.lines[li].data.species else p.lines[li].data.id,
 					roundi((p.market_mult(li) - 1.0) * 100.0)])
 		if not parts.is_empty():
 			lines.append(tr("OFFICE_MARKET") % ", ".join(parts))
@@ -134,7 +134,7 @@ func _today_lines(p: Plant) -> PackedStringArray:
 		if str(c.get("kind", "")) == "star":
 			lines.append(tr("OFFICE_CONTRACT_STAR") % [int(c["done"]), int(c["need"]), cname, int(c.get("min_fresh", 90))])
 		else:
-			lines.append(tr("OFFICE_CONTRACT") % [int(c["done"]), int(c["need"]), cname, "+%d %%" % roundi((float(c["mult"]) - 1.0) * 100.0)])
+			lines.append(tr("OFFICE_CONTRACT") % [int(c["done"]), int(c["need"]), cname, tr("FMT_PERCENT_SIGNED") % roundi((float(c["mult"]) - 1.0) * 100.0)])
 	if p.inspection_today:
 		lines.append(tr("OFFICE_INSPECTION_TODAY"))
 	if p.seal_days > 0:

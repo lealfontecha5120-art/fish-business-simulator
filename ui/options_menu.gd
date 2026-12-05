@@ -103,7 +103,7 @@ func _ready() -> void:
 	_add_option(grid, "OPT_FPS_LIMIT", "fps_limit_index",
 		["30", "40", "60", "120", "OPT_UNLIMITED"])
 	_hint(grid.get_child(grid.get_child_count() - 1), "OPT_FPS_LIMIT_HINT")
-	_add_slider(grid, "OPT_RENDER_SCALE", "render_scale", 0.5, 1.0, 0.05, "%d %%", 100.0)
+	_add_slider(grid, "OPT_RENDER_SCALE", "render_scale", 0.5, 1.0, 0.05, "FMT_PERCENT", 100.0)
 	_hint(grid.get_child(grid.get_child_count() - 1), "OPT_RENDER_SCALE_HINT")
 	var upscalers: Array[String] = []
 	upscalers.assign(Settings.UPSCALER_KEYS)
@@ -127,9 +127,9 @@ func _ready() -> void:
 	_add_check(grid, "OPT_INVERT_Y", "invert_y")
 	_add_option(grid, "OPT_LANGUAGE", "language", ["LANG_ES", "LANG_EN"], ["es", "en"])
 	_add_check(grid, "OPT_SHOW_FPS", "show_fps")
-	_add_slider(grid, "OPT_VOLUME_MASTER", "volume_master", 0.0, 1.0, 0.05, "%d %%", 100.0)
-	_add_slider(grid, "OPT_VOLUME_MUSIC", "volume_music", 0.0, 1.0, 0.05, "%d %%", 100.0)
-	_add_slider(grid, "OPT_VOLUME_SFX", "volume_sfx", 0.0, 1.0, 0.05, "%d %%", 100.0)
+	_add_slider(grid, "OPT_VOLUME_MASTER", "volume_master", 0.0, 1.0, 0.05, "FMT_PERCENT", 100.0)
+	_add_slider(grid, "OPT_VOLUME_MUSIC", "volume_music", 0.0, 1.0, 0.05, "FMT_PERCENT", 100.0)
+	_add_slider(grid, "OPT_VOLUME_SFX", "volume_sfx", 0.0, 1.0, 0.05, "FMT_PERCENT", 100.0)
 	# Registro de la sesión para las pruebas con jugadores (Paso 9): solo en el PC, nunca se envía.
 	_add_label(grid, "OPT_SESSION_LOG")
 	var log_check := CheckButton.new()
@@ -207,15 +207,15 @@ func _ready() -> void:
 
 
 func _build_access_page(grid: GridContainer, column: VBoxContainer) -> void:
-	_add_slider(grid, "OPT_UI_SCALE", "ui_scale", 0.85, 1.4, 0.05, "%d %%", 100.0)
+	_add_slider(grid, "OPT_UI_SCALE", "ui_scale", 0.85, 1.4, 0.05, "FMT_PERCENT", 100.0)
 	_add_check(grid, "OPT_HOLD_TO_WORK", "hold_to_work")
 	_add_check(grid, "OPT_SPRINT_TOGGLE", "sprint_toggle")
 	_add_check(grid, "OPT_COLORBLIND", "colorblind")
 	_add_check(grid, "OPT_REDUCE_MOTION", "reduce_motion")
 	_add_check(grid, "OPT_SUBTITLES", "subtitles")
-	_add_slider(grid, "OPT_SUBTITLE_SIZE", "subtitle_size", 1.0, 1.5, 0.25, "%d %%", 100.0)
-	_add_slider(grid, "OPT_CROSSHAIR_SIZE", "crosshair_size", 1.0, 2.0, 0.25, "%d %%", 100.0)
-	_add_slider(grid, "OPT_TOAST_TIME", "toast_time", 1.0, 2.0, 0.25, "%d %%", 100.0)
+	_add_slider(grid, "OPT_SUBTITLE_SIZE", "subtitle_size", 1.0, 1.5, 0.25, "FMT_PERCENT", 100.0)
+	_add_slider(grid, "OPT_CROSSHAIR_SIZE", "crosshair_size", 1.0, 2.0, 0.25, "FMT_PERCENT", 100.0)
+	_add_slider(grid, "OPT_TOAST_TIME", "toast_time", 1.0, 2.0, 0.25, "FMT_PERCENT", 100.0)
 	var note := Label.new()
 	note.text = "OPT_ACCESS_NOTE"
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -409,11 +409,14 @@ func _add_check(grid: GridContainer, label_key: String, setting: String) -> void
 
 
 ## Deslizador con su valor a la derecha. `display_mult` permite mostrar,
-## por ejemplo, 0.75 como "75 %".
+## por ejemplo, 0.75 como "75 %". `fmt` puede ser una clave de los textos (Fase 22: "FMT_PERCENT" dice
+## "75 %" en español y "75%" en inglés; un "%d %%" fijo se cambia por esa clave).
 func _add_slider(grid: GridContainer, label_key: String, setting: String,
 		min_value: float, max_value: float, step: float, fmt: String,
 		display_mult := 1.0) -> void:
 	_add_label(grid, label_key)
+	if fmt == "%d %%":
+		fmt = "FMT_PERCENT"
 	var row := HBoxContainer.new()
 	row.custom_minimum_size.x = 340
 	var slider := HSlider.new()
@@ -429,7 +432,7 @@ func _add_slider(grid: GridContainer, label_key: String, setting: String,
 	value_label.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	value_label.custom_minimum_size.x = 80
 	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	value_label.text = fmt % (slider.value * display_mult)
+	value_label.text = tr(fmt) % (slider.value * display_mult)
 	# El tamaño de la interfaz se aplica al soltar el deslizador (si no, todo cambia de tamaño
 	# bajo el ratón mientras se arrastra). Con teclado o mando se aplica al momento.
 	var dragging := [false]
@@ -438,7 +441,7 @@ func _add_slider(grid: GridContainer, label_key: String, setting: String,
 		dragging[0] = false
 		Settings.set_value(setting, slider.value))
 	slider.value_changed.connect(func(v: float) -> void:
-		value_label.text = fmt % (v * display_mult)
+		value_label.text = tr(fmt) % (v * display_mult)
 		if not (setting == "ui_scale" and dragging[0]):
 			Settings.set_value(setting, v))
 	row.add_child(slider)
@@ -447,4 +450,4 @@ func _add_slider(grid: GridContainer, label_key: String, setting: String,
 	_remember_first(slider)
 	_refreshers.append(func() -> void:
 		slider.set_value_no_signal(float(Settings.get_value(setting)))
-		value_label.text = fmt % (slider.value * display_mult))
+		value_label.text = tr(fmt) % (slider.value * display_mult))
