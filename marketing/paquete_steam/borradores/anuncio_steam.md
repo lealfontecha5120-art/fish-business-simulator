@@ -37,7 +37,7 @@ Gracias por leer,
 
 **Title**:
 ```
-Fish Business Simulator is now on Steam!
+The Steam page for Fish Business Simulator is live!
 ```
 
 **Summary**:
@@ -47,13 +47,13 @@ From a fish cart in Bucaramanga, Colombia, to the biggest seafood company in Nor
 
 **Body**:
 ```
-Hi! Fish Business Simulator now has its Steam page.
+Hi! Fish Business Simulator now has a Steam page!
 
-[b]What is it?[/b] You start with a cart, an old knife and a few dollars in the La Esperanza neighborhood of Bucaramanga, Colombia. Buy fish from the wholesaler, scale and cut it on your board, set your prices and serve your neighbors: some haggle, some expect a ñapa, a little something extra, and some just need fish for their sancocho.
+[b]What is it?[/b] You start with a cart, an old knife and a few dollars in the La Esperanza neighborhood of Bucaramanga, Colombia. Buy fish from the wholesaler, scale and cut it on your cutting board, set your prices and serve your neighbors: some haggle, some expect a ñapa (a little something extra), and some just need fish for their sancocho.
 
-With what you earn, you fix up an abandoned shop, open your own fish shop, hire staff and sell at the market hall, Girón and Floridablanca. And once the business runs itself, the game takes a turn: you cross the ocean and turn an old fish plant in Norway into the country's biggest seafood company.
+With what you earn, you fix up an abandoned shop, open your own fish shop, hire staff and sell at the market hall and in Girón and Floridablanca. And once the business runs itself, the game takes a turn: you cross the ocean and turn an old fish plant in Norway into the country's biggest seafood company.
 
-[b]When does it come out?[/b] In [September 2027]. Before that, at Steam Next Fest in June 2027, you can play a free demo with the first 7 days.
+[b]When does it come out?[/b] In [September 2027]. Before that, during Steam Next Fest in June 2027, you'll be able to play a free demo covering the first 7 days.
 
 [b]How can you help?[/b] Add it to your wishlist: Steam will let you know when it launches, and every wishlist helps more people find it.
 

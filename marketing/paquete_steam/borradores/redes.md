@@ -11,11 +11,11 @@
 |---|---|---|---|
 | 1 | `01_carretilla` | Todo empieza con una carretilla, un cuchillo viejo y unos pocos dólares en Bucaramanga. 🐟 Fish Business Simulator, próximamente en Steam: [Steam] | It all starts with a cart, an old knife and a few dollars in Bucaramanga, Colombia. 🐟 Fish Business Simulator, coming soon to Steam: [Steam] |
 | 2 | `02_tabla` | Escamar, eviscerar, cortar en postas o filetes. Cada pedido se prepara a mano. 🔪 [Steam] | Scale, gut, cut steaks or fillets. Every order is prepared by hand. 🔪 [Steam] |
-| 3 | `03_clientes` | "¿Me lo deja más barato?" Acepte, mantenga el precio… o dele la ñapa. 🍋 [Steam] | "Can you do me a better price?" Accept, hold firm… or throw in a ñapa. 🍋 [Steam] |
+| 3 | `03_clientes` | "¿Me lo deja más barato?" Acepte, mantenga el precio… o dele la ñapa. 🍋 [Steam] | "Can you give me a better price?" Accept, hold firm… or throw in a ñapa. 🍋 [Steam] |
 | 4 | `04_antes_despues` | Un local abandonado. Basura, paredes sucias, baldosas rotas. Unos días después: su propia pescadería. [Steam] | An abandoned shop. Trash, dirty walls, broken tiles. A few days later: your own fish shop. [Steam] |
 | 5 | `05_plaza` | La plaza de mercado de Bucaramanga, llena de gente un viernes. Aquí se gana la fama. [Steam] | Bucaramanga's market hall, packed on a Friday. This is where you make your name. [Steam] |
 | 6 | `06_feria` | La Feria de Bucaramanga cambia quién llega a su puesto y qué pide. 🎉 [Steam] | The Bucaramanga Fair changes who shows up at your stall and what they want. 🎉 [Steam] |
-| 7 | `07_noruega` | ¿Y si la pescadería ya marcha sola? Cruce el océano. 🇳🇴 [Steam] | What if your fish shop runs itself? Cross the ocean. 🇳🇴 [Steam] |
+| 7 | `07_noruega` | ¿Y si la pescadería ya marcha sola? Cruce el océano. 🇳🇴 [Steam] | Fish shop running itself? Time to cross the ocean. 🇳🇴 [Steam] |
 | 8 | `08_planta` | De una banda vieja a ocho líneas de procesamiento: de la caballa en lata al cangrejo real. [Steam] | From one old conveyor belt to eight processing lines: from canned mackerel to king crab. [Steam] |
 | 9 | `09_flota` | Muelle propio, barcos, jaulas de salmón y exportación a Japón, España y Estados Unidos. [Steam] | Your own dock, boats, salmon pens and exports to Japan, Spain and the United States. [Steam] |
 | 10 | `10_demo` | La demo gratis llega al Steam Next Fest, del 14 al 21 de junio: sus primeros 7 días con la carretilla. [Steam] | The free demo is coming to Steam Next Fest, June 14–21: your first 7 days with the cart. [Steam] |

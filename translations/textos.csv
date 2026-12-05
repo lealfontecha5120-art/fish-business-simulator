@@ -716,14 +716,14 @@ MISSION_REPUTATION_3,Buena fama en el barrio,A good name in the neighborhood
 MISSION_REPUTATION_3_DESC,Llegue a 3 estrellas de reputación.,Reach a 3-star reputation.
 MISSION_FIRST_TOOL,Mejores herramientas,Better tools
 MISSION_FIRST_TOOL_DESC,Compre una mejora en la ferretería.,Buy an upgrade at the hardware store.
-MISSION_NAPAS,Con ñapa,With a little extra
-MISSION_NAPAS_DESC,Use {offer_extra} para dar 10 ñapas al regatear.,Use {offer_extra} to give 10 extras when haggling.
+MISSION_NAPAS,Con ñapa,A little extra
+MISSION_NAPAS_DESC,Use {offer_extra} para dar 10 ñapas al regatear.,Use {offer_extra} to throw in a ñapa 10 times when haggling.
 MISSION_PLAZA,A la plaza de mercado,To the market hall
 MISSION_PLAZA_DESC,Compre el permiso para vender en la plaza de mercado.,Buy the permit to sell at the market hall.
-MISSION_FIRST_LOCAL,Su propio local,Your own premises
-MISSION_FIRST_LOCAL_DESC,Abra el mapa con {tablet} y compre un local.,Open the map with {tablet} and buy premises.
+MISSION_FIRST_LOCAL,Su propio local,Your own shop
+MISSION_FIRST_LOCAL_DESC,Abra el mapa con {tablet} y compre un local.,Open the map with {tablet} and buy a shop space.
 MISSION_RENOVATED,Como nuevo,Good as new
-MISSION_RENOVATED_DESC,Termine de renovar su local.,Finish renovating your premises.
+MISSION_RENOVATED_DESC,Termine de renovar su local.,Finish renovating your shop.
 MISSION_SHOP_DAYS,Pescadería abierta,Open for business
 MISSION_SHOP_DAYS_DESC,Trabaje 3 días en su propia pescadería.,Work 3 days in your own fish shop.
 MISSION_FIRST_HIRE,Primer empleado,First employee
@@ -763,32 +763,32 @@ MISSION_REGULARS_2400_DESC,Atienda a 2100 clientes en total.,"Serve 2,100 custom
 MISSION_SERVED_400,Cara conocida,A familiar face
 MISSION_SERVED_400_DESC,Atienda a 400 clientes en total.,Serve 400 customers in total.
 MISSION_SECOND_SHOP,Pescadería en la plaza,A shop at the market hall
-MISSION_SECOND_SHOP_DESC,Compre el local de la plaza de mercado para abrir otra pescadería.,Buy the premises at the market hall to open a second fish shop.
-ACH_FIRST_SALE,¡Primera venta!,First sale!
+MISSION_SECOND_SHOP_DESC,Compre el local de la plaza de mercado para abrir otra pescadería.,Buy the space at the market hall to open a second fish shop.
+ACH_FIRST_SALE,¡Primera venta!,First Sale!
 ACH_FIRST_SALE_DESC,Venda su primer pescado.,Sell your first fish.
-ACH_HUNDRED_FISH,Cien pescados,A hundred fish
-ACH_HUNDRED_FISH_DESC,Venda 100 pescados en una partida.,Sell 100 fish in one game.
-ACH_NAPA,La ñapa,The little extra
-ACH_NAPA_DESC,Dé su primera ñapa.,Give your first extra.
-ACH_FIVE_STARS,Cinco estrellas,Five stars
+ACH_HUNDRED_FISH,Cien pescados,A Hundred Fish
+ACH_HUNDRED_FISH_DESC,Venda 100 pescados en una partida.,Sell 100 fish in a single save.
+ACH_NAPA,La ñapa,La Ñapa
+ACH_NAPA_DESC,Dé su primera ñapa.,Throw in your first ñapa (a little extra).
+ACH_FIVE_STARS,Cinco estrellas,Five Stars
 ACH_FIVE_STARS_DESC,Llegue a la reputación máxima.,Reach maximum reputation.
-ACH_RENOVATED,Manos a la obra,Hands-on
-ACH_RENOVATED_DESC,Renueve por completo el local abandonado de La Esperanza.,Fully renovate the abandoned premises in La Esperanza.
+ACH_RENOVATED,Manos a la obra,Elbow Grease
+ACH_RENOVATED_DESC,Renueve por completo el local abandonado de La Esperanza.,Fully renovate the abandoned shop in La Esperanza.
 ACH_SHOP_OPEN,¡Abierto!,Open!
 ACH_SHOP_OPEN_DESC,Abra su propia pescadería.,Open your own fish shop.
 ACH_BOSS,Jefe,Boss
 ACH_BOSS_DESC,Contrate a su primer empleado.,Hire your first employee.
-ACH_DELIVERY,A domicilio,Home delivery
+ACH_DELIVERY,A domicilio,Home Delivery
 ACH_DELIVERY_DESC,Entregue su primer domicilio.,Complete your first delivery.
 ACH_SPOTLESS,Impecable,Spotless
 ACH_SPOTLESS_DESC,Apruebe una inspección sanitaria en su pescadería.,Pass a health inspection at your fish shop.
-ACH_HOME,Casa propia,A home of your own
-ACH_HOME_DESC,Compre su casa.,Buy your house.
-ACH_ALL_COLOMBIA,Todo el Área Metropolitana,The whole metro area
+ACH_HOME,Casa propia,A Home of Your Own
+ACH_HOME_DESC,Compre su casa.,Buy a house of your own.
+ACH_ALL_COLOMBIA,Todo el Área Metropolitana,The Whole Metro Area
 ACH_ALL_COLOMBIA_DESC,Consiga el permiso de Floridablanca.,Get the Floridablanca permit.
 ACH_VIKING,Vikingo,Viking
 ACH_VIKING_DESC,Llegue a Noruega.,Make it to Norway.
-ACH_TYCOON,Empresario del mar,Sea tycoon
+ACH_TYCOON,Empresario del mar,Sea Tycoon
 ACH_TYCOON_DESC,Tenga $10.000.,"Have $10,000."
 HOWTO_STAFF_TITLE,"Empleados, domicilios e higiene","Staff, deliveries and hygiene"
 HOWTO_STAFF,En el tablero de su pescadería pulse 'Empleados'. El ayudante atiende solo con el pescado de las vitrinas y neveras; el aseador limpia las manchas del piso; el domiciliario trae pedidos por teléfono: prepárelos y déjelos en la canasta naranja antes de que se venza el tiempo. Escamar y eviscerar ensucia el piso: limpie las manchas ({hold_lc}) antes de que llegue el inspector sanitario.,"On the task board in your fish shop, press 'Staff'. The assistant serves customers with fish from the cases and fridges; the cleaner cleans floor stains; the delivery rider brings phone orders: prepare them and leave them in the orange basket before time runs out. Scaling and gutting dirties the floor: clean the stains ({hold_lc}) before the health inspector comes."
@@ -931,12 +931,12 @@ SLOT_REPLACE,Reemplazar,Replace
 SLOT_DELETE,Borrar,Delete
 SLOT_CONFIRM_REPLACE,¿Reemplazar la partida %d (día %d) por una nueva? La partida anterior se pierde.,Replace game %d (day %d) with a new one? The old game will be lost.
 SLOT_CONFIRM_DELETE,¿Borrar la partida %d (día %d)? No se puede deshacer.,Delete game %d (day %d)? This can't be undone.
-ACH_PROFIT_STREAK,Semana redonda,Seven in a row
-ACH_PROFIT_STREAK_DESC,Gane dinero siete días seguidos (los días en casa no cuentan),Make a profit seven days in a row (days at home don't count)
-ACH_RECORD_DAY,Día de récord,Record day
-ACH_RECORD_DAY_DESC,Gane $300 o más en un solo día,Make $300 or more in a single day
-ACH_FERIA,Fiestero,Fair trader
-ACH_FERIA_DESC,Venda 30 pescados durante la Feria de Bucaramanga,Sell 30 fish during the Bucaramanga Fair
+ACH_PROFIT_STREAK,Semana redonda,Seven in a Row
+ACH_PROFIT_STREAK_DESC,Gane dinero siete días seguidos (los días en casa no cuentan),Make a profit seven days in a row (days at home don't count).
+ACH_RECORD_DAY,Día de récord,Record Day
+ACH_RECORD_DAY_DESC,Gane $300 o más en un solo día,Make $300 or more in a single day.
+ACH_FERIA,Fiestero,Fair Trader
+ACH_FERIA_DESC,Venda 30 pescados durante la Feria de Bucaramanga,Sell 30 fish during the Bucaramanga Fair.
 SUMMARY_YESTERDAY,(ayer: %s),(yesterday: %s)
 SUMMARY_RECORD,¡Nuevo récord! Es su mejor día hasta ahora,New record! Your best day so far
 TOKEN_HOLD,Mantenga clic,Hold click
@@ -1113,13 +1113,13 @@ DEMO_END_FULL,"• Arregle el local abandonado y abra su propia pescadería, con
 • 26 logros y un final","• Fix up the abandoned shop and open your own fish shop, with display cases and fridges
 • Hire a counter assistant, a delivery rider and a cleaner
 • Send out home deliveries and restaurant orders, and sell in Girón and Floridablanca
-• Buy your house and live through Bucaramanga's seasons and festivals
-• Act two: move to Norway and turn an old plant into the country's biggest fish company, with eight lines, boats and exports
+• Buy a house of your own and enjoy Bucaramanga's busy seasons and festivals
+• Act two: move to Norway and turn an old fish plant into the country's biggest seafood company, with eight processing lines, boats and exports
 • 26 achievements and an ending"
 DEMO_END_WISHLIST,"¿Le gustó? Agregue Fish Business Simulator a su lista de deseados en Steam: Steam le avisa cuando salga. Su partida de la demo se puede seguir en el juego completo, en esta computadora.",Enjoyed it? Add Fish Business Simulator to your Steam wishlist and Steam will let you know when it's out. You can keep playing your demo save in the full game on this computer.
 DEMO_END_STORE,Agregar a la lista de deseados,Wishlist on Steam
 DEMO_END_BACK,Volver al menú principal,Back to main menu
-DEMO_END_SAVE_FAILED,No se pudo guardar el último día (¿disco lleno o archivo bloqueado?). En el juego completo la partida sigue desde la última vez que se guardó.,The last day could not be saved (disk full or file locked?). In the full game your save continues from the last time it was saved.
+DEMO_END_SAVE_FAILED,No se pudo guardar el último día (¿disco lleno o archivo bloqueado?). En el juego completo la partida sigue desde la última vez que se guardó.,"The last day could not be saved (disk full or file locked?). In the full game, your save will pick up from the last successful save."
 MENU_MODERATOR,Modo moderador,Moderator mode
 MOD_TITLE,Modo moderador,Moderator mode
 MOD_INTRO,"Para recorrer el juego: dinero infinito, cualquier día y lugar, y todo abierto. Nada se guarda (sus partidas quedan intactas) y no cuenta para los logros.","To explore the game: infinite money, any day and place, and everything open. Nothing is saved (your games stay untouched) and nothing counts for achievements."
@@ -1148,7 +1148,7 @@ MOD_EV_WEDDING,pedido de un matrimonio,wedding order
 MOD_EV_RIVAL,otro vendedor,rival seller
 MOD_DAY_NOTE,"Modo moderador: nada se guarda ni cuenta para los logros. Esc → Modo moderador para cambiar de día, lugar o clima, adelantar la hora o hacer que pase un evento.","Moderator mode: nothing is saved and nothing counts for achievements. Esc → Moderator mode to change the day, place or weather, move the clock forward or trigger an event."
 MOD_NO_SAVE,Modo moderador: este día no se guarda (sus partidas quedan intactas),Moderator mode: this day is not saved (your games stay untouched)
-PLANT_NAME,La finca,The farm
+PLANT_NAME,La finca,The plant
 FISH_HERRING,Arenque,Herring
 LINE_MACKEREL,Caballa en lata,Canned mackerel
 LINE_HERRING,Arenque en frascos,Pickled herring
@@ -1169,8 +1169,8 @@ PLANT_LINE_CLOSED,Esa línea todavía está cerrada,That line is still closed
 PLANT_MACHINE_ALONE,La máquina trabaja sola,The machine works on its own
 PLANT_ALREADY_HIRED,Ya tiene operario,It already has a worker
 PLANT_LEARN_FIRST,Primero hágala usted una vez,Do it yourself once first
-FINCA_ALREADY,Ya tiene la finca,You already have the farm
-FINCA_NOT_IN_DEMO,La finca no está en la demo,The farm is not in the demo
+FINCA_ALREADY,Ya tiene la finca,You already have the plant
+FINCA_NOT_IN_DEMO,La finca no está en la demo,The plant is not in the demo
 FINCA_NEEDS_NORWAY,Necesita el permiso de Noruega,You need the Norway permit
 FINCA_NEEDS_SHOP,Necesita su pescadería abierta,You need your fish shop open
 PLANT_PROMPT_WORK,{hold}: %s (%d%%),{hold}: %s (%d%%)
@@ -1208,7 +1208,7 @@ OBJ_PLANT_UPGRADE,Hay una mejora que le alcanza en el tablero de la línea: %s (
 OBJ_PLANT_DOOR,"Abra la línea %d, %s, en su puerta (%s)","Open line %d, %s, at its door (%s)"
 OBJ_PLANT_SAVE_DOOR,"Junte %s para abrir la línea %d, %s","Save %s to open line %d, %s"
 OBJ_PLANT_RUNNING,La planta trabaja sola: ayude en la estación que no da abasto o mejore en el tablero,The plant runs itself: help at the station that can't keep up or upgrade at the line board
-PLANT_WELCOME,Bienvenido a su finca en Noruega. La banda vieja todavía funciona: llegó la primera bandeja de caballa.,Welcome to your farm in Norway. The old line still works: the first tray of mackerel is here.
+PLANT_WELCOME,Bienvenido a su finca en Noruega. La banda vieja todavía funciona: llegó la primera bandeja de caballa.,Welcome to your plant in Norway. The old line still works: the first tray of mackerel is here.
 PLANT_FIRST_SALE,¡Primera caja vendida! %s,First box sold! %s
 PLANT_TRUCK_LEFT,Salió el camión · cajas: %d · pagaron %s,The truck left · boxes: %d · paid %s
 PLANT_HIRED,Contrató un operario para %s,You hired a worker for %s
@@ -1258,40 +1258,40 @@ SUMMARY_PLANT_REMITTANCE,Remesa de las pescaderías: %s,Money sent by your fish 
 SUMMARY_PLANT_WAGES,Sueldos de los operarios: %s,Worker wages: %s
 SUMMARY_PLANT_HIRING,Contratar operarios: %s,Hiring workers: %s
 SUMMARY_PLANT_INVESTED,Mejoras y puertas (inversión): %s,Upgrades and doors (investment): %s
-SUMMARY_PLANT_TOMORROW,"Mañana: la finca, como siempre.","Tomorrow: the farm, as usual."
-SUMMARY_FINCA_OFFER,La finca en Noruega: %s. Ahí empieza su empresa de pescado.,The farm in Norway: %s. Your fish company starts there.
-SUMMARY_FINCA_SEE,Ver la finca,See the farm
-SUMMARY_FINCA_BOUGHT,Mañana: su finca en Noruega.,Tomorrow: your farm in Norway.
-FINCA_TITLE,Una finca en Noruega,A farm in Norway
-FINCA_TEXT,"Una finca en las afueras del puerto, con un galpón viejo y una banda que todavía funciona. Ahí empieza su empresa de pescado: primero lo hace todo a mano, después contrata operarios, mejora la planta y abre líneas nuevas.","A farm on the edge of the port, with an old shed and a conveyor line that still works. Your fish company starts there: first you do everything by hand, then you hire workers, upgrade the plant and open new lines."
+SUMMARY_PLANT_TOMORROW,"Mañana: la finca, como siempre.","Tomorrow: the plant, as usual."
+SUMMARY_FINCA_OFFER,La finca en Noruega: %s. Ahí empieza su empresa de pescado.,The old plant in Norway: %s. Your fish company starts there.
+SUMMARY_FINCA_SEE,Ver la finca,See the plant
+SUMMARY_FINCA_BOUGHT,Mañana: su finca en Noruega.,Tomorrow: your plant in Norway.
+FINCA_TITLE,Una finca en Noruega,An old plant in Norway
+FINCA_TEXT,"Una finca en las afueras del puerto, con un galpón viejo y una banda que todavía funciona. Ahí empieza su empresa de pescado: primero lo hace todo a mano, después contrata operarios, mejora la planta y abre líneas nuevas.","An old fish plant on the edge of the port, with a shed and a conveyor line that still works. Your fish company starts there: first you do everything by hand, then you hire workers, upgrade the plant and open new lines."
 FINCA_KEEP,"Se lleva: su dinero, sus logros, sus récords y sus herramientas.","You take with you: your money, your achievements, your records and your tools."
-FINCA_STAYS,"Se queda en Colombia: su pescadería, con un encargado que le manda %s cada noche (la puede vender desde la finca), su reputación y sus empleados.","Stays in Colombia: your fish shop, run by a manager who sends you %s every night (you can sell it from the farm), your reputation and your staff."
-FINCA_ONE_WAY,"El viaje es de ida: desde mañana trabaja en la finca. Para seguir en Colombia, use otra partida.","It's a one-way trip: from tomorrow you work at the farm. To keep playing in Colombia, use another save slot."
-FINCA_BUY,Comprar la finca y mudarse · %s,Buy the farm and move · %s
-FINCA_BOUGHT,¡La finca es suya! Mañana empieza en Noruega.,The farm is yours! Tomorrow you start in Norway.
+FINCA_STAYS,"Se queda en Colombia: su pescadería, con un encargado que le manda %s cada noche (la puede vender desde la finca), su reputación y sus empleados.","Stays in Colombia: your fish shop, run by a manager who sends you %s every night (you can sell it from the plant), your reputation and your staff."
+FINCA_ONE_WAY,"El viaje es de ida: desde mañana trabaja en la finca. Para seguir en Colombia, use otra partida.","It's a one-way trip: from tomorrow you work at the plant. To keep playing in Colombia, use another save slot."
+FINCA_BUY,Comprar la finca y mudarse · %s,Buy the plant and move · %s
+FINCA_BOUGHT,¡La finca es suya! Mañana empieza en Noruega.,The plant is yours! Tomorrow you start in Norway.
 MISSION_FINCA,Una nueva vida,A new life
-MISSION_FINCA_DESC,Compre la finca en Noruega: se ofrece en el resumen de la noche,Buy the farm in Norway: it's offered in the end-of-day summary
+MISSION_FINCA_DESC,Compre la finca en Noruega: se ofrece en el resumen de la noche,Buy the plant in Norway: it's offered in the end-of-day summary
 MISSION_PLANT_FIRST_BOX,La primera caja,The first box
 MISSION_PLANT_FIRST_BOX_DESC,Venda la primera caja de caballa en lata,Sell your first box of canned mackerel
 MISSION_PLANT_FIRST_OPERATOR,Manos a la banda,Hands on the line
 MISSION_PLANT_FIRST_OPERATOR_DESC,Contrate su primer operario,Hire your first worker
 MISSION_PLANT_CREW,Equipo completo,Full crew
-MISSION_PLANT_CREW_DESC,Tenga un operario en cada estación de una línea,Have a worker at every station of one line
+MISSION_PLANT_CREW_DESC,Tenga un operario en cada estación de una línea,Have a worker at every station on one line
 MISSION_PLANT_BOXES_100,Cien cajas,A hundred boxes
 MISSION_PLANT_BOXES_100_DESC,Venda 100 cajas,Sell 100 boxes
 MISSION_PLANT_PURCHASES,La planta en marcha,The plant gets going
-MISSION_PLANT_PURCHASES_DESC,"Haga 15 compras en la planta: operarios, mejoras o puertas","Make 15 purchases at the plant: workers, upgrades or doors"
+MISSION_PLANT_PURCHASES_DESC,"Haga 15 compras en la planta: operarios, mejoras o puertas","Make 15 purchases at the plant: workers, upgrades or expansions"
 MISSION_PLANT_LINE2,La segunda línea,The second line
 MISSION_PLANT_LINE2_DESC,Abra la línea del arenque,Open the herring line
 MISSION_PLANT_CREW2,Dos líneas en marcha,Two lines running
-MISSION_PLANT_CREW2_DESC,Tenga un operario en cada estación de las dos líneas,Have a worker at every station of both lines
+MISSION_PLANT_CREW2_DESC,Tenga un operario en cada estación de las dos líneas,Have a worker at every station on both lines
 MISSION_PLANT_BOXES_1000,Mil cajas,A thousand boxes
 MISSION_PLANT_BOXES_1000_DESC,Venda 1.000 cajas,"Sell 1,000 boxes"
 MISSION_FISH_150,Ciento cincuenta pescados,A hundred and fifty fish
 MISSION_FISH_150_DESC,Venda 150 pescados en total.,Sell 150 fish in total.
 MISSION_SERVED_200,Doscientos clientes,Two hundred customers
 MISSION_SERVED_200_DESC,Atienda a 200 clientes en total.,Serve 200 customers in total.
-MISSION_KG_250,Un cuarto de tonelada,A quarter of a tonne
+MISSION_KG_250,Un cuarto de tonelada,A quarter ton
 MISSION_KG_250_DESC,Venda 250 kilos de pescado en total.,Sell 250 kilos of fish in total.
 MISSION_FISH_500,Quinientos pescados,Five hundred fish
 MISSION_FISH_500_DESC,Venda 500 pescados en total.,Sell 500 fish in total.
@@ -1327,16 +1327,16 @@ MISSION_PLANT_BOATS_3,Tres barcos,Three boats
 MISSION_PLANT_BOATS_3_DESC,Compre en la oficina tres barcos propios.,Buy three boats of your own at the office.
 MISSION_PLANT_BOATS_4,La flota completa,The full fleet
 MISSION_PLANT_BOATS_4_DESC,Compre en la oficina los cuatro barcos propios.,Buy all four boats of your own at the office.
-ACH_FINCA,Nueva vida en Noruega,A new life in Norway
-ACH_FINCA_DESC,Compre la finca en Noruega.,Buy the farm in Norway.
-ACH_PLANT_CREW,Dueño de la banda,Owner of the line
-ACH_PLANT_CREW_DESC,Tenga un operario en cada estación de una línea.,Have a worker at every station of a line.
-ACH_TWO_LINES,Dos líneas,Two lines
+ACH_FINCA,Nueva vida en Noruega,A New Life in Norway
+ACH_FINCA_DESC,Compre la finca en Noruega.,Buy the old fish plant in Norway.
+ACH_PLANT_CREW,Dueño de la banda,Fully Staffed
+ACH_PLANT_CREW_DESC,Tenga un operario en cada estación de una línea.,Have a worker at every station on a line.
+ACH_TWO_LINES,Dos líneas,Two Lines
 ACH_TWO_LINES_DESC,Abra la segunda línea de la planta.,Open the plant's second line.
-ACH_THOUSAND_BOXES,Mil cajas,A thousand boxes
+ACH_THOUSAND_BOXES,Mil cajas,A Thousand Boxes
 ACH_THOUSAND_BOXES_DESC,Venda 1.000 cajas en la planta.,"Sell 1,000 boxes at the plant."
 GOALS_MISSIONS_COLOMBIA,Misiones en Colombia (%d de %d),Missions in Colombia (%d of %d)
-MOD_PLACE_FINCA,La finca en Noruega (la empresa),The farm in Norway (the company)
+MOD_PLACE_FINCA,La finca en Noruega (la empresa),The old plant in Norway (the company)
 OFFICE_SELL_YES,"Sí, vender","Yes, sell"
 HELP_INTERACT_PLANT,%s: usar    Mantener: trabajar la estación,%s: use    Hold: work the station
 HELP_SYSTEM_PLANT,Esc: pausa    %s: oficina    %s: vista desde arriba    F3: FPS    %s: ayuda,Esc: pause    %s: office    %s: top view    F3: FPS    %s: help
@@ -1392,7 +1392,7 @@ BYPRODUCT_SKIN,Piel,Fish skin
 BYPRODUCT_FISHMEAL,Harina de pescado,Fishmeal
 BYPRODUCT_SHELLS,Caparazones,Shells
 FINCA_BUY_SURE,"Sí, comprar y mudarse · %s","Yes, buy and move · %s"
-FINCA_UNFINISHED,"Su local sin terminar se vende al mudarse, por %s (desde la finca no se puede terminar).","Your unfinished shop is sold when you move, for %s (it can't be finished from the farm)."
+FINCA_UNFINISHED,"Su local sin terminar se vende al mudarse, por %s (desde la finca no se puede terminar).","Your unfinished shop is sold when you move, for %s (it can't be finished from the plant)."
 BOARD_MISSING,%s · faltan %s,%s · %s short
 STAGE_NAVE,La nave,The processing hall
 STAGE_PLANTA,La planta con muelle,The plant with a dock
@@ -1426,7 +1426,7 @@ OFFICE_BRAND,Marca de la empresa: +%d %% → +%d %% al precio,Company brand: +%d
 OFFICE_RESEARCH_COLD,"Laboratorio, frío: la frescura dura más y el cuarto frío lleva %d cajas más (nivel %d → %d)","Lab, cold: freshness lasts longer and the cold room holds %d more boxes (level %d → %d)"
 OFFICE_RESEARCH_PACKING,"Laboratorio, empaque: +10 %% al valor (nivel %d → %d)","Lab, packaging: +10 %% value (level %d → %d)"
 OFFICE_RESEARCH_AUTOMATION,"Laboratorio, automatización: operarios y máquinas +0,25× (nivel %d → %d)","Lab, automation: workers and machines +0.25× (level %d → %d)"
-OFFICE_SPEED,Velocidad del juego en la finca (el reloj y la planta; lo que usted hace a mano va igual),Game speed at the farm (the clock and the plant; your own work stays the same)
+OFFICE_SPEED,Velocidad del juego en la finca (el reloj y la planta; lo que usted hace a mano va igual),Game speed at the plant (the clock and the plant; your own work stays the same)
 OFFICE_GO_LINE,Ir a la línea %d,Go to line %d
 OFFICE_NOTEBOOK,Abrir la libreta,Open the notebook
 OFFICE_MARKET,Subasta de hoy: %s,Today's auction: %s
@@ -1470,20 +1470,20 @@ MISSION_PLANT_COMPLEJO_DESC,Compre el complejo industrial,Buy the industrial com
 MISSION_PLANT_MANAGER,El jefe de planta,The plant manager
 MISSION_PLANT_MANAGER_DESC,Contrate en la oficina al jefe de planta,Hire the plant manager at the office
 MISSION_PLANT_LINES8,Ocho líneas,Eight lines
-MISSION_PLANT_LINES8_DESC,Abra las ocho líneas de la planta,Open all eight lines of the plant
-MISSION_PLANT_NOTEBOOK,La libreta casi llena,An almost full notebook
+MISSION_PLANT_LINES8_DESC,Abra las ocho líneas de la planta,Open all eight lines at the plant
+MISSION_PLANT_NOTEBOOK,La libreta casi llena,A nearly full notebook
 MISSION_PLANT_NOTEBOOK_DESC,Llene 24 casillas de la libreta,Fill 24 entries in the notebook
-ACH_TROPHY,Ejemplar trofeo,Trophy specimen
+ACH_TROPHY,Ejemplar trofeo,Trophy Specimen
 ACH_TROPHY_DESC,Venda una caja de un ejemplar trofeo.,Sell a box from a trophy specimen.
-ACH_STAR,Una estrella,A star
+ACH_STAR,Una estrella,A Star
 ACH_STAR_DESC,Cumpla un pedido del restaurante con estrella.,Complete an order for the starred restaurant.
-ACH_EIGHT_LINES,Ocho líneas,Eight lines
-ACH_EIGHT_LINES_DESC,Abra las ocho líneas de la planta.,Open all eight lines of the plant.
-ACH_NOTEBOOK,La libreta completa,The full notebook
+ACH_EIGHT_LINES,Ocho líneas,Eight Lines
+ACH_EIGHT_LINES_DESC,Abra las ocho líneas de la planta.,Open all eight lines at the plant.
+ACH_NOTEBOOK,La libreta completa,The Full Notebook
 ACH_NOTEBOOK_DESC,Llene todas las casillas de la libreta.,Fill every entry in the notebook.
-LOCAL_FROM_FINCA,Desde la finca en Noruega no se compran locales en Colombia,You can't buy places in Colombia from the farm in Norway
-FINCA_CONFIRM_AGAIN,¿Está seguro? Pulse otra vez para comprar la finca y mudarse.,Are you sure? Press again to buy the farm and move.
-PERF_PLACE_FINCA,La finca con las ocho líneas,The farm with all eight lines
+LOCAL_FROM_FINCA,Desde la finca en Noruega no se compran locales en Colombia,You can't buy places in Colombia from the plant in Norway
+FINCA_CONFIRM_AGAIN,¿Está seguro? Pulse otra vez para comprar la finca y mudarse.,Are you sure? Press again to buy the plant and move.
+PERF_PLACE_FINCA,La finca con las ocho líneas,The plant with all eight lines
 OFFICE_MANAGER_HIRED,Ya trabaja con usted,Already working for you
 MISSION_PLANT_SEAL,Ojo de pescador,A fisherman's eye
 MISSION_PLANT_SEAL_DESC,Pase una inspección con la frescura alta y gane el sello de calidad,Pass an inspection with high freshness and earn the quality seal
@@ -1498,11 +1498,11 @@ SEASON_POLAR_NIGHT_DESC,Poca luz y auroras: se piden más ahumados y la trucha a
 SEASON_KING_CRAB,Temporada del cangrejo real,King crab season
 SEASON_KING_CRAB_DESC,Se abre la pesca del cangrejo real: sus cajas pagan un 30 % más.,King crab fishing opens: its boxes pay 30% more.
 STAGE_FLOTA,La flota y la acuicultura,The fleet and fish farm
-STAGE_EXPORT,La exportadora,The export house
+STAGE_EXPORT,La exportadora,The export company
 STAGE_TEXT_5,"Un muelle en el fiordo para barcos propios y jaulas de salmón. Cada barco paga más las cajas de las seis líneas de pesca (hasta la cuota de cada línea por día; lo que pasa se vende al precio de siempre) y cada jaula sube el valor de la trucha y el salmón, que ya no bajan en la subasta.","A quay on the fjord for your own boats and salmon pens. Each boat pays more for boxes from the six fishing lines (up to each line's daily quota; anything over sells at the usual price) and each pen raises the value of trout and salmon, which no longer drop at the auction."
-STAGE_TEXT_6,"La exportadora: barcos de carga a Japón (salmón de calidad sushi, muy fresco), a España (bacalao) y a Estados Unidos (cangrejo real), que pagan más por las cajas de su línea hasta lo que lleva cada ruta por día. Con ella se puede llegar al final: la mayor empresa de pescado de Noruega.","The export house: cargo ships to Japan (sushi-grade salmon, very fresh), Spain (cod) and the United States (king crab), which pay more for their line's boxes up to what each route carries per day. With it you can reach the ending: the biggest fish company in Norway."
+STAGE_TEXT_6,"La exportadora: barcos de carga a Japón (salmón de calidad sushi, muy fresco), a España (bacalao) y a Estados Unidos (cangrejo real), que pagan más por las cajas de su línea hasta lo que lleva cada ruta por día. Con ella se puede llegar al final: la mayor empresa de pescado de Noruega.","The export company: cargo ships to Japan (sushi-grade salmon, very fresh), Spain (cod) and the United States (king crab), which pay more for their line's boxes up to what each route carries per day. With it you can reach the ending: the biggest fish company in Norway."
 PLANT_NEEDS_STAGE_5,Primero compre la flota y la acuicultura,Buy the fleet and fish farm first
-PLANT_NEEDS_STAGE_6,Primero compre la exportadora,Buy the export house first
+PLANT_NEEDS_STAGE_6,Primero compre la exportadora,Buy the export company first
 PLANT_ROUTE_OPEN,Ruta abierta,Route open
 PLANT_ROUTE_FIRST,Primero abra la ruta,Open the route first
 SELL_COMPANY_AT_NIGHT,"La empresa se vende de noche, desde el resumen del día","The company is sold at night, from the day summary"
@@ -1523,9 +1523,9 @@ SUMMARY_EXPORTED,Exportado hoy · cajas: %d · %s,Exported today · boxes: %d ·
 SUMMARY_FLEET,Cajas con el premio de la flota: %d,Boxes with the fleet bonus: %d
 SUMMARY_SEASON,Temporada: %s. %s,Season: %s. %s
 SUMMARY_SELL_COMPANY,Vender la empresa (%d socios),Sell the company (%d partners)
-SUMMARY_SOLD,"Mañana empieza de nuevo en la finca, con %d socios (+%d %% a cada caja).","Tomorrow you start over at the farm, with %d partners (+%d%% on every box)."
+SUMMARY_SOLD,"Mañana empieza de nuevo en la finca, con %d socios (+%d %% a cada caja).","Tomorrow you start over at the plant, with %d partners (+%d%% on every box)."
 SELL_TITLE,Vender la empresa,Sell the company
-SELL_TEXT,"Vende la empresa a sus socios y vuelve a empezar en la finca: el galpón con la línea de la caballa, sin mejoras ni operarios y con %s. Se queda con sus logros, sus récords, el libro de cuentas, la libreta y sus pescaderías de Colombia.","You sell the company to your partners and start over at the farm: the shed with the mackerel line, with no upgrades or workers and %s. You keep your achievements, records, account book, notebook and your shops in Colombia."
+SELL_TEXT,"Vende la empresa a sus socios y vuelve a empezar en la finca: el galpón con la línea de la caballa, sin mejoras ni operarios y con %s. Se queda con sus logros, sus récords, el libro de cuentas, la libreta y sus pescaderías de Colombia.","You sell the company to your partners and start over at the plant: the shed with the mackerel line, with no upgrades or workers and %s. You keep your achievements, records, account book, notebook and your shops in Colombia."
 SELL_PARTNERS,"Tendría %d socios (hoy tiene %d): cada uno sube un %d %% el precio de cada caja, para siempre.","You would have %d partners (you have %d now): each raises every box's price by %d%%, forever."
 SELL_HOW,Los socios salen de todo lo que ganó la empresa: para tener el doble hay que ganar cuatro veces más. La primera vez llegan %d de regalo.,"Partners come from everything the company has earned: to double them you must earn four times as much. The first time, %d join as a gift."
 SELL_NO_GAIN,Todavía no suma socios nuevos: gane más con la empresa antes de venderla.,It wouldn't add new partners yet: earn more with the company before selling it.
@@ -1533,19 +1533,19 @@ SELL_BUY,Vender · %d socios,Sell · %d partners
 SELL_CONFIRM,¿Está seguro? Pulse otra vez para vender la empresa y empezar de nuevo.,Are you sure? Press again to sell the company and start over.
 SELL_SURE,"Sí, vender · %d socios","Yes, sell · %d partners"
 ENDING_TITLE,La mayor empresa de pescado de Noruega,The biggest fish company in Norway
-ENDING_TEXT,"Empezó con una carretilla en Bucaramanga y hoy su empresa es la más grande de Noruega: %d días de trabajo, %s cajas vendidas en la finca y %s ganados con la empresa.","You started with a cart in Bucaramanga and today your company is the biggest in Norway: %d days of work, %s boxes sold at the farm and %s earned with the company."
-ENDING_INFINITE,"Puede seguir jugando todo lo que quiera, o vender la empresa a sus socios y empezar de nuevo en la finca, más rápido.","You can keep playing as long as you like, or sell the company to your partners and start over at the farm, faster."
+ENDING_TEXT,"Empezó con una carretilla en Bucaramanga y hoy su empresa es la más grande de Noruega: %d días de trabajo, %s cajas vendidas en la finca y %s ganados con la empresa.","You started with a cart in Bucaramanga and today your company is the biggest in Norway: %d days of work, %s boxes sold at the plant and %s earned with the company."
+ENDING_INFINITE,"Puede seguir jugando todo lo que quiera, o vender la empresa a sus socios y empezar de nuevo en la finca, más rápido.","You can keep playing as long as you like, or sell the company to your partners and start over at the plant, faster."
 ENDING_THANKS,¡Gracias por jugar!,Thank you for playing!
 ENDING_CONTINUE,Seguir jugando,Keep playing
 MISSION_PLANT_FLEET,La flota propia,Your own fleet
 MISSION_PLANT_FLEET_DESC,Compre la flota y la acuicultura,Buy the fleet and fish farm
 MISSION_PLANT_EXPORT,Mercados lejanos,Faraway markets
-MISSION_PLANT_EXPORT_DESC,Compre la exportadora,Buy the export house
+MISSION_PLANT_EXPORT_DESC,Compre la exportadora,Buy the export company
 MISSION_PLANT_ROUTES,Al mundo entero,To the whole world
 MISSION_PLANT_ROUTES_DESC,Abra las tres rutas de exportación,Open all three export routes
-MISSION_PLANT_FINAL,La mayor empresa de Noruega,The biggest company in Norway
-MISSION_PLANT_FINAL_DESC,"Con la exportadora, llegue a la meta final: un día con la ganancia que dice la oficina","With the export house, reach the final goal: a day with the profit shown at the office"
-ACH_FINAL,La mayor empresa de Noruega,The biggest company in Norway
+MISSION_PLANT_FINAL,La mayor empresa de Noruega,Norway's biggest seafood company
+MISSION_PLANT_FINAL_DESC,"Con la exportadora, llegue a la meta final: un día con la ganancia que dice la oficina","Once you own the export company, reach the final goal: earn the daily profit shown at the office in a single day"
+ACH_FINAL,La mayor empresa de Noruega,Norway's Biggest Seafood Company
 ACH_FINAL_DESC,Llegue al final del segundo acto.,Reach the end of the second act.
 ACH_PARTNERS,Socios,Partners
 ACH_PARTNERS_DESC,Venda la empresa por primera vez.,Sell the company for the first time.
@@ -1563,12 +1563,12 @@ SUMMARY_PLANT_SLOW_COLD_SHORT,frenó: el cuarto frío lleno,slowed by: full cold
 WEATHER_POLAR_CLEAR,Despejado,Clear
 PLANT_PROMPT_STAGE_LINES,%s: primero abra la línea %d,%s: open line %d first
 OFFICE_SEASON,Temporada: %s. %s,Season: %s. %s
-HOWTO_FINCA_TITLE,La finca en Noruega,The farm in Norway
-HOWTO_FINCA,"Con la pescadería abierta y el permiso de Noruega, el resumen del día ofrece la finca. Comprarla es mudarse (el viaje es de ida): la pescadería queda con un encargado que le manda una remesa cada noche. En la finca el pescado llega por la banda: mantenga {interact} en cada estación hasta que la bandeja pase a la siguiente; en la máquina, pulse {interact} cuando la aguja esté en verde. La caja terminada va al cuarto frío y el camión se la lleva. En el tablero de cada línea contrate operarios (trabajan solos) y compre mejoras; las puertas abren líneas nuevas. Sus herramientas de Colombia también sirven: el cuchillo acelera el trabajo a mano y el escamador, el de recibir, lavar y clasificar.","With your fish shop open and the Norway permit, the day summary offers the farm. Buying it means moving (it is a one-way trip): the shop stays with a manager who sends you money every night. At the farm, fish arrives on the belt: hold {interact} at each station until the tray moves on to the next; at the machine, press {interact} when the needle is in the green. Finished boxes go to the cold room and the truck takes them. At each line board, hire workers (they work on their own) and buy upgrades; the doors open new lines. Your tools from Colombia help here too: the knife speeds up work by hand, and the scaler speeds up receiving, washing and grading."
+HOWTO_FINCA_TITLE,La finca en Noruega,The old plant in Norway
+HOWTO_FINCA,"Con la pescadería abierta y el permiso de Noruega, el resumen del día ofrece la finca. Comprarla es mudarse (el viaje es de ida): la pescadería queda con un encargado que le manda una remesa cada noche. En la finca el pescado llega por la banda: mantenga {interact} en cada estación hasta que la bandeja pase a la siguiente; en la máquina, pulse {interact} cuando la aguja esté en verde. La caja terminada va al cuarto frío y el camión se la lleva. En el tablero de cada línea contrate operarios (trabajan solos) y compre mejoras; las puertas abren líneas nuevas. Sus herramientas de Colombia también sirven: el cuchillo acelera el trabajo a mano y el escamador, el de recibir, lavar y clasificar.","With your fish shop open and the Norway permit, the day summary offers the plant. Buying it means moving (it is a one-way trip): the shop stays with a manager who sends you money every night. At the plant, fish arrives on the belt: hold {interact} at each station until the tray moves on to the next; at the machine, press {interact} when the needle is in the green. Finished boxes go to the cold room and the truck takes them. At each line board, hire workers (they work on their own) and buy upgrades; the doors open new lines. Your tools from Colombia help here too: the knife speeds up work by hand, and the scaler speeds up receiving, washing and grading."
 HOWTO_COMPANY_TITLE,La empresa,The company
-HOWTO_COMPANY,"La empresa crece por etapas: la nave, la planta con muelle, el complejo industrial, la flota y la acuicultura, y la exportadora. Cada una se compra en su portón cuando las líneas de la anterior están abiertas. En la oficina ({tablet}) está todo: la subasta y el pedido de hoy, el surtidor, el jefe de planta (lleva días solo, desde el resumen), la marca, el laboratorio, los barcos, las jaulas, las rutas, la libreta de especies y la velocidad del juego (×1 a ×3). {build_mode} muestra la planta desde arriba y 'Ir a la línea' lo lleva a cualquiera.","The company grows in stages: the processing hall, the plant with a dock, the industrial complex, the fleet and fish farm, and the export house. Buy each one at its gate once the previous stage's lines are open. The office ({tablet}) has everything: today's auction and order, the forklift driver, the plant manager (runs days for you, from the summary), the brand, the lab, boats, cages, routes, the species notebook and the game speed (×1 to ×3). {build_mode} shows the plant from above and 'Go to line' takes you to any line."
+HOWTO_COMPANY,"La empresa crece por etapas: la nave, la planta con muelle, el complejo industrial, la flota y la acuicultura, y la exportadora. Cada una se compra en su portón cuando las líneas de la anterior están abiertas. En la oficina ({tablet}) está todo: la subasta y el pedido de hoy, el surtidor, el jefe de planta (lleva días solo, desde el resumen), la marca, el laboratorio, los barcos, las jaulas, las rutas, la libreta de especies y la velocidad del juego (×1 a ×3). {build_mode} muestra la planta desde arriba y 'Ir a la línea' lo lleva a cualquiera.","The company grows in stages: the processing hall, the plant with a dock, the industrial complex, the fleet and fish farm, and the export company. Buy each one at its gate once the previous stage's lines are open. The office ({tablet}) has everything: today's auction and order, the forklift driver, the plant manager (runs days for you, from the summary), the brand, the lab, boats, cages, routes, the species notebook and the game speed (×1 to ×3). {build_mode} shows the plant from above and 'Go to line' takes you to any line."
 HOWTO_FINAL_TITLE,El final y los socios,The ending and your partners
-HOWTO_FINAL,"Con la exportadora y sus tres rutas abiertas, el primer día con la ganancia de la meta (la dice la oficina) llega el final: la mayor empresa de pescado de Noruega, y después puede seguir jugando todo lo que quiera. Desde el complejo industrial (no hace falta llegar al final) también puede vender la empresa a sus socios, desde el resumen de la noche: vuelve a empezar en la finca y cada socio sube un 2 % el precio de cada caja, para siempre.","With the export house and its three routes open, the first day you reach the goal profit (shown at the office) brings the ending: the biggest fish company in Norway, and afterwards you can keep playing as long as you like. From the industrial complex on (you don't need to reach the ending), you can also sell the company to your partners from the night summary: you start over at the farm, and every partner raises each box's price by 2%, forever."
+HOWTO_FINAL,"Con la exportadora y sus tres rutas abiertas, el primer día con la ganancia de la meta (la dice la oficina) llega el final: la mayor empresa de pescado de Noruega, y después puede seguir jugando todo lo que quiera. Desde el complejo industrial (no hace falta llegar al final) también puede vender la empresa a sus socios, desde el resumen de la noche: vuelve a empezar en la finca y cada socio sube un 2 % el precio de cada caja, para siempre.","With the export company and its three routes open, the first day you reach the goal profit (shown at the office) brings the ending: the biggest fish company in Norway, and afterwards you can keep playing as long as you like. From the industrial complex on (you don't need to reach the ending), you can also sell the company to your partners from the night summary: you start over at the plant, and every partner raises each box's price by 2%, forever."
 HUD_UNPAID_TODAY,No le alcanzó la plata para los gastos de hoy: se pagó lo que había y le perdonaron %s.,You couldn't cover today's costs: you paid what you had and %s was waived.
 SUMMARY_LOW_MONEY,"Ojo: tiene %s, y para abrir mañana su pescadería con todos los empleados necesita %s (sueldos y servicios, y lo de tres pescados si las neveras están casi vacías). Los que no se puedan pagar no vendrán; también puede trabajar mañana en la calle (allá no se pagan sueldos).","Heads up: you have %s, and to open your shop tomorrow with all your staff you need %s (wages and utilities, plus enough for three fish if your coolers are nearly empty). Staff you can't pay won't come in; you can also work on the street tomorrow (no wages there)."
 SUMMARY_REP_WHY_LOST,"La reputación bajó sobre todo por los clientes que se cansaron de esperar (hoy, %d). Atienda en orden y, cuando no haya nadie, adelante trabajo limpiando pescado; un mejor cuchillo también ayuda.",Your reputation dropped mostly because of customers who got tired of waiting (%d today). Serve them in order and get ahead by cleaning fish when nobody's waiting; a better knife helps too.

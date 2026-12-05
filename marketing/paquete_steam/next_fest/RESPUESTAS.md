@@ -30,12 +30,12 @@
 
 Español:
 ```
-Juegue los primeros 7 días en el barrio La Esperanza: compre al mayorista, prepare cada pedido, regatee con sus clientes y cumpla sus primeras misiones. Al final verá todo lo que trae el juego completo, y su partida de la demo sigue en el juego completo.
+Juegue los primeros 7 días en el barrio La Esperanza: compre al mayorista, prepare cada pedido, regatee con sus clientes y cumpla sus primeras misiones. Al final verá todo lo que trae el juego completo, y su partida de la demo sigue en el juego completo en la misma computadora.
 ```
 
 English:
 ```
-Play your first 7 days in the La Esperanza neighborhood: buy from the wholesaler, prepare every order, haggle with customers and complete your first missions. At the end you'll see everything the full game has to offer, and your demo save carries over to the full game.
+Play your first 7 days in the La Esperanza neighborhood: buy from the wholesaler, prepare every order, haggle with customers and complete your first missions. At the end, you'll get a look at everything in the full game, and your demo progress carries over to it on the same PC.
 ```
 
 ## Durante el festival
