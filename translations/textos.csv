@@ -1337,6 +1337,12 @@ MISSION_SERVED_200,Doscientos clientes,Two hundred customers
 MISSION_SERVED_200_DESC,Atienda a 200 clientes en total.,Serve 200 customers in total.
 MISSION_KG_250,Un cuarto de tonelada,A quarter ton
 MISSION_KG_250_DESC,Venda 250 kilos de pescado en total.,Sell 250 kilos of fish in total.
+MISSION_KG_200,Doscientos kilos,Two hundred kilos
+MISSION_KG_200_DESC,Venda 200 kilos de pescado en total.,Sell 200 kilos of fish in total.
+MISSION_SERVED_250,Doscientos cincuenta clientes,Two hundred and fifty customers
+MISSION_SERVED_250_DESC,Atienda a 250 clientes en total.,Serve 250 customers in total.
+MISSION_FISH_300,Trescientos pescados,Three hundred fish
+MISSION_FISH_300_DESC,Venda 300 pescados en total.,Sell 300 fish in total.
 MISSION_FISH_500,Quinientos pescados,Five hundred fish
 MISSION_FISH_500_DESC,Venda 500 pescados en total.,Sell 500 fish in total.
 MISSION_KG_400,Cuatrocientos kilos,Four hundred kilos

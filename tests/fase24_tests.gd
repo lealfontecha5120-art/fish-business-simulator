@@ -15,6 +15,7 @@ func run() -> void:
 func _run() -> void:
 	print("== Pruebas de la Fase 24 ==")
 	_test_cheapest_furniture()
+	_test_small_goals()
 	await _test_checklist_says_cheapest()
 
 
@@ -78,3 +79,17 @@ func _test_checklist_says_cheapest() -> void:
 	site.build_mode.exit()
 	site.queue_free()
 	await get_tree().process_frame
+
+
+## D-418: metas chicas para cuando se ahorra para el local (los días 19 a 25 de la novata).
+func _test_small_goals() -> void:
+	print("-- Fase 24: las metas chicas de antes del local (D-418)")
+	for spec: Array in [["kg_200", "kg_sold", 200.0], ["served_250", "served", 250.0], ["fish_300", "fish_sold", 300.0]]:
+		var found: GoalData = null
+		for m in GameState.missions:
+			if m.id == spec[0]:
+				found = m
+		check(found != null and found.act == 1 and found.kind == GoalData.Kind.STAT and found.stat == spec[1]
+			and is_equal_approx(found.target, spec[2]) and found.reward > 0.0 and tr(found.title_key) != found.title_key
+			and tr(found.description_key) != found.description_key,
+			"la misión %s existe en el primer acto, con su premio y sus textos" % spec[0])
