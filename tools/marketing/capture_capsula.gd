@@ -83,6 +83,12 @@ func _process(_delta: float) -> void:
 		if not node is MoneyPopup:
 			(node as Node3D).visible = false
 	_count += 1
+	# Nadie pasa pegado a la cámara (una cabeza cortada abajo en el encuadre ancho).
+	var cam := get_viewport().get_camera_3d()
+	if _site is WorkSite and cam:
+		for c in (_site as WorkSite).spawner.customers:
+			if is_instance_valid(c) and c.global_position.distance_to(cam.global_position) < 3.0:
+				c.visible = false
 	if _site is WorkSite:
 		# La tabla trabajando (escamas en el aire) y las ventas que suben sobre la fila.
 		var board: CuttingBoard = _site.get("board")

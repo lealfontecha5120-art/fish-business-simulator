@@ -141,6 +141,8 @@ def save(img, name):
 def main():
     os.makedirs(OUT, exist_ok=True)
     calle, finca, heroe = load('calle.jpg'), load('finca.jpg'), load('heroe.jpg')
+    # Del héroe se quita el borde de abajo (alguien que pasaba pegado a la cámara asomaba la cabeza).
+    heroe = cover(heroe, 3840, 1240, (0.5, 0.42), 1.12)
     wide, tall = logo('logo_ancho.png'), logo('logo_alto.png')
     made = {}
 
@@ -164,8 +166,9 @@ def main():
     made['pequena'] = save(put_logo(img, wide, w * 0.90, (0.47, 0.52)), 'pequena_462x174.png')
 
     # Vertical 748×896 y biblioteca 600×900: la calle arriba, la finca abajo, el logo alto arriba.
-    for name, (w, h) in (('vertical_748x896.png', (748, 896)), ('biblioteca_600x900.png', (600, 900))):
-        img = split(calle, finca, (w, h), (0.70, 0.78), vertical=False, lf=((0.50, 0.62), 1.0),
+    # Salen de la calle ancha (sin las cifras de las ventas, que en un recorte tan angosto quedaban cortadas en el borde).
+    for name, (w, h), fx in (('vertical_748x896.png', (748, 896), 0.49), ('biblioteca_600x900.png', (600, 900), 0.465)):
+        img = split(heroe, finca, (w, h), (0.70, 0.78), vertical=False, lf=((fx, 0.55), 1.0),
                     rf=((0.45, 0.62), 1.0))
         img = gradient(img, (0, 0, w, int(h * 0.34)), 0.92)
         made[name] = save(put_logo(img, tall, w * 0.64, (0.5, 0.155)), name)

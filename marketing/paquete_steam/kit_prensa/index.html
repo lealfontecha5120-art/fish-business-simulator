@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fish Business Simulator · Press kit</title>
+<!-- Press kit (draft, NOT published). One self-contained page: inline CSS, no external fonts or scripts. It links to
+     ../imagenes, ../capturas/en and ../trailer, so upload the whole paquete_steam folder (or keep those folders next to
+     kit_prensa/). Replace [Developer name], [email] and [Steam link] before publishing. -->
+<style>
+  :root {
+    --night: #12212f; --sea: #1f6f8b; --gold: #f2b134; --cream: #f1ddb2; --orange: #f28c28;
+    --paper: #fbf6ec; --ink: #1d2a35; --muted: #5a6a76; --line: #e3d7bf;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink);
+    font: 17px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; }
+  a { color: var(--sea); }
+  header { background: var(--night); color: var(--cream); }
+  .hero { display: block; width: 100%; aspect-ratio: 3840 / 1240; object-fit: cover; background: var(--sea); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+  .masthead { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; padding: 18px 0 26px; }
+  .masthead img { width: min(460px, 100%); height: auto; }
+  .masthead p { flex: 1 1 280px; margin: 0; font-size: 19px; }
+  nav { background: var(--sea); position: sticky; top: 0; z-index: 2; }
+  nav .wrap { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 8px 20px; }
+  nav a { color: #fff; text-decoration: none; font-weight: 600; font-size: 15px; }
+  nav a:hover { text-decoration: underline; }
+  section { padding: 34px 0 10px; border-bottom: 1px solid var(--line); }
+  h1, h2, h3 { line-height: 1.2; color: var(--night); }
+  h2 { font-size: 28px; margin: 0 0 14px; }
+  h3 { font-size: 20px; margin: 22px 0 8px; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 28px; }
+  table.facts { width: 100%; border-collapse: collapse; font-size: 16px; }
+  table.facts th, table.facts td { text-align: left; vertical-align: top; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+  table.facts th { width: 38%; color: var(--muted); font-weight: 600; }
+  .note { color: var(--muted); font-size: 15px; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .shots figure { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .shots img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+  .shots figcaption { padding: 8px 10px; font-size: 14px; color: var(--muted); }
+  .art { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .art a { display: block; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px;
+    text-decoration: none; color: var(--ink); font-size: 14px; }
+  .art img { display: block; width: 100%; height: 130px; object-fit: contain; margin-bottom: 6px;
+    background: repeating-conic-gradient(#e9e2d3 0% 25%, #f7f2e7 0% 50%) 50% / 16px 16px; }
+  video { width: 100%; height: auto; border-radius: 8px; background: #000; }
+  .btn { display: inline-block; background: var(--orange); color: var(--night); font-weight: 700; padding: 8px 16px;
+    border-radius: 20px; text-decoration: none; margin: 4px 8px 4px 0; }
+  ul.features li { margin: 4px 0; }
+  .es { background: #f4ecdc; }
+  footer { padding: 26px 0 40px; color: var(--muted); font-size: 14px; }
+  @media (max-width: 720px) {
+    .grid2 { grid-template-columns: 1fr; }
+    h2 { font-size: 24px; }
+    body { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <img class="hero" src="../imagenes/biblioteca_fondo_3840x1240.png" alt="A fish cart full of fish on ice on a colourful street in Bucaramanga, with customers waiting">
+  <div class="wrap masthead">
+    <img src="../imagenes/biblioteca_logo_1280x720.png" alt="Fish Business Simulator logo">
+    <p>From a street cart in Colombia to a seafood empire in Norway. A first- and third-person fish shop simulator,
+      coming soon to Steam.</p>
+  </div>
+</header>
+<nav aria-label="Sections"><div class="wrap">
+  <a href="#facts">Fact sheet</a><a href="#about">About</a><a href="#features">Features</a><a href="#trailer">Trailer</a>
+  <a href="#screenshots">Screenshots</a><a href="#art">Logo &amp; art</a><a href="#espanol">Español</a>
+  <a href="#credits">Credits</a><a href="#contact">Contact</a>
+</div></nav>
+
+<main class="wrap">
+<section id="facts">
+  <div class="grid2">
+    <div>
+      <h2>Fact sheet</h2>
+      <table class="facts">
+        <tr><th>Title</th><td>Fish Business Simulator</td></tr>
+        <tr><th>Developer</th><td>[Developer name]</td></tr>
+        <tr><th>Publisher</th><td>[Developer name] (self-published)</td></tr>
+        <tr><th>Based in</th><td>Colombia</td></tr>
+        <tr><th>Platform</th><td>Windows (Steam); full controller support</td></tr>
+        <tr><th>Release</th><td>September 2027 (version 1.0)</td></tr>
+        <tr><th>Price</th><td>US$14.99</td></tr>
+        <tr><th>Languages</th><td>English and Spanish (interface and subtitles)</td></tr>
+        <tr><th>Free demo</th><td>Steam Next Fest, June 14–21, 2027 (the first 7 in-game days)</td></tr>
+        <tr><th>Genre</th><td>Simulation, management, shop keeper</td></tr>
+        <tr><th>Players</th><td>Single-player, offline</td></tr>
+        <tr><th>Engine</th><td>Godot Engine 4</td></tr>
+        <tr><th>Steam</th><td>[Steam link]</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>In one line</h2>
+      <p>Sell fish from a street cart in Bucaramanga, Colombia: scale and cut every order, haggle, throw in a
+        <i>ñapa</i> and fix up your own fish shop. Then cross the ocean and turn an old fish plant in Norway into the
+        country's biggest seafood company.</p>
+      <p class="note">Streaming and monetized videos are welcome, no permission needed. Review keys: write to the
+        contact below.</p>
+      <p><a class="btn" href="#trailer">Watch the trailer</a><a class="btn" href="#screenshots">Screenshots</a><a class="btn" href="#art">Logo &amp; capsules</a></p>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <h2>About the game</h2>
+  <h3>From street cart to seafood empire</h3>
+  <p>It all starts with a cart, an old knife and a few dollars in the La Esperanza neighborhood of Bucaramanga,
+    Colombia. Buy fish from the wholesaler, set your prices, scale, gut and cut steaks or fillets, and serve neighbors,
+    restaurant owners, tourists, chefs and locals who need fish for their sancocho, Colombia's beloved stew. Keep your
+    ice topped up, because fish spoils in the heat.</p>
+  <p><b>Haggle like a local.</b> Some customers ask for a discount: accept, hold your price or throw in a
+    <i>ñapa</i>, a little extra like a few free limes.</p>
+  <p><b>Make a name for yourself.</b> Missions with rewards tell you what's next: better knives and scalers, a
+    tricycle, a stall at the market hall, and the reputation to sell in Girón, Floridablanca and a Norwegian harbor.</p>
+  <p><b>Fix up and build.</b> Buy an abandoned shop and make it shine: pick up the trash, clean, replace tiles, fix the
+    pipes and paint. Then furnish it with fridges, display cases and tables in build mode (with undo) and open your own
+    fish shop. Later, a second one at the market hall.</p>
+  <p><b>Run your business.</b> Hire a counter assistant, a delivery rider for phone orders and a cleaner, because the
+    health inspector can show up any day. Take on orders from restaurants, weddings and food influencers.</p>
+  <p><b>Every day is different.</b> Quiet Mondays and packed Fridays, sun and rain, wholesaler news, payday, Holy Week
+    and the Bucaramanga Fair: each one changes who shows up and what they want.</p>
+  <h3>Then, a whole new act in Norway</h3>
+  <p>Once your fish shop runs itself, buy an old fish plant on a fjord and start over as an industrialist: work the
+    conveyor belt by hand, hire workers, and grow from one canning line to eight processing lines, from canned
+    mackerel to king crab. Expand into a dockside plant, your own fishing fleet and salmon pens, and ship exports to
+    Japan, Spain and the United States. When you reach the top, sell to your partners and start over with a permanent
+    bonus.</p>
+  <p class="note">In-game prices are in US dollars in every language, including in Colombia.</p>
+</section>
+
+<section id="features">
+  <h2>Features</h2>
+  <ul class="features">
+    <li>A first- and third-person fish shop simulator, from street cart to business owner.</li>
+    <li>Step-by-step fish preparation: scale, gut, cut steaks or fillets, and pack.</li>
+    <li>Ten kinds of customers who each shop their own way, haggling and the Colombian ñapa.</li>
+    <li>Missions with rewards and 26 achievements.</li>
+    <li>Shop renovation: clean, repair and paint.</li>
+    <li>Grid-based build mode with rotate, move and undo, for your fish shop and your home.</li>
+    <li>Five areas: the neighborhood, the market hall, Girón, Floridablanca and a Norwegian harbor.</li>
+    <li>Staff you can direct, home deliveries, restaurant orders, weddings and health inspections.</li>
+    <li>Weather, weekdays, payday, market news and festivals that change the game.</li>
+    <li>A second management act in Norway: eight processing lines with their machines, workers, a plant manager, the
+      fish auction, orders, a lab, a fleet, salmon pens, exports and an ending, with free play afterwards.</li>
+    <li>A ledger with charts, three save slots and autosave every night.</li>
+    <li>Full controller support.</li>
+    <li>Accessibility: text size, colorblind-friendly colors, reduced motion and flashes, captions for important
+      sounds, key remapping, camera sensitivity and one-click work.</li>
+  </ul>
+</section>
+
+<section id="trailer">
+  <h2>Trailer</h2>
+  <video controls preload="metadata" poster="../capturas/en/01_fila_y_venta.png">
+    <source src="../trailer/trailer_en.mp4" type="video/mp4">
+  </video>
+  <p><a href="../trailer/trailer_en.mp4" download>Download the trailer (English, MP4, 1080p)</a> ·
+    <a href="../trailer/trailer_es.mp4" download>Spanish version</a>. About 50 seconds, all captured in the game.</p>
+</section>
+
+<section id="screenshots">
+  <h2>Screenshots</h2>
+  <p class="note">1920×1080, captured in the game with its English interface. Click to open the full size.</p>
+  <div class="shots">
+    <figure><a href="../capturas/en/01_fila_y_venta.png"><img src="../capturas/en/01_fila_y_venta.png" alt="First-person view from behind the cart: a customer pays and the money pops up" loading="lazy"></a><figcaption>Serving the queue from behind the cart</figcaption></figure>
+    <figure><a href="../capturas/en/02_feria.png"><img src="../capturas/en/02_feria.png" alt="The street decorated with bunting for the Bucaramanga Fair" loading="lazy"></a><figcaption>The Bucaramanga Fair</figcaption></figure>
+    <figure><a href="../capturas/en/03_local_antes.png"><img src="../capturas/en/03_local_antes.png" alt="An abandoned shop with trash, dirty walls and broken tiles" loading="lazy"></a><figcaption>An abandoned shop…</figcaption></figure>
+    <figure><a href="../capturas/en/04_local_despues.png"><img src="../capturas/en/04_local_despues.png" alt="The same shop renovated and open as a fish shop" loading="lazy"></a><figcaption>…turned into your own fish shop</figcaption></figure>
+    <figure><a href="../capturas/en/05_ocho_lineas.png"><img src="../capturas/en/05_ocho_lineas.png" alt="Top view of the Norwegian fish plant with eight coloured processing lines" loading="lazy"></a><figcaption>Act two: eight processing lines in Norway</figcaption></figure>
+    <figure><a href="../capturas/en/06_pescaderia.png"><img src="../capturas/en/06_pescaderia.png" alt="The market hall fish shop with staff and customers" loading="lazy"></a><figcaption>Staff and customers at your shop</figcaption></figure>
+    <figure><a href="../capturas/en/07_modo_construir.png"><img src="../capturas/en/07_modo_construir.png" alt="Build mode seen from above, placing furniture on a grid" loading="lazy"></a><figcaption>Build mode</figcaption></figure>
+    <figure><a href="../capturas/en/08_plaza.png"><img src="../capturas/en/08_plaza.png" alt="The market hall full of stalls and people" loading="lazy"></a><figcaption>The market hall</figcaption></figure>
+    <figure><a href="../capturas/en/09_tabla.png"><img src="../capturas/en/09_tabla.png" alt="Hands scaling a fish on the cutting board, scales flying" loading="lazy"></a><figcaption>Every order prepared by hand</figcaption></figure>
+    <figure><a href="../capturas/en/10_muelle_flota.png"><img src="../capturas/en/10_muelle_flota.png" alt="The plant's dock with a crane, fishing boats and salmon pens on the fjord" loading="lazy"></a><figcaption>Your own dock and fleet</figcaption></figure>
+  </div>
+</section>
+
+<section id="art">
+  <h2>Logo &amp; art</h2>
+  <div class="art">
+    <a href="../imagenes/biblioteca_logo_1280x720.png"><img src="../imagenes/biblioteca_logo_1280x720.png" alt="Logo, transparent background" loading="lazy">Logo (PNG, transparent, 1280×720)</a>
+    <a href="../imagenes/principal_1232x706.png"><img src="../imagenes/principal_1232x706.png" alt="Main capsule" loading="lazy">Main capsule (1232×706)</a>
+    <a href="../imagenes/cabecera_920x430.png"><img src="../imagenes/cabecera_920x430.png" alt="Header capsule" loading="lazy">Header (920×430)</a>
+    <a href="../imagenes/vertical_748x896.png"><img src="../imagenes/vertical_748x896.png" alt="Vertical capsule" loading="lazy">Vertical capsule (748×896)</a>
+    <a href="../imagenes/biblioteca_600x900.png"><img src="../imagenes/biblioteca_600x900.png" alt="Library capsule" loading="lazy">Library capsule (600×900)</a>
+    <a href="../imagenes/biblioteca_fondo_3840x1240.png"><img src="../imagenes/biblioteca_fondo_3840x1240.png" alt="Key art without text" loading="lazy">Key art, no text (3840×1240)</a>
+    <a href="../imagenes/icono_comunidad_184x184.jpg"><img src="../imagenes/icono_comunidad_184x184.jpg" alt="Icon" loading="lazy">Icon (184×184)</a>
+  </div>
+</section>
+
+<section id="espanol" class="es" lang="es">
+  <h2>En español</h2>
+  <p><b>Fish Business Simulator</b> · Simulador de pescadería en primera y tercera persona · Windows (Steam) ·
+    septiembre de 2027 · US$14.99 · español e inglés · demo gratis en el Steam Next Fest, del 14 al 21 de junio de
+    2027.</p>
+  <p>Venda pescado con una carretilla en Bucaramanga: escame y corte cada pedido, regatee, dé la ñapa y arregle su
+    propia pescadería. Después, cruce el océano y convierta una planta vieja de Noruega en la mayor empresa de pescado
+    del país.</p>
+  <h3>De la carretilla al imperio del pescado</h3>
+  <p>Todo empieza con una carretilla, un cuchillo viejo y unos pocos dólares en el barrio La Esperanza, en
+    Bucaramanga. Compre pescado al mayorista, póngale precio, escame, eviscere y corte en postas o filetes, y atienda a
+    vecinas, restauranteros, turistas, chefs y señoras que vienen por el pescado del sancocho. Cuide el hielo, porque
+    con el calor el pescado se daña.</p>
+  <p><b>Regatee como en la plaza.</b> Algunos clientes piden rebaja: acepte, mantenga el precio o deles la ñapa, unos
+    limones de regalo.</p>
+  <p><b>Gane fama y crezca.</b> Misiones con premio le dicen qué sigue: mejores cuchillos y escamadores, un triciclo,
+    un puesto en la plaza de mercado y la fama para vender en Girón, Floridablanca y el puerto de Noruega.</p>
+  <p><b>Arregle y construya.</b> Compre un local abandonado y déjelo como nuevo: recoja la basura, limpie, cambie
+    baldosas, arregle tuberías y pinte. Luego amóblelo con neveras, vitrinas y mesas en el modo construir (con
+    deshacer) y abra su propia pescadería. Después, una segunda en la plaza.</p>
+  <p><b>Dirija su negocio.</b> Contrate un ayudante de mostrador, un domiciliario para los pedidos por teléfono y un
+    aseador, porque el inspector sanitario puede llegar cualquier día. Atienda pedidos de restaurantes, matrimonios e
+    influenciadoras.</p>
+  <p><b>Cada día es distinto.</b> Lunes tranquilos y viernes llenos, sol y lluvia, noticias del mayorista, la quincena,
+    la Semana Santa y la Feria de Bucaramanga: cada una cambia quién llega y qué pide.</p>
+  <h3>Después, un acto entero en Noruega</h3>
+  <p>Cuando su pescadería ya marcha sola, compre una planta vieja a orillas de un fiordo y empiece de nuevo como
+    industrial: trabaje la banda con sus propias manos, contrate operarios y pase de una línea de enlatado a ocho
+    líneas de procesamiento, de la caballa en lata al cangrejo real. Crezca por etapas hasta tener muelle propio, una
+    flota, jaulas de salmón y una exportadora con rutas a Japón, España y Estados Unidos. Cuando llegue a la cima,
+    venda la empresa a sus socios y vuelva a empezar con una ventaja que se queda.</p>
+  <p>Las capturas con la interfaz en español están en <a href="../capturas/es/">../capturas/es/</a> y el tráiler en
+    español en <a href="../trailer/trailer_es.mp4">../trailer/trailer_es.mp4</a>. Los precios del juego van en dólares
+    en todos los idiomas, también en Colombia.</p>
+</section>
+
+<section id="credits">
+  <h2>Credits &amp; licences</h2>
+  <ul>
+    <li><b>Game, 3D models, characters, music and most sound effects</b>: made in the project ([Developer name]).
+      The music and many effects come from the project's own sound generator.</li>
+    <li><b>Engine</b>: Godot Engine 4.7.2, MIT licence (the full licence text is in the game, Main menu → Credits).</li>
+    <li><b>Fonts</b>: Baloo 2 (Ek Type) and Nunito (Vernon Adams, Cyreal, Jacques Le Bailly), SIL Open Font License 1.1.</li>
+    <li><b>Third-party models and sounds</b>: a motorcycle, conveyor and factory parts, and some sound effects
+      (placing furniture, coins, knife, packing, interface clicks, jingles, ambience) by Kenney (kenney.nl), CC0.</li>
+    <li>Everything else in the game is original. Nothing is under a non-commercial licence.</li>
+  </ul>
+</section>
+
+<section id="contact">
+  <h2>Contact</h2>
+  <p>Press, review keys and creators: <b>[email]</b></p>
+  <p>Steam page: [Steam link] · Wishlist it now: the free demo arrives at Steam Next Fest (June 14–21, 2027).</p>
+</section>
+</main>
+<footer><div class="wrap">Fish Business Simulator press kit. Screenshots, trailer and art may be used freely in
+  coverage of the game.</div></footer>
+</body>
+</html>
