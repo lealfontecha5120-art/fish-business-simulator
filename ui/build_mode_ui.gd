@@ -258,10 +258,18 @@ func _update_checklist() -> void:
 	var r := GameState.shop_readiness(build.local.id)
 	var lines: PackedStringArray = [tr("BUILD_CHECKLIST")]
 	for fn in ["cold", "display", "prep", "register", "sink"]:
-		lines.append("%s %s" % ["✓" if int(r[fn]) >= 1 else "✗", tr(FurnitureData.FUNCTION_KEYS[fn])])
+		var line := "%s %s" % ["✓" if int(r[fn]) >= 1 else "✗", tr(FurnitureData.FUNCTION_KEYS[fn])]
+		# Fase 24 (aspecto 4b): lo que falta, con el mueble más barato que lo cumple.
+		var cheapest := GameState.cheapest_furniture_for(fn) if int(r[fn]) < 1 else null
+		if cheapest:
+			line = tr("BUILD_CHEAPEST") % [line, GameState.format_money(cheapest.price)]
+		lines.append(line)
 	lines.append(tr("BUILD_ATTRACTIVENESS") % int(r.decor))
 	lines.append("")
-	lines.append(tr("BUILD_READY") if r.ready else tr("BUILD_NOT_READY"))
+	if r.ready:
+		lines.append(tr("BUILD_READY"))
+	else:
+		lines.append(tr("BUILD_MISSING_COST") % GameState.format_money(GameState.shop_missing_cost(build.local.id)))
 	_checklist.text = "\n".join(lines)
 
 
