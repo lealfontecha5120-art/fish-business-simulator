@@ -296,6 +296,44 @@ func add_strip(tops: PackedVector3Array, bottoms: PackedVector3Array, top_color:
 	_count += tops.size() * 2
 
 
+## Un triángulo suelto de cara plana (Fase 20: los cerros y los cascos de los barcos, hechos a mano). `outward` dice
+## hacia dónde mira la cara que se ve: si los puntos vienen al revés, se dan vuelta.
+func add_triangle(a: Vector3, b: Vector3, c: Vector3, color: Color, outward: Vector3, kind := ArtMaterials.Kind.MATTE) -> void:
+	# En Godot la cara de adelante va en el sentido de las agujas del reloj: su normal es (c - a) × (b - a).
+	var n := (c - a).cross(b - a)
+	if n.dot(outward) < 0.0:
+		var t := b
+		b = c
+		c = t
+		n = -n
+	if n.length_squared() < 1e-10:
+		return
+	n = n.normalized()
+	var st := _surface(kind)
+	var base: int = _counts[kind]
+	for v in [a, b, c]:
+		st.set_color(color)
+		st.set_normal(n)
+		st.add_vertex(v)
+	for i in 3:
+		st.add_index(base + i)
+	_counts[kind] = base + 3
+	_count += 3
+
+
+## Una caja de `a` a `b` (vigas, cables y reticulados de la grúa): `thick` de ancho y alto.
+func add_beam(a: Vector3, b: Vector3, thick: float, color: Color, kind := ArtMaterials.Kind.MATTE) -> void:
+	var d := b - a
+	var length := d.length()
+	if length < 0.001:
+		return
+	var up := Vector3.UP if absf(d.normalized().y) < 0.99 else Vector3.RIGHT
+	var basis := Basis.looking_at(d, up)
+	var box := BoxMesh.new()
+	box.size = Vector3(thick, thick, length)
+	add(box, Transform3D(basis, (a + b) * 0.5), color, kind)
+
+
 func is_empty() -> bool:
 	return _count == 0
 

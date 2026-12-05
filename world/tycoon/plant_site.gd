@@ -308,6 +308,10 @@ func _on_plant_changed() -> void:
 		_gate_label(st)
 		gate.visible = not bought
 		gate.collision_layer = 0 if bought else (PlantLineView.LAYER_WORLD | PlantLineView.LAYER_USABLE)
+	# Fase 20 (D-342): lo de adentro de la exportadora (cajas, contenedores, gente y luces) se ve cuando se compra.
+	var export_contents := (stage_buildings[6] as Node3D).get_node_or_null("Contents") as Node3D if stage_buildings.has(6) else null
+	if export_contents:
+		export_contents.visible = stage >= 6
 	# Fase 15: los letreros del muelle y de la exportadora se usan cuando su etapa está comprada.
 	for i in fleet_spots.size():
 		var on := stage >= 5 + i
@@ -348,19 +352,20 @@ func _apply_season_look() -> void:
 		env.fog_light_energy = float(_sky_before[2]) * (POLAR_FOG if polar else 1.0)
 		env.fog_light_color = POLAR_FOG_COLOR if polar else (_sky_before[3] as Color)
 	if polar and aurora == null:
-		var plane := PlaneMesh.new()
-		plane.size = Vector2(220.0, 40.0)
-		plane.subdivide_width = 40
-		plane.orientation = PlaneMesh.FACE_Z
+		# Fase 20 (D-342): cortinas que se pliegan (2 cintas en calidad baja, 3 en las demás) en vez de un plano borroso.
 		aurora = MeshInstance3D.new()
 		aurora.name = "Aurora"
-		aurora.mesh = plane
+		aurora.mesh = FincaArt.aurora_mesh(2 if Settings.gfx("gfx_particles") == 0 else 3)
 		var mat := ShaderMaterial.new()
 		mat.shader = preload("res://world/tycoon/aurora.gdshader")
 		aurora.material_override = mat
 		aurora.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		aurora.position = Vector3(-10.0, 62.0, -150.0)
+		# Los pliegues se mueven en el sombreador: la caja de la malla se agranda para que no se corte al moverse.
+		aurora.extra_cull_margin = 12.0
+		aurora.position = Vector3(-10.0, 74.0, -200.0)
 		add_child(aurora)
+	if aurora:
+		(aurora.material_override as ShaderMaterial).set_shader_parameter("speed", UIStyle.motion_scale())
 	if aurora:
 		aurora.visible = polar
 
@@ -402,19 +407,23 @@ func _build_fleet_spot(st: int) -> PlantSpot:
 	spot.collision_mask = 0
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(1.6, 2.2, 0.4)
+	box.size = Vector3(2.4, 2.2, 0.4)
 	shape.shape = box
 	shape.position = Vector3(0, 1.1, 0)
 	spot.add_child(shape)
+	# Fase 20 (D-342): un tablero más grande, con marco dorado y letras de indicación (antes no se leían).
 	var mb := MeshBuilder.new()
-	mb.add_box(Vector3(1.6, 1.0, 0.1), Vector3(0, 1.6, 0), Palette.color("azul_noche"))
-	mb.add_box(Vector3(0.1, 1.2, 0.1), Vector3(0, 0.6, 0), Palette.color("hierro"))
+	mb.add_box(Vector3(2.4, 1.1, 0.1), Vector3(0, 1.65, 0), Palette.color("azul_noche"))
+	for dy in [-0.57, 0.57]:
+		mb.add_box(Vector3(2.5, 0.06, 0.12), Vector3(0, 1.65 + dy, 0), Palette.color("dorado_moneda"))
+	for dx in [-0.6, 0.6]:
+		mb.add_box(Vector3(0.1, 1.2, 0.1), Vector3(dx, 0.6, 0), Palette.color("hierro"))
 	mb.commit_to(spot, "Model")
 	var label := Label3D.new()
 	label.name = "Label"
 	label.text = "STAGE_FLOTA" if st == 5 else "STAGE_EXPORT"
-	label.position = Vector3(0, 1.6, 0.08)
-	ArtText.apply(label, ArtText.Size.BUBBLE, 1.4)
+	label.position = Vector3(0, 1.65, 0.08)
+	ArtText.apply(label, ArtText.Size.HINT, 2.2)
 	spot.add_child(label)
 	add_child(spot)
 	spot.text_func = func() -> String: return tr("PLANT_PROMPT_FLEET")

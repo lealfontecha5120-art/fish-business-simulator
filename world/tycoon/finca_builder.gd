@@ -63,89 +63,70 @@ static func stage_building(root: Node3D, stage: int) -> Node3D:
 	for i in 4:
 		var x := lerpf(r.position.x, r.end.x, i / 3.0)
 		block(b, "Column%d" % i, Vector3(0.35, h, 0.35), Vector3(x, 0, r.end.y), trim)
+	# Fase 20 (D-342): el letrero va sobre un tablero oscuro con marco dorado y más grande (antes, letras de 30 cm sobre
+	# el borde blanco del techo, que de lejos no se leían). El tablero se une a las demás piezas (sin llamadas nuevas).
+	block(b, "SignBoard", Vector3(r.size.x * 0.62, 1.0, 0.06), Vector3(cx, h - 0.7, r.end.y + 0.84), Palette.color("azul_noche"))
+	block(b, "SignTrim", Vector3(r.size.x * 0.62 + 0.16, 0.08, 0.08), Vector3(cx, h - 0.74, r.end.y + 0.86), Palette.color("dorado_moneda"))
 	var sign_label := Label3D.new()
 	sign_label.name = "Sign"
 	sign_label.text = STAGE_NAMES[stage]
-	sign_label.position = Vector3(cx, h - 0.15, r.end.y + 0.82)
+	sign_label.position = Vector3(cx, h - 0.2, r.end.y + 0.9)
 	ArtText.apply(sign_label, ArtText.Size.SIGN)
+	sign_label.scale = Vector3.ONE * 1.45
 	b.add_child(sign_label)
+	# Fase 20 (D-342): la exportadora ya no está vacía por dentro.
+	if stage == 6:
+		FincaArt.export_interior(b, r)
 	return b
 
 
 ## Fase 15: el muelle de la flota y la acuicultura: un piso de tablas a lo largo del fiordo con un espigón hacia el
-## agua, bitas y una grúa chica, y su letrero. Los barcos y las jaulas los pone la finca según cuántos se compraron.
+## agua y su letrero. Los barcos y las jaulas los pone la finca según cuántos se compraron. Fase 20 (D-342): las tablas,
+## las bitas, las redes, la grúa y el pórtico del letrero los arma FincaArt.
 static func _quay(root: Node3D, r: Rect2) -> Node3D:
 	var b := Node3D.new()
 	b.name = "Stage5"
 	root.add_child(b)
-	var planks := Palette.color("madera_oscura")
-	var mb := MeshBuilder.new()
-	mb.add_box(Vector3(r.size.x, 0.3, r.size.y), Vector3(r.get_center().x, 0.15, r.get_center().y), planks)
-	# El espigón hacia el agua, con sus pilotes.
-	mb.add_box(Vector3(4.0, 0.3, 14.0), Vector3(r.get_center().x, 0.15, r.position.y - 7.0), planks)
-	for i in 4:
-		for side in [-1.8, 1.8]:
-			mb.add_cylinder(0.18, 2.4, Vector3(r.get_center().x + side, -0.9, r.position.y - 2.0 - 3.6 * i), Palette.color("madera_oscura").darkened(0.3))
-	for i in 7:
-		mb.add_cylinder(0.16, 0.5, Vector3(lerpf(r.position.x + 2.0, r.end.x - 2.0, i / 6.0), 0.55, r.position.y + 0.4), Palette.color("hierro"))
-	# Una grúa chica de muelle.
-	mb.add_box(Vector3(0.5, 5.0, 0.5), Vector3(r.end.x - 4.0, 2.8, r.position.y + 1.5), Palette.color("dorado_moneda"))
-	mb.add_box(Vector3(5.0, 0.4, 0.4), Vector3(r.end.x - 5.8, 5.2, r.position.y + 1.5), Palette.color("dorado_moneda"))
-	mb.commit_to(b, "Quay")
 	var sign_label := Label3D.new()
 	sign_label.name = "Sign"
 	sign_label.text = STAGE_NAMES[5]
-	sign_label.position = Vector3(r.get_center().x, 3.2, r.end.y - 0.2)
+	sign_label.position = FincaArt.quay(b, r)
 	ArtText.apply(sign_label, ArtText.Size.SIGN)
-	# El muelle no tiene pared: su letrero va en el aire (las capturas de la tienda lo esconden).
-	sign_label.set_meta(&"floating", true)
+	sign_label.scale = Vector3.ONE * 1.4
 	b.add_child(sign_label)
 	return b
 
 
-## Un barco de la flota (Fase 15): casco, cabina y mástil, para la escena (sin choque).
+## Un barco de la flota (Fase 15; Fase 20: con casco de proa afilada y cabina con ventanas), para la escena (sin choque).
 static func boat(parent: Node3D, index: int) -> Node3D:
 	var b := Node3D.new()
 	b.name = "Boat%d" % index
 	parent.add_child(b)
 	var hulls: Array[Color] = [Palette.color("rojo_falu"), Palette.color("azul_noche"), Palette.color("verde_colonial"), Palette.color("dorado_moneda")]
-	var hull: Color = hulls[index % hulls.size()]
 	var mb := MeshBuilder.new()
-	mb.add_box(Vector3(2.6, 1.2, 7.0), Vector3(0, 0.3, 0), hull)
-	mb.add_box(Vector3(2.4, 0.2, 6.6), Vector3(0, 0.95, 0), Palette.color("madera_clara"))
-	mb.add_box(Vector3(1.8, 1.4, 2.0), Vector3(0, 1.75, 1.2), Palette.color("blanco_nordico"))
-	mb.add_box(Vector3(1.6, 0.4, 1.8), Vector3(0, 2.6, 1.2), Palette.color("hierro"))
-	mb.add_cylinder(0.08, 4.0, Vector3(0, 3.0, -1.5), Palette.color("hierro"))
+	FincaArt.fishing_boat(mb, hulls[index % hulls.size()])
 	mb.commit_to(b, "Model")
 	return b
 
 
-## Una jaula de salmón en el agua (Fase 15): un aro flotante con su red.
+## Una jaula de salmón en el agua (Fase 15): un aro flotante con su red, su baranda y la red contra los pájaros.
 static func cage(parent: Node3D, index: int) -> Node3D:
 	var c := Node3D.new()
 	c.name = "Cage%d" % index
 	parent.add_child(c)
 	var mb := MeshBuilder.new()
-	for k in 16:
-		var a := TAU * k / 16.0
-		mb.add_box(Vector3(1.3, 0.25, 0.3), Vector3(cos(a) * 4.0, 0.15, sin(a) * 4.0), Palette.color("hierro"), Vector3(0, -a + PI * 0.5, 0))
-	mb.add_cylinder(3.9, 0.05, Vector3(0, 0.02, 0), Palette.color("mar").darkened(0.35))
+	FincaArt.salmon_cage(mb)
 	mb.commit_to(c, "Model")
 	return c
 
 
-## El barco de carga de la exportadora (Fase 15), amarrado al espigón.
+## El barco de carga de la exportadora (Fase 15), amarrado frente al muelle.
 static func cargo_ship(parent: Node3D) -> Node3D:
 	var b := Node3D.new()
 	b.name = "CargoShip"
 	parent.add_child(b)
 	var mb := MeshBuilder.new()
-	mb.add_box(Vector3(5.0, 2.2, 22.0), Vector3(0, 0.6, 0), Palette.color("azul_noche"))
-	mb.add_box(Vector3(4.6, 0.3, 21.0), Vector3(0, 1.8, 0), Palette.color("rojo_falu"))
-	mb.add_box(Vector3(4.0, 3.0, 3.0), Vector3(0, 3.4, 8.0), Palette.color("blanco_nordico"))
-	var colors: Array[Color] = [Palette.color("rojo_falu"), Palette.color("dorado_moneda"), Palette.color("verde_colonial"), Palette.color("azul_noche").lightened(0.3)]
-	for i in 6:
-		mb.add_box(Vector3(2.0, 1.6, 4.0), Vector3(-1.1 + 2.2 * (i % 2), 2.75, -6.5 + 4.4 * int(i / 2)), colors[i % colors.size()])
+	FincaArt.cargo_ship_model(mb)
 	mb.commit_to(b, "Model")
 	return b
 
@@ -233,12 +214,16 @@ static func _shed(root: Node3D) -> int:
 	block(shed, "Roof", Vector3(w + 1.2, 0.25, d + 1.4), Vector3(0, h, cz), Palette.color("hierro")).set_meta(&"no_merge", true)
 	block(shed, "Fascia", Vector3(w + 1.2, 0.5, 0.2), Vector3(0, h - 0.4, SHED_MAX.z + 0.7), trim)
 	# El letrero del galpón, al frente.
+	# Fase 20 (D-342): sobre un tablero oscuro con marco dorado, más grande (como los de las etapas).
+	block(shed, "SignBoard", Vector3(w * 0.62, 1.0, 0.06), Vector3(0, h - 0.7, SHED_MAX.z + 0.84), Palette.color("azul_noche"))
+	block(shed, "SignTrim", Vector3(w * 0.62 + 0.16, 0.08, 0.08), Vector3(0, h - 0.74, SHED_MAX.z + 0.86), Palette.color("dorado_moneda"))
 	var sign_label := Label3D.new()
 	sign_label.name = "ShedSign"
 	# Las claves se traducen solas (al cambiar el idioma, también).
 	sign_label.text = "PLANT_NAME"
-	sign_label.position = Vector3(0, h - 0.15, SHED_MAX.z + 0.82)
+	sign_label.position = Vector3(0, h - 0.2, SHED_MAX.z + 0.9)
 	ArtText.apply(sign_label, ArtText.Size.SIGN)
+	sign_label.scale = Vector3.ONE * 1.45
 	shed.add_child(sign_label)
 	var dock_label := Label3D.new()
 	dock_label.name = "DockSign"
@@ -327,18 +312,12 @@ static func _cabin(root: Node3D) -> PlantSpot:
 
 
 static func _scenery(root: Node3D) -> int:
-	# El fiordo al fondo: agua, montañas con nieve y pinos alrededor de la finca.
+	# El fiordo al fondo: agua, cerros con nieve y pinos alrededor de la finca.
 	var mb := MeshBuilder.new()
 	mb.add_box(Vector3(220, 0.05, 44), Vector3(0, -0.02, -80), Palette.color("mar"))
-	var rock := Palette.color("roca")
+	# Fase 20 (D-342): los cerros con crestas, repisas con nieve y bosque al pie (antes, conos lisos).
+	var peaks := FincaArt.mountains(mb)
 	var snow := Palette.color("blanco_nordico")
-	var peaks := [Vector3(-60, 0, -110), Vector3(-25, 0, -120), Vector3(10, 0, -112), Vector3(45, 0, -118),
-		Vector3(80, 0, -108), Vector3(-90, 0, -95), Vector3(105, 0, -96)]
-	for i in peaks.size():
-		var p: Vector3 = peaks[i]
-		var hgt := 30.0 + float((i * 37) % 23)
-		mb.add_cone(0.0, 26.0 + float((i * 13) % 9), hgt, p + Vector3(0, hgt * 0.5, 0), rock)
-		mb.add_cone(0.0, 9.0, hgt * 0.32, p + Vector3(0, hgt - hgt * 0.16, 0), snow)
 	var pine := Palette.color("verde_colonial").darkened(0.25)
 	var spots := [Vector3(-50, 0, 12), Vector3(-44, 0, 20), Vector3(-36, 0, 22), Vector3(22, 0, -30), Vector3(28, 0, -16),
 		Vector3(31, 0, -8), Vector3(29, 0, 4), Vector3(-12, 0, 22), Vector3(-28, 0, 18), Vector3(8, 0, 24), Vector3(30, 0, 12),
@@ -347,7 +326,10 @@ static func _scenery(root: Node3D) -> int:
 		var s: Vector3 = spots[i]
 		var in_lot := false
 		for st: int in STAGE_RECTS:
-			in_lot = in_lot or (STAGE_RECTS[st] as Rect2).grow(2.0).has_point(Vector2(s.x, s.z))
+			# Fase 20: tampoco delante de los edificios (8 m), que tapaban la exportadora en las capturas.
+			var lot := (STAGE_RECTS[st] as Rect2).grow(2.0)
+			lot.size.y += 8.0
+			in_lot = in_lot or lot.has_point(Vector2(s.x, s.z))
 		if in_lot:
 			continue
 		var t := 4.5 + float((i * 7) % 4)
@@ -356,4 +338,4 @@ static func _scenery(root: Node3D) -> int:
 		mb.add_cone(0.0, 0.9, t * 0.3, s + Vector3(0, 1.2 + t * 0.85, 0), snow)
 	var mi := mb.commit_to(root, "Scenery")
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return peaks.size() + spots.size()
+	return peaks + spots.size()
