@@ -432,7 +432,8 @@ func _process(_delta: float) -> void:
 				hud2.hide_key_help()
 			var card: Variant = hud2.get("_objective_card")
 			if card is Control and not (_name in ["tabla", "venta", "banda"]):
-				(card as Control).visible = false
+				# Transparente (el HUD vuelve a prenderla cuando cambia el texto de la misión).
+				(card as Control).modulate.a = 0.0
 	var total := int((float(_take.seconds) + 1.0) * FPS)
 	_place_camera(clampf(float(f) / float(total), 0.0, 1.0))
 	_events(f)
