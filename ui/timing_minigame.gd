@@ -75,8 +75,17 @@ func start_for(o: RenoObject) -> void:
 	var skill := GameState.tool_effect("repair_speed")
 	zone_width = clampf(0.16 * skill, 0.12, 0.4)
 	speed = 1.1 if o.task == "electric" else 0.8
+	# Fase 22 (P-06): con "Ayuda en los minijuegos" la aguja va a la mitad, la zona es más ancha y fallar no resta
+	# (era obligatorio para abrir el local y pedía reflejos de 0,15 a 0,3 s).
+	if assisted():
+		speed *= 0.5
+		zone_width = minf(zone_width * 1.6, 0.5)
 	_new_zone()
 	open()
+
+
+static func assisted() -> bool:
+	return bool(Settings.get_value("minigame_assist"))
 
 
 func refresh() -> void:
@@ -127,7 +136,8 @@ func press(at := -1.0) -> bool:
 		_new_zone()
 		Audio.play("done" if hits >= HITS_NEEDED else "step", -4.0, 0.02, 0.05, 1.0 + 0.15 * hits)
 	else:
-		hits = maxi(hits - 1, 0)
+		if not assisted():
+			hits = maxi(hits - 1, 0)
 		if flash:
 			_zone.color = UIStyle.bad(Color(1.0, 0.4, 0.35))
 		Audio.play("slap", -6.0, 0.0, 0.05, 0.7)

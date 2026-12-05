@@ -25,6 +25,7 @@ func _run() -> void:
 	_test_brightness()
 	_test_build_fit_label()
 	_test_words_glossary()
+	_test_minigame_assist()
 
 
 ## P-60: la primera vez que se va a jugar, el juego ofrece los subtítulos (B o Esc es "No"); la respuesta queda en
@@ -282,3 +283,31 @@ func _test_words_glossary() -> void:
 	var text := tr("HOWTO_WORDS")
 	for word in ["Caneca", "Icopor", "Trapero", "Ñapa", "Sancocho", "Posta"]:
 		check(text.contains(word), "explica %s" % word)
+
+
+## P-06: "Ayuda en las reparaciones": la aguja a la mitad, la zona más ancha y fallar no resta.
+func _test_minigame_assist() -> void:
+	print("-- Fase 22: ayuda en las reparaciones")
+	var old: bool = Settings.get_value("minigame_assist")
+	var game := TimingMinigame.new()
+	add_child(game)
+	var o := RenoObject.new()
+	o.task = "electric"
+	Settings.set_value("minigame_assist", false)
+	game.start_for(o)
+	var normal_speed := game.speed
+	var normal_zone := game.zone_width
+	game.hits = 1
+	game.press(fposmod(game.zone_center + 0.5, 1.0))
+	var normal_after_miss := game.hits
+	game.close()
+	Settings.set_value("minigame_assist", true)
+	game.start_for(o)
+	check(is_equal_approx(game.speed, normal_speed * 0.5) and game.zone_width > normal_zone, "con la ayuda, la aguja va a la mitad y la zona es más ancha")
+	game.hits = 1
+	game.press(fposmod(game.zone_center + 0.5, 1.0))
+	check(normal_after_miss == 0 and game.hits == 1, "sin la ayuda fallar resta un acierto; con la ayuda, no")
+	game.close()
+	Settings.set_value("minigame_assist", old)
+	game.queue_free()
+	o.free()

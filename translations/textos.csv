@@ -1106,6 +1106,7 @@ OPT_SUBTITLE_SIZE,Tamaño de los subtítulos,Subtitle size
 OPT_CROSSHAIR_SIZE,Tamaño de la mira,Crosshair size
 OPT_BRIGHTNESS,Brillo,Brightness
 OPT_SPRINT_TOGGLE,"Correr: pulsar una vez, sin mantener","Run: press once, no holding"
+OPT_MINIGAME_ASSIST,"Ayuda en las reparaciones: más lento, zona más ancha y fallar no resta","Repair assist: slower, wider zone, misses don't count"
 SUBTITLES_ASK_TITLE,Subtítulos,Subtitles
 SUBTITLES_ASK,"El juego no tiene voces, pero algunos sonidos avisan de algo: el teléfono, un ladrón, un cliente molesto, una multa. ¿Quiere verlos escritos abajo en la pantalla? Esto, su tamaño y el tamaño del texto se cambian en Opciones, Accesibilidad.","The game has no voices, but some sounds tell you something: the phone, a thief, an upset customer, a fine. Would you like them written at the bottom of the screen? You can change this, their size and the text size in Options, Accessibility."
 SUBTITLES_ASK_YES,"Sí, con subtítulos","Yes, show subtitles"

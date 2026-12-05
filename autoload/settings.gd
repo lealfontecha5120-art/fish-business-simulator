@@ -116,6 +116,8 @@ const DEFAULTS := {
 	"sprint_toggle": false,
 	# Fase 22 (P-61): el brillo de la imagen 3D (1 = como siempre).
 	"brightness": 1.0,
+	# Fase 22 (P-06): el minijuego de las reparaciones más lento, con la zona más ancha y sin restar al fallar.
+	"minigame_assist": false,
 	# Fase 18 (P-10): cuánto más duran los avisos para leerlos (1 = lo normal, hasta 2 = el doble).
 	"toast_time": 1.0,
 	"pad_sensitivity": 1.0,

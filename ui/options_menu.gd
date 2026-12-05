@@ -210,6 +210,7 @@ func _build_access_page(grid: GridContainer, column: VBoxContainer) -> void:
 	_add_slider(grid, "OPT_UI_SCALE", "ui_scale", 0.85, 1.4, 0.05, "FMT_PERCENT", 100.0)
 	_add_check(grid, "OPT_HOLD_TO_WORK", "hold_to_work")
 	_add_check(grid, "OPT_SPRINT_TOGGLE", "sprint_toggle")
+	_add_check(grid, "OPT_MINIGAME_ASSIST", "minigame_assist")
 	_add_check(grid, "OPT_COLORBLIND", "colorblind")
 	_add_check(grid, "OPT_REDUCE_MOTION", "reduce_motion")
 	_add_check(grid, "OPT_SUBTITLES", "subtitles")
