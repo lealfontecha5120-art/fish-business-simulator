@@ -11,6 +11,9 @@ const FONT_LICENSES: Array[String] = ["res://assets/fonts/OFL_Baloo2.txt", "res:
 	"res://assets/fonts/OFL_NotoSansSymbols2.txt"]
 
 var body: VBoxContainer
+## El botón que muestra u oculta el texto completo de la licencia de las fuentes, y ese texto (P-66).
+var license_toggle: Button
+var license_label: Label
 var _scroll: ScrollContainer
 var _back: Button
 var _locale := ""
@@ -67,8 +70,24 @@ func _fill() -> void:
 		_paragraph(tr(key), UIStyle.SIZE_DETAIL)
 	_paragraph(tr("CREDITS_FONTS_TITLE"), UIStyle.SIZE_SECTION, UIStyle.COLOR_HIGHLIGHT)
 	_paragraph(tr("CREDITS_FONTS"), UIStyle.SIZE_DETAIL)
+	# P-66 (Fase 23): el aviso de copyright de cada fuente a la vista y el texto de la licencia (el mismo para las
+	# tres) una sola vez, recogido detrás de un botón; antes salían las tres licencias enteras, casi toda la ventana.
+	var notices: PackedStringArray = []
+	var license_text := ""
 	for path in FONT_LICENSES:
-		_paragraph(FileAccess.get_file_as_string(path).strip_edges(), UIStyle.SIZE_DETAIL)
+		var parts := font_license_parts(FileAccess.get_file_as_string(path))
+		notices.append(parts[0])
+		if license_text.is_empty():
+			license_text = parts[1]
+	_paragraph("\n".join(notices), UIStyle.SIZE_DETAIL)
+	license_toggle = UIStyle.make_button("CREDITS_LICENSE_SHOW")
+	license_toggle.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	body.add_child(license_toggle)
+	license_label = _paragraph(license_text, UIStyle.SIZE_DETAIL)
+	license_label.visible = false
+	license_toggle.pressed.connect(func() -> void:
+		license_label.visible = not license_label.visible
+		license_toggle.text = tr("CREDITS_LICENSE_HIDE" if license_label.visible else "CREDITS_LICENSE_SHOW"))
 	_paragraph(tr("CREDITS_GODOT_TITLE"), UIStyle.SIZE_SECTION, UIStyle.COLOR_HIGHLIGHT)
 	_paragraph(Engine.get_license_text(), UIStyle.SIZE_DETAIL)
 	_paragraph(tr("CREDITS_THIRD_PARTY_TITLE"), UIStyle.SIZE_SECTION, UIStyle.COLOR_HIGHLIGHT)
@@ -82,7 +101,17 @@ func _fill() -> void:
 	_paragraph("\n".join(lines), UIStyle.SIZE_DETAIL)
 
 
-func _paragraph(text: String, size: int, color := Color.WHITE) -> void:
+## Separa el archivo de la licencia de una fuente en su aviso de copyright (lo de antes de "This Font Software is
+## licensed") y el resto (la licencia, igual para todas las fuentes OFL).
+static func font_license_parts(text: String) -> PackedStringArray:
+	text = text.trim_prefix("\ufeff").replace("\r", "")
+	var cut := text.find("This Font Software is licensed")
+	if cut < 0:
+		return PackedStringArray([text.strip_edges(), ""])
+	return PackedStringArray([text.substr(0, cut).strip_edges(), text.substr(cut).strip_edges()])
+
+
+func _paragraph(text: String, size: int, color := Color.WHITE) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
@@ -91,6 +120,7 @@ func _paragraph(text: String, size: int, color := Color.WHITE) -> void:
 	label.add_theme_font_size_override("font_size", size)
 	label.modulate = color
 	body.add_child(label)
+	return label
 
 
 func _unhandled_input(event: InputEvent) -> void:

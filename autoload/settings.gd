@@ -222,6 +222,9 @@ var values := DEFAULTS.duplicate()
 var fps_cap_override := -1
 ## Se está midiendo (begin_measuring): sin tope de FPS y sin sincronización vertical.
 var measuring := false
+## Las herramientas de capturas y los robots (use_tool_defaults): las capturas muestran lo que ve el jugador, sin el
+## botón del modo moderador del menú (P-72, Fase 23), que solo existe en la versión de depuración.
+var tool_mode := false
 ## El nivel Steam Deck se acaba de poner (la primera vez en la Deck): el menú principal lo avisa una vez.
 var deck_preset_applied := false
 ## El tope de FPS de la opción (0 = sin límite); el que se aplica depende de si hay pausa o menús.
@@ -479,6 +482,7 @@ func apply_steam_deck_preset() -> void:
 ## 100 % y en ventana, sin tocar los archivos del jugador (opciones, partidas y logros aparte).
 func use_tool_defaults() -> void:
 	save_path = "user://herramientas_opciones.cfg"
+	tool_mode = true
 	values = DEFAULTS.duplicate()
 	values["auto_quality_done"] = true
 	values["subtitles_asked"] = true

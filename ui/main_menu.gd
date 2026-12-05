@@ -112,6 +112,8 @@ func _ready() -> void:
 	add_child(version)
 	if Moderator.is_available():
 		_build_moderator()
+		# En las capturas (herramientas), el menú como lo ve el jugador: sin el botón (P-72).
+		moderator_button.visible = not Settings.tool_mode
 
 	_build_slots()
 	_build_confirm()

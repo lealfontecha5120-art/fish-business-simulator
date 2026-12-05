@@ -359,7 +359,7 @@ func _test_credits() -> void:
 	menu._open_credits()
 	await get_tree().process_frame
 	var text := ""
-	for child in menu.credits.body.get_children():
+	for child in menu.credits.body.find_children("*", "Label", true, false):
 		text += (child as Label).text
 	check(menu.credits.visible and text.contains("Godot Engine") and text.contains("MIT"), "los créditos muestran la licencia de Godot (obligatoria)")
 	check(text.contains("FreeType") or text.contains("Copyright"), "los créditos incluyen los componentes de terceros")

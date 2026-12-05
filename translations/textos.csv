@@ -868,7 +868,9 @@ CREDITS_SOUND,"Sonidos y música: originales del proyecto, generados con tools/a
 CREDITS_ART,"Modelos 3D: hechos dentro del proyecto, más modelos gratuitos (CC0) de Kenney (kenney.nl), pasados a la paleta del juego.","3D models: made in-house, plus free (CC0) models by Kenney (kenney.nl), adapted to the game's palette."
 CREDITS_THANKS,Gracias a quienes prueban el juego y a las pescaderías de Santander.,Thanks to everyone who playtests the game and to the fish shops of Santander.
 CREDITS_FONTS_TITLE,Fuentes,Fonts
-CREDITS_FONTS,"Baloo 2, de Ek Type, y Nunito, de Vernon Adams, Cyreal y Jacques Le Bailly. Las dos tienen la licencia SIL Open Font License 1.1, que se copia abajo.","Baloo 2, by Ek Type, and Nunito, by Vernon Adams, Cyreal and Jacques Le Bailly. Both are licensed under the SIL Open Font License 1.1, copied below."
+CREDITS_FONTS,"Baloo 2, de Ek Type; Nunito, de Vernon Adams, Cyreal y Jacques Le Bailly, y Noto Sans Symbols 2, del proyecto Noto (para los símbolos ✓ ✗ y las flechas). Las tres tienen la licencia SIL Open Font License 1.1: abajo, el aviso de cada una y el texto de la licencia.","Baloo 2, by Ek Type; Nunito, by Vernon Adams, Cyreal and Jacques Le Bailly; and Noto Sans Symbols 2, by the Noto Project (for the ✓ ✗ symbols and the arrows). All three are licensed under the SIL Open Font License 1.1: below are the notice for each one and the license text."
+CREDITS_LICENSE_SHOW,Ver el texto de la licencia,Show the license text
+CREDITS_LICENSE_HIDE,Ocultar el texto de la licencia,Hide the license text
 CREDITS_GODOT_TITLE,Licencia de Godot Engine,Godot Engine license
 CREDITS_THIRD_PARTY_TITLE,Componentes de terceros de Godot Engine,Godot Engine third-party components
 KEYNAME_SPACE,Espacio,Space
