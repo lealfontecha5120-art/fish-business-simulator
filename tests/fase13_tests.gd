@@ -802,9 +802,14 @@ func _test_review_round1() -> void:
 		and is_equal_approx(GameState.money, before - GameState.plant_balance.finca_price + expected + 100.0),
 		"al mudarse se vende el local sin terminar por %s" % GameState.format_money(expected))
 	GameState.new_game()
-	# "Una nueva vida" es la última misión del primer acto (después de las de contar).
+	# "Una nueva vida" es la última misión del primer acto que guía; desde la Fase 24 (D-431) solo la siguen metas chicas
+	# de contar, que se cumplen solas y nunca la tapan en el HUD.
 	var act1 := GameState.missions.filter(func(m: GoalData) -> bool: return m.act == 1)
-	check(act1.back().id == "finca", "la misión de la finca es la última del primer acto (%s)" % act1.back().id)
+	var finca_at := act1.map(func(m: GoalData) -> String: return m.id).find("finca")
+	var after_ok := finca_at >= 0
+	for i in range(finca_at + 1, act1.size()):
+		after_ok = after_ok and act1[i].kind == GoalData.Kind.STAT
+	check(after_ok, "la misión de la finca es la última del primer acto que guía (después, solo metas chicas de contar)")
 
 
 ## Revisión ronda 2 de la Fase 13: Tab en el resumen de la finca no abre el mapa de Colombia ni se compran locales
