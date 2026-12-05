@@ -1424,13 +1424,14 @@ func _test_sound_mix() -> void:
 	# Grabaciones reales (Kenney, CC0): colocar muebles en 4 variaciones y rotar.
 	check(Audio.variants_of("place").size() >= 1 and ResourceLoader.exists("res://audio/sfx/rotate.ogg"),
 		"colocar y rotar un mueble tienen su sonido (las grabaciones de Kenney)")
-	# El tono que sube con cada paso o cada acierto usa siempre la misma toma (con otra, el tono se perdería).
+	# El tono que sube con cada paso o cada acierto usa tomas con la misma nota (Fase 21: tres, que se turnan; con
+	# otra nota el tono se perdería).
 	var same := true
 	for i in range(1, 7):  # como la tabla (1,1; 1,2...) y el minijuego (1,15; 1,3...)
 		Audio._last_time.erase("step")
 		Audio.play("step", 0.0, 0.0, 0.0, 1.0 + 0.1 * i)
-		same = same and Audio.last_path == Audio.variants_of("step")[0]
-	check(same, "el tono que sube usa siempre la misma toma")
+		same = same and Audio.variants_of("step").has(Audio.last_path)
+	check(same, "el tono que sube usa las tomas de la misma nota")
 	# Revisión 3: ese tono tiene nota (casi toda la energía en una frecuencia), para que se oiga subir.
 	var step_wave := _decode_ogg_mono("res://audio/sfx/step.ogg")
 	check(step_wave.size() > 100 and _tonal_fraction(step_wave) > 0.6,

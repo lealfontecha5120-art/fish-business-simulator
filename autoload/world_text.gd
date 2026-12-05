@@ -10,7 +10,7 @@ const GROUP := &"art_text_min"
 const META_BASE := &"art_text_base_pixel"
 const MIN_PX := 9.0
 ## Lo más que crece cada tamaño (hint, bubble, near), con el texto al 100 %; con la opción al 120 % crece eso × 1,2.
-const MAX_GROW := {"hint": 1.3, "bubble": 1.6, "near": 2.0}
+const MAX_GROW := {"hint": 1.3, "bubble": 1.4, "near": 2.0}
 
 ## Sin pantalla (pruebas y robots) no hay cámara que mida: el texto queda en su tamaño de siempre.
 ## Para medir el antes: medir_texto con la variable de entorno sin_texto_minimo=1.

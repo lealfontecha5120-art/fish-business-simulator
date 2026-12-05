@@ -7,6 +7,8 @@ extends Node
 ## sin repetir la misma dos veces seguidas, y además el tono varía un poco.
 
 const SFX_DIR := "res://audio/sfx/"
+## Efectos cuyas tomas tienen la misma nota (solo cambia el timbre): con un tono pedido también se turnan.
+const TUNED: Array[String] = ["step"]
 ## Subtítulos de los sonidos importantes (Opciones, Fase 12 Paso 8): los que avisan de algo que puede
 ## pasar fuera de la vista (el teléfono, el silbido del ladrón, un cliente que se va molesto, una
 ## multa) y la fanfarria de los logros. Los de cada venta o cada paso no llevan: serían demasiados.
@@ -219,8 +221,8 @@ func play(sound: String, volume_db := 0.0, pitch_jitter := 0.06, min_interval :=
 		return
 	_last_time[sound] = now
 	# Si se pide un tono (el que sube con cada paso o cada acierto), siempre la misma toma: con otra
-	# variación el tono que sube se perdería.
-	var path: String = _pick_variant(sound) if is_equal_approx(pitch, 1.0) else variants_of(sound)[0]
+	# variación el tono que sube se perdería. Las tomas de TUNED tienen todas la misma nota (Fase 21): se turnan igual.
+	var path: String = _pick_variant(sound) if is_equal_approx(pitch, 1.0) or TUNED.has(sound) else variants_of(sound)[0]
 	var stream := _load(path)
 	if stream == null:
 		return

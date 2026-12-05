@@ -1110,6 +1110,13 @@ def step_tone():
     r = np.random.default_rng(1300)
     n = int(SR * 0.06)
     save("sfx", "step", sine(1300, 0.06) * env(n, 0.001, 0.015) + rnoise(r, 0.06) * env(n, 0.0005, 0.003) * 0.3, 0.5)
+    # Fase 21: dos tomas más con la misma nota y otro timbre (con la octava; más corta y con su quinta), para que el
+    # tono siga subiendo con cada paso y no suene el mismo archivo 12 veces por minuto en una estación de la finca.
+    first_db = LEVELS.get(("sfx", "step"))
+    save_level("sfx", "step_2", (sine(1300, 0.06) + 0.35 * sine(2600, 0.06)) * env(n, 0.001, 0.018)
+               + rnoise(r, 0.06) * env(n, 0.0005, 0.002) * 0.2, first_db)
+    save_level("sfx", "step_3", (sine(1300, 0.06) + 0.25 * sine(1950, 0.06)) * env(n, 0.001, 0.012)
+               + rnoise(r, 0.06) * env(n, 0.0005, 0.004) * 0.35, first_db)
 
 
 if __name__ == "__main__":

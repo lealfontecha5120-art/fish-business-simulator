@@ -138,6 +138,8 @@ func _test_sound_variety() -> void:
 			repeated = repeated or p == last
 			last = p
 		check(heard.size() == n and not repeated, "%s: en cada vuelta suenan sus %d tomas y nunca la misma dos veces seguidas" % [sound, n])
+	check(Audio.variants_of("step").size() == 3 and Audio.TUNED.has("step"),
+		"el tono de cada paso tiene 3 tomas con la misma nota, que se turnan aunque se pida un tono")
 
 
 ## P-04: el texto del mundo crece con "Tamaño del texto" y tiene un mínimo en pantalla (9 px), con un tope.
@@ -162,10 +164,13 @@ func _test_world_text_minimum() -> void:
 	var far_grow := WorldText.grow(label, at.call(6.0), focal, 1.0)
 	var far_px := ArtText.CAP_HEIGHT[ArtText.Size.BUBBLE] * focal / 6.0
 	check(is_equal_approx(near_grow, 1.0), "de cerca (1 m, %.0f px) el globo queda igual" % (ArtText.CAP_HEIGHT[ArtText.Size.BUBBLE] * focal))
-	check(far_grow > 1.0 and far_px * far_grow >= WorldText.MIN_PX - 0.01,
-		"a 6 m (%.1f px) crece ×%.2f hasta 9 px" % [far_px, far_grow])
+	check(far_grow > 1.0 and (far_px * far_grow >= WorldText.MIN_PX - 0.01 or is_equal_approx(far_grow, WorldText.MAX_GROW["bubble"])),
+		"a 6 m (%.1f px) crece ×%.2f, hasta 9 px o hasta su tope" % [far_px, far_grow])
+	var mid_px := ArtText.CAP_HEIGHT[ArtText.Size.BUBBLE] * focal / 4.5
+	check(mid_px * WorldText.grow(label, at.call(4.5), focal, 1.0) >= WorldText.MIN_PX - 0.01,
+		"a 4,5 m (la fila desde la carretilla, %.1f px) llega a 9 px" % mid_px)
 	check(WorldText.grow(label, at.call(1.0), focal, 1.2) >= 1.2, "con el texto al 120 %, de cerca también crece ×1,2")
-	check(WorldText.grow(label, at.call(30.0), focal, 1.0) <= WorldText.MAX_GROW["bubble"] + 0.001, "lejísimos no pasa del tope (×1,6)")
+	check(WorldText.grow(label, at.call(30.0), focal, 1.0) <= WorldText.MAX_GROW["bubble"] + 0.001, "lejísimos no pasa del tope (×1,4)")
 	label.queue_free()
 	sign.queue_free()
 
