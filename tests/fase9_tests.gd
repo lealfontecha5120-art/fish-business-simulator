@@ -121,14 +121,15 @@ func _test_accessibility() -> void:
 	Settings.set_value("ui_scale", 1.0)
 
 	# Reasignar teclas
+	# Fase 22: con la G (la J es ahora "mirar a la izquierda").
 	var jump_key := InputEventKey.new()
-	jump_key.physical_keycode = KEY_J
+	jump_key.physical_keycode = KEY_G
 	check(Settings.rebind("jump", jump_key), "se puede cambiar la tecla de saltar")
-	var has_j := InputMap.action_get_events("jump").any(func(e: InputEvent) -> bool: return e is InputEventKey and (e as InputEventKey).physical_keycode == KEY_J)
+	var has_j := InputMap.action_get_events("jump").any(func(e: InputEvent) -> bool: return e is InputEventKey and (e as InputEventKey).physical_keycode == KEY_G)
 	var has_space := InputMap.action_get_events("jump").any(func(e: InputEvent) -> bool: return e is InputEventKey and (e as InputEventKey).physical_keycode == KEY_SPACE)
 	var has_pad := InputMap.action_get_events("jump").any(func(e: InputEvent) -> bool: return e is InputEventJoypadButton)
 	check(has_j and not has_space and has_pad, "la tecla nueva reemplaza a la vieja y el mando sigue igual")
-	check(Settings.get_binding_text("jump") == "J", "el menú muestra la tecla nueva")
+	check(Settings.get_binding_text("jump") == "G", "el menú muestra la tecla nueva")
 	var w_key := InputEventKey.new()
 	w_key.physical_keycode = KEY_W
 	check(Settings.binding_conflict("jump", w_key) == "move_forward" and not Settings.rebind("jump", w_key),
@@ -143,7 +144,7 @@ func _test_accessibility() -> void:
 	Settings.reset_bindings()
 	check(Settings.get_binding_text("jump") == tr("KEYNAME_SPACE"), "teclas de fábrica restauradas")
 	Settings.load_settings()
-	check(Settings.get_binding_text("jump") == "J" and Settings.get_binding_text("throw") == tr("KEY_MOUSE_MIDDLE"),
+	check(Settings.get_binding_text("jump") == "G" and Settings.get_binding_text("throw") == tr("KEY_MOUSE_MIDDLE"),
 		"las teclas cambiadas se guardan y se cargan")
 	Settings.reset_bindings()
 	Settings.save_path = real_path
@@ -415,9 +416,9 @@ func _test_polish_and_performance() -> void:
 
 	# Ayuda en pantalla con las teclas actuales; textos de un clic
 	var key := InputEventKey.new()
-	key.physical_keycode = KEY_J
+	key.physical_keycode = KEY_G
 	Settings.rebind("jump", key)
-	check(site.hud.get_help_text().contains("J: ") and not site.hud.get_help_text().contains("%s"), "la ayuda en pantalla muestra la tecla nueva")
+	check(site.hud.get_help_text().contains("G: ") and not site.hud.get_help_text().contains("%s"), "la ayuda en pantalla muestra la tecla nueva")
 	Settings.reset_bindings()
 	check(site.hud.get_help_text().contains(tr("KEYNAME_SPACE")), "la ayuda vuelve a las teclas de fábrica")
 	Settings.set_value("hold_to_work", false)
