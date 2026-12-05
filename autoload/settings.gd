@@ -1094,7 +1094,10 @@ func _input(event: InputEvent) -> void:
 		set_using_pad(true)
 	elif (event is InputEventKey or event is InputEventMouseButton) and event.is_pressed():
 		set_using_pad(false)
-	elif event is InputEventMouseMotion and (event as InputEventMouseMotion).screen_relative.length() > MOUSE_SWITCH_PIXELS:
+	elif event is InputEventMouseMotion and (event as InputEventMouseMotion).screen_relative.length() > MOUSE_SWITCH_PIXELS \
+			and not on_steam_deck:
+		# Fase 21 (P-55): en la Steam Deck el panel táctil mueve el ratón: solo una tecla o un clic cambian las ayudas a
+		# teclado (antes, rozar el panel las cambiaba).
 		set_using_pad(false)
 
 

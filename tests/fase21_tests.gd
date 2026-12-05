@@ -28,6 +28,7 @@ func _run() -> void:
 	_test_money_in_property_cards()
 	await _test_pause_tools()
 	await _test_labels_hide_behind_menus()
+	_test_deck_touchpad()
 
 
 ## P-32: cada pieza tiene su ganancia para sonar a −20 LUFS (la medición está en tools/audio/medir_audio.py).
@@ -291,3 +292,26 @@ func _test_labels_hide_behind_menus() -> void:
 	site.queue_free()
 	await get_tree().process_frame
 	GameState.new_game()
+
+
+## P-55: en la Steam Deck, mover el panel táctil (ratón) no cambia las ayudas a teclado; una tecla sí.
+func _test_deck_touchpad() -> void:
+	print("-- Fase 21: el panel táctil de la Steam Deck")
+	var was := Settings.on_steam_deck
+	var motion := InputEventMouseMotion.new()
+	motion.screen_relative = Vector2(200, 0)
+	Settings.on_steam_deck = true
+	Settings.set_using_pad(true)
+	Settings._input(motion)
+	check(Settings.using_pad, "en la Deck, mover el panel táctil deja las ayudas del mando")
+	var key := InputEventKey.new()
+	key.pressed = true
+	key.physical_keycode = KEY_W
+	Settings._input(key)
+	check(not Settings.using_pad, "una tecla sí las cambia a teclado")
+	Settings.on_steam_deck = false
+	Settings.set_using_pad(true)
+	Settings._input(motion)
+	check(not Settings.using_pad, "fuera de la Deck, mover el ratón las cambia (como antes)")
+	Settings.on_steam_deck = was
+	Settings.set_using_pad(false)
