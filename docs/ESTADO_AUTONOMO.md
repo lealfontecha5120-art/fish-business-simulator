@@ -16,10 +16,11 @@
     perdió, volver a correrlo desde el commit 67db9c4 o posterior). Aspecto 7: Solo mando termina los dos actos;
     lo de "nada cortado" no se cumple (ver `FASE_21.md`). Falta: anotar la medición nueva, resumen, todas las pruebas,
     cerrar.
-  - **Fase 22** (rama `fase-22`): el inglés hecho (agente, D-371 a D-377, `docs/GLOSARIO_INGLES.md`); subtítulos
-    (D-380), la pizarra con palabras (D-381), mirar con el teclado, correr sin mantener y la mira (D-382). En curso:
-    el resto de la accesibilidad (P-06, P-58, P-59, P-61, P-63, P-69, P-70, P-75), el paso al segundo acto (P-62, P-71),
-    la variedad (medición de 40 días del jugador de simuladores corriendo en `f22/variedad/`) y P-78, P-79.
+  - **Fase 22** (rama `fase-22`): el inglés (D-371 a D-377), toda la accesibilidad de la lista (D-380 a D-388),
+    la finca en su tarjeta (D-389), la reputación por la inspección o la reseña (D-390), la espiral de la poca plata
+    (D-391) y P-71 revisado. Corriendo: 40 días del jugador de simuladores para la variedad (`f22/variedad/`) y el
+    jurado traductor (ronda 1). Falta: la variedad, medir después (novata en los dos actos, la llegada a la finca),
+    jurado de accesibilidad y jugador nuevo con capturas, cerrar.
 - **Ojo**: otra sesión de Claude puede subir a estas ramas. Antes de subir, siempre `git fetch` y, si la rama remota
   avanzó, `git merge origin/fase-N` (nunca `push --force`).
 - **Ramas**: `fase-16` a `fase-19` (cerradas), `fase-20`, `fase-20-tienda`, `fase-21`, `fase-22` (en curso),
@@ -36,8 +37,9 @@
 3. Fase 23 y `docs/TAREAS_DEL_DUENO.md`.
 
 ## Siguiente paso
-- Fase 22: seguir con la accesibilidad (P-59 "menos movimiento", P-61 brillo, P-58, P-63, P-06) mientras corren los
-  robots; cuando terminen, anotar la Fase 21 y la variedad.
+- Cuando terminen: el agente de la tienda (unir `fase-20-tienda`, la ronda 2 del reseñador y la cápsula, cerrar la
+  Fase 20), los robots Solo mando (anotar en `FASE_21.md` y cerrar la Fase 21) y la variedad (Fase 22). Mientras:
+  el jurado traductor de la Fase 22 y sus arreglos.
 
 ## Cómo se corre todo (para la próxima sesión)
 - Pruebas: `godot --headless --path . --import` (después de clases o textos nuevos) y
