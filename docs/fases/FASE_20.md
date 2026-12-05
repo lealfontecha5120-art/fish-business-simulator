@@ -104,5 +104,27 @@ permitida); las fechas salen de una búsqueda en la web que cita esa página y d
 - **La Prueba de rendimiento en la demo (P-51)**: no recorre la finca.
 - Pruebas: batería nueva `fase20` (1.598 OK, 0 fallos, con las de base).
 
+### Pasos 4 y 5: el tráiler, las capturas, las cápsulas, los clips y el kit de prensa (P-17, P-18)
+- **Tráiler** (`marketing/paquete_steam/trailer/trailer_es.mp4` y `trailer_en.mp4`, guion en `docs/TRAILER.md`):
+  52,1 s, H.264 1920×1080 a 30 cuadros y AAC, 25,8 MB cada uno; **−16,0 LUFS integrados y pico real de −1,5 dBTP** en
+  los dos. 15 tomas: 7 jugando, por los ojos del jugador y con el HUD en el idioma del tráiler (las manos escamando y
+  cortando en la tabla; el regateo con su aviso, la ñapa y la plata que sube; el modo construir poniendo muebles; la
+  pescadería con empleados; la banda de la finca a mano; las ocho líneas desde arriba; la exportadora) y 5 del segundo
+  acto. Los sonidos del juego van bajo la cumbia; cierra con "Próximamente en Steam · Agréguelo a su lista de deseados".
+  Sin avisos de la mañana ni "Prueba rápida" (se limpian antes de grabar). Tira de cuadros revisada.
+- **Capturas** (`capturas/es/`, `capturas/en/`, 10 PNG de 1920×1080 con la interfaz, en el orden del reseñador
+  adaptado): la fila y la venta, la Feria, el local antes y después, las ocho líneas desde arriba, la pescadería con
+  empleados, el modo construir, la plaza, la tabla a mitad del trabajo y el muelle con la flota.
+- **Cápsulas** (`imagenes/`, los 11 archivos de la guía y del anuncio): escenas armadas a propósito
+  (`tools/marketing/capture_capsula.tscn`: la carretilla llena de pescado sobre hielo con la fila y la plata; la finca en
+  la noche polar con la aurora, el muelle, la flota y las jaulas) y los dos actos en un corte en diagonal; el logo sin el
+  cuadro del ícono, grande, en una franja limpia (se lee a un tercio del tamaño).
+- **Clips para redes** (`borradores/clips/`, 10 horizontales y 10 verticales, de 6,2 a 9,6 s, todos bajo 3 MB):
+  `tools/marketing/clips_redes.sh`.
+- **Kit de prensa** (`kit_prensa/index.html`): una página sin nada de afuera, en inglés con una sección en español.
+- El servidor (sin tarjeta de video, compartido) grabó las tomas de juego y de la finca en calidad Alta
+  (`tomas_rapidas=1`); las primeras (barrio, plaza, tabla en inglés) en Ultra. En un PC, `grabar_trailer.sh` las graba
+  todas en Ultra.
+
 ## Pendiente
 - Todo (la fase recién empieza).
