@@ -10,7 +10,7 @@ Nada se envía por internet: los archivos se quedan en la computadora del jugado
 ## 1. Preparar
 
 1. Exporten la versión de Windows como dice `docs/EXPORTAR.md` (el `.exe` del juego completo, sin
-   depuración). Anoten la versión que sale abajo a la derecha del menú principal (por ejemplo `v0.12.0`).
+   depuración). Anoten la versión que sale abajo a la derecha del menú principal (por ejemplo `v1.0.0`).
 2. Usen una computadora donde el juego no se haya abierto nunca, o borren la carpeta del juego (ver
    [Dónde quedan los archivos](#5-dónde-quedan-los-archivos)): así sale la primera vez como a un jugador nuevo
    (la pregunta del registro, el tutorial del primer día, sin logros).
@@ -113,7 +113,7 @@ Es un archivo de texto en español (es para el equipo; el jugador no lo ve en el
 la hora desde que se abrió el juego. Ejemplo:
 
 ```
-00:00:38  Empieza la sesión · versión 0.12.0 · Godot 4.7.2-stable (official) · Windows · idioma es · ventana (1920, 1080) · texto 100 % · calidad 1
+00:00:38  Empieza la sesión · versión 1.0.0 · Godot 4.7.2-stable (official) · Windows · idioma es · ventana (1920, 1080) · texto 100 % · calidad 1
 00:00:52  Empieza el día 1 en Barrio La Esperanza (dinero $33.00, reputación 2.5)
 00:00:52  Objetivo: «Vaya al camión blanco del MAYORISTA (dese la vuelta: está cruzando la calle) y compre pescado»
 00:01:40  Sale la flecha dorada sobre «Wholesaler» (objetivo: «Vaya al camión blanco del MAYORISTA ...»)

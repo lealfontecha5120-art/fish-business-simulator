@@ -37,6 +37,11 @@
   capturas (todo lo que usa `Settings.use_tool_defaults`) muestran el menú sin el botón del modo moderador. En la
   exportación final el botón no existe: `Moderator.is_available()` solo es verdadero en la versión de depuración o
   con `--moderador` (`tools/exportar/empaquetar.sh` exporta con `--export-release`).
+- **P-47 (documentos viejos)**: el README dice el estado de la 1.0.0 (antes, la Fase 10) y dónde están los zip; la
+  guía de pruebas con personas pone "v1.0.0" de ejemplo (antes "v0.12.0"); `docs/arte/medir_fps.md` dice seis lugares
+  con la finca (cinco en la demo); notas en el plan de la Fase 13 (el contrato del supermercado no se hizo, D-289; la
+  finca se ofrece desde el resumen), en D-201 (el último día de la demo sí se guarda) y en `docs/STEAM.md` (11 px de
+  mayúsculas, no 16).
 - Pruebas: batería nueva `fase23`.
 
 ## Mediciones (todas simuladas)

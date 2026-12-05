@@ -12,9 +12,10 @@ pegar el resultado en el chat.
    - **Modo de ventana**: Pantalla completa (a 1080p si su pantalla es más grande, para comparar con la meta).
    - **Calidad gráfica**: Media y **Escala de resolución 3D**: 100 % (la prueba quita sola el límite de FPS y la
      sincronización vertical mientras mide, y las vuelve a poner al terminar).
-3. Pulse **Prueba de rendimiento**. Tarda unos 3 minutos: recorre cinco lugares, 30 segundos cada uno,
-   siempre con la misma cámara: el barrio, la plaza de mercado llena, Girón, Noruega con lluvia y la
-   pescadería con clientes. **Esc** (o **B** en el mando) la cancela; mientras mide, nada más de lo que se toque
+3. Pulse **Prueba de rendimiento**. Tarda unos 3 minutos y medio: recorre seis lugares, 30 segundos cada uno,
+   siempre con la misma cámara: el barrio, la plaza de mercado llena, Girón, Noruega con lluvia, la
+   pescadería con clientes y la finca de Noruega llena, con las ocho líneas andando (en la demo, los cinco primeros,
+   porque la demo no tiene el segundo acto). **Esc** (o **B** en el mando) la cancela; mientras mide, nada más de lo que se toque
    cambia lo que se ve.
 4. Al final sale el resultado: pulse **Copiar resultado** y péguelo en el chat. También queda guardado en
    un archivo de texto (la ruta sale debajo del resultado, en la carpeta `rendimiento` del juego).

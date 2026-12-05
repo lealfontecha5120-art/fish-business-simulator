@@ -7,6 +7,10 @@
 > El plan es grande para una sola fase: va en tres. **Fase 13** (este documento): la llegada a Noruega y las dos
 > primeras líneas. **[Fase 14](FASE_14.md)**: la empresa crece (etapas, las otras seis líneas, personal, contratos,
 > libreta). **[Fase 15](FASE_15.md)**: flota, exportación, el final y vender la empresa.
+>
+> **Nota de la Fase 23 (P-47)**: dos cosas de este plan cambiaron después y valen las decisiones, no el plan: el
+> contrato con el supermercado no se hizo (en su lugar, los pedidos de la planta con muelle, D-289), y la finca se
+> ofrece solo desde el resumen de la noche, no desde el mapa (revisión de la Fase 13, ronda 2).
 
 ## Resumen para el dueño
 
