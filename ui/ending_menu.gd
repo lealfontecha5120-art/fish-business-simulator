@@ -7,6 +7,8 @@ extends GameMenu
 ## Se pide guardar la partida al cerrarla (para que no vuelva a salir).
 var save_now: Callable
 var _text: Label
+## Fase 21 (P-34): los números de toda la partida, en una tabla (antes iban dentro de un párrafo).
+var _stats: GridContainer
 
 
 func _init() -> void:
@@ -22,6 +24,13 @@ func _build(column: VBoxContainer) -> void:
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.custom_minimum_size.x = 800
 	column.add_child(_text)
+	_stats = GridContainer.new()
+	_stats.name = "Stats"
+	_stats.columns = 2
+	_stats.add_theme_constant_override("h_separation", 40)
+	_stats.add_theme_constant_override("v_separation", 4)
+	_stats.size_flags_horizontal = SIZE_SHRINK_CENTER
+	column.add_child(_stats)
 	var infinite := make_label("ENDING_INFINITE")
 	infinite.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(infinite)
@@ -37,8 +46,33 @@ func _build(column: VBoxContainer) -> void:
 
 
 func refresh() -> void:
-	_text.text = tr("ENDING_TEXT") % [GameState.day, "%d" % int(GameState.lifetime.get("boxes_sold", 0)),
-		GameState.format_money(float(GameState.lifetime.get("company_earned", 0.0)))]
+	_text.text = tr("ENDING_STORY")
+	for child in _stats.get_children():
+		_stats.remove_child(child)
+		child.queue_free()
+	for row in stats_rows():
+		var name_label := make_label(str(row[0]), 0, false)
+		name_label.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+		var value := make_label(str(row[1]), 0, false)
+		value.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+		value.modulate = UIStyle.COLOR_HIGHLIGHT
+		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_stats.add_child(name_label)
+		_stats.add_child(value)
+
+
+## Las filas de la tabla del final: [qué, cuánto].
+static func stats_rows() -> Array:
+	var count := func(key: String) -> String:
+		return GameState.group_thousands(int(GameState.lifetime_value(key)), "." if TranslationServer.get_locale().begins_with("es") else ",")
+	return [
+		[TranslationServer.translate("ENDING_STAT_DAYS"), str(GameState.day)],
+		[TranslationServer.translate("ENDING_STAT_FISH"), count.call("fish_sold")],
+		[TranslationServer.translate("ENDING_STAT_SERVED"), count.call("served")],
+		[TranslationServer.translate("ENDING_STAT_BOXES"), count.call("boxes_sold")],
+		[TranslationServer.translate("ENDING_STAT_EARNED"), GameState.format_money(float(GameState.lifetime.get("company_earned", 0.0)))],
+		[TranslationServer.translate("ENDING_STAT_ACHIEVEMENTS"), "%d / %d" % [GameState.achievements_unlocked.size(), GameState.achievements.size()]],
+	]
 
 
 func close() -> void:

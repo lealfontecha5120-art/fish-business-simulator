@@ -32,6 +32,7 @@ func _run() -> void:
 	_test_howto_section()
 	_test_help_collapses()
 	_test_plant_summary_top()
+	_test_ending_stats()
 
 
 ## P-32: cada pieza tiene su ganancia para sonar a −20 LUFS (la medición está en tools/audio/medir_audio.py).
@@ -370,3 +371,23 @@ func _test_plant_summary_top() -> void:
 	var office := FileAccess.get_file_as_string("res://ui/plant_office_menu.gd")
 	check(office.find("OFFICE_NEXT") < office.find("_section(\"OFFICE_LINES\")"), "la oficina dice lo próximo antes de las líneas")
 	check(tr("OFFICE_NEXT") != "OFFICE_NEXT", "el texto de lo próximo está traducido")
+
+
+## P-34: el final muestra los números de toda la partida en una tabla.
+func _test_ending_stats() -> void:
+	print("-- Fase 21: la tabla del final")
+	var lifetime := GameState.lifetime.duplicate()
+	GameState.lifetime["fish_sold"] = 4321
+	GameState.lifetime["boxes_sold"] = 123456
+	GameState.lifetime["company_earned"] = 90000000.0
+	var menu := EndingMenu.new()
+	add_child(menu)
+	menu.refresh()
+	var rows := EndingMenu.stats_rows()
+	check(rows.size() == 6 and menu._stats.get_child_count() == 12, "seis filas: días, pescados, clientes, cajas, lo ganado y los logros")
+	var texts := menu._stats.get_children().map(func(l: Label) -> String: return l.text)
+	check(texts.has(GameState.format_money(90000000.0)) and texts.has(GameState.group_thousands(123456, ".")),
+		"con la plata y las cajas escritas como en el idioma (%s)" % [texts])
+	check(not menu._text.text.contains("%"), "el texto del final no tiene números sueltos")
+	menu.queue_free()
+	GameState.lifetime = lifetime

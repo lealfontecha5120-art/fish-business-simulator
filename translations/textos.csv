@@ -1541,6 +1541,13 @@ SELL_CONFIRM,¿Está seguro? Pulse otra vez para vender la empresa y empezar de 
 SELL_SURE,"Sí, vender · %d socios","Yes, sell · %d partners"
 ENDING_TITLE,La mayor empresa de pescado de Noruega,The biggest fish company in Norway
 ENDING_TEXT,"Empezó con una carretilla en Bucaramanga y hoy su empresa es la más grande de Noruega: %d días de trabajo, %s cajas vendidas en la finca y %s ganados con la empresa.","You started with a cart in Bucaramanga and today your company is the biggest in Norway: %d days of work, %s boxes sold at the farm and %s earned with the company."
+ENDING_STORY,Empezó con una carretilla y un cuchillo viejo en Bucaramanga. Hoy su empresa es la más grande de Noruega.,You started with a cart and an old knife in Bucaramanga. Today your company is the biggest in Norway.
+ENDING_STAT_DAYS,Días de trabajo,Days of work
+ENDING_STAT_FISH,Pescados vendidos en la calle y en sus pescaderías,Fish sold on the street and in your shops
+ENDING_STAT_SERVED,Clientes atendidos,Customers served
+ENDING_STAT_BOXES,Cajas vendidas en la planta,Boxes sold at the plant
+ENDING_STAT_EARNED,Ganado con la empresa,Earned with the company
+ENDING_STAT_ACHIEVEMENTS,Logros,Achievements
 ENDING_INFINITE,"Puede seguir jugando todo lo que quiera, o vender la empresa a sus socios y empezar de nuevo en la finca, más rápido.","You can keep playing as long as you like, or sell the company to your partners and start over at the farm, faster."
 ENDING_THANKS,¡Gracias por jugar!,Thank you for playing!
 ENDING_CONTINUE,Seguir jugando,Keep playing

@@ -434,7 +434,9 @@ func _test_sell_and_ending_menus() -> void:
 	for i in 4:
 		await get_tree().process_frame
 	var ending: EndingMenu = site.menus["ending"]
-	check(ending.visible and ending._text.text.contains("%d" % GameState.day), "la noche del final sale la escena de cierre (%s)" % ending._text.text)
+	# Fase 21 (P-34): los días van en la tabla del final, no en el texto.
+	var stat_texts := ending._stats.get_children().map(func(l: Label) -> String: return l.text)
+	check(ending.visible and stat_texts.has(str(GameState.day)), "la noche del final sale la escena de cierre, con los días en su tabla (%s)" % [stat_texts])
 	ending.close()
 	check(not bool(GameState.company.get("final_pending", true)), "al cerrarla no vuelve a salir (se sigue jugando)")
 	site.menus["summary"].close()
