@@ -43,7 +43,7 @@ puede agregar "y guardado en la nube de Steam" / "and Steam Cloud saves" despué
 >   some ask for a ñapa (a little something extra) and some leave if they wait too long.
 > - Buy from the wholesaler every morning, learn what sells in each neighborhood and each season (Holy Week, the
 >   Bucaramanga Fair) and upgrade your tools.
-> - Move from the cart to the market square and your own shop: fix it up, furnish it in build mode and open your fish
+> - Move from the cart to the market hall and your own shop: fix it up, furnish it in build mode and open your fish
 >   shop with staff, deliveries, restaurant orders and a visit from the health inspector.
 >
 > **Act two: Norway.**
