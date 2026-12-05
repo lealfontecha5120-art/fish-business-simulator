@@ -114,6 +114,8 @@ const DEFAULTS := {
 	"crosshair_size": 1.0,
 	# Fase 22 (P-57): correr con una pulsada (y se deja de correr al pararse), en vez de mantener.
 	"sprint_toggle": false,
+	# Fase 25 (P-41, aspecto 7b): la tarjeta "Fila" con los pedidos y la oferta del regateo también en la interfaz.
+	"queue_card": true,
 	# Fase 22 (P-61): el brillo de la imagen 3D (1 = como siempre).
 	"brightness": 1.0,
 	# Fase 22 (P-06): el minijuego de las reparaciones más lento, con la zona más ancha y sin restar al fallar.

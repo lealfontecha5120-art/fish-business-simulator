@@ -1649,3 +1649,8 @@ SUMMARY_LOW_MONEY_STREET,"Ojo: tiene %s y mañana el permiso aquí cuesta %s, m�
 OFFICE_FINAL_ROUTES,También pide las rutas de exportación abiertas: %d de %d,It also needs your export routes open: %d of %d
 HINT_BUSY_ZONE,"Aquí hay más gente que en La Esperanza y regatean más: con herramientas básicas se le pueden juntar los clientes. Si la reputación le baja, vuelva un tiempo al barrio y compre mejores herramientas.","It's busier here than in La Esperanza and people haggle more: with basic tools, customers can pile up. If your reputation drops, go back to the neighborhood for a while and buy better tools."
 SUMMARY_REP_FALLING,%s: su reputación lleva tres días bajando. En La Esperanza hay menos gente: trabaje allá unos días mientras compra mejores herramientas.,%s: your reputation has dropped three days in a row. La Esperanza is quieter: work there for a few days while you buy better tools.
+HUD_QUEUE_TITLE,Fila de clientes,Customers in line
+HUD_QUEUE_ROW,%d. %s: %s,%d. %s: %s
+HUD_QUEUE_HAGGLE,"%s regatea: ofrece %s (su precio, %s)","%s is haggling: offers %s (your price: %s)"
+HUD_QUEUE_MORE,Más en la fila: %d,More in line: %d
+OPT_QUEUE_CARD,Pedidos de la fila en pantalla,Line orders on screen

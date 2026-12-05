@@ -57,6 +57,13 @@ var _objective_card: PanelContainer
 var _cart_label: Label
 var _cart_icon: HudIcon
 var _cart_card: PanelContainer
+## Fase 25 (P-41, aspecto 7b): la fila en la interfaz (los pedidos de los primeros y la oferta de quien regatea), para
+## que se lean aunque un poste, el toldo o la cabeza del jugador tapen los globos 3D.
+var _queue_card: PanelContainer
+var _queue_label: Label
+var _queue_title: Label
+const QUEUE_ROWS := 3
+const QUEUE_WIDTH := 380.0
 ## Avance de la guía del primer día ("Primer día · paso 2 de 5"), dentro de la tarjeta del objetivo.
 var _tutorial: Label
 ## Desde el día 2 la ayuda de teclas empieza recogida en una línea ("F1: ver los controles").
@@ -299,6 +306,32 @@ func _ready() -> void:
 	_ice_label = _make_label(cart_row, "", UIStyle.SIZE_TEXT)
 	_ice_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_cart_card.visible = false
+
+	# La fila: encima de la carretilla, abajo a la derecha (crece hacia arriba).
+	var queue_anchor := VBoxContainer.new()
+	queue_anchor.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	queue_anchor.offset_left = -QUEUE_WIDTH - 60.0
+	queue_anchor.offset_right = -20
+	queue_anchor.offset_bottom = -80
+	queue_anchor.offset_top = -80
+	queue_anchor.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	queue_anchor.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	queue_anchor.alignment = BoxContainer.ALIGNMENT_END
+	queue_anchor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(queue_anchor)
+	_queue_card = _card(queue_anchor, 12)
+	_queue_card.size_flags_horizontal = Control.SIZE_SHRINK_END
+	var queue_box := VBoxContainer.new()
+	queue_box.add_theme_constant_override("separation", 2)
+	queue_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_queue_card.add_child(queue_box)
+	_queue_title = _make_label(queue_box, "HUD_QUEUE_TITLE", UIStyle.SIZE_DETAIL)
+	_queue_title.modulate = UIStyle.COLOR_HIGHLIGHT
+	_queue_label = _make_label(queue_box, "", UIStyle.SIZE_DETAIL)
+	_queue_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_queue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_queue_label.custom_minimum_size.x = QUEUE_WIDTH
+	_queue_card.visible = false
 
 	GameState.notify.connect(func(text: String) -> void: show_toast(text, 2.5))
 	GameState.notify_important.connect(func(text: String) -> void: show_toast(text, IMPORTANT_SECONDS, true))
@@ -794,6 +827,9 @@ func _update_status() -> void:
 		_ice_label.text = ""
 		_cart_icon.kind = HudIcon.Kind.FISH
 	_cart_card.visible = _cart_label.text != ""
+	var queue := queue_text()
+	_queue_label.text = queue.substr(queue.find("\n") + 1) if queue != "" else ""
+	_queue_card.visible = queue != ""
 	_ice_label.visible = _ice_label.text != ""
 	_ice_icon.visible = _ice_label.visible
 
@@ -830,6 +866,32 @@ func _process(delta: float) -> void:
 ## Acomoda las tarjetas que se podían montar: el aviso de abajo sube por encima de la guía y la
 ## ayuda (abajo a la izquierda) si se cruzan, y los avisos de arriba usan el espacio libre a la
 ## izquierda del estado y el objetivo.
+## El texto de la tarjeta "Fila" (vacío si no hay fila, en la finca o con la opción apagada): quien regatea primero,
+## con su oferta, y después los primeros de la fila con su pedido.
+func queue_text() -> String:
+	if not bool(Settings.get_value("queue_card")) or GameState.is_plant():
+		return ""
+	var spawner := get_tree().get_first_node_in_group(CustomerSpawner.GROUP) as CustomerSpawner if is_inside_tree() else null
+	if spawner == null:
+		return ""
+	var lines: PackedStringArray = []
+	for c: Customer in spawner.customers:
+		if is_instance_valid(c) and c.state == Customer.State.HAGGLING:
+			lines.append(tr("HUD_QUEUE_HAGGLE") % [c.get_type_name(), GameState.format_money(c.haggle_offer),
+				GameState.format_money(c.haggle_full)])
+	var waiting: Array[Customer] = []
+	for c: Customer in spawner.queue:
+		if is_instance_valid(c) and c.is_waiting() and c.order != null:
+			waiting.append(c)
+	for i in mini(waiting.size(), QUEUE_ROWS):
+		lines.append(tr("HUD_QUEUE_ROW") % [i + 1, waiting[i].get_type_name(), waiting[i].get_order_text()])
+	if waiting.size() > QUEUE_ROWS:
+		lines.append(tr("HUD_QUEUE_MORE") % (waiting.size() - QUEUE_ROWS))
+	if lines.is_empty():
+		return ""
+	return tr("HUD_QUEUE_TITLE") + "\n" + "\n".join(lines)
+
+
 func _place_cards() -> void:
 	var stack := _bottom_left.get_combined_minimum_size()
 	var lift := 150.0

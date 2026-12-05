@@ -1,0 +1,38 @@
+# Fase 25: el texto en la Steam Deck y la comodidad (aspectos 7b y la mitad del 12)
+
+> Rama `fase-25`. Empieza a la par de la Fase 24 (D-410: la 24 espera robots largos y toca el balance; esta toca la
+> interfaz). Sigue `docs/PROMPT_FASES_24_A_28.md`. Las reglas de siempre: pruebas en verde con pruebas nuevas para lo
+> nuevo, todas las vistas bajo 450 llamadas de dibujo, las partidas de las Fases 10 a 23 cargan, textos en español e
+> inglés. Todo lo medido con "jugadores" o "jurado" es **simulado**.
+
+## Resumen para el dueño
+
+**Estado: en curso.**
+
+**Qué tiene que hacer usted ahora**: nada.
+
+## La meta
+| # | Aspecto | Meta |
+|---|---|---|
+| 7b | Texto en la Deck | A 1280×800 con el texto al 120 %, en los dos idiomas: el pedido del cliente, la oferta del regateo y el estado de la máquina que se mira se leen siempre, aunque un poste o la cabeza del jugador tapen el letrero; el jurado de accesibilidad dice "sí" a "nada cortado ni encimado" |
+| 12 (mitad) | Comodidad | Guardar a mitad del día desde la pausa (P-50); resaltar la estación que se trabaja hasta la primera caja (P-80) |
+
+## Pasos
+| Paso | Qué | Cómo se sabe |
+|---|---|---|
+| 1 | **La fila en la interfaz** (P-41, P-74): una tarjeta "Fila de clientes" con el pedido de los tres primeros y la oferta de quien regatea | Prueba `fase25`; capturas a 1280×800 al 120 % en los dos idiomas |
+| 2 | **La máquina o estación que se mira**: su estado en la interfaz, no solo en el letrero 3D | Prueba; capturas de la finca |
+| 3 | **Guardar a mitad del día** (P-50) | Prueba de guardar y abrir a mitad del día; las partidas viejas cargan |
+| 4 | **Resaltar la estación hasta la primera caja** (P-80) | Prueba |
+| 5 | **Medir y jurado** (accesibilidad y jugador nuevo, hasta 3 rondas) | La meta o por qué no |
+
+## Lo hecho
+
+### Paso 1: la fila en la interfaz (D-411)
+- Abajo a la derecha, encima de la carretilla, la tarjeta **"Fila de clientes"**: quien regatea con su oferta y el
+  precio de la pizarra ("Vecina habitual regatea: ofrece $7,60 (su precio, $9,50)"), y los tres primeros de la fila con
+  su pedido; si hay más, cuántos. Sale en la calle y en la pescadería, no en la finca. Se apaga en Accesibilidad
+  ("Pedidos de la fila en pantalla"; viene encendida).
+- Así el pedido y la oferta se leen aunque el globo 3D quede detrás de un poste, del toldo o de la cabeza del jugador,
+  o de espaldas a la fila (capturas en `docs/beta/medidas/fase25/`).
+- Prueba nueva: batería `fase25`; herramienta `tests/capturar_fase25.tscn`.
