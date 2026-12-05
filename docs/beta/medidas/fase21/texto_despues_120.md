@@ -23,7 +23,7 @@
 ## carretilla_3p
 | Texto | Tamaño | Distancia (m) | Alto en pantalla (px) |
 |---|---|---|---|
-| Pescado: 5/12 · Hielo 48% | bubble | 5.0 | 10.8 |
+| Pescado: 5/12 · Hielo 49% | bubble | 5.0 | 10.8 |
 | Pedido: Mojarra roja · limpio / Escamar  | near | 5.7 | 8.9 ⚠ |
 | PRECIOS POR KILO / Mojarra roja  $5,00/k | near | 5.2 | 10.8 |
 | TRASH_NAME | bubble | 5.4 | 10.8 |

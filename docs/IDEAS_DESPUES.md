@@ -18,3 +18,9 @@
 | **Mira que se pega sola a lo que se puede usar** | Jurado, accesibilidad (P-35) | Para la 1.0 alcanzan las teclas para mirar |
 | **Ilustración hecha a mano para la cápsula** | Jurado, reseñador (P-18) | Pide un ilustrador (no se puede comprar ni encargar desde aquí); la Fase 20 arma una escena del juego a propósito |
 | **Clientes con frases y ropa por zona** (más allá de la ropa de frío de Noruega) | Jurado, reseñador (P-44) | Contenido nuevo |
+
+## Una fila de pedidos en el HUD (jurado de accesibilidad de la Fase 21)
+Los pedidos de la fila y la oferta del regateo también abajo en la pantalla, en una tarjeta (como la de la carretilla),
+además de los globos sobre los clientes. Así se leen aunque un poste, el toldo o la cabeza del jugador tapen el globo, y
+en la Steam Deck miden lo que pide Valve. Es una función nueva: se deja para después del lanzamiento (contenido
+congelado).

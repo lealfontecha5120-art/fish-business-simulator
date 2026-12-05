@@ -70,7 +70,32 @@ píxeles, desde donde lo ve el jugador en la carretilla, mirando la fila y yendo
 **El aspecto 6 cumple su meta** con los sustitutos (medido sin oídos; la música generada pasa las medidas, así que no
 se cambió por otra).
 
-**Texto del mundo**: (se mide otra vez con el tope final de los globos, ×1,4).
+**Texto del mundo** (`docs/beta/medidas/fase21/texto_*`, 1280×800): lo más chico, con el texto al 120 % (la Deck),
+pasa de 3,6 a 8,7 px (lo escrito de cerca) y de 4,7 a 7,8 px (los globos, con su tope de ×1,4 para no taparse); al
+100 %, de 3,6 a 7,2 y de 4,7 a 6,6. **No llega a 9 px en todo**: lo que no llega se ve de lejos (de 6 a 8 m) o de lado.
+
+**El jurado (simulado), tres rondas con agentes distintos** (`docs/beta/jurado/fase21/`):
+
+| Ronda | Accesibilidad | Interfaz clara (jugador nuevo) | ¿Nada cortado ni encimado a 1280×800 al 120 %? |
+|---|---|---|---|
+| 1 | 3 / 5 | 3 / 5 | No (los textos del mundo, no los menús: los 16 menús caben en los dos idiomas) |
+| 2 | 3 / 5 | 3 / 5 | No |
+| 3 | 3 / 5 | 3 / 5 | No: 17 de 34 capturas (12 claras, 5 leves) |
+
+Entre rondas (D-359 y los arreglos de la ronda 2): los textos del mundo no se encima (gana lo que dice el cliente; lo
+tapado o cortado por el borde se esconde), se esconden detrás de los menús también con el juego en pausa, los nombres
+de las estaciones de la finca más grandes, sin la "✓" en los botones de compra, el signo menos en los gastos de la
+finca, y los bajos de accesibilidad (la Deck, los avisos, la pausa).
+
+**La meta del aspecto 7 no se cumple en tres vueltas** (todas las que permite el encargo); esta es la mejor versión.
+Qué queda y por qué:
+- **Los textos del mundo vistos de lado o de atrás** (tercera persona): un globo tapado por un poste o por la cabeza
+  del jugador no es un texto encimado a otro, y el acomodo no lo ve. Los globos de clientes vecinos se rozan.
+- **La oferta del regateo** mide de 6 a 7 px de lejos. El arreglo de fondo (una fila de pedidos y la oferta en el HUD)
+  es una función nueva: va a `docs/IDEAS_DESPUES.md` (contenido congelado).
+- **La finca vista de lejos o desde arriba**: los estados de las máquinas no se leen; las líneas son ocho.
+- **El perfil Solo mando** juega los dos actos (resultado abajo, en "Solo mando").
+"""
 
 ## Lo hecho
 

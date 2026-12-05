@@ -67,7 +67,7 @@ func _hide_behind_menus() -> void:
 	if menu_open and (_hidden.is_empty() or Engine.get_process_frames() % 30 == 0):
 		for node in site.find_children("*", "Label3D", true, false):
 			var label := node as Label3D
-			if label.transparency < 1.0:
+			if label.transparency < 1.0 or _faded.has(label):
 				label.transparency = 1.0
 				_hidden.append(label)
 	elif not menu_open and not _hidden.is_empty():
@@ -75,14 +75,15 @@ func _hide_behind_menus() -> void:
 			if is_instance_valid(label):
 				label.transparency = 0.0
 		_hidden.clear()
+		_faded.clear()
 
 
 ## Fase 21, segunda vuelta (jurado: A1, A4, A7; J1, J2; P-41, P-74): los textos del mundo no se encima. Cada cuadro,
 ## el que importa más (los globos de los clientes, después lo escrito de cerca, después las indicaciones) y, entre
 ## iguales, el más cercano, se ve entero; el que queda debajo de otro, debajo del aviso de arriba o cortado por el borde
 ## de la pantalla se atenúa (FADED) hasta que quede espacio.
-## Casi escondido: atenuado a medias todavía cruzaba el texto que gana (ronda 2, B1).
-const FADED := 0.92
+## Escondido: atenuado (al 80 % y al 92 %) todavía cruzaba el texto que gana (jurado, rondas 2 y 3).
+const FADED := 1.0
 ## Lo que dice un cliente (su pedido, su oferta) gana; después lo escrito de cerca (el pedido en la tabla, la pizarra);
 ## al final los nombres de los objetos ("Caneca de basura") y las indicaciones.
 static func rank(label: Label3D) -> int:
@@ -126,10 +127,10 @@ func _declutter(cam: Camera3D) -> void:
 			label.transparency = FADED
 		else:
 			taken.append(r)
-			if label.transparency > 0.0 and label.transparency < 1.0:
-				label.transparency = 0.0
+	# Los que este nodo escondió y ya no se tapan vuelven a verse (se lleva la lista: la transparencia sola no dice
+	# quién la puso).
 	for label in _faded:
-		if is_instance_valid(label) and not faded.has(label) and label.transparency < 1.0:
+		if is_instance_valid(label) and not faded.has(label):
 			label.transparency = 0.0
 	_faded = faded
 

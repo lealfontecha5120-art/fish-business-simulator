@@ -164,7 +164,7 @@ func _buy_button(row: HBoxContainer, text: String, affordable: bool, enabled: bo
 	var b := make_small_button("")
 	b.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	b.custom_minimum_size.x = 300
-	b.text = ("✓ " + text) if enabled and affordable else text
+	b.text = text  # Sin "✓" delante (jurado de la Fase 21: parecía "ya comprado")
 	if enabled and not affordable and cost > 0.0:
 		# Además del color, cuánto falta (revisión ronda 1: el candado del plan no estaba).
 		b.text = tr("BOARD_MISSING") % [text, GameState.format_money(cost - GameState.money)]
