@@ -10,6 +10,14 @@ Lo que **no** se promete, porque no se puede mostrar o no se midió: horas exact
 cerca", "clientes con personalidad", "viva su vida", "modo foto" y los FPS de la Steam Deck (los da la Prueba de
 rendimiento cuando el dueño la corra en una).
 
+**Las características, contra las imágenes** (Fase 23, la nota M1 del reseñador de la Fase 20): cada punto de la
+lista se ve en una captura, un GIF o el tráiler (`docs/beta/medidas/fase23/material_tienda.md` dice dónde), salvo
+los que son datos de la página (los logros, las partidas, el mando y la accesibilidad, que Steam también muestra en
+su columna). Lo que el juego tiene pero ninguna imagen muestra (Girón y Floridablanca, la lluvia, el inspector, los
+pedidos, la subasta, el laboratorio, el final) va junto en un solo punto, "Y más por descubrir", para que no se lea
+como una lista de promesas. La casa y el libro de cuentas salieron de la lista por lo mismo. El inglés usa "the
+plant" para la planta de Noruega, como el juego (`docs/GLOSARIO_INGLES.md`).
+
 **Las animaciones** (GIF de `marketing/paquete_steam/gifs/`, uno por idioma desde la Fase 23): en el texto de "Acerca
 de este juego" van como `[img]{STEAM_APP_IMAGE}/extras/<archivo>[/img]`. Ese es el texto que Steam escribe solo al
 subir la imagen con el botón del editor; si al copiar el bloque Steam no las muestra, súbalas con ese botón y deje
@@ -79,17 +87,17 @@ Cuando su pescadería ya marcha sola, compre una planta vieja a orillas de un fi
 
 [h2]Características[/h2]
 [list]
-[*]Un simulador de pescadería en primera y tercera persona: de la carretilla en la calle a su propio negocio.
-[*]El pescado se prepara paso a paso: escamar, eviscerar, cortar en postas o filetes y empacar.
-[*]Diez tipos de cliente con su manera de comprar, regateo y la ñapa colombiana.
-[*]Misiones con premio y 26 logros.
-[*]Arreglo de locales: limpiar, reparar y pintar.
-[*]Modo construir con rejilla, rotar, mover y deshacer, para la pescadería y la casa.
-[*]Cinco zonas: el barrio, la plaza de mercado, Girón, Floridablanca y un puerto de Noruega.
-[*]Empleados, domicilios, pedidos de restaurantes, matrimonios e inspecciones sanitarias.
-[*]Clima, días de la semana, la quincena, noticias del mercado y fiestas que cambian el juego.
-[*]Un segundo acto de gestión en Noruega: ocho líneas con su máquina, operarios, jefe de planta, la subasta, pedidos, laboratorio, flota, jaulas de salmón, exportación y un final, con juego libre después.
-[*]Libro de cuentas con gráfica, tres partidas y guardado automático cada noche.
+[*]Un simulador de pescadería en primera y tercera persona: de la carretilla en la calle a su propia pescadería.
+[*]El pescado se prepara a mano, paso a paso: escamar, eviscerar y cortar cada pedido.
+[*]Clientes de muchos tipos (vecinas, chefs, turistas...), el regateo y la ñapa colombiana.
+[*]Misiones con premio que le dicen qué sigue, y 26 logros.
+[*]Un local abandonado para arreglar y abrir como pescadería.
+[*]Modo construir con rejilla, girar y deshacer, para amoblar la pescadería.
+[*]Empleados: un ayudante de mostrador, un aseador y un domiciliario.
+[*]De la calle del barrio a la plaza de mercado, con temporadas y fiestas como la Feria de Bucaramanga.
+[*]Un segundo acto en Noruega: trabaje la banda con sus manos, crezca hasta ocho líneas de procesamiento con operarios y tenga muelle propio, flota, jaulas de salmón y una exportadora.
+[*]Y más por descubrir: Girón y Floridablanca, días de lluvia, el inspector sanitario, pedidos de restaurantes y matrimonios y, en Noruega, la subasta de pescado, el laboratorio y un final, con juego libre después.
+[*]Tres partidas y guardado automático cada noche.
 [*]Se juega completo con mando.
 [*]Accesibilidad: tamaño del texto, colores para daltonismo, menos movimiento y destellos, subtítulos de los sonidos importantes, cambiar teclas, sensibilidad de la cámara y trabajar con un clic.
 [/list]
@@ -122,17 +130,17 @@ Once your fish shop runs itself, buy an old fish plant on a fjord and start fres
 
 [h2]Features[/h2]
 [list]
-[*]A first- and third-person fish shop simulator, from a street cart to your own business.
-[*]Step-by-step fish preparation: scale, gut, cut steaks or fillets, and pack.
-[*]Ten kinds of customers, each with their own way of shopping, plus haggling and the Colombian ñapa.
-[*]Missions with rewards and 26 achievements.
-[*]Shop renovation: clean, repair and paint.
-[*]Grid-based build mode with rotate, move and undo, for your fish shop and your home.
-[*]Five areas: the neighborhood, the market hall, Girón, Floridablanca and a Norwegian harbor.
-[*]Staff, home deliveries, restaurant orders, weddings and health inspections.
-[*]Weather, days of the week, payday, market news and festivals that change how each day plays.
-[*]A second management act in Norway: eight processing lines with their machines, workers, a plant manager, the fish auction, orders, a lab, a fleet, salmon pens, exports and an ending, with free play afterwards.
-[*]A ledger with charts, three save slots and nightly autosave.
+[*]A first- and third-person fish shop simulator, from a street cart to your own fish shop.
+[*]Prepare every order by hand, step by step: scale, gut and cut.
+[*]All kinds of customers (neighborhood regulars, chefs, tourists…), haggling and the Colombian ñapa.
+[*]Missions with rewards that tell you what's next, and 26 achievements.
+[*]An abandoned shop to fix up and open as your own fish shop.
+[*]Grid-based build mode with rotate and undo, to furnish your fish shop.
+[*]Staff: a counter assistant, a cleaner and a delivery rider.
+[*]From the neighborhood streets to the market hall, with seasons and festivals like the Bucaramanga Fair.
+[*]A second act in Norway: work the conveyor belt by hand, grow to eight processing lines with workers, and run your own dock, fleet, salmon pens and export company.
+[*]And more to discover: Girón and Floridablanca, rainy days, the health inspector, restaurant and wedding orders, and in Norway the fish auction, a lab and an ending, with free play afterwards.
+[*]Three save slots and nightly autosave.
 [*]Full controller support.
 [*]Accessibility: text size, colorblind-friendly colors, reduced motion and flashes, captions for important sounds, key remapping, camera sensitivity and a one-click mode instead of holding the button.
 [/list]
