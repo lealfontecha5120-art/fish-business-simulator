@@ -13,7 +13,8 @@ Uso:
 - Al final, el logo sobre la aurora desenfocada y la invitación a la lista de deseados.
 - Sonido: los sonidos del juego de cada toma (el Movie Maker los graba en el .avi) bajo la cumbia del
   juego (audio/music/cumbia.ogg, hecha por el generador del proyecto), y todo llevado a -16 LUFS con
-  el pico real por debajo de -1,5 dBTP (loudnorm de ffmpeg en dos pasadas).
+  el pico real por debajo de -1 dBTP (loudnorm de ffmpeg en dos pasadas y un limitador al final: con un golpe fuerte
+  de la caja registradora, loudnorm solo dejaba el pico en +2 dBTP).
 Necesita ffmpeg con libx264 y drawtext. Escribe una tira de cuadros (<salida>_cuadros.jpg, uno cada
 2 s) para revisar el montaje sin ver el video.
 """
@@ -45,11 +46,12 @@ GAME_DB = -2.0
 
 # (toma, segundos que se ven, desde qué segundo de la toma (después del arranque), textos). Cada texto es
 # (español, inglés); si una toma tiene dos, se reparten su tiempo. Sin texto: [].
+# Ronda 1 del jurado (Fase 20): abre jugando (las manos en la tabla desde el primer cuadro, después el regateo) y la
+# toma de la calle desde lejos va tercera y corta (en Steam el tráiler arranca sin sonido y se juzga en esos segundos).
 SHOTS = [
-    ("barrio", 4.0, 0.6, [("Bucaramanga, Colombia", "Bucaramanga, Colombia"),
-                          ("Empiece con una carretilla", "Start with a fish cart")]),
     ("tabla", 4.0, 0.4, [("Escame y corte cada pedido", "Scale and cut every order")]),
     ("venta", 4.6, 0.1, [("Venda, regatee… o dé la ñapa", "Sell, haggle… or throw in a ñapa")]),
+    ("barrio", 2.0, 2.6, [("Su carretilla en Bucaramanga, Colombia", "Your cart in Bucaramanga, Colombia")]),
     ("plaza", 3.0, 0.5, [("Gane fama en la plaza de mercado", "Make a name at the market hall")]),
     ("renovacion", 2.6, 0.5, [("Arregle un local abandonado", "Fix up an abandoned shop")]),
     ("reformado", 2.6, 0.5, [("…y ábralo como pescadería", "…and open your own fish shop")]),
@@ -186,7 +188,7 @@ def main():
         m = json.loads(re.findall(r"\{[^{}]*\"input_i\"[^{}]*\}", log)[-1])
         norm = (f"loudnorm={target}:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
                 f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:"
-                f"linear=true,aresample=48000")
+                f"linear=true,alimiter=limit=0.75:level=false:attack=2:release=60,aresample=48000")
         # 5. Todo junto: H.264 1920×1080 a 30 cuadros y AAC.
         run(["ffmpeg", "-y", "-i", silent, "-i", premix, "-map", "0:v", "-map", "1:a", "-af", norm,
              "-c:v", "libx264", "-crf", str(CRF), "-maxrate", MAXRATE, "-bufsize", "8000k", "-preset", "slow",

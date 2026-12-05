@@ -10,14 +10,22 @@
 
 ## Resumen para el dueño
 
-**Estado: en curso.** Esta fase deja lista la vitrina del juego:
-- la demo para el Steam Next Fest de junio de 2027 (7 días del primer acto), exportada y probada;
-- un tráiler de unos 50 segundos grabado con el juego;
-- las cápsulas (las imágenes de la tienda), las capturas y los textos de la página en español e inglés;
-- la carpeta `marketing/paquete_steam/` con la guía paso a paso para llenar Steamworks copiando y pegando, y los
-  borradores de anuncios, redes, correos y kit de prensa (sin enviar).
+**Estado: cerrada. La meta del aspecto 5 se cumple** (con los sustitutos simulados). Quedó lista la vitrina:
+- **El tráiler**: 50 segundos, en español y en inglés, que empieza con las manos escamando y muestra los dos actos
+  (`marketing/paquete_steam/trailer/`).
+- **Las imágenes**: las 11 que pide Steam en sus tamaños exactos, 10 capturas por idioma (las 4 primeras, las que Steam
+  muestra al pasar el ratón, son las más fuertes) y 5 animaciones para "Acerca de este juego".
+- **Los textos** de la página en español e inglés, revisados por un traductor nativo (simulado).
+- **La demo** (7 días) y el juego, exportados y probados: abren el menú y los 10 lugares sin errores. Los archivos
+  comprimidos se guardan en el repositorio con la versión candidata (Fase 23).
+- **`marketing/paquete_steam/`**: la guía paso a paso para Steamworks, las respuestas del Next Fest, la subida con
+  SteamPipe y los borradores (anuncio, 10 publicaciones con sus clips, correos a creadores y kit de prensa), sin enviar.
 
-**Qué tiene que hacer usted ahora**: nada.
+El jurado (simulado): reseñador de Steam **4 de 5** (antes 3), traductor **4 de 5**, y un agente que no conoce el juego
+dice de qué trata viendo solo la cápsula (dos veces, con agentes distintos).
+
+**Qué tiene que hacer usted ahora**: nada. Lo que hará al final (crear la cuenta, pegar los textos, subir) está en la
+guía y va a su lista de la Fase 23.
 
 ## Las fechas del Next Fest (verificadas el 4 de diciembre de 2026)
 
@@ -156,5 +164,41 @@ Todas las pruebas, con el arte unido: 4.076 OK, 0 fallos.
   (`tomas_rapidas=1`); las primeras (el barrio, la plaza y la tabla) en Ultra. En un PC, `grabar_trailer.sh` las graba
   todas en Ultra.
 
-## Pendiente
-- Todo (la fase recién empieza).
+
+### Ronda 2 de los medios (lo que pidió el reseñador en la ronda 1, 3 de 5)
+- **Noruega produciendo**: las tomas y capturas de la finca llena se graban después de unos minutos de trabajo (cajas y
+  plata del día en el HUD: "Cajas hoy: 204 · $111.827"), en la temporada del cangrejo y con un tercio de la neblina.
+  Capturas nuevas: una línea trabajando a la altura de los ojos (03), las ocho líneas desde arriba (08) y el muelle con la
+  flota y las jaulas bajo la aurora (09). En el tráiler, las ocho líneas, la exportadora y el muelle, regrabados.
+- **El tráiler abre jugando**: las manos en la tabla desde el primer cuadro, después el regateo; la toma de la calle desde
+  lejos va tercera y dura 2 s. 50,1 s, −16,0 LUFS, pico real −2,5 / −2,3 dBTP (es / en; un limitador después de loudnorm),
+  24,7 MB cada uno.
+- **Orden de las capturas**: 01 la venta, 02 la tabla, 03 la planta de Noruega, 04 el modo construir (las 4 que Steam
+  muestra al pasar el ratón), 05 el regateo con su oferta (nueva), 06 y 07 el local antes y después, 08 las ocho líneas,
+  09 la aurora (nueva), 10 la plaza. Salen la Feria (la carretilla sola) y la pescadería de la plaza (repetía el local).
+- **HUD de las tomas**: sin "F1: ver los controles"; el aviso de la misión solo en la tabla, la venta y la banda; ánimo
+  y días distintos según el lugar.
+- **GIF para "Acerca de este juego"** (`marketing/paquete_steam/gifs/`, `tools/marketing/gifs_tienda.sh`): `tabla.gif`,
+  `regateo.gif`, `antes_despues.gif`, `planta.gif` y `flota.gif`, de 616 px y menos de 3 MB.
+- **Kit de prensa**: el Next Fest como plan con fechas por confirmar, las capturas en español enlazadas una por una.
+
+### Después (cierre)
+
+| Qué | Antes | Después |
+|---|---|---|
+| Reseñador de Steam (simulado) | — | Ronda 1: 3 de 5 · **ronda 2: 4 de 5** (meta: 4) |
+| Prueba de la cápsula (un agente que no conoce el juego) | Acertaba, 3 de 5 para hacer clic | **Acierta** en las dos rondas, 3 de 5 para hacer clic |
+| Traductor de inglés (simulado) | — | 4 de 5 (los dos altos arreglados) |
+| Tráiler | 50 s, −21 LUFS, sin la finca ni las manos | **50,1 s, −16 LUFS**, empieza jugando, 5 tomas del segundo acto |
+| Demo y juego exportados | Prueba de humo con la finca en la demo | Los dos abren el menú y los 10 lugares sin errores; 42 MB cada uno comprimido |
+| Pruebas automáticas | — | 4.088 OK al unir; la batería `fase20` 1.616 OK |
+
+**La meta del aspecto 5 se cumple** con los sustitutos. Informes: `docs/beta/jurado/fase20/`.
+
+## Lo que queda (para la Fase 23, con la versión candidata)
+- Volver a sacar las capturas, los GIF y las tomas de Noruega del tráiler con el texto final: hoy dicen "The farm" (el
+  juego ya dice "The plant", Fase 22) y algunas tomas tienen la ayuda de F1. Los GIF, uno por idioma (el reseñador, M4).
+- Revisar las características de la página contra lo que muestran las imágenes (el reseñador, M1).
+- La cápsula: el letrero cortado detrás del logo y el vendedor quieto (bajos); los personajes "de maniquí" van a
+  `docs/IDEAS_DESPUES.md`.
+- Los zip del juego y la demo, con `tools/exportar/empaquetar.sh` (D-344).

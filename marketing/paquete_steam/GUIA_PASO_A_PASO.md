@@ -62,6 +62,9 @@ se copian tal cual.
 **español** y pegue el bloque en español):
 - Descripción corta: el bloque "Descripción corta".
 - Acerca de este juego: el bloque "Acerca de este juego".
+- Las animaciones de esa sección: en el editor de "Acerca de este juego", el botón de subir imágenes; suba los GIF de
+  `gifs/` (`tabla.gif`, `regateo.gif`, `antes_despues.gif`, `planta.gif`, `flota.gif`, de 616 px de ancho) y ponga cada
+  uno donde lo indica `docs/TIENDA_STEAM.md`. Steam los muestra en bucle.
 
 **Pestaña "Requisitos del sistema"**: la tabla de `docs/TIENDA_STEAM.md` (Windows, mínimos y recomendados; "Notas
 adicionales" va en su casilla).
@@ -87,7 +90,8 @@ Steamworks → su aplicación → **Editar página de la tienda → Recursos gr�
 | Ícono de la comunidad | `imagenes/icono_comunidad_184x184.jpg` | 184×184 |
 
 **Capturas** (misma pestaña, "Capturas de pantalla"): suba las de `capturas/es/` con el idioma **español** y las de
-`capturas/en/` con el idioma **inglés**, en el orden de su número (`01_…`, `02_…`). La primera es la que más se ve.
+`capturas/en/` con el idioma **inglés**, en el orden de su número (`01_…`, `02_…`). Las cuatro primeras son las que
+Steam muestra al pasar el ratón sobre la cápsula: la venta, la tabla, la planta de Noruega y el modo construir.
 
 **Tráiler** (pestaña "Tráileres" o "Videos"): suba `trailer/trailer_en.mp4` (en "Idioma", inglés) y
 `trailer/trailer_es.mp4` (español). Nombre: `Tráiler de anuncio` / `Announcement Trailer`. Márquelo para que salga

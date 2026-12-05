@@ -24,3 +24,4 @@ Los pedidos de la fila y la oferta del regateo también abajo en la pantalla, en
 además de los globos sobre los clientes. Así se leen aunque un poste, el toldo o la cabeza del jugador tapen el globo, y
 en la Steam Deck miden lo que pide Valve. Es una función nueva: se deja para después del lanzamiento (contenido
 congelado).
+| **Personajes con más expresión** (caras y poses; en la cápsula se ven "de maniquí") | Jurado, cápsula (Fase 20, ronda 2) | Arte nuevo para toda la gente del juego (contenido congelado) |
