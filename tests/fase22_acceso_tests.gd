@@ -30,6 +30,7 @@ func _run() -> void:
 	await _test_slow_clock()
 	await _test_gold_mark()
 	await _test_finca_card()
+	_test_rep_reasons()
 
 
 ## P-60: la primera vez que se va a jugar, el juego ofrece los subtítulos (B o Esc es "No"); la respuesta queda en
@@ -394,3 +395,15 @@ func _test_finca_card() -> void:
 		and s.finca_card.get_index() < s._tomorrow.get_index(), "la tarjeta de la finca está fuera de la lista de lugares y arriba del plan")
 	s.queue_free()
 	await get_tree().process_frame
+
+
+## P-78: el resumen dice cuando la reputación bajó por una inspección reprobada o por la mala reseña de la influenciadora.
+func _test_rep_reasons() -> void:
+	print("-- Fase 22: la reputación y la inspección o la reseña")
+	var b := GameState.balance
+	var s := {"reputation_start": 4.0, "reputation": 4.0 + b.rep_inspection_fail, "inspection_rep": -b.rep_inspection_fail, "lost": 0}
+	check(DaySummary.reputation_reason(s) == tr("SUMMARY_REP_WHY_INSPECTION"), "una inspección reprobada se nombra como la causa")
+	s = {"reputation_start": 4.0, "reputation": 4.0 + b.influencer_rep_bad, "influencer_review": -1}
+	check(DaySummary.reputation_reason(s) == tr("SUMMARY_REP_WHY_REVIEW"), "la mala reseña de la influenciadora se nombra como la causa")
+	s = {"reputation_start": 4.0, "reputation": 3.0, "lost": 10, "inspection_rep": -b.rep_inspection_fail}
+	check(DaySummary.reputation_reason(s).begins_with(tr("SUMMARY_REP_WHY_LOST").left(20)), "si lo que más bajó fueron los clientes cansados, se dice eso")

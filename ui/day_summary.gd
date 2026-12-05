@@ -536,6 +536,9 @@ static func reputation_reason(s: Dictionary) -> String:
 		["too_expensive", float(s.get("too_expensive_rep", int(s.get("too_expensive", 0)) * -b.rep_too_expensive)), "SUMMARY_REP_WHY_EXPENSIVE"],
 		["bad_fish", int(s.get("bad_fish", 0)) * -b.rep_bad_fish, "SUMMARY_REP_WHY_BAD_FISH"],
 		["deliveries_lost", int(s.get("deliveries_lost", 0)) * -b.rep_delivery_expired, "SUMMARY_REP_WHY_DELIVERIES"],
+		# Fase 22 (P-78): la inspección reprobada y la mala reseña de la influenciadora también son causas.
+		["inspection_rep", float(s.get("inspection_rep", 0.0)), "SUMMARY_REP_WHY_INSPECTION"],
+		["influencer_review", -b.influencer_rep_bad if int(s.get("influencer_review", 0)) == -1 else 0.0, "SUMMARY_REP_WHY_REVIEW"],
 	]
 	causes.sort_custom(func(x: Array, y: Array) -> bool: return float(x[1]) > float(y[1]))
 	var top: Array = causes[0]
@@ -543,7 +546,9 @@ static func reputation_reason(s: Dictionary) -> String:
 	var drop := float(s.get("reputation_start", 0.0)) - float(s.get("reputation", 0.0))
 	if float(top[1]) <= 0.0 or float(top[1]) < drop * 0.5:
 		return ""
-	var text := Settings.key_text(TranslationServer.translate(str(top[2]))) % int(s.get(str(top[0]), 0))
+	var text := Settings.key_text(TranslationServer.translate(str(top[2])))
+	if text.contains("%d"):
+		text = text % int(s.get(str(top[0]), 0))
 	# Si fue por los clientes cansados y trabaja en la calle de otra zona de Colombia, que La Esperanza es más tranquila.
 	if top[0] == "lost" and quieter_tip_applies():
 		text += " " + TranslationServer.translate("SUMMARY_REP_QUIETER")
