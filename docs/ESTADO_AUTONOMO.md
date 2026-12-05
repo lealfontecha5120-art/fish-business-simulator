@@ -4,40 +4,40 @@
 > próxima sesión lo lee en la rama `fase-N` con el N más alto y sigue exactamente desde "Siguiente paso".
 
 ## Dónde va
-- **Fase y paso**: dos fases abiertas a la vez (D-350).
-  - **Fase 20** (rama `fase-20`): `fase-20-tienda` ya unida (tráiler, capturas, cápsulas, clips, kit de prensa);
-    todas las pruebas en verde (4.088 OK); el juego y la demo exportados con su prueba de humo (D-344: los zip entran
-    con la candidata; `tools/exportar/empaquetar.sh`). Jurado ronda 1: traductor 4/5 (arreglado), reseñador 3/5, la
-    cápsula sola acierta de qué trata (3/5 para hacer clic). **Ronda 2 en curso**: el agente de la tienda rehace en
-    `fase-20-tienda` las capturas de Noruega, el comienzo del tráiler, el orden de las capturas y los GIF; la cápsula
-    principal se rehace en `fase-20` (`tools/marketing/capture_capsula.gd`: sin el "+$21,30" detrás del logo y el
-    vendedor atendiendo).
-  - **Fase 21** (rama `fase-21`, sale de `fase-20`): sonido e interfaz. Aspecto 6 cumplido (con un arreglo más: el
-    acierto de la máquina con su propio sonido de 7 tomas, porque el robot Solo mando oía cada toma del "listo" 12
-    veces por minuto al final del segundo acto; se vuelve a medir en `f21/mando2/`). Aspecto 7 no cumplido en tres
-    vueltas (ver `FASE_21.md`). Solo mando: el segundo acto terminado (final el día 129, sin atascos ni errores); el
-    primero sigue corriendo en `f21/mando/`.
-- **Fases 17 a 19 cerradas** y unidas a las siguientes.
+- **Tres fases abiertas a la vez** (D-350, D-370). La rama más alta es `fase-22`.
+  - **Fase 20** (rama `fase-20`): todo unido y probado (4.088 OK); el juego y la demo exportados con su prueba de humo
+    (D-344: los zip entran con la candidata; `tools/exportar/empaquetar.sh`). Jurado ronda 1: traductor 4/5, reseñador
+    3/5, la cápsula sola acierta. **Ronda 2**: la cápsula sin el "+$21,30" (hecho en `fase-20`); el agente de la
+    tienda rehace en `fase-20-tienda` las capturas de Noruega, el comienzo del tráiler, el orden de las capturas, los
+    GIF y el kit de prensa. Falta: unir `fase-20-tienda` otra vez, poner los GIF en `docs/TIENDA_STEAM.md` (y "a little
+    something extra" para la ñapa, como el juego), volver a pasar al reseñador y la prueba de la cápsula, y cerrar.
+  - **Fase 21** (rama `fase-21`): aspecto 6 con un arreglo más (D-360: escalones de tono y el sonido propio de la
+    máquina) que se vuelve a medir con el robot Solo mando en los dos actos (`f21/mando2/` en la carpeta temporal; si se
+    perdió, volver a correrlo desde el commit 67db9c4 o posterior). Aspecto 7: Solo mando termina los dos actos;
+    lo de "nada cortado" no se cumple (ver `FASE_21.md`). Falta: anotar la medición nueva, resumen, todas las pruebas,
+    cerrar.
+  - **Fase 22** (rama `fase-22`): el inglés hecho (agente, D-371 a D-377, `docs/GLOSARIO_INGLES.md`); subtítulos
+    (D-380), la pizarra con palabras (D-381), mirar con el teclado, correr sin mantener y la mira (D-382). En curso:
+    el resto de la accesibilidad (P-06, P-58, P-59, P-61, P-63, P-69, P-70, P-75), el paso al segundo acto (P-62, P-71),
+    la variedad (medición de 40 días del jugador de simuladores corriendo en `f22/variedad/`) y P-78, P-79.
 - **Ojo**: otra sesión de Claude puede subir a estas ramas. Antes de subir, siempre `git fetch` y, si la rama remota
   avanzó, `git merge origin/fase-N` (nunca `push --force`).
-- **Ramas**: `fase-16` a `fase-19` (cerradas), `fase-20`, `fase-20-tienda` y `fase-21` (en curso).
+- **Ramas**: `fase-16` a `fase-19` (cerradas), `fase-20`, `fase-20-tienda`, `fase-21`, `fase-22` (en curso),
+  `fase-22-ingles` (ya unida a `fase-22`).
 - **Último commit**: ver `git log -1` en la rama de la fase más alta.
 
 ## Hecho
-- Fases 16 a 19: ver sus `docs/fases/FASE_N.md`. Fase 20 y 21: ver "Lo hecho" en sus documentos.
+- Fases 16 a 19: ver sus `docs/fases/FASE_N.md`. Fases 20 a 22: ver "Lo hecho" en sus documentos.
 
 ## Falta
-1. **Fase 20**: ronda 2 del jurado (unir `fase-20-tienda` otra vez, la cápsula nueva, `capsulas.py`; poner los GIF en
-   `docs/TIENDA_STEAM.md`; volver a pasar al reseñador y la prueba de la cápsula), `PROBLEMAS.md` (P-17, P-18 y lo
-   demás de la fase), resumen y mediciones de después en `FASE_20.md`, hoja de ruta, cerrar. Después, unir `fase-20` a
-   `fase-21`.
-2. **Fase 21**: anotar los resultados de Solo mando (los dos actos) y la medición nueva del sonido en la finca;
-   resumen para el dueño y mediciones de después; todas las pruebas; llamadas de dibujo (`medir_finca`); partidas de
-   las Fases 10 a 16; hoja de ruta; cerrar.
-3. Fases 22 y 23.
+1. Cerrar la Fase 20 (arriba) y unirla a `fase-21`; cerrar la Fase 21 y unirla a `fase-22`.
+2. Fase 22: lo de arriba, medir después, jurado (traductor, accesibilidad, jugador nuevo con la llegada a la finca),
+   cerrar.
+3. Fase 23 y `docs/TAREAS_DEL_DUENO.md`.
 
 ## Siguiente paso
-- Esperar el agente de la tienda (ronda 2) y la cápsula nueva; mientras, cerrar los documentos de la Fase 21.
+- Fase 22: seguir con la accesibilidad (P-59 "menos movimiento", P-61 brillo, P-58, P-63, P-06) mientras corren los
+  robots; cuando terminen, anotar la Fase 21 y la variedad.
 
 ## Cómo se corre todo (para la próxima sesión)
 - Pruebas: `godot --headless --path . --import` (después de clases o textos nuevos) y
