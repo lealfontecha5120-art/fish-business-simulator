@@ -101,6 +101,15 @@ func _test_store_media() -> void:
 			if not FileAccess.file_exists(path) or FileAccess.open(path, FileAccess.READ).get_length() > 3 * 1000 * 1000:
 				bad.append(c + suffix)
 	check(clips.size() == 10 and bad.is_empty(), "los 10 clips de redes.md están, con su vertical, de 3 MB o menos (mal: %s)" % [bad])
+	# Ronda 1 del jurado: los GIF de "Acerca de este juego" (los nombra la guía), de 616 px y menos de 3 MB.
+	var gifs := Array(DirAccess.get_files_at("res://marketing/paquete_steam/gifs")).filter(func(f: String) -> bool: return f.ends_with(".gif"))
+	var heavy := gifs.filter(func(f: String) -> bool:
+		return FileAccess.open("res://marketing/paquete_steam/gifs/" + f, FileAccess.READ).get_length() > 3 * 1000 * 1000)
+	var named := gifs.filter(func(f: String) -> bool: return guide.contains(f))
+	check(gifs.size() >= 3 and heavy.is_empty() and named.size() == gifs.size(),
+		"hay %d GIF para la página, todos de 3 MB o menos y nombrados en la guía" % gifs.size())
 	var kit := FileAccess.get_file_as_string("res://marketing/paquete_steam/kit_prensa/index.html")
+	check(not kit.contains("June 14") and not kit.contains("href=\"../capturas/es/\""),
+		"el kit de prensa no da las fechas del Next Fest como hechas ni enlaza una carpeta")
 	check(kit.contains("[Developer name]") and kit.contains("[email]") and not kit.contains("http://") and not kit.contains("<script"),
 		"el kit de prensa no tiene nombres ni correos reales ni nada de afuera")
