@@ -1,0 +1,6 @@
+00:00:20  Empieza la sesión · versión 1.0.0 · Godot 4.7.2-stable (official) · Windows · idioma en · ventana (1280, 800) · texto 120 % · calidad 0
+00:00:30  Empieza el día 1 en La Esperanza neighborhood (dinero $33.00, reputación 2.5)
+00:05:00  Atascado: 3 min jugando con el mismo objetivo: «Prepare el pedido del cliente»
+00:07:30  Logro: First sale!
+00:09:00  F8: reporte de error guardado en user://reportes/reporte_2027-04-10_16-19
+00:12:00  Objetivo: «Venda»

@@ -1,0 +1,10 @@
+00:00:38  Empieza la sesión · versión 1.0.0 · Godot 4.7.2-stable (official) · Windows · idioma es · ventana (1920, 1080) · texto 100 % · calidad 1
+00:00:52  Empieza el día 1 en Barrio La Esperanza (dinero $33,00, reputación 2.5)
+00:00:52  Objetivo: «Vaya al camión blanco del MAYORISTA y compre pescado»
+00:01:40  Sale la flecha dorada sobre «Wholesaler» (objetivo: «Vaya al camión blanco del MAYORISTA y compre pescado»)
+00:03:10  Misión cumplida: ¡Primera venta!
+00:06:55  Atascado: 3 min jugando con el mismo objetivo: «Prepare el pedido del cliente»
+00:11:20  Termina el día 1: duró 10 min 28 s (35 s en pausa o menús) · ganancia $41,20 · atendidos 9
+00:11:40  Empieza el día 2 en Barrio La Esperanza (dinero $74,20, reputación 2.8)
+00:22:05  Termina el día 2: duró 10 min 25 s (20 s en pausa o menús) · ganancia $38,00 · atendidos 11
+00:31:07  Cierra la ventana del juego: día 3, 11:42, Plaza de mercado (escena plaza), objetivo «Venda en la plaza»

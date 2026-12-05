@@ -9,8 +9,10 @@ Nada se envía por internet: los archivos se quedan en la computadora del jugado
 
 ## 1. Preparar
 
-1. Exporten la versión de Windows como dice `docs/EXPORTAR.md` (el `.exe` del juego completo, sin
-   depuración). Anoten la versión que sale abajo a la derecha del menú principal (por ejemplo `v1.0.0`).
+1. Usen el juego ya exportado: `marketing/paquete_steam/builds/FishBusinessSimulator.zip` (o exporten como dice
+   `docs/EXPORTAR.md`). Anoten la versión que sale abajo a la derecha del menú principal (por ejemplo `v1.0.0`). Lo
+   práctico (preparar en 10 minutos, la hoja de cada jugador y dónde dejar los resultados) está en
+   `docs/beta/personas/LEEME.md` y `docs/beta/personas/FORMULARIO.md`.
 2. Usen una computadora donde el juego no se haya abierto nunca, o borren la carpeta del juego (ver
    [Dónde quedan los archivos](#5-dónde-quedan-los-archivos)): así sale la primera vez como a un jugador nuevo
    (la pregunta del registro, el tutorial del primer día, sin logros).
@@ -146,7 +148,9 @@ Junten también los resultados de la Prueba de rendimiento (uno por PC, con la t
 no llega a la meta de su calidad, péguenlos en el chat para ajustar los gráficos.
 
 Ordenen por jugadores × gravedad: lo de arriba se arregla primero. Lo que solo le pasó a uno se anota, pero
-no se cambia el juego por eso solo. Guarden las hojas y los registros en una carpeta por fecha de prueba.
+no se cambia el juego por eso solo. Guarden las hojas y los registros en una carpeta por fecha de prueba. Si
+los dejan en `docs/beta/personas/<fecha>/<jugador>/`, `python3 tools/prueba_personas/resumir_sesiones.py
+docs/beta/personas/<fecha>` hace la parte de los registros sola (`RESUMEN.md`).
 
 ## 8. Probar el segundo acto (la finca de Noruega)
 
