@@ -37,6 +37,9 @@ uniform vec4 rim_color : source_color = vec4(1.0, 0.97, 0.9, 1.0);
 // (emisión, así se ve igual de día, de noche y en la sombra), más fuerte en la silueta. 0 = sin marca.
 uniform float highlight = 0.0;
 uniform vec4 highlight_color : source_color = vec4(1.0, 0.78, 0.25, 1.0);
+// Fase 22 (P-75): la marca late (más o menos brillo) para que se note por la luz y no solo por el color; 0 = quieta
+// ("Menos movimiento").
+uniform float highlight_pulse = 0.0;
 
 // Coleteo: 0 = quieto, 1 = coleteo fuerte. El largo del cuerpo es el de la especie (metros).
 uniform float wiggle = 0.0;
@@ -68,7 +71,8 @@ void fragment() {
 	SPECULAR = specular;
 	if (highlight > 0.001) {
 		float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-		EMISSION = highlight_color.rgb * highlight * (0.06 + 1.2 * smoothstep(0.4, 0.85, 1.0 - facing));
+		float pulse = 1.0 - highlight_pulse * 0.4 * (0.5 + 0.5 * sin(TIME * 5.0));
+		EMISSION = highlight_color.rgb * highlight * pulse * (0.18 + 2.0 * smoothstep(0.4, 0.85, 1.0 - facing));
 	}
 }
 

@@ -146,6 +146,7 @@ func set_highlight(on: bool) -> void:
 	_body_material.set_shader_parameter("highlight", 1.0 if on else 0.0)
 	if on:
 		_body_material.set_shader_parameter("highlight_color", Palette.color("dorado_moneda"))
+		_body_material.set_shader_parameter("highlight_pulse", 0.0 if UIStyle.reduce_motion() else 1.0)
 
 
 func on_grabbed() -> void:

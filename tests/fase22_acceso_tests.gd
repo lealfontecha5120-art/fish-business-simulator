@@ -28,6 +28,7 @@ func _run() -> void:
 	_test_minigame_assist()
 	_test_controls_help()
 	await _test_slow_clock()
+	await _test_gold_mark()
 
 
 ## P-60: la primera vez que se va a jugar, el juego ofrece los subtítulos (B o Esc es "No"); la respuesta queda en
@@ -356,3 +357,27 @@ func _test_slow_clock() -> void:
 	site.queue_free()
 	await get_tree().process_frame
 	GameState.new_game()
+
+
+## P-75: la marca dorada late (se nota por la luz, no solo por el color), quieta con "Menos movimiento", y también
+## está en las vitrinas de la pescadería.
+func _test_gold_mark() -> void:
+	print("-- Fase 22: la marca dorada se nota por la luz")
+	var species: FishSpecies = GameState.get_zone_species()[0]
+	var fish := FishItem.create(species, 1.0, 100.0)
+	add_child(fish)
+	await get_tree().process_frame
+	var old: bool = Settings.get_value("reduce_motion")
+	Settings.set_value("reduce_motion", false)
+	fish.set_highlight(true)
+	var pulse_on: float = fish._body_material.get_shader_parameter("highlight_pulse")
+	fish.set_highlight(false)
+	Settings.set_value("reduce_motion", true)
+	fish.set_highlight(true)
+	var pulse_calm: float = fish._body_material.get_shader_parameter("highlight_pulse")
+	Settings.set_value("reduce_motion", old)
+	check(is_equal_approx(pulse_on, 1.0) and is_zero_approx(pulse_calm), "la marca late, y con menos movimiento queda quieta")
+	var shader := FileAccess.get_file_as_string("res://art/materials/pez_caricatura.gdshader")
+	check(shader.contains("0.18 + 2.0 * smoothstep"), "el borde dorado brilla más (antes 0,06 + 1,2)")
+	check(ShopStock.new().has_method("mark_wanted_fish"), "las vitrinas de la pescadería también marcan el pescado del pedido")
+	fish.queue_free()

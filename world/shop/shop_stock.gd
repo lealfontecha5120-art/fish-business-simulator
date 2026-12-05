@@ -55,11 +55,29 @@ func refresh_vehicle() -> void:
 	_update_label()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	ice_level = 100.0
 	for fish in _slots:
 		if fish:
 			fish.cooled = true
+	_mark_timer -= delta
+	if _mark_timer <= 0.0:
+		_mark_timer = 0.2
+		mark_wanted_fish()
+
+
+## Fase 22 (P-75): en las vitrinas, como en la carretilla (P-11), brilla el pescado que sirve para el pedido de quien
+## está primero (y no el dañado).
+var _mark_timer := 0.0
+
+
+func mark_wanted_fish() -> void:
+	var spawner := get_tree().get_first_node_in_group(CustomerSpawner.GROUP) as CustomerSpawner if is_inside_tree() else null
+	var order := spawner.get_front_order() if spawner and GameState.day_running else null
+	for i in mini(display_slots, _slots.size()):
+		var fish: FishItem = _slots[i]
+		if fish and is_instance_valid(fish):
+			fish.set_highlight(order != null and fish.is_compatible_with(order) and fish.get_quality() != Economy.Quality.BAD)
 
 
 func _slot_position(index: int) -> Vector3:
