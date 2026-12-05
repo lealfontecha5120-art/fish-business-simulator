@@ -30,23 +30,23 @@ Para la página de Steam (anuncios) y el archivo del juego. El español habla de
 
 **English**
 
-> **Fish Business Simulator is complete!** From a fish cart in Bucaramanga to the biggest fish company in Norway.
+> **Fish Business Simulator is complete!** From a fish cart in Bucaramanga to the biggest seafood company in Norway.
 >
 > **What's new: the second act, in Norway.**
-> - Once your fish shop runs on its own, buy a farm on the shore of a fjord and move there (your shop stays with a
+> - Once your fish shop runs on its own, buy an old fish plant on a fjord and move there (your shop stays with a
 >   manager who sends you money every night).
-> - Eight processing lines, each with its belt, stations and machine: canned mackerel, pickled herring, dried salted
+> - Eight processing lines, each with its own conveyor belt, stations and machine: canned mackerel, pickled herring, dried salted
 >   cod, smoked trout, salmon fillets, halibut steaks, cooked shrimp and king crab legs. Work the belt with your own
 >   hands, help the machines and hire workers.
-> - The company grows in stages: the processing hall, the plant with a dock, the industrial complex, the fleet with
->   salmon cages and the export house shipping to Japan, Spain and the United States.
+> - The company grows in stages: the processing hall, the dockside plant, the industrial complex, the fleet with
+>   salmon pens and the export company shipping to Japan, Spain and the United States.
 > - The daily fish auction, orders and a starred restaurant, inspections with a quality seal, the forklift driver,
 >   the plant manager (who can run days for you), your brand, the lab and a notebook with 32 species and machines to
 >   discover.
 > - Plant seasons: the midnight sun, skrei, shrimp, the polar night with its aurora, and king crab.
 > - An ending for those who reach the top, and you keep playing afterwards; or sell the company to your partners and
 >   start over, faster.
-> - 10 new achievements (26 in total), game speed at the farm (×1 to ×3) and a top view.
+> - 10 new achievements (26 in total), game speed at the plant (×1 to ×3) and a top view.
 >
-> Your saves from before still work: they load as always, with everything you had. If you already have the Norway
-> permit and your fish shop open, the night summary offers you the farm.
+> Existing saves still work and keep everything you had. If you already have the Norway permit and your fish shop
+> open, the end-of-day summary will offer you the plant.
