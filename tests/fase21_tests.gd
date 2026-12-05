@@ -29,6 +29,7 @@ func _run() -> void:
 	await _test_pause_tools()
 	await _test_labels_hide_behind_menus()
 	_test_deck_touchpad()
+	_test_howto_section()
 
 
 ## P-32: cada pieza tiene su ganancia para sonar a −20 LUFS (la medición está en tools/audio/medir_audio.py).
@@ -315,3 +316,23 @@ func _test_deck_touchpad() -> void:
 	check(not Settings.using_pad, "fuera de la Deck, mover el ratón las cambia (como antes)")
 	Settings.on_steam_deck = was
 	Settings.set_using_pad(false)
+
+
+## P-56: "Cómo jugar" abre en la sección de lo que se está haciendo.
+func _test_howto_section() -> void:
+	print("-- Fase 21: Cómo jugar abre donde sirve")
+	var day := GameState.day
+	var mode := GameState.activity_mode
+	GameState.day = 1
+	GameState.activity_mode = ""
+	check(HowToPlay.current_section() == "HOWTO_FIRST_DAY", "el primer día, en \"El primer día\"")
+	GameState.day = 20
+	check(HowToPlay.current_section() == "HOWTO_STREET", "después, en la calle")
+	GameState.activity_mode = "renovate"
+	check(HowToPlay.current_section() == "HOWTO_LOCAL", "arreglando el local, en el local")
+	GameState.activity_mode = "shop"
+	check(HowToPlay.current_section() == "HOWTO_SHOP", "en la pescadería, en la pescadería")
+	for key in ["HOWTO_FIRST_DAY", "HOWTO_STREET", "HOWTO_LOCAL", "HOWTO_SHOP", "HOWTO_HOME", "HOWTO_COMPANY"]:
+		check(HowToPlay.SECTIONS.has(key), "la sección %s existe" % key)
+	GameState.day = day
+	GameState.activity_mode = mode

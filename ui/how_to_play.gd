@@ -8,6 +8,8 @@ var _scroll: ScrollContainer
 var _back: Button
 ## Etiqueta de cada sección → clave del texto (se rellena con las teclas actuales al abrir).
 var _texts := {}
+## Fase 21 (P-56): el título de cada sección, para abrir la página en la de lo que se está haciendo.
+var _titles := {}
 
 const SECTIONS: Array[String] = ["HOWTO_FIRST_DAY", "HOWTO_CONTROLS", "HOWTO_STREET", "HOWTO_CUSTOMERS", "HOWTO_MONEY", "HOWTO_GROWTH",
 	"HOWTO_LOCAL", "HOWTO_BUILD", "HOWTO_SHOP", "HOWTO_STAFF", "HOWTO_HOME", "HOWTO_ZONES", "HOWTO_FINCA", "HOWTO_COMPANY",
@@ -50,6 +52,7 @@ func _ready() -> void:
 		title.modulate = UIStyle.COLOR_HIGHLIGHT
 		title.add_theme_font_size_override("font_size", UIStyle.SIZE_SECTION)
 		body.add_child(title)
+		_titles[key] = title
 		var text := Label.new()
 		text.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 		_texts[text] = key
@@ -63,8 +66,29 @@ func _ready() -> void:
 	column.add_child(_back)
 	visibility_changed.connect(func() -> void:
 		if visible:
-			refresh())
+			refresh()
+			_scroll_to.call_deferred(current_section()))
 	refresh()
+
+
+## La sección de lo que se está haciendo ahora (P-56: la página es larga; antes siempre abría arriba).
+static func current_section() -> String:
+	if GameState.is_plant():
+		return "HOWTO_COMPANY"
+	match GameState.activity_mode:
+		"renovate":
+			return "HOWTO_LOCAL"
+		"shop":
+			return "HOWTO_SHOP"
+		"home":
+			return "HOWTO_HOME"
+	return "HOWTO_FIRST_DAY" if GameState.day <= 2 else "HOWTO_STREET"
+
+
+func _scroll_to(key: String) -> void:
+	if _titles.has(key) and is_inside_tree():
+		await get_tree().process_frame
+		_scroll.scroll_vertical = int((_titles[key] as Control).position.y)
 
 
 ## Los textos con las teclas actuales (si el jugador las cambió) y el idioma actual.
