@@ -31,6 +31,10 @@
    (`tools/exportar/empaquetar.sh`, D-344: entran ahora) y su prueba de humo; el jurado final (jugador nuevo y
    reseñador de Steam); el resumen de `FASE_23.md`, la hoja de ruta y cerrar.
 
+## Después de la Fase 23
+- El dueño pidió seguir con más fases: el encargo está en `docs/PROMPT_FASES_24_A_28.md` (ritmo de los finales, el
+  texto en la Deck y guardar a mitad del día, personas y hardware, arte, y una segunda candidata).
+
 ## Siguiente paso
 - Esperar los dos robots y el agente de la tienda; mientras, medir las llamadas de dibujo del primer acto.
 
