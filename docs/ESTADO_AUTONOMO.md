@@ -5,33 +5,35 @@
 
 ## Dónde va
 - El dueño pidió seguir con las Fases 24 a 28 (`docs/PROMPT_FASES_24_A_28.md`). Varias ramas a la vez (D-400, D-410);
-  la más alta es `fase-27`. **Las Fases 17 a 23, 25 y 26 están cerradas** (la 23 con su jurado final: el reseñador
-  pasa a "Recomendado").
-- **Fase 24** (`fase-24`): el ritmo. Hechos D-414 (el error de corte del robot cuesta tiempo, no el pescado), D-416
-  (la lista para abrir la pescadería dice desde cuánto se consigue cada cosa; el robot amuebla con lo más barato) y
-  D-417 (vender un local pide una segunda pulsada). Mediciones en la carpeta temporal: `f24/novata2/` (la novata,
-  primer acto, código 576cdb7, antes de D-416) y `f24/runs/` (el jugador de simuladores en los dos actos y la novata en
-  el segundo, también con 576cdb7). En la novata, los tramos de más de 30 minutos están entre los días 19 y 39 (ahorrar
-  para el local y para los muebles); D-416 ataca el segundo. Falta: metas chicas para los días 19 a 25 y lo que salga
-  antes de Noruega y de la exportadora; volver a medir con el código nuevo; `docs/balance/` al día; cerrar.
-- **Fase 27** (`fase-27`, sale de `fase-26`): un agente hace las caras con gesto y el fondo de Girón (decisiones
-  D-420 a D-429, problemas desde P-85); el material de la tienda NO se rehace ahí, sino una sola vez al final (P-83).
-- **Fase 28** (segunda candidata): sin empezar. Unir 23 a 27; rehacer el material de la tienda (P-83); los zip
-  (D-415); la lista final del dueño con la prueba con personas obligatoria antes del 10 de mayo de 2027.
+  la más alta es **`fase-28`** (sale de `fase-27` y ya une `fase-23` y `fase-24`). **Las Fases 17 a 23 y 25 a 27 están
+  cerradas** (la 27 con 3,5/5 de 4: P-85 a P-88 abiertos).
+- **Fase 24** (`fase-24`): el ritmo. Hechos D-414, D-416 a D-419, D-430 (el final del segundo acto más cerca: el jugador
+  de simuladores termina los dos actos en 18:51 h) y D-431 (once metas chicas al final del primer acto y cinco de cajas).
+  Falta solo la **ronda final**: los dos perfiles en los dos actos con el código 581d2e3, corriendo en
+  `f24/ronda4/` de la carpeta temporal (`progreso.txt` dice "termina" de cada uno). Si quedan tramos de más de 30
+  minutos, anotarlos y cerrar (es la ronda 3 de 3).
+- **Fase 28** (`fase-28`): unidas 23, 24 y 27. Corriendo: la batería completa (`f28/todas1.log`), partidas guardadas con
+  el código de cada fase de la 17 a la 27 (`f28/partidas/`, para la prueba de carga) y un agente que rehace el material
+  de la tienda en la rama `fase-28-tienda` (P-83; informe en `docs/beta/medidas/fase28/material_tienda.md`).
 - **Ojo**: otra sesión de Claude puede subir a estas ramas. Antes de subir, siempre `git fetch` y, si la rama remota
   avanzó, `git merge origin/fase-N` (nunca `push --force`).
 
 ## Hecho
-- Fases 16 a 23, 25 y 26: ver sus `docs/fases/FASE_N.md`. Fase 24: "Lo hecho" en su documento.
+- Fases 16 a 23 y 25 a 27: ver sus `docs/fases/FASE_N.md`. Fase 24: "Lo hecho" y las rondas en su documento.
 
 ## Falta
-1. Fase 24: metas chicas, medir otra vez (novata y simuladores, los dos actos), cerrar.
-2. Fase 27: revisar lo que entregue el agente, unirla.
-3. Fase 28: todo (ver arriba).
+1. Fase 24: la ronda final, su registro en `docs/beta/perfiles/fase24/`, `FASE_24.md` cerrada, ROADMAP 24 ✅; unir otra
+   vez `fase-24` a `fase-28`.
+2. Fase 28: copiar las partidas de las Fases 17 a 27 a `tests/datos/partidas_faseN/` y extender la prueba de carga
+   (`tests/fase17_tests.gd`, ahora 10 a 16) a una prueba de la Fase 28 de 10 a 27; llamadas de dibujo bajo 450; los seis
+   perfiles en los dos actos; unir `fase-28-tienda`; los zip (D-415, `tools/exportar/empaquetar.sh`); notas de la
+   versión (caras, Girón, confirmación de vender, precios nuevos del segundo acto, metas chicas); paquete de Steam; la
+   lista final del dueño (6 tareas, menos de 3 h, la prueba con 5 personas **obligatoria antes del 10 de mayo de 2027**);
+   `FASE_28.md`; ROADMAP 28 ✅.
 
 ## Siguiente paso
-- Cuando termine la novata (`f24/novata2/progreso.txt` dice "terminan"), ver los tramos antes de Noruega, poner las
-  metas chicas en `fase-24` y lanzar otra vez la novata y el jugador de simuladores con el código nuevo.
+- Esperar la batería completa de `fase-28` (arreglar lo que falle), las partidas de `f28/partidas/` y la ronda final
+  de la Fase 24; mientras, escribir la prueba de carga de 10 a 27 y `docs/fases/FASE_28.md`.
 
 ## Cómo se corre todo (para la próxima sesión)
 - Pruebas: `godot --headless --path . --import` (después de clases o textos nuevos) y

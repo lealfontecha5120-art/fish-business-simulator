@@ -33,7 +33,7 @@ Las estimaciones son **aproximadas** y se revisan al final de cada fase.
 | **24. Ritmo de los finales** | Aspecto 4b: la novata y el jugador de simuladores en los dos actos completos, sin tramos de más de 30 minutos sin algo nuevo |
 | **25. El texto en la Deck y la comodidad** ✅ | Aspecto 7b cumplido (jurado de accesibilidad, simulado, 4/5): la tarjeta "Fila de clientes", el aviso de la estación de la finca, "Cerrar el día ahora", la flecha hasta la primera caja |
 | **26. Personas y hardware** ✅ | Aspecto 11: el paquete de la prueba con personas (formulario y resumen de sesiones sin internet) y el juego exportado que juega un día entero, guarda y abre, también con la configuración de la Deck |
-| **27. Arte: caras y Girón** | La otra mitad del aspecto 12: caras con gesto y el fondo de Girón |
+| **27. Arte: caras y Girón** ✅ | La otra mitad del aspecto 12: caras con siete gestos, ojos y párpados, y Girón con fondo de pueblo colonial. El reseñador (simulado) da 3,5/5 a las caras y 3,5/5 a Girón en la ronda 3: la meta de 4 no se alcanzó (de lejos la cara mide unos 30 px; P-85 a P-88 quedan abiertos); se queda la mejor versión, sin más llamadas de dibujo |
 | **28. Candidata 2** | Regresión completa, exportaciones, notas, paquete de Steam y la lista final del dueño |
 
 **Total estimado**: entre 9 y 14 meses hasta la versión 1.0. Un Acceso Anticipado podría salir hacia el mes 6–8.
