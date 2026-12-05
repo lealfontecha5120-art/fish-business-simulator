@@ -121,6 +121,11 @@ mostraba: con las herramientas rápidas del final del primer acto, cada toma de 
 el segundo acto, con ocho líneas, cada toma del "listo" 12. Se arregló con D-360 (abajo, en el sonido) y se midió otra
 vez con las dos corridas.
 
+| Medida otra vez, con D-360 y D-361 | Resultado | Efecto idéntico más veces en un minuto |
+|---|---|---|
+| Primer acto (`acto1_con_D361.md`) | Termina otra vez: todas las misiones del primer acto el día 68 (12:03 h), Noruega el día 60; 2 atascos (día 21, la plaza sin nadie en la fila), 0 errores | **6** (las tomas de escamar; antes 9): **0 efectos pasan de 6** |
+| Segundo acto (`acto2_con_D360.md`) | Termina otra vez, ocho líneas | **0 efectos pasan de 6** (antes, el "listo" 12) |
+
 ## Lo hecho
 
 ### El sonido (aspecto 6: P-32, P-33, D-351, D-352, D-356)
