@@ -15,7 +15,7 @@ SHOTS=(
   "04_local_despues foto_reformado 0"
   "05_ocho_lineas lineas 60"
   "06_pescaderia pescaderia 50"
-  "07_modo_construir construir 80"
+  "07_modo_construir construir 70"
   "08_plaza foto_plaza 0"
   "09_tabla tabla 40"
   "10_muelle_flota foto_muelle 0"

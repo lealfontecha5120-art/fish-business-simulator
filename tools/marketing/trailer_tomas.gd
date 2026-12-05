@@ -45,9 +45,9 @@ const TAKES := {
 	"reformado": {"seconds": 4.0, "kind": "cine", "place": "local_esperanza_abierto", "from": Vector3(2.4, 2.45, 2.7),
 		"look_from": Vector3(-1.2, 0.6, -2.0), "to": Vector3(-1.8, 2.4, 2.7), "look_to": Vector3(1.2, 0.6, -2.0)},
 	# El modo construir con su interfaz: tres muebles puestos uno tras otro, la cámara girando despacio.
-	"construir": {"seconds": 6.0, "kind": "construir", "place": "local_esperanza_vacio", "fotos": [80]},
+	"construir": {"seconds": 4.5, "kind": "construir", "place": "local_esperanza_vacio", "fotos": [70]},
 	# Por los ojos del dueño en la pescadería de la plaza: el ayudante, el aseador, los clientes y el HUD.
-	"pescaderia": {"seconds": 5.0, "kind": "ojos", "place": "local_plaza", "from": Vector3(3.6, 1.65, 2.9),
+	"pescaderia": {"seconds": 3.6, "kind": "ojos", "place": "local_plaza", "from": Vector3(3.6, 1.65, 2.9),
 		"look_from": Vector3(-1.4, 0.9, -1.6), "to": Vector3(2.6, 1.65, 3.1), "look_to": Vector3(-2.4, 0.9, -0.8),
 		"fotos": [50]},
 	"feria": {"seconds": 4.0, "kind": "cine", "place": "feria", "from": Vector3(-5.5, 1.8, 1.5),
@@ -55,21 +55,21 @@ const TAKES := {
 	"noruega": {"seconds": 3.5, "kind": "cine", "place": "noruega", "from": Vector3(8.0, 3.0, 0.0),
 		"look_from": Vector3(0, 2.0, 10), "to": Vector3(4.5, 2.4, 1.0), "look_to": Vector3(-1, 2.0, 10)},
 	# El primer día en la finca: la banda trabajada a mano (las manos con el escamador, las chispas, la bandeja).
-	"banda": {"seconds": 5.5, "kind": "ojos", "place": "finca_inicio", "rel": "station",
+	"banda": {"seconds": 4.8, "kind": "ojos", "place": "finca_inicio", "rel": "station",
 		"from": Vector3(-1.5, 1.9, 1.5), "look_from": Vector3(0.0, 0.95, 0.0),
 		"to": Vector3(-0.9, 1.85, 1.35), "look_to": Vector3(0.0, 0.9, 0.0), "fotos": [50]},
 	# Las ocho líneas desde arriba, cada una con su color, la cámara bajando despacio.
-	"lineas": {"sin_avisos": true, "seconds": 5.0, "kind": "arriba", "place": "finca", "from": Vector3(-14.0, 54.0, 14.0),
+	"lineas": {"sin_avisos": true, "seconds": 4.0, "kind": "arriba", "place": "finca", "from": Vector3(-14.0, 54.0, 14.0),
 		"look_from": Vector3(-14.0, 0.0, -14.0), "to": Vector3(-14.0, 44.0, 9.0), "look_to": Vector3(-14.0, 0.0, -14.5),
 		"fotos": [60]},
 	# Caminando por la exportadora llena, con el HUD.
-	"exportadora": {"sin_avisos": true, "seconds": 4.5, "kind": "ojos", "place": "finca", "from": Vector3(26.0, 1.7, -19.0),
+	"exportadora": {"sin_avisos": true, "seconds": 3.6, "kind": "ojos", "place": "finca", "from": Vector3(26.0, 1.7, -19.0),
 		"look_from": Vector3(23.0, 1.0, -36.0), "to": Vector3(27.5, 1.7, -24.5), "look_to": Vector3(31.0, 1.0, -36.0),
 		"fotos": [60]},
-	"muelle": {"seconds": 4.5, "kind": "cine", "place": "finca", "from": Vector3(-3.0, 4.6, -40.5),
+	"muelle": {"seconds": 4.2, "kind": "cine", "place": "finca", "from": Vector3(-3.0, 4.6, -40.5),
 		"look_from": Vector3(-26.0, 0.0, -66.0), "to": Vector3(-9.0, 3.4, -44.0), "look_to": Vector3(-25.0, 0.2, -67.0),
 		"fotos": [50]},
-	"aurora": {"seconds": 4.0, "kind": "cine", "place": "finca_noche", "from": Vector3(-6.0, 7.4, -44.5),
+	"aurora": {"seconds": 3.6, "kind": "cine", "place": "finca_noche", "from": Vector3(-6.0, 7.4, -44.5),
 		"look_from": Vector3(-27.0, 9.0, -80.0), "to": Vector3(-9.0, 6.8, -47.0), "look_to": Vector3(-25.0, 11.0, -80.0)},
 	# Para las capturas de la tienda (no van en el tráiler): lugares de la calle con el HUD, quietos.
 	"foto_feria": {"seconds": 1.0, "kind": "ojos", "place": "feria", "warmup": 120, "third": true,
@@ -124,7 +124,8 @@ func _ready() -> void:
 	# Sigue andando con el juego en pausa (el modo construir pausa el árbol).
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Settings.use_tool_defaults()  # español (o captura_idioma), interfaz al 100 %, sin tocar los archivos del jugador
-	Settings.set_value("quality", Settings.Quality.ULTRA)
+	# En Ultra; con tomas_rapidas=1, en Alta (en un servidor sin tarjeta de video, Ultra tarda el doble).
+	Settings.set_value("quality", Settings.Quality.HIGH if OS.get_environment("tomas_rapidas") == "1" else Settings.Quality.ULTRA)
 	var args := OS.get_cmdline_user_args()
 	_name = args[0] if args.size() > 0 else "barrio"
 	if not TAKES.has(_name):
@@ -153,6 +154,10 @@ func _ready() -> void:
 	if _name == "venta":
 		# La pizarra de precios queda justo delante de los ojos del vendedor y tapaba la fila.
 		(_site.get("cart") as Node).get_node("PriceBoard").visible = false
+		# Y el letrero de la carretilla (pescado, hielo y limones) quedaba cortado en el borde de arriba.
+		var status: Variant = (_site.get("cart") as Node).get("status_label")
+		if status is Label3D:
+			(status as Label3D).visible = false
 	match str(_take.kind):
 		"cine":
 			_hide_interface()
