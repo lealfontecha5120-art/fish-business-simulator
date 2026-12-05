@@ -297,6 +297,9 @@ func _ready() -> void:
 	GameState.notify.connect(func(text: String) -> void: show_toast(text, 2.5))
 	GameState.notify_important.connect(func(text: String) -> void: show_toast(text, IMPORTANT_SECONDS, true))
 	GameState.day_started.connect(_apply_help_mode)
+	GameState.goal_completed.connect(func(goal: GoalData, _is_achievement: bool) -> void:
+		if goal.id == "first_sale" and help_mode < 0:
+			_apply_help_mode(GameState.day))
 	Settings.settings_changed.connect(_refresh)
 	_refresh()
 	if help_mode >= 0:
@@ -711,7 +714,9 @@ func _apply_help_mode(day: int) -> void:
 			_help_card.visible = false
 			_place_cards()
 		_:
-			set_help_full(day <= 1)
+			# Fase 21 (P-40): completa solo el primer día y hasta la primera venta (antes, todo el día: cuatro renglones
+			# que tapaban la calle con el texto al 120 %). Después, recogida en una línea (F1 la abre).
+			set_help_full(day <= 1 and int(GameState.stats.get("fish_sold", 0)) == 0)
 
 
 func is_tutorial_visible() -> bool:

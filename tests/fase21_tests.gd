@@ -30,6 +30,7 @@ func _run() -> void:
 	await _test_labels_hide_behind_menus()
 	_test_deck_touchpad()
 	_test_howto_section()
+	_test_help_collapses()
 
 
 ## P-32: cada pieza tiene su ganancia para sonar a −20 LUFS (la medición está en tools/audio/medir_audio.py).
@@ -336,3 +337,25 @@ func _test_howto_section() -> void:
 		check(HowToPlay.SECTIONS.has(key), "la sección %s existe" % key)
 	GameState.day = day
 	GameState.activity_mode = mode
+
+
+## P-40: la ayuda de controles completa se recoge después de la primera venta del primer día.
+func _test_help_collapses() -> void:
+	print("-- Fase 21: la ayuda de controles se recoge")
+	var hud: CanvasLayer = load("res://ui/hud.tscn").instantiate() if ResourceLoader.exists("res://ui/hud.tscn") else null
+	if hud == null:
+		check(false, "existe el HUD")
+		return
+	add_child(hud)
+	var mode: int = hud.help_mode
+	hud.help_mode = -1
+	var sold := int(GameState.stats.get("fish_sold", 0))
+	GameState.stats["fish_sold"] = 0
+	hud._apply_help_mode(1)
+	check(hud.is_help_visible(), "el día 1, antes de vender, la ayuda va completa")
+	GameState.stats["fish_sold"] = 1
+	hud._apply_help_mode(1)
+	check(not hud.is_help_visible(), "después de la primera venta, se recoge")
+	GameState.stats["fish_sold"] = sold
+	hud.help_mode = mode
+	hud.queue_free()
