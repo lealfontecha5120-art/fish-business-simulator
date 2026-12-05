@@ -123,7 +123,7 @@ permitida); las fechas salen de una búsqueda en la web que cita esa página y d
   `tools/marketing/clips_redes.sh`.
 - **Kit de prensa** (`kit_prensa/index.html`): una página sin nada de afuera, en inglés con una sección en español.
 - El servidor (sin tarjeta de video, compartido) grabó las tomas de juego y de la finca en calidad Alta
-  (`tomas_rapidas=1`); las primeras (barrio, plaza, tabla en inglés) en Ultra. En un PC, `grabar_trailer.sh` las graba
+  (`tomas_rapidas=1`); las primeras (el barrio, la plaza y la tabla) en Ultra. En un PC, `grabar_trailer.sh` las graba
   todas en Ultra.
 
 ## Pendiente
