@@ -4,31 +4,35 @@
 > próxima sesión lo lee en la rama `fase-N` con el N más alto y sigue exactamente desde "Siguiente paso".
 
 ## Dónde va
-- **Fase 20 cerrada** (aspecto 5 cumplido; unida a `fase-21` y `fase-22`). Lo que queda para la Fase 23 está al final
-  de `docs/fases/FASE_20.md` (capturas y GIF con el texto final, los zip).
-- **Fase 21** (rama `fase-21`): falta anotar el robot Solo mando del primer acto con D-361 (cinco escalones de tono;
-  corre en `f21/mando3/` de la carpeta temporal; si se perdió, volver a correrlo desde el commit 78748e2 o posterior),
-  el resumen y las mediciones de después, todas las pruebas y cerrar.
-- **Fase 22** (rama `fase-22`, la más alta): aspecto 8 cumplido (jugador nuevo 4/5, primera caja antes de 5 min);
-  aspecto 10 cumplido (traductor: 0 altos; accesibilidad 4/5 con daltonismo, tamaño de texto y subtítulos completos y
-  probados). Aspecto 9: el cliente del día (D-393) se mide con 40 días del jugador de simuladores en
-  `f22/variedad2/` (antes: 10 de 39 días iguales al anterior, 0 semanas sin nada nuevo). Falta: esa medición, todas
-  las pruebas, las llamadas de dibujo, las partidas viejas, el resumen y cerrar.
+- **Tres ramas abiertas a la vez** (D-350, D-370, D-400). La más alta es `fase-23`.
+- **Fase 21** (rama `fase-21`): documentos cerrados (resumen, hoja de ruta). Falta anotar el robot Solo mando del
+  primer acto con D-361 (corre en `f21/mando3/` de la carpeta temporal; si se perdió, volver a correrlo desde el commit
+  78748e2 o posterior: `bot_campaign.tscn -- 120 0 7 <informe> 4 seguir perfil=mando registro=<md>`) en la tabla
+  "Solo mando" de `FASE_21.md`, copiar su registro a `docs/beta/perfiles/fase21/mando/acto1_con_D361.md` y unir
+  `fase-21` a `fase-22`.
+- **Fase 22** (rama `fase-22`): aspectos 8 y 10 cumplidos. Aspecto 9: falta la medición de 40 días del jugador de
+  simuladores con el cliente del día (D-393), en `f22/variedad2/` (`bot_campaign.tscn -- 40 0 7 <informe> 4 seguir
+  perfil=simuladores registro=<md>` desde 44a3129 o posterior); después, el resumen, la hoja de ruta y cerrar.
+- **Fase 23** (rama `fase-23`, sale de `fase-22`): hechos P-66, P-72 (versión 1.0.0), P-47, las notas de la versión,
+  las fechas del Next Fest según Steamworks (D-402) y `docs/TAREAS_DEL_DUENO.md`. Todas las pruebas: 4.424 OK, 0
+  fallos. El material de la tienda se vuelve a grabar en `fase-23-tienda` (agente aparte; informe en
+  `docs/beta/medidas/fase23/material_tienda.md` cuando termine).
 - **Ojo**: otra sesión de Claude puede subir a estas ramas. Antes de subir, siempre `git fetch` y, si la rama remota
   avanzó, `git merge origin/fase-N` (nunca `push --force`).
 - **Último commit**: ver `git log -1` en la rama de la fase más alta.
 
 ## Hecho
-- Fases 16 a 20: ver sus `docs/fases/FASE_N.md`. Fases 21 y 22: "Lo hecho" en sus documentos.
+- Fases 16 a 20: ver sus `docs/fases/FASE_N.md`. Fases 21, 22 y 23: "Lo hecho" en sus documentos.
 
 ## Falta
-1. Cerrar la Fase 21 y unirla a `fase-22`; cerrar la Fase 22.
-2. Fase 23 (candidata): regresión completa, capturas y GIF con el texto final, exportaciones en el repositorio,
-   notas de la versión, el paquete de Steam al día y `docs/TAREAS_DEL_DUENO.md`.
+1. Cerrar las Fases 21 y 22 (arriba) y traerlas a `fase-23`.
+2. Fase 23: unir `fase-23-tienda`; las llamadas de dibujo del primer acto (`tests/benchmark.tscn -- <zona> 30 medio
+   llena`; la finca ya: 405 como máximo); la primera hora de los seis perfiles con la candidata; los zip
+   (`tools/exportar/empaquetar.sh`, D-344: entran ahora) y su prueba de humo; el jurado final (jugador nuevo y
+   reseñador de Steam); el resumen de `FASE_23.md`, la hoja de ruta y cerrar.
 
 ## Siguiente paso
-- Esperar los dos robots (`f21/mando3/progreso.txt` y `f22/variedad2/progreso.txt` dicen "terminan"), anotar sus
-  resultados en `FASE_21.md` y `FASE_22.md` y cerrar las dos fases.
+- Esperar los dos robots y el agente de la tienda; mientras, medir las llamadas de dibujo del primer acto.
 
 ## Cómo se corre todo (para la próxima sesión)
 - Pruebas: `godot --headless --path . --import` (después de clases o textos nuevos) y
