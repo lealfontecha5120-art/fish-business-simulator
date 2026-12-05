@@ -27,7 +27,8 @@ esta carpeta (`marketing/paquete_steam/`) o en `docs/TIENDA_STEAM.md`.
 ## Paso 0: confirmar las fechas
 En https://partner.steamgames.com/doc/marketing/upcoming_events abra **Steam Next Fest: June 2027** y confirme:
 - inscripción hasta el **25 de abril de 2027**;
-- demo y página a revisión hasta el **17 de mayo de 2027** (para la vista previa de la prensa);
+- demo y página a revisión hasta el **10 de mayo de 2027** (para la vista previa de la prensa); todo lo demás, hasta
+  el **24 de mayo**;
 - el festival, del **14 al 21 de junio de 2027**.
 Si cambió algo, lo nuevo manda: anótelo aquí.
 
@@ -148,7 +149,7 @@ Steamworks → su aplicación → **Precios** (Pricing) → "Proponer precio".
 1. **Página "Próximamente"**: Steamworks → su aplicación → "Lista de tareas de la página de la tienda" (Store Page
    checklist) → cuando todo esté en verde → **Enviar a revisión**. Valve tarda de 3 a 5 días hábiles. Con la página
    aprobada, publíquela: "Publicar página como Próximamente". **Las listas de deseados empiezan a sumar ese día.**
-2. **La demo**: lo mismo desde la aplicación de la demo (su página y su compilación). Antes del **17 de mayo de 2027**.
+2. **La demo**: lo mismo desde la aplicación de la demo (su página y su compilación). Antes del **10 de mayo de 2027**.
 3. **Next Fest**: Steamworks → "Eventos de Steam" → **Steam Next Fest: June 2027** → "Register" antes del **25 de abril**.
    Las respuestas están en `next_fest/RESPUESTAS.md`.
 
