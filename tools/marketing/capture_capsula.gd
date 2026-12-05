@@ -108,10 +108,11 @@ func _process(_delta: float) -> void:
 					popup.font_size = roundi(popup.font_size * 1.5)
 					popup.outline_size = roundi(popup.outline_size * 1.5)
 		# El vendedor atiende al primero de la fila (de frente a la cámara parecía posar).
-		if _count == SETTLE - 6 and not _queue.is_empty() and is_instance_valid(_queue[0]):
-			var player: Node3D = _site.get("player")
-			var to: Vector3 = _queue[0].global_position - player.global_position
-			player.rotation = Vector3(0, atan2(-to.x, -to.z), 0)
+		# Solo el cuerpo (girar al jugador entero lo hace "mirar" al cliente y lo marca con el borde dorado).
+		if _count >= SETTLE - 6 and not _queue.is_empty() and is_instance_valid(_queue[0]):
+			var body: Node3D = (_site.get("player") as Node).get_node("Person")
+			var to: Vector3 = _queue[0].global_position - body.global_position
+			body.global_rotation = Vector3(0, atan2(-to.x, -to.z), 0)
 	if _count == SETTLE + 1:
 		get_viewport().get_texture().get_image().save_png(_file)
 		print("Cápsula: ", _file)
