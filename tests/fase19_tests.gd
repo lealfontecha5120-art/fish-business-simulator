@@ -192,7 +192,8 @@ func _test_mission_ladder() -> void:
 	for m in GameState.missions:
 		if m.act != 2:
 			continue
-		if ladder2.has(m.id):
+		# Fase 24 (D-419): las metas de cajas nuevas también son metas chicas.
+		if ladder2.has(m.id) or (m.id.begins_with("plant_boxes_") and m.order >= 1260):
 			first_small = mini(first_small, m.order)
 		else:
 			last_guide = maxi(last_guide, m.order)

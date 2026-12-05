@@ -16,6 +16,7 @@ func _run() -> void:
 	print("== Pruebas de la Fase 24 ==")
 	_test_cheapest_furniture()
 	_test_small_goals()
+	_test_plant_small_goals()
 	await _test_checklist_says_cheapest()
 
 
@@ -93,3 +94,23 @@ func _test_small_goals() -> void:
 			and is_equal_approx(found.target, spec[2]) and found.reward > 0.0 and tr(found.title_key) != found.title_key
 			and tr(found.description_key) != found.description_key,
 			"la misión %s existe en el primer acto, con su premio y sus textos" % spec[0])
+
+
+## D-419: metas chicas de cajas en el segundo acto, entre las que ya había (de 13.500 a 75.000).
+func _test_plant_small_goals() -> void:
+	print("-- Fase 24: las metas chicas del segundo acto (D-419)")
+	var targets: Array[float] = []
+	var ok := true
+	for m in GameState.missions:
+		if m.act == 2 and m.kind == GoalData.Kind.STAT and m.stat == "boxes_sold":
+			targets.append(m.target)
+			ok = ok and m.reward > 0.0 and tr(m.title_key) != m.title_key
+	for n: float in [13500.0, 18500.0, 31000.0, 47000.0, 52000.0, 57000.0, 65000.0, 70000.0, 75000.0]:
+		ok = ok and targets.has(n)
+	targets.sort()
+	var gaps_ok := true
+	for i in range(1, targets.size()):
+		if targets[i] >= 11500.0 and targets[i] - targets[i - 1] > 11000.0:
+			gaps_ok = false
+	check(ok, "las nueve misiones de cajas nuevas existen en el segundo acto, con premio y texto")
+	check(gaps_ok, "desde 11.500 cajas, ninguna meta de cajas queda a más de 11.000 cajas de la anterior: %s" % [targets])
