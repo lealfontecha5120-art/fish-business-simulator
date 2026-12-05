@@ -519,11 +519,12 @@ func manual_multiplier(station_key := "") -> float:
 
 
 ## Fase 19 (aspecto 3): el sonido y el color de cada estación al trabajarla a mano (antes no sonaba nada ni saltaba
-## nada mientras se trabajaba). Las que no están aquí suenan a cuchillo.
+## nada mientras se trabajaba). Las que no están aquí suenan a cuchillo. Un tercer sonido se turna con el primero
+## (Fase 21: eviscerar a mano sonaba cada toma de "gut" 7 veces por minuto).
 const STATION_FEEL := {
 	"ST_RECEPTION": ["scale", Color(0.75, 0.85, 0.95)], "ST_WASHING": ["scrub", Color(0.7, 0.88, 1.0)],
 	"ST_GRADING": ["scale", Color(1.0, 0.85, 0.4)], "ST_TANKS": ["scrub", Color(0.7, 0.88, 1.0)],
-	"ST_GUTTING": ["gut", Color(0.85, 0.3, 0.3)], "ST_CUTTING": ["chop", Color(0.95, 0.75, 0.7)],
+	"ST_GUTTING": ["gut", Color(0.85, 0.3, 0.3), "chop"], "ST_CUTTING": ["chop", Color(0.95, 0.75, 0.7)],
 	"ST_FILLETING": ["chop", Color(0.95, 0.8, 0.75)], "ST_SPLITTING": ["chop", Color(0.95, 0.8, 0.75)],
 	"ST_LEGS": ["chop", Color(0.95, 0.55, 0.45)], "ST_XRAY": ["place", Color(0.6, 0.9, 1.0)],
 	"ST_FREEZING": ["ice", Color(0.85, 0.95, 1.0)], "ST_PACKING": ["pack", Color(1.0, 1.0, 1.0)],
@@ -535,9 +536,13 @@ func _station_feel(station: PlantStation) -> Array:
 
 
 ## Un golpe de trabajo a mano: su sonido, unas chispitas del color de lo que se hace y la bandeja que salta.
+var _work_ticks := 0
+
+
 func on_manual_work_tick(station: PlantStation) -> void:
 	var feel := _station_feel(station)
-	Audio.play(str(feel[0]), -9.0)
+	_work_ticks += 1
+	Audio.play(str(feel[2] if feel.size() > 2 and _work_ticks % 2 == 0 else feel[0]), -9.0)
 	# Pocas y chicas: cada golpe es un detalle; la tanda grande es la del final (jurado de sensación, ronda 2).
 	AmbientFx.sparkle_at(self, station.global_position + Vector3(0, 1.05, 0), feel[1], 3, 1.2)
 	if station.line < line_views.size():
@@ -582,7 +587,9 @@ func machine_gauge_in_zone() -> bool:
 
 
 func on_machine_hit(station: PlantStation) -> void:
-	Audio.play("done", -2.0)
+	# Fase 21: su propio golpe mecánico, con 7 tomas (antes el "listo" de la tabla: con ocho líneas, cada toma del
+	# "listo" sonaba 12 veces por minuto).
+	Audio.play("machine", -2.0)
 	# Fase 19 (aspecto 3): el acierto brilla en la máquina, encima de la tapa (antes solo salía vapor en las líneas de
 	# vapor).
 	var view: PlantLineView = line_views[station.line] if station.line < line_views.size() else null

@@ -6,6 +6,7 @@ const GAIN_DB := {
 	"chop": 3.1,
 	"coins": 3.8,
 	"grab": 6.0,
+	"machine": 4.1,
 	"pack": 2.5,
 	"place": 1.0,
 	"slap": 3.4,

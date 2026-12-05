@@ -133,7 +133,7 @@ func _test_sound_variety() -> void:
 	check(Audio.variants_of("done").size() == 4, "el \"listo\" tiene 4 tomas (%d)" % Audio.variants_of("done").size())
 	check(Audio.variants_of("scale").size() == 5 and Audio.variants_of("gut").size() == 5,
 		"escamar y eviscerar tienen 5 tomas cada uno")
-	for sound in ["done", "scale", "gut", "chop"]:
+	for sound in ["done", "scale", "gut", "chop", "machine"]:
 		var n := Audio.variants_of(sound).size()
 		Audio._bags.erase(sound)
 		var heard := {}
@@ -149,6 +149,8 @@ func _test_sound_variety() -> void:
 			repeated = repeated or p == last
 			last = p
 		check(heard.size() == n and not repeated, "%s: en cada vuelta suenan sus %d tomas y nunca la misma dos veces seguidas" % [sound, n])
+	check(Audio.variants_of("machine").size() == 7, "el acierto en la máquina de la finca tiene su sonido, con 7 tomas (%d)" % Audio.variants_of("machine").size())
+	check(PlantSite.STATION_FEEL["ST_GUTTING"].size() == 3, "eviscerar a mano en la finca se turna con otro sonido")
 	check(Audio.variants_of("step").size() == 3 and Audio.TUNED.has("step"),
 		"el tono de cada paso tiene 3 tomas con la misma nota, que se turnan aunque se pida un tono")
 

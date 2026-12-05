@@ -555,7 +555,7 @@ func _test_feel_act2() -> void:
 	before = _particles_of(site)
 	var popups := site.find_children("*", "MoneyPopup", true, false).size()
 	site.on_machine_hit(v0.stations[v0.data.machine_station])
-	_report("Acertar el minijuego de la máquina", Audio.played.has("done"), _new_particles(site, before),
+	_report("Acertar el minijuego de la máquina", Audio.played.has("machine"), _new_particles(site, before),
 		site.find_children("*", "MoneyPopup", true, false).size() > popups)
 	for view: PlantLineView in site.line_views:
 		var was_visible := view.visible

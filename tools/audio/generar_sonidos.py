@@ -66,6 +66,9 @@ KENNEY_SOUNDS = {
     "done": ["interface_sounds/confirmation_003.wav", "interface_sounds/confirmation_002.wav",
              "interface_sounds/confirmation_001.wav", "interface_sounds/confirmation_004.wav"],
     "fine": ["interface_sounds/error_006.wav"],
+    # Fase 21: el acierto en la máquina de la finca (antes sonaba el "listo" de la tabla: con ocho líneas, cada toma
+    # del "listo" sonaba 12 veces por minuto). Siete tomas del interruptor, un golpe mecánico, como de palanca.
+    "machine": ["interface_sounds/switch_00%d.wav" % i for i in range(1, 8)],
     # Fanfarrias de tambor metálico (Music Jingles, revisión 3): misión, logro o zona nueva (una escalera que
     # sube y un do-re-sol-fa), empieza el día (dos notas que suben) y termina el día (la escalera que baja).
     "fanfare": ["music_jingles/jingles_steel_2.ogg", "music_jingles/jingles_steel_15.ogg"],
@@ -79,7 +82,7 @@ MAX_LIMIT_DB = 6.0
 ## Cuánto más bajo que el sintetizado quedó cada grabación por el tope de pico (dB), para la documentación.
 SHORTFALL = {}
 ## Volumen de los que no tienen sintetizado (rotar) o cuyo sintetizado no se hace (colocar).
-KENNEY_LEVELS = {"place": -17.0, "rotate": -19.0}
+KENNEY_LEVELS = {"place": -17.0, "rotate": -19.0, "machine": -17.3}  # machine: como el "listo"
 
 
 def _replacement_targets():
@@ -332,7 +335,7 @@ def _remove_extra_variants(folder, name, count):
     """Borra las variaciones que sobran (name_3, name_4...) cuando ahora hay `count` tomas: no se mezclan
     tomas reales con sintetizadas. Las que se vuelven a escribir conservan su .import (si no, Godot les
     daría otro identificador y git las mostraría cambiadas)."""
-    for i in range(count + 1, 7):
+    for i in range(count + 1, 9):
         for old in ("%s_%d.ogg" % (name, i), "%s_%d.ogg.import" % (name, i)):
             if os.path.exists(os.path.join(ROOT, folder, old)):
                 os.remove(os.path.join(ROOT, folder, old))
@@ -401,7 +404,7 @@ def kenney():
     print("Sonidos reales (Kenney, CC0):")
     _writing_real = True
     for name in sorted(KENNEY_ACTIVE):
-        paths = [p for p in (kenney_file(f) for f in KENNEY_SOUNDS[name]) if p][:4]
+        paths = [p for p in (kenney_file(f) for f in KENNEY_SOUNDS[name]) if p][:7]
         save_real_takes(name, paths, KENNEY_LEVELS.get(name, LEVELS.get(("sfx", name), -19.0)))
     _writing_real = False
     write_gains()

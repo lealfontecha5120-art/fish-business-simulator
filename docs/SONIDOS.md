@@ -49,7 +49,8 @@ generador otra vez.
 | `pack` (3) | `bookFlip1` a `bookFlip3` (RPG Audio): papel | Empacar |
 | `slap` (3) | `dropLeather`, `bookPlace1`, `bookPlace2` (RPG Audio) | Poner el pescado en la carretilla o la tabla |
 | `click` (2) | `click_001`, `click_002` (Interface Sounds): dos tics cortos parecidos | Botones |
-| `done` (2) | `confirmation_003`, `confirmation_002` (Interface Sounds) | Listo (pescado, arreglo, limpieza, minijuego) |
+| `done` (4) | `confirmation_001` a `confirmation_004` (Interface Sounds) | Listo (pescado, arreglo, limpieza, minijuego, caja empacada) |
+| `machine` (7) | `switch_001` a `switch_007` (Interface Sounds) | Acierto en la máquina de la finca (Fase 21) |
 | `fine` | `error_006` (Interface Sounds) | Multa |
 | `fanfare` (2) | `jingles_steel_2` (escalera que sube) y `jingles_steel_15` (Music Jingles, tambor metálico) | Misiones, logros, zonas nuevas, primera venta |
 | `day_start` | `jingles_steel_8` (dos notas que suben) | Empieza el día |

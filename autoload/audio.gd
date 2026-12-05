@@ -251,11 +251,11 @@ func play(sound: String, volume_db := 0.0, pitch_jitter := 0.06, min_interval :=
 	player.play()
 
 
-## Rutas de las variaciones de un efecto (sonido.ogg, sonido_2.ogg... hasta _6): las que existen.
+## Rutas de las variaciones de un efecto (sonido.ogg, sonido_2.ogg... hasta _8): las que existen.
 func variants_of(sound: String) -> Array:
 	if not _variants.has(sound):
 		var paths := [SFX_DIR + sound + ".ogg"]
-		for i in range(2, 7):
+		for i in range(2, 9):
 			var p := SFX_DIR + "%s_%d.ogg" % [sound, i]
 			if ResourceLoader.exists(p):
 				paths.append(p)
