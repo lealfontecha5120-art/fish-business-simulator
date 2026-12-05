@@ -167,6 +167,10 @@ var day_price_factor := 1.0
 var overnight_notes: Array[String] = []
 ## Explicaciones que ya salieron en esta partida (cada una una sola vez, la primera vez que pasa algo).
 var hints_seen: Array[String] = []
+## Fase 21 (P-73): los últimos avisos importantes (las explicaciones salen una sola vez): se releen en la pausa,
+## en "Misiones y logros". Son de la sesión (no se guardan). Cada uno: [día, hora en minutos, texto].
+const RECENT_NOTICES := 10
+var recent_notices: Array = []
 ## Explicaciones en la fila del HUD que todavía no salieron en pantalla (texto → id).
 var _hint_texts := {}
 ## Todas las explicaciones (HINT_<ID> en las traducciones).
@@ -177,6 +181,7 @@ var properties := {}
 
 
 func _ready() -> void:
+	notify_important.connect(_remember_notice)
 	_load_achievements()
 	_load_data()
 
@@ -1344,6 +1349,12 @@ func hint_once(id: String) -> bool:
 	_hint_texts[tr(key)] = id
 	notify_important.emit(tr(key))
 	return true
+
+
+func _remember_notice(text: String) -> void:
+	recent_notices.push_front([day, time_minutes, text])
+	if recent_notices.size() > RECENT_NOTICES:
+		recent_notices.resize(RECENT_NOTICES)
 
 
 ## Una explicación que se quitó de la fila sin salir en pantalla puede volver a salir (revisión 2).

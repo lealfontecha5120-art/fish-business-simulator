@@ -17,6 +17,7 @@ func run() -> void:
 	_test_symbol_fallback()
 	_test_sound_variety()
 	_test_world_text_minimum()
+	_test_recent_notices()
 
 
 ## P-32: cada pieza tiene su ganancia para sonar a −20 LUFS (la medición está en tools/audio/medir_audio.py).
@@ -161,3 +162,22 @@ func _test_world_text_minimum() -> void:
 	check(WorldText.grow(label, at.call(30.0), focal, 1.0) <= WorldText.MAX_GROW["bubble"] + 0.001, "lejísimos no pasa del tope (×1,6)")
 	label.queue_free()
 	sign.queue_free()
+
+
+## P-73: los avisos importantes (y las explicaciones, que salen una vez) se releen en "Misiones y logros".
+func _test_recent_notices() -> void:
+	print("-- Fase 21: los avisos se pueden releer")
+	var before := GameState.recent_notices.duplicate()
+	GameState.recent_notices.clear()
+	for i in 12:
+		GameState.notify_important.emit("Aviso %d" % i)
+	check(GameState.recent_notices.size() == GameState.RECENT_NOTICES and GameState.recent_notices[0][2] == "Aviso 11",
+		"se guardan los 10 últimos, el más nuevo primero")
+	var page := GoalsPage.new()
+	add_child(page)
+	page.refresh()
+	var texts := page.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	check(texts.has(tr("GOALS_NOTICES") % 10) and texts.has("Aviso 11") and not texts.has("Aviso 1"),
+		"la página de misiones y logros los muestra arriba")
+	page.queue_free()
+	GameState.recent_notices = before

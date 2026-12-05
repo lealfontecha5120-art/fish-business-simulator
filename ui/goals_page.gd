@@ -48,6 +48,12 @@ func refresh() -> void:
 		child.queue_free()
 	# Fase 13: primero las misiones del acto de ahora; en la finca, después las de Colombia (las que quedaron sin
 	# hacer ya no se cumplen: son de allá).
+	# Fase 21 (P-73): primero los últimos avisos, para releer una explicación que pasó mientras se atendía.
+	if not GameState.recent_notices.is_empty():
+		_section(tr("GOALS_NOTICES") % GameState.recent_notices.size())
+		for n: Array in GameState.recent_notices:
+			_row(tr("GOALS_NOTICE_WHEN") % [int(n[0]), int(float(n[1]) / 60.0), int(fmod(float(n[1]), 60.0))],
+				Settings.key_text(str(n[2])), Color(0.85, 0.9, 1.0))
 	var acts: Array[int] = [GameState.act]
 	if GameState.act >= 2:
 		acts.append(1)

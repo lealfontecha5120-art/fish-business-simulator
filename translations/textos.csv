@@ -700,6 +700,8 @@ SUMMARY_SHOP_INSPECTION_PASS,Inspección sanitaria: aprobada (%d/100),Health ins
 SUMMARY_SHOP_INSPECTION_FAIL,Inspección sanitaria: reprobada (%d/100),Health inspection: failed (%d/100)
 MENU_GOALS,Misiones y logros,Missions and achievements
 GOALS_TITLE,Misiones y logros,Missions and achievements
+GOALS_NOTICES,Últimos avisos (%d): lo que el juego le explicó o le avisó,Recent messages (%d): what the game explained or told you
+GOALS_NOTICE_WHEN,Día %d · %d:%02d,Day %d · %d:%02d
 GOALS_MISSIONS,Misiones (%d de %d): cada una da un premio en dinero,Missions (%d of %d): each one gives a cash reward
 GOALS_ACHIEVEMENTS,"Logros (%d de %d): se guardan en esta computadora, aunque empiece otra partida","Achievements (%d of %d): saved on this computer, even if you start a new game"
 GOALS_REWARD,Premio: %s,Reward: %s
