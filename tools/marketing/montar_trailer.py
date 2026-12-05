@@ -50,7 +50,8 @@ GAME_DB = -2.0
 # toma de la calle desde lejos va tercera y corta (en Steam el tráiler arranca sin sonido y se juzga en esos segundos).
 SHOTS = [
     ("tabla", 4.0, 0.4, [("Escame y corte cada pedido", "Scale and cut every order")]),
-    ("venta", 4.6, 0.1, [("Venda, regatee… o dé la ñapa", "Sell, haggle… or throw in a ñapa")]),
+    # 3,6 s (Fase 23): con 4,6 el aviso de la misión cumplida salía encima del texto mientras se iba.
+    ("venta", 3.6, 0.1, [("Venda, regatee… o dé la ñapa", "Sell, haggle… or throw in a ñapa")]),
     ("barrio", 2.0, 2.6, [("Su carretilla en Bucaramanga, Colombia", "Your cart in Bucaramanga, Colombia")]),
     ("plaza", 3.0, 0.5, [("Gane fama en la plaza de mercado", "Make a name at the market hall")]),
     ("renovacion", 2.6, 0.5, [("Arregle un local abandonado", "Fix up an abandoned shop")]),

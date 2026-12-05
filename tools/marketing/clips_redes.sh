@@ -4,12 +4,14 @@
 # imagen sobre la misma toma desenfocada, con el logo abajo), cada uno de 3 MB o menos. Sin textos que traducir (el
 # texto va en la publicación): cierran con el logo. Llevan los sonidos del juego con la cumbia debajo.
 # Las tomas con interfaz salen en inglés (CLIPS_IDIOMA=es para el español).
-# Uso: tools/marketing/clips_redes.sh   (con TRAILER_OUT=<carpeta> si las tomas no están en builds/trailer)
+# Uso: tools/marketing/clips_redes.sh [clip ...]   (sin nombres: los 10; con TRAILER_OUT=<carpeta> si las tomas no
+# están en builds/trailer y con CLIPS_DESTINO=<carpeta> para dejarlos en otra carpeta: así los usa gifs_tienda.sh)
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 TOMAS=${TRAILER_OUT:-builds/trailer}/tomas
 LANG_UI=${CLIPS_IDIOMA:-en}
-DEST=marketing/paquete_steam/borradores/clips
+DEST=${CLIPS_DESTINO:-marketing/paquete_steam/borradores/clips}
+ONLY=("$@")
 LOGO=marketing/steam/logo_ancho.png
 LOGO_ALTO=marketing/steam/logo_alto.png
 FONT=assets/fonts/Baloo2[wght].ttf
@@ -30,6 +32,10 @@ take() {
 # clip <nombre> <texto de la tarjeta o ""> <toma:desde:segundos> ...
 clip() {
   local name=$1 card_text=$2
+  # Con nombres en la línea de comandos, solo esos.
+  if [ ${#ONLY[@]} -gt 0 ] && [[ " ${ONLY[*]} " != *" $name "* ]]; then
+    return 0
+  fi
   shift 2
   local n=0 inputs=() durs=()
   for seg in "$@"; do

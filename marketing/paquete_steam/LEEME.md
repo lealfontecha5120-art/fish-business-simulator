@@ -9,7 +9,7 @@ publicado ni enviado**: lo publica el dueño. Empiece por `GUIA_PASO_A_PASO.md`.
 | `imagenes/` | Cápsulas de la tienda y de la biblioteca, fondo, ícono de la comunidad e imágenes del anuncio |
 | `capturas/es/`, `capturas/en/` | Las capturas en orden, con la interfaz en cada idioma |
 | `trailer/` | El tráiler en MP4 (español e inglés) |
-| `gifs/` | Cinco GIF cortos para la sección "Acerca de este juego" |
+| `gifs/es/`, `gifs/en/` | Cinco GIF cortos por idioma para la sección "Acerca de este juego" |
 | `builds/` | El juego y la demo exportados para Windows, comprimidos |
 | `steampipe/` | `subir_a_steam.bat` y la plantilla de SteamPipe |
 | `next_fest/RESPUESTAS.md` | Las respuestas para inscribir la demo y su descripción |
