@@ -10,6 +10,11 @@ Lo que **no** se promete, porque no se puede mostrar o no se midió: horas exact
 cerca", "clientes con personalidad", "viva su vida", "modo foto" y los FPS de la Steam Deck (los da la Prueba de
 rendimiento cuando el dueño la corra en una).
 
+**Las animaciones** (GIF de `marketing/paquete_steam/gifs/`, Fase 20): en el texto de "Acerca de este juego" van
+como `[img]{STEAM_APP_IMAGE}/extras/<archivo>[/img]`. Ese es el texto que Steam escribe solo al subir la imagen con el
+botón del editor; si al copiar el bloque Steam no las muestra, súbalas con ese botón y deje cada una en el lugar
+marcado.
+
 ## Datos básicos
 
 | Campo | Valor |
@@ -42,7 +47,7 @@ Venda pescado con una carretilla en Bucaramanga: escame y corte cada pedido, reg
 
 English (255 characters):
 ```
-Sell fish from a street cart in Bucaramanga, Colombia: scale and cut every order, haggle, throw in a ñapa (a little extra) and fix up your own fish shop. Then cross the ocean and turn an old fish plant in Norway into the country's biggest seafood company.
+Sell fish from a street cart in Bucaramanga, Colombia: scale and cut every order, haggle, throw in a ñapa (a little something extra) and fix up your own fish shop. Then cross the ocean and turn an old fish plant in Norway into the country's biggest seafood company.
 ```
 
 ## Acerca de este juego
@@ -51,12 +56,15 @@ Español:
 ```
 [h2]De la carretilla al imperio del pescado[/h2]
 Todo empieza con una carretilla, un cuchillo viejo y unos pocos dólares en el barrio La Esperanza, en Bucaramanga. Compre pescado al mayorista, póngale precio, escame, eviscere y corte en postas o filetes, y atienda a vecinas, restauranteros, turistas, chefs y señoras que vienen por el pescado del sancocho. Cuide el hielo, porque con el calor el pescado se daña.
+[img]{STEAM_APP_IMAGE}/extras/tabla.gif[/img]
 
 [b]Regatee como en la plaza.[/b] Algunos clientes piden rebaja: acepte, mantenga el precio o deles la ñapa, unos limones de regalo.
+[img]{STEAM_APP_IMAGE}/extras/regateo.gif[/img]
 
 [b]Gane fama y crezca.[/b] Misiones con premio le dicen qué sigue: mejores cuchillos y escamadores, un triciclo, un puesto en la plaza de mercado y la fama para vender en Girón, Floridablanca y el puerto de Noruega.
 
 [b]Arregle y construya.[/b] Compre un local abandonado y déjelo como nuevo: recoja la basura, limpie, cambie baldosas, arregle tuberías y pinte. Luego amóblelo con neveras, vitrinas y mesas en el modo construir (con deshacer) y abra su propia pescadería. Después, una segunda en la plaza.
+[img]{STEAM_APP_IMAGE}/extras/antes_despues.gif[/img]
 
 [b]Dirija su negocio.[/b] Contrate un ayudante de mostrador, un domiciliario para los pedidos por teléfono y un aseador, porque el inspector sanitario puede llegar cualquier día. Atienda pedidos de restaurantes, matrimonios e influenciadoras.
 
@@ -64,6 +72,8 @@ Todo empieza con una carretilla, un cuchillo viejo y unos pocos dólares en el b
 
 [h2]Después, un acto entero en Noruega[/h2]
 Cuando su pescadería ya marcha sola, compre una planta vieja a orillas de un fiordo y empiece de nuevo como industrial: trabaje la banda con sus propias manos, contrate operarios y pase de una línea de enlatado a ocho líneas de procesamiento, de la caballa en lata al cangrejo real. Crezca por etapas hasta tener muelle propio, una flota, jaulas de salmón y una exportadora con rutas a Japón, España y Estados Unidos. Cuando llegue a la cima, venda la empresa a sus socios y vuelva a empezar con una ventaja que se queda.
+[img]{STEAM_APP_IMAGE}/extras/planta.gif[/img]
+[img]{STEAM_APP_IMAGE}/extras/flota.gif[/img]
 
 [h2]Características[/h2]
 [list]
@@ -89,12 +99,15 @@ English:
 ```
 [h2]From Street Cart to Seafood Empire[/h2]
 It all starts with a cart, an old knife and a few dollars in the La Esperanza neighborhood of Bucaramanga, Colombia. Buy fish from the wholesaler, set your prices, scale, gut and cut steaks or fillets, and serve neighbors, restaurant owners, tourists, chefs and locals who need fish for their sancocho, Colombia's beloved stew. Keep your ice topped up, because fish spoils in the heat.
+[img]{STEAM_APP_IMAGE}/extras/tabla.gif[/img]
 
-[b]Haggle like a local.[/b] Some customers ask for a discount: accept, hold your price or throw in a [i]ñapa[/i], a little extra, like a few free limes.
+[b]Haggle like a local.[/b] Some customers ask for a discount: accept, hold your price or throw in a [i]ñapa[/i], a little something extra, like a few free limes.
+[img]{STEAM_APP_IMAGE}/extras/regateo.gif[/img]
 
 [b]Make a name for yourself.[/b] Missions with rewards tell you what's next: better knives and scalers, a tricycle, a stall at the market hall, and the reputation to sell in Girón, Floridablanca and a Norwegian harbor.
 
 [b]Fix up and build.[/b] Buy an abandoned shop and make it shine: pick up the trash, clean, replace tiles, fix the pipes and paint. Then furnish it with fridges, display cases and tables in build mode (with undo) and open your own fish shop. Later, a second one at the market hall.
+[img]{STEAM_APP_IMAGE}/extras/antes_despues.gif[/img]
 
 [b]Run your business.[/b] Hire a counter assistant, a delivery rider for phone orders and a cleaner, because the health inspector can show up any day. Take on orders from restaurants, weddings and food influencers.
 
@@ -102,6 +115,8 @@ It all starts with a cart, an old knife and a few dollars in the La Esperanza ne
 
 [h2]Then, a Whole New Act in Norway[/h2]
 Once your fish shop runs itself, buy an old fish plant on a fjord and start fresh as an industrialist: work the conveyor belt by hand, hire workers, and grow from one canning line to eight processing lines, from canned mackerel to king crab. Expand into a dockside plant, your own fishing fleet and salmon pens, and ship exports to Japan, Spain and the United States. When you reach the top, sell the company to your partners and start over with a permanent bonus.
+[img]{STEAM_APP_IMAGE}/extras/planta.gif[/img]
+[img]{STEAM_APP_IMAGE}/extras/flota.gif[/img]
 
 [h2]Features[/h2]
 [list]

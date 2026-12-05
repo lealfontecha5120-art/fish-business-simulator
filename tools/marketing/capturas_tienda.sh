@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Las 10 capturas de la tienda (P-18), con la interfaz del juego, en español y en inglés, en el orden del reseñador
-# (docs/beta/jurado/resenador_steam.md, adaptado): marketing/paquete_steam/capturas/<idioma>/NN_nombre.png. Cada una
+# (docs/beta/jurado/resenador_steam.md y la ronda 1 de la Fase 20, adaptado): marketing/paquete_steam/capturas/<idioma>/NN_nombre.png. Cada una
 # es un cuadro de una toma de tools/marketing/trailer_tomas.gd ("foto <porcentaje> <archivo>"), a 1920×1080; el idioma
 # de la interfaz sale de captura_idioma. Si un PNG pasa de 2,5 MB se guarda como JPG de alta calidad (Steam acepta los
 # dos). Uso: tools/marketing/capturas_tienda.sh [es|en ...]   (sin idiomas: los dos)
@@ -8,17 +8,20 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 LANGS=("$@")
 [ ${#LANGS[@]} -eq 0 ] && LANGS=(es en)
+# Ronda 2 del jurado: lo que más vende en las 4 primeras (Steam las muestra al pasar el ratón): la venta, la tabla,
+# el segundo acto produciendo y el modo construir; el regateo con su oferta; el antes y el después juntos; la Feria y
+# la pescadería de la plaza salen (la Feria tenía la carretilla sola; la pescadería repetía el local arreglado).
 SHOTS=(
   "01_fila_y_venta venta 40"
-  "02_feria foto_feria 0"
-  "03_local_antes foto_renovacion 0"
-  "04_local_despues foto_reformado 0"
-  "05_ocho_lineas lineas 60"
-  "06_pescaderia foto_pescaderia 0"
-  "07_modo_construir construir 70"
-  "08_plaza foto_plaza 0"
-  "09_tabla tabla 40"
-  "10_muelle_flota foto_muelle 0"
+  "02_tabla tabla 40"
+  "04_planta_noruega foto_planta 0"
+  "08_modo_construir construir 70"
+  "10_regateo venta 19"
+  "06_local_antes foto_renovacion 0"
+  "07_local_despues foto_reformado 0"
+  "09_ocho_lineas lineas 60"
+  "03_aurora_y_flota foto_aurora 0"
+  "05_plaza foto_plaza 0"
 )
 RUN=(godot)
 if [ -z "${DISPLAY:-}" ] && command -v xvfb-run >/dev/null; then
