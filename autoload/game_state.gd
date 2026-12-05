@@ -930,10 +930,29 @@ func set_weather_index(index: int) -> void:
 	weather = clampi(index, 0, WEATHER_KEYS.size() - 1) as Weather
 	forecast = weather
 
+## La plata como se escribe en el idioma del juego (Fase 21, P-20: salía "$29993180.00"): en español con punto
+## de miles y coma de centavos ($1.240, $345,50), en inglés al revés ($1,240, $345.50), y sin centavos desde los miles.
 static func format_money(amount: float) -> String:
-	if amount < -0.005:
-		return "−$%.2f" % -amount
-	return "$%.2f" % amount
+	var negative := amount < -0.005
+	var value := absf(amount)
+	var spanish := TranslationServer.get_locale().begins_with("es")
+	var text := ""
+	var cents := int(round(value * 100.0))
+	if cents >= 100000:
+		text = group_thousands(int(round(value)), "." if spanish else ",")
+	else:
+		text = "%d%s%02d" % [cents / 100, "," if spanish else ".", cents % 100]
+	return ("−$" if negative else "$") + text
+
+
+## 29993180 → "29.993.180" (o con coma).
+static func group_thousands(n: int, separator: String) -> String:
+	var digits := str(absi(n))
+	var out := ""
+	while digits.length() > 3:
+		out = separator + digits.substr(digits.length() - 3) + out
+		digits = digits.substr(0, digits.length() - 3)
+	return ("-" if n < 0 else "") + digits + out
 
 
 # --- Zonas -------------------------------------------------------------

@@ -13,6 +13,7 @@ func run() -> void:
 	_test_music_levels()
 	_test_season_music()
 	_test_single_piece_crossfades()
+	_test_money_format()
 
 
 ## P-32: cada pieza tiene su ganancia para sonar a −20 LUFS (la medición está en tools/audio/medir_audio.py).
@@ -63,3 +64,19 @@ func _test_single_piece_crossfades() -> void:
 		var s := load(Audio.MUSIC[track]) as AudioStreamOggVorbis
 		Audio.play_music_list([track])
 		check(s != null and not s.loop, "%s no da la vuelta en seco" % track)
+
+
+## P-20: la plata con separador de miles según el idioma y sin centavos desde los miles.
+func _test_money_format() -> void:
+	print("-- Fase 21: la plata se lee")
+	var locale := TranslationServer.get_locale()
+	TranslationServer.set_locale("es")
+	check(GameState.format_money(29993180.0) == "$29.993.180", "en español, $29.993.180 (antes $29993180.00)")
+	check(GameState.format_money(1240.5) == "$1.241", "en español, desde los miles sin centavos ($1.241)")
+	check(GameState.format_money(345.0) == "$345,00" and GameState.format_money(0.78) == "$0,78", "en español, $345,00 y $0,78")
+	check(GameState.format_money(-2459.0) == "−$2.459", "en español, lo que se debe: −$2.459")
+	TranslationServer.set_locale("en")
+	check(GameState.format_money(29993180.0) == "$29,993,180", "en inglés, $29,993,180")
+	check(GameState.format_money(345.5) == "$345.50" and GameState.format_money(999.99) == "$999.99", "en inglés, $345.50 y $999.99")
+	check(GameState.format_money(999.996) == "$1,000", "en inglés, lo que redondea a mil ya va sin centavos")
+	TranslationServer.set_locale(locale)

@@ -7,12 +7,15 @@ extends Node
 ## - cada tramo de más de 20 minutos sin algo nuevo (misión, logro, herramienta, zona, etapa, línea, especie);
 ## - la curva de la plata (cada 10 minutos de juego);
 ## - los errores y avisos del motor;
-## - los FPS del servidor y las llamadas de dibujo (sin pantalla no hay dibujo: se anota así).
+## - los FPS del servidor y las llamadas de dibujo (sin pantalla no hay dibujo: se anota así);
+## - cuántas veces suena el mismo efecto (el mismo archivo) en un minuto, como máximo (Fase 21, aspecto 6).
 
 const STUCK_SECONDS := 120.0
 const GAP_SECONDS := 1200.0
 const MONEY_EVERY := 600.0
 const PERF_EVERY_MSEC := 5000
+## La meta del aspecto 6: ningún efecto idéntico más de 6 veces por minuto.
+const SAME_SOUND_PER_MINUTE := 6
 
 ## Cuenta los errores y avisos del motor (lo puede llamar desde otro hilo).
 class Contador extends Logger:
@@ -56,6 +59,10 @@ var _last_novelty := 0.0
 var _last_money_sample := -MONEY_EVERY
 var _last_perf_msec := 0
 var _fps: Array[float] = []
+## Fase 21: los momentos (en tiempo de juego) en que sonó cada archivo, y lo más que sonó cada uno en un minuto.
+var _sound_times := {}
+var sound_max_per_minute := {}
+var sound_total := {}
 var _draws: Array[int] = []
 var _counter := Contador.new()
 var _seen := {}
@@ -68,6 +75,7 @@ func _ready() -> void:
 	name = "RegistroPerfil"
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	OS.add_logger(_counter)
+	Audio.sound_played.connect(_on_sound)
 	_money = GameState.money
 	GameState.goal_completed.connect(func(g: GoalData, is_achievement: bool) -> void:
 		novelty(("Logro: " if is_achievement else "Misión: ") + tr(g.title_key)))
@@ -76,6 +84,25 @@ func _ready() -> void:
 	GameState.notify_important.connect(func(text: String) -> void:
 		if notices.size() < 40:
 			notices.append("%s  %s" % [clock(t), text.replace("\n", " / ")]))
+
+
+func _on_sound(sound_path: String) -> void:
+	var times: Array = _sound_times.get(sound_path, [])
+	times.append(t)
+	while not times.is_empty() and t - float(times[0]) > 60.0:
+		times.pop_front()
+	_sound_times[sound_path] = times
+	sound_total[sound_path] = int(sound_total.get(sound_path, 0)) + 1
+	sound_max_per_minute[sound_path] = maxi(int(sound_max_per_minute.get(sound_path, 0)), times.size())
+
+
+## Los efectos que más se repiten en un minuto (archivo y veces), de más a menos.
+func sounds_by_repetition() -> Array:
+	var rows: Array = []
+	for p: String in sound_max_per_minute:
+		rows.append([p.get_file().get_basename(), int(sound_max_per_minute[p]), int(sound_total[p])])
+	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[1] > b[1])
+	return rows
 
 
 func _exit_tree() -> void:
@@ -233,7 +260,17 @@ func write(extra: PackedStringArray = PackedStringArray()) -> void:
 		lines.append("- FPS del servidor: %.0f de promedio (sin pantalla: no hay llamadas de dibujo que medir)." % fps_avg)
 	else:
 		lines.append("- FPS del servidor: %.0f de promedio · llamadas de dibujo: %d de promedio, %d como máximo." % [fps_avg, draw_sum / maxi(_draws.size(), 1), draw_max])
+	var sounds := sounds_by_repetition()
+	var over := sounds.filter(func(r: Array) -> bool: return r[1] > SAME_SOUND_PER_MINUTE)
+	lines.append("- Efectos que suenan iguales (el mismo archivo) más de %d veces en un minuto: %d%s." % [SAME_SOUND_PER_MINUTE,
+		over.size(), "" if over.is_empty() else " (" + ", ".join(over.map(func(r: Array) -> String: return "%s %d" % [r[0], r[1]])) + ")"])
 	lines.append_array(extra)
+	lines.append("")
+	lines.append("## Efectos: lo más que suena el mismo archivo en un minuto")
+	lines.append("| Archivo | Veces en un minuto (máximo) | Veces en total |")
+	lines.append("|---|---|---|")
+	for r: Array in sounds.slice(0, 15):
+		lines.append("| %s | %d | %d |" % r)
 	lines.append("")
 	lines.append("## Atascos (más de 2 minutos sin avanzar)")
 	if stuck.is_empty():

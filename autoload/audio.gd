@@ -20,6 +20,9 @@ const CAPTIONS := {
 
 ## Un sonido con subtítulo sonó y los subtítulos están encendidos (el HUD lo muestra abajo).
 signal captioned(text: String)
+## Sonó un efecto: la ruta del archivo (la variación elegida). Fase 21: el registro de los jugadores sintéticos
+## cuenta cuántas veces suena el mismo archivo por minuto (meta: 6 o menos).
+signal sound_played(path: String)
 const MUSIC := {
 	"cumbia": "res://audio/music/cumbia.ogg", "cumbia_b": "res://audio/music/cumbia_b.ogg",
 	"plaza": "res://audio/music/plaza.ogg", "colonial": "res://audio/music/colonial.ogg",
@@ -220,6 +223,7 @@ func play(sound: String, volume_db := 0.0, pitch_jitter := 0.06, min_interval :=
 	if stream == null:
 		return
 	last_path = path
+	sound_played.emit(path)
 	played.append(sound)
 	if played.size() > 50:
 		played.remove_at(0)

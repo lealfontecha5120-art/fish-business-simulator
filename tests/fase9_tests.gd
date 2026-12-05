@@ -1511,7 +1511,7 @@ func _test_save_slots() -> void:
 	for r in rows:
 		texts.append(((r as Node).get_child(0) as Label).text)
 	check(rows.size() == SaveGame.SLOTS and texts[0].contains("7") and texts[1] == tr("SLOT_EMPTY") % 2
-		and texts[2].contains("21") and texts[2].contains("$345.00"), "la lista muestra el día, el dinero y las vacías")
+		and texts[2].contains("21") and texts[2].contains(GameState.format_money(345.0)), "la lista muestra el día, el dinero y las vacías")
 	var load_buttons: Array = rows.map(func(r: Node) -> Button: return (r as Node).get_child(1) as Button)
 	check(not (load_buttons[0] as Button).disabled and (load_buttons[1] as Button).disabled, "una ranura vacía no se puede cargar")
 	# Borrar con confirmación
