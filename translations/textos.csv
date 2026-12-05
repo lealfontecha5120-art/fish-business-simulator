@@ -1,5 +1,5 @@
 keys,es,en
-MENU_SUBTITLE,De la carretilla al imperio,From the street cart to an empire
+MENU_SUBTITLE,De la carretilla al imperio,From Street Cart to Seafood Empire
 MENU_PLAY,Jugar,Play
 MENU_OPTIONS,Opciones,Options
 MENU_QUIT,Salir del juego,Quit game
@@ -16,7 +16,7 @@ OPT_QUALITY_ULTRA,Ultra,Ultra
 OPT_QUALITY_CUSTOM,Personalizada,Custom
 OPT_GFX_OPEN,Gráficos avanzados,Advanced graphics
 OPT_GFX_MORE,Más…,More…
-OPT_GFX_OPEN_HINT,"Cada parte de los gráficos por separado (sombras, oclusión, bordes, partículas...), con lo que hace y cuánto pesa.","Each part of the graphics on its own (shadows, occlusion, edges, particles...), with what it does and how much it costs."
+OPT_GFX_OPEN_HINT,"Cada parte de los gráficos por separado (sombras, oclusión, bordes, partículas...), con lo que hace y cuánto pesa.","Each part of the graphics on its own (shadows, occlusion, edges, particles…), with what it does and how much it costs."
 OPT_GFX_TITLE,Gráficos avanzados,Advanced graphics
 OPT_GFX_QUALITY_NOW,"Calidad: %s. Al cambiar una parte queda en Personalizada; elegir otra calidad en Opciones vuelve a ponerlas todas.","Quality: %s. Changing any part switches to Custom; choosing another quality in Options resets them all."
 OPT_GFX_SHADOWS,Sombras del sol,Sun shadows
@@ -61,13 +61,13 @@ OPT_VSYNC,Sincronización vertical (VSync),Vertical sync (VSync)
 OPT_FPS_LIMIT,Límite de FPS,FPS limit
 OPT_UNLIMITED,Sin límite,Unlimited
 OPT_RENDER_SCALE,Escala de resolución 3D,3D resolution scale
-OPT_UPSCALER,"Al bajar la escala, usar","When lowering the scale, use"
+OPT_UPSCALER,"Al bajar la escala, usar",Upscaler (below 100%)
 OPT_UPSCALER_BILINEAR,Básico,Basic
 OPT_UPSCALER_FSR1,AMD FSR 1 (rápido),AMD FSR 1 (fast)
 OPT_UPSCALER_FSR2,AMD FSR 2 (mejor calidad),AMD FSR 2 (best quality)
 OPT_UPSCALER_HINT,Solo funciona con la escala de resolución 3D por debajo de 100 % (y no con el renderizador de respaldo). FSR 1 es rápido; FSR 2 se ve mejor pero es más pesado.,Only works with the 3D resolution scale below 100% (and not with the fallback renderer). FSR 1 is fast; FSR 2 looks better but is heavier.
-OPT_QUALITY_HINT,De Baja a Ultra cambia todo junto; con «Más…» se elige cada parte por separado.,Low to Ultra change everything at once; “More…” lets you pick each part separately.
-OPT_WINDOW_MODE_HINT,Sin bordes ocupa toda la pantalla y deja cambiar de programa más rápido que la pantalla completa.,Borderless fills the screen and switches to other programs faster than fullscreen.
+OPT_QUALITY_HINT,De Baja a Ultra cambia todo junto; con «Más…» se elige cada parte por separado.,"Low to Ultra change everything at once; ""More…"" lets you pick each part separately."
+OPT_WINDOW_MODE_HINT,Sin bordes ocupa toda la pantalla y deja cambiar de programa más rápido que la pantalla completa.,Borderless fills the screen and lets you switch to other programs faster than fullscreen.
 OPT_VSYNC_HINT,Evita que la imagen se corte al girar la cámara; agrega un poco de retraso a los controles.,Stops the image from tearing when you turn the camera; adds a little input delay.
 OPT_FPS_LIMIT_HINT,"Tope de cuadros por segundo: con menos, el PC se calienta menos y gasta menos batería. En la Steam Deck, 40.","Frame rate cap: lower means less heat and battery use. On the Steam Deck, 40."
 OPT_RENDER_SCALE_HINT,Dibuja el mundo a menos resolución (la interfaz sigue nítida). Es lo que más sube los FPS.,Draws the world at a lower resolution (the interface stays sharp). It is the biggest FPS boost.
@@ -133,7 +133,7 @@ BOARD_PUT_WRONG_SPECIES,{interact}: poner en la tabla (el cliente quiere %s),{in
 BOARD_EMPTY,Tabla de cortar: ponga aquí un pescado,Cutting board: put a fish here
 BOARD_EMPTY_ORDER,Tabla vacía. Pedido: %s,Empty cutting board. Order: %s
 BOARD_HOLD_TO_WORK,{hold}: %s (%d%%)    {right_click}: retirar,{hold}: %s (%d%%)    {right_click}: remove
-BOARD_INCOMPATIBLE,Este pescado no sirve para el pedido. {interact}: tomarlo,This fish doesn't fit the order. {interact}: take it
+BOARD_INCOMPATIBLE,Este pescado no sirve para el pedido. {interact}: tomarlo,This fish doesn't match the order. {interact}: take it
 BOARD_TAKE,{interact}: tomar el pescado,{interact}: take the fish
 BOARD_ORDER,Pedido: %s,Order: %s
 BOARD_NO_ORDER,sin clientes,none yet
@@ -144,7 +144,7 @@ CUSTOMER_WRONG_ORDER,No es lo que pidió (%s),Not what they ordered (%s)
 CUSTOMER_NOT_READY,Todavía falta: %s,Still missing: %s
 CUSTOMER_HAPPY,"¡Gracias, vecino!","Thanks, neighbor!"
 CUSTOMER_OK,Gracias,Thanks
-CUSTOMER_GAVE_UP,Me cansé de esperar...,I'm tired of waiting...
+CUSTOMER_GAVE_UP,Me cansé de esperar...,I'm tired of waiting…
 CUSTOMER_TOO_EXPENSIVE,"¡Uy, qué caro!","Wow, too expensive!"
 CUSTOMER_BAD_FISH,¡Ese pescado huele mal!,That fish smells bad!
 CUSTOMER_NOTHING,No hay lo que busco,You don't have what I want
@@ -153,12 +153,12 @@ BEST_SALE_TOAST,¡Mejor venta del día! +%s,Best sale of the day! +%s
 FIRST_SALE,"¡Su primera venta! +%s. Así es el trabajo: compre, prepare y entregue. ¡Siga así!","Your first sale! +%s. That's the job: buy, prepare and deliver. Keep it up!"
 HINT_TOO_EXPENSIVE,"A ese cliente le pareció caro. Cada cliente paga distinto: si le pasa seguido, baje un poco el precio en la pizarra.","That customer thought it was too expensive. Each customer has a different limit, so if this keeps happening, lower the price a little on the price board."
 HINT_GAVE_UP,"Un cliente se cansó de esperar y se fue. Atienda en orden y, cuando no haya nadie, adelante trabajo: limpie pescado en la tabla.","A customer got tired of waiting and left. Serve customers in order and, when nobody is waiting, get ahead: clean fish on the cutting board."
-HINT_SPOILED,"Un pescado se dañó. Bótelo en la caneca: si el inspector lo encuentra, lo multa. Con hielo el pescado dura más.","A fish has spoiled. Throw it in the bin: if the inspector finds it, you get fined. Ice keeps fish fresh longer."
+HINT_SPOILED,"Un pescado se dañó. Bótelo en la caneca: si el inspector lo encuentra, lo multa. Con hielo el pescado dura más.","A fish has spoiled. Throw it in the bin, or you'll be fined if the inspector finds it. Ice keeps fish fresh longer."
 HINT_BAD_FISH,Ese pescado estaba dañado: el cliente se fue bravo y bajó su reputación. Bote en la caneca el pescado dañado.,That fish was spoiled: the customer left angry and your reputation dropped. Throw spoiled fish in the bin.
 HINT_NOTHING,"Ese cliente buscaba un pescado que usted no tiene. No es grave: cuando pueda, lleve una especie más en la carretilla y le comprarán más clientes.","That customer wanted a fish you don't have. No big deal: when you can, carry one more kind of fish in your cart and more customers will buy from you."
 HINT_TOO_EXPENSIVE_SHOP,"A ese cliente le pareció caro. Cada cliente paga distinto: si le pasa seguido, baje un poco el precio con {right_click_lc} en el teléfono.","That customer thought it was too expensive. Each customer has a different limit, so if this keeps happening, lower the price a little (use {right_click_lc} on the phone)."
 NOTICE_PRICE_TOO_HIGH,"Precio de %s: a %d clientes les pareció caro hoy (usted cobra %s/kg; el precio de la zona es %s/kg). Si lo baja, vende más.",%s price: %d customers thought it was too expensive today (you charge %s/kg; the local price is %s/kg). Lower it to sell more.
-HINT_SPOILED_SHOP,"Un pescado se dañó. Sáquelo de la vitrina o la nevera y deséchelo con {right_click_lc}: si el inspector lo encuentra, lo multa.","A fish has spoiled. Take it out of the display case or fridge and get rid of it with {right_click_lc}: if the inspector finds it, you get fined."
+HINT_SPOILED_SHOP,"Un pescado se dañó. Sáquelo de la vitrina o la nevera y deséchelo con {right_click_lc}: si el inspector lo encuentra, lo multa.","A fish has spoiled. Take it out of the display case or fridge and get rid of it with {right_click_lc}, or you'll be fined if the inspector finds it."
 HINT_BAD_FISH_SHOP,"Ese pescado estaba dañado: el cliente se fue bravo y bajó su reputación. Saque de las vitrinas el pescado dañado y deséchelo con {right_click_lc}.","That fish was spoiled: the customer left angry and your reputation dropped. Take spoiled fish out of the display cases and get rid of it with {right_click_lc}."
 HINT_NOTHING_SHOP,"Ese cliente buscaba un pescado que no tiene. Con más variedad en las vitrinas, compran más clientes: pida otras especies por el teléfono.","That customer wanted a fish you don't have. With more variety in your display cases, more customers buy: order other species on the phone."
 SALE_TIP,(¡con propina!),(with a tip!)
@@ -190,7 +190,7 @@ PRICES_REFERENCE,Precio del barrio,Neighborhood price
 PRICES_YOURS,Su precio,Your price
 PRICES_MARGIN,Ganancia,Profit
 PRICES_BOARD_TITLE,PRECIOS POR KILO,PRICES PER KILO
-SUMMARY_TITLE,Fin del día %d (%s) · %s,End of day %d (%s) · %s
+SUMMARY_TITLE,Fin del día %d (%s) · %s,End of Day %d (%s) · %s
 SUMMARY_SALES,Ventas: %s,Sales: %s
 SUMMARY_TIPS,Propinas: %s,Tips: %s
 SUMMARY_FISH_COST,Pescado comprado: −%s,Fish bought: −%s
@@ -202,7 +202,7 @@ SUMMARY_SERVED,Clientes atendidos: %d (%.1f kg vendidos),Customers served: %d (%
 SUMMARY_LOST,Clientes que se cansaron de esperar: %d,Customers who got tired of waiting: %d
 SUMMARY_EXPENSIVE,Les pareció caro: %d,Thought prices were too high: %d
 SUMMARY_BAD_FISH,Pescado dañado rechazado: %d,Spoiled fish rejected: %d
-SUMMARY_REPUTATION,Reputación: %.1f → %.1f de 5,Reputation: %.1f → %.1f of 5
+SUMMARY_REPUTATION,Reputación: %.1f → %.1f de 5,Reputation: %.1f → %.1f out of 5
 SUMMARY_NEXT_DAY,Dormir y empezar el día siguiente,Sleep and start the next day
 HUD_DAY,Día,Day
 HUD_REPUTATION,Reputación,Reputation
@@ -230,10 +230,10 @@ CTYPE_REGATEADOR,Regateador,Haggler
 CTYPE_TURISTA,Turista,Tourist
 CTYPE_RESTAURANTERO,Restaurantero,Restaurant owner
 CTYPE_EXIGENTE,Cliente exigente,Picky customer
-CTYPE_SANCOCHO,Señora del sancocho,Fish stew cook
+CTYPE_SANCOCHO,Señora del sancocho,Sancocho cook
 CTYPE_CHEF,Chef de restaurante,Restaurant chef
 CTYPE_SEMANAL,Mercado de la semana,Weekly shopper
-CUSTOMER_GRUMBLE,Bueno... está bien,Well... fine
+CUSTOMER_GRUMBLE,Bueno... está bien,Well… fine
 CUSTOMER_HAGGLE_NO,"Entonces no, gracias","No deal, then"
 CUSTOMER_WANTS_FRESHER,Lo quiere más fresco (solo acepta pescado fresco),Wants it fresher (only accepts fresh fish)
 DAY_MON,Lunes,Monday
@@ -247,7 +247,7 @@ WEATHER_SUNNY,Soleado,Sunny
 WEATHER_CLOUDY,Nublado,Cloudy
 WEATHER_RAIN,Lluvia,Rain
 EVENT_INSPECTOR,¡Viene el inspector sanitario! Bote el pescado dañado,The health inspector is coming! Throw away spoiled fish
-EVENT_THIEF,Alguien sospechoso ronda la carretilla...,Someone suspicious is near the cart...
+EVENT_THIEF,Alguien sospechoso ronda la carretilla...,Someone suspicious is near the cart…
 EVENT_TOURIST_BUS,¡Llegó un bus de turistas!,A tourist bus has arrived!
 GOAL_CATCH_THIEF,"¡Un ladrón se lleva su pescado! Alcáncelo, mírelo y pulse {interact}","A thief is running off with your fish! Catch up, look at him and press {interact}"
 GOAL_HAGGLE,"Un cliente pide descuento: {interact} acepta, {right_click_lc} mantiene el precio","A customer wants a discount: {interact} accepts, {right_click_lc} keeps the price"
@@ -261,7 +261,7 @@ INSPECTION_WARN_ICE,El inspector advierte: el pescado necesita hielo,The inspect
 INSPECTION_FAIL_SHORT,¡Multa!,Fined!
 INSPECTION_PASS_SHORT,¡Todo en orden!,All good!
 INSPECTION_WARN_ICE_SHORT,Ponga hielo,Add ice
-INSPECTOR_CHECKING,Inspección sanitaria...,Health inspection...
+INSPECTOR_CHECKING,Inspección sanitaria...,Health inspection…
 INSPECTOR_NAME,Inspector sanitario,Health inspector
 NEWS_DEAL,Oferta en el mayorista: %s −%d%%,Wholesaler deal: %s −%d%%
 NEWS_SHORTAGE,Escasez de %s: +%d%% en el mayorista,%s shortage: +%d%% at the wholesaler
@@ -280,7 +280,7 @@ SUMMARY_FINES,Multas: −%s,Fines: −%s
 SUMMARY_FRIDAY_TIP,Es viernes: la gente compra más pescado. ¡Lleve suficiente!,It's Friday: people buy more fish. Bring enough!
 SUMMARY_HAGGLES,Descuentos dados al regatear: %d,Discounts given when haggling: %d
 SUMMARY_NO_NEWS,Sin noticias del mayorista,No news from the wholesaler
-SUMMARY_PLAN,Planear mañana,Plan tomorrow
+SUMMARY_PLAN,Planear mañana,Plan for tomorrow
 SUMMARY_STOLEN,Pescado robado: %d,Fish stolen: %d
 SUMMARY_TOMORROW,Mañana: %s · %s,Tomorrow: %s · %s
 SUMMARY_WEATHER_TIP_SUNNY,Hará calor: el pescado se daña y el hielo se derrite más rápido,It will be hot: fish spoils and ice melts faster
@@ -296,7 +296,7 @@ ZONE_BARRIO_DESC,"Calle tranquila. Vecinas fieles, precios populares.","Quiet st
 ZONE_PLAZA,Plaza de mercado,Market hall
 ZONE_PLAZA_DESC,"Mucha gente, mucho regateo, restauranteros y turistas.","Busy, lots of haggling, restaurant owners and tourists."
 ZONE_DAILY_COST,Costo diario: %s,Daily cost: %s
-ZONE_NEEDS_REPUTATION,Necesita reputación %.1f,Needs reputation %.1f
+ZONE_NEEDS_REPUTATION,Necesita reputación %.1f,Requires %.1f reputation
 ZONE_SELECTED,✓ Elegida,✓ Selected
 ZONE_UNLOCK,Comprar permiso %s,Buy permit %s
 ZONE_UNLOCKED_MSG,¡Ya puede vender en %s!,New zone unlocked: %s!
@@ -323,7 +323,7 @@ GOAL_NEXT_ZONE,Próxima meta: permiso para %s (%s),Next goal: %s permit (%s)
 GOAL_NEXT_ZONE_REP,Próxima meta: llegar a reputación %.1f para vender en %s,Next goal: reach %.1f reputation to unlock %s
 GOAL_NEXT_NONE,¡Tiene todas las mejoras disponibles!,You've bought every upgrade!
 MENU_CONTINUE,Continuar,Continue
-MENU_CONTINUE_DAY,Continuar (día %d),Continue (day %d)
+MENU_CONTINUE_DAY,Continuar (día %d),Continue (Day %d)
 MENU_NEW_GAME,Nueva partida,New game
 MENU_CONFIRM_NEW,¿Empezar una partida nueva? Se borrará la partida guardada.,Start a new game? Your save will be deleted.
 MENU_CONFIRM_YES,"Sí, empezar de nuevo","Yes, start over"
@@ -337,7 +337,7 @@ SHOP_HINT,{interact}: herramientas y mejoras,{interact}: tools and upgrades
 SHOP_TITLE,Ferretería: herramientas y mejoras,Hardware store: tools and upgrades
 SHOP_SUBTITLE,Mejores herramientas = atender más rápido = más clientes y más dinero,Better tools = faster service = more customers and more money
 SHOP_CATEGORY,Categoría,Category
-SHOP_CURRENT,Tiene,You have
+SHOP_CURRENT,Tiene,Current
 SHOP_NEXT,Siguiente mejora,Next upgrade
 SHOP_PRICE,Precio,Price
 SHOP_BUY,Comprar,Buy
@@ -346,7 +346,7 @@ SHOP_INFO,Dinero: %s    Reputación: %.1f / 5,Money: %s    Reputation: %.1f / 5
 SHOP_BOUGHT,¡Compró: %s!,Bought: %s!
 STALL_SIGN,PESCADERÍA,FISH STALL
 SUMMARY_AUTOSAVE,El día ya quedó guardado (la partida se guarda sola al terminar cada día),Progress saved (the game autosaves at the end of each day)
-SUMMARY_AUTOSAVE_RETRY,No se pudo guardar el día: se intentará otra vez al empezar mañana,Today could not be saved: the game will try again when tomorrow starts
+SUMMARY_AUTOSAVE_RETRY,No se pudo guardar el día: se intentará otra vez al empezar mañana,Couldn't save today's progress: the game will try again when tomorrow starts
 SUMMARY_NAPAS,Ñapas dadas: %d,Ñapas given: %d
 TOOLCAT_KNIFE,Cuchillo,Knife
 TOOLCAT_SCALER,Escamador,Scaler
@@ -373,8 +373,8 @@ TOOL_UNIFORM_3,Uniforme completo,Full uniform
 TOOL_VEHICLE_1,Carretilla,Hand cart
 TOOL_VEHICLE_2,Triciclo con toldo,Tricycle with awning
 TOOL_VEHICLE_3,Puesto fijo en la plaza,Fixed stall at the market hall
-TOOL_MAX_LEVEL,Ya tiene el mejor nivel,You already have the best level
-TOOL_NEEDS_REPUTATION,Necesita reputación %.1f,Needs reputation %.1f
+TOOL_MAX_LEVEL,Ya tiene el mejor nivel,Already at max level
+TOOL_NEEDS_REPUTATION,Necesita reputación %.1f,Requires %.1f reputation
 TOOL_NEEDS_ZONE,Necesita el permiso de %s,Requires the %s permit
 TOOL_NEEDS_REPUTATION_SHORT,Rep. %.1f,Rep. %.1f
 TOOL_NEEDS_ZONE_SHORT,Sin permiso,No permit
@@ -402,11 +402,11 @@ LOCAL_ESPERANZA,Local abandonado de La Esperanza,Abandoned shop in La Esperanza
 LOCAL_ESPERANZA_DESC,"Un viejo local con basura, manchas, vidrios rotos, una fuga y la luz dañada. Barato, pero hay que arreglarlo.","An old shop with trash, stains, broken windows, a leak and faulty wiring. Cheap, but it needs fixing."
 LOCAL_HOW_TO,"Cómo funciona: cómprelo, luego en el resumen del día elija 'Renovar'. Ese día no vende pescado: trabaja dentro del local.","How it works: buy it, then choose ""Renovate"" in the end-of-day summary. That day you don't sell fish: you work inside the shop."
 LOCAL_MATERIALS,Materiales aproximados: %s,Approximate materials: %s
-LOCAL_NEEDS_REPUTATION,Necesita reputación %.1f para comprarlo,Needs reputation %.1f to buy it
+LOCAL_NEEDS_REPUTATION,Necesita reputación %.1f para comprarlo,Requires %.1f reputation to buy
 LOCAL_OWNED_PROGRESS,Es suyo · renovación %d%%,Yours · renovation %d%%
 LOCAL_PRICE,Precio: %s,Price: %s
 LOCAL_YOUR_MONEY,Su dinero: %s,Your money: %s
-LOCAL_REQUIRES,Requisito: reputación %.1f,Requirement: reputation %.1f
+LOCAL_REQUIRES,Requisito: reputación %.1f,Requires %.1f reputation
 LOCAL_SIGN_FOR_SALE,SE VENDE · %s,FOR SALE · %s
 LOCAL_SIGN_OWNED,SU LOCAL · %d%%,YOUR SHOP · %d%%
 LOCAL_SIGN_SOLD,VENDIDO,SOLD
@@ -454,7 +454,7 @@ RENO_TASK_PIPE,Arreglar la tubería,Fix the pipe
 RENO_TASK_ELECTRIC,Arreglar la electricidad,Fix the wiring
 RENO_TASK_PAINT,Pintar las paredes,Paint the walls
 RENO_TASK_DONE,¡Tarea terminada: %s! +%s,Task done: %s! +%s
-SUMMARY_LOCAL_DONE,Listo ✓ — elija 'Amoblar' para usar el modo construir,Ready ✓ — choose 'Furnish' to use build mode
+SUMMARY_LOCAL_DONE,Listo ✓ — elija 'Amoblar' para usar el modo construir,"Ready ✓ — choose ""Furnish"" to use build mode"
 SUMMARY_LOCAL_PROGRESS,Renovación: %d%%,Renovation: %d%%
 SUMMARY_RENOVATE,Renovar,Renovate
 SUMMARY_RENO_MATERIALS,Materiales: −%s,Materials: −%s
@@ -479,7 +479,7 @@ BUILD_CANT_PLACE,No cabe ahí,It doesn't fit there
 BUILD_DECOR,+%d de atractivo,+%d attractiveness
 BUILD_FLOOR_DONE,Piso nuevo: %s (%s),New floor: %s (%s)
 BUILD_FLOOR_SAME,El local ya tiene ese piso,The shop already has that floor
-BUILD_NEEDS_REPUTATION,Necesita reputación %.1f,Needs reputation %.1f
+BUILD_NEEDS_REPUTATION,Necesita reputación %.1f,Requires %.1f reputation
 BUILD_NOT_YET,El modo construir se abre cuando el local está renovado y es suyo,Build mode opens when the shop is renovated and yours
 BUILD_PER_M2,/m²,/m²
 BUILD_SIZE,%.1f × %.1f m,%.1f × %.1f m
@@ -520,9 +520,9 @@ FURN_DOOR,Puerta interior,Interior door
 FURN_FLOOR_WHITE,Baldosa blanca,White tile
 FURN_FLOOR_BLUE,Cerámica azul,Blue ceramic
 FURN_FLOOR_TERRACOTTA,Baldosa terracota,Terracotta tile
-FURN_FLOOR_EPOXY,Piso epóxico gris,Grey epoxy floor
+FURN_FLOOR_EPOXY,Piso epóxico gris,Gray epoxy floor
 GOAL_BUILD,Pulse {build_mode} para amoblar su pescadería. Falta: %s,Press {build_mode} to furnish your fish shop. Missing: %s
-GOAL_SHOP_READY,"¡Su pescadería está lista! Al dormir, elija 'Abrir' para recibir clientes","Your fish shop is ready! When you sleep, choose 'Open' to receive customers"
+GOAL_SHOP_READY,"¡Su pescadería está lista! Al dormir, elija 'Abrir' para recibir clientes","Your fish shop is ready! When you sleep, choose ""Open"" to receive customers"
 LOCAL_NEEDS_ZONE,Necesita el permiso de la zona,Needs the zone permit
 LOCAL_PLAZA,Local en la plaza de mercado,Shop at the market hall
 LOCAL_PLAZA_DESC,"Un local limpio y listo para amoblar, frente al pasillo principal de la plaza.","A clean shop ready to furnish, facing the market hall's main aisle."
@@ -533,7 +533,7 @@ MAP_AREA_GIRON,Girón (casco colonial),Girón (old town)
 MAP_AREA_FLORIDA,Floridablanca,Floridablanca
 MAP_AREA_NORWAY,Noruega,Norway
 MAP_LOCKED,Próximamente,Coming soon
-MAP_BOUGHT,¡Es suyo! En 'Planear mañana' elija trabajar en él,It's yours! In 'Plan tomorrow' choose to work there
+MAP_BOUGHT,¡Es suyo! En 'Planear mañana' elija trabajar en él,"It's yours! In ""Plan for tomorrow"", choose to work there"
 MAP_CONDITION_ABANDONED,abandonado (hay que renovarlo),abandoned (needs renovation)
 MAP_CONDITION_READY,listo para amoblar,ready to furnish
 MAP_CUSTOMERS,Clientes estimados: %.0f por hora,Estimated customers: %.0f per hour
@@ -541,12 +541,12 @@ MAP_REQUIRES_PERMIT,Requiere el permiso de %s,Requires the %s permit
 MAP_SHOP_NOT_READY,Pescadería: todavía faltan muebles,Fish shop: still missing furniture
 MAP_SHOP_READY,Pescadería: ¡lista para abrir!,Fish shop: ready to open!
 MAP_SIZE,Tamaño: %.0f m²,Size: %.0f m²
-MAP_STATE,"Estado: %s, %s","State: %s, %s"
+MAP_STATE,"Estado: %s, %s","Status: %s, %s"
 MAP_STATUS_FOR_SALE,en venta,for sale
 MAP_STATUS_OWNED,es suyo,yours
 MAP_STATUS_SOLD,vendido,sold
 MAP_ZONE,Zona: %s,Zone: %s
-SUMMARY_OPEN_MAP,Ver mapa de la ciudad ({tablet}),See city map ({tablet})
+SUMMARY_OPEN_MAP,Ver mapa de la ciudad ({tablet}),Open city map ({tablet})
 SUMMARY_FURNISH,Amoblar,Furnish
 BUILD_COMFORT,+%d de comodidad,+%d comfort
 BUILD_REST,cama: descanso completo,bed: full rest
@@ -596,7 +596,7 @@ HOWTO_CONTROLS,"{move_forward}/{move_left}/{move_back}/{move_right}: moverse · 
 Modo foto: F10 oculta la interfaz y F12 guarda una captura (en la carpeta ""capturas"" del juego). Con mando: stick izquierdo para moverse, derecho para mirar, X interactuar, A saltar, B ñapa, Y cámara, {pad_back} mapa, {pad_start} pausa y cruceta arriba para construir. En los menús: A aceptar y B volver.","{move_forward}/{move_left}/{move_back}/{move_right}: move · {sprint}: run · {jump}: jump · Mouse: look · {toggle_camera}: first or third person
 {interact} or click: grab, use, hand over · Hold click: work (scale, clean, paint) · {throw}: throw or say no · {offer_extra}: ñapa or change color
 {tablet}: city map · {build_mode}: build mode (in your shop or home) · Esc: pause · {toggle_help}: help · F3: FPS · F8: report a bug
-Photo mode: F10 hides the interface and F12 saves a screenshot (in the game's ""capturas"" folder). With a gamepad: left stick to move, right stick to look, X interact, A jump, B ñapa, Y camera, {pad_back} map, {pad_start} pause and D-pad up to build. In menus: A to accept and B to go back."
+Photo mode: F10 hides the interface and F12 saves a screenshot (in the game's ""capturas"" folder). With a controller: left stick to move, right stick to look, X interact, A jump, B ñapa, Y camera, {pad_back} map, {pad_start} pause and D-pad up to build. In menus: A to accept and B to go back."
 HOWTO_STREET_TITLE,Vender en la calle,Selling on the street
 HOWTO_STREET,"Cada día va de 6:00 a 14:00 (unos 10 minutos). Compre pescado y hielo al mayorista; el hielo mantiene el pescado fresco. Fije sus precios en la pizarra. Bote el pescado dañado en la caneca: si el inspector lo encuentra, lo multa.","Each day runs from 6:00 to 14:00 (about 10 minutes). Buy fish and ice from the wholesaler; ice keeps fish fresh. Set your prices on the price board. Throw spoiled fish in the bin: if the inspector finds it, you get fined."
 HOWTO_CUSTOMERS_TITLE,Atender clientes,Serving customers
@@ -604,12 +604,12 @@ HOWTO_CUSTOMERS,"El globo de cada cliente dice qué quiere (especie y preparaci�
 HOWTO_GROWTH_TITLE,Crecer,Growing
 HOWTO_GROWTH,"La reputación trae más clientes. En la ferretería compre mejores cuchillos, escamadores, balanza, nevera, uniforme y vehículo (triciclo, puesto fijo). Con reputación y dinero desbloquee la plaza de mercado. Al dormir, elija dónde trabajar mañana; la partida se guarda sola.","Reputation brings more customers. At the hardware store, buy better knives, scalers, scales, coolers, uniforms and vehicles (a tricycle, then a fixed stall). With enough reputation and money, you can unlock the market hall. When you sleep, choose where to work tomorrow; the game saves automatically."
 HOWTO_LOCAL_TITLE,Su local,Your shop
-HOWTO_LOCAL,"Compre un local en el mapa ({tablet}) o en el letrero SE VENDE. Si está abandonado, elija 'Renovar': recoja basura, limpie, cambie baldosas y vidrios, arregle tubería y electricidad, y pinte. Al terminar puede quedárselo o venderlo.","Buy a shop on the map ({tablet}) or at the FOR SALE sign. If it's abandoned, choose 'Renovate': pick up trash, clean, replace tiles and glass, fix pipes and wiring, and paint. When finished you can keep it or sell it."
+HOWTO_LOCAL,"Compre un local en el mapa ({tablet}) o en el letrero SE VENDE. Si está abandonado, elija 'Renovar': recoja basura, limpie, cambie baldosas y vidrios, arregle tubería y electricidad, y pinte. Al terminar puede quedárselo o venderlo.","Buy a shop on the map ({tablet}) or at the FOR SALE sign. If it's abandoned, choose ""Renovate"": pick up trash, clean, replace tiles and glass, fix pipes and wiring, and paint. When finished you can keep it or sell it."
 HOWTO_BUILD_TITLE,Modo construir,Build mode
 HOWTO_BUILD,"En su local o casa pulse {build_mode}. Elija un mueble abajo; verde = cabe, rojo = no cabe. Clic coloca, R rota, clic sobre un mueble lo mueve, X lo vende. Para abrir la pescadería necesita nevera, vitrina, mesa de preparación, caja y lavaplatos.","In your shop or home press {build_mode}. Pick an item below; green = fits, red = doesn't. Click places, R rotates, click an item to move it, X sells it. To open the fish shop you need a fridge, a display case, a prep table, a register and a sink."
 HOWTO_BUILD_CB,"En su local o casa pulse {build_mode}. Elija un mueble abajo; azul = cabe, naranja = no cabe. Clic coloca, R rota, clic sobre un mueble lo mueve, X lo vende. Para abrir la pescadería necesita nevera, vitrina, mesa de preparación, caja y lavaplatos.","In your shop or home press {build_mode}. Pick an item below; blue = fits, orange = doesn't. Click places, R rotates, click an item to move it, X sells it. To open the fish shop you need a fridge, a display case, a prep table, a register and a sink."
 HOWTO_SHOP_TITLE,Su pescadería,Your fish shop
-HOWTO_SHOP,"Con el local listo, en el resumen del día pulse 'Abrir'. Pida pescado por el teléfono rojo: llega a las vitrinas y neveras (no necesita hielo). Para cambiar precios, {right_click_lc} en el teléfono (o use una pizarra de precios). Los clientes entran, miran las vitrinas y hacen fila en la caja. Más decoración = más clientes.","With the shop ready, press 'Open' in the end-of-day summary. Order fish with the red phone: it goes to the display cases and fridges (no ice needed). To change prices, {right_click_lc} the phone (or use a price board). Customers come in, look at the cases and queue at the register. More decoration = more customers."
+HOWTO_SHOP,"Con el local listo, en el resumen del día pulse 'Abrir'. Pida pescado por el teléfono rojo: llega a las vitrinas y neveras (no necesita hielo). Para cambiar precios, {right_click_lc} en el teléfono (o use una pizarra de precios). Los clientes entran, miran las vitrinas y hacen fila en la caja. Más decoración = más clientes.","With the shop ready, press ""Open"" in the end-of-day summary. Order fish on the red phone: it goes to the display cases and fridges (no ice needed). To change prices, use {right_click_lc} on the phone (or a price board). Customers come in, look at the cases and line up at the register. More decoration = more customers."
 HOWTO_HOME_TITLE,Su casa,Your home
 HOWTO_HOME,"Al trabajar se gasta energía; cansado (menos de 30 %) trabaja más lento. Sin casa duerme en un cuarto alquilado y despierta al 75 %. Con casa y cama propia despierta al 100 %. Decorar la casa sube el ánimo, y con buen ánimo recibe más propinas.","Working uses energy; when tired (under 30%) you work slower. Without a home you sleep in a rented room and wake at 75%. With a home and your own bed you wake at 100%. Decorating your home lifts your mood, and a good mood brings more tips."
 HUD_ENERGY_MOOD,Energía %d%% · Ánimo %d%%,Energy %d%% · Mood %d%%
@@ -642,7 +642,7 @@ WHOLESALE_SIGN_FLORIDA,DISTRIBUIDORA DEL MAR,SEA DISTRIBUTORS
 WHOLESALE_SIGN_NORWAY,"FISKEGROSSIST
 Mayorista de pescado","FISKEGROSSIST
 Fish wholesaler"
-ZONE_SIGN_GIRON,Catedral de San Juan,Saint John Cathedral
+ZONE_SIGN_GIRON,Catedral de San Juan,Catedral de San Juan
 ZONE_SIGN_FLORIDA,C. C. CAÑAVERAL,CAÑAVERAL MALL
 ZONE_SIGN_NORWAY,"FISKEHALLEN
 Lonja de pescado","FISKEHALLEN
@@ -657,7 +657,7 @@ STAFF_COL_WAGE,Sueldo,Wage
 STAFF_COL_HIRE,Contratar,Hiring cost
 STAFF_PER_DAY,%s por día,%s per day
 STAFF_HIRE,Contratar,Hire
-STAFF_FIRE,Despedir,Dismiss
+STAFF_FIRE,Despedir,Fire
 STAFF_INFO,Dinero: %s    Sueldos por día abierto: %s,Money: %s    Wages per open day: %s
 STAFF_HIRED,¡Contrató: %s!,Hired: %s!
 STAFF_FIRED,%s ya no trabaja con usted,%s no longer works for you
@@ -670,7 +670,7 @@ EMPLOYEE_COURIER_DESC,"Habilita los domicilios: llegan pedidos por teléfono, us
 EMPLOYEE_UNKNOWN,No existe,Unknown
 EMPLOYEE_ALREADY_HIRED,Ya trabaja con usted,Already hired
 EMPLOYEE_NEEDS_SHOP,Necesita una pescadería lista,Needs a ready fish shop
-EMPLOYEE_NEEDS_REPUTATION,Necesita reputación %.1f,Needs reputation %.1f
+EMPLOYEE_NEEDS_REPUTATION,Necesita reputación %.1f,Requires %.1f reputation
 BOARD_STAFF,Empleados,Staff
 GOAL_SHOP_ASSISTANT,Su ayudante está atendiendo al cliente de la caja. Atienda al siguiente o pida más pescado,Your assistant is serving the customer at the register. Serve the next one or order more fish
 SUMMARY_WAGES,Sueldos y contrataciones: −%s,Wages and hiring: −%s
@@ -682,15 +682,15 @@ DELIVERY_NO_MATCH,Ningún domicilio pide ese pescado así preparado,No delivery 
 DELIVERY_NO_ORDERS,No hay domicilios pendientes,No pending delivery orders
 DELIVERY_PUT,{interact}: poner en la canasta (%s),{interact}: put in the basket (%s)
 DELIVERY_SENT,El domiciliario salió con el pedido: +%s,The rider left with the order: +%s
-DELIVERY_EXPIRED,Se canceló un domicilio por demora: %s,A delivery was cancelled for being late: %s
+DELIVERY_EXPIRED,Se canceló un domicilio por demora: %s,A delivery was canceled for being late: %s
 DELIVERY_PROMPT,Canasta de domicilios (%d pendientes). Deje aquí el pescado preparado,Delivery basket (%d pending). Leave prepared fish here
 DELIVERY_TITLE,DOMICILIOS,DELIVERIES
 DELIVERY_NONE,Sin pedidos por ahora,No orders right now
 DELIVERY_LINE,%s · %d min,%s · %d min
 DELIVERY_RESTAURANT_TAG,[Restaurante],[Restaurant]
 GOAL_SHOP_DELIVERY,Domicilio pendiente: %s. Prepárelo y déjelo en la canasta,Pending delivery: %s. Prepare it and leave it in the basket
-SUMMARY_DELIVERIES,Domicilios entregados: %d (%s) · cancelados: %d,Deliveries completed: %d (%s) · cancelled: %d
-SHOP_MESS_CLEAN,{hold}: limpiar escamas y sangre (%d %%),{hold}: clean scales and blood (%d %%)
+SUMMARY_DELIVERIES,Domicilios entregados: %d (%s) · cancelados: %d,Deliveries completed: %d (%s) · canceled: %d
+SHOP_MESS_CLEAN,{hold}: limpiar escamas y sangre (%d %%),{hold}: clean scales and blood (%d%%)
 SHOP_INSPECTOR_ARRIVES,¡Llegó el inspector sanitario a revisar la pescadería!,The health inspector is here to check your fish shop!
 SHOP_INSPECTOR_NAME,Inspector sanitario,Health inspector
 SHOP_INSPECTOR_RESULT,Inspección: %d/100,Inspection: %d/100
@@ -712,7 +712,7 @@ ACHIEVEMENT_UNLOCKED,Logro desbloqueado: %s,Achievement unlocked: %s
 ACHIEVEMENTS_UNLOCKED_MORE,Y %d logros más. Véalos en Esc → Misiones y logros.,And %d more achievements. See them in Esc → Missions and achievements.
 SUMMARY_NEXT_MISSION,Misión: %s (%s) · premio %s,Mission: %s (%s) · reward %s
 SUMMARY_PRICE_FROM,desde %s,from %s
-SUMMARY_MISSION_NEEDS_REPUTATION,%s; pide reputación %.1f,%s; needs a %.1f reputation
+SUMMARY_MISSION_NEEDS_REPUTATION,%s; pide reputación %.1f,%s; requires %.1f reputation
 MISSION_FIRST_SALES,Primeras ventas,First sales
 MISSION_FIRST_SALES_DESC,Venda 20 pescados.,Sell 20 fish.
 MISSION_REPUTATION_3,Buena fama en el barrio,A good name in the neighborhood
@@ -755,11 +755,11 @@ MISSION_ASSISTANT,Buena atención,Great service
 MISSION_ASSISTANT_DESC,Haga que su ayudante de mostrador venda 250 pescados.,Have your counter assistant sell 250 fish.
 MISSION_DELIVERIES_MORE,Domicilios a toda hora,Deliveries around the clock
 MISSION_DELIVERIES_MORE_DESC,Entregue 100 domicilios en total.,Complete 100 deliveries in total.
-MISSION_REGULARS_1800,Clientela grande,A big clientele
+MISSION_REGULARS_1800,Clientela grande,A loyal following
 MISSION_REGULARS_1800_DESC,Atienda a 1600 clientes en total.,"Serve 1,600 customers in total."
 MISSION_TOOLS_ALL,Lo mejor de la ferretería,The best of the hardware store
 MISSION_TOOLS_ALL_DESC,Compre 14 mejoras en la ferretería en total.,Buy 14 upgrades at the hardware store in total.
-MISSION_SHOP_DAYS_40,Pescadería con historia,A shop with a history
+MISSION_SHOP_DAYS_40,Pescadería con historia,A neighborhood institution
 MISSION_SHOP_DAYS_40_DESC,Trabaje 35 días en su pescadería.,Work 35 days in your fish shop.
 MISSION_REGULARS_2400,Conocido en toda la ciudad,Known all over town
 MISSION_REGULARS_2400_DESC,Atienda a 2100 clientes en total.,"Serve 2,100 customers in total."
@@ -791,14 +791,14 @@ ACH_ALL_COLOMBIA,Todo el Área Metropolitana,The Whole Metro Area
 ACH_ALL_COLOMBIA_DESC,Consiga el permiso de Floridablanca.,Get the Floridablanca permit.
 ACH_VIKING,Vikingo,Viking
 ACH_VIKING_DESC,Llegue a Noruega.,Make it to Norway.
-ACH_TYCOON,Empresario del mar,Sea Tycoon
+ACH_TYCOON,Empresario del mar,Seafood Tycoon
 ACH_TYCOON_DESC,Tenga $10.000.,"Have $10,000."
 HOWTO_STAFF_TITLE,"Empleados, domicilios e higiene","Staff, deliveries and hygiene"
 HOWTO_STAFF,En el tablero de su pescadería pulse 'Empleados'. El ayudante atiende solo con el pescado de las vitrinas y neveras; el aseador limpia las manchas del piso; el domiciliario trae pedidos por teléfono: prepárelos y déjelos en la canasta naranja antes de que se venza el tiempo. Escamar y eviscerar ensucia el piso: limpie las manchas ({hold_lc}) antes de que llegue el inspector sanitario.,"On the task board in your fish shop, press ""Staff"". The assistant serves customers with fish from the cases and fridges; the cleaner cleans floor stains; the delivery rider takes phone orders: prepare them and leave them in the orange basket before time runs out. Scaling and gutting dirty the floor: clean the stains ({hold_lc}) before the health inspector comes."
 HOWTO_ZONES_TITLE,Zonas: de Bucaramanga a Noruega,Zones: from Bucaramanga to Norway
 HOWTO_ZONES,"Con más reputación, compre en el resumen del día el permiso de nuevas zonas: la plaza de mercado, Girón (turistas los fines de semana), Floridablanca (pagan más, pero son exigentes) y, al final, Noruega (salmón, bacalao y caballa; todo vale más). Al viajar entre Colombia y Noruega, el pescado de la carretilla se vende a mitad de precio. Las temporadas (Semana Santa, Feria de Bucaramanga y el bacalao en Noruega) se avisan en el resumen unos días antes.","With more reputation, buy permits for new zones in the end-of-day summary: the market hall, Girón (tourists on weekends), Floridablanca (they pay more but are demanding) and finally Norway (salmon, cod and mackerel; everything is worth more). When traveling between Colombia and Norway, the fish in your cart is sold at half price. Seasons (Holy Week, the Bucaramanga Fair and cod season in Norway) are announced in the summary a few days ahead."
 HOWTO_GOALS_TITLE,Misiones y logros,Missions and achievements
-HOWTO_GOALS,Esc → 'Misiones y logros'. Las misiones guían la partida y cada una da un premio en dinero; la próxima aparece en el resumen del día. Los logros se guardan en esta computadora aunque empiece otra partida. En Esc → 'Cuentas' ve la ganancia de cada día en una gráfica y la lista de ingresos y gastos.,Esc → 'Missions and achievements'. Missions guide your game and each one gives a cash reward; the next one appears in the end-of-day summary. Achievements are saved on this computer even if you start another game. In Esc → 'Ledger' you can see each day's profit in a chart and a list of income and expenses.
+HOWTO_GOALS,Esc → 'Misiones y logros'. Las misiones guían la partida y cada una da un premio en dinero; la próxima aparece en el resumen del día. Los logros se guardan en esta computadora aunque empiece otra partida. En Esc → 'Cuentas' ve la ganancia de cada día en una gráfica y la lista de ingresos y gastos.,"Esc → ""Missions and achievements"". Missions guide your game and each one gives a cash reward; the next one appears in the end-of-day summary. Achievements are saved on this computer even if you start another game. In Esc → ""Ledger"" you can see each day's profit in a chart and a list of income and expenses."
 SUMMARY_MISSION_REWARDS,Premios de misiones: %s,Mission rewards: %s
 SUMMARY_DELIVERY_REVENUE,Domicilios: %s,Deliveries: %s
 SUMMARY_LEFTOVER_SHOP,Pescado que quedó en el local: %d (en vitrinas y neveras),Fish left in the shop: %d (in cases and fridges)
@@ -808,18 +808,18 @@ OPT_VOLUME_MUSIC,Música,Music
 OPT_VOLUME_SFX,Efectos y ambiente,Effects and ambience
 OPT_UI_SCALE,Tamaño del texto y los menús,Text and menu size
 OPT_HOLD_TO_WORK,"Mantener pulsado para trabajar (si lo apaga, basta un toque)",Hold to work (turn off to use a single press)
-OPT_CONTROLS,Cambiar teclas,Change keys
-CONTROLS_TITLE,Cambiar teclas,Change keys
+OPT_CONTROLS,Cambiar teclas,Key bindings
+CONTROLS_TITLE,Cambiar teclas,Key bindings
 CONTROLS_HELP,"Pulse ""Cambiar"" y luego la tecla o el botón del ratón nuevo. El mando no cambia.","Press ""Change"", then the new key or mouse button. Controller buttons can't be remapped."
 CONTROLS_CHANGE,Cambiar,Change
-CONTROLS_RESET,Teclas de fábrica,Default keys
-CONTROLS_RESET_DONE,Se volvió a las teclas de fábrica,Default keys restored
-CONTROLS_PRESS_KEY,Pulse una tecla...,Press a key...
+CONTROLS_RESET,Teclas de fábrica,Restore defaults
+CONTROLS_RESET_DONE,Se volvió a las teclas de fábrica,Defaults restored
+CONTROLS_PRESS_KEY,Pulse una tecla...,Press a key…
 CONTROLS_PRESS_KEY_FOR,Pulse la tecla nueva para: %s (Esc cancela),Press the new key for: %s (Esc cancels)
 CONTROLS_CANCELLED,No se cambió nada,Nothing changed
 CONTROLS_CONFLICT,Esa tecla ya la usa: %s. Cambie esa primero,That key is already used by: %s. Change that one first
 CONTROLS_CONFLICT_FIXED,Esa tecla es fija: la usa %s. Elija otra,That key is fixed: %s uses it. Choose another one
-CONTROLS_FIXED_RESET,"Teclas que volvieron a las de fábrica porque la que tenían ahora es fija: %s. Puede cambiarlas en Opciones, Cambiar teclas.","Keys reset to default because the one you used is now fixed: %s. You can change them in Options, Change keys."
+CONTROLS_FIXED_RESET,"Teclas que volvieron a las de fábrica porque la que tenían ahora es fija: %s. Puede cambiarlas en Opciones, Cambiar teclas.",These keys were reset to default because their key is now reserved: %s. You can change them in Options > Key bindings.
 CONTROLS_DONE,%s ahora usa: %s,%s now uses: %s
 KEY_MOUSE_LEFT,Clic izquierdo,Left click
 KEY_MOUSE_RIGHT,Clic derecho,Right click
@@ -842,13 +842,13 @@ DEMO_LOCKED,No está en la demo,Not in the demo
 DEMO_TAG,DEMO,DEMO
 DEMO_END,"Este fue el último día de la demo. ¡Gracias por jugar! Pulse ""Terminar la demo"" para ver lo que logró y lo que trae el juego completo.","This was the last day of the demo. Thanks for playing! Press ""Finish the demo"" to see what you achieved and what's in the full game."
 DEMO_END_BUTTON,Terminar la demo,Finish the demo
-DEMO_SAVE_RETRY,"No se pudo guardar el día: se intentará otra vez al pulsar ""Terminar la demo""","Today could not be saved: the game will try again when you press ""Finish the demo"""
+DEMO_SAVE_RETRY,"No se pudo guardar el día: se intentará otra vez al pulsar ""Terminar la demo""","Couldn't save today's progress: the game will try again when you press ""Finish the demo"""
 MENU_CREDITS,Créditos,Credits
 CREDITS_TITLE,Créditos,Credits
 CREDITS_TEAM,"Fish Business Simulator: un juego hecho en Colombia por un equipo de dos personas, con ayuda de Claude (Anthropic) para el código, el diseño y la documentación.","Fish Business Simulator: a game made in Colombia by a team of two, with help from Claude (Anthropic) for code, design and documentation."
 CREDITS_CODE,Hecho con Godot Engine 4.7 (licencia MIT).,Made with Godot Engine 4.7 (MIT license).
 CREDITS_SOUND,"Sonidos y música: originales del proyecto, generados con tools/audio/generar_sonidos.py, más grabaciones gratuitas (CC0) de Kenney (kenney.nl): monedas, cortar, agarrar, empacar, botones y avisos, las fanfarrias, los muebles, las motos del barrio y los pájaros de Floridablanca y Girón.","Sounds and music: original to the project, generated with tools/audio/generar_sonidos.py, plus free (CC0) recordings by Kenney (kenney.nl): coins, cutting, grabbing, wrapping, buttons and alerts, the jingles, the furniture, the neighborhood's motorbikes and the birds of Floridablanca and Girón."
-CREDITS_ART,"Modelos 3D: hechos dentro del proyecto, más modelos gratuitos (CC0) de Kenney (kenney.nl), pasados a la paleta del juego.","3D models: made inside the project, plus free (CC0) models by Kenney (kenney.nl), adapted to the game's palette."
+CREDITS_ART,"Modelos 3D: hechos dentro del proyecto, más modelos gratuitos (CC0) de Kenney (kenney.nl), pasados a la paleta del juego.","3D models: made in-house, plus free (CC0) models by Kenney (kenney.nl), adapted to the game's palette."
 CREDITS_THANKS,Gracias a quienes prueban el juego y a las pescaderías de Santander.,Thanks to everyone who playtests the game and to the fish shops of Santander.
 CREDITS_FONTS_TITLE,Fuentes,Fonts
 CREDITS_FONTS,"Baloo 2, de Ek Type, y Nunito, de Vernon Adams, Cyreal y Jacques Le Bailly. Las dos tienen la licencia SIL Open Font License 1.1, que se copia abajo.","Baloo 2, by Ek Type, and Nunito, by Vernon Adams, Cyreal and Jacques Le Bailly. Both are licensed under the SIL Open Font License 1.1, copied below."
@@ -866,7 +866,7 @@ KEYNAME_BACKSPACE,Retroceso,Backspace
 KEYNAME_CTRL,Ctrl,Ctrl
 HUD_PHOTO_MODE_OFF,Modo foto apagado (F10 lo vuelve a activar),Photo mode off (F10 turns it on again)
 HUD_SCREENSHOT_SAVED,Captura guardada en: %s,Screenshot saved to: %s
-BUILD_HELP_PAD,"Mando: cruceta ←/→ mueble, ↑/↓ categoría · A: colocar (o levantar el mueble del centro) · B: cancelar · Y: rotar · X: vender · {pad_lt}: deshacer · {pad_lb}/{pad_rb}: girar · {pad_start}: salir","Gamepad: D-pad ←/→ item, ↑/↓ category · A: place (or pick up the item in the center) · B: cancel · Y: rotate · X: sell · {pad_lt}: undo · {pad_lb}/{pad_rb}: turn · {pad_start}: exit"
+BUILD_HELP_PAD,"Mando: cruceta ←/→ mueble, ↑/↓ categoría · A: colocar (o levantar el mueble del centro) · B: cancelar · Y: rotar · X: vender · {pad_lt}: deshacer · {pad_lb}/{pad_rb}: girar · {pad_start}: salir","Controller: D-pad ←/→ item, ↑/↓ category · A: place (or pick up the item in the center) · B: cancel · Y: rotate · X: sell · {pad_lt}: undo · {pad_lb}/{pad_rb}: turn · {pad_start}: exit"
 PROMPT_STORE_FISH_SHOP,{interact}: guardar el pescado aquí,{interact}: store the fish here
 SHOP_STORAGE_FULL,Las neveras y vitrinas están llenas,The fridges and display cases are full
 BUILD_EMPTY_STORAGE_FIRST,No se puede vender: el pescado que tiene adentro no cabría en las demás neveras y vitrinas. Véndalo o páselo primero,Can't sell it: the fish inside wouldn't fit in your other fridges and cases. Sell or move it first
@@ -877,7 +877,7 @@ SEASON_FERIA_DESC,"La ciudad está de fiesta: hay más gente en la calle y llega
 SEASON_SKREI,Temporada del bacalao (skrei),Cod season (skrei)
 SEASON_SKREI_DESC,El bacalao migra a la costa: el mayorista lo vende barato y la gente lo pide mucho más.,Cod migrates to the coast: the wholesaler sells it cheap and people ask for it much more.
 SEASON_QUINCENA,Quincena,Payday
-SEASON_QUINCENA_DESC,Día de pago: llega más gente y con más ganas de comprar.,Payday: more people come and they're keener to buy.
+SEASON_QUINCENA_DESC,Día de pago: llega más gente y con más ganas de comprar.,Payday: more people come and they're more eager to buy.
 SEASON_TODAY,¡Hoy es %s! %s,Today: %s! %s
 SEASON_STARTS_TOMORROW,Mañana empieza: %s. %s,Starting tomorrow: %s. %s
 SEASON_CONTINUES,Mañana sigue: %s,Continues tomorrow: %s
@@ -910,7 +910,7 @@ MENU_LEDGER,Cuentas,Ledger
 LEDGER_TITLE,Libro de cuentas,Ledger
 LEDGER_EMPTY,"Todavía no hay días anotados. Al terminar cada día, aquí aparecen sus ingresos, gastos y ganancia.","No days recorded yet. At the end of each day, your income, expenses and profit appear here."
 LEDGER_WEEK,Días recientes: %d · ganancia %s (en promedio %s por día),Recent days: %d · profit %s (%s per day on average)
-LEDGER_BEST,Mejor día: el día %d (%s),Best day: day %d (%s)
+LEDGER_BEST,Mejor día: el día %d (%s),Best day: Day %d (%s)
 LEDGER_TOTAL,Días anotados: %d · ganancia total: %s,Days recorded: %d · total profit: %s
 LEDGER_DAY_SHORT,D%d,D%d
 LEDGER_ROW_TITLE,Día %d · %s · %s,Day %d · %s · %s
@@ -990,7 +990,7 @@ FURN_ARMCHAIR,Sillón,Armchair
 FURN_PALM,Matera grande,Large potted plant
 WEDDING_TOO_EXPENSIVE,La organizadora del matrimonio vio los precios de la pizarra y se fue: muy caros para el matrimonio,The wedding planner saw your prices on the price board and left: too expensive for the wedding
 SAVE_RESTORED_BACKUP,Su partida guardada estaba dañada: se abrió la copia de seguridad más reciente,Your save was corrupted: the most recent backup was loaded
-SAVE_FAILED,No se pudo guardar la partida (¿disco lleno o archivo bloqueado?). Sigue guardado el día anterior; se intentará otra vez esta noche,The game could not be saved (disk full or file locked?). The previous day is still saved; it will try again tonight
+SAVE_FAILED,No se pudo guardar la partida (¿disco lleno o archivo bloqueado?). Sigue guardado el día anterior; se intentará otra vez esta noche,The game couldn't be saved (disk full or file locked?). The previous day is still saved; the game will try again tonight
 SAVE_REPAIRED,Su partida tenía datos dañados: se recuperó todo lo que se pudo,Your save had corrupted data: everything that could be recovered was loaded
 OPT_PERF_TEST,Prueba de rendimiento,Performance test
 OPT_PERF_TEST_HINT,Recorre cinco lugares (unos 3 minutos) y muestra los FPS para mandarlos al equipo. Esc la cancela.,Goes through five places (about 3 minutes) and shows the FPS so you can send them to the team. Esc cancels it.
@@ -1029,7 +1029,7 @@ PERF_BACK,Volver al menú,Back to menu
 AUTO_QUALITY_RUNNING,Ajustando la calidad gráfica para su PC (unos segundos)…,Adjusting the graphics quality for your PC (a few seconds)…
 AUTO_QUALITY_DONE,"Calidad gráfica: %s, elegida para su PC. Puede cambiarla en Opciones.","Graphics quality: %s, chosen for your PC. You can change it in Options."
 AUTO_QUALITY_DONE_SCALE,"Calidad gráfica: %s, con la escala 3D al 75 %% y AMD FSR 1, elegida para su PC. Puede cambiarla en Opciones.","Graphics quality: %s, with the 3D scale at 75%% and AMD FSR 1, chosen for your PC. You can change it in Options."
-DECK_PRESET_NOTICE,"Nivel Steam Deck: calidad Media al 75 % con AMD FSR 1 y 40 FPS. Para que vayan parejos, ponga la pantalla a 40 Hz en el menú de acceso rápido (botón …) → Rendimiento.","Steam Deck level: Medium quality at 75% with AMD FSR 1 and 40 FPS. For smooth frames, set the screen to 40 Hz in the Quick Access Menu (… button) → Performance."
+DECK_PRESET_NOTICE,"Nivel Steam Deck: calidad Media al 75 % con AMD FSR 1 y 40 FPS. Para que vayan parejos, ponga la pantalla a 40 Hz en el menú de acceso rápido (botón …) → Rendimiento.","Steam Deck preset: Medium quality at 75% with AMD FSR 1 and 40 FPS. For smooth frames, set the screen to 40 Hz in the Quick Access Menu (… button) → Performance."
 LOADING,Cargando…,Loading…
 LOCAL_NEEDS_FIRST_LOCAL,Es para una segunda pescadería. Primero termine de arreglar: %s,This one is for a second fish shop. First finish fixing up: %s
 MAP_REQUIRES_LOCAL,Para una segunda pescadería (antes arregle: %s),For a second fish shop (fix up first: %s)
@@ -1183,12 +1183,12 @@ PLANT_PROMPT_WORK,{hold}: %s (%d%%),{hold}: %s (%d%%)
 PLANT_PROMPT_WAITING,%s: esperando una bandeja,%s: waiting for a tray
 PLANT_PROMPT_BLOCKED,%s: esperando lugar más adelante,%s: waiting for room further on
 PLANT_PROMPT_OPERATOR,%s: trabaja un operario (%d%%) · {hold}: ayudar,%s: a worker is on it (%d%%) · {hold}: help
-PLANT_PROMPT_MACHINE,{interact} con la aguja en verde: %s (+10 %%) · %d%%,{interact} with the needle in the green: %s (+10 %%) · %d%%
+PLANT_PROMPT_MACHINE,{interact} con la aguja en verde: %s (+10 %%) · %d%%,{interact} with the needle in the green: %s (+10%%) · %d%%
 PLANT_PROMPT_MACHINE_IDLE,"%s: trabaja sola, esperando una bandeja","%s: works on its own, waiting for a tray"
 PLANT_PROMPT_BOARD,{interact}: tablero de la línea (operarios y mejoras),{interact}: line board (workers and upgrades)
 PLANT_PROMPT_OFFICE,{interact}: oficina (la empresa y sus pescaderías),{interact}: office (the company and your fish shops)
 PLANT_PROMPT_COLD,Cuarto frío: %d de %d cajas,Cold room: %d of %d boxes
-PLANT_PROMPT_TRUCK_AWAY,El camión vuelve en %d s,The truck is back in %d s
+PLANT_PROMPT_TRUCK_AWAY,El camión vuelve en %d s,Truck returns in %d s
 PLANT_PROMPT_TRUCK_LOADING,El camión está cargando cajas,The truck is loading boxes
 PLANT_PROMPT_TRUCK_WAITING,El camión espera cajas del cuarto frío,The truck is waiting for boxes from the cold room
 PLANT_PROMPT_DOOR,"{interact}: abrir la línea %d, %s (%s)","{interact}: open line %d, %s (%s)"
@@ -1204,22 +1204,22 @@ SIGN_LINE,Línea %d: %s,Line %d: %s
 SIGN_DOOR,Línea %d: %s · %s,Line %d: %s · %s
 HUD_PLANT_STATUS,Cajas hoy: %d · %s,Boxes today: %d · %s
 OBJ_PLANT_WORK,Trabaje la bandeja en %s ({hold}),Work the tray at %s ({hold})
-OBJ_PLANT_MACHINE,"La %s trabaja sola: ayúdela con {interact} cuando la aguja esté en verde, o espere","The %s works on its own: help it with {interact} when the needle is in the green, or wait"
+OBJ_PLANT_MACHINE,"La %s trabaja sola: ayúdela con {interact} cuando la aguja esté en verde, o espere","%s works on its own: help it with {interact} when the needle is in the green, or wait"
 OBJ_PLANT_TRUCK,La caja va al cuarto frío y el camión se la lleva,The box goes to the cold room and the truck takes it
 OBJ_PLANT_HIRE,Contrate un operario para %s en el tablero de la línea (%s),Hire a worker for %s at the line board (%s)
-OBJ_PLANT_HIRE_SAVE,Junte %s para un operario de %s (o siga a mano),Save %s for a worker at %s (or keep going by hand)
+OBJ_PLANT_HIRE_SAVE,Junte %s para un operario de %s (o siga a mano),Save up %s to hire a worker at %s (or keep going by hand)
 OBJ_PLANT_SLOW,%s no da abasto: ayude ahí o mejórela en el tablero,%s can't keep up: help there or upgrade it at the line board
 OBJ_PLANT_COLD_FULL,El cuarto frío está lleno: mejore el cuarto frío o los camiones en el tablero,The cold room is full: upgrade the cold room or the trucks at the line board
 OBJ_PLANT_UPGRADE,Hay una mejora que le alcanza en el tablero de la línea: %s (%s),There's an upgrade you can afford at the line board: %s (%s)
 OBJ_PLANT_DOOR,"Abra la línea %d, %s, en su puerta (%s)","Open line %d, %s, at its door (%s)"
-OBJ_PLANT_SAVE_DOOR,"Junte %s para abrir la línea %d, %s","Save %s to open line %d, %s"
+OBJ_PLANT_SAVE_DOOR,"Junte %s para abrir la línea %d, %s","Save up %s to open line %d, %s"
 OBJ_PLANT_RUNNING,La planta trabaja sola: ayude en la estación que no da abasto o mejore en el tablero,The plant runs itself: help at the station that can't keep up or upgrade at the line board
 PLANT_WELCOME,Bienvenido a su finca en Noruega. La banda vieja todavía funciona: llegó la primera bandeja de caballa.,Welcome to your plant in Norway. The old conveyor belt still works: the first tray of mackerel is here.
 PLANT_FIRST_SALE,¡Primera caja vendida! %s,First box sold! %s
 PLANT_TRUCK_LEFT,Salió el camión · cajas: %d · pagaron %s,The truck left · boxes: %d · paid %s
 PLANT_HIRED,Contrató un operario para %s,You hired a worker for %s
 PLANT_LINE_OPENED,¡Línea %d abierta: %s!,Line %d open: %s!
-PLANT_MACHINE_HIT,¡Justo! +10 %% a esta caja,Right on! +10 %% for this box
+PLANT_MACHINE_HIT,¡Justo! +10 % a esta caja,Right on! +10% for this box
 PLANT_MACHINE_MISS,Casi: inténtelo otra vez,Almost: try again
 PLANT_LEARNED,Ya sabe hacer %s: puede contratar un operario en el tablero,New skill: %s. You can now hire a worker at the line board
 BOARD_TITLE,Tablero de la línea %d: %s,Line %d board: %s
@@ -1246,13 +1246,13 @@ DOOR_OPEN,Abrir · %s,Open · %s
 OFFICE_TITLE,La empresa,The company
 OFFICE_NEXT,Lo próximo: %s,Next up: %s
 OFFICE_LINES,Líneas,Lines
-OFFICE_LINE_ROW,%s · cajas hoy: %d · %s por caja · operarios: %d,%s · boxes today: %d · %s per box · workers: %d
+OFFICE_LINE_ROW,%s · cajas hoy: %d · %s por caja · operarios: %d,%s · boxes today: %d · %s/box · workers: %d
 OFFICE_LINE_CLOSED,%s: cerrada (puerta: %s),%s: closed (door: %s)
 OFFICE_TRUCKS,Camiones: %s cada viaje de %d cajas,Trucks: %s speed · %d boxes per trip
 OFFICE_SHOPS,Pescaderías en Colombia,Fish shops in Colombia
 OFFICE_SHOP_ROW,%s: remesa de %s por noche,%s: sends %s every night
 OFFICE_SELL,Vender · %s,Sell · %s
-OFFICE_SELL_CONFIRM,¿Vender %s por %s? Su remesa se termina.,Sell %s for %s? Its nightly money stops.
+OFFICE_SELL_CONFIRM,¿Vender %s por %s? Su remesa se termina.,Sell %s for %s? Its nightly income will stop.
 OFFICE_SOLD,Vendió %s por %s,You sold %s for %s
 OFFICE_NO_SHOPS,Ya no tiene pescaderías en Colombia.,You no longer have fish shops in Colombia.
 SUMMARY_PLANT_LINE,"%s · cajas hechas: %d, vendidas: %d · %s","%s · boxes made: %d, sold: %d · %s"
@@ -1429,9 +1429,9 @@ OFFICE_COMPANY,La empresa grande,The big company
 OFFICE_FORKLIFT_HIRE,Surtidor con montacargas: el camión lleva %d cajas más y carga el doble de rápido (%s por día),Forklift driver: the truck takes %d more boxes and loads twice as fast (%s per day)
 OFFICE_FORKLIFT_LEVEL,Montacargas: %d → %d cajas por viaje,Forklift: %d → %d boxes per trip
 OFFICE_MANAGER,"Jefe de planta: operarios ×1,5 y puede llevar un día (%s por día)","Plant manager: workers ×1.5, and he can run the plant for a day (%s per day)"
-OFFICE_BRAND,Marca de la empresa: +%d %% → +%d %% al precio,Company brand: +%d %% → +%d %% on prices
+OFFICE_BRAND,Marca de la empresa: +%d %% → +%d %% al precio,Company brand: +%d%% → +%d%% on prices
 OFFICE_RESEARCH_COLD,"Laboratorio, frío: la frescura dura más y el cuarto frío lleva %d cajas más (nivel %d → %d)","Lab, cold: freshness lasts longer and the cold room holds %d more boxes (level %d → %d)"
-OFFICE_RESEARCH_PACKING,"Laboratorio, empaque: +10 %% al valor (nivel %d → %d)","Lab, packaging: +10 %% value (level %d → %d)"
+OFFICE_RESEARCH_PACKING,"Laboratorio, empaque: +10 %% al valor (nivel %d → %d)","Lab, packaging: +10%% value (level %d → %d)"
 OFFICE_RESEARCH_AUTOMATION,"Laboratorio, automatización: operarios y máquinas +0,25× (nivel %d → %d)","Lab, automation: workers and machines +0.25× (level %d → %d)"
 OFFICE_SPEED,Velocidad del juego en la finca (el reloj y la planta; lo que usted hace a mano va igual),Game speed at the plant (the clock and the plant; your own work stays the same)
 OFFICE_GO_LINE,Ir a la línea %d,Go to line %d
@@ -1439,23 +1439,23 @@ OFFICE_NOTEBOOK,Abrir la libreta,Open the notebook
 OFFICE_MARKET,Subasta de hoy: %s,Today's auction: %s
 OFFICE_CONTRACT,Pedido de hoy: %d de %d cajas de %s (%s),Today's order: %d of %d boxes of %s (%s)
 OFFICE_CONTRACT_STAR,Restaurante con estrella: %d de %d cajas de %s con frescura %d o más (paga el triple),Starred restaurant: %d of %d boxes of %s at freshness %d or more (pays triple)
-OFFICE_SEAL,Sello de calidad (+10 %% al precio) · días que le quedan: %d,Quality seal (+10 %% on prices) · days left: %d
+OFFICE_SEAL,Sello de calidad (+10 %% al precio) · días que le quedan: %d,Quality seal (+10%% on prices) · days left: %d
 OFFICE_INSPECTION_TODAY,"Hoy viene la inspección: si lo que vende sale fresco (85 o más), le da el sello de calidad","The inspector comes today: if what you sell is fresh (85 or more), you get the quality seal"
 SUMMARY_PLANT_BYPRODUCTS,"Subproductos (aceite, huevas, piel, harina): %s","By-products (oil, roe, skin, meal): %s"
 SUMMARY_PLANT_GRADES,Cajas de primera: %d · ejemplares trofeo: %d,Prime boxes: %d · trophy specimens: %d
 SUMMARY_PLANT_CONTRACT_OK,Pedido cumplido: %d cajas,Order complete: %d boxes
 SUMMARY_PLANT_CONTRACT_OPEN,Pedido sin completar: %d de %d cajas (no pasa nada),Order not completed: %d of %d boxes (no harm done)
 SUMMARY_PLANT_INSPECTION_PASS,Pasó la inspección: sello de calidad por %d días,Passed the inspection: quality seal for %d days
-SUMMARY_PLANT_INSPECTION_FAIL,La inspección no dio el sello esta vez (no pasa nada),The inspection didn't give the seal this time (no harm done)
+SUMMARY_PLANT_INSPECTION_FAIL,La inspección no dio el sello esta vez (no pasa nada),No quality seal this time (no harm done)
 SUMMARY_PLANT_NOTEBOOK,Premios de la libreta: %s,Notebook rewards: %s
-SUMMARY_DELEGATE,Que el jefe de planta lleve mañana,Let the plant manager run tomorrow
-SUMMARY_DELEGATED,El jefe de planta llevó el día %d: la planta vendió %s y a usted le tocan %s (el %d %%).,The plant manager ran day %d: the plant sold %s and you get %s (%d %%).
-MORNING_PLANT_CONTRACT,Pedido de hoy: %d cajas de %s pagan un 25 %% más,Today's order: %d boxes of %s pay 25 %% more
+SUMMARY_DELEGATE,Que el jefe de planta lleve mañana,Let the plant manager take over tomorrow
+SUMMARY_DELEGATED,El jefe de planta llevó el día %d: la planta vendió %s y a usted le tocan %s (el %d %%).,The plant manager ran Day %d: the plant sold %s and you get %s (%d%%).
+MORNING_PLANT_CONTRACT,Pedido de hoy: %d cajas de %s pagan un 25 %% más,Today's order: %d boxes of %s pay 25%% more
 MORNING_PLANT_STAR,Hoy el restaurante con estrella quiere %d cajas de %s muy frescas: pagan el triple,Today the starred restaurant wants %d very fresh boxes of %s: they pay triple
 MORNING_PLANT_INSPECTION,Hoy viene la inspección: lo que salga fresco le da el sello de calidad,The inspector comes today: fresh boxes earn you the quality seal
 BOARD_MARKET,Subasta de hoy: %s por caja,Today's auction: %s per box
 OBJ_PLANT_STAGE,Compre %s para abrir más líneas (%s),Buy %s to open more lines (%s)
-OBJ_PLANT_SAVE_STAGE,Junte %s para %s,Save %s for %s
+OBJ_PLANT_SAVE_STAGE,Junte %s para %s,Save up %s for %s
 PROMPT_TOP_VIEW,{build_mode}: vista desde arriba,{build_mode}: top view
 NOTEBOOK_MACHINE_COL,Máquina,Machine
 MISSION_PLANT_NAVE,La nave,The processing hall
@@ -1517,7 +1517,7 @@ ROUTE_JAPAN,Ruta a Japón,Route to Japan
 ROUTE_SPAIN,Ruta a España,Route to Spain
 ROUTE_USA,Ruta a Estados Unidos,Route to the United States
 OFFICE_FLEET,La flota y la exportadora,Fleet and exports
-OFFICE_BOATS,"Barcos propios: %d de %d (+%d %% a las cajas de pesca, hasta %d por línea al día)","Own boats: %d of %d (+%d%% on fishing boxes, up to %d per line a day)"
+OFFICE_BOATS,"Barcos propios: %d de %d (+%d %% a las cajas de pesca, hasta %d por línea al día)","Your boats: %d of %d (+%d%% on fishing boxes, up to %d per line a day)"
 OFFICE_CAGES,Jaulas del fiordo: %d de %d (+%d %% a la trucha y el salmón),Fjord pens: %d of %d (+%d%% on trout and salmon)
 OFFICE_ROUTE,"%s: %s ×%s, hasta %d cajas por día","%s: %s ×%s, up to %d boxes a day"
 OFFICE_ROUTE_FRESH,"%s: %s con frescura %d o más ×%s, hasta %d cajas por día","%s: %s with freshness %d or more ×%s, up to %d boxes a day"
@@ -1532,7 +1532,7 @@ SUMMARY_SEASON,Temporada: %s. %s,Season: %s. %s
 SUMMARY_SELL_COMPANY,Vender la empresa (%d socios),Sell the company (%d partners)
 SUMMARY_SOLD,"Mañana empieza de nuevo en la finca, con %d socios (+%d %% a cada caja).","Tomorrow you start over at the plant, with %d partners (+%d%% on every box)."
 SELL_TITLE,Vender la empresa,Sell the company
-SELL_TEXT,"Vende la empresa a sus socios y vuelve a empezar en la finca: el galpón con la línea de la caballa, sin mejoras ni operarios y con %s. Se queda con sus logros, sus récords, el libro de cuentas, la libreta y sus pescaderías de Colombia.","You sell the company to your partners and start over at the plant: the shed with the mackerel line, with no upgrades or workers and %s. You keep your achievements, records, account book, notebook and your shops in Colombia."
+SELL_TEXT,"Vende la empresa a sus socios y vuelve a empezar en la finca: el galpón con la línea de la caballa, sin mejoras ni operarios y con %s. Se queda con sus logros, sus récords, el libro de cuentas, la libreta y sus pescaderías de Colombia.","You sell the company to your partners and start over at the plant: the shed with the mackerel line, with no upgrades or workers and %s. You keep your achievements, records, ledger, notebook and your shops in Colombia."
 SELL_PARTNERS,"Tendría %d socios (hoy tiene %d): cada uno sube un %d %% el precio de cada caja, para siempre.","You would have %d partners (you have %d now): each raises every box's price by %d%%, forever."
 SELL_HOW,Los socios salen de todo lo que ganó la empresa: para tener el doble hay que ganar cuatro veces más. La primera vez llegan %d de regalo.,"Your partners depend on everything the company has earned: to double them, you need to earn four times as much. The first time, you get %d for free."
 SELL_NO_GAIN,Todavía no suma socios nuevos: gane más con la empresa antes de venderla.,It wouldn't add new partners yet: earn more with the company before selling it.
@@ -1555,7 +1555,7 @@ MISSION_PLANT_FLEET,La flota propia,Your own fleet
 MISSION_PLANT_FLEET_DESC,Compre la flota y la acuicultura,Buy the fleet and fish farm
 MISSION_PLANT_EXPORT,Mercados lejanos,Faraway markets
 MISSION_PLANT_EXPORT_DESC,Compre la exportadora,Buy the export company
-MISSION_PLANT_ROUTES,Al mundo entero,To the whole world
+MISSION_PLANT_ROUTES,Al mundo entero,Around the world
 MISSION_PLANT_ROUTES_DESC,Abra las tres rutas de exportación,Open all three export routes
 MISSION_PLANT_FINAL,La mayor empresa de Noruega,Norway's biggest seafood company
 MISSION_PLANT_FINAL_DESC,"Con la exportadora, llegue a la meta final: un día con la ganancia que dice la oficina","Once you own the export company, reach the final goal: earn the daily profit shown at the office in a single day"
@@ -1566,7 +1566,7 @@ ACH_PARTNERS_DESC,Venda la empresa por primera vez.,Sell the company for the fir
 PLANT_PROMPT_FLEET,"{interact}: comprar barcos, jaulas y rutas (en la oficina)","{interact}: buy boats, pens and routes (at the office)"
 OBJ_PLANT_STAGE_NEXT,Compre %s en su portón (%s),Buy %s at its gate (%s)
 OFFICE_FORKLIFT_MAXED,Montacargas: %d cajas por viaje (al máximo),Forklift: %d boxes per trip (maxed out)
-OFFICE_BRAND_MAXED,Marca de la empresa: +%d %% al precio (al máximo),Company brand: +%d %% on prices (maxed out)
+OFFICE_BRAND_MAXED,Marca de la empresa: +%d %% al precio (al máximo),Company brand: +%d%% on prices (maxed out)
 OFFICE_RESEARCH_MAXED,"Laboratorio, %s: nivel %d (al máximo)","Lab, %s: level %d (maxed out)"
 LAB_COLD,frío,cold
 LAB_PACKING,empaque,packaging
@@ -1588,7 +1588,7 @@ SUMMARY_LOW_MONEY,"Ojo: tiene %s, y para abrir mañana su pescadería con todos 
 SUMMARY_REP_WHY_LOST,"La reputación bajó sobre todo por los clientes que se cansaron de esperar (hoy, %d). Atienda en orden y, cuando no haya nadie, adelante trabajo limpiando pescado; un mejor cuchillo también ayuda.",Your reputation dropped mostly because of customers who got tired of waiting (%d today). Serve them in order and get ahead by cleaning fish when nobody's waiting; a better knife helps too.
 SUMMARY_REP_WHY_EXPENSIVE,"La reputación bajó sobre todo por los clientes a los que los precios les parecieron caros (hoy, %d). Baje un poco los precios en la pizarra.",Your reputation dropped mostly because of customers who thought your prices were too high (%d today). Lower your prices a little on the price board.
 SUMMARY_REP_WHY_BAD_FISH,"La reputación bajó sobre todo por el pescado dañado que rechazaron (hoy, %d). Bote el pescado dañado en la caneca y use hielo.",Your reputation dropped mostly because of spoiled fish that customers turned down (%d today). Throw spoiled fish in the bin and use ice.
-SUMMARY_REP_WHY_DELIVERIES,"La reputación bajó sobre todo por los domicilios que se cancelaron por llegar tarde (hoy, %d). Prepárelos y déjelos en la canasta antes de que se acabe el tiempo.",Your reputation dropped mostly because of deliveries cancelled for being late (%d today). Prepare them and leave them in the basket before time runs out.
+SUMMARY_REP_WHY_DELIVERIES,"La reputación bajó sobre todo por los domicilios que se cancelaron por llegar tarde (hoy, %d). Prepárelos y déjelos en la canasta antes de que se acabe el tiempo.",Your reputation dropped mostly because of deliveries canceled for being late (%d today). Prepare them and leave them in the basket before time runs out.
 SUMMARY_REP_HOW,"Para subir la reputación: que nadie se canse de esperar, precios justos, pescado fresco y la ñapa.","To raise your reputation: don't keep anyone waiting too long, keep prices fair, sell fresh fish and give a ñapa."
 OPT_TOAST_TIME,Duración de los avisos,Message duration
 TUTORIAL_LAST_STEP,Primer día · paso %d de %d: siga vendiendo hasta las 14:00,First day · step %d of %d: keep selling until 14:00
@@ -1608,8 +1608,10 @@ SUMMARY_LOAN_DONE,Le devolvió al vecino: −%s. ¡Ya le pagó todo!,Paid back t
 FINE_PARTIAL,%s (pagó %s; el resto se lo perdonaron),%s (you paid %s; the rest was waived)
 FINE_WAIVED,%s (no tenía con qué pagarla: se la perdonaron),"%s (you couldn't pay it, so it was waived)"
 HOWTO_MONEY_TITLE,La reputación y la plata,Reputation and money
-HOWTO_MONEY,"La reputación trae más clientes. Sube con cada cliente contento y baja cuando alguien se cansa de esperar, cuando los precios le parecen caros, cuando le ofrecen pescado dañado o cuando se cancela un domicilio por llegar tarde; el resumen de la noche casi siempre dice qué la bajó, y de noche una reputación baja se recupera un poco. Si se queda sin plata y sin pescado para vender, un vecino le presta para volver a empezar (también a media jornada); se le devuelve solo, con la mitad de lo que gane cada día, y arriba a la derecha dice cuánto le debe. Los gastos del día y las multas nunca dejan la plata bajo cero: lo que no alcanza se perdona. En la pescadería, el empleado al que no se le puede pagar el sueldo ese día no viene.","Reputation brings more customers. It goes up with every happy customer and drops when someone gets tired of waiting, thinks your prices are too high or is offered spoiled fish, and when a delivery is cancelled for being late; the end-of-day summary usually tells you what lowered it, and a low reputation recovers a little overnight. If you run out of money and fish to sell, a neighbor lends you some to start over (even in the middle of the day); you pay it back automatically with half of what you earn each day, and the top right shows how much you owe. The day's costs and fines never take your money below zero: whatever you can't cover is waived. At your shop, staff you can't pay that day don't come in."
+HOWTO_MONEY,"La reputación trae más clientes. Sube con cada cliente contento y baja cuando alguien se cansa de esperar, cuando los precios le parecen caros, cuando le ofrecen pescado dañado o cuando se cancela un domicilio por llegar tarde; el resumen de la noche casi siempre dice qué la bajó, y de noche una reputación baja se recupera un poco. Si se queda sin plata y sin pescado para vender, un vecino le presta para volver a empezar (también a media jornada); se le devuelve solo, con la mitad de lo que gane cada día, y arriba a la derecha dice cuánto le debe. Los gastos del día y las multas nunca dejan la plata bajo cero: lo que no alcanza se perdona. En la pescadería, el empleado al que no se le puede pagar el sueldo ese día no viene.","Reputation brings more customers. It goes up with every happy customer and drops when someone gets tired of waiting, thinks your prices are too high or is offered spoiled fish, and when a delivery is canceled for being late; the end-of-day summary usually tells you what lowered it, and a low reputation recovers a little overnight. If you run out of money and fish to sell, a neighbor lends you some to start over (even in the middle of the day); you pay it back automatically with half of what you earn each day, and the top right shows how much you owe. The day's costs and fines never take your money below zero: whatever you can't cover is waived. At your shop, staff you can't pay that day don't come in."
 SUMMARY_LOW_MONEY_STREET,"Ojo: tiene %s y mañana el permiso aquí cuesta %s, más el pescado. En La Esperanza el permiso es de %s: trabaje allá hasta que junte plata.","Heads up: you have %s, and tomorrow's permit here costs %s, plus the fish. In La Esperanza the permit is %s: work there until you've saved up."
 OFFICE_FINAL_ROUTES,También pide las rutas de exportación abiertas: %d de %d,It also needs your export routes open: %d of %d
 HINT_BUSY_ZONE,"Aquí hay más gente que en La Esperanza y regatean más: con herramientas básicas se le pueden juntar los clientes. Si la reputación le baja, vuelva un tiempo al barrio y compre mejores herramientas.","It's busier here than in La Esperanza and people haggle more: with basic tools, customers can pile up. If your reputation drops, go back to the neighborhood for a while and buy better tools."
 SUMMARY_REP_FALLING,Su reputación lleva tres días bajando en %s. En La Esperanza hay menos gente: trabaje allá unos días mientras compra mejores herramientas.,Your reputation has dropped three days in a row in %s. La Esperanza is quieter: work there for a few days while you buy better tools.
+FMT_PERCENT,%d %%,%d%%
+FMT_PERCENT_SIGNED,%+d %%,%+d%%
