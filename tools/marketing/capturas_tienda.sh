@@ -14,14 +14,14 @@ LANGS=("$@")
 SHOTS=(
   "01_fila_y_venta venta 40"
   "02_tabla tabla 40"
-  "03_planta_noruega foto_planta 0"
-  "04_modo_construir construir 70"
-  "05_regateo venta 19"
+  "04_planta_noruega foto_planta 0"
+  "08_modo_construir construir 70"
+  "10_regateo venta 19"
   "06_local_antes foto_renovacion 0"
   "07_local_despues foto_reformado 0"
-  "08_ocho_lineas lineas 60"
-  "09_aurora_y_flota foto_aurora 0"
-  "10_plaza foto_plaza 0"
+  "09_ocho_lineas lineas 60"
+  "03_aurora_y_flota foto_aurora 0"
+  "05_plaza foto_plaza 0"
 )
 RUN=(godot)
 if [ -z "${DISPLAY:-}" ] && command -v xvfb-run >/dev/null; then
