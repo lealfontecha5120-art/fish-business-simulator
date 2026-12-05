@@ -13,6 +13,8 @@
 |---|---|---|---|---|---|---|---|
 | Baloo 2, variable (peso 400 a 800): `assets/fonts/Baloo2[wght].ttf` | Google Fonts | Ek Type | https://github.com/google/fonts/tree/main/ofl/baloo2 | SIL OFL 1.1 (texto en `assets/fonts/OFL_Baloo2.txt` y en Créditos) | 2026-12-02 | — | Títulos, botones grandes, letreros en 3D, logo |
 | Nunito, variable (peso 200 a 1000): `assets/fonts/Nunito[wght].ttf` | Google Fonts | Vernon Adams, Cyreal, Jacques Le Bailly | https://github.com/google/fonts/tree/main/ofl/nunito | SIL OFL 1.1 (texto en `assets/fonts/OFL_Nunito.txt` y en Créditos) | 2026-12-02 | — | Texto de la interfaz, números, HUD, indicaciones y globos en 3D |
+| Noto Sans Symbols 2, solo ✓ ✔ ✗ ✘ ○ ● ☰ ★ ☆ (3,6 KB): `assets/fonts/NotoSansSymbols2-simbolos.ttf` | Noto | The Noto Project Authors | https://github.com/notofonts/symbols (archivo de https://github.com/notofonts/notofonts.github.io) | SIL OFL 1.1 (texto en `assets/fonts/OFL_NotoSansSymbols2.txt` y en Créditos) | 2026-12-05 | Recortada a esos 9 signos y con las medidas verticales de Nunito (`tools/arte/letras_reserva.py`; la OFL lo permite) | Letra de reserva de Nunito y Baloo 2 para los signos que no traen (Fase 21, P-22) |
+| Baloo 2, solo las flechas ← ↑ → ↓ en peso 600 (2 KB): `assets/fonts/Baloo2-flechas.ttf` | Google Fonts | Ek Type | https://github.com/google/fonts/tree/main/ofl/baloo2 | SIL OFL 1.1 (`assets/fonts/OFL_Baloo2.txt`) | 2026-12-05 | Recortada de `Baloo2[wght].ttf` con las medidas verticales de Nunito (`tools/arte/letras_reserva.py`) | Letra de reserva de Nunito para las flechas (Fase 21, P-22) |
 
 ## Modelos 3D
 | Asset | Pack | Autor | Enlace | Licencia | Fecha | Escala | Dónde se usa |

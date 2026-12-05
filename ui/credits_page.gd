@@ -7,7 +7,8 @@ signal closed
 
 const TEAM_KEYS: Array[String] = ["CREDITS_TEAM", "CREDITS_CODE", "CREDITS_SOUND", "CREDITS_ART", "CREDITS_THANKS"]
 ## Licencias de las fuentes (SIL OFL 1.1): la licencia pide incluir su texto con el juego.
-const FONT_LICENSES: Array[String] = ["res://assets/fonts/OFL_Baloo2.txt", "res://assets/fonts/OFL_Nunito.txt"]
+const FONT_LICENSES: Array[String] = ["res://assets/fonts/OFL_Baloo2.txt", "res://assets/fonts/OFL_Nunito.txt",
+	"res://assets/fonts/OFL_NotoSansSymbols2.txt"]
 
 var body: VBoxContainer
 var _scroll: ScrollContainer

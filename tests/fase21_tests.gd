@@ -14,6 +14,7 @@ func run() -> void:
 	_test_season_music()
 	_test_single_piece_crossfades()
 	_test_money_format()
+	_test_symbol_fallback()
 
 
 ## P-32: cada pieza tiene su ganancia para sonar a −20 LUFS (la medición está en tools/audio/medir_audio.py).
@@ -80,3 +81,23 @@ func _test_money_format() -> void:
 	check(GameState.format_money(345.5) == "$345.50" and GameState.format_money(999.99) == "$999.99", "en inglés, $345.50 y $999.99")
 	check(GameState.format_money(999.996) == "$1,000", "en inglés, lo que redondea a mil ya va sin centavos")
 	TranslationServer.set_locale(locale)
+
+
+## P-22: las letras del juego muestran los signos que usan los textos (flechas, ✓ de la máquina para daltonismo...).
+## Nunito y Baloo 2 no los traen; van de reserva Baloo 2 (flechas) y Noto Sans Symbols 2 recortada.
+func _test_symbol_fallback() -> void:
+	print("-- Fase 21: los signos se ven con las letras del juego")
+	var used := {}
+	var csv := FileAccess.get_file_as_string("res://translations/textos.csv")
+	for i in csv.length():
+		var c := csv.unicode_at(i)
+		if c > 0x2000 and c < 0x2800:
+			used[c] = true
+	for path in [UIStyle.FONT_TEXT_PATH, UIStyle.FONT_TITLE_PATH, "res://assets/fonts/nunito_texto.tres"]:
+		var font: Font = load(path)
+		var missing: Array[String] = []
+		for c: int in used:
+			if not font.has_char(c):
+				missing.append(String.chr(c))
+		check(missing.is_empty(), "%s muestra todos los signos de los textos %s" % [path.get_file(), missing])
+	check(FileAccess.file_exists("res://assets/fonts/OFL_NotoSansSymbols2.txt"), "la licencia OFL de Noto Sans Symbols 2 va con el juego")
