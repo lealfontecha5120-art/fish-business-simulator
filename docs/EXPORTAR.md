@@ -4,9 +4,10 @@ La configuración ya está lista en `export_presets.cfg` con dos versiones:
 - **Windows**: el juego completo → `builds/windows/FishBusinessSimulator.exe`.
 - **Windows Demo**: la demo (7 días, barrio y plaza) → `builds/windows_demo/FishBusinessSimulatorDemo.exe`.
 
-La carpeta `builds/` no se sube a GitHub (es muy pesada). **Ya exportados y comprimidos** (Fase 20, unos 44 MB cada uno):
-`marketing/paquete_steam/builds/FishBusinessSimulator.zip` y `FishBusinessSimulatorDemo.zip`, que usa
-`subir_a_steam.bat`. Solo hace falta volver a exportar si se cambia el código.
+La carpeta `builds/` no se sube a GitHub (es muy pesada). Para Steam, `tools/exportar/empaquetar.sh` exporta las dos
+versiones, las comprime en `marketing/paquete_steam/builds/` (`FishBusinessSimulator.zip` y
+`FishBusinessSimulatorDemo.zip`, unos 44 MB cada uno, los que usa `subir_a_steam.bat`) y les corre la prueba de humo.
+Esos dos archivos se guardan en el repositorio con la candidata a lanzamiento (Fase 23, D-344).
 
 ## Pasos (la primera vez)
 1. Abran el proyecto en Godot 4.7.2.
