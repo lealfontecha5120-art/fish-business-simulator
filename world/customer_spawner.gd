@@ -104,6 +104,10 @@ func spawn_tourist_bus(count: int) -> void:
 		c.position.x += direction * i * 1.2
 
 
+## Fase 22 (D-393): cuánto más llega el tipo de cliente "del día" (el de la noticia "se corrió la voz").
+const CROWD_WEIGHT := 2.5
+
+
 func pick_customer_type() -> CustomerType:
 	var weights_by_id: Dictionary = GameState.get_zone().customer_weights
 	var types := GameState.customer_types
@@ -112,7 +116,8 @@ func pick_customer_type() -> CustomerType:
 	var weights := types.map(func(t: CustomerType) -> float:
 		if GameState.day < t.first_day:
 			return 0.0
-		return float(weights_by_id.get(t.id, 0.0)) * GameState.season_customer_weight(t.id))
+		return float(weights_by_id.get(t.id, 0.0)) * GameState.season_customer_weight(t.id) \
+			* (CROWD_WEIGHT if t.id == GameState.crowd_type() else 1.0))
 	if weights.all(func(w: float) -> bool: return w <= 0.0):
 		# Una zona sin ninguno de los primeros (el modo moderador puede ir a cualquier zona el día 1): todos.
 		weights = types.map(func(t: CustomerType) -> float:

@@ -2436,7 +2436,33 @@ func _roll_market_news() -> Array:
 		news.append({"type": "deal", "species": pool.pop_back().id})
 	if randf() < balance.shortage_chance and not pool.is_empty():
 		news.append({"type": "shortage", "species": pool.pop_back().id})
+	# Fase 22 (aspecto 9, D-393): "se corrió la voz": cada día llegan más clientes de un tipo, nunca el mismo dos días
+	# seguidos (antes, en la pescadería, un día podía ser igual al anterior: los mismos tipos de cliente y ningún
+	# evento). Va con las noticias del mayorista: se guarda con ellas y se lee en la mañana y en el resumen.
+	var crowd := _roll_crowd_type()
+	if crowd != "":
+		news.append({"type": "crowd", "ctype": crowd})
 	return news
+
+
+## Los tipos de cliente que pueden ser "el del día": los que ya llegan (D-333), sin la vecina de siempre ni los de un
+## evento (la organizadora del matrimonio y la influenciadora), y distinto del de hoy.
+func _roll_crowd_type() -> String:
+	var today := crowd_type()
+	var pool: Array[String] = []
+	for t in customer_types:
+		if t.id in ["habitual", "boda", "influencer"] or t.first_day > day + 1 or t.id == today:
+			continue
+		pool.append(t.id)
+	return pool[randi() % pool.size()] if not pool.is_empty() else ""
+
+
+## El tipo de cliente que hoy llega más ("" si ninguno).
+func crowd_type() -> String:
+	for n: Dictionary in market_news:
+		if n.get("type", "") == "crowd":
+			return str(n.get("ctype", ""))
+	return ""
 
 
 func _roll_street_events() -> Array:
@@ -2487,6 +2513,11 @@ func _roll_shop_events() -> Array:
 func get_news_texts(news: Array = market_news) -> PackedStringArray:
 	var texts: PackedStringArray = []
 	for n: Dictionary in news:
+		if n.get("type", "") == "crowd":
+			var ct := get_customer_type(str(n.get("ctype", "")))
+			if ct:
+				texts.append(tr("NEWS_CROWD") % tr(ct.name_key))
+			continue
 		var s := get_species(n.get("species", ""))
 		if s == null:
 			continue

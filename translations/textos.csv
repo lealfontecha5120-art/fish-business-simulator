@@ -270,6 +270,7 @@ INSPECTOR_CHECKING,Inspección sanitaria...,Health inspection…
 INSPECTOR_NAME,Inspector sanitario,Health inspector
 NEWS_DEAL,Oferta en el mayorista: %s −%d%%,Wholesaler deal: %s −%d%%
 NEWS_SHORTAGE,Escasez de %s: +%d%% en el mayorista,%s shortage: +%d%% at the wholesaler
+NEWS_CROWD,Se corrió la voz: hoy llegan más clientes como este: %s,Word got around: more customers like this one today: %s
 PROMPT_CATCH_THIEF,{interact}: ¡atrapar al ladrón!,{interact}: catch the thief!
 PROMPT_TRASH,{interact}: botar el pescado,{interact}: throw the fish away
 TRASH_NAME,Caneca de basura,Trash bin
@@ -639,7 +640,7 @@ ZONE_GIRON,Girón (centro histórico),Girón (old town)
 ZONE_GIRON_DESC,"Calles coloniales y turistas, sobre todo el fin de semana. Les encanta el bocachico.","Colonial streets and tourists, especially on weekends. They love bocachico."
 ZONE_FLORIDA,Floridablanca (sector comercial),Floridablanca (shopping district)
 ZONE_FLORIDA_DESC,"Mucha gente con buen poder de compra: pagan más, pero son exigentes.","Lots of people with money to spend: they pay more, but they are demanding."
-ZONE_NORWAY,Noruega: puerto de Bergvik,Norway: Bergvik harbor
+ZONE_NORWAY,Noruega: puerto de Bergvik,"Bergvik Harbor, Norway"
 ZONE_NORWAY_DESC,"Fin del juego: salmón, bacalao y caballa. Hace frío (el pescado dura más) y todo es más caro.","Endgame: salmon, cod and mackerel. It is cold (fish lasts longer) and everything costs more."
 FISH_SALMON,Salmón,Salmon
 FISH_COD,Bacalao,Cod
@@ -933,8 +934,8 @@ LEDGER_ROW_TITLE,Día %d · %s · %s,Day %d · %s · %s
 LEDGER_ROW_DETAIL,Ingresos %s · Gastos %s · Ganancia %s · Clientes atendidos: %d,Income %s · Expenses %s · Profit %s · Customers served: %d
 ACTION_BUILD_ROTATE,Rotar mueble (modo construir),Rotate item (build mode)
 ACTION_BUILD_SELL,Vender mueble (modo construir),Sell item (build mode)
-ACTION_CAMERA_LEFT,Girar la cámara a la izquierda,Turn camera left
-ACTION_CAMERA_RIGHT,Girar la cámara a la derecha,Turn camera right
+ACTION_CAMERA_LEFT,Girar la cámara a la izquierda (modo construir),Turn camera left (build mode)
+ACTION_CAMERA_RIGHT,Girar la cámara a la derecha (modo construir),Turn camera right (build mode)
 INFLUENCER_LEFT_QUEUE,La influenciadora se fue sin probar: la fila estaba llena,The influencer left without trying anything: the line was full
 INFLUENCER_LEFT_NOTHING,La influenciadora se fue sin probar: no había el pescado fresco que buscaba,The influencer left without trying anything: you didn't have the fresh fish she wanted
 MENU_LOAD_GAME,Cargar partida,Load game

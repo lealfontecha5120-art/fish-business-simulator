@@ -167,7 +167,7 @@ func _begin_day() -> void:
 		news.append("%s %s" % [n.get("type", ""), n.get("species", "")])
 	days.append({"day": GameState.day, "place": "finca" if GameState.is_plant() else (GameState.activity if GameState.activity != "" else GameState.zone_id),
 		"weather": GameState.Weather.keys()[GameState.weather].to_lower(), "season": season.id if season else "",
-		"news": ", ".join(news), "events": {}, "customers": {}})
+		"news": ", ".join(news), "events": {}, "customers": {}, "crowd": GameState.crowd_type()})
 
 
 func _scan_firsts() -> void:
@@ -247,7 +247,7 @@ func _novel_value(text: String, key: String) -> void:
 ## Fase 22 (aspecto 9): un día repite al anterior si tuvo los mismos eventos y los mismos tipos de cliente (y en el
 ## mismo lugar). Una semana trae algo si tiene una novedad (una primera vez de cualquier cosa).
 static func same_as(a: Dictionary, b: Dictionary) -> bool:
-	return a["place"] == b["place"] and (a["events"] as Dictionary).keys().size() == (b["events"] as Dictionary).keys().size() \
+	return a["place"] == b["place"] and str(a.get("crowd", "")) == str(b.get("crowd", "")) and (a["events"] as Dictionary).keys().size() == (b["events"] as Dictionary).keys().size() \
 		and (a["events"] as Dictionary).keys().all(func(k: Variant) -> bool: return (b["events"] as Dictionary).has(k)) \
 		and (a["customers"] as Dictionary).keys().size() == (b["customers"] as Dictionary).keys().size() \
 		and (a["customers"] as Dictionary).keys().all(func(k: Variant) -> bool: return (b["customers"] as Dictionary).has(k))
@@ -280,19 +280,19 @@ func days_section() -> PackedStringArray:
 	var rep := repeated_days()
 	var empty_weeks := weeks_without_novelty()
 	lines.append("## Cada día (variedad, aspecto 9)")
-	lines.append("Días iguales al anterior (mismo lugar, mismos eventos y mismos tipos de cliente): **%d**%s. Semanas sin nada nuevo: **%d**%s." % [
+	lines.append("Días iguales al anterior (mismo lugar, mismos eventos, mismos tipos de cliente y el mismo \"cliente del día\"): **%d**%s. Semanas sin nada nuevo: **%d**%s." % [
 		rep.size(), "" if rep.is_empty() else " (" + ", ".join(rep.map(func(d: int) -> String: return str(d))) + ")",
 		empty_weeks.size(), "" if empty_weeks.is_empty() else " (" + ", ".join(empty_weeks.map(func(w: int) -> String: return str(w))) + ")"])
 	lines.append("")
-	lines.append("| Día | Lugar | Clima | Temporada | Noticias | Eventos | Clientes (tipo × veces) | ¿Igual al anterior? |")
-	lines.append("|---|---|---|---|---|---|---|---|")
+	lines.append("| Día | Lugar | Clima | Temporada | Noticias | Eventos | Cliente del día | Clientes (tipo × veces) | ¿Igual al anterior? |")
+	lines.append("|---|---|---|---|---|---|---|---|---|")
 	for i in days.size():
 		var d: Dictionary = days[i]
 		var customers: PackedStringArray = []
 		for k: String in d["customers"]:
 			customers.append("%s ×%d" % [k, d["customers"][k]])
-		lines.append("| %d | %s | %s | %s | %s | %s | %s | %s |" % [d["day"], d["place"], d["weather"], d["season"], d["news"],
-			", ".join((d["events"] as Dictionary).keys()), ", ".join(customers), "**sí**" if rep.has(int(d["day"])) else ""])
+		lines.append("| %d | %s | %s | %s | %s | %s | %s | %s | %s |" % [d["day"], d["place"], d["weather"], d["season"], d["news"],
+			", ".join((d["events"] as Dictionary).keys()), d.get("crowd", ""), ", ".join(customers), "**sí**" if rep.has(int(d["day"])) else ""])
 	lines.append("")
 	return lines
 

@@ -32,6 +32,7 @@ func _run() -> void:
 	await _test_finca_card()
 	_test_rep_reasons()
 	await _test_low_money_confirm()
+	_test_crowd_of_the_day()
 
 
 ## P-60: la primera vez que se va a jugar, el juego ofrece los subtítulos (B o Esc es "No"); la respuesta queda en
@@ -447,4 +448,34 @@ func _test_low_money_confirm() -> void:
 	get_tree().paused = false
 	site.queue_free()
 	await get_tree().process_frame
+	GameState.new_game()
+
+
+## Aspecto 9 (D-393): cada día hay un "cliente del día" (llegan más de un tipo), distinto del día anterior, que se
+## anuncia con las noticias y se guarda con ellas.
+func _test_crowd_of_the_day() -> void:
+	print("-- Fase 22: el cliente del día")
+	GameState.new_game()
+	GameState.day = 20
+	var seen: Array[String] = []
+	var repeated := false
+	for i in 30:
+		var news := GameState._roll_market_news()
+		GameState.market_news = news
+		var crowd := GameState.crowd_type()
+		if not seen.is_empty() and crowd == seen.back():
+			repeated = true
+		seen.append(crowd)
+	check(not seen.has("") and not repeated, "cada día hay uno y nunca el mismo dos días seguidos")
+	check(not seen.has("habitual") and not seen.has("boda") and not seen.has("influencer"), "no es la vecina de siempre ni los de un evento")
+	var texts := GameState.get_news_texts()
+	check(", ".join(texts).contains(tr(GameState.get_customer_type(GameState.crowd_type()).name_key)),
+		"la noticia lo nombra (%s)" % ", ".join(texts))
+	GameState.day = 1
+	GameState.market_news = GameState._roll_market_news()
+	var early := GameState.get_customer_type(GameState.crowd_type())
+	check(early == null or early.first_day <= 2, "los primeros días solo salen los tipos que ya llegan")
+	var data := GameState.to_save_dict()
+	check((data.get("market_news", []) as Array).any(func(n: Dictionary) -> bool: return n.get("type", "") == "crowd"),
+		"se guarda con las noticias")
 	GameState.new_game()

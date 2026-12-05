@@ -38,6 +38,15 @@ func _ready() -> void:
 		SaveGame.delete_slot(n)
 	SaveGame.base = real_base
 	SaveGame.select_slot(1)
+	# Fase 22 (P-60): la pregunta de los subtítulos la primera vez que se va a jugar.
+	Settings.set_value("session_log", 0)
+	Settings.set_value("subtitles_asked", false)
+	menu.go_play("")
+	await _frames(10)
+	_save("subtitulos_pregunta")
+	menu._subs_root.visible = false
+	menu._menu_root.visible = true
+	Settings.set_value("subtitles_asked", true)
 	menu._open_options()
 	await _frames(10)
 	_save("opciones")
@@ -56,6 +65,15 @@ func _ready() -> void:
 	_save("graficos_avanzados")
 	menu._options._graphics.visible = false
 	menu._close_options()
+	# Fase 22 (P-63): Cómo jugar, en la sección de las palabras de Colombia.
+	var howto := HowToPlay.new()
+	add_child(howto)
+	await _frames(5)
+	if howto.has_method("_scroll_to"):
+		howto.call("_scroll_to", "HOWTO_WORDS")
+	await _frames(10)
+	_save("como_jugar_palabras")
+	howto.queue_free()
 	menu._open_credits()
 	await _frames(10)
 	_save("creditos")
