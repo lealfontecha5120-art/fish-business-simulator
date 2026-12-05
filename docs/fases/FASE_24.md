@@ -16,6 +16,22 @@
 
 ## Mediciones (simuladas)
 
+### Ronda 2: los dos perfiles con D-416, D-418, D-419 y D-430 (códigos bc07b58 y 6d09574)
+- **La novata, primer acto** (`novata_acto1_ronda2.md`): pescadería abierta el **día 29** (antes 39), casa el 45;
+  termina las misiones el día 82 a las **15:35** horas (antes 17:07 el día 90). Los tramos de 73 y 50 minutos de los
+  días 19 a 39 desaparecieron; quedan cinco de más de 30 minutos, todos al final: **34** (días 42 a 45), **57** (45 a
+  50), **67** (52 a 58), **47** (66 a 70) y **99** minutos (73 a 82, esperando los 2.100 clientes).
+- **El jugador de simuladores, primer acto** (`simuladores_acto1_ronda1.md`, código 576cdb7, sin D-416 ni D-418):
+  **9:52** horas (día 59); tramos de **46** (días 36 a 40), **49** (44 a 49) y **49** minutos (54 a 59).
+- **El jugador de simuladores, segundo acto** (`simuladores_acto2_ronda2.md`): el final ("La mayor empresa de
+  Noruega") a las **8:59** horas (antes 12:13), día 110. Con el primer acto, **18:51 horas**: la meta de menos de 20
+  horas se cumple. Antes del final, un solo tramo de más de 30 minutos (31, entre 11.500 y 13.500 cajas).
+- **La novata, segundo acto** (`novata_acto2_ronda2.md`): llega al final a las **9:57** horas (en la ronda 1 no llegaba
+  en 19:45). Antes del final, cuatro tramos de 31 a 35 minutos (entre 7.000 y 8.500, 11.500 y 13.500 y 13.500 y 18.500
+  cajas); después del final (el modo infinito), de 32 a 49.
+- De aquí sale **D-431**: once metas chicas al final del primer acto, puestas con la tabla de pescados, kilos y clientes
+  de la novata y la curva de clientes del jugador de simuladores, y cinco de cajas en el segundo.
+
 ### Ronda 1: la novata en el primer acto con D-414 (código 576cdb7)
 Permiso de la plaza el **día 9** (antes 36), local el 25, pescadería abierta el **39** (antes nunca, en la Fase 19),
 casa el 55. Los tramos de más de 30 minutos sin algo nuevo: **73 min** (días 19 a 25, ahorrando para el local),
@@ -43,6 +59,11 @@ corregido.
 - **D-417** (por el jurado de la Fase 23): vender un local pide una segunda pulsada; la zona de Noruega del primer acto
   ya no dice "Fin del juego".
 - **D-418**: tres metas chicas para los días en que se ahorra para el local: 200 kilos, 250 clientes y 300 pescados.
+- **D-419**: nueve metas chicas de cajas en el segundo acto (13.500 a 75.000).
+- **D-430**: el final del segundo acto más cerca (flota $2,5 M, exportadora $5 M, rutas desde $1,5 M, día final de
+  $4 M); `docs/balance/TYCOON.md` generado otra vez.
+- **D-431**: once metas chicas al final del primer acto (de 1.000 a 2.800 pescados, 800 a 2.000 kilos y 1.000 a 2.000
+  clientes), después de la finca en la lista para que nunca la tapen, y cinco de cajas (7.800 a 61.000).
 - El registro de los jugadores sintéticos anota cada 10 minutos los pescados, kilos y clientes acumulados (para poner
   las metas donde falten).
 - Pruebas: batería nueva `fase24` (el mueble más barato, lo que falta para abrir, la lista del modo construir, las
