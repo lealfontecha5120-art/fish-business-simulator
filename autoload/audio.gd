@@ -18,6 +18,7 @@ const CAPTIONS := {
 	"angry": "CAPTION_ANGRY",
 	"fine": "CAPTION_FINE",
 	"fanfare": "CAPTION_FANFARE",
+	"ship_horn": "CAPTION_SHIP",
 }
 
 ## Un sonido con subtítulo sonó y los subtítulos están encendidos (el HUD lo muestra abajo).
@@ -217,7 +218,9 @@ func _load(path: String) -> AudioStream:
 ## Reproduce un efecto (nombre del archivo en audio/sfx sin extensión). Varía un poco el tono
 ## para que no suene repetido y no lo repite si se pidió hace menos de `min_interval` segundos.
 ## `pitch` sube o baja el tono base (por ejemplo, cada acierto del minijuego un poco más agudo).
-func play(sound: String, volume_db := 0.0, pitch_jitter := 0.06, min_interval := 0.05, pitch := 1.0, bus := "SFX") -> void:
+## `caption` (Fase 22, P-60): el subtítulo de esta vez, si el sonido avisa de algo distinto según quién lo pide (el
+## teléfono suena para un domicilio, un restaurante, un matrimonio o la influenciadora).
+func play(sound: String, volume_db := 0.0, pitch_jitter := 0.06, min_interval := 0.05, pitch := 1.0, bus := "SFX", caption := "") -> void:
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - float(_last_time.get(sound, -10.0)) < min_interval:
 		return
@@ -239,8 +242,9 @@ func play(sound: String, volume_db := 0.0, pitch_jitter := 0.06, min_interval :=
 	played.append(sound)
 	if played.size() > 50:
 		played.remove_at(0)
-	if CAPTIONS.has(sound) and bool(Settings.get_value("subtitles")):
-		captioned.emit(tr(CAPTIONS[sound]))
+	var caption_key: String = caption if caption != "" else str(CAPTIONS.get(sound, ""))
+	if caption_key != "" and bool(Settings.get_value("subtitles")):
+		captioned.emit(tr(caption_key))
 	if silent:
 		return
 	var player: AudioStreamPlayer = null

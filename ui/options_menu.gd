@@ -212,6 +212,7 @@ func _build_access_page(grid: GridContainer, column: VBoxContainer) -> void:
 	_add_check(grid, "OPT_COLORBLIND", "colorblind")
 	_add_check(grid, "OPT_REDUCE_MOTION", "reduce_motion")
 	_add_check(grid, "OPT_SUBTITLES", "subtitles")
+	_add_slider(grid, "OPT_SUBTITLE_SIZE", "subtitle_size", 1.0, 1.5, 0.25, "%d %%", 100.0)
 	_add_slider(grid, "OPT_TOAST_TIME", "toast_time", 1.0, 2.0, 0.25, "%d %%", 100.0)
 	var note := Label.new()
 	note.text = "OPT_ACCESS_NOTE"

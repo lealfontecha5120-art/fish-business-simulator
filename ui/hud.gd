@@ -82,6 +82,7 @@ var _toast_queue: Array[Dictionary] = []
 ## Subtítulos en pantalla (tarjetas con metadatos "text" y "left": segundos que le quedan).
 var _captions: VBoxContainer
 const CAPTION_SECONDS := 3.5
+const CAPTION_COLOR := Color(0.04, 0.07, 0.1, 0.92)
 const MAX_CAPTIONS := 3
 var _toast_current := {}
 var _toast_shown_for := 0.0
@@ -494,22 +495,32 @@ func show_toast(text: String, seconds := 2.0, important := false, feedback := fa
 
 
 ## Muestra un subtítulo ("[Suena el teléfono]"). Si ya está en pantalla, solo dura más.
+## Fase 22 (P-60): el subtítulo dura lo que se tarda en leerlo (como los avisos, D-319), con "Tiempo de lectura de
+## los avisos", va más oscuro detrás (se lee sobre el cielo y el hielo), crece con "Tamaño de los subtítulos" y queda
+## en los últimos avisos de la pausa.
 func show_caption(text: String) -> void:
+	var seconds := caption_seconds(text)
 	for card in _captions.get_children():
 		if str(card.get_meta("text", "")) == text and not card.is_queued_for_deletion():
-			card.set_meta("left", CAPTION_SECONDS)
+			card.set_meta("left", seconds)
 			return
+	GameState._remember_notice(text)
 	var card := _card(_captions, 10)
+	(card.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = CAPTION_COLOR
 	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	card.set_meta("text", text)
-	card.set_meta("left", CAPTION_SECONDS)
-	var label := _make_label(card, text, UIStyle.SIZE_TEXT)
+	card.set_meta("left", seconds)
+	var label := _make_label(card, text, roundi(UIStyle.SIZE_TEXT * float(Settings.get_value("subtitle_size"))))
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	var live := _captions.get_children().filter(func(c: Node) -> bool: return not c.is_queued_for_deletion())
 	while live.size() > MAX_CAPTIONS:
 		var oldest: Node = live.pop_front()
 		_captions.remove_child(oldest)
 		oldest.queue_free()
+
+
+static func caption_seconds(text: String) -> float:
+	return maxf(CAPTION_SECONDS, NOTICE_SECONDS + text.length() / READ_CHARS_PER_SECOND) * float(Settings.get_value("toast_time"))
 
 
 ## Textos de los subtítulos que se ven ahora (para las pruebas).

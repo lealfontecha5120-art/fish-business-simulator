@@ -1082,6 +1082,16 @@ CAPTION_WHISTLE,[Silbido: ¡un ladrón!],[Whistle: a thief!]
 CAPTION_ANGRY,[Un cliente se va molesto],[A customer leaves upset]
 CAPTION_FINE,[Le cobran una multa],[You've been fined]
 CAPTION_FANFARE,[Fanfarria de celebración],[Celebration fanfare]
+CAPTION_PHONE_DELIVERY,[Suena el teléfono: un pedido a domicilio],[Phone ringing: a delivery order]
+CAPTION_PHONE_RESTAURANT,[Suena el teléfono: un pedido de un restaurante],[Phone ringing: a restaurant order]
+CAPTION_PHONE_WEDDING,[Suena el teléfono: un pedido para un matrimonio],[Phone ringing: a wedding order]
+CAPTION_PHONE_INFLUENCER,[Suena el teléfono: viene una influenciadora],[Phone ringing: a food influencer is on the way]
+CAPTION_SHIP,[Bocina: zarpa el barco de carga],[Ship's horn: the cargo ship sets sail]
+OPT_SUBTITLE_SIZE,Tamaño de los subtítulos,Subtitle size
+SUBTITLES_ASK_TITLE,Subtítulos,Subtitles
+SUBTITLES_ASK,"El juego no tiene voces, pero algunos sonidos avisan de algo: el teléfono, un ladrón, un cliente molesto, una multa. ¿Quiere verlos escritos abajo en la pantalla? Esto, su tamaño y el tamaño del texto se cambian en Opciones, Accesibilidad.","The game has no voices, but some sounds tell you something: the phone, a thief, an upset customer, a fine. Would you like them written at the bottom of the screen? You can change this, their size and the text size in Options, Accessibility."
+SUBTITLES_ASK_YES,"Sí, con subtítulos","Yes, show subtitles"
+SUBTITLES_ASK_NO,"No, gracias","No, thanks"
 OPT_ACCESS,Accesibilidad,Accessibility
 OPT_ACCESS_TITLE,Accesibilidad,Accessibility
 OPT_ACCESS_NOTE,"Los estados también llevan ícono, número o texto. Los subtítulos escriben abajo los sonidos que avisan de algo (el teléfono, un ladrón, una multa).","States also show an icon, a number or text. Captions write out the sounds that warn you about something (the phone, a thief, a fine)."

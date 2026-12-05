@@ -107,6 +107,9 @@ const DEFAULTS := {
 	"colorblind": false,
 	"reduce_motion": false,
 	"subtitles": false,
+	# Fase 22 (P-60): si ya se ofrecieron los subtítulos al empezar, y su tamaño (1 = como el texto, hasta 1,5).
+	"subtitles_asked": false,
+	"subtitle_size": 1.0,
 	# Fase 18 (P-10): cuánto más duran los avisos para leerlos (1 = lo normal, hasta 2 = el doble).
 	"toast_time": 1.0,
 	"pad_sensitivity": 1.0,
@@ -185,6 +188,7 @@ const RANGES := {
 	"ui_scale": [0.85, 1.4],
 	"pad_sensitivity": [0.3, 3.0],
 	"toast_time": [1.0, 2.0],
+	"subtitle_size": [1.0, 1.5],
 	"session_log": [-1, 1],
 }
 
@@ -392,6 +396,7 @@ func load_settings() -> void:
 	# Quien ya jugaba eligió su calidad: la calidad automática es solo para la primera vez.
 	if not cfg.has_section_key(SECTION, "auto_quality_done"):
 		values["auto_quality_done"] = true
+	values["subtitles_asked"] = true
 	# Se guarda sin la tecla descartada: el aviso sale una sola vez.
 	if not dropped_keys.is_empty():
 		save_now()

@@ -1,0 +1,129 @@
+extends Node
+## Pruebas de la Fase 22, accesibilidad (aspecto 10): subtítulos, opciones y señales que no dependen del color.
+## (Las del inglés van en `fase22_tests.gd`.)
+
+var runner: Node
+const HudScript := preload("res://ui/hud.gd")
+
+
+func check(condition: bool, description: String) -> void:
+	runner.check(condition, description)
+
+
+func run() -> void:
+	await _run()
+
+
+func _run() -> void:
+	print("== Pruebas de la Fase 22 (accesibilidad) ==")
+	await _test_subtitles_offered()
+	await _test_subtitles_say_what()
+
+
+## P-60: la primera vez que se va a jugar, el juego ofrece los subtítulos (B o Esc es "No"); la respuesta queda en
+## Opciones. La pregunta cabe en la Steam Deck con el texto al 120 %.
+func _test_subtitles_offered() -> void:
+	print("-- Fase 22: los subtítulos se ofrecen al empezar")
+	check(not bool(Settings.DEFAULTS.subtitles_asked), "de fábrica los subtítulos están sin ofrecer")
+	var old_log: int = Settings.get_value("session_log")
+	var old_subs: bool = Settings.get_value("subtitles")
+	Settings.set_value("session_log", 0)
+	Settings.set_value("subtitles_asked", false)
+	Settings.set_value("subtitles", false)
+	var menu: Node = load("res://ui/main_menu.tscn").instantiate()
+	add_child(menu)
+	await get_tree().process_frame
+	menu.go_play("")
+	await get_tree().process_frame
+	check(menu._subs_root.visible and not menu._menu_root.visible and get_viewport().gui_get_focus_owner() == menu._subs_no,
+		"al ir a jugar por primera vez se ofrecen los subtítulos, con el foco en 'No, gracias'")
+	var root := get_tree().root
+	var old_size := root.size
+	var old_scale := root.content_scale_factor
+	root.size = Vector2i(1280, 800)
+	var cut: Array[String] = []
+	for lang in ["es", "en"]:
+		Settings.set_value("language", lang)
+		root.content_scale_factor = 1.2
+		for i in 3:
+			await get_tree().process_frame
+		var visible := root.get_visible_rect()
+		for c in menu._subs_root.find_children("*", "Control", true, false):
+			var ctrl := c as Control
+			if ctrl.is_visible_in_tree() and (ctrl is Label or ctrl is Button) and not visible.grow(1.0).encloses(ctrl.get_global_rect()):
+				cut.append("%s %s" % [lang, ctrl.name])
+	Settings.set_value("language", "es")
+	root.size = old_size
+	root.content_scale_factor = old_scale
+	check(cut.is_empty(), "la pregunta de los subtítulos cabe en la Steam Deck en español e inglés %s" % [cut])
+	var ev := InputEventAction.new()
+	ev.action = "ui_cancel"
+	ev.pressed = true
+	Input.parse_input_event(ev)
+	await get_tree().process_frame
+	check(not menu._subs_root.visible and not bool(Settings.get_value("subtitles")) and bool(Settings.get_value("subtitles_asked")),
+		"Esc o B responde que no, y no se vuelve a preguntar")
+	Settings.set_value("subtitles_asked", false)
+	menu.go_play("")
+	await get_tree().process_frame
+	menu.answer_subtitles_question(true)
+	check(bool(Settings.get_value("subtitles")) and bool(Settings.get_value("subtitles_asked")), "al aceptar quedan encendidos")
+	menu.queue_free()
+	await get_tree().process_frame
+	Settings.set_value("session_log", old_log)
+	Settings.set_value("subtitles", old_subs)
+	# En Opciones está su tamaño.
+	var options := OptionsMenu.new()
+	add_child(options)
+	var found := options.find_children("*", "Label", true, false).any(func(l: Label) -> bool: return l.text == "OPT_SUBTITLE_SIZE")
+	check(found, "Opciones tiene el tamaño de los subtítulos")
+	options.queue_free()
+
+
+## P-60: el teléfono dice para qué suena (antes, "[Suena el teléfono]" siempre); el barco de carga tiene subtítulo; el
+## subtítulo dura lo que se tarda en leerlo, crece con su opción, va sobre fondo oscuro y queda en los últimos avisos.
+func _test_subtitles_say_what() -> void:
+	print("-- Fase 22: los subtítulos dicen qué pasa")
+	var heard: Array[String] = []
+	var on_caption := func(text: String) -> void: heard.append(text)
+	Audio.captioned.connect(on_caption)
+	var old_subs: bool = Settings.get_value("subtitles")
+	Settings.set_value("subtitles", true)
+	var was_silent := Audio.silent
+	Audio.silent = true
+	for key in ["CAPTION_PHONE_DELIVERY", "CAPTION_PHONE_RESTAURANT", "CAPTION_PHONE_WEDDING", "CAPTION_PHONE_INFLUENCER"]:
+		Audio._last_time.erase("phone")
+		Audio.play("phone", -4.0, 0.0, 0.05, 1.0, "SFX", key)
+	Audio._last_time.erase("ship_horn")
+	Audio.play("ship_horn", -14.0, 0.0)
+	Audio.silent = was_silent
+	Audio.captioned.disconnect(on_caption)
+	check(heard.size() == 5 and heard[0] == tr("CAPTION_PHONE_DELIVERY") and heard[3] == tr("CAPTION_PHONE_INFLUENCER")
+		and heard[4] == tr("CAPTION_SHIP"), "el teléfono dice si es un domicilio, un restaurante, un matrimonio o la influenciadora, y el barco tiene el suyo (%s)" % [heard])
+	for key in ["CAPTION_PHONE_DELIVERY", "CAPTION_PHONE_RESTAURANT", "CAPTION_PHONE_WEDDING", "CAPTION_PHONE_INFLUENCER", "CAPTION_SHIP"]:
+		check(tr(key) != key and TranslationServer.get_translation_object("en").get_message(key) != "", "%s tiene texto en los dos idiomas" % key)
+	# Los que llaman al teléfono piden su subtítulo.
+	for path in ["res://world/shop/delivery_desk.gd", "res://world/event_director.gd"]:
+		var src := FileAccess.get_file_as_string(path)
+		check(not src.contains('Audio.play("phone", -4.0, 0.0)\n'), "%s pide el subtítulo de su llamada" % path.get_file())
+	var long_text := "x".repeat(100)
+	check(HudScript.caption_seconds(long_text) > HudScript.caption_seconds("[Silbido]") and HudScript.caption_seconds("[Silbido]") >= HudScript.CAPTION_SECONDS,
+		"un subtítulo largo dura más (como los avisos)")
+	var hud: CanvasLayer = load("res://ui/hud.tscn").instantiate()
+	add_child(hud)
+	await get_tree().process_frame
+	var before := GameState.recent_notices.duplicate()
+	var old_size: float = Settings.get_value("subtitle_size")
+	Settings.set_value("subtitle_size", 1.5)
+	hud.show_caption("[Prueba de subtítulo]")
+	var card: PanelContainer = hud._captions.get_child(hud._captions.get_child_count() - 1)
+	var label := card.find_children("*", "Label", true, false)[0] as Label
+	check(label.get_theme_font_size("font_size") >= roundi(UIStyle.SIZE_TEXT * 1.5), "con el tamaño al 150 %, el subtítulo crece")
+	check((card.get_theme_stylebox("panel") as StyleBoxFlat).bg_color.a >= 0.9, "el subtítulo va sobre un fondo casi opaco")
+	check(not GameState.recent_notices.is_empty() and str(GameState.recent_notices[0][2]) == "[Prueba de subtítulo]",
+		"el subtítulo queda en los últimos avisos")
+	GameState.recent_notices = before
+	Settings.set_value("subtitle_size", old_size)
+	Settings.set_value("subtitles", old_subs)
+	hud.queue_free()
+	await get_tree().process_frame

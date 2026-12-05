@@ -31,11 +31,11 @@ func fire(event_type: String) -> Node3D:
 			spawner.spawn_tourist_bus(GameState.balance.tourist_bus_size)
 		"influencer":
 			GameState.report(tr("EVENT_INFLUENCER"))
-			Audio.play("phone", -4.0, 0.0)
+			Audio.play("phone", -4.0, 0.0, 0.05, 1.0, "SFX", "CAPTION_PHONE_INFLUENCER")
 			return spawner.spawn_passerby(true, "influencer")
 		"wedding":
 			GameState.report(tr("EVENT_WEDDING"))
-			Audio.play("phone", -4.0, 0.0)
+			Audio.play("phone", -4.0, 0.0, 0.05, 1.0, "SFX", "CAPTION_PHONE_WEDDING")
 			return spawner.spawn_passerby(true, "boda")
 		"rival":
 			GameState.day_price_factor = GameState.balance.rival_price_factor

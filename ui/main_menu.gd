@@ -23,6 +23,10 @@ var _log_root: Control
 var _log_no: Button
 ## Escena a la que se va después de responder.
 var _log_scene := ""
+## Fase 22 (P-60): la primera vez que se va a jugar, el juego ofrece los subtítulos de los sonidos (antes venían
+## apagados y nada lo decía).
+var _subs_root: Control
+var _subs_no: Button
 var _slots_root: Control
 var _slots_title: Label
 var _slots_box: VBoxContainer
@@ -112,6 +116,7 @@ func _ready() -> void:
 	_build_slots()
 	_build_confirm()
 	_build_log_question()
+	_build_subtitles_question()
 	SessionLog.at_main_menu()
 	# Entrada (Paso 7): fundido desde el negro y los botones apareciendo uno tras otro.
 	if DisplayServer.get_name() != "headless":
@@ -342,6 +347,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _log_root.visible:
 		answer_log_question(false)
 		get_viewport().set_input_as_handled()
+	elif _subs_root.visible:
+		answer_subtitles_question(false)
+		get_viewport().set_input_as_handled()
 	elif _confirm_root.visible:
 		_cancel_confirm()
 		get_viewport().set_input_as_handled()
@@ -410,8 +418,17 @@ func go_play(scene_path: String) -> void:
 		_slots_root.visible = false
 		_menu_root.visible = false
 		_confirm_root.visible = false
+		_subs_root.visible = false
 		_log_root.visible = true
 		_grab_later(_log_no)
+		return
+	if not bool(Settings.get_value("subtitles_asked")):
+		_log_scene = scene_path
+		_slots_root.visible = false
+		_menu_root.visible = false
+		_confirm_root.visible = false
+		_subs_root.visible = true
+		_grab_later(_subs_no)
 		return
 	# Con la pantalla de carga (G2).
 	LoadingScreen.change_scene(get_tree(), scene_path)
@@ -432,6 +449,31 @@ func _build_log_question() -> void:
 func answer_log_question(yes: bool) -> void:
 	Settings.set_value("session_log", 1 if yes else 0)
 	_log_root.visible = false
+	if not bool(Settings.get_value("subtitles_asked")):
+		_subs_root.visible = true
+		_grab_later(_subs_no)
+		return
+	if _log_scene != "":
+		LoadingScreen.change_scene(get_tree(), _log_scene)
+
+
+func _build_subtitles_question() -> void:
+	_subs_root = _dimmed_page()
+	_subs_root.name = "SubtitlesQuestion"
+	var column := UIStyle.make_centered_panel(_subs_root, 760.0)
+	column.add_child(UIStyle.make_title("SUBTITLES_ASK_TITLE", UIStyle.SIZE_SECTION))
+	var text := UIStyle.make_title("SUBTITLES_ASK", UIStyle.SIZE_TEXT)
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.custom_minimum_size.x = 700
+	column.add_child(text)
+	_add_button(column, "SUBTITLES_ASK_YES", answer_subtitles_question.bind(true))
+	_subs_no = _add_button(column, "SUBTITLES_ASK_NO", answer_subtitles_question.bind(false))
+
+
+func answer_subtitles_question(yes: bool) -> void:
+	Settings.set_value("subtitles", yes)
+	Settings.set_value("subtitles_asked", true)
+	_subs_root.visible = false
 	if _log_scene != "":
 		LoadingScreen.change_scene(get_tree(), _log_scene)
 
