@@ -13,6 +13,11 @@ var _message: Label
 var _keep: Button
 var _staff: Button
 var _sell: Button
+## Jurado de la Fase 23 (D-417): vender el local pide una segunda pulsada entre 0,5 y 6 s después de la primera
+## (como "Cerrar el día ahora"): no se deshace y vender la pescadería cierra el camino a Noruega hasta tener otra.
+const SELL_CONFIRM_MIN_MSEC := 500
+const SELL_CONFIRM_MAX_MSEC := 6000
+var _sell_asked_at := -100000
 
 
 ## Ancho del tablero: al menos 1.400, y lo justo para tener todos sus botones en una fila (terminado
@@ -143,6 +148,7 @@ func refresh() -> void:
 	panel_width = maxf(WIDTH, buttons * 340.0 + (buttons - 1) * 16.0 + 70.0)
 	if visible:
 		_fit_width()
+	_sell_asked_at = -100000
 	_sell.text = tr("RENO_SELL") % GameState.format_money(GameState.sale_value(local.id))
 	# Después de acomodar los botones (en el cuadro que viene se sabe en qué fila quedó cada uno).
 	if is_inside_tree() and not get_tree().process_frame.is_connected(_link_row_focus):
@@ -166,6 +172,15 @@ func _link_row_focus() -> void:
 
 
 func _on_sell() -> void:
+	var now := Time.get_ticks_msec()
+	var waited := now - _sell_asked_at
+	if waited > SELL_CONFIRM_MAX_MSEC:
+		_sell_asked_at = now
+		_sell.text = tr("RENO_SELL_CONFIRM") % GameState.format_money(GameState.sale_value(_site().local.id))
+		return
+	if waited < SELL_CONFIRM_MIN_MSEC:
+		return
+	_sell_asked_at = -100000
 	var site := _site()
 	var amount := GameState.sell_local(site.local.id)
 	if amount > 0.0:

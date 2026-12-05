@@ -196,6 +196,13 @@ func _test_full_renovation_and_sale() -> void:
 	var board: RenovationBoardMenu = site.menus["reno_board"]
 	check(board.visible and board._sell.visible and board._keep.visible, "el tablero ofrece quedarse el local o venderlo")
 	var money := GameState.money
+	# D-417: la primera pulsada solo pregunta; la segunda (entre 0,5 y 6 s después) vende.
+	board._on_sell()
+	check(GameState.owns_local(LOCAL) and is_equal_approx(GameState.money, money) and board._sell.text.begins_with(tr("RENO_SELL_CONFIRM").split("%")[0]),
+		"la primera pulsada de \"Vender\" solo pregunta (D-417): %s" % board._sell.text)
+	board._on_sell()
+	check(GameState.owns_local(LOCAL), "dos pulsadas seguidas (menos de medio segundo) no venden el local")
+	board._sell_asked_at -= 1000
 	board._on_sell()
 	check(is_equal_approx(GameState.money, money + l.renovated_value) and GameState.get_property(LOCAL).sold
 		and not GameState.owns_local(LOCAL) and not GameState.is_renovating(), "vender el local renovado")

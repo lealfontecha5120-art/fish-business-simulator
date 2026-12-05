@@ -33,8 +33,10 @@ extends "res://tests/bot_day.gd"
 const LOCAL_ID := "local_esperanza"
 const HOME_ID := "casa_esperanza"
 ## Muebles del primer local (las posiciones que usa la prueba de la pescadería).
-const SHOP_FURNITURE := [{"id": "fridge", "x": 4.0, "z": -2.0, "rot": 0}, {"id": "display_small", "x": 2.0, "z": -0.5, "rot": 0},
-	{"id": "steel_table", "x": 1.0, "z": -3.0, "rot": 0}, {"id": "register", "x": -1.5, "z": 1.5, "rot": 0}]
+## Fase 24 (D-416): lo más barato de cada cosa, como lo dice la lista del modo construir (la mesa con hielo de
+## exhibición y la tabla de preparación; antes, la vitrina y la mesa de acero, $130 más).
+const SHOP_FURNITURE := [{"id": "fridge", "x": 4.0, "z": -2.0, "rot": 0}, {"id": "ice_table", "x": 2.0, "z": -0.5, "rot": 0},
+	{"id": "pro_board", "x": 1.0, "z": -3.0, "rot": 0}, {"id": "register", "x": -1.5, "z": 1.5, "rot": 0}]
 const HOME_FURNITURE := [{"id": "bed_single", "x": 2.0, "z": -2.0, "rot": 0}]
 ## Paso 5: muebles de una segunda pescadería en el local de la plaza (si una misión la pide), con paso libre
 ## de la puerta a la caja y a la vitrina.

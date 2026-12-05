@@ -222,7 +222,9 @@ func _watch() -> void:
 		progress()
 	if t - _last_money_sample >= MONEY_EVERY:
 		_last_money_sample = t
-		money_curve.append([t, GameState.day, GameState.money])
+		# Fase 24: con lo vendido hasta ahí (pescados, kilos, clientes), para poner las metas chicas donde faltan.
+		money_curve.append([t, GameState.day, GameState.money, int(GameState.lifetime_value("fish_sold")),
+			int(GameState.lifetime_value("kg_sold")), int(GameState.lifetime_value("served"))])
 	if GameState.day_running and not _stuck_open and t - _last_progress > STUCK_SECONDS:
 		# Solo cuenta mientras vende: en la obra, la casa o los menús no hay ventas y no es un atasco.
 		var what := str(doing.call()) if doing.is_valid() else ""
@@ -364,12 +366,12 @@ func write(extra: PackedStringArray = PackedStringArray()) -> void:
 	lines.append("")
 	lines.append_array(days_section())
 	lines.append("## La plata")
-	lines.append("| Tiempo | Día | Plata |")
-	lines.append("|---|---|---|")
-	var step := maxi(1, money_curve.size() / 40)
+	lines.append("| Tiempo | Día | Plata | Pescados vendidos | Kilos | Clientes atendidos |")
+	lines.append("|---|---|---|---|---|---|")
+	var step := maxi(1, money_curve.size() / 120)
 	for i in range(0, money_curve.size(), step):
 		var m: Array = money_curve[i]
-		lines.append("| %s | %d | %s |" % [clock(m[0]), m[1], GameState.format_money(m[2])])
+		lines.append("| %s | %d | %s | %d | %d | %d |" % [clock(m[0]), m[1], GameState.format_money(m[2]), m[3], m[4], m[5]])
 	lines.append("")
 	lines.append("## Novedades")
 	for n in novelties.slice(0, 200):

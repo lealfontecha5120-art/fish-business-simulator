@@ -450,6 +450,7 @@ RENO_PAINT_SAME,Esta pared ya es %s. {offer_extra} o {right_click_lc}: elegir ot
 RENO_PHOTO_BEFORE,Antes,Before
 RENO_PHOTO_AFTER,Después,After
 RENO_SELL,Vender por %s,Sell for %s
+RENO_SELL_CONFIRM,"¿Seguro? Pulse otra vez para vender por %s","Sure? Press again to sell for %s"
 RENO_SOLD,¡Vendido por %s!,Sold for %s!
 RENO_TASK_TRASH,Recoger la basura,Pick up the trash
 RENO_TASK_DIRT,Limpiar las manchas,Clean the stains
@@ -481,6 +482,8 @@ BUILD_CHECKLIST,Para abrir la pescadería:,To open the fish shop:
 BUILD_ATTRACTIVENESS,Atractivo: %d,Attractiveness: %d
 BUILD_READY,¡Lista para abrir! Elija 'Abrir' en el resumen del día,"Ready to open! Choose ""Open"" in the end-of-day summary"
 BUILD_NOT_READY,Faltan cosas (✗),Some things are missing (✗)
+BUILD_CHEAPEST,%s · desde %s,%s · from %s
+BUILD_MISSING_COST,Faltan cosas (✗): desde %s en total,Some things are missing (✗): from %s in total
 BUILD_CANT_PLACE,No cabe ahí,It doesn't fit there
 BUILD_FITS,✓ Cabe,✓ Fits
 BUILD_NO_FIT,✗ No cabe,✗ Doesn't fit
@@ -641,7 +644,7 @@ ZONE_GIRON_DESC,"Calles coloniales y turistas, sobre todo el fin de semana. Les 
 ZONE_FLORIDA,Floridablanca (sector comercial),Floridablanca (shopping district)
 ZONE_FLORIDA_DESC,"Mucha gente con buen poder de compra: pagan más, pero son exigentes.","Lots of people with money to spend: they pay more, but they are demanding."
 ZONE_NORWAY,Noruega: puerto de Bergvik,"Bergvik Harbor, Norway"
-ZONE_NORWAY_DESC,"Fin del juego: salmón, bacalao y caballa. Hace frío (el pescado dura más) y todo es más caro.","Endgame: salmon, cod and mackerel. It is cold (fish lasts longer) and everything costs more."
+ZONE_NORWAY_DESC,"El último lugar del primer acto: salmón, bacalao y caballa. Hace frío (el pescado dura más) y todo es más caro.","The last stop of act one: salmon, cod and mackerel. It is cold (fish lasts longer) and everything costs more."
 FISH_SALMON,Salmón,Salmon
 FISH_COD,Bacalao,Cod
 FISH_MACKEREL,Caballa,Mackerel
@@ -1334,6 +1337,12 @@ MISSION_SERVED_200,Doscientos clientes,Two hundred customers
 MISSION_SERVED_200_DESC,Atienda a 200 clientes en total.,Serve 200 customers in total.
 MISSION_KG_250,Un cuarto de tonelada,A quarter ton
 MISSION_KG_250_DESC,Venda 250 kilos de pescado en total.,Sell 250 kilos of fish in total.
+MISSION_KG_200,Doscientos kilos,Two hundred kilos
+MISSION_KG_200_DESC,Venda 200 kilos de pescado en total.,Sell 200 kilos of fish in total.
+MISSION_SERVED_250,Doscientos cincuenta clientes,Two hundred and fifty customers
+MISSION_SERVED_250_DESC,Atienda a 250 clientes en total.,Serve 250 customers in total.
+MISSION_FISH_300,Trescientos pescados,Three hundred fish
+MISSION_FISH_300_DESC,Venda 300 pescados en total.,Sell 300 fish in total.
 MISSION_FISH_500,Quinientos pescados,Five hundred fish
 MISSION_FISH_500_DESC,Venda 500 pescados en total.,Sell 500 fish in total.
 MISSION_KG_400,Cuatrocientos kilos,Four hundred kilos
@@ -1360,6 +1369,56 @@ MISSION_PLANT_BOXES_28000,24.000 cajas,"24,000 boxes"
 MISSION_PLANT_BOXES_28000_DESC,Venda 24.000 cajas en total.,"Sell 24,000 boxes in total."
 MISSION_PLANT_BOXES_35000,35.000 cajas,"35,000 boxes"
 MISSION_PLANT_BOXES_35000_DESC,Venda 35.000 cajas en total.,"Sell 35,000 boxes in total."
+MISSION_PLANT_BOXES_13500,13.500 cajas,"13,500 boxes"
+MISSION_PLANT_BOXES_13500_DESC,Venda 13.500 cajas en total.,"Sell 13,500 boxes in total."
+MISSION_PLANT_BOXES_18500,18.500 cajas,"18,500 boxes"
+MISSION_PLANT_BOXES_18500_DESC,Venda 18.500 cajas en total.,"Sell 18,500 boxes in total."
+MISSION_PLANT_BOXES_31000,31.000 cajas,"31,000 boxes"
+MISSION_PLANT_BOXES_31000_DESC,Venda 31.000 cajas en total.,"Sell 31,000 boxes in total."
+MISSION_PLANT_BOXES_47000,47.000 cajas,"47,000 boxes"
+MISSION_PLANT_BOXES_47000_DESC,Venda 47.000 cajas en total.,"Sell 47,000 boxes in total."
+MISSION_PLANT_BOXES_52000,52.000 cajas,"52,000 boxes"
+MISSION_PLANT_BOXES_52000_DESC,Venda 52.000 cajas en total.,"Sell 52,000 boxes in total."
+MISSION_PLANT_BOXES_57000,57.000 cajas,"57,000 boxes"
+MISSION_PLANT_BOXES_57000_DESC,Venda 57.000 cajas en total.,"Sell 57,000 boxes in total."
+MISSION_PLANT_BOXES_65000,65.000 cajas,"65,000 boxes"
+MISSION_PLANT_BOXES_65000_DESC,Venda 65.000 cajas en total.,"Sell 65,000 boxes in total."
+MISSION_PLANT_BOXES_70000,70.000 cajas,"70,000 boxes"
+MISSION_PLANT_BOXES_70000_DESC,Venda 70.000 cajas en total.,"Sell 70,000 boxes in total."
+MISSION_PLANT_BOXES_75000,75.000 cajas,"75,000 boxes"
+MISSION_PLANT_BOXES_75000_DESC,Venda 75.000 cajas en total.,"Sell 75,000 boxes in total."
+MISSION_FISH_1000,Mil pescados,A thousand fish
+MISSION_FISH_1000_DESC,Venda 1000 pescados en total.,"Sell 1,000 fish in total."
+MISSION_KG_800,Ochocientos kilos,Eight hundred kilos
+MISSION_KG_800_DESC,Venda 800 kilos de pescado en total.,Sell 800 kilos of fish in total.
+MISSION_FISH_1250,Mil doscientos cincuenta pescados,Twelve hundred and fifty fish
+MISSION_FISH_1250_DESC,Venda 1250 pescados en total.,"Sell 1,250 fish in total."
+MISSION_SERVED_1000,Mil clientes,A thousand customers
+MISSION_SERVED_1000_DESC,Atienda a 1000 clientes en total.,"Serve 1,000 customers in total."
+MISSION_KG_1100,Mil cien kilos,Eleven hundred kilos
+MISSION_KG_1100_DESC,Venda 1100 kilos de pescado en total.,"Sell 1,100 kilos of fish in total."
+MISSION_FISH_1600,Mil seiscientos pescados,Sixteen hundred fish
+MISSION_FISH_1600_DESC,Venda 1600 pescados en total.,"Sell 1,600 fish in total."
+MISSION_FISH_2200,Dos mil doscientos pescados,Twenty-two hundred fish
+MISSION_FISH_2200_DESC,Venda 2200 pescados en total.,"Sell 2,200 fish in total."
+MISSION_SERVED_1750,Mil setecientos cincuenta clientes,Seventeen hundred and fifty customers
+MISSION_SERVED_1750_DESC,Atienda a 1750 clientes en total.,"Serve 1,750 customers in total."
+MISSION_KG_2000,Dos toneladas,Two tonnes
+MISSION_KG_2000_DESC,Venda 2000 kilos de pescado en total.,"Sell 2,000 kilos of fish in total."
+MISSION_FISH_2800,Dos mil ochocientos pescados,Twenty-eight hundred fish
+MISSION_FISH_2800_DESC,Venda 2800 pescados en total.,"Sell 2,800 fish in total."
+MISSION_SERVED_2000,Dos mil clientes,Two thousand customers
+MISSION_SERVED_2000_DESC,Atienda a 2000 clientes en total.,"Serve 2,000 customers in total."
+MISSION_PLANT_BOXES_7800,7.800 cajas,"7,800 boxes"
+MISSION_PLANT_BOXES_7800_DESC,Venda 7.800 cajas en total.,"Sell 7,800 boxes in total."
+MISSION_PLANT_BOXES_12500,12.500 cajas,"12,500 boxes"
+MISSION_PLANT_BOXES_12500_DESC,Venda 12.500 cajas en total.,"Sell 12,500 boxes in total."
+MISSION_PLANT_BOXES_15500,15.500 cajas,"15,500 boxes"
+MISSION_PLANT_BOXES_15500_DESC,Venda 15.500 cajas en total.,"Sell 15,500 boxes in total."
+MISSION_PLANT_BOXES_17500,17.500 cajas,"17,500 boxes"
+MISSION_PLANT_BOXES_17500_DESC,Venda 17.500 cajas en total.,"Sell 17,500 boxes in total."
+MISSION_PLANT_BOXES_61000,61.000 cajas,"61,000 boxes"
+MISSION_PLANT_BOXES_61000_DESC,Venda 61.000 cajas en total.,"Sell 61,000 boxes in total."
 MISSION_PLANT_BOXES_40000,40.000 cajas,"40,000 boxes"
 MISSION_PLANT_BOXES_40000_DESC,Venda 40.000 cajas en total.,"Sell 40,000 boxes in total."
 MISSION_PLANT_CAGES_4,Las cuatro jaulas,All four pens

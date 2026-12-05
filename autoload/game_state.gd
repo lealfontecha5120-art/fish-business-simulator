@@ -1288,6 +1288,29 @@ func shop_readiness(local_id: String) -> Dictionary:
 	return result
 
 
+
+## Fase 24 (aspecto 4b): el mueble más barato que cumple una función para abrir la pescadería, con la reputación
+## de hoy (la lista del modo construir lo dice: con poca plata se abre con lo más sencillo).
+func cheapest_furniture_for(fn: String) -> FurnitureData:
+	var best: FurnitureData = null
+	for f in furniture:
+		if int(f.functions.get(fn, 0)) > 0 and f.required_reputation <= reputation + 0.0001 \
+				and (best == null or f.price < best.price):
+			best = f
+	return best
+
+
+## Lo que cuesta como mínimo lo que le falta al local para abrir (0 si ya está listo).
+func shop_missing_cost(local_id: String) -> float:
+	var r := shop_readiness(local_id)
+	var total := 0.0
+	for fn: String in FurnitureData.FUNCTION_KEYS:
+		if int(r[fn]) < 1:
+			var f := cheapest_furniture_for(fn)
+			if f:
+				total += f.price
+	return total
+
 # --- Energía, ánimo y casa ----------------------------------------------
 
 ## La noche: la energía se recupera (del todo si hay cama propia) y el ánimo depende de la casa.

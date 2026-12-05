@@ -178,12 +178,13 @@ func _process(delta: float) -> void:
 	if board.fish and board.needs_work():
 		board.work(delta)
 		return
-	# Fase 17: el perfil corta mal una parte de los pescados: bota ese y saca otro.
+	# Fase 17: el perfil se equivoca en una parte de los pescados. Fase 24 (D-414): el error cuesta tiempo (rehacer:
+	# devolver el pescado equivocado y sacar el que era), no el pescado entero. En el juego la tabla solo hace los
+	# pasos del pedido, así que un corte no deja el pescado inservible (lo anotó la Fase 18); botarlo hacía la economía
+	# de la novata simulada mucho peor que la de una persona.
 	if board.fish and not perfil.is_empty() and not _judged_fish.has(board.fish.get_instance_id()):
 		_judged_fish[board.fish.get_instance_id()] = true
 		if randf() < float(perfil.get("error_corte", 0.0)):
-			board.interact(player)
-			_waste_held()
 			_busy = handling_seconds
 			return
 	var front := _target_customer()

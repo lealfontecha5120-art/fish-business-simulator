@@ -15,7 +15,8 @@ extends Resource
 ## 5 = la flota y la acuicultura y 6 = la exportadora (Fase 15).
 ## Fase 19 (P-12): la flota de $6 M a $4 M y la exportadora de $15 M a $9 M (cada una cuesta cerca de un día de ganancia
 ## cuando se llega; antes había casi 5 horas con una sola cosa nueva entre la línea 8 y la exportadora).
-@export var stage_prices: PackedFloat32Array = [0.0, 20000.0, 120000.0, 600000.0, 4000000.0, 9000000.0]
+## Fase 24 (D-430, aspecto 4b): la flota de $4 M a $2,5 M y la exportadora de $9 M a $5 M.
+@export var stage_prices: PackedFloat32Array = [0.0, 20000.0, 120000.0, 600000.0, 2500000.0, 5000000.0]
 
 @export_group("La banda")
 ## Bandejas que caben en fila antes de cada estación.
@@ -142,7 +143,8 @@ extends Resource
 ## `ship_capacity` por cada barco de carga de más) y las paga más caras. Fase 19 (jurado de economía, B1; D-340): las
 ## rutas suben ×1,25 ($4 M, $5 M y $6,25 M; antes ×1,5: $4 M, $6 M y $9 M). La novata simulada pasaba 77 y 133 minutos
 ## juntando para la segunda y la tercera, que el final pide.
-@export var route_base := 4000000.0
+## Fase 24 (D-430): desde $1,5 M ($1,5 M, $1,9 M y $2,3 M): el jugador de simuladores pasaba 71 minutos juntando.
+@export var route_base := 1500000.0
 @export var route_growth := 1.25
 @export var route_capacity := 200
 @export var ship_base := 2000000.0
@@ -157,7 +159,9 @@ extends Resource
 @export var partner_first_gift := 2
 @export var restart_money := 2500.0
 ## El final: "La mayor empresa de pescado de Noruega" con la exportadora y un día de esta ganancia.
-@export var final_day_profit := 7500000.0
+## Fase 24 (D-430): $4 M (antes $7,5 M): con la flota, la exportadora y las rutas más baratas, el final llega hacia el día
+## 61 de la finca y no el 73 (tools/plant_report.tscn), para que el jugador de simuladores termine en menos de 20 horas.
+@export var final_day_profit := 4000000.0
 
 @export_group("Misiones del segundo acto")
 ## El premio es esta parte del promedio de ganancia de los últimos días de la empresa, con un mínimo.
