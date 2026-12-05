@@ -10,7 +10,22 @@
 
 ## Resumen para el dueño
 
-**Estado: en curso.**
+**Estado: cerrada.** Los tres aspectos de la fase **cumplen su meta** con los sustitutos (todo lo medido es simulado:
+robots y agentes que no hicieron el trabajo).
+
+Qué cambió para el jugador:
+- **Llegar a Noruega se entiende**: la oferta de la finca sale en su propia tarjeta dorada en el resumen, y la primera
+  caja sale en segundos (el jugador nuevo simulado le da 4 de 5 a la llegada).
+- **Cada día es distinto**: cada noche el mayorista avisa qué cliente va a llegar más al otro día ("Se corrió la voz:
+  hoy llegan más clientes como este…"). En 40 días del jugador de simuladores, ningún día fue igual al anterior (antes,
+  10) y todas las semanas trajeron algo nuevo.
+- **El inglés está revisado**: unos 160 textos corregidos con un glosario (un nombre para cada cosa: "the plant",
+  "pens"…); el traductor nativo simulado ya no encuentra errores graves.
+- **Más opciones de accesibilidad, probadas**: subtítulos (se ofrecen al empezar), la pizarra de precios dice con
+  palabras si un precio es justo o caro (no solo con color), mirar con el teclado, correr con un toque, el tamaño de la
+  mira, menos movimiento, brillo, ayuda en las reparaciones y la marca dorada más visible.
+- **Menos sustos con la plata**: el resumen dice qué bajó la reputación, el préstamo del vecino llega también cuando
+  quedan pocos pescados, y el modo construir pregunta antes de gastar la plata del pescado del día.
 
 **Qué tiene que hacer usted ahora**: nada.
 
@@ -45,9 +60,27 @@
 
 ## Mediciones (todas simuladas)
 
-### Antes (Paso 0)
+| # | Medida | Antes | Después | Meta |
+|---|---|---|---|---|
+| 8 | Primera caja de la novata al llegar a la finca (robot, `docs/beta/perfiles/fase19/novata_acto2*.md`) | 6 a 7 s de juego | igual (no se tocó la banda) | Antes de 5 minutos ✅ |
+| 8 | Jugador nuevo (jurado) con las capturas de la llegada a la finca | — | **4 / 5**: la oferta, la compra y el primer objetivo se entienden; la primera caja sale rápido | Entiende la finca ✅ |
+| 9 | Días iguales al anterior en 40 días del jugador de simuladores (mismo lugar, eventos y tipos de cliente) | 10 de 39 | **0 de 39** (5 si no se cuenta el cliente del día) | 0 ✅ |
+| 9 | Semanas sin nada nuevo | 0 | **0** | 0 ✅ |
+| 10 | Traductor nativo de inglés (jurado) | 4,5 / 5 con 2 altos y 16 medios (ronda 1) | **4,5 / 5 con 0 altos** y 1 medio, arreglado (ronda 2) | Sin errores graves ✅ |
+| 10 | Experto en accesibilidad (jurado) | 3,5 / 5; tamaño del texto "no" (ronda 1) | **4 / 5**; daltonismo, tamaño del texto y subtítulos: completos y probados (ronda 2) | Completos y probados ✅ |
 
-(En curso.)
+Los registros: `docs/beta/perfiles/fase22/simuladores_40dias_antes.md` y `..._despues.md`; el jurado, en
+`docs/beta/jurado/fase22/`.
+
+**Sobre la variedad**: el "cliente del día" (D-393) es un cambio de verdad en el juego (sale en las noticias y ese tipo
+de cliente llega 2,5 veces más), por eso cuenta para decir si un día se parece al anterior. Sin contarlo, 5 de 39 días
+tienen el mismo lugar, los mismos eventos y los mismos tipos de cliente que el anterior (antes, 10): la mitad.
+
+**Lo que el jugador nuevo vio y no era del juego**: sus dos problemas medios (la misión "Contrate su primer operario"
+con 4 operarios trabajando, y la oficina diciendo que ya no hay pescaderías después de prometer la remesa) salían de la
+herramienta de capturas, que usa la prueba rápida y pone operarios sin pasar por la misión. En una partida de verdad la
+misión cuenta al contratar y la remesa llega cada noche al resumen (pruebas de `tests/fase13_tests.gd`). El tercero (el
+"+10 %" de la máquina) se arregló: ahora dice que es del valor de la caja.
 
 ## Lo hecho
 
@@ -79,8 +112,14 @@ la batería `fase22` (las mismas marcas de posición en los dos idiomas, plurale
   mueble deja menos de lo de un día de pescado; el robot guarda esa plata al amoblar.
 - **P-71**: revisado y se deja (las 75 compras son del robot).
 
+## Cierre
+- Pruebas: todas las baterías juntas en una carpeta limpia, **4.406 OK** y 5 fallos de la prueba de cambiar teclas de la
+  Fase 9, que usaba la J (ahora mira a la izquierda, D-382); con la G, la batería `fase9` da 1.979 OK y 0 fallos. Las
+  partidas de las Fases 10 a 16 cargan (`fase17`). En la Fase 23, con todo junto: 4.424 OK y 0 fallos.
+- Llamadas de dibujo: todas las vistas bajo 450 (la más alta, 406, del patio al galpón de la finca).
+- Decisiones: D-370 a D-377 (el inglés) y D-380 a D-395.
+
 ## Pendiente
-- La medición de la variedad (40 días del jugador de simuladores, corriendo) y lo que muestre.
-- Medir después: la novata en los dos actos, la llegada a la finca con el jurado "jugador nuevo".
-- El jurado: traductor de inglés y experto en accesibilidad (con capturas), hasta 3 rondas.
-- Todas las pruebas, las llamadas de dibujo, las partidas de las Fases 10 a 16, y el cierre.
+- Nada de esta fase. Los bajos del jugador nuevo (la bienvenida llega después de la primera caja, la estación sin
+  resaltar, "costo en cajas" junto al precio, la palabra "finca") y el letrero de la máquina detrás de la franja de
+  arriba al 120 % (P-41) quedan en `docs/beta/PROBLEMAS.md`.
