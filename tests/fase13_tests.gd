@@ -468,8 +468,9 @@ func _test_board_door_and_day_end() -> void:
 	await get_tree().process_frame
 	var board: PlantBoardMenu = site.menus["board"]
 	var hire := board.find_child("Hire0", true, false) as Button
-	check(hire != null and not hire.disabled and hire.text.begins_with("✓"),
-		"en el tablero, contratar se puede y va con su visto bueno (%s)" % (hire.text if hire else "sin botón"))
+	# Fase 21 (jurado de la interfaz, ronda 3): sin la "✓" delante; lo que se puede comprar se ve en el botón encendido.
+	check(hire != null and not hire.disabled and not hire.text.begins_with("✓"),
+		"en el tablero, contratar se puede, con el botón encendido y sin \"✓\" (%s)" % (hire.text if hire else "sin botón"))
 	var cost := p.hire_cost(0)
 	var rewards_before := float(GameState.stats.get("mission_rewards", 0.0))
 	hire.pressed.emit()
@@ -490,7 +491,7 @@ func _test_board_door_and_day_end() -> void:
 	GameState.money = 0.0
 	board.refresh()
 	var poor := board.find_child("Upgrade_value", true, false) as Button
-	check(poor.disabled and not poor.text.begins_with("✓"), "sin plata, el botón está apagado y sin visto bueno")
+	check(poor.disabled, "sin plata, el botón está apagado")
 	board.close()
 	GameState.money = 5000.0
 	var rewards_door := float(GameState.stats.get("mission_rewards", 0.0)) + float(GameState.stats.get("notebook_rewards", 0.0))
