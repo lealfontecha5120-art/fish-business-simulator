@@ -15,3 +15,6 @@ __pycache__/
 
 # Lo pone tools/marketing/grabar_trailer.sh mientras graba (el tamaño del Movie Maker)
 /override.cfg
+
+# Las exportaciones para Steam (tools/exportar/empaquetar.sh): entran al repositorio con la candidata, Fase 23 (D-344)
+/marketing/paquete_steam/builds/*.zip

@@ -21,7 +21,8 @@ const SETTLE := 150
 ## Ventas que suben un poco antes de la foto: (cuadros antes de la foto, dónde (-1: sobre la carretilla; un número:
 ## sobre ese cliente de la fila; un punto: ahí), dinero, altura). Más bajas que en el juego para que entren en el
 ## encuadre.
-const POPUPS := [[4, Vector3(1.75, 0.0, 6.25), 12.40, 1.82], [2, -1, 8.75, 1.5], [3, 2, 21.30, 1.95]]
+## (Sin la de $21,30 sobre la fila: en la cápsula principal quedaba a medias detrás del logo, jurado de la Fase 20.)
+const POPUPS := [[4, Vector3(1.75, 0.0, 6.25), 12.40, 1.82], [2, -1, 8.75, 1.5]]
 
 var _shot := {}
 var _file := ""
