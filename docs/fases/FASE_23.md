@@ -70,3 +70,18 @@
   (`tests/benchmark.tscn -- <zona> 30 medio llena` y `tests/medir_finca.tscn`; en la Fase 22, la más alta era 406.
   La pescadería por dentro no tiene escena en `benchmark`; desde la Fase 18 no se le agregó nada que se dibuje aparte:
   la marca dorada de las vitrinas, D-388, es un valor del material.)
+- **La primera hora de los seis perfiles** con la candidata (`tests/bot_campaign.tscn`, 6 días, unos 60 a 68 minutos
+  de juego; registros en `docs/beta/perfiles/fase23/`). Cada casilla: minuto de la primera venta · atascos de más de
+  2 minutos.
+
+| Perfil | Fase 18 (final) | Candidata | Los atascos |
+|---|---|---|---|
+| Novata casual | 0,8 · 2 | **0,8 · 1** | Día 4, sin nadie en la fila a las 12:58 (con los precios que el perfil pone mal a propósito) |
+| Jugador de simuladores | 0,6 · 0 | **0,7 · 0** | — |
+| Impaciente | 2,2 · 2 | **0,8 · 2** | Días 2 y 4, atendiendo: los cortes mal hechos del robot, que bota el pescado (en el juego la tabla hace solo los pasos del pedido) |
+| Solo mando | 0,7 · 0 | **0,7 · 0** | — |
+| Steam Deck | 0,7 · 0 | **0,7 · 0** | — |
+| Completista | 0,6 · 0 | **0,7 · 0** | — |
+
+  Sin errores del motor en ninguno. La primera venta, en los seis antes de 5 minutos; los atascos, los mismos de la
+  Fase 18 o menos, y por las mismas causas del robot.
