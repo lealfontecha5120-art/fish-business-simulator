@@ -166,6 +166,18 @@ func _make_ghost() -> void:
 		ghost.queue_free()
 	ghost = FurnitureVisual.build(selected)
 	add_child(ghost)
+	# Fase 22 (P-58): sobre la vista previa, "Cabe" o "No cabe" con su signo (antes solo lo decía el color).
+	var fit := Label3D.new()
+	fit.name = "FitLabel"
+	fit.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	fit.no_depth_test = true
+	ArtText.apply(fit, ArtText.Size.HINT)
+	fit.position = Vector3(0, FIT_LABEL_HEIGHT, 0)
+	ghost.add_child(fit)
+
+
+## Altura del letrero "Cabe / No cabe" sobre la vista previa (más alto que cualquier mueble).
+const FIT_LABEL_HEIGHT := 2.3
 
 
 ## Ubica la vista previa ajustada a la rejilla y revisa si cabe.
@@ -180,6 +192,10 @@ func set_ghost_center(world_xz: Vector2) -> void:
 		ghost.position = Vector3(ghost_center.x, 0.01, ghost_center.y)
 		ghost.rotation = Vector3(0, -ghost_rotation * PI * 0.5, 0)
 		FurnitureVisual.tint(ghost, UIStyle.good(GHOST_OK) if ghost_valid else UIStyle.bad(GHOST_BAD))
+		var fit := ghost.get_node_or_null("FitLabel") as Label3D
+		if fit:
+			fit.text = "BUILD_FITS" if ghost_valid else "BUILD_NO_FIT"
+			fit.modulate = UIStyle.good(Color(0.6, 1.0, 0.6)) if ghost_valid else UIStyle.bad(Color(1.0, 0.5, 0.45))
 
 
 func rotate_ghost() -> void:

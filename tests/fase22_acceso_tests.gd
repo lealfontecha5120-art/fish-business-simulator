@@ -23,6 +23,7 @@ func _run() -> void:
 	_test_crosshair_size()
 	await _test_calm_motion()
 	_test_brightness()
+	_test_build_fit_label()
 
 
 ## P-60: la primera vez que se va a jugar, el juego ofrece los subtítulos (B o Esc es "No"); la respuesta queda en
@@ -262,3 +263,12 @@ func _test_brightness() -> void:
 	Settings.set_value("brightness", old)
 	check(is_equal_approx(float(Settings.DEFAULTS.brightness), 1.0), "de fábrica, el brillo de siempre")
 	env_node.queue_free()
+
+
+## P-58: en el modo construir, la vista previa dice con palabras y signo si el mueble cabe.
+func _test_build_fit_label() -> void:
+	print("-- Fase 22: el modo construir dice si cabe")
+	var src := FileAccess.get_file_as_string("res://world/build/build_mode.gd")
+	check(src.contains('"BUILD_FITS" if ghost_valid else "BUILD_NO_FIT"'), "la vista previa lleva su letrero de cabe o no cabe")
+	for key in ["BUILD_FITS", "BUILD_NO_FIT"]:
+		check(tr(key) != key and TranslationServer.get_translation_object("en").get_message(key) != "", "%s tiene texto en los dos idiomas" % key)

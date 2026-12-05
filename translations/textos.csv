@@ -481,6 +481,8 @@ BUILD_ATTRACTIVENESS,Atractivo: %d,Attractiveness: %d
 BUILD_READY,¡Lista para abrir! Elija 'Abrir' en el resumen del día,"Ready to open! Choose ""Open"" in the end-of-day summary"
 BUILD_NOT_READY,Faltan cosas (✗),Some things are missing (✗)
 BUILD_CANT_PLACE,No cabe ahí,It doesn't fit there
+BUILD_FITS,✓ Cabe,✓ Fits
+BUILD_NO_FIT,✗ No cabe,✗ Doesn't fit
 BUILD_DECOR,+%d de atractivo,+%d attractiveness
 BUILD_FLOOR_DONE,Piso nuevo: %s (%s),New floor: %s (%s)
 BUILD_FLOOR_SAME,El local ya tiene ese piso,The shop already has that floor
