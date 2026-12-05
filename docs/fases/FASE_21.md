@@ -95,7 +95,6 @@ Qué queda y por qué:
   es una función nueva: va a `docs/IDEAS_DESPUES.md` (contenido congelado).
 - **La finca vista de lejos o desde arriba**: los estados de las máquinas no se leen; las líneas son ocho.
 - **El perfil Solo mando** juega los dos actos (resultado abajo, en "Solo mando").
-"""
 
 ## Lo hecho
 
