@@ -83,8 +83,8 @@ static var _view_planes: Array[Plane] = []
 ## abierta, parpadeo, tristeza y ojos muy abiertos), con el peso que tiene cada una ahora. Cambian suave según el
 ## ánimo.
 var _face: MeshInstance3D
-var _face_index: Array[int] = [-1, -1, -1, -1, -1, -1]
-var _face_weight: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+var _face_index: Array[int] = [-1, -1, -1, -1, -1, -1, -1]
+var _face_weight: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 ## Parpadeo (Fase 27): cada persona parpadea cada 2 a 6 s (a veces dos seguidas), solo si está cerca de la cámara
 ## y se anima en cada cuadro (lejos o fuera de la pantalla no se ve y no cuesta). BLINK es el número de la forma.
 const BLINK := 3
@@ -97,6 +97,12 @@ var _blink_time := -1.0
 var _blink_shown := 0.0
 ## true si este cuadro la persona está a menos de BLINK_DISTANCE de la cámara.
 var _face_near := false
+## Fase 27 (jurado, ronda 1): de lejos la cara es chica y el gesto se perdía. Desde FACE_BOOST_FROM metros la
+## expresión se exagera un poco, hasta FACE_BOOST más a FACE_BOOST_TO metros (las formas aguantan pesos de más).
+const FACE_BOOST := 1.35
+const FACE_BOOST_FROM := 3.0
+const FACE_BOOST_TO := 7.0
+var _face_boost := 1.0
 
 ## Dónde quedan las manos en la pose de reposo (en el espacio del modelo, como en NpcVisuals).
 const HAND_R := Vector3(0.26, 0.8, -0.02)
@@ -142,6 +148,7 @@ func _process(delta: float) -> void:
 	if cam:
 		var dist2 := cam.global_position.distance_squared_to(_body.global_position)
 		_face_near = dist2 < BLINK_DISTANCE * BLINK_DISTANCE
+		_face_boost = face_boost(sqrt(dist2))
 		var still := _body.global_position.distance_squared_to(_last) < 0.000001 and _mood == &""
 		if dist2 > FAR_DISTANCE * FAR_DISTANCE or (still and dist2 > STILL_NEAR * STILL_NEAR) \
 				or not in_view(cam, _body.global_position + Vector3(0, 0.9, 0), VIEW_RADIUS):
@@ -312,6 +319,10 @@ func _mood_pose(walking: bool) -> void:
 					_plus("Head", Vector3(-0.1, sin(_mood_time * 10.0) * 0.25, 0))
 			if _mood == &"happy":
 				_plus("Head", Vector3(0.08, 0, 0))
+				if not walking and _mood_time >= 2.0:
+					# Quieta y contenta (Fase 27): la cabeza ladeada que se mece y un pequeño rebote.
+					_plus("Head", Vector3(0, 0, 0.14 * sin(_time * 1.6)))
+					_plus("Chest", Vector3(0.04 + 0.03 * absf(sin(_time * 3.2)), 0, 0))
 		&"angry":
 			# Se va brava: un manotazo al aire con la mano derecha y niega con la cabeza (se ve
 			# también de espaldas).
@@ -321,6 +332,12 @@ func _mood_pose(walking: bool) -> void:
 				_put("ForearmR", Vector3(0.9 * flick, 0, 0))
 			if _mood_time < 1.8:
 				_plus("Head", Vector3(-0.1, sin(_mood_time * 12.0) * 0.3, 0))
+			elif not walking:
+				# Quieta y brava (Fase 27): las manos en la cintura, los codos afuera.
+				_put("ArmL", Vector3(-0.15, 0, -0.62))
+				_put("ArmR", Vector3(-0.15, 0, 0.62))
+				_put("ForearmL", Vector3(0.35, 0, 1.45))
+				_put("ForearmR", Vector3(0.35, 0, -1.45))
 			_plus("Chest", Vector3(-0.06, 0, 0))
 		&"work_knife":
 			# Ayudante cortando en la tabla con su cuchillo: la mano derecha sube y baja.
@@ -357,10 +374,10 @@ func _mood_pose(walking: bool) -> void:
 			_plus("Head", Vector3(-0.3, 0, 0))
 		&"sad":
 			# Pasa de largo decepcionada (no había lo que buscaba): cabeza gacha y hombros caídos.
-			_plus("Head", Vector3(-0.12, 0, 0))
-			_plus("Chest", Vector3(-0.07, 0, 0))
-			_plus("ArmL", Vector3(0, 0, 0.03))
-			_plus("ArmR", Vector3(0, 0, -0.03))
+			_plus("Head", Vector3(-0.15, 0, 0))
+			_plus("Chest", Vector3(-0.1, 0, 0))
+			_plus("ArmL", Vector3(0.06, 0, 0.03))
+			_plus("ArmR", Vector3(0.06, 0, -0.03))
 		&"run":
 			# Ladrón huyendo: inclinado hacia adelante.
 			_plus("Chest", Vector3(-0.25, 0, 0))
@@ -618,33 +635,38 @@ func get_angle(part: String) -> float:
 
 
 ## Expresión que corresponde a cada ánimo (G4, Fase 27): pesos de [sonrisa, enojo, boca abierta, parpadeo,
-## tristeza, ojos muy abiertos]. Tranquila, una sonrisa leve; contenta al pagar, sonrisa entera con los ojos
-## entrecerrados y los dientes; brava, el ceño en V y los ojos muy abiertos; impaciente, el ceño y los párpados a
-## media asta (aburrida); regateando, habla (la boca se abre y se cierra) con las cejas arriba; triste (no había lo
-## que buscaba), las cejas suben por dentro y la boca cae.
+## tristeza, ojos muy abiertos, de lado]. Tranquila, una sonrisa leve; contenta al pagar, sonrisa entera con los ojos
+## en media luna, los cachetes y los dientes; brava, el ceño en V y los ojos muy abiertos; impaciente, una ceja arriba,
+## la boca torcida y la mirada a un lado; regateando, habla (la boca se abre y se cierra) con las cejas arriba; triste
+## (no había lo que buscaba), las cejas suben por dentro y la boca cae.
 static func face_targets(mood: StringName, time: float) -> Array[float]:
 	match mood:
 		&"happy":
-			return [1.0, 0.0, 0.35, 0.0, 0.0, 0.0]
+			return [1.0, 0.0, 0.35, 0.0, 0.0, 0.0, 0.0]
 		&"paid":
-			return [0.8, 0.0, 0.15, 0.0, 0.0, 0.0]
+			return [0.8, 0.0, 0.15, 0.0, 0.0, 0.0, 0.0]
 		&"grumble":
-			return [0.0, 0.3, 0.0, 0.2, 0.55, 0.0]
+			return [0.0, 0.3, 0.0, 0.2, 0.55, 0.0, 0.3]
 		&"angry":
-			return [0.0, 1.0, 0.2, 0.0, 0.0, 0.6]
+			return [0.0, 1.0, 0.2, 0.0, 0.0, 0.6, 0.0]
 		&"impatient":
-			return [0.0, 0.45, 0.0, 0.42, 0.0, 0.0]
+			return [0.0, 0.45, 0.0, 0.1, 0.0, 0.0, 1.0]
 		&"haggle":
-			return [0.3, 0.0, 0.5 + 0.5 * sin(time * 14.0), 0.0, 0.0, 0.45]
+			return [0.3, 0.0, 0.5 + 0.5 * sin(time * 14.0), 0.0, 0.0, 0.45, 0.0]
 		&"inspect":
-			return [0.0, 0.3, 0.0, 0.3, 0.0, 0.0]
+			return [0.0, 0.3, 0.0, 0.3, 0.0, 0.0, 0.0]
 		&"run":
-			return [0.0, 0.4, 0.6, 0.0, 0.0, 0.8]
+			return [0.0, 0.4, 0.6, 0.0, 0.0, 0.8, 0.0]
 		&"sad":
-			return [0.0, 0.0, 0.0, 0.15, 1.0, 0.0]
+			return [0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0]
 		&"work_knife", &"work_mop":
-			return [0.1, 0.0, 0.0, 0.2, 0.0, 0.0]
-	return [0.2, 0.0, 0.0, 0.0, 0.0, 0.0]
+			return [0.1, 0.0, 0.0, 0.2, 0.0, 0.0, 0.0]
+	return [0.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+
+## Cuánto se exagera la expresión a `distance` metros de la cámara (1 cerca; FACE_BOOST lejos).
+static func face_boost(distance: float) -> float:
+	return lerpf(1.0, FACE_BOOST, clampf(inverse_lerp(FACE_BOOST_FROM, FACE_BOOST_TO, distance), 0.0, 1.0))
 
 
 ## Peso de la forma "blink" con la expresión `weights` y el parpadeo `amount` (0 abierto, 1 cerrado): el párpado
@@ -665,6 +687,9 @@ func _update_face(delta: float) -> void:
 	if _face == null:
 		return
 	var target := face_targets(_mood, _time)
+	for i in target.size():
+		if i != BLINK:
+			target[i] *= _face_boost
 	var k := clampf(delta * 8.0, 0.0, 1.0)
 	for i in _face_index.size():
 		if _face_index[i] < 0:

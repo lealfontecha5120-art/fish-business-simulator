@@ -66,29 +66,34 @@ func _portraits() -> void:
 	pm.size = Vector2(20, 10)
 	floor_mi.mesh = pm
 	studio.add_child(floor_mi)
-	var bodies: Array[MoodBody] = []
-	for i in STYLES.size():
-		var t := GameState.get_customer_type(STYLES[i])
-		var body := MoodBody.new()
-		body.position = Vector3((i - (STYLES.size() - 1) * 0.5) * 0.45, 0, 0)
-		body.rotation.y = PI + (i - 2) * 0.08
-		studio.add_child(body)
-		var label := NpcVisuals.build(body, t.color, t.hat, t.hat_color, null, t.id)
-		label.visible = false
-		bodies.append(body)
 	var cam := Camera3D.new()
 	studio.add_child(cam)
-	cam.position = Vector3(0, 1.5, 2.15)
+	cam.position = Vector3(0, 1.5, 2.25)
 	cam.look_at(Vector3(0, 1.46, 0))
-	cam.fov = 36
+	cam.fov = 37
 	cam.current = true
 	for m in MOODS:
-		for b in bodies:
-			b.mood = m[1]
+		# Las mismas cinco personas, armadas de nuevo para cada expresión (así no les queda en la mano lo de la
+		# expresión anterior, como la bolsa de la compra).
+		NpcVisuals.look_rng.seed = 20261
+		var bodies: Array[MoodBody] = []
+		for i in STYLES.size():
+			var t := GameState.get_customer_type(STYLES[i])
+			var body := MoodBody.new()
+			body.position = Vector3((i - (STYLES.size() - 1) * 0.5) * 0.45, 0, 0)
+			body.rotation.y = PI + (i - 2) * 0.08
+			studio.add_child(body)
+			var label := NpcVisuals.build(body, t.color, t.hat, t.hat_color, null, t.id)
+			label.visible = false
+			body.mood = m[1]
+			bodies.append(body)
 		# Los gestos de despedida (pagar, el manotazo) duran menos de 2 s: la cara queda en su expresión.
-		await get_tree().create_timer(2.4).timeout
+		await get_tree().create_timer(2.6).timeout
 		await _frames(2)
 		_save("1_retrato_" + m[0])
+		for b in bodies:
+			b.queue_free()
+		await _frames(2)
 	studio.queue_free()
 	await _frames(3)
 

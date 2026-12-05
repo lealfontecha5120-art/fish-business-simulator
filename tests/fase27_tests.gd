@@ -43,16 +43,16 @@ func _person_mesh(style: String, extras: Array = []) -> ArrayMesh:
 	return mesh
 
 
-## Cada persona tiene las seis expresiones (las tres de antes y parpadeo, tristeza y ojos muy abiertos), en una sola
-## malla con un material (no cuesta llamadas de dibujo).
+## Cada persona tiene las siete expresiones (las tres de antes y parpadeo, tristeza, ojos muy abiertos y "de lado"), en
+## una sola malla con un material (no cuesta llamadas de dibujo).
 func _test_face_shapes() -> void:
 	print("-- Fase 27: las formas de la cara")
 	var names: Array[StringName] = []
 	var mesh := _person_mesh("habitual")
 	for i in mesh.get_blend_shape_count():
 		names.append(mesh.get_blend_shape_name(i))
-	check(names == [&"smile", &"frown", &"open", &"blink", &"sad", &"wide"],
-		"la cara tiene sonrisa, enojo, boca abierta, parpadeo, tristeza y ojos muy abiertos (%s)" % str(names))
+	check(names == [&"smile", &"frown", &"open", &"blink", &"sad", &"wide", &"side"],
+		"la cara tiene sonrisa, enojo, boca abierta, parpadeo, tristeza, ojos muy abiertos y de lado (%s)" % str(names))
 	check(mesh.get_surface_count() == 1, "sigue siendo una sola malla con un material")
 	var base: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	var shapes := mesh.surface_get_blend_shape_arrays(0)
@@ -78,6 +78,33 @@ func _test_face_shapes() -> void:
 			wide_up = maxf(wide_up, wide[i].y - base[i].y)
 	check(smile_up > 0.008 and wide_up > 0.005, "los ojos acompañan la expresión: sonriendo se entrecierran (%.1f mm) y bravo se abren (%.1f mm)"
 		% [smile_up * 1000.0, wide_up * 1000.0])
+	# "De lado": la mirada se corre (el iris de los dos ojos hacia el mismo lado) y una ceja sube más que la otra.
+	var side: PackedVector3Array = shapes[6][Mesh.ARRAY_VERTEX]
+	var gaze_r := 0.0
+	var gaze_l := 0.0
+	var brow_r := 0.0
+	var brow_l := 0.0
+	for i in base.size():
+		var d := side[i] - base[i]
+		if absf(base[i].y - NpcVisuals.EYE_Y) < 0.012 and absf(absf(base[i].x) - NpcVisuals.EYE_X) < 0.012:
+			if base[i].x > 0.0:
+				gaze_r = maxf(gaze_r, d.x)
+			else:
+				gaze_l = maxf(gaze_l, d.x)
+		if absf(base[i].y - NpcVisuals.BROW_Y) < 0.012 and absf(base[i].x) > 0.015 and absf(base[i].x) < 0.075:
+			if base[i].x > 0.0:
+				brow_r = maxf(brow_r, d.y)
+			else:
+				brow_l = minf(brow_l, d.y)
+	check(gaze_r > 0.004 and gaze_l > 0.004 and brow_r > 0.006 and brow_l <= 0.0,
+		"de lado: los dos ojos miran al mismo lado (%.1f y %.1f mm) y una ceja sube (%.1f mm; la otra, %.1f)"
+		% [gaze_r * 1000.0, gaze_l * 1000.0, brow_r * 1000.0, brow_l * 1000.0])
+	# Sonriendo salen los cachetes (en reposo quedan dentro de la cara).
+	var cheek_out := 0.0
+	for i in base.size():
+		if absf(absf(base[i].x) - NpcVisuals.CHEEK.x) < 0.02 and absf(base[i].y - NpcVisuals.CHEEK.y) < 0.012:
+			cheek_out = minf(cheek_out, (smile[i] - base[i]).z)
+	check(cheek_out < -0.003, "sonriendo salen los cachetes (%.1f mm)" % (-cheek_out * 1000.0))
 
 
 ## Lo que se mueve en la cara queda pegado a ella (no flota ni se hunde) y nunca pasa delante de las gafas.
@@ -95,7 +122,12 @@ func _test_face_stays_on_face() -> void:
 			if moved[i].is_equal_approx(base[i]):
 				continue
 			var p := moved[i]
+			# Los cachetes viven dentro de la cara (salen al sonreír): de ellos solo cuenta que no salgan de más.
+			var cheek := absf(absf(base[i].x) - NpcVisuals.CHEEK.x) < 0.03 and absf(base[i].y - NpcVisuals.CHEEK.y) < 0.025 \
+				and base[i].z > NpcVisuals._face_z(base[i].x, base[i].y) - 0.001
 			var gap := NpcVisuals._face_z(p.x, p.y) - p.z
+			if cheek:
+				gap = maxf(gap, 0.0)
 			worst_out = maxf(worst_out, gap)
 			worst_in = minf(worst_in, gap)
 			front = minf(front, p.z)
@@ -115,9 +147,11 @@ func _test_moods_have_expressions() -> void:
 	var calm := NpcAnimator.face_targets(&"", 0.0)
 	check(happy[0] > 0.9 and happy[2] > 0.2, "contenta: sonrisa entera y se le ven los dientes")
 	check(angry[1] > 0.9 and angry[5] > 0.4, "brava: el ceño en V y los ojos muy abiertos")
-	check(impatient[1] > 0.3 and impatient[3] > 0.3, "impaciente: el ceño y los párpados a media asta")
+	check(impatient[1] > 0.4 and impatient[6] > 0.9, "impaciente: el ceño, una ceja arriba, la boca torcida y la mirada a un lado")
 	check(sad[4] > 0.9, "triste: cejas arriba por dentro y la boca hacia abajo")
 	check(calm[0] > 0.1 and calm[1] == 0.0 and calm[4] == 0.0, "tranquila: una sonrisa leve")
+	check(NpcAnimator.face_boost(2.0) == 1.0 and NpcAnimator.face_boost(5.0) > 1.1 and NpcAnimator.face_boost(30.0) <= 1.4,
+		"de lejos el gesto se exagera un poco (a 2 m no; a 5 m, %.2f)" % NpcAnimator.face_boost(5.0))
 	var talking: Array[float] = []
 	for t in [0.0, 0.05, 0.1, 0.15, 0.2]:
 		talking.append(NpcAnimator.face_targets(&"haggle", t)[2])

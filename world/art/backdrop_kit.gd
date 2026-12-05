@@ -51,6 +51,10 @@ func build(site: Node3D, zone: String) -> void:
 		mat.shader = HAZE_SHADER
 		mi.material_override = mat
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if zone == "giron":
+			# Girón (Fase 27): menos bruma, para que el pueblo del fondo no quede lavado (los cerros siguen más claros
+			# que la calle).
+			mat.set_shader_parameter("haze_max", 0.62)
 		if zone == "noruega":
 			_far_water(site, holder)
 		# El color de la bruma lo pone el ciclo del día (hora y clima de hoy).
@@ -117,25 +121,29 @@ func _city(mb: MeshBuilder, zone: String) -> void:
 ## blancas de uno y dos pisos, otra detrás un poco más arriba, árboles entre ellas, la torre de una iglesia a cada
 ## lado y casitas sueltas en la ladera del primer cerro.
 func _colonial_town(mb: MeshBuilder) -> void:
+	var slope := Palette.color("follaje").lerp(Palette.color("tierra"), 0.45)
 	for side: float in [-1.0, 1.0]:
+		# La loma donde suben las casas de atrás (de la calle hasta el pie del primer cerro).
+		_quad(mb, Vector3(side * 108.0, -1.0, -70.0), Vector3(side * 108.0, -1.0, 70.0), Vector3(side * 152.0, 15.0, 70.0),
+			Vector3(side * 152.0, 15.0, -70.0), slope)
 		for row in 2:
 			var z := -48.0 + _rng.randf_range(0.0, 4.0)
-			var base := 0.0 if row == 0 else 2.5
-			var x0 := side * (100.0 if row == 0 else 122.0)
+			var x0 := side * (100.0 if row == 0 else 128.0)
 			while z < 48.0:
 				var w := _rng.randf_range(7.0, 13.0)
-				var h := _rng.randf_range(4.5, 6.0) * (1.7 if _rng.randf() < 0.3 else 1.0)
+				var h := _rng.randf_range(4.5, 6.0) * (1.7 if _rng.randf() < 0.4 else 1.0)
 				var depth := _rng.randf_range(8.0, 11.0)
-				var at := Vector3(x0 + side * _rng.randf_range(0.0, 6.0), base - 1.0, z + w * 0.5)
+				var x := x0 + side * _rng.randf_range(0.0, 6.0)
+				# Las de atrás se sientan en la loma (más arriba cuanto más lejos).
+				var base := 0.0 if row == 0 else (absf(x) - 108.0) / 44.0 * 16.0 - 1.5
+				var at := Vector3(x, base - 1.0, z + w * 0.5)
 				_colonial_house(mb, at, Vector3(depth, h, w), side, _rng.randf() < 0.35)
 				z += w + _rng.randf_range(0.3, 1.5)
-				# Un árbol de vez en cuando entre las casas (copa redonda, de lejos se ven así).
+				# Un árbol de vez en cuando entre las casas.
 				if _rng.randf() < 0.3:
-					var r := _rng.randf_range(2.2, 3.4)
-					var tree := Vector3(at.x - side * (depth * 0.5 + 1.5), base - 1.0 + r * 1.3, z - 0.5)
-					mb.add_sphere(r, tree, Palette.color("follaje").lerp(Palette.color("tierra"), 0.2), Vector3(1.0, 0.9, 1.0), 8, 4)
-					counts.trees += 1
-		_church_tower(mb, Vector3(side * 112.0, -1.0, _rng.randf_range(-30.0, 30.0)), side)
+					_tree(mb, Vector3(at.x - side * (depth * 0.5 + 1.5), base - 1.0, z - 0.5), _rng.randf_range(2.2, 3.2))
+		# La torre de la iglesia cerca del eje de la calle (al oeste se ve en la toma de la tienda; al este, al fondo).
+		_church_tower(mb, Vector3(side * 114.0, -1.0, (-18.0 if side > 0.0 else 26.0) + _rng.randf_range(-4.0, 4.0)), side)
 	# Casitas en la ladera del primer cerro (este y oeste), con la misma forma y más pequeñas de lejos.
 	for ridge: Array in _near_ridges:
 		var back: Vector3 = ridge[2]
@@ -153,6 +161,17 @@ func _colonial_town(mb: MeshBuilder) -> void:
 				_rng.randf() < 0.4)
 
 
+## Un árbol como los de la calle: tronco y copa de tres bolas en dos verdes (cálidos: la bruma los enfría).
+func _tree(mb: MeshBuilder, foot: Vector3, r: float) -> void:
+	mb.add_cylinder(r * 0.12, r * 1.4, foot + Vector3(0, r * 0.7, 0), Palette.color("madera_oscura"))
+	var leaf := Palette.color("follaje").lerp(Palette.color("ocre"), 0.18)
+	var light := Palette.color("follaje_claro").lerp(Palette.color("ocre"), 0.15)
+	mb.add_sphere(r, foot + Vector3(0, r * 1.9, 0), leaf, Vector3(1.0, 0.85, 1.0), 8, 4)
+	mb.add_sphere(r * 0.7, foot + Vector3(r * 0.6, r * 2.3, r * 0.3), light, Vector3(1.0, 0.85, 1.0), 8, 4)
+	mb.add_sphere(r * 0.65, foot + Vector3(-r * 0.55, r * 2.2, -r * 0.35), light.darkened(0.08), Vector3(1.0, 0.85, 1.0), 8, 4)
+	counts.trees += 1
+
+
 ## Una casa de Girón: paredes de cal (la fachada que mira a la calle más clara que los lados), techo de teja a dos
 ## aguas con alero, la sombra debajo del alero, la puerta y unas ventanas. `side` dice hacia dónde queda (la
 ## fachada mira hacia el centro de la zona). Con `gable`, el caballete va hacia la calle y se ve el hastial
@@ -160,7 +179,9 @@ func _colonial_town(mb: MeshBuilder) -> void:
 func _colonial_house(mb: MeshBuilder, at: Vector3, size: Vector3, side: float, gable: bool) -> void:
 	var lit := Palette.color("cal_blanca").lerp(Palette.color("crema"), _rng.randf_range(0.0, 0.35))
 	var shade := lit.darkened(0.2).lerp(Palette.color("azul_cielo"), 0.1)
-	var teja := Palette.color("teja").lerp(Palette.color("terracota"), _rng.randf_range(0.0, 0.3)).darkened(0.08)
+	# Teja algo más viva que la de la calle: la bruma la lleva hacia el azul y se veía malva.
+	var teja := Palette.color("teja").lerp(Palette.color("terracota"), _rng.randf_range(0.0, 0.3)).lerp(Palette.color("ocre"), 0.2)
+	teja = Color.from_hsv(teja.h, minf(teja.s * 1.3, 1.0), teja.v * 0.95)
 	var face := at.x - side * size.x * 0.5
 	var c := at + Vector3(0, size.y * 0.5, 0)
 	mb.add_box(size, c, shade)
@@ -189,6 +210,8 @@ func _colonial_house(mb: MeshBuilder, at: Vector3, size: Vector3, side: float, g
 		# Borde del alero en la punta (la teja de canto).
 		mb.add_beam(Vector3(front, top - 0.15, z0), Vector3(front, ridge_y, at.z), 0.3, teja.darkened(0.15))
 		mb.add_beam(Vector3(front, ridge_y, at.z), Vector3(front, top - 0.15, z1), 0.3, teja.darkened(0.15))
+		# Canecillos del alero: la sombra bajo el borde de la teja.
+		mb.add_box(Vector3(0.14, 0.3, size.z), Vector3(face - side * 0.08, top - 0.15, c.z), lit.darkened(0.3))
 	else:
 		# Caballete a lo largo de la calle: se ve el faldón que mira a la calle (al sol) y el de atrás asoma.
 		var ridge_y := top + rise
@@ -205,7 +228,7 @@ func _colonial_house(mb: MeshBuilder, at: Vector3, size: Vector3, side: float, g
 	counts.roofs += 1
 	counts.silhouettes += 1
 	# Puerta y ventanas de madera (marcadas: de noche se encienden las ventanas).
-	var wood := Palette.color("madera_oscura").lerp(Palette.color("azul_cielo"), 0.15)
+	var wood := Palette.color("madera_oscura")
 	var x := face - side * 0.14
 	var door_z := at.z + _rng.randf_range(-0.25, 0.25) * size.z
 	mb.add_box(Vector3(0.1, 2.3, 1.4), Vector3(x, at.y + 1.15 + 1.0, door_z), wood)
@@ -217,6 +240,11 @@ func _colonial_house(mb: MeshBuilder, at: Vector3, size: Vector3, side: float, g
 			if f == 0 and absf(wz - door_z) < 1.4:
 				continue
 			mb.add_box(Vector3(0.1, 1.3, 0.95), Vector3(x, y, wz), Color(wood.r, wood.g, wood.b, 0.5))
+			# En el segundo piso, balcón de madera con baranda (como los de la calle).
+			if f == 1 and k % 2 == 0:
+				mb.add_box(Vector3(0.9, 0.15, 1.7), Vector3(x - side * 0.45, y - 0.75, wz), wood)
+				mb.add_box(Vector3(0.1, 0.8, 1.7), Vector3(x - side * 0.88, y - 0.3, wz), wood.lightened(0.1))
+				mb.add_box(Vector3(0.9, 0.12, 1.9), Vector3(x - side * 0.45, y + 0.95, wz), teja.darkened(0.1))
 
 
 ## Torre de iglesia de Girón: torre blanca con cornisas, el campanario con sus arcos oscuros, un techo de teja en

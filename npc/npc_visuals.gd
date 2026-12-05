@@ -44,14 +44,17 @@ const SKIRT_COLORS: Array[Color] = [Color(0.9333, 0.5569, 0.5255), Color(0.7255,
 const SHOES := Color(0.2, 0.2196, 0.2471)
 ## Boca (G4, Fase 27): color de los labios, altura, medio ancho y medio grueso en el medio (persona de 1,70 m).
 const MOUTH := Color(0.32, 0.1, 0.11)
-const MOUTH_Y := 1.545
-const MOUTH_HALF_WIDTH := 0.031
-const MOUTH_HALF_HEIGHT := 0.0052
+const MOUTH_Y := 1.541
+const MOUTH_HALF_WIDTH := 0.034
+const MOUTH_HALF_HEIGHT := 0.0058
+## Labio de abajo (más claro que la boca, le da volumen): grueso en el medio.
+const LIP := 0.0035
 ## Dientes de arriba (se ven al abrir la boca).
 const TEETH := Color(0.97, 0.95, 0.9)
-## Expresiones de la cara (formas de mezcla de la malla): sonrisa, enojo, boca abierta, parpadeo, tristeza y ojos
-## muy abiertos (las tres últimas, de la Fase 27).
-const EXPRESSIONS: Array[StringName] = [&"smile", &"frown", &"open", &"blink", &"sad", &"wide"]
+## Expresiones de la cara (formas de mezcla de la malla): sonrisa, enojo, boca abierta, parpadeo, tristeza, ojos
+## muy abiertos y "de lado" (una ceja arriba, la boca torcida y la mirada a un lado: la impaciencia). Las cuatro
+## últimas, de la Fase 27.
+const EXPRESSIONS: Array[StringName] = [&"smile", &"frown", &"open", &"blink", &"sad", &"wide", &"side"]
 ## Ojos (Fase 27): centro (x a cada lado y altura), radios del blanco del ojo (ancho, alto y cuánto sale de la
 ## cara), color del iris, y los párpados. El párpado de arriba tapa en reposo LID_REST del alto del ojo y el de
 ## abajo, LOWLID_REST; cada expresión los lleva a otra parte (EYE_LIDS). Van 2,2 mm por delante del ojo y la
@@ -69,12 +72,18 @@ const LASH_COLOR := Color(0.12, 0.08, 0.07)
 ## y el ojo queda en media luna, al parpadear se juntan, triste cae el de arriba y con los ojos muy abiertos casi
 ## no se ven.
 const EYE_LIDS := {&"smile": Vector2(0.12, 0.58), &"frown": Vector2(0.22, 0.16), &"open": Vector2(0.22, 0.1),
-	&"blink": Vector2(0.88, 0.1), &"sad": Vector2(0.4, 0.1), &"wide": Vector2(0.0, 0.02)}
+	&"blink": Vector2(0.88, 0.1), &"sad": Vector2(0.32, 0.1), &"wide": Vector2(0.0, 0.02), &"side": Vector2(0.22, 0.1)}
 ## Filas de la malla de cada párpado (más filas, mejor sigue la curva del ojo).
 const LID_ROWS := 3
 const LID_COLUMNS := 7
 ## Cejas: altura del centro.
-const BROW_Y := 1.629
+const BROW_Y := 1.631
+## Mejillas (Fase 27): escondidas en la cara; al sonreír suben y salen (los cachetes).
+const CHEEK := Vector2(0.062, 1.562)
+const CHEEK_R := Vector3(0.022, 0.016, 0.01)
+const CHEEK_IN := 0.0115
+## Cuánto se corre la mirada en la forma "side" (en el marco del ojo).
+const GAZE := 0.0065
 const DARK := Color(0.071, 0.129, 0.184)  # azul noche: ojos, gafas, celular
 const WHITE := Color(0.9569, 0.9373, 0.902)  # cal blanca
 
@@ -480,19 +489,29 @@ static func _add_shoe(mb: MeshBuilder, x: float, l: Look) -> void:
 
 
 ## Cara (G4; Fase 27): ojos con blanco, iris, pupila y brillo, párpados de arriba y de abajo con la raya de
-## las pestañas, cejas gruesas, boca y dientes. Lo que se mueve con las expresiones va marcado por partes
-## ("brows", "lids", "lash", "lowlids", "mouth", "teeth") y lo mueve _face_shape. Todo con color en los vértices,
-## en la misma malla (no cuesta llamadas de dibujo).
+## las pestañas, cejas gruesas, boca con labio de abajo, dientes y mejillas que salen al sonreír. Lo que se mueve
+## con las expresiones va marcado por partes ("pupils", "cheeks", "lids", "lash", "lowlids", "brows", "mouth", "lip",
+## "teeth") y lo mueve _face_shape. Todo con color en los vértices, en la misma malla (no cuesta llamadas de dibujo).
 static func _add_face(mb: MeshBuilder, l: Look) -> void:
+	for side: float in [-1.0, 1.0]:
+		_add_ellipsoid(mb, eye_frame(side), Vector3.ZERO, EYE_R, WHITE, 10, 5)
+	# Iris, pupila y brillo: se mueven juntos (la mirada a un lado).
+	mb.mark_begin("pupils")
 	for side: float in [-1.0, 1.0]:
 		var frame := eye_frame(side)
 		var front := -(EYE_R.z - 0.0016)
-		_add_ellipsoid(mb, frame, Vector3.ZERO, EYE_R, WHITE, 10, 5)
 		_add_ellipsoid(mb, frame, Vector3(0, -0.0005, front), Vector3(0.0118, 0.0128, 0.0018), IRIS, 10, 4)
 		_add_ellipsoid(mb, frame, Vector3(0, -0.0005, front - 0.0006), Vector3(0.0062, 0.0066, 0.0016), DARK, 8, 3)
 		# Brillo del ojo, arriba y hacia el mismo lado en los dos (la luz viene de un lado).
 		_add_ellipsoid(mb, frame, Vector3(-0.0045, 0.0046, front - 0.0007), Vector3(0.0028, 0.0028, 0.0012),
 			Color(1, 1, 1), 6, 3)
+	mb.mark_end("pupils")
+	# Mejillas: escondidas en reposo, salen al sonreír.
+	mb.mark_begin("cheeks")
+	for side: float in [-1.0, 1.0]:
+		var c := Vector3(CHEEK.x * side, CHEEK.y, _face_z(CHEEK.x * side, CHEEK.y) + CHEEK_IN)
+		mb.add_sphere(1.0, c, l.skin.lerp(Palette.color("coral"), 0.15), CHEEK_R, 8, 4)
+	mb.mark_end("cheeks")
 	var lid := l.skin.darkened(0.05)
 	mb.mark_begin("lids")
 	for side: float in [-1.0, 1.0]:
@@ -515,7 +534,7 @@ static func _add_face(mb: MeshBuilder, l: Look) -> void:
 	for side: float in [-1.0, 1.0]:
 		# Pegadas a la frente: giradas como la cara (si no, la punta de afuera quedaba en el aire).
 		var x := 0.044 * side
-		mb.add_box(Vector3(0.048, 0.014, 0.007), Vector3(x, BROW_Y, _face_z(x, BROW_Y) - 0.0037), brow,
+		mb.add_box(Vector3(0.052, 0.016, 0.007), Vector3(x, BROW_Y, _face_z(x, BROW_Y) - 0.0037), brow,
 			Vector3(0, -0.41 * side, -0.12 * side))
 	mb.mark_end("brows")
 	# Boca: una tira de 9 puntos sobre la cara (de derecha a izquierda, así mira hacia afuera), más gruesa en el medio.
@@ -529,6 +548,19 @@ static func _add_face(mb: MeshBuilder, l: Look) -> void:
 	mb.mark_begin("mouth")
 	mb.add_strip(tops, bottoms, MOUTH, MOUTH)
 	mb.mark_end("mouth")
+	# Labio de abajo, un poco detrás del borde de la boca.
+	var lip_bottoms := PackedVector3Array()
+	var lip_tops := PackedVector3Array()
+	for i in 9:
+		var x := MOUTH_HALF_WIDTH - 2.0 * MOUTH_HALF_WIDTH * i / 8.0
+		var t := x / MOUTH_HALF_WIDTH
+		var y := MOUTH_Y - _mouth_half(t)
+		lip_tops.append(Vector3(x, y, _face_z(x, y) - 0.0022))
+		lip_bottoms.append(Vector3(x, y - _lip(t), _face_z(x, y - _lip(t)) - 0.0022))
+	var lip := l.skin.darkened(0.22).lerp(MOUTH, 0.3)
+	mb.mark_begin("lip")
+	mb.add_strip(lip_tops, lip_bottoms, lip, lip)
+	mb.mark_end("lip")
 	# Dientes de arriba: en reposo, escondidos detrás de los labios; al abrir la boca salen adelante.
 	tops = PackedVector3Array()
 	bottoms = PackedVector3Array()
@@ -539,6 +571,11 @@ static func _add_face(mb: MeshBuilder, l: Look) -> void:
 	mb.mark_begin("teeth")
 	mb.add_strip(tops, bottoms, TEETH, TEETH)
 	mb.mark_end("teeth")
+
+
+## Grueso del labio de abajo en `t`.
+static func _lip(t: float) -> float:
+	return LIP * (1.0 - 0.6 * t * t)
 
 
 ## Medio grueso de los labios cerrados en `t` (-1 una punta, 0 el medio, 1 la otra punta).
@@ -910,7 +947,44 @@ static func _face_shape(p: Vector3, part: String, shape: StringName) -> Vector3:
 			return _move_brow(p, shape)
 		"lids", "lash", "lowlids":
 			return _move_lid(p, part, shape)
+		"lip":
+			return _move_lip(p, shape)
+		"cheeks":
+			return _move_cheek(p, shape)
+		"pupils":
+			return _move_pupil(p, shape)
 	return p
+
+
+## Labio de abajo: sigue el borde de abajo de la boca.
+static func _move_lip(p: Vector3, shape: StringName) -> Vector3:
+	var t := p.x / MOUTH_HALF_WIDTH
+	var edge := MOUTH_Y - _mouth_half(t)
+	var s := 0.0 if p.y > edge - 0.0003 else 1.0
+	var m := _mouth_shape(p.x, shape)
+	var y := m.z - s * _lip(t)
+	return Vector3(m.x, y, _face_z(m.x, y) - 0.0022)
+
+
+## Mejillas: al sonreír suben, se abren y salen de la cara (3 mm).
+static func _move_cheek(p: Vector3, shape: StringName) -> Vector3:
+	if shape != &"smile":
+		return p
+	var side := signf(p.x)
+	var rest := Vector3(CHEEK.x * side, CHEEK.y, _face_z(CHEEK.x * side, CHEEK.y) + CHEEK_IN)
+	var to := Vector3((CHEEK.x + 0.003) * side, CHEEK.y + 0.007, 0.0)
+	to.z = _face_z(to.x, to.y) + CHEEK_IN - 0.0045
+	return p + (to - rest)
+
+
+## Iris, pupila y brillo: en la forma "side" la mirada se corre a un lado (los dos ojos al mismo lado).
+static func _move_pupil(p: Vector3, shape: StringName) -> Vector3:
+	if shape != &"side":
+		return p
+	var frame := eye_frame(signf(p.x))
+	var q := frame.affine_inverse() * p
+	var back := EYE_R.z * (1.0 - sqrt(1.0 - (GAZE / EYE_R.x) * (GAZE / EYE_R.x)))
+	return frame * (q + Vector3(GAZE, 0, back))
 
 
 ## Labios en la forma `shape`: [x, alto de arriba, alto de abajo] para el punto de x `x` (en reposo).
@@ -922,17 +996,21 @@ static func _mouth_shape(x: float, shape: StringName) -> Vector3:
 	match shape:
 		&"smile":
 			# Las puntas suben y la boca se estira; en el medio se abre un poco (media luna).
-			var dy := 0.013 * t * t - 0.003
+			var dy := 0.016 * t * t - 0.003
 			return Vector3(x * 1.1, top + dy, bottom + dy - 0.002 * (1.0 - t * t))
 		&"frown":
-			var dy := -0.01 * t * t + 0.0025
+			var dy := -0.012 * t * t + 0.0025
 			return Vector3(x * 0.92, top + dy, bottom + dy)
 		&"sad":
 			# Las puntas caen y la boca se achica (apretada).
-			var dy := -0.008 * t * t + 0.002
+			var dy := -0.011 * t * t + 0.0025
 			return Vector3(x * 0.85, top + dy, bottom + dy + 0.001 * (1.0 - t * t))
 		&"open":
 			return Vector3(x, top + 0.0015 * (1.0 - t * t), bottom - 0.02 * (1.0 - 0.65 * t * t))
+		&"side":
+			# La boca torcida: se corre hacia un lado, esa punta sube y la otra baja.
+			var dy := 0.006 * maxf(t, 0.0) * t - 0.004 * maxf(-t, 0.0) * -t
+			return Vector3(x * 0.9 + 0.005, top + dy, bottom + dy)
 	return Vector3(x, top, bottom)
 
 
@@ -969,13 +1047,16 @@ static func _move_brow(p: Vector3, shape: StringName) -> Vector3:
 		&"frown":
 			dy = -0.011 * inner + 0.003 * (1.0 - inner)
 		&"sad":
-			dy = 0.009 * inner - 0.002 * (1.0 - inner)
+			dy = 0.012 * inner - 0.003 * (1.0 - inner)
 		&"wide":
 			dy = 0.006
 		&"blink":
 			dy = -0.0015
 		&"open":
 			dy = 0.002
+		&"side":
+			# Una ceja arriba (la derecha de la persona) y la otra un poco abajo por dentro.
+			dy = 0.01 if p.x > 0.0 else -0.006 * inner
 	var y := p.y + dy
 	return Vector3(p.x, y, p.z + _face_z(p.x, y) - _face_z(p.x, p.y))
 
