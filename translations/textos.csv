@@ -1657,5 +1657,5 @@ OPT_QUEUE_CARD,Pedidos de la fila en pantalla,Show customer orders on screen
 MENU_END_DAY_NOW,"Cerrar el día ahora (se guarda lo de hoy)","End the day now (today is saved)"
 MENU_END_DAY_CONFIRM,"¿Seguro? Pulse otra vez: el día termina ya","Sure? Press again: the day ends now"
 
-PLANT_PROMPT_SLOW_HINT,"No da abasto: contrate otro operario o mejore esta estación en el tablero","Can't keep up: hire another worker or upgrade this station at the board"
-PLANT_PROMPT_SLOW_MACHINE_HINT,"No da abasto: mejore la máquina en el tablero o ayúdela con E","Can't keep up: upgrade the machine at the board or help it with E"
+PLANT_PROMPT_SLOW_HINT,"No da abasto: contrate otro operario o mejore esta estación en el tablero","Can't keep up: hire another worker or upgrade this station at the task board"
+PLANT_PROMPT_SLOW_MACHINE_HINT,"No da abasto: mejore la máquina en el tablero o ayúdela con E","Can't keep up: upgrade the machine at the task board or help it with E"
