@@ -15,6 +15,7 @@ func run() -> void:
 func _run() -> void:
 	print("== Pruebas de la Fase 25 ==")
 	await _test_queue_card()
+	await _test_station_prompt_says_slow()
 
 
 ## P-41: la tarjeta "Fila" dice el pedido de los primeros de la fila y la oferta de quien regatea, aunque los globos 3D
@@ -60,4 +61,39 @@ func _test_queue_card() -> void:
 	Settings.set_value("queue_card", before)
 	site.queue_free()
 	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+## Aspecto 7b: la estación que no da abasto lo dice también en el aviso de la interfaz al mirarla (el letrero 3D se tapa
+## o se ve chico de lejos).
+func _test_station_prompt_says_slow() -> void:
+	print("-- Fase 25: la estación que se mira dice si no da abasto")
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.enter_plant_directly()
+	var site: PlantSite = load(GameState.PLANT_SCENE).instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	for i in 3:
+		await get_tree().process_frame
+	var p := GameState.plant
+	for st: Plant.Station in p.lines[0].stations:
+		if not st.machine:
+			st.operator = true
+	var slow := p.slow_station(0)
+	var found := false
+	var others_clean := true
+	for node in site.find_children("*", "PlantStation", true, false):
+		var station := node as PlantStation
+		if station.line != 0:
+			continue
+		var text := station.get_interaction_text()
+		if station.index == slow:
+			found = text.contains(tr("SIGN_SLOW"))
+		elif text.contains(tr("SIGN_SLOW")):
+			others_clean = false
+	check(slow >= 0 and found, "al mirar la estación que no da abasto, el aviso de la interfaz lo dice")
+	check(others_clean, "las demás estaciones no lo dicen")
+	site.queue_free()
 	await get_tree().process_frame

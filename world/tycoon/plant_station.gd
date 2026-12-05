@@ -44,17 +44,23 @@ func get_interaction_text() -> String:
 		return ""
 	var st: Plant.Station = p.lines[line].stations[index]
 	var percent := int(st.progress * 100.0)
+	# Fase 25 (aspecto 7b): el estado del letrero 3D también aquí, en la interfaz (el letrero se tapa o se ve chico).
+	var shown := station_name()
+	var slow := p.slow_station(line) == index
+	if slow:
+		shown += " · " + tr("SIGN_SLOW")
 	if machine:
 		if p.machine_ready(line):
-			return tr("PLANT_PROMPT_MACHINE") % [tr(p.lines[line].data.minigame_key), percent]
-		return tr("PLANT_PROMPT_MACHINE_IDLE") % station_name()
+			return tr("PLANT_PROMPT_MACHINE") % [tr(p.lines[line].data.minigame_key), percent] \
+				+ ("\n" + tr("SIGN_SLOW") if slow else "")
+		return tr("PLANT_PROMPT_MACHINE_IDLE") % shown
 	if st.finished:
-		return tr("PLANT_PROMPT_BLOCKED") % station_name()
+		return tr("PLANT_PROMPT_BLOCKED") % shown
 	if not st.busy() and st.queue.is_empty():
-		return tr("PLANT_PROMPT_WAITING") % station_name()
+		return tr("PLANT_PROMPT_WAITING") % shown
 	if st.operator:
-		return tr("PLANT_PROMPT_OPERATOR") % [station_name(), percent]
-	return tr("PLANT_PROMPT_WORK") % [station_name(), percent]
+		return tr("PLANT_PROMPT_OPERATOR") % [shown, percent]
+	return tr("PLANT_PROMPT_WORK") % [shown, percent]
 
 
 func interact(_player: Node) -> void:

@@ -36,3 +36,9 @@
 - Así el pedido y la oferta se leen aunque el globo 3D quede detrás de un poste, del toldo o de la cabeza del jugador,
   o de espaldas a la fila (capturas en `docs/beta/medidas/fase25/`).
 - Prueba nueva: batería `fase25`; herramienta `tests/capturar_fase25.tscn`.
+
+### Paso 2: la estación que se mira
+- En la finca, el aviso de la interfaz al mirar una estación ya decía si espera, si está llena, si trabaja un operario
+  y cuánto lleva; ahora también dice **"No da abasto"** si es la que frena la línea (antes solo lo decía el letrero 3D
+  y el tablero). Prueba en `fase25`.
+
