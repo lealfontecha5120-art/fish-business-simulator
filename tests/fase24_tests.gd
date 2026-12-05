@@ -128,7 +128,8 @@ func _test_late_small_goals() -> void:
 			finca = m
 	var act1 := {"fish_1000": 1000.0, "kg_800": 800.0, "fish_1250": 1250.0, "served_1000": 1000.0, "kg_1100": 1100.0,
 		"fish_1600": 1600.0, "fish_2200": 2200.0, "served_1750": 1750.0, "kg_2000": 2000.0, "fish_2800": 2800.0,
-		"served_2000": 2000.0, "served_900": 900.0, "fish_1800": 1800.0}
+		"served_2000": 2000.0, "served_900": 900.0, "fish_1800": 1800.0,
+		"fish_1400": 1400.0, "served_1400": 1400.0, "kg_1850": 1850.0, "served_1850": 1850.0}
 	var found := 0
 	var ok := finca != null
 	for m in GameState.missions:
