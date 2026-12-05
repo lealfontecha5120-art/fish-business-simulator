@@ -5,7 +5,10 @@ extends RefCounted
 ## montañas con nieve y el agua del fiordo hasta la otra orilla. Todo lo lejano va en una sola malla
 ## sin sombra con el material de bruma (art/materials/cerros.gdshader): no usa la luz ni la neblina
 ## de la escena, se aclara con la distancia hacia el color de la neblina y el ciclo del día lo tiñe
-## (DayCycle.tint_backdrop). También las marcas del piso: pasos de cebra y tapas de alcantarilla
+## (DayCycle.tint_backdrop). En Girón (Fase 27, P-44) el fondo de cada calle es un pueblo colonial: casas blancas
+## con techo de teja a dos aguas, aleros, puertas y ventanas, árboles, una torre de iglesia y casitas subiendo por
+## el primer cerro (antes eran cajas lisas). Como el material no usa la luz, el sol y la sombra van pintados en
+## los colores (la cara del techo que mira a la calle más clara, los lados más oscuros). También las marcas del piso: pasos de cebra y tapas de alcantarilla
 ## del barrio, baldosas del pasillo de la plaza, el bordillo del empedrado de Girón y las losas del
 ## muelle de Noruega.
 
@@ -19,7 +22,10 @@ const HILL_LAYERS := [
 	["roca", "azul_cielo", 0.25, 300.0, 72.0],
 ]
 
-var counts := {"hills": 0, "silhouettes": 0, "marks": 0}
+var counts := {"hills": 0, "silhouettes": 0, "marks": 0, "roofs": 0, "towers": 0, "trees": 0}
+## Crestas del primer cerro a cada lado de la zona (desde, hasta, hacia atrás, cumbres): Girón pone casitas en
+## sus laderas.
+var _near_ridges: Array = []
 var _rng := RandomNumberGenerator.new()
 
 
@@ -31,7 +37,10 @@ func build(site: Node3D, zone: String) -> void:
 		_fjord(far)
 	else:
 		_hills(far)
-		_city(far, zone)
+		if zone == "giron":
+			_colonial_town(far)
+		else:
+			_city(far, zone)
 	_floor_marks(marks, site, zone)
 	var holder := Node3D.new()
 	holder.name = "Backdrop"
@@ -83,6 +92,8 @@ func _ridge(mb: MeshBuilder, from: Vector3, to: Vector3, back: Vector3, height: 
 		tops.append(foot + back * h * 1.4 + Vector3(0, h, 0))
 	mb.add_strip(tops, bottoms, color, color)
 	counts.hills += 1
+	if is_equal_approx(height, HILL_LAYERS[0][4]):
+		_near_ridges.append([from, to, back, tops])
 
 
 ## Siluetas de ciudad al fondo de cada calle (este y oeste): bloques bajos entre la calle y los
@@ -100,6 +111,139 @@ func _city(mb: MeshBuilder, zone: String) -> void:
 			_windows(mb, x - side * 5.05, z, w, h, tone)
 			counts.silhouettes += 1
 			z += w + _rng.randf_range(0.5, 3.0)
+
+
+## Girón (Fase 27): un pueblo colonial al fondo de cada extremo de la calle (este y oeste). Una fila de casas
+## blancas de uno y dos pisos, otra detrás un poco más arriba, árboles entre ellas, la torre de una iglesia a cada
+## lado y casitas sueltas en la ladera del primer cerro.
+func _colonial_town(mb: MeshBuilder) -> void:
+	for side: float in [-1.0, 1.0]:
+		for row in 2:
+			var z := -48.0 + _rng.randf_range(0.0, 4.0)
+			var base := 0.0 if row == 0 else 2.5
+			var x0 := side * (100.0 if row == 0 else 122.0)
+			while z < 48.0:
+				var w := _rng.randf_range(7.0, 13.0)
+				var h := _rng.randf_range(4.5, 6.0) * (1.7 if _rng.randf() < 0.3 else 1.0)
+				var depth := _rng.randf_range(8.0, 11.0)
+				var at := Vector3(x0 + side * _rng.randf_range(0.0, 6.0), base - 1.0, z + w * 0.5)
+				_colonial_house(mb, at, Vector3(depth, h, w), side, _rng.randf() < 0.35)
+				z += w + _rng.randf_range(0.3, 1.5)
+				# Un árbol de vez en cuando entre las casas (copa redonda, de lejos se ven así).
+				if _rng.randf() < 0.3:
+					var r := _rng.randf_range(2.2, 3.4)
+					var tree := Vector3(at.x - side * (depth * 0.5 + 1.5), base - 1.0 + r * 1.3, z - 0.5)
+					mb.add_sphere(r, tree, Palette.color("follaje").lerp(Palette.color("tierra"), 0.2), Vector3(1.0, 0.9, 1.0), 8, 4)
+					counts.trees += 1
+		_church_tower(mb, Vector3(side * 112.0, -1.0, _rng.randf_range(-30.0, 30.0)), side)
+	# Casitas en la ladera del primer cerro (este y oeste), con la misma forma y más pequeñas de lejos.
+	for ridge: Array in _near_ridges:
+		var back: Vector3 = ridge[2]
+		if absf(back.x) < 0.5:
+			continue
+		var tops: PackedVector3Array = ridge[3]
+		var from: Vector3 = ridge[0]
+		for i in tops.size():
+			var foot := Vector3(from.x, -2.0, tops[i].z)
+			if absf(foot.z) > 120.0 or _rng.randf() < 0.45:
+				continue
+			var f := _rng.randf_range(0.08, 0.4)
+			var at := foot.lerp(tops[i], f)
+			_colonial_house(mb, at + Vector3(0, -0.5, 0), Vector3(7.0, 4.5, _rng.randf_range(6.0, 9.0)), signf(back.x),
+				_rng.randf() < 0.4)
+
+
+## Una casa de Girón: paredes de cal (la fachada que mira a la calle más clara que los lados), techo de teja a dos
+## aguas con alero, la sombra debajo del alero, la puerta y unas ventanas. `side` dice hacia dónde queda (la
+## fachada mira hacia el centro de la zona). Con `gable`, el caballete va hacia la calle y se ve el hastial
+## (la punta de la pared); si no, se ve el faldón del techo.
+func _colonial_house(mb: MeshBuilder, at: Vector3, size: Vector3, side: float, gable: bool) -> void:
+	var lit := Palette.color("cal_blanca").lerp(Palette.color("crema"), _rng.randf_range(0.0, 0.35))
+	var shade := lit.darkened(0.2).lerp(Palette.color("azul_cielo"), 0.1)
+	var teja := Palette.color("teja").lerp(Palette.color("terracota"), _rng.randf_range(0.0, 0.3)).darkened(0.08)
+	var face := at.x - side * size.x * 0.5
+	var c := at + Vector3(0, size.y * 0.5, 0)
+	mb.add_box(size, c, shade)
+	# Fachada (más clara) y zócalo (de color, como las casas de la calle).
+	mb.add_box(Vector3(0.12, size.y, size.z), Vector3(face - side * 0.06, c.y, c.z), lit)
+	mb.add_box(Vector3(0.14, 0.9, size.z), Vector3(face - side * 0.07, at.y + 0.45 + 1.0, c.z),
+		Palette.color("verde_colonial") if _rng.randf() < 0.6 else Palette.color("ocre"))
+	var top := at.y + size.y
+	var over := 0.6
+	var rise := (size.z if gable else size.x) * 0.28
+	var front := face - side * over
+	var back := at.x + side * (size.x * 0.5 + over)
+	var z0 := at.z - size.z * 0.5 - over
+	var z1 := at.z + size.z * 0.5 + over
+	if gable:
+		# Caballete hacia la calle: el hastial (triángulo de pared) da a la calle y los faldones a los lados.
+		var ridge_y := top + rise
+		var apex_f := Vector3(face - side * 0.07, ridge_y - 0.1, at.z)
+		mb.add_triangle(Vector3(face - side * 0.07, top, at.z - size.z * 0.5), Vector3(face - side * 0.07, top, at.z + size.z * 0.5),
+			apex_f, lit, Vector3(-side, 0, 0))
+		for e: float in [-1.0, 1.0]:
+			var ez := z0 if e < 0.0 else z1
+			var color := teja if e < 0.0 else teja.darkened(0.25)
+			_quad(mb, Vector3(front, top - 0.15, ez), Vector3(back, top - 0.15, ez), Vector3(back, ridge_y, at.z),
+				Vector3(front, ridge_y, at.z), color)
+		# Borde del alero en la punta (la teja de canto).
+		mb.add_beam(Vector3(front, top - 0.15, z0), Vector3(front, ridge_y, at.z), 0.3, teja.darkened(0.15))
+		mb.add_beam(Vector3(front, ridge_y, at.z), Vector3(front, top - 0.15, z1), 0.3, teja.darkened(0.15))
+	else:
+		# Caballete a lo largo de la calle: se ve el faldón que mira a la calle (al sol) y el de atrás asoma.
+		var ridge_y := top + rise
+		var ridge_x := at.x
+		_quad(mb, Vector3(front, top - 0.15, z0), Vector3(front, top - 0.15, z1), Vector3(ridge_x, ridge_y, z1),
+			Vector3(ridge_x, ridge_y, z0), teja.lightened(0.08))
+		_quad(mb, Vector3(back, top - 0.15, z0), Vector3(back, top - 0.15, z1), Vector3(ridge_x, ridge_y, z1),
+			Vector3(ridge_x, ridge_y, z0), teja.darkened(0.3))
+		for ez: float in [at.z - size.z * 0.5, at.z + size.z * 0.5]:
+			mb.add_triangle(Vector3(face, top, ez), Vector3(at.x + side * size.x * 0.5, top, ez), Vector3(ridge_x, ridge_y - 0.1, ez),
+				shade, Vector3(0, 0, signf(ez - at.z)))
+		# Sombra bajo el alero (una franja oscura en lo alto de la fachada).
+		mb.add_box(Vector3(0.14, 0.45, size.z), Vector3(face - side * 0.08, top - 0.25, c.z), lit.darkened(0.3))
+	counts.roofs += 1
+	counts.silhouettes += 1
+	# Puerta y ventanas de madera (marcadas: de noche se encienden las ventanas).
+	var wood := Palette.color("madera_oscura").lerp(Palette.color("azul_cielo"), 0.15)
+	var x := face - side * 0.14
+	var door_z := at.z + _rng.randf_range(-0.25, 0.25) * size.z
+	mb.add_box(Vector3(0.1, 2.3, 1.4), Vector3(x, at.y + 1.15 + 1.0, door_z), wood)
+	var floors := 2 if size.y > 7.0 else 1
+	for f in floors:
+		var y := at.y + 1.0 + (2.6 if floors == 1 else 1.9 + f * 3.3)
+		for k in int(size.z / 3.2):
+			var wz := at.z - size.z * 0.5 + 1.6 + k * 3.2
+			if f == 0 and absf(wz - door_z) < 1.4:
+				continue
+			mb.add_box(Vector3(0.1, 1.3, 0.95), Vector3(x, y, wz), Color(wood.r, wood.g, wood.b, 0.5))
+
+
+## Torre de iglesia de Girón: torre blanca con cornisas, el campanario con sus arcos oscuros, un techo de teja en
+## punta y la cruz.
+func _church_tower(mb: MeshBuilder, at: Vector3, side: float) -> void:
+	var lit := Palette.color("cal_blanca")
+	var shade := lit.darkened(0.18)
+	var face := at.x - side * 2.2
+	mb.add_box(Vector3(4.4, 15.0, 4.4), at + Vector3(0, 7.5, 0), shade)
+	mb.add_box(Vector3(0.1, 15.0, 4.4), Vector3(face - side * 0.05, at.y + 7.5, at.z), lit)
+	for y: float in [6.0, 11.0, 15.0]:
+		mb.add_box(Vector3(4.9, 0.35, 4.9), at + Vector3(0, y, 0), Palette.color("crema"))
+	for k in 2:
+		mb.add_box(Vector3(0.12, 2.2, 1.0), Vector3(face - side * 0.12, at.y + 12.6, at.z - 0.9 + k * 1.8), Palette.color("azul_noche"))
+	var teja := Palette.color("teja")
+	mb.add_cone(0.0, 3.2, 3.6, at + Vector3(0, 17.0, 0), teja, Vector3(0, PI * 0.25, 0), Vector3(1.0, 1.0, 1.0))
+	mb.add_box(Vector3(0.25, 1.6, 0.25), at + Vector3(0, 19.4, 0), Palette.color("hierro"))
+	mb.add_box(Vector3(0.25, 0.25, 0.9), at + Vector3(0, 19.7, 0), Palette.color("hierro"))
+	counts.towers += 1
+	counts.silhouettes += 1
+
+
+## Un cuadrilátero plano (dos triángulos) de a → b → c → d.
+func _quad(mb: MeshBuilder, a: Vector3, b: Vector3, c: Vector3, d: Vector3, color: Color) -> void:
+	var n := (b - a).cross(d - a)
+	mb.add_triangle(a, b, c, color, n)
+	mb.add_triangle(a, c, d, color, n)
 
 
 ## Ventanas de una silueta (G6), en la cara que mira a la calle (en `face_x`): una de cada tres, por pisos de
