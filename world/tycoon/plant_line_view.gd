@@ -407,14 +407,15 @@ func _build_stations() -> void:
 		name_label.text = data.station_keys[si]
 		# La máquina tiene su letrero al frente, arriba de la ventana (detrás lo tapaba su techo).
 		name_label.position = Vector3(0, maxf(2.6, _machine_top + 0.55), 0.68) if machine else Vector3(0, 2.05, -0.45)
-		ArtText.apply(name_label, ArtText.Size.BUBBLE, 1.6)
+		# Fase 21 (jurado A2): el nombre en tamaño de indicación (antes de globo: de 3 a 7 px a 1280×800).
+		ArtText.apply(name_label, ArtText.Size.HINT, 1.6)
 		_fade_far(name_label)
 		name_label.modulate = Palette.color("blanco_hueso")
 		st.add_child(name_label)
 		station_names.append(name_label)
 		var status := Label3D.new()
 		status.name = "Status"
-		status.position = Vector3(0.12, name_label.position.y - 0.28, 0.68) if machine else Vector3(0.12, 1.8, -0.45)
+		status.position = Vector3(0.12, name_label.position.y - 0.34, 0.68) if machine else Vector3(0.12, 1.71, -0.45)
 		ArtText.apply(status, ArtText.Size.BUBBLE, 1.6)
 		_fade_far(status)
 		st.add_child(status)
