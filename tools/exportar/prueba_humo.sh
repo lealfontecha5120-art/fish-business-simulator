@@ -31,5 +31,22 @@ for escena in ui/main_menu world/zones/barrio world/zones/plaza world/zones/giro
 		echo "OK     $escena"
 	fi
 done
+# Fase 26: un día entero (comprar, cerrar el día, guardar y volver a abrir), y lo mismo como en la Steam Deck.
+cp tools/exportar/humo_dia.gd "$TMP/"
+if (cd "$TMP" && XDG_DATA_HOME="$TMP/datos" godot --headless --main-pack juego.pck -s "$TMP/humo_dia.gd") > "$TMP/dia.log" 2>&1; then
+	echo "OK     un día entero (guardar y abrir)"
+else
+	echo "FALLA  un día entero:"; grep -E "FALLA|ERROR" "$TMP/dia.log" | head -6; fallos=$((fallos + 1))
+fi
+if command -v xvfb-run > /dev/null; then
+	if (cd "$TMP" && SteamDeck=1 XDG_DATA_HOME="$TMP/deck" xvfb-run -a -s "-screen 0 1280x800x24" godot --main-pack juego.pck \
+			-s "$TMP/humo_dia.gd") > "$TMP/deck.log" 2>&1; then
+		echo "OK     como en la Steam Deck (1280×800, nivel Steam Deck, texto al 120 %)"
+	else
+		echo "FALLA  como en la Steam Deck:"; grep -E "FALLA|ERROR" "$TMP/deck.log" | head -6; fallos=$((fallos + 1))
+	fi
+else
+	echo "(sin xvfb-run: la prueba como en la Steam Deck no se corrió)"
+fi
 [ "$fallos" -eq 0 ] && echo "Todo abre sin errores." || echo "$fallos lugares con errores."
 exit $((fallos > 0))

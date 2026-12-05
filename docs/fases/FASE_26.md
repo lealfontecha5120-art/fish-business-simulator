@@ -29,3 +29,15 @@
 - `docs/PRUEBAS_JUGADORES.md` apunta a todo esto.
 - Pruebas: batería nueva `fase26` (la herramienta con registros de ejemplo en `tests/datos/sesiones_ejemplo/`, y que
   el registro del juego siga escribiendo lo que la herramienta busca).
+
+### Paso 2: el juego exportado juega un día, también como en la Steam Deck
+- `tools/exportar/humo_dia.gd` (un guion de afuera: no va dentro del juego) corre con el paquete exportado: partida
+  nueva en el barrio, compra pescado y hielo, cierra el día (el resumen guarda), abre la partida y revisa que siga en el
+  día siguiente con la misma plata. Con `SteamDeck=1` y una pantalla de 1280×800 revisa además el nivel Steam Deck
+  (calidad Media al 75 % con FSR 1 y tope de 40 FPS) y el texto al 120 %.
+- `tools/exportar/prueba_humo.sh` lo corre después de abrir cada lugar. Resultado con la rama de hoy: **todo OK** (los
+  10 lugares, el día entero y como en la Deck).
+- Lo que esto **no** prueba: el `.exe` de Windows en Windows (aquí corre el paquete con el Godot de Linux) ni una Deck
+  de verdad (el control del panel táctil, el sonido, el calor). Eso queda para el dueño (`tools/medir_mi_pc.bat` y la
+  prueba con personas).
+
