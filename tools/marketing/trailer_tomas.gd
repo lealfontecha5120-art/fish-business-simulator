@@ -20,6 +20,8 @@ extends Node
 
 const WARMUP_FRAMES := 60
 const FPS := 30
+## El HUD, para dejar oculta la ayuda de teclas en todas las tomas.
+const HUD_SCRIPT := preload("res://ui/hud.gd")
 
 ## Las tomas, en el orden del tráiler. Cámara (o los ojos del jugador): desde `from` mirando a `look_from`, hasta `to`
 ## mirando a `look_to`, en `seconds` segundos (más uno de margen para los fundidos del montaje y los clips). Con
@@ -75,24 +77,31 @@ const TAKES := {
 	"foto_feria": {"seconds": 1.0, "kind": "ojos", "place": "feria", "warmup": 120, "third": true,
 		"from": Vector3(-3.3, 1.6, 2.6), "look_from": Vector3(0.6, 1.9, 8.0), "to": Vector3(-3.3, 1.6, 2.6),
 		"look_to": Vector3(0.6, 1.9, 8.0)},
+	# Mirando hacia los puestos (Fase 23): el letrero de la plaza entero y el puesto del jugador a su derecha (antes el
+	# jugador quedaba justo delante del letrero de su puesto).
 	"foto_plaza": {"seconds": 1.0, "kind": "ojos", "place": "plaza", "warmup": 120, "third": true,
-		"from": Vector3(4.2, 1.8, 1.4), "look_from": Vector3(0.0, 1.2, 6.0), "to": Vector3(4.2, 1.8, 1.4),
-		"look_to": Vector3(0.0, 1.2, 6.0)},
+		"from": Vector3(4.2, 1.8, 1.4), "look_from": Vector3(3.0, 1.2, 5.6), "to": Vector3(4.2, 1.8, 1.4),
+		"look_to": Vector3(3.0, 1.2, 5.6)},
+	# Un poco girada a la derecha (Fase 23: el letrero "LISTA DE TAREAS" quedaba cortado en el borde); el después
+	# (foto_reformado) va con la misma cámara.
 	"foto_renovacion": {"seconds": 1.0, "kind": "ojos", "place": "local_esperanza", "from": Vector3(-3.7, 1.75, -2.8),
-		"look_from": Vector3(1.2, 0.7, 1.8), "to": Vector3(-3.7, 1.75, -2.8), "look_to": Vector3(1.2, 0.7, 1.8)},
+		"look_from": Vector3(0.65, 0.7, 2.4), "to": Vector3(-3.7, 1.75, -2.8), "look_to": Vector3(0.65, 0.7, 2.4)},
 	"foto_muelle": {"seconds": 1.0, "kind": "ojos", "place": "finca", "sin_avisos": true, "from": Vector3(-4.5, 3.4, -42.5),
 		"look_from": Vector3(-24.0, 0.6, -66.0), "to": Vector3(-4.5, 3.4, -42.5), "look_to": Vector3(-24.0, 0.6, -66.0)},
 	"foto_pescaderia": {"seconds": 1.0, "kind": "ojos", "place": "local_plaza", "warmup": 150,
 		"from": Vector3(-3.3, 1.7, 2.7), "look_from": Vector3(1.2, 0.9, -1.8), "to": Vector3(-3.3, 1.7, 2.7),
 		"look_to": Vector3(1.2, 0.9, -1.8)},
 	# El segundo acto con la planta produciendo, a la altura de los ojos, y la noche polar con la aurora.
-	"foto_planta": {"seconds": 1.0, "kind": "ojos", "place": "finca", "sin_avisos": true, "from": Vector3(-35.5, 2.3, 2.8),
-		"look_from": Vector3(-27.0, 0.6, -5.5), "to": Vector3(-35.5, 2.3, 2.8), "look_to": Vector3(-27.0, 0.6, -5.5)},
+	# Sin los letreros de las estaciones más cercanas (Fase 23: salían enormes y encima de los de la línea de atrás).
+	"foto_planta": {"seconds": 1.0, "kind": "ojos", "place": "finca", "sin_avisos": true, "letreros_cerca": 5.5,
+		"from": Vector3(-35.5, 2.3, 2.8), "look_from": Vector3(-27.0, 0.6, -5.5), "to": Vector3(-35.5, 2.3, 2.8), "look_to": Vector3(-27.0, 0.6, -5.5)},
 	"foto_aurora": {"seconds": 1.0, "kind": "ojos", "place": "finca_noche", "sin_avisos": true,
 		"from": Vector3(-6.5, 7.2, -47.0), "look_from": Vector3(-20.0, 10.0, -82.0), "to": Vector3(-6.5, 7.2, -47.0),
 		"look_to": Vector3(-20.0, 10.0, -82.0)},
-	"foto_reformado": {"seconds": 1.0, "kind": "ojos", "warmup": 300, "place": "local_esperanza_abierto", "from": Vector3(-3.7, 1.75, -2.8),
-		"look_from": Vector3(1.2, 0.7, 1.8), "to": Vector3(-3.7, 1.75, -2.8), "look_to": Vector3(1.2, 0.7, 1.8)},
+	# Sin el letrero del ayudante, que quedaba delante de la ventana y no se leía (Fase 23).
+	"foto_reformado": {"seconds": 1.0, "kind": "ojos", "warmup": 300, "place": "local_esperanza_abierto",
+		"letreros_cerca": 4.0, "from": Vector3(-3.7, 1.75, -2.8),
+		"look_from": Vector3(0.65, 0.7, 2.4), "to": Vector3(-3.7, 1.75, -2.8), "look_to": Vector3(0.65, 0.7, 2.4)},
 }
 
 const SHOP_FURNITURE := [{"id": "fridge", "x": 4.0, "z": -2.0, "rot": 0}, {"id": "display_small", "x": 2.0, "z": -0.5, "rot": 0},
@@ -187,6 +196,13 @@ func _ready() -> void:
 				# herramientas") salían enormes delante de la cámara.
 				for label in _site.find_children("Hint", "Label3D", true, false):
 					(label as Label3D).visible = false
+				# Y los letreros de la carretilla y de la caneca, que tapaban el letrero del puesto (Fase 23).
+				for label in _site.find_children("*", "Label3D", true, false):
+					if label.get_parent() is TrashCan:
+						(label as Label3D).visible = false
+				var cart: Variant = _site.get("cart")
+				if cart is Node and (cart as Node).get("status_label") is Label3D:
+					((cart as Node).get("status_label") as Label3D).visible = false
 		"arriba":
 			(_site as PlantSite).toggle_top_view()
 			_camera = (_site as PlantSite).top_camera
@@ -204,6 +220,10 @@ func _ready() -> void:
 func setup_place(place: String) -> void:
 	GameState.game_active = false
 	GameState.new_game()
+	# Sin la ayuda de teclas ("F1: ver los controles"), ni siquiera recogida: el HUD la vuelve a mostrar al empezar el
+	# día y con la primera venta (Fase 23: salía en las capturas de la venta y de la tabla). El modo 2 es el de F1
+	# "oculta", el mismo que puede elegir el jugador; va después de new_game(), que lo vuelve a poner como de fábrica.
+	HUD_SCRIPT.help_mode = 2
 	for step in GameState.tutorial:
 		GameState.tutorial[step] = true
 	GameState.hints_seen.assign(GameState.HINT_IDS)
@@ -286,8 +306,11 @@ func _street(zone: String, season_id := "", customers := 4, walkers := 8) -> voi
 		site.spawner.add_to_queue(c, FishOrder.new(species[i % species.size()].id, ((i + 2) % 3 + 1) as FishOrder.Prep))
 		c.max_price_per_kg = 100.0
 		_queue.append(c)
+	# La gente que pasa, de los tipos de todos los días: un matrimonio o una influenciadora llegaban con su aviso grande
+	# arriba y tapaban la toma (Fase 23, en una de las capturas de la venta).
+	var walker_types := ["habitual", "turista", "restaurantero", "exigente", "chef", "sancocho", "semanal"]
 	for i in walkers:
-		var w := site.spawner.spawn_passerby(false, "")
+		var w := site.spawner.spawn_passerby(false, walker_types.pick_random())
 		w.position.x = randf_range(-25.0, 25.0)
 	var fish: FishItem = site.cart.get_fish()[0]
 	site.player.interactor.grab(fish)
@@ -316,6 +339,9 @@ func _local(id: String, open_shop: bool, furnished := true) -> void:
 			GameState.hire_employee(e)
 		GameState.advance_day(GameState.SHOP_CHOICE_PREFIX + id)
 		GameState.weather = GameState.Weather.SUNNY
+		# Al pasar el día el ánimo y la energía bajaban ("Ánimo 40 %" en la captura del local abierto, Fase 23).
+		GameState.mood = 78.0
+		GameState.energy = 96.0
 	elif not open_shop:
 		GameState.activity = id
 		GameState.activity_mode = "renovate"
@@ -410,8 +436,9 @@ func _process(_delta: float) -> void:
 	if _name.begins_with("foto_") and f == -2:
 		# En las capturas, los letreros pegados a la cámara (el del teléfono) salían enormes y cortados en el borde.
 		var cam := get_viewport().get_camera_3d()
+		var near := float(_take.get("letreros_cerca", 2.5))
 		for label in _site.find_children("*", "Label3D", true, false):
-			if cam and (label as Label3D).global_position.distance_to(cam.global_position) < 2.5:
+			if cam and (label as Label3D).global_position.distance_to(cam.global_position) < near:
 				(label as Label3D).visible = false
 			elif label.get_parent() is ShopPhone:
 				# El del teléfono queda pegado a la pared y la pared lo cortaba ("Teléf").
@@ -546,6 +573,15 @@ func _build_events(f: int) -> void:
 			build.place()
 			build.cancel()
 	build.message = ""
+	# La tarjeta de arriba, sin el renglón del mensaje (aquí siempre vacío) y de su alto justo: con el renglón vacío y el
+	# alto que tomó al abrir, le sobraba un tercio en blanco (Fase 23, la captura del modo construir).
+	var ui: Variant = build.get("ui")
+	if ui:
+		var message: Variant = ui.get("_message")
+		var panel: Variant = ui.get("_top_panel")
+		if message is Label and panel is Control:
+			(message as Label).visible = false
+			(panel as Control).reset_size()
 
 
 ## La cámara (o los ojos del jugador) en el punto `t` (0 a 1) del movimiento, con arranque y frenada suaves.
