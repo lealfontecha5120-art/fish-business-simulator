@@ -155,7 +155,7 @@ func _build_fx() -> void:
 		_steam.name = "Steam"
 		_steam.one_shot = true
 		_steam.emitting = false
-		_steam.amount = 10
+		_steam.amount = 4 if UIStyle.reduce_motion() else 10
 		_steam.lifetime = 1.4
 		_steam.explosiveness = 0.6
 		_steam.direction = Vector3.UP

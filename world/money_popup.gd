@@ -22,7 +22,8 @@ static func spawn(parent: Node, at: Vector3, text: String, color := DEFAULT_COLO
 	ArtText.apply(popup, ArtText.Size.BUBBLE, 0.0)
 	# Borde más grueso: la cifra se lee también sobre la sombrilla naranja o una fachada amarilla.
 	popup.outline_size = roundi(popup.outline_size * 1.8)
-	popup._rise = rise
+	# Fase 22 (P-59): con "Menos movimiento" la cifra apenas sube.
+	popup._rise = rise * UIStyle.motion_scale()
 	popup.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	parent.add_child(popup)
 	popup.global_position = at

@@ -21,6 +21,8 @@ func _run() -> void:
 	await _test_price_words()
 	_test_keyboard_look_and_sprint()
 	_test_crosshair_size()
+	await _test_calm_motion()
+	_test_brightness()
 
 
 ## P-60: la primera vez que se va a jugar, el juego ofrece los subtítulos (B o Esc es "No"); la respuesta queda en
@@ -221,3 +223,42 @@ func _test_crosshair_size() -> void:
 	var src := FileAccess.get_file_as_string("res://ui/hud.gd")
 	check(src.contains('Settings.get_value("crosshair_size")') and src.contains("Color(0.071, 0.129, 0.184, 0.9)"),
 		"la mira usa la opción y un borde oscuro más opaco")
+
+
+## P-59: "Menos movimiento" también calma la lluvia, el vapor, el confeti, las chispas y la plata que sube.
+func _test_calm_motion() -> void:
+	print("-- Fase 22: menos movimiento calma las partículas y la plata")
+	var old: bool = Settings.get_value("reduce_motion")
+	Settings.set_value("reduce_motion", false)
+	var normal_ratio := Settings.particle_ratio()
+	var normal := AmbientFx.confetti()
+	Settings.set_value("reduce_motion", true)
+	var calm_ratio := Settings.particle_ratio()
+	var calm := AmbientFx.confetti()
+	check(is_equal_approx(calm_ratio, normal_ratio * Settings.CALM_PARTICLES), "las de ambiente (lluvia, polvo) quedan en un tercio")
+	check(calm.amount < normal.amount and calm.speed_scale < 1.0, "el confeti y las chispas: menos y más lentas (%d en vez de %d)" % [calm.amount, normal.amount])
+	var popup := MoneyPopup.spawn(self, Vector3.ZERO, "+$1")
+	check(popup != null and popup._rise < MoneyPopup.RISE * 0.5, "la plata que sube apenas sube")
+	if popup:
+		popup.queue_free()
+	normal.free()
+	calm.free()
+	Settings.set_value("reduce_motion", old)
+	await get_tree().process_frame
+
+
+## P-61: el brillo de Opciones llega al ambiente de cada escena.
+func _test_brightness() -> void:
+	print("-- Fase 22: el brillo")
+	var env_node := WorldEnvironment.new()
+	env_node.environment = Environment.new()
+	env_node.add_to_group("world_environment")
+	add_child(env_node)
+	var old: float = Settings.get_value("brightness")
+	Settings.set_value("brightness", 1.4)
+	Settings.apply_world_quality()
+	check(env_node.environment.adjustment_enabled and is_equal_approx(env_node.environment.adjustment_brightness, 1.4),
+		"con el brillo al 140 %, el ambiente se aclara")
+	Settings.set_value("brightness", old)
+	check(is_equal_approx(float(Settings.DEFAULTS.brightness), 1.0), "de fábrica, el brillo de siempre")
+	env_node.queue_free()

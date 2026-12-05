@@ -85,7 +85,11 @@ static func _base(name: String, amount: int, lifetime: float, follow_quality := 
 	if follow_quality:
 		Settings.follow_quality(p, amount)
 	else:
-		p.amount = amount
+		# Las que avisan de algo (confeti, destellos) salen siempre, pero con "Menos movimiento" son menos y más
+		# lentas (Fase 22, P-59).
+		p.amount = Settings.scaled_amount(amount, Settings.CALM_PARTICLES) if UIStyle.reduce_motion() else amount
+		if UIStyle.reduce_motion():
+			p.speed_scale = 0.6
 	p.lifetime = lifetime
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	p.visibility_range_end = FAR

@@ -114,6 +114,8 @@ const DEFAULTS := {
 	"crosshair_size": 1.0,
 	# Fase 22 (P-57): correr con una pulsada (y se deja de correr al pararse), en vez de mantener.
 	"sprint_toggle": false,
+	# Fase 22 (P-61): el brillo de la imagen 3D (1 = como siempre).
+	"brightness": 1.0,
 	# Fase 18 (P-10): cuánto más duran los avisos para leerlos (1 = lo normal, hasta 2 = el doble).
 	"toast_time": 1.0,
 	"pad_sensitivity": 1.0,
@@ -194,6 +196,7 @@ const RANGES := {
 	"toast_time": [1.0, 2.0],
 	"subtitle_size": [1.0, 1.5],
 	"crosshair_size": [1.0, 2.0],
+	"brightness": [0.8, 1.6],
 	"session_log": [-1, 1],
 }
 
@@ -545,8 +548,13 @@ func gfx(key: String) -> int:
 
 
 ## Proporción de partículas de ambiente (ver PARTICLES_BY_LEVEL).
+## Fase 22 (P-59): con "Menos movimiento" las partículas de ambiente (lluvia, polvo, vapor del hielo) son un tercio.
 func particle_ratio() -> float:
-	return PARTICLES_BY_LEVEL[gfx("gfx_particles")]
+	return PARTICLES_BY_LEVEL[gfx("gfx_particles")] * (CALM_PARTICLES if bool(get_value("reduce_motion")) else 1.0)
+
+
+## Cuánto quedan las partículas con "Menos movimiento" (Fase 22, P-59).
+const CALM_PARTICLES := 0.35
 
 
 ## Cantidad de partículas para `base` (la de Media) con la proporción `ratio` (al menos 1).
@@ -640,6 +648,10 @@ func apply_world_quality() -> void:
 		world_env.environment.ssil_enabled = look and bounce >= 1
 		world_env.environment.glow_enabled = gfx("gfx_glow") == 1
 		world_env.environment.sdfgi_enabled = false
+		# Fase 22 (P-61): el brillo de Opciones (las noches quedaban oscuras para quien ve poco). Las escenas ponen su
+		# saturación y su contraste; el brillo es solo de esta opción.
+		world_env.environment.adjustment_enabled = true
+		world_env.environment.adjustment_brightness = float(get_value("brightness"))
 	# Sondas de reflejo de los interiores (vidrio y acero de la pescadería).
 	for node in get_tree().get_nodes_in_group("reflection_probe"):
 		(node as ReflectionProbe).visible = reflections_on()
