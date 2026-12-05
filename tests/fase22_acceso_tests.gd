@@ -24,6 +24,7 @@ func _run() -> void:
 	await _test_calm_motion()
 	_test_brightness()
 	_test_build_fit_label()
+	_test_words_glossary()
 
 
 ## P-60: la primera vez que se va a jugar, el juego ofrece los subtítulos (B o Esc es "No"); la respuesta queda en
@@ -272,3 +273,12 @@ func _test_build_fit_label() -> void:
 	check(src.contains('"BUILD_FITS" if ghost_valid else "BUILD_NO_FIT"'), "la vista previa lleva su letrero de cabe o no cabe")
 	for key in ["BUILD_FITS", "BUILD_NO_FIT"]:
 		check(tr(key) != key and TranslationServer.get_translation_object("en").get_message(key) != "", "%s tiene texto en los dos idiomas" % key)
+
+
+## P-63: "Cómo jugar" explica las palabras de Colombia (caneca, icopor, trapero, ñapa, sancocho, posta).
+func _test_words_glossary() -> void:
+	print("-- Fase 22: las palabras de Colombia")
+	check(HowToPlay.SECTIONS.has("HOWTO_WORDS"), "Cómo jugar tiene la sección de las palabras")
+	var text := tr("HOWTO_WORDS")
+	for word in ["Caneca", "Icopor", "Trapero", "Ñapa", "Sancocho", "Posta"]:
+		check(text.contains(word), "explica %s" % word)
