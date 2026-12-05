@@ -1,0 +1,65 @@
+extends Node
+## Pruebas de la Fase 21 (aspecto 6, el sonido, y aspecto 7, la interfaz, el mando y la Steam Deck).
+
+var runner: Node
+
+
+func check(condition: bool, description: String) -> void:
+	runner.check(condition, description)
+
+
+func run() -> void:
+	print("== Pruebas de la Fase 21 ==")
+	_test_music_levels()
+	_test_season_music()
+	_test_single_piece_crossfades()
+
+
+## P-32: cada pieza tiene su ganancia para sonar a −20 LUFS (la medición está en tools/audio/medir_audio.py).
+func _test_music_levels() -> void:
+	print("-- Fase 21: la música suena pareja")
+	for track: String in Audio.MUSIC:
+		check(ResourceLoader.exists(Audio.MUSIC[track]), "existe la pieza %s" % track)
+		check(Audio.MUSIC_GAIN_DB.has(track), "la pieza %s tiene su ganancia medida" % track)
+	check(is_equal_approx(Audio.music_db("resumen"), Audio.MUSIC_DB + 3.1),
+		"el resumen (la más baja, −23,1 LUFS) sube 3,1 dB")
+	check(Audio.music_db("nordic") < Audio.MUSIC_DB, "la nórdica (la más fuerte, −18,1 LUFS) baja")
+
+
+## P-33: en la Feria y en Semana Santa se turnan dos piezas de la temporada (antes, una sola todo el día).
+func _test_season_music() -> void:
+	print("-- Fase 21: dos piezas por temporada")
+	var day := GameState.day
+	var zone := GameState.zone_id
+	GameState.zone_id = "barrio"
+	for pair: Array in [["feria_bucaramanga", ["feria", "feria_b"]], ["semana_santa", ["semana_santa", "semana_santa_b"]]]:
+		var season: SeasonData = null
+		for s: SeasonData in GameState.seasons:
+			if s.id == pair[0]:
+				season = s
+		var found := -1
+		for d in range(1, 400):
+			if season and season.is_active_on(d) and GameState.active_season(d, "colombia") == season:
+				found = d
+				break
+		GameState.day = found
+		check(found > 0 and Audio.music_list_for_today() == pair[1],
+			"en %s se turnan %s (día %d)" % [pair[0], pair[1], found])
+	GameState.day = day
+	GameState.zone_id = zone
+
+
+## P-32: una pieza sola (el resumen) no da la vuelta en seco: se cruza consigo misma, como las que se turnan.
+func _test_single_piece_crossfades() -> void:
+	print("-- Fase 21: la música no da la vuelta en seco")
+	Audio.play_music_list(["resumen"])
+	var stream := load(Audio.MUSIC["resumen"]) as AudioStreamOggVorbis
+	check(stream != null and not stream.loop, "la pieza del resumen no se repite sola (la repite el fundido cruzado)")
+	Audio.next_piece()
+	check(Audio.current_music == "resumen" and Audio.music_list == ["resumen"],
+		"al terminar, el resumen vuelve a empezar con el fundido cruzado")
+	Audio.play_music_list(Audio.music_list_for_today())
+	for track: String in Audio.MUSIC:
+		var s := load(Audio.MUSIC[track]) as AudioStreamOggVorbis
+		Audio.play_music_list([track])
+		check(s != null and not s.loop, "%s no da la vuelta en seco" % track)

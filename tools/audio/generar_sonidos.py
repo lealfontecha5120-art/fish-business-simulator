@@ -1070,6 +1070,7 @@ def music_more():
     guitar_track("colonial", 96, [(50, 54, 57, 62), (43, 47, 50, 55), (45, 49, 52, 57), (50, 54, 57, 62)], 12, True, True, 96)
     # Resumen del día: tranquila, en Do mayor.
     guitar_track("resumen", 84, [(48, 52, 55, 60), (45, 48, 52, 57), (41, 45, 48, 53), (43, 47, 50, 55)], 8, False, True, 84, 0.5)
+    music_seasons_b()
     # Otra nórdica (La menor, un poco más movida).
     beat = 60 / 74
     bars = 12
@@ -1088,6 +1089,16 @@ def music_more():
             m = chord[(i + bar) % 4] + 24 if i % 2 else chord[(i + bar) % 4] + 12
             out += at(pluck(note_freq(m), beat * 1.2, 0.997) * 0.18, t0 + pos * beat, total + MUSIC_TAIL)
     save_music("nordic_b", out, 0.55, total)
+
+
+def music_seasons_b():
+    """Segunda pieza de cada temporada (Fase 21, P-33): en la Feria y en Semana Santa sonaba una sola todo el día."""
+    # Feria, la otra: en Fa mayor, 116 bpm, con tambora y "metales".
+    cumbia_track("feria_b", 116, [(41, 45, 48), (46, 50, 53), (48, 52, 55), (41, 45, 48)],
+                 [65, 67, 69, 72, 74, 77], 116, brass=True, tambora=True)
+    # Semana Santa, la otra: guitarra rasgueada despacio en La menor.
+    guitar_track("semana_santa_b", 60, [(45, 52, 57, 60), (41, 48, 53, 57), (43, 50, 55, 59), (40, 47, 52, 56)], 12,
+                 False, True, 60)
 
 
 def step_tone():

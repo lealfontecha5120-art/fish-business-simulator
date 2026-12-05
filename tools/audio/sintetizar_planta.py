@@ -73,10 +73,14 @@ def belt():
     # 4 s exactos para que el lazo no corte: frecuencias enteras por ciclo y rodillos cada 0,25 s.
     t = t_axis(4.0)
     hum = 0.5 * np.sin(2 * np.pi * 60 * t) + 0.25 * np.sin(2 * np.pi * 120 * t) + 0.1 * np.sin(2 * np.pi * 180 * t)
-    noise = lowpass(rng.standard_normal(t.size), 400.0) * 3.0
+    # Fase 21 (P-32): el ruido se filtra dos vueltas seguidas y se queda la segunda, para que el filtro llegue al
+    # final con el mismo estado que al principio (antes saltaba al dar la vuelta: 7 veces el paso normal); y los
+    # rodillos suenan entre los cortes (0,125 s después), no justo en el empalme.
+    raw = rng.standard_normal(t.size)
+    noise = lowpass(np.concatenate([raw, raw]), 400.0)[t.size:] * 3.0
     clicks = np.zeros(t.size)
     for k in range(16):
-        start = int(k * 0.25 * RATE)
+        start = int((k * 0.25 + 0.125) * RATE)
         n = int(0.03 * RATE)
         clicks[start:start + n] += bandpass(rng.standard_normal(n), 900.0, 3000.0) * np.linspace(1.0, 0.0, n) * 1.6
     x = hum * 0.6 + noise * 0.5 + clicks * 0.35

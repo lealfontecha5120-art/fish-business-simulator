@@ -25,11 +25,12 @@ const MUSIC := {
 	"plaza": "res://audio/music/plaza.ogg", "colonial": "res://audio/music/colonial.ogg",
 	"ciudad": "res://audio/music/ciudad.ogg",
 	"feria": "res://audio/music/feria.ogg", "semana_santa": "res://audio/music/semana_santa.ogg",
+	"feria_b": "res://audio/music/feria_b.ogg", "semana_santa_b": "res://audio/music/semana_santa_b.ogg",
 	"nordic": "res://audio/music/nordic.ogg", "nordic_b": "res://audio/music/nordic_b.ogg",
 	"resumen": "res://audio/music/resumen.ogg",
 }
 ## Música de cada zona: dos piezas que se turnan por día (el local, la pescadería y la casa usan la de
-## su zona). En la Feria y en Semana Santa suena la de la temporada.
+## su zona). En la Feria y en Semana Santa se turnan las dos de la temporada (Fase 21, P-33).
 const ZONE_MUSIC := {"barrio": ["cumbia", "cumbia_b"], "plaza": ["plaza", "cumbia"], "giron": ["colonial", "cumbia_b"],
 	"floridablanca": ["ciudad", "cumbia"], "noruega": ["nordic", "nordic_b"]}
 const AMBIENCE := {
@@ -50,6 +51,12 @@ const AMBIENCE_DB := -10.0
 ## Cuánto sube cada grabación real que quedó más baja que su sintetizado (lo escribe el generador de sonidos).
 const RECORDING_GAIN := preload("res://audio/volumen_grabaciones.gd")
 const MUSIC_DB := -6.0
+## Cuánto sube o baja cada pieza para que todas suenen a −20 LUFS (Fase 21, P-32: iban de −23,1 a −18,1). Lo mide
+## tools/audio/medir_audio.py: "LUFS que se oyen" = los del archivo más esta ganancia.
+const MUSIC_GAIN_DB := {
+	"ciudad": 0.9, "colonial": -0.3, "cumbia": 0.0, "cumbia_b": 0.2, "feria": 0.1, "nordic": -1.9, "nordic_b": -1.7,
+	"plaza": -0.8, "resumen": 3.1, "semana_santa": 0.6, "feria_b": 0.0, "semana_santa_b": 3.6,
+}
 
 ## Últimos sonidos reproducidos (para las pruebas).
 var played: Array[String] = []
@@ -77,7 +84,8 @@ var _duck: AudioEffectAmplify
 var _duck_tween: Tween
 var _rain_tween: Tween
 ## Música de hoy: las piezas se turnan al terminar cada vuelta (revisión 2: con una sola pieza por día,
-## la misma sonaba unas 15 veces seguidas). Con una sola pieza (temporada, resumen), se repite.
+## la misma sonaba unas 15 veces seguidas). Con una sola pieza (el resumen), se repite con el mismo fundido cruzado
+## consigo misma (Fase 21, P-32: al dar la vuelta en seco, Semana Santa saltaba de casi silencio a fuerte).
 var music_list: Array[String] = []
 var _music_index := 0
 ## Segundos que dura el fundido cruzado al pasar de una pieza a la otra.
@@ -270,18 +278,23 @@ func play_music_list(tracks: Array) -> void:
 	var first: String = music_list[0] if not music_list.is_empty() else ""
 	var stream := _load(MUSIC.get(first, "")) if first != "" else null
 	if stream is AudioStreamOggVorbis:
-		(stream as AudioStreamOggVorbis).loop = music_list.size() <= 1
+		(stream as AudioStreamOggVorbis).loop = false
 	if first == current_music:
 		return
 	current_music = first
 	_stop_crossfade()
-	_switch(_music, MUSIC.get(first, ""), MUSIC_DB, music_list.size() <= 1)
+	_switch(_music, MUSIC.get(first, ""), music_db(first), false)
 
 
-## Con dos o más piezas, la siguiente empieza un poco antes de que termine la que suena: una sube mientras la
-## otra baja (fundido cruzado). Sin fundido, el final de la pieza se cortaba en seco.
+## Volumen de una pieza: el de la música más su ganancia para que todas suenen igual de fuerte.
+func music_db(track: String) -> float:
+	return MUSIC_DB + float(MUSIC_GAIN_DB.get(track, 0.0))
+
+
+## La siguiente pieza (o la misma, si hay una sola) empieza un poco antes de que termine la que suena: una sube
+## mientras la otra baja (fundido cruzado). Sin fundido, el final de la pieza se cortaba en seco.
 func _process(_delta: float) -> void:
-	if music_list.size() <= 1 or silent or (_crossfade and _crossfade.is_running()) or not _music.playing \
+	if music_list.is_empty() or silent or (_crossfade and _crossfade.is_running()) or not _music.playing \
 			or _music.stream == null:
 		return
 	if _music.stream.get_length() - _music.get_playback_position() <= MUSIC_CROSSFADE:
@@ -290,7 +303,7 @@ func _process(_delta: float) -> void:
 
 ## Pasa a la siguiente pieza de la lista con un fundido cruzado.
 func next_piece() -> void:
-	if music_list.size() <= 1:
+	if music_list.is_empty():
 		return
 	_music_index = (_music_index + 1) % music_list.size()
 	current_music = music_list[_music_index]
@@ -307,7 +320,7 @@ func next_piece() -> void:
 	_music.volume_db = -30.0
 	_music.play()
 	_crossfade = create_tween().set_parallel()
-	_crossfade.tween_property(_music, "volume_db", MUSIC_DB, MUSIC_CROSSFADE)
+	_crossfade.tween_property(_music, "volume_db", music_db(current_music), MUSIC_CROSSFADE)
 	_crossfade.tween_property(outgoing, "volume_db", -40.0, MUSIC_CROSSFADE)
 	_crossfade.chain().tween_callback(outgoing.stop)
 
@@ -326,7 +339,7 @@ func _stop_crossfade() -> void:
 ## Si una pieza termina sin que haya empezado la siguiente (por ejemplo, una pieza más corta que el fundido),
 ## sigue la otra de la lista.
 func _on_music_finished(player: AudioStreamPlayer) -> void:
-	if player == _music and music_list.size() > 1:
+	if player == _music and not music_list.is_empty():
 		next_piece()
 
 
@@ -386,9 +399,9 @@ func music_list_for_today() -> Array[String]:
 		var nordic: String = "nordic_b" if season or GameState.day % 2 == 0 else "nordic"
 		return [nordic, "nordic" if nordic == "nordic_b" else "nordic_b"]
 	if season and season.id == "feria_bucaramanga":
-		return ["feria"]
+		return ["feria", "feria_b"]
 	if season and season.id == "semana_santa":
-		return ["semana_santa"]
+		return ["semana_santa", "semana_santa_b"]
 	var pair: Array = ZONE_MUSIC.get(music_zone(), ZONE_MUSIC["barrio"])
 	return [pair[GameState.day % 2], pair[(GameState.day + 1) % 2]]
 
