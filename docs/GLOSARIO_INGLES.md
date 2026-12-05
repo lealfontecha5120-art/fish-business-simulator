@@ -64,3 +64,7 @@ traductor de la Fase 17 (`docs/beta/jurado/traductor_ingles.md`), con los cambio
 - **Especies**: se traducen cuando tienen nombre común en EE. UU. (red tilapia, catfish, red snapper); las que no, van en
   español (bocachico, cachama, corvina).
 - **Lugares pintados**: los letreros de lugares no se traducen (D-140): "Catedral de San Juan", "CAÑAVERAL MALL".
+- **Jurado traductor de la Fase 22 (ronda 1)**: "captions" (no "subtitles": no hay voces que traducir) en todo lo de los
+  subtítulos; "local price" para el precio de referencia (en cualquier zona); "sancocho cook" para la señora del
+  sancocho; los nombres de zona van como etiqueta al principio ("%s: your reputation has dropped…"), nunca después de una
+  preposición ("…in Market hall" se lee mal); "status", nunca "state", para los estados.
