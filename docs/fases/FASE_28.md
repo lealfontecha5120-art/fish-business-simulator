@@ -38,3 +38,19 @@
   Windows pasa a 1.0.0.3 (D-432).
 
 ## Mediciones (simuladas)
+
+### Llamadas de dibujo (Paso 2)
+
+Con el código de `3ce2815`, 1280×720, calidad media, cada zona llena (`tests/benchmark.tscn`) y la finca con 8 líneas
+y 32 operarios (`tests/medir_finca.tscn`). El límite es 450 y **todas quedan por debajo**; la más alta es 405.
+
+| Vista | Llamadas de dibujo | Objetos |
+|---|---|---|
+| Barrio (calle y local) | 260 | 1.145 |
+| Plaza de mercado | 272 | 1.461 |
+| Girón | 246 | 1.456 |
+| Floridablanca | 238 | 1.456 |
+| Noruega (el pueblo) | 223 | 1.102 |
+| Finca: galpón / nave / planta | 246 / 172 / 388 | 977 / 899 / 1.024 |
+| Finca: complejo / patio / patio al galpón | 252 / 389 / 405 | 892 / 1.041 / 975 |
+| Finca: desde afuera / muelle / exportadora / desde arriba | 391 / 84 / 97 / 359 | 961 / 657 / 675 / 1.038 |
