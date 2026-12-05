@@ -7,7 +7,17 @@
 
 ## Resumen para el dueño
 
-**Estado: en curso.**
+**Estado: cerrada.** La meta del texto en la Steam Deck **se cumple** según el jurado (simulado): con la pantalla de
+1280×800 y el texto al 120 %, en español e inglés, se lee siempre lo que hay que leer para atender, aunque el letrero
+3D quede tapado o el jugador esté de espaldas (experto en accesibilidad, ronda 2: 4 de 5, "sí, con reparos").
+
+Qué cambió para el jugador:
+- **La tarjeta "Fila de clientes"** abajo a la derecha: quién regatea, por cuál pescado y cuánto ofrece; y el pedido de
+  los tres primeros de la fila. En la calle y en la pescadería; se apaga en Accesibilidad.
+- **En la finca, mirar una estación dice si no da abasto y qué hacer** (contratar otro operario o mejorarla).
+- **"Cerrar el día ahora (se guarda lo de hoy)"** en la pausa: para salir a mitad del día sin perder lo hecho (pide una
+  segunda pulsada).
+- **Hasta la primera caja en la finca, la flecha dorada señala enseguida la estación** que hay que trabajar.
 
 **Qué tiene que hacer usted ahora**: nada.
 
@@ -66,4 +76,15 @@ el precio de ella (A3), "Cerrar el día ahora" no pedía confirmación (A4) y fa
 - A1 y A5: capturas nuevas: la estación con trabajo acumulado ("Can't keep up"), la flecha sobre la estación antes de la
   primera caja, la fila en la pescadería, pedidos de dos pescados y la página de Accesibilidad con la opción.
 - Bajos: la tarjeta más ancha (430) para que los pedidos no se partan; "Show customer orders on screen".
+
+**Ronda 2** (`docs/beta/jurado/fase25/accesibilidad_ronda2.md`, otro agente): **4 / 5; la meta: sí, con reparos**; sin
+problemas altos. Los medios se arreglaron: el aviso de la estación dice qué hacer ("No da abasto: contrate otro operario
+o mejore esta estación en el tablero"; con la máquina, "mejore la máquina en el tablero o ayúdela con E"); el regateo en
+inglés suena natural ("Haggler is haggling (Bocachico): offers $7.60, your price is $9.50"); la segunda pulsada de
+"Cerrar el día ahora" cuenta solo entre medio segundo y 6 segundos después de la primera (dos pulsadas seguidas del
+mando no cierran el día). Queda (bajos y uno medio sin captura): capturas con el mando, con dos que regatean a la vez y
+la pausa en el momento de confirmar; nombres largos en inglés que se parten en dos renglones.
+
+## Pendiente
+- Lo que queda de la ronda 2 (arriba) va a `docs/beta/PROBLEMAS.md` como P-81 (bajos).
 

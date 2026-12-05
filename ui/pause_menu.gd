@@ -5,6 +5,9 @@ const MAIN_MENU_SCENE := "res://ui/main_menu.tscn"
 
 ## Fase 25 (P-50): "Cerrar el día ahora".
 var end_day_button: Button
+const END_DAY_CONFIRM_MIN_MSEC := 500
+const END_DAY_CONFIRM_MAX_MSEC := 6000
+var _end_day_asked_at := -100000
 var _root: Control
 var _resume_button: Button
 var _options: OptionsMenu
@@ -70,9 +73,16 @@ func _ready() -> void:
 	end_day_button.name = "EndDayNow"
 	end_day_button.custom_minimum_size.x = 520
 	# Jurado de la Fase 25 (A4): pide una segunda pulsada (no se deshace y está junto a "Menú principal").
+	# Ronda 2 (R5): la segunda pulsada cuenta entre 0,5 y 6 s después de la primera (dos pulsadas seguidas del
+	# mando no cierran el día; si pasa mucho rato, vuelve a preguntar).
 	end_day_button.pressed.connect(func() -> void:
-		if end_day_button.text != "MENU_END_DAY_CONFIRM":
+		var now := Time.get_ticks_msec()
+		var waited := now - _end_day_asked_at
+		if end_day_button.text != "MENU_END_DAY_CONFIRM" or waited > END_DAY_CONFIRM_MAX_MSEC:
 			end_day_button.text = "MENU_END_DAY_CONFIRM"
+			_end_day_asked_at = now
+			return
+		if waited < END_DAY_CONFIRM_MIN_MSEC:
 			return
 		end_day_button.text = "MENU_END_DAY_NOW"
 		resume()

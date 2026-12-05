@@ -93,15 +93,16 @@ func _test_station_prompt_says_slow() -> void:
 			continue
 		var text := station.get_interaction_text()
 		var st: Plant.Station = p.lines[0].stations[station.index]
+		var slow_hint := tr("PLANT_PROMPT_SLOW_MACHINE_HINT" if station.machine else "PLANT_PROMPT_SLOW_HINT")
 		if station.index == slow and (st.busy() or not st.queue.is_empty()):
-			found = text.contains(tr("SIGN_SLOW"))
+			found = text.contains(slow_hint)
 		elif station.index == slow:
 			# Sin trabajo encima (esperando una bandeja): no lo dice. Con una bandeja esperando, sí.
-			idle_clean = not text.contains(tr("SIGN_SLOW"))
+			idle_clean = not text.contains(slow_hint)
 			st.queue.append(p.lines[0].stations[0].queue[0] if not p.lines[0].stations[0].queue.is_empty() else {})
-			found = station.get_interaction_text().contains(tr("SIGN_SLOW"))
+			found = station.get_interaction_text().contains(slow_hint)
 			st.queue.pop_back()
-		elif text.contains(tr("SIGN_SLOW")):
+		elif text.contains(tr("PLANT_PROMPT_SLOW_HINT")) or text.contains(tr("PLANT_PROMPT_SLOW_MACHINE_HINT")):
 			others_clean = false
 	check(slow >= 0 and found, "al mirar la estación que no da abasto, el aviso de la interfaz lo dice")
 	check(others_clean, "las demás estaciones no lo dicen")
@@ -140,6 +141,9 @@ func _test_close_day_now() -> void:
 	check(button.visible, "con el día andando, la pausa ofrece cerrar el día")
 	button.pressed.emit()
 	check(GameState.day_running and button.text == "MENU_END_DAY_CONFIRM", "la primera pulsada pide confirmar (no cierra el día)")
+	button.pressed.emit()
+	check(GameState.day_running, "una segunda pulsada enseguida (doble pulsada del mando) no lo cierra")
+	pause.set("_end_day_asked_at", Time.get_ticks_msec() - 1000)
 	button.pressed.emit()
 	for i in 3:
 		await get_tree().process_frame

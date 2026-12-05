@@ -48,20 +48,23 @@ func get_interaction_text() -> String:
 	var shown := station_name()
 	# Solo si de verdad se le acumula el trabajo: esperando una bandeja no "deja de dar abasto" (captura de la Fase 25).
 	var slow := p.slow_station(line) == index and (st.busy() or not st.queue.is_empty())
-	if slow:
-		shown += " · " + tr("SIGN_SLOW")
+	# Jurado de la Fase 25 (ronda 2): debajo, qué hacer (no solo que no da abasto).
+	var hint := ("\n" + tr("PLANT_PROMPT_SLOW_MACHINE_HINT" if machine else "PLANT_PROMPT_SLOW_HINT")) if slow else ""
+	var text := ""
 	if machine:
 		if p.machine_ready(line):
-			return tr("PLANT_PROMPT_MACHINE") % [tr(p.lines[line].data.minigame_key), percent] \
-				+ ("\n" + tr("SIGN_SLOW") if slow else "")
-		return tr("PLANT_PROMPT_MACHINE_IDLE") % shown
-	if st.finished:
-		return tr("PLANT_PROMPT_BLOCKED") % shown
-	if not st.busy() and st.queue.is_empty():
-		return tr("PLANT_PROMPT_WAITING") % shown
-	if st.operator:
-		return tr("PLANT_PROMPT_OPERATOR") % [shown, percent]
-	return tr("PLANT_PROMPT_WORK") % [shown, percent]
+			text = tr("PLANT_PROMPT_MACHINE") % [tr(p.lines[line].data.minigame_key), percent]
+		else:
+			text = tr("PLANT_PROMPT_MACHINE_IDLE") % shown
+	elif st.finished:
+		text = tr("PLANT_PROMPT_BLOCKED") % shown
+	elif not st.busy() and st.queue.is_empty():
+		text = tr("PLANT_PROMPT_WAITING") % shown
+	elif st.operator:
+		text = tr("PLANT_PROMPT_OPERATOR") % [shown, percent]
+	else:
+		text = tr("PLANT_PROMPT_WORK") % [shown, percent]
+	return text + hint
 
 
 func interact(_player: Node) -> void:

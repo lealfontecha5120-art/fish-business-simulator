@@ -1651,8 +1651,11 @@ HINT_BUSY_ZONE,"Aquí hay más gente que en La Esperanza y regatean más: con he
 SUMMARY_REP_FALLING,%s: su reputación lleva tres días bajando. En La Esperanza hay menos gente: trabaje allá unos días mientras compra mejores herramientas.,%s: your reputation has dropped three days in a row. La Esperanza is quieter: work there for a few days while you buy better tools.
 HUD_QUEUE_TITLE,Fila de clientes,Customers in line
 HUD_QUEUE_ROW,%d. %s: %s,%d. %s: %s
-HUD_QUEUE_HAGGLE,"Regateando: %s, por %s. Ofrece %s; usted pide %s","Haggling: %s, for the %s. Offers %s; you asked %s"
+HUD_QUEUE_HAGGLE,"%s regatea (%s): ofrece %s; usted pide %s","%s is haggling (%s): offers %s, your price is %s"
 HUD_QUEUE_MORE,Más en la fila: %d,More in line: %d
 OPT_QUEUE_CARD,Pedidos de la fila en pantalla,Show customer orders on screen
 MENU_END_DAY_NOW,"Cerrar el día ahora (se guarda lo de hoy)","End the day now (today is saved)"
 MENU_END_DAY_CONFIRM,"¿Seguro? Pulse otra vez: el día termina ya","Sure? Press again: the day ends now"
+
+PLANT_PROMPT_SLOW_HINT,"No da abasto: contrate otro operario o mejore esta estación en el tablero","Can't keep up: hire another worker or upgrade this station at the board"
+PLANT_PROMPT_SLOW_MACHINE_HINT,"No da abasto: mejore la máquina en el tablero o ayúdela con E","Can't keep up: upgrade the machine at the board or help it with E"
