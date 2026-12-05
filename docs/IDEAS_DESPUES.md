@@ -18,3 +18,4 @@
 | **Mira que se pega sola a lo que se puede usar** | Jurado, accesibilidad (P-35) | Para la 1.0 alcanzan las teclas para mirar |
 | **Ilustración hecha a mano para la cápsula** | Jurado, reseñador (P-18) | Pide un ilustrador (no se puede comprar ni encargar desde aquí); la Fase 20 arma una escena del juego a propósito |
 | **Clientes con frases y ropa por zona** (más allá de la ropa de frío de Noruega) | Jurado, reseñador (P-44) | Contenido nuevo |
+| **Personajes con más expresión** (caras y poses; en la cápsula se ven "de maniquí") | Jurado, cápsula (Fase 20, ronda 2) | Arte nuevo para toda la gente del juego (contenido congelado) |
