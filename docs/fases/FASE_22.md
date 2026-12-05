@@ -51,5 +51,36 @@
 
 ## Lo hecho
 
+### El inglés (Paso 1: P-23 a P-26, P-36, P-46; D-371 a D-377)
+Lo hizo un agente en la rama `fase-22-ingles`, unida a `fase-22`: 175 filas en inglés y 10 en español, el glosario
+en `docs/GLOSARIO_INGLES.md` (un nombre por cosa: "the plant", "shop", "pens", "end-of-day summary"…), plurales que se
+leen igual con 1 o con 20 ("Scale stains on the floor: %d"), la ñapa como "ñapa" en todos lados, el texto de la flota
+que decía lo contrario, y el signo de por ciento según el idioma ("100%" en inglés, "100 %" en español). Prueba nueva:
+la batería `fase22` (las mismas marcas de posición en los dos idiomas, plurales, "farm", ñapa, glosario).
+
+### Accesibilidad (Paso 2; batería `fase22_acceso`)
+| Problema | Qué se hizo | Decisión |
+|---|---|---|
+| P-60 subtítulos | Se ofrecen la primera vez que se va a jugar; el teléfono dice para qué suena; tamaño (100 a 150 %), fondo casi opaco, duran lo que se tarda en leerlos y quedan en los últimos avisos | D-380 |
+| P-27 la pizarra | Columna "Para el cliente": Justo, Algo caro o Muy caro, y los límites dichos arriba | D-381 |
+| P-35, P-57, P-45 | Mirar con I, J, K y L (reasignables); "Correr: pulsar una vez"; "Tamaño de la mira" y un borde más oscuro | D-382 |
+| P-59, P-61 | "Menos movimiento" calma la lluvia, el vapor, el confeti, las chispas y la plata que sube; la opción "Brillo" | D-383 |
+| P-58 | "✓ Cabe" o "✗ No cabe" sobre el mueble en el modo construir | D-384 |
+| P-63 | "Palabras de Colombia" en Cómo jugar | D-385 |
+| P-06 | "Ayuda en las reparaciones": más lento, zona más ancha y fallar no resta | D-386 |
+| P-69 | Controles dice que el mando se cambia en Steam y muestra las teclas del modo construir | D-387 |
+| P-70 | Prueba del reloj de "No da abasto", con y sin daltonismo | — |
+| P-75 | La marca dorada brilla más, late (quieta con "Menos movimiento") y también está en las vitrinas | D-388 |
+
+### El paso al segundo acto y la plata (Pasos 3 y 4)
+- **P-62, D-389**: la oferta de la finca en su propia tarjeta con borde dorado, arriba del plan del resumen.
+- **P-78, D-390**: el resumen nombra la inspección reprobada o la mala reseña cuando explican lo que bajó la reputación.
+- **P-79, D-391**: el préstamo del vecino llega también con poco pescado; el modo construir pide colocar otra vez si el
+  mueble deja menos de lo de un día de pescado; el robot guarda esa plata al amoblar.
+- **P-71**: revisado y se deja (las 75 compras son del robot).
+
 ## Pendiente
-- Todo (la fase recién empieza).
+- La medición de la variedad (40 días del jugador de simuladores, corriendo) y lo que muestre.
+- Medir después: la novata en los dos actos, la llegada a la finca con el jurado "jugador nuevo".
+- El jurado: traductor de inglés y experto en accesibilidad (con capturas), hasta 3 rondas.
+- Todas las pruebas, las llamadas de dibujo, las partidas de las Fases 10 a 16, y el cierre.
