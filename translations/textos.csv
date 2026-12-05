@@ -1270,7 +1270,7 @@ UPG_TRUCKS,Camiones,Trucks
 BOARD_PER_BOX,%s por caja,%s per box
 BOARD_CAPACITY,%d cajas,%d boxes
 BOARD_TRIP,vuelve en %d s,back in %d s
-BOARD_PAYS_WITH,cuesta en cajas: %d,cost in boxes: %d
+BOARD_PAYS_WITH,cajas para pagarlo: %d,boxes to pay it off: %d
 BOARD_BUY,Comprar · %s,Buy · %s
 BOARD_MAXED,Al máximo,Maxed out
 BOARD_TODAY,Hoy · cajas: %d · %s · la caja vale %s,Today · boxes: %d · %s · a box is worth %s

@@ -25,3 +25,4 @@ además de los globos sobre los clientes. Así se leen aunque un poste, el toldo
 en la Steam Deck miden lo que pide Valve. Es una función nueva: se deja para después del lanzamiento (contenido
 congelado).
 | **Personajes con más expresión** (caras y poses; en la cápsula se ven "de maniquí") | Jurado, cápsula (Fase 20, ronda 2) | Arte nuevo para toda la gente del juego (contenido congelado) |
+| **Resaltar la estación que se trabaja a mano** hasta la primera caja en la finca (como el borde de la máquina) | Jurado jugador nuevo (Fase 22, P-80) | Pide un resaltado nuevo en las estaciones (contenido congelado) |

@@ -42,6 +42,9 @@
   con la finca (cinco en la demo); notas en el plan de la Fase 13 (el contrato del supermercado no se hizo, D-289; la
   finca se ofrece desde el resumen), en D-201 (el último día de la demo sí se guarda) y en `docs/STEAM.md` (11 px de
   mayúsculas, no 16).
+- **P-80 (bajos de la llegada a la finca, jurado de la Fase 22)**: el tablero dice "cajas para pagarlo: 2" (antes
+  "cuesta en cajas: 2", que parecía un precio en cajas; sin plural detrás del número, P-24). Resaltar la estación va a
+  `docs/IDEAS_DESPUES.md`.
 - Pruebas: batería nueva `fase23`.
 
 ## Mediciones (todas simuladas)
