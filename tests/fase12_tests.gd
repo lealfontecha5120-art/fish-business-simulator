@@ -1404,11 +1404,12 @@ func _test_sound_mix() -> void:
 		var i := AudioServer.get_bus_index(b)
 		return i != -1 and AudioServer.get_bus_send(i) == "Master")
 	check(buses_ok, "hay buses de música, efectos, ambiente e interfaz, todos al general")
-	# De 2 a 4 tomas (si el equipo cambia alguno por un sonido real con menos tomas, igual pasa: ver docs/SONIDOS.md).
+	# De 2 a 6 tomas (Fase 21: escamar y eviscerar tienen 5; si el equipo cambia alguno por un sonido real con menos
+	# tomas, igual pasa: ver docs/SONIDOS.md).
 	var repeated := ["chop", "scale", "gut", "pack", "scrub", "slap", "click", "coins", "ice", "hammer", "register", "grab", "place", "happy"]
 	var few := repeated.filter(func(s: String) -> bool: return Audio.variants_of(s).size() < 2)
-	var ok_counts := repeated.all(func(s: String) -> bool: return Audio.variants_of(s).size() in [1, 2, 3, 4])
-	check(ok_counts and few.size() <= 3, "los efectos que se repiten tienen de 2 a 4 variaciones (con menos: %s)" % [few])
+	var ok_counts := repeated.all(func(s: String) -> bool: return Audio.variants_of(s).size() in [1, 2, 3, 4, 5, 6])
+	check(ok_counts and few.size() <= 3, "los efectos que se repiten tienen de 2 a 6 variaciones (con menos: %s)" % [few])
 	# La misma toma no suena dos veces seguidas (con un sonido que tenga varias, sean cuales sean).
 	var several: String = repeated.filter(func(s: String) -> bool: return Audio.variants_of(s).size() >= 2)[0]
 	Audio._last_time.erase(several)

@@ -15,6 +15,7 @@ func run() -> void:
 	_test_single_piece_crossfades()
 	_test_money_format()
 	_test_symbol_fallback()
+	_test_sound_variety()
 
 
 ## P-32: cada pieza tiene su ganancia para sonar a −20 LUFS (la medición está en tools/audio/medir_audio.py).
@@ -101,3 +102,28 @@ func _test_symbol_fallback() -> void:
 				missing.append(String.chr(c))
 		check(missing.is_empty(), "%s muestra todos los signos de los textos %s" % [path.get_file(), missing])
 	check(FileAccess.file_exists("res://assets/fonts/OFL_NotoSansSymbols2.txt"), "la licencia OFL de Noto Sans Symbols 2 va con el juego")
+
+
+## Aspecto 6: ningún efecto idéntico más de 6 veces por minuto. Los que más suenan tienen más tomas, y las tomas se
+## turnan: suenan todas antes de que se repita una.
+func _test_sound_variety() -> void:
+	print("-- Fase 21: los efectos no suenan siempre iguales")
+	check(Audio.variants_of("done").size() == 4, "el \"listo\" tiene 4 tomas (%d)" % Audio.variants_of("done").size())
+	check(Audio.variants_of("scale").size() == 5 and Audio.variants_of("gut").size() == 5,
+		"escamar y eviscerar tienen 5 tomas cada uno")
+	for sound in ["done", "scale", "gut", "chop"]:
+		var n := Audio.variants_of(sound).size()
+		Audio._bags.erase(sound)
+		var heard := {}
+		var last := ""
+		var repeated := false
+		for i in n * 6:
+			if i % n == 0:
+				if i > 0 and heard.size() != n:
+					break
+				heard.clear()
+			var p := Audio._pick_variant(sound)
+			heard[p] = true
+			repeated = repeated or p == last
+			last = p
+		check(heard.size() == n and not repeated, "%s: en cada vuelta suenan sus %d tomas y nunca la misma dos veces seguidas" % [sound, n])

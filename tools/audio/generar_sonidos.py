@@ -62,7 +62,9 @@ KENNEY_SOUNDS = {
     "slap": ["rpg_audio/dropLeather.ogg", "rpg_audio/bookPlace1.ogg", "rpg_audio/bookPlace2.ogg"],
     # Botones (revisión 3): dos tics cortos parecidos (antes un tic, un pitido y un golpe grave, muy distintos).
     "click": ["interface_sounds/click_001.wav", "interface_sounds/click_002.wav"],
-    "done": ["interface_sounds/confirmation_003.wav", "interface_sounds/confirmation_002.wav"],
+    # Fase 21: cuatro tomas (antes dos): en la finca el "listo" sonaba hasta 9 veces por minuto cada una.
+    "done": ["interface_sounds/confirmation_003.wav", "interface_sounds/confirmation_002.wav",
+             "interface_sounds/confirmation_001.wav", "interface_sounds/confirmation_004.wav"],
     "fine": ["interface_sounds/error_006.wav"],
     # Fanfarrias de tambor metálico (Music Jingles, revisión 3): misión, logro o zona nueva (una escalera que
     # sube y un do-re-sol-fa), empieza el día (dos notas que suben) y termina el día (la escalera que baja).
@@ -330,7 +332,7 @@ def _remove_extra_variants(folder, name, count):
     """Borra las variaciones que sobran (name_3, name_4...) cuando ahora hay `count` tomas: no se mezclan
     tomas reales con sintetizadas. Las que se vuelven a escribir conservan su .import (si no, Godot les
     daría otro identificador y git las mostraría cambiadas)."""
-    for i in range(count + 1, 5):
+    for i in range(count + 1, 7):
         for old in ("%s_%d.ogg" % (name, i), "%s_%d.ogg.import" % (name, i)):
             if os.path.exists(os.path.join(ROOT, folder, old)):
                 os.remove(os.path.join(ROOT, folder, old))
@@ -753,7 +755,7 @@ def nordic():
 
 # ------------------------ Variaciones (Fase 12, Paso 4) ------------------------
 
-JITTER = (0.0, 0.6, -0.6, 0.3)
+JITTER = (0.0, 0.6, -0.6, 0.3, -0.3)
 
 
 def rnoise(r, seconds):
@@ -795,7 +797,7 @@ def sfx_variants():
         strokes = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 16 * (1 + 0.2 * j) * t(d)))
         # Revisión 3: cada toma con otro timbre (antes cambiaba sobre todo el ritmo).
         return bandpass(rnoise(r, d), 3000 * (1 + 0.35 * j), 9000 * (1 - 0.2 * j)) * strokes * env(n, 0.01, 0.25)
-    variants("scale", scale, 3, 0.5)
+    variants("scale", scale, 5, 0.5)  # Fase 21: 5 tomas (con 3, una sonaba 7 veces por minuto)
 
     def gut(r, j):
         n = int(SR * 0.24)
@@ -808,7 +810,7 @@ def sfx_variants():
                 m = int(SR * 0.05)
                 wet = wet + at(sine(np.linspace(f, f * 0.6, m), 0.05) * env(m, 0.002, 0.02) * 0.4, when, 0.24)
         return wet
-    variants("gut", gut, 3, 0.6)
+    variants("gut", gut, 5, 0.6)  # Fase 21: 5 tomas (con 3, una sonaba hasta 10 veces por minuto en la finca)
 
     def pack(r, j):
         n = int(SR * 0.4)
@@ -1070,7 +1072,6 @@ def music_more():
     guitar_track("colonial", 96, [(50, 54, 57, 62), (43, 47, 50, 55), (45, 49, 52, 57), (50, 54, 57, 62)], 12, True, True, 96)
     # Resumen del día: tranquila, en Do mayor.
     guitar_track("resumen", 84, [(48, 52, 55, 60), (45, 48, 52, 57), (41, 45, 48, 53), (43, 47, 50, 55)], 8, False, True, 84, 0.5)
-    music_seasons_b()
     # Otra nórdica (La menor, un poco más movida).
     beat = 60 / 74
     bars = 12
@@ -1089,6 +1090,8 @@ def music_more():
             m = chord[(i + bar) % 4] + 24 if i % 2 else chord[(i + bar) % 4] + 12
             out += at(pluck(note_freq(m), beat * 1.2, 0.997) * 0.18, t0 + pos * beat, total + MUSIC_TAIL)
     save_music("nordic_b", out, 0.55, total)
+    # Al final, para no mover el azar de las piezas de antes (Fase 21).
+    music_seasons_b()
 
 
 def music_seasons_b():

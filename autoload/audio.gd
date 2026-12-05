@@ -22,7 +22,8 @@ const CAPTIONS := {
 signal captioned(text: String)
 ## Sonó un efecto: la ruta del archivo (la variación elegida). Fase 21: el registro de los jugadores sintéticos
 ## cuenta cuántas veces suena el mismo archivo por minuto (meta: 6 o menos).
-signal sound_played(path: String)
+## `pitch` es el tono pedido (sin el azar): el que sube a propósito con cada paso no es el mismo sonido.
+signal sound_played(path: String, pitch: float)
 const MUSIC := {
 	"cumbia": "res://audio/music/cumbia.ogg", "cumbia_b": "res://audio/music/cumbia_b.ogg",
 	"plaza": "res://audio/music/plaza.ogg", "colonial": "res://audio/music/colonial.ogg",
@@ -80,6 +81,7 @@ var raining := false
 ## Variaciones de cada efecto (rutas que existen) y la última que sonó de cada uno.
 var _variants := {}
 var _last_variant := {}
+var _bags := {}
 ## Última ruta que sonó (para las pruebas).
 var last_path := ""
 ## Efecto del bus de música que la baja en los momentos importantes.
@@ -223,7 +225,7 @@ func play(sound: String, volume_db := 0.0, pitch_jitter := 0.06, min_interval :=
 	if stream == null:
 		return
 	last_path = path
-	sound_played.emit(path)
+	sound_played.emit(path, pitch)
 	played.append(sound)
 	if played.size() > 50:
 		played.remove_at(0)
@@ -247,11 +249,11 @@ func play(sound: String, volume_db := 0.0, pitch_jitter := 0.06, min_interval :=
 	player.play()
 
 
-## Rutas de las variaciones de un efecto (sonido.ogg, sonido_2.ogg...): las que existen.
+## Rutas de las variaciones de un efecto (sonido.ogg, sonido_2.ogg... hasta _6): las que existen.
 func variants_of(sound: String) -> Array:
 	if not _variants.has(sound):
 		var paths := [SFX_DIR + sound + ".ogg"]
-		for i in range(2, 5):
+		for i in range(2, 7):
 			var p := SFX_DIR + "%s_%d.ogg" % [sound, i]
 			if ResourceLoader.exists(p):
 				paths.append(p)
@@ -259,13 +261,21 @@ func variants_of(sound: String) -> Array:
 	return _variants[sound]
 
 
-## Una variación al azar, sin repetir la última que sonó.
+## Una variación al azar de las que no han sonado en esta vuelta: suenan todas antes de que se repita una
+## (Fase 21: al azar sin más, una de tres sonaba hasta 10 veces por minuto y otra 5), y la primera de la vuelta
+## nueva nunca es la última que sonó.
 func _pick_variant(sound: String) -> String:
 	var paths := variants_of(sound)
 	if paths.size() == 1:
 		return paths[0]
-	var options := paths.filter(func(p: String) -> bool: return p != _last_variant.get(sound, ""))
-	var path: String = options[randi() % options.size()]
+	var bag: Array = _bags.get(sound, [])
+	if bag.is_empty():
+		bag = paths.duplicate()
+		bag.shuffle()
+		if bag[0] == _last_variant.get(sound, ""):
+			bag.push_back(bag.pop_front())
+	var path: String = bag.pop_front()
+	_bags[sound] = bag
 	_last_variant[sound] = path
 	return path
 

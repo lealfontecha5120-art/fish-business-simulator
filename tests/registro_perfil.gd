@@ -86,7 +86,9 @@ func _ready() -> void:
 			notices.append("%s  %s" % [clock(t), text.replace("\n", " / ")]))
 
 
-func _on_sound(sound_path: String) -> void:
+func _on_sound(file_path: String, pitch: float) -> void:
+	# El mismo archivo con otro tono pedido (el que sube con cada paso) no es el mismo sonido.
+	var sound_path := file_path if is_equal_approx(pitch, 1.0) else "%s@%.2f" % [file_path, pitch]
 	var times: Array = _sound_times.get(sound_path, [])
 	times.append(t)
 	while not times.is_empty() and t - float(times[0]) > 60.0:
@@ -100,7 +102,7 @@ func _on_sound(sound_path: String) -> void:
 func sounds_by_repetition() -> Array:
 	var rows: Array = []
 	for p: String in sound_max_per_minute:
-		rows.append([p.get_file().get_basename(), int(sound_max_per_minute[p]), int(sound_total[p])])
+		rows.append([p.get_file().replace(".ogg", ""), int(sound_max_per_minute[p]), int(sound_total[p])])
 	rows.sort_custom(func(a: Array, b: Array) -> bool: return a[1] > b[1])
 	return rows
 
