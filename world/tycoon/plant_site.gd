@@ -709,6 +709,12 @@ func get_objective_text() -> String:
 	return str(goal.get("text", ""))
 
 
+## Fase 25 (P-80, jurado de la Fase 22): hasta la primera caja, la flecha dorada señala enseguida la estación que hay
+## que trabajar a mano (la máquina ya tenía su borde; la estación no tenía nada).
+func guide_without_waiting() -> bool:
+	return GameState.plant != null and GameState.plant.boxes_made_total() == 0
+
+
 func get_objective_target() -> Node3D:
 	return _objective().get("target") as Node3D
 

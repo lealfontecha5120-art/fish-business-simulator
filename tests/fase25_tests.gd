@@ -17,6 +17,7 @@ func _run() -> void:
 	await _test_queue_card()
 	await _test_station_prompt_says_slow()
 	await _test_close_day_now()
+	await _test_first_box_arrow()
 
 
 ## P-41: la tarjeta "Fila" dice el pedido de los primeros de la fila y la oferta de quien regatea, aunque los globos 3D
@@ -144,3 +145,32 @@ func _test_close_day_now() -> void:
 	get_tree().paused = false
 	site.queue_free()
 	await get_tree().process_frame
+
+
+## P-80: en la finca, hasta la primera caja, la flecha dorada señala enseguida la estación que hay que trabajar (sin
+## esperar a que el jugador parezca perdido); en la calle sigue esperando.
+func _test_first_box_arrow() -> void:
+	print("-- Fase 25: la flecha a la estación hasta la primera caja")
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.enter_plant_directly()
+	var site: PlantSite = load(GameState.PLANT_SCENE).instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	for i in 3:
+		await get_tree().process_frame
+	check(site.guide_without_waiting(), "antes de la primera caja, la finca guía sin esperar")
+	var target := site.get_objective_target()
+	site.player.global_position = target.global_position + Vector3(12, 0, 0) if target else site.player.global_position
+	site._on_objective_tick()
+	check(target != null and site.guide_arrow.visible and site.guide_arrow.get_target() == target,
+		"la flecha está sobre la estación que hay que trabajar desde el primer momento")
+	site.player.global_position = target.global_position if target else site.player.global_position
+	site._on_objective_tick()
+	check(not site.guide_arrow.visible, "estando ya ahí, la flecha se quita")
+	site.queue_free()
+	await get_tree().process_frame
+	var plain: Node = (load("res://world/day_site.gd") as GDScript).new()
+	check(not plain.call("guide_without_waiting"), "los demás lugares esperan como siempre")
+	plain.free()

@@ -263,6 +263,10 @@ func _on_objective_tick() -> void:
 	var wait := (LOST_SECONDS_DAY1 if GameState.day <= 1 else LOST_SECONDS) * (1 + 2 * times)
 	var far := target != null and player and player.global_position.distance_to(target.global_position) > ARRIVED_DISTANCE
 	var show := far and times < ARROW_TIMES and _lost_seconds >= wait and _arrow_seconds < ARROW_SECONDS
+	# Fase 25 (P-80): donde el lugar lo pide (la finca hasta la primera caja), la flecha señala ya lo que hay que
+	# usar, sin esperar a que el jugador parezca perdido.
+	if guide_without_waiting():
+		show = far
 	var shown_on := guide_arrow.get_target()
 	if shown_on and (not show or shown_on != target):
 		# Se fue (llegó, pasó el rato o cambió el objetivo): la próxima vez sobre esa cosa espera más.
@@ -276,6 +280,11 @@ func _on_objective_tick() -> void:
 		SessionLog.arrow(target)
 	if guide_arrow.visible:
 		_arrow_seconds += 0.3
+
+
+## Si la flecha dorada señala el objetivo enseguida, sin esperar (lo cambia cada lugar).
+func guide_without_waiting() -> bool:
+	return false
 
 
 func arrow_times_for(target: Node3D) -> int:

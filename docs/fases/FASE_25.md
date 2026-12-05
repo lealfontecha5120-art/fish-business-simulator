@@ -49,3 +49,8 @@
 - El formato de la partida no cambia (no hace falta migrar). Prueba en `fase25`; la pausa sigue cabiendo a 1280×800
   con el texto al 120 % (`fase12` y `fase21`).
 
+### Paso 4: la estación hasta la primera caja (P-80)
+- En la finca, hasta la primera caja, la flecha dorada señala **enseguida** la estación que hay que trabajar a mano
+  (antes salía solo si el jugador parecía perdido; la máquina ya tenía su borde y la estación nada). Se quita al
+  llegar. En los demás lugares la flecha espera como siempre. Prueba en `fase25`.
+
