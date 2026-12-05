@@ -2,6 +2,10 @@
 
 El juego ya tiene todo lo necesario **dentro del código** para Steam. Falta lo que solo pueden hacer ustedes: la cuenta de Steamworks y el número de la aplicación (App ID).
 
+> **La guía que se sigue es [`marketing/paquete_steam/GUIA_PASO_A_PASO.md`](../marketing/paquete_steam/GUIA_PASO_A_PASO.md)**
+> (Fase 20): cada pantalla de Steamworks en orden, con lo que se copia en cada campo. Este documento explica
+> por dentro lo que esa guía usa (logros, nube, demo, Steam Deck).
+
 ## Qué ya está hecho
 - **Logros**: 26 logros en `data/achievements/` (los 10 últimos son del segundo acto, Fases 13 a 15), cada uno con su nombre de Steam (`steam_api_name`, por ejemplo `ACH_FIRST_SALE`). Cuando un logro se desbloquea en el juego, se envía a Steam. Si se ganó antes de tener Steam, se envía al abrir el juego con Steam.
 - **Sin Steam el juego funciona igual**. En el editor, en las pruebas o en otras tiendas, la parte de Steam simplemente no hace nada (`autoload/steam_service.gd`).
@@ -44,15 +48,15 @@ El juego ya tiene todo lo necesario **dentro del código** para Steam. Falta lo 
 | ACH_PARTNERS | Socios |
 
    Los textos en español e inglés están en `translations/textos.csv` (claves `ACH_...` y `ACH_..._DESC`). Hay **íconos borrador** de cada logro en `marketing/logros/` (256×256: `NOMBRE.png` desbloqueado y `NOMBRE_bloqueado.png` en gris), hechos con `tools/marketing/iconos_logros.py`. Confirmen el tamaño en Steamworks al subirlos; para el lanzamiento se pueden reemplazar por unos dibujados a mano.
-5. **Instalar GodotSteam** (complemento gratuito que conecta Godot con Steam): en Godot, pestaña **AssetLib**, buscar "GodotSteam GDExtension" (la versión para Godot 4.7) e instalarlo. Me avisan cuando esté, porque hay que revisar que su versión coincida con el código.
+5. **GodotSteam es opcional (D-343)**: sin él el juego se vende, se sube y funciona igual, pero los logros no llegan a Steam y el botón de la lista de deseados del final de la demo no sale (queda la invitación escrita). Si se quiere, se instala con el Anexo A de la guía (unos 30 minutos): en Godot, pestaña **AssetLib**, "GodotSteam GDExtension" para Godot 4.7, y volver a exportar. Las pruebas del proyecto revisan que sin él no falle nada.
 6. **Poner el App ID**: Proyecto → Configuración del proyecto → active "Configuración avanzada" → sección **fish_business** → `steam_app_id` = su número. Para probar, Steam debe estar abierto.
    - **Demo**: `steam_app_id.demo` = el App ID de la demo (la exportación "Windows Demo" usa ese número y el juego completo el de `steam_app_id`) y `steam_full_game_app_id` = el App ID del juego completo (el botón "Agregar a la lista de deseados" del final de la demo abre esa página; con 0 el botón no sale y queda solo la invitación escrita).
 7. **Nube de Steam** (Steam Cloud): en Steamworks, *Steam Cloud* → *Auto-Cloud*, ruta raíz `WinAppDataRoaming`, subcarpeta `Godot/app_userdata/Fish Business Simulator`, sin subcarpetas, con tres patrones: `partida_*.json` (las tres ranuras de partida), `partida_*.json.bak` (sus copias) y `logros.json`. Cuota: 20 archivos y 2 MB (cada partida pesa menos de 100 KB).
    - **No** suban las opciones (`settings.cfg`): son de cada computadora (pantalla, calidad, teclas). En la Steam Deck el juego empieza en pantalla completa y con el texto al 120 % solo si no hay opciones guardadas, y unas opciones bajadas de un PC (en ventana, en Ultra) lo impedirían. Cada computadora guarda las suyas; las partidas y los logros sí viajan.
    - **No** pongan `*` ni agreguen las carpetas `registro/`, `reportes/`, `capturas/`, `fotos/`, `logs/` ni `partidas_danadas/`: el registro de la sesión y los reportes de F8 nunca deben salir de la computadora sin que el jugador lo decida (D-211), y las capturas pesan. Las fotos de antes y después de las obras (`fotos/`) se quedan en la computadora donde se tomaron: en otra, el tablero de obras sale sin ellas (el juego no falla). Una prueba (`tests/fase12_tests.gd`) revisa que esta lista siga coincidiendo con los archivos del juego.
    - La demo no necesita nube: su partida queda en la misma carpeta y el juego completo la encuentra.
-8. **Subir el juego**: exportar (ver [EXPORTAR.md](EXPORTAR.md)) y subirlo con SteamPipe (la herramienta de Steamworks). Primero a una rama privada para probar.
-9. **Steam Next Fest**: con la demo lista, inscribirse al siguiente Next Fest (se hace con meses de anticipación desde Steamworks).
+8. **Subir el juego**: los paquetes ya exportados están en `marketing/paquete_steam/builds/` (juego y demo). Un doble clic en `marketing/paquete_steam/steampipe/subir_a_steam.bat` baja SteamCMD (de Valve), pide los App ID, los depósitos y el usuario, y sube los dos (ver su `LEEME.md`). La compilación queda en una rama privada hasta que la pongan en *default*. Si cambian el código, vuelvan a exportar (ver [EXPORTAR.md](EXPORTAR.md)).
+9. **Steam Next Fest de junio de 2027**: inscripción hasta el 25 de abril; la demo y la página, a revisión hasta el 17 de mayo. Las respuestas escritas están en `marketing/paquete_steam/next_fest/RESPUESTAS.md`.
 
 ## En la página de Steam
 - Requisitos mínimos (GTX 1050 / R9 270X): escribir **"Vulkan, DirectX 12 u OpenGL 3.3"** en vez de "DirectX 11". Godot 4 no usa DirectX 11. Si la tarjeta no soporta Vulkan ni DirectX 12, el juego cambia solo a OpenGL.

@@ -4,7 +4,9 @@ La configuración ya está lista en `export_presets.cfg` con dos versiones:
 - **Windows**: el juego completo → `builds/windows/FishBusinessSimulator.exe`.
 - **Windows Demo**: la demo (7 días, barrio y plaza) → `builds/windows_demo/FishBusinessSimulatorDemo.exe`.
 
-La carpeta `builds/` no se sube a GitHub (es muy pesada). Si quieren compartir el juego, compriman la carpeta y súbanla aparte.
+La carpeta `builds/` no se sube a GitHub (es muy pesada). **Ya exportados y comprimidos** (Fase 20, unos 44 MB cada uno):
+`marketing/paquete_steam/builds/FishBusinessSimulator.zip` y `FishBusinessSimulatorDemo.zip`, que usa
+`subir_a_steam.bat`. Solo hace falta volver a exportar si se cambia el código.
 
 ## Pasos (la primera vez)
 1. Abran el proyecto en Godot 4.7.2.
@@ -31,12 +33,12 @@ Exporta el paquete de la versión **Windows** (o la que se le pase, por ejemplo 
 sin ventana con el menú y cada lugar del juego, y dice `OK` o `FALLA` en cada uno. Termina con
 "Todo abre sin errores." si está bien.
 
-## Prueba en el PC mínimo (pendiente desde la Fase 1)
+## Prueba en el PC mínimo
 Requisito mínimo: i5-3550 / Ryzen 5 2500X, 8 GB, GTX 1050 / R9 270X.
-1. Abran el `.exe` en el PC más débil que tengan.
-2. **F3** muestra los FPS. Prueben la calidad **Baja**, **Media** y **Alta** (Esc → Opciones).
-3. Anoten los FPS en la calle (barrio y plaza), en la pescadería con clientes y en Noruega.
-4. Si con calidad Baja no llega a 60 FPS, me pasan los números y lo optimizo.
+Un doble clic en `tools/medir_mi_pc.bat` (junto al `.exe`, o desde el proyecto con el juego exportado en
+`builds/windows/`) corre la **Prueba de rendimiento** del juego (recorre cada lugar con la calidad elegida en Opciones), se cierra sola y
+deja el resultado en `resultado_rendimiento.txt`, junto al `.bat`: los FPS de cada lugar, la tarjeta de video y si
+ese PC cumple la meta. Para comparar calidades, cámbienla en Opciones y vuelvan a darle doble clic. (Probado en Linux con el mismo juego; el `.bat` no se pudo probar en un Windows de verdad.)
 
 ## Qué pasa con tarjetas viejas
 El juego usa Vulkan o DirectX 12. Si la tarjeta de video no los soporta, por ejemplo algunas AMD R9 270X, **cambia solo a OpenGL 3.3** (opción `rendering/rendering_device/fallback_to_opengl3`). Se ve un poco más simple, pero funciona.
