@@ -266,7 +266,20 @@ class Look:
 				l.extras = ["hood"]
 				l.long_sleeves = true
 				l.pants = Color(0.2, 0.2196, 0.2471)
+		if cold_here():
+			winterize(l)
 		return l
+
+	## Fase 21 (P-44): en Noruega (el puerto del primer acto y la finca) hace frío: nadie va en pantaloneta ni con
+	## gafas de sol junto a las montañas nevadas.
+	static func cold_here() -> bool:
+		return GameState.current_region() == "norway" or GameState.is_plant()
+
+	static func winterize(l: Look) -> void:
+		l.long_sleeves = true
+		if l.lower == "shorts":
+			l.lower = "pants"
+		l.extras = l.extras.filter(func(e: String) -> bool: return e not in ["sunglasses", "print_shirt"])
 
 
 ## Arma la persona dentro de `parent`: un nodo "Model" (escalado a su estatura) con el esqueleto y

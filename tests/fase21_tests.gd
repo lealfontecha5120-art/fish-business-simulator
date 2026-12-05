@@ -33,6 +33,7 @@ func _run() -> void:
 	_test_help_collapses()
 	_test_plant_summary_top()
 	_test_ending_stats()
+	_test_cold_clothes()
 
 
 ## P-32: cada pieza tiene su ganancia para sonar a −20 LUFS (la medición está en tools/audio/medir_audio.py).
@@ -391,3 +392,13 @@ func _test_ending_stats() -> void:
 	check(not menu._text.text.contains("%"), "el texto del final no tiene números sueltos")
 	menu.queue_free()
 	GameState.lifetime = lifetime
+
+
+## P-44: en Noruega la gente va abrigada (sin pantaloneta ni gafas de sol).
+func _test_cold_clothes() -> void:
+	print("-- Fase 21: ropa de frío en Noruega")
+	var tourist := NpcVisuals.Look.random("turista")
+	var ok_colombia := tourist.lower == "shorts" or not NpcVisuals.Look.cold_here()
+	NpcVisuals.Look.winterize(tourist)
+	check(ok_colombia and tourist.long_sleeves and tourist.lower != "shorts" and not tourist.extras.has("sunglasses"),
+		"un turista abrigado: manga larga, pantalón y sin gafas de sol")
