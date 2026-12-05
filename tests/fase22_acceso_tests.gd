@@ -19,6 +19,8 @@ func _run() -> void:
 	await _test_subtitles_offered()
 	await _test_subtitles_say_what()
 	await _test_price_words()
+	_test_keyboard_look_and_sprint()
+	_test_crosshair_size()
 
 
 ## P-60: la primera vez que se va a jugar, el juego ofrece los subtítulos (B o Esc es "No"); la respuesta queda en
@@ -173,3 +175,49 @@ func _test_price_words() -> void:
 	menu.close()
 	menu.queue_free()
 	await get_tree().process_frame
+
+
+## P-35 y P-57: mirar con el teclado (I, J, K, L, reasignables) y correr con una pulsada (opción).
+func _test_keyboard_look_and_sprint() -> void:
+	print("-- Fase 22: mirar con el teclado y correr sin mantener")
+	var keys := {"look_up": KEY_I, "look_down": KEY_K, "look_left": KEY_J, "look_right": KEY_L}
+	for action: String in keys:
+		var has_key := InputMap.action_get_events(action).any(func(e: InputEvent) -> bool:
+			return e is InputEventKey and ((e as InputEventKey).physical_keycode == keys[action] or (e as InputEventKey).keycode == keys[action]))
+		check(has_key and Settings.REBINDABLE_ACTIONS.has(action), "%s tiene su tecla de fábrica y se puede reasignar" % action)
+		check(tr("ACTION_" + action.to_upper()) != "ACTION_" + action.to_upper(), "%s tiene nombre en Controles" % action)
+	var shared: Array[String] = []
+	for action in InputMap.get_actions():
+		if str(action).begins_with("look_") or str(action).begins_with("ui_"):
+			continue
+		for ev in InputMap.action_get_events(action):
+			if ev is InputEventKey and (ev as InputEventKey).physical_keycode in keys.values():
+				shared.append(str(action))
+	check(shared.is_empty(), "I, J, K y L no las usa ninguna otra acción %s" % [shared])
+	var p: Node = load("res://player/player.tscn").instantiate()
+	add_child(p)
+	var old: bool = Settings.get_value("sprint_toggle")
+	Settings.set_value("sprint_toggle", true)
+	var walking := Vector2(0, -1)
+	var first: bool = p._sprinting(walking, true, true)
+	var still: bool = p._sprinting(walking, false, false)
+	var off: bool = p._sprinting(walking, true, true)
+	check(first and still and not off, "con la opción, una pulsada prende el correr y la siguiente lo apaga")
+	p._sprinting(walking, true, true)
+	var stopped: bool = p._sprinting(Vector2.ZERO, false, false)
+	check(not stopped and not p._sprinting(walking, false, false), "al pararse deja de correr")
+	Settings.set_value("sprint_toggle", false)
+	check(p._sprinting(walking, true, true) and not p._sprinting(walking, false, false),
+		"sin la opción, corre solo mientras se mantiene (como siempre)")
+	Settings.set_value("sprint_toggle", old)
+	p.queue_free()
+
+
+## P-45: la mira crece con su opción y tiene un borde oscuro casi opaco.
+func _test_crosshair_size() -> void:
+	print("-- Fase 22: la mira se puede agrandar")
+	check(is_equal_approx(float(Settings.DEFAULTS.crosshair_size), 1.0) and Settings.RANGES.has("crosshair_size"),
+		"la mira es como siempre de fábrica y su tamaño tiene límites")
+	var src := FileAccess.get_file_as_string("res://ui/hud.gd")
+	check(src.contains('Settings.get_value("crosshair_size")') and src.contains("Color(0.071, 0.129, 0.184, 0.9)"),
+		"la mira usa la opción y un borde oscuro más opaco")

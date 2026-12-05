@@ -105,6 +105,21 @@ func _invert_factor() -> float:
 	return -1.0 if Settings.get_value("invert_y") else 1.0
 
 
+## Fase 22 (P-57): con "Correr: pulsar una vez", cada pulsada prende o apaga el correr, y al pararse se apaga.
+var _sprint_on := false
+
+
+func _sprinting(input_dir: Vector2, just_pressed: bool, held: bool) -> bool:
+	if not bool(Settings.get_value("sprint_toggle")):
+		_sprint_on = false
+		return held
+	if just_pressed:
+		_sprint_on = not _sprint_on
+	if input_dir.length() < 0.1:
+		_sprint_on = false
+	return _sprint_on
+
+
 ## Gira el cuerpo (izquierda/derecha) y la cabeza (arriba/abajo), en grados.
 func _rotate_look(yaw_degrees: float, pitch_degrees: float) -> void:
 	rotate_y(deg_to_rad(yaw_degrees))
@@ -120,7 +135,7 @@ func _physics_process(delta: float) -> void:
 	var sprinting := false
 	if input_enabled:
 		input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-		sprinting = Input.is_action_pressed("sprint")
+		sprinting = _sprinting(input_dir, Input.is_action_just_pressed("sprint"), Input.is_action_pressed("sprint"))
 		var look := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 		if look != Vector2.ZERO:
 			# Sensibilidad del mando (Opciones, Fase 12 Paso 8): de 0,3 a 3 veces la velocidad de fábrica.

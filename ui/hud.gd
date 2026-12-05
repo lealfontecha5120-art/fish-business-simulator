@@ -96,15 +96,18 @@ class Crosshair extends Control:
 				active = value
 				queue_redraw()
 
+	## Fase 22 (P-45): crece con "Tamaño de la mira" (100 a 200 %) y su borde oscuro es más ancho y más opaco (el
+	## punto se perdía sobre el hielo, el cielo y las paredes claras).
 	func _draw() -> void:
 		var c := size * 0.5
-		var dark := Color(0.071, 0.129, 0.184, 0.75)
+		var s := float(Settings.get_value("crosshair_size"))
+		var dark := Color(0.071, 0.129, 0.184, 0.9)
 		if active:
-			draw_arc(c, 11.0, 0.0, TAU, 28, dark, 5.0, true)
-			draw_arc(c, 11.0, 0.0, TAU, 28, Color(1.0, 0.9, 0.55), 2.5, true)
+			draw_arc(c, 11.0 * s, 0.0, TAU, 32, dark, 5.5 * s, true)
+			draw_arc(c, 11.0 * s, 0.0, TAU, 32, Color(1.0, 0.9, 0.55), 2.5 * s, true)
 		else:
-			draw_circle(c, 4.5, dark)
-			draw_circle(c, 3.0, Color(0.96, 0.97, 0.98))
+			draw_circle(c, 5.5 * s, dark)
+			draw_circle(c, 3.0 * s, Color(0.96, 0.97, 0.98))
 
 
 func _ready() -> void:
@@ -124,12 +127,13 @@ func _ready() -> void:
 	_crosshair = Crosshair.new()
 	_crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_crosshair.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	_crosshair.custom_minimum_size = Vector2(32, 32)
-	_crosshair.offset_left = -16
-	_crosshair.offset_top = -16
-	_crosshair.offset_right = 16
-	_crosshair.offset_bottom = 16
+	_crosshair.custom_minimum_size = Vector2(64, 64)
+	_crosshair.offset_left = -32
+	_crosshair.offset_top = -32
+	_crosshair.offset_right = 32
+	_crosshair.offset_bottom = 32
 	root.add_child(_crosshair)
+	Settings.settings_changed.connect(_crosshair.queue_redraw)
 
 	# Aviso de lo que se mira: abajo al centro, en una píldora con las teclas dibujadas.
 	# Texto completo del aviso (oculto: en pantalla va en la píldora de abajo).

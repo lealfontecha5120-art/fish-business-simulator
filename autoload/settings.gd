@@ -110,6 +110,10 @@ const DEFAULTS := {
 	# Fase 22 (P-60): si ya se ofrecieron los subtítulos al empezar, y su tamaño (1 = como el texto, hasta 1,5).
 	"subtitles_asked": false,
 	"subtitle_size": 1.0,
+	# Fase 22 (P-45): el tamaño de la mira (1 = como siempre, hasta 2).
+	"crosshair_size": 1.0,
+	# Fase 22 (P-57): correr con una pulsada (y se deja de correr al pararse), en vez de mantener.
+	"sprint_toggle": false,
 	# Fase 18 (P-10): cuánto más duran los avisos para leerlos (1 = lo normal, hasta 2 = el doble).
 	"toast_time": 1.0,
 	"pad_sensitivity": 1.0,
@@ -189,13 +193,15 @@ const RANGES := {
 	"pad_sensitivity": [0.3, 3.0],
 	"toast_time": [1.0, 2.0],
 	"subtitle_size": [1.0, 1.5],
+	"crosshair_size": [1.0, 2.0],
 	"session_log": [-1, 1],
 }
 
 const CONTROLS_SECTION := "controls"
 ## Acciones que el jugador puede reasignar (teclado y ratón; el mando no cambia).
-const REBINDABLE_ACTIONS: Array[String] = ["move_forward", "move_back", "move_left", "move_right", "jump",
-	"sprint", "interact", "throw", "offer_extra", "toggle_camera", "tablet", "build_mode", "toggle_help"]
+## Fase 22 (P-35): mirar con el teclado (de fábrica I, J, K y L) también se reasigna.
+const REBINDABLE_ACTIONS: Array[String] = ["move_forward", "move_back", "move_left", "move_right",
+	"look_up", "look_down", "look_left", "look_right", "jump", "sprint", "interact", "throw", "offer_extra", "toggle_camera", "tablet", "build_mode", "toggle_help"]
 
 ## Teclas reasignadas: acción → [evento serializado]. Las que no están usan las de fábrica.
 var bindings := {}
@@ -713,10 +719,11 @@ func ensure_input_actions() -> void:
 	_action("move_back", [_key(KEY_S), _key(KEY_DOWN), _axis(JOY_AXIS_LEFT_Y, 1.0)])
 	_action("move_left", [_key(KEY_A), _key(KEY_LEFT), _axis(JOY_AXIS_LEFT_X, -1.0)])
 	_action("move_right", [_key(KEY_D), _key(KEY_RIGHT), _axis(JOY_AXIS_LEFT_X, 1.0)])
-	_action("look_up", [_axis(JOY_AXIS_RIGHT_Y, -1.0)])
-	_action("look_down", [_axis(JOY_AXIS_RIGHT_Y, 1.0)])
-	_action("look_left", [_axis(JOY_AXIS_RIGHT_X, -1.0)])
-	_action("look_right", [_axis(JOY_AXIS_RIGHT_X, 1.0)])
+	# Fase 22 (P-35): mirar con el teclado, para quien juega sin ratón ni mando (antes no se podía apuntar).
+	_action("look_up", [_key(KEY_I), _axis(JOY_AXIS_RIGHT_Y, -1.0)])
+	_action("look_down", [_key(KEY_K), _axis(JOY_AXIS_RIGHT_Y, 1.0)])
+	_action("look_left", [_key(KEY_J), _axis(JOY_AXIS_RIGHT_X, -1.0)])
+	_action("look_right", [_key(KEY_L), _axis(JOY_AXIS_RIGHT_X, 1.0)])
 	_action("jump", [_key(KEY_SPACE), _joy(JOY_BUTTON_A)])
 	_action("sprint", [_key(KEY_SHIFT), _joy(JOY_BUTTON_LEFT_STICK)])
 	_action("interact", [_key(KEY_E), _mouse(MOUSE_BUTTON_LEFT), _joy(JOY_BUTTON_X)])
