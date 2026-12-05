@@ -156,5 +156,23 @@ Todas las pruebas, con el arte unido: 4.076 OK, 0 fallos.
   (`tomas_rapidas=1`); las primeras (el barrio, la plaza y la tabla) en Ultra. En un PC, `grabar_trailer.sh` las graba
   todas en Ultra.
 
+
+### Ronda 2 de los medios (lo que pidió el reseñador en la ronda 1, 3 de 5)
+- **Noruega produciendo**: las tomas y capturas de la finca llena se graban después de unos minutos de trabajo (cajas y
+  plata del día en el HUD: "Cajas hoy: 204 · $111.827"), en la temporada del cangrejo y con un tercio de la neblina.
+  Capturas nuevas: una línea trabajando a la altura de los ojos (03), las ocho líneas desde arriba (08) y el muelle con la
+  flota y las jaulas bajo la aurora (09). En el tráiler, las ocho líneas, la exportadora y el muelle, regrabados.
+- **El tráiler abre jugando**: las manos en la tabla desde el primer cuadro, después el regateo; la toma de la calle desde
+  lejos va tercera y dura 2 s. 50,1 s, −16,0 LUFS, pico real −2,5 / −2,3 dBTP (es / en; un limitador después de loudnorm),
+  24,7 MB cada uno.
+- **Orden de las capturas**: 01 la venta, 02 la tabla, 03 la planta de Noruega, 04 el modo construir (las 4 que Steam
+  muestra al pasar el ratón), 05 el regateo con su oferta (nueva), 06 y 07 el local antes y después, 08 las ocho líneas,
+  09 la aurora (nueva), 10 la plaza. Salen la Feria (la carretilla sola) y la pescadería de la plaza (repetía el local).
+- **HUD de las tomas**: sin "F1: ver los controles"; el aviso de la misión solo en la tabla, la venta y la banda; ánimo
+  y días distintos según el lugar.
+- **GIF para "Acerca de este juego"** (`marketing/paquete_steam/gifs/`, `tools/marketing/gifs_tienda.sh`): `tabla.gif`,
+  `regateo.gif`, `antes_despues.gif`, `planta.gif` y `flota.gif`, de 616 px y menos de 3 MB.
+- **Kit de prensa**: el Next Fest como plan con fechas por confirmar, las capturas en español enlazadas una por una.
+
 ## Pendiente
 - Todo (la fase recién empieza).
