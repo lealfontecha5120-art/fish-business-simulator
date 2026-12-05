@@ -25,6 +25,7 @@ func _run() -> void:
 	_test_contrast()
 	await _test_options_layers()
 	_test_chosen_not_focus()
+	_test_money_in_property_cards()
 
 
 ## P-32: cada pieza tiene su ganancia para sonar a −20 LUFS (la medición está en tools/audio/medir_audio.py).
@@ -234,3 +235,17 @@ func _test_chosen_not_focus() -> void:
 		"lo elegido lleva una raya clara abajo, no el borde dorado del foco")
 	check(UIStyle.contrast(UIStyle.COLOR_TEXT, box.bg_color) >= 4.5, "y su texto se lee (%.1f a 1)" % UIStyle.contrast(UIStyle.COLOR_TEXT, box.bg_color))
 	b.free()
+
+
+## P-68: el letrero "SE VENDE" y el mapa dicen cuánta plata hay (con el HUD escondido no se veía).
+func _test_money_in_property_cards() -> void:
+	print("-- Fase 21: la plata en el letrero y en el mapa")
+	var money := GameState.money
+	GameState.money = 123.0
+	var menu := PropertyMenu.new()
+	add_child(menu)
+	menu.local_id = GameState.locals[0].id
+	menu.refresh()
+	check(menu._body.text.contains(tr("LOCAL_YOUR_MONEY") % GameState.format_money(123.0)), "el letrero dice cuánta plata hay")
+	menu.queue_free()
+	GameState.money = money

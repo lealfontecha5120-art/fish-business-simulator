@@ -54,7 +54,7 @@ func refresh() -> void:
 	var p := GameState.get_property(local_id)
 	_title.text = tr(l.name_key)
 	var lines: PackedStringArray = [tr(l.description_key), "",
-		tr("LOCAL_PRICE") % GameState.format_money(l.price),
+		tr("LOCAL_PRICE") % GameState.format_money(l.price) + "    " + tr("LOCAL_YOUR_MONEY") % GameState.format_money(GameState.money),
 		tr("LOCAL_MATERIALS") % GameState.format_money(l.total_material_cost()),
 		tr("LOCAL_SALE_VALUE" if l.condition == "ready" else "LOCAL_VALUE") % GameState.format_money(GameState.sale_value(l.id)),
 		tr("LOCAL_REQUIRES") % l.required_reputation, "",

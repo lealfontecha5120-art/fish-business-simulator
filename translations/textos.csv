@@ -405,6 +405,7 @@ LOCAL_MATERIALS,Materiales aproximados: %s,Approximate materials: %s
 LOCAL_NEEDS_REPUTATION,Necesita reputación %.1f para comprarlo,Needs reputation %.1f to buy it
 LOCAL_OWNED_PROGRESS,Es suyo · renovación %d%%,Yours · renovation %d%%
 LOCAL_PRICE,Precio: %s,Price: %s
+LOCAL_YOUR_MONEY,Su dinero: %s,Your money: %s
 LOCAL_REQUIRES,Requisito: reputación %.1f,Requirement: reputation %.1f
 LOCAL_SIGN_FOR_SALE,SE VENDE · %s,FOR SALE · %s
 LOCAL_SIGN_OWNED,SU LOCAL · %d%%,YOUR SHOP · %d%%
