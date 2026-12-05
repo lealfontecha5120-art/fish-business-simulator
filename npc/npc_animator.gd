@@ -79,11 +79,24 @@ const VIEW_RADIUS := 1.6
 static var _view_frame := -1
 static var _view_cam := 0
 static var _view_planes: Array[Plane] = []
-## Cara (G4): la malla de la persona y sus expresiones (NpcVisuals.EXPRESSIONS: sonrisa, enojo y boca
-## abierta), con el peso que tiene cada una ahora. Cambian suave según el ánimo.
+## Cara (G4, Fase 27): la malla de la persona y sus expresiones (NpcVisuals.EXPRESSIONS: sonrisa, enojo, boca
+## abierta, parpadeo, tristeza y ojos muy abiertos), con el peso que tiene cada una ahora. Cambian suave según el
+## ánimo.
 var _face: MeshInstance3D
-var _face_index: Array[int] = [-1, -1, -1]
-var _face_weight: Array[float] = [0.0, 0.0, 0.0]
+var _face_index: Array[int] = [-1, -1, -1, -1, -1, -1]
+var _face_weight: Array[float] = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+## Parpadeo (Fase 27): cada persona parpadea cada 2 a 6 s (a veces dos seguidas), solo si está cerca de la cámara
+## y se anima en cada cuadro (lejos o fuera de la pantalla no se ve y no cuesta). BLINK es el número de la forma.
+const BLINK := 3
+const BLINK_TIME := 0.16
+const BLINK_DISTANCE := 9.0
+## Las herramientas de captura lo apagan para que los ojos salgan abiertos.
+static var blinking := true
+var _blink_wait := 3.0
+var _blink_time := -1.0
+var _blink_shown := 0.0
+## true si este cuadro la persona está a menos de BLINK_DISTANCE de la cámara.
+var _face_near := false
 
 ## Dónde quedan las manos en la pose de reposo (en el espacio del modelo, como en NpcVisuals).
 const HAND_R := Vector3(0.26, 0.8, -0.02)
@@ -109,6 +122,7 @@ func _ready() -> void:
 	_time = _rng.randf() * 10.0
 	_far_offset = _rng.randf() * FAR_STEP
 	_far_wait = _far_offset
+	_blink_wait = _rng.randf_range(0.5, 5.0)
 	_face = _body.get_node_or_null("Model/Skeleton/BodyMesh") as MeshInstance3D
 	if _face and _face.mesh and _face.mesh.get_blend_shape_count() > 0:
 		for i in NpcVisuals.EXPRESSIONS.size():
@@ -127,6 +141,7 @@ func _process(delta: float) -> void:
 	var step := 0.0
 	if cam:
 		var dist2 := cam.global_position.distance_squared_to(_body.global_position)
+		_face_near = dist2 < BLINK_DISTANCE * BLINK_DISTANCE
 		var still := _body.global_position.distance_squared_to(_last) < 0.000001 and _mood == &""
 		if dist2 > FAR_DISTANCE * FAR_DISTANCE or (still and dist2 > STILL_NEAR * STILL_NEAR) \
 				or not in_view(cam, _body.global_position + Vector3(0, 0.9, 0), VIEW_RADIUS):
@@ -340,6 +355,12 @@ func _mood_pose(walking: bool) -> void:
 			_put("ArmR", Vector3(0.45, 0, -0.05))
 			_put("ForearmR", Vector3(1.1 + sin(_time * 6.0) * 0.08, 0.3, 0))
 			_plus("Head", Vector3(-0.3, 0, 0))
+		&"sad":
+			# Pasa de largo decepcionada (no había lo que buscaba): cabeza gacha y hombros caídos.
+			_plus("Head", Vector3(-0.12, 0, 0))
+			_plus("Chest", Vector3(-0.07, 0, 0))
+			_plus("ArmL", Vector3(0, 0, 0.03))
+			_plus("ArmR", Vector3(0, 0, -0.03))
 		&"run":
 			# Ladrón huyendo: inclinado hacia adelante.
 			_plus("Chest", Vector3(-0.25, 0, 0))
@@ -596,28 +617,48 @@ func get_angle(part: String) -> float:
 	return node.rotation.x if node else 0.0
 
 
-## Expresión que corresponde a cada ánimo (G4): pesos de [sonrisa, enojo, boca abierta]. Tranquila, una
-## sonrisa leve; contenta al pagar, sonrisa entera; brava o impaciente, el ceño fruncido; regateando, habla
-## (la boca se abre y se cierra).
+## Expresión que corresponde a cada ánimo (G4, Fase 27): pesos de [sonrisa, enojo, boca abierta, parpadeo,
+## tristeza, ojos muy abiertos]. Tranquila, una sonrisa leve; contenta al pagar, sonrisa entera con los ojos
+## entrecerrados y los dientes; brava, el ceño en V y los ojos muy abiertos; impaciente, el ceño y los párpados a
+## media asta (aburrida); regateando, habla (la boca se abre y se cierra) con las cejas arriba; triste (no había lo
+## que buscaba), las cejas suben por dentro y la boca cae.
 static func face_targets(mood: StringName, time: float) -> Array[float]:
 	match mood:
-		&"happy", &"paid":
-			return [1.0, 0.0, 0.15]
+		&"happy":
+			return [1.0, 0.0, 0.35, 0.0, 0.0, 0.0]
+		&"paid":
+			return [0.8, 0.0, 0.15, 0.0, 0.0, 0.0]
 		&"grumble":
-			return [0.0, 0.55, 0.0]
+			return [0.0, 0.3, 0.0, 0.2, 0.55, 0.0]
 		&"angry":
-			return [0.0, 1.0, 0.0]
+			return [0.0, 1.0, 0.2, 0.0, 0.0, 0.6]
 		&"impatient":
-			return [0.0, 0.6, 0.0]
+			return [0.0, 0.45, 0.0, 0.42, 0.0, 0.0]
 		&"haggle":
-			return [0.35, 0.0, 0.5 + 0.5 * sin(time * 14.0)]
+			return [0.3, 0.0, 0.5 + 0.5 * sin(time * 14.0), 0.0, 0.0, 0.45]
 		&"inspect":
-			return [0.0, 0.3, 0.0]
+			return [0.0, 0.3, 0.0, 0.3, 0.0, 0.0]
 		&"run":
-			return [0.0, 0.4, 0.6]
+			return [0.0, 0.4, 0.6, 0.0, 0.0, 0.8]
+		&"sad":
+			return [0.0, 0.0, 0.0, 0.15, 1.0, 0.0]
 		&"work_knife", &"work_mop":
-			return [0.1, 0.0, 0.0]
-	return [0.25, 0.0, 0.0]
+			return [0.1, 0.0, 0.0, 0.2, 0.0, 0.0]
+	return [0.2, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+
+## Peso de la forma "blink" con la expresión `weights` y el parpadeo `amount` (0 abierto, 1 cerrado): el párpado
+## baja desde donde lo deja la expresión hasta tocar el de abajo (sonriendo, los ojos ya están entrecerrados y el
+## párpado baja menos; si no, pasaba de largo).
+static func blink_weight(weights: Array[float], amount: float) -> float:
+	var cover := NpcVisuals.LID_REST
+	var low := NpcVisuals.LOWLID_REST
+	for i in mini(weights.size(), NpcVisuals.EXPRESSIONS.size()):
+		var lids: Vector2 = NpcVisuals.EYE_LIDS[NpcVisuals.EXPRESSIONS[i]]
+		cover += weights[i] * (lids.x - NpcVisuals.LID_REST)
+		low += weights[i] * (lids.y - NpcVisuals.LOWLID_REST)
+	var full: float = (NpcVisuals.EYE_LIDS[&"blink"] as Vector2).x - NpcVisuals.LID_REST
+	return weights[BLINK] + amount * maxf(1.0 - low - 0.02 - cover, 0.0) / full
 
 
 func _update_face(delta: float) -> void:
@@ -631,10 +672,42 @@ func _update_face(delta: float) -> void:
 		var w := lerpf(_face_weight[i], target[i], k)
 		if absf(w - _face_weight[i]) > 0.002:
 			_face_weight[i] = w
-			_face.set_blend_shape_value(_face_index[i], w)
+			if i != BLINK:
+				_face.set_blend_shape_value(_face_index[i], w)
+	if _face_index[BLINK] < 0:
+		return
+	var shown := blink_weight(_face_weight, _blink_amount(delta))
+	if absf(shown - _blink_shown) > 0.002 or (shown == 0.0 and _blink_shown != 0.0):
+		_blink_shown = shown
+		_face.set_blend_shape_value(_face_index[BLINK], shown)
 
 
-## Peso de una expresión ahora (para las pruebas).
+## Cuánto está cerrado el ojo por el parpadeo ahora (0 a 1). Solo empieza uno si la persona está cerca y se anima
+## en cada cuadro.
+func _blink_amount(delta: float) -> float:
+	if _blink_time >= 0.0:
+		_blink_time += delta
+		if _blink_time < BLINK_TIME:
+			return sin(PI * _blink_time / BLINK_TIME)
+		_blink_time = -1.0
+		return 0.0
+	_blink_wait -= delta
+	if _blink_wait <= 0.0:
+		# A veces parpadea dos veces seguidas.
+		_blink_wait = 0.3 if _rng.randf() < 0.15 else _rng.randf_range(2.0, 6.0)
+		if blinking and _face_near and not throttled:
+			_blink_time = 0.0
+	return 0.0
+
+
+## Empieza un parpadeo ya (las pruebas lo usan).
+func blink_now() -> void:
+	_blink_time = 0.0
+
+
+## Peso de una expresión ahora (para las pruebas; el parpadeo, con lo que se ve).
 func get_expression(name: StringName) -> float:
+	if name == &"blink":
+		return _blink_shown
 	var i := NpcVisuals.EXPRESSIONS.find(name)
 	return _face_weight[i] if i >= 0 else 0.0

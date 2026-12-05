@@ -694,12 +694,12 @@ func _test_people_build() -> void:
 			var model := NpcVisuals.build_person(person, look, false)
 			var mi := model.get_node("Skeleton/BodyMesh") as MeshInstance3D
 			var mesh := mi.mesh as ArrayMesh
-			if mesh == null or mesh.get_surface_count() != 1 or mesh.get_blend_shape_count() != 3 \
+			if mesh == null or mesh.get_surface_count() != 1 or mesh.get_blend_shape_count() != NpcVisuals.EXPRESSIONS.size() \
 					or mesh.surface_get_material(0) != ArtMaterials.vertex(ArtMaterials.Kind.MATTE):
 				ok_meshes = false
 				print("   mal armada: %s / %s" % [style, hair])
 			tops.append(float(model.get_meta(&"top", 0.0)) / model.scale.y)
-	check(ok_meshes, "cada persona es una malla con un material y tres expresiones (%d combinaciones de tipo y peinado)" % i)
+	check(ok_meshes, "cada persona es una malla con un material y sus expresiones (%d combinaciones de tipo y peinado)" % i)
 	check(tops.min() > 1.65 and tops.max() < 2.0, "lo más alto de cada persona queda entre la cabeza y el gorro de chef")
 	var skel := holder.get_child(0).get_node("Model/Skeleton") as Skeleton3D
 	var bones: Array[String] = []

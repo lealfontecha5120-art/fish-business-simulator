@@ -32,6 +32,8 @@ func _ready() -> void:
 	_out = args[0] if args.size() > 0 else OS.get_user_data_dir()
 	var only: String = args[1] if args.size() > 1 else ""
 	DirAccess.make_dir_recursive_absolute(_out)
+	# Los ojos abiertos en todas las capturas (el parpadeo lo revisan las pruebas).
+	NpcAnimator.blinking = false
 	if only in ["", "retratos"]:
 		await _portraits()
 	if only in ["", "fila"]:
@@ -68,7 +70,7 @@ func _portraits() -> void:
 	for i in STYLES.size():
 		var t := GameState.get_customer_type(STYLES[i])
 		var body := MoodBody.new()
-		body.position = Vector3((i - (STYLES.size() - 1) * 0.5) * 0.5, 0, 0)
+		body.position = Vector3((i - (STYLES.size() - 1) * 0.5) * 0.45, 0, 0)
 		body.rotation.y = PI + (i - 2) * 0.08
 		studio.add_child(body)
 		var label := NpcVisuals.build(body, t.color, t.hat, t.hat_color, null, t.id)

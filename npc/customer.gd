@@ -169,8 +169,11 @@ const LEFT_ANGRY: Array[String] = ["CUSTOMER_GAVE_UP", "CUSTOMER_TOO_EXPENSIVE",
 
 
 ## Ánimo para las animaciones (solo dibujo, Paso 6): "impatient" con poca paciencia, "haggle"
-## mientras regatea, y al irse "happy", "paid" o "grumble" (compró) o "angry" (no compró).
+## mientras regatea, y al irse "happy", "paid" o "grumble" (compró) o "angry" (no compró). Fase 27: "sad" si
+## pasa de largo porque no hay lo que busca (sigue su camino decepcionado).
 func get_mood() -> StringName:
+	if _say_key == "CUSTOMER_NOTHING" and state in [State.WALKING, State.LEAVING]:
+		return &"sad"
 	match state:
 		State.TO_QUEUE, State.WAITING:
 			if max_patience > 0.0 and patience / max_patience < 0.35:
