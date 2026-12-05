@@ -101,13 +101,32 @@ func _test_store_media() -> void:
 			if not FileAccess.file_exists(path) or FileAccess.open(path, FileAccess.READ).get_length() > 3 * 1000 * 1000:
 				bad.append(c + suffix)
 	check(clips.size() == 10 and bad.is_empty(), "los 10 clips de redes.md están, con su vertical, de 3 MB o menos (mal: %s)" % [bad])
-	# Ronda 1 del jurado: los GIF de "Acerca de este juego" (los nombra la guía), de 616 px y menos de 3 MB.
-	var gifs := Array(DirAccess.get_files_at("res://marketing/paquete_steam/gifs")).filter(func(f: String) -> bool: return f.ends_with(".gif"))
-	var heavy := gifs.filter(func(f: String) -> bool:
-		return FileAccess.open("res://marketing/paquete_steam/gifs/" + f, FileAccess.READ).get_length() > 3 * 1000 * 1000)
-	var named := gifs.filter(func(f: String) -> bool: return guide.contains(f))
-	check(gifs.size() >= 3 and heavy.is_empty() and named.size() == gifs.size(),
-		"hay %d GIF para la página, todos de 3 MB o menos y nombrados en la guía" % gifs.size())
+	# Ronda 1 del jurado: los GIF de "Acerca de este juego" (los nombra la guía), de 616 px y menos de 3 MB. Desde la
+	# Fase 23, uno por idioma (el reseñador, M4): gifs/<idioma>/<nombre>_<idioma>.gif, y cada bloque de la descripción
+	# de la tienda usa los de su idioma.
+	var store := FileAccess.get_file_as_string("res://docs/TIENDA_STEAM.md")
+	var about_es := store.get_slice("[h2]De la carretilla", 1).get_slice("```", 0)
+	var about_en := store.get_slice("[h2]From Street Cart", 1).get_slice("```", 0)
+	check(Array(DirAccess.get_files_at("res://marketing/paquete_steam/gifs")).filter(
+		func(f: String) -> bool: return f.ends_with(".gif")).is_empty(), "no quedan GIF de un solo idioma en gifs/")
+	var per_lang: Array[int] = []
+	for lang in ["es", "en"]:
+		var dir: String = "res://marketing/paquete_steam/gifs/" + lang
+		var gifs := Array(DirAccess.get_files_at(dir)).filter(func(f: String) -> bool: return f.ends_with(".gif"))
+		var bad_gifs := gifs.filter(func(f: String) -> bool:
+			return (not f.ends_with("_%s.gif" % lang) or not guide.contains(f)
+				or FileAccess.open(dir.path_join(f), FileAccess.READ).get_length() > 3 * 1000 * 1000))
+		var text := about_es if lang == "es" else about_en
+		var other := about_en if lang == "es" else about_es
+		var used := RegEx.create_from_string("extras/([a-z_]+\\.gif)").search_all(text).map(
+			func(m: RegExMatch) -> String: return m.get_string(1))
+		check(gifs.size() >= 3 and bad_gifs.is_empty(),
+			"hay %d GIF en %s, de 3 MB o menos y nombrados en la guía (mal: %s)" % [gifs.size(), lang, bad_gifs])
+		check(not used.is_empty() and used.all(func(f: String) -> bool: return gifs.has(f))
+			and gifs.all(func(f: String) -> bool: return text.contains(f) and not other.contains(f)),
+			"la descripción en %s usa sus %d GIF y solo los suyos" % [lang, used.size()])
+		per_lang.append(gifs.size())
+	check(per_lang[0] == per_lang[1], "los dos idiomas tienen los mismos GIF (%s)" % [per_lang])
 	var kit := FileAccess.get_file_as_string("res://marketing/paquete_steam/kit_prensa/index.html")
 	check(not kit.contains("June 14") and not kit.contains("href=\"../capturas/es/\""),
 		"el kit de prensa no da las fechas del Next Fest como hechas ni enlaza una carpeta")

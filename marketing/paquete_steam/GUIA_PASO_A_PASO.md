@@ -62,9 +62,11 @@ se copian tal cual.
 **español** y pegue el bloque en español):
 - Descripción corta: el bloque "Descripción corta".
 - Acerca de este juego: el bloque "Acerca de este juego".
-- Las animaciones de esa sección: en el editor de "Acerca de este juego", el botón de subir imágenes; suba los GIF de
-  `gifs/` (`tabla.gif`, `regateo.gif`, `antes_despues.gif`, `planta.gif`, `flota.gif`, de 616 px de ancho) y ponga cada
-  uno donde lo indica `docs/TIENDA_STEAM.md`. Steam los muestra en bucle.
+- Las animaciones de esa sección: en el editor de "Acerca de este juego", el botón de subir imágenes. Con la pestaña
+  en inglés, suba los GIF de `gifs/en/` (`tabla_en.gif`, `regateo_en.gif`, `antes_despues_en.gif`, `planta_en.gif`,
+  `flota_en.gif`); con la pestaña en español, los de `gifs/es/` (`tabla_es.gif`, `regateo_es.gif`,
+  `antes_despues_es.gif`, `planta_es.gif`, `flota_es.gif`). Son de 616 px de ancho y cada uno va donde lo indica
+  `docs/TIENDA_STEAM.md`. Steam los muestra en bucle.
 
 **Pestaña "Requisitos del sistema"**: la tabla de `docs/TIENDA_STEAM.md` (Windows, mínimos y recomendados; "Notas
 adicionales" va en su casilla).
