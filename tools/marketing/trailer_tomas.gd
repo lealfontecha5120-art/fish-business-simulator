@@ -49,15 +49,17 @@ const TAKES := {
 	# El modo construir con su interfaz: tres muebles puestos uno tras otro, la cámara girando despacio.
 	"construir": {"seconds": 4.5, "kind": "construir", "place": "local_esperanza_vacio", "fotos": [70]},
 	# Por los ojos del dueño en la pescadería de la plaza: el ayudante, el aseador, los clientes y el HUD.
-	"pescaderia": {"seconds": 3.6, "kind": "ojos", "place": "local_plaza", "from": Vector3(3.6, 1.65, 2.9),
-		"look_from": Vector3(-1.4, 0.9, -1.6), "to": Vector3(2.6, 1.65, 3.1), "look_to": Vector3(-2.4, 0.9, -0.8),
-		"fotos": [50]},
+	# Sin el letrero del teléfono, que la pared cortaba ("fono") arriba a la izquierda, junto al texto del montaje.
+	"pescaderia": {"seconds": 3.6, "kind": "ojos", "place": "local_plaza", "letreros_cerca": 2.5,
+		"from": Vector3(3.6, 1.65, 2.9), "look_from": Vector3(-1.4, 0.9, -1.6), "to": Vector3(2.6, 1.65, 3.1),
+		"look_to": Vector3(-2.4, 0.9, -0.8), "fotos": [50]},
 	"feria": {"seconds": 4.0, "kind": "cine", "place": "feria", "from": Vector3(-5.5, 1.8, 1.5),
 		"look_from": Vector3(0, 2.8, 8), "to": Vector3(-3.0, 1.6, 2.0), "look_to": Vector3(1, 2.6, 8)},
 	"noruega": {"seconds": 3.5, "kind": "cine", "place": "noruega", "from": Vector3(8.0, 3.0, 0.0),
 		"look_from": Vector3(0, 2.0, 10), "to": Vector3(4.5, 2.4, 1.0), "look_to": Vector3(-1, 2.0, 10)},
 	# El primer día en la finca: la banda trabajada a mano (las manos con el escamador, las chispas, la bandeja).
-	"banda": {"seconds": 4.8, "kind": "ojos", "place": "finca_inicio", "rel": "station",
+	# Sin los letreros de la estación ("Recepción y pesaje", "Sin operario"): quedaban debajo del texto del montaje.
+	"banda": {"seconds": 4.8, "kind": "ojos", "place": "finca_inicio", "rel": "station", "letreros_cerca": 3.5,
 		"from": Vector3(-1.5, 1.9, 1.5), "look_from": Vector3(0.0, 0.95, 0.0),
 		"to": Vector3(-0.9, 1.85, 1.35), "look_to": Vector3(0.0, 0.9, 0.0), "fotos": [50]},
 	# Las ocho líneas desde arriba, cada una con su color, la cámara bajando despacio.
@@ -68,11 +70,14 @@ const TAKES := {
 	"exportadora": {"sin_avisos": true, "seconds": 3.6, "kind": "ojos", "place": "finca", "from": Vector3(26.0, 1.7, -19.0),
 		"look_from": Vector3(23.0, 1.0, -36.0), "to": Vector3(27.5, 1.7, -24.5), "look_to": Vector3(31.0, 1.0, -36.0),
 		"fotos": [60]},
-	"muelle": {"seconds": 4.2, "kind": "cine", "place": "finca", "from": Vector3(-3.0, 4.6, -40.5),
-		"look_from": Vector3(-26.0, 0.0, -66.0), "to": Vector3(-9.0, 3.4, -44.0), "look_to": Vector3(-25.0, 0.2, -67.0),
+	# Más alta, sobre los barcos y las jaulas (Fase 23: antes iba hacia el letrero del muelle, que tapaba los barcos al
+	# final y decía en español "La flota y la acuicultura" también en el tráiler en inglés).
+	"muelle": {"seconds": 4.2, "kind": "cine", "place": "finca", "from": Vector3(-4.0, 6.5, -46.5),
+		"look_from": Vector3(-18.0, 0.5, -71.0), "to": Vector3(-9.5, 5.8, -49.0), "look_to": Vector3(-24.0, 0.5, -72.0),
 		"fotos": [50]},
+	# Empieza mirando un poco más arriba (Fase 23: abajo a la izquierda asomaba cortado el letrero del muelle).
 	"aurora": {"seconds": 3.6, "kind": "cine", "place": "finca_noche", "from": Vector3(-6.0, 7.4, -44.5),
-		"look_from": Vector3(-27.0, 9.0, -80.0), "to": Vector3(-9.0, 6.8, -47.0), "look_to": Vector3(-25.0, 11.0, -80.0)},
+		"look_from": Vector3(-27.0, 11.0, -80.0), "to": Vector3(-9.0, 6.8, -47.0), "look_to": Vector3(-25.0, 11.0, -80.0)},
 	# Para las capturas de la tienda (no van en el tráiler): lugares de la calle con el HUD, quietos.
 	"foto_feria": {"seconds": 1.0, "kind": "ojos", "place": "feria", "warmup": 120, "third": true,
 		"from": Vector3(-3.3, 1.6, 2.6), "look_from": Vector3(0.6, 1.9, 8.0), "to": Vector3(-3.3, 1.6, 2.6),
@@ -433,8 +438,9 @@ func _process(_delta: float) -> void:
 				(node as Node3D).visible = false
 	_frame += 1
 	var f := _frame - _warmup
-	if _name.begins_with("foto_") and f == -2:
-		# En las capturas, los letreros pegados a la cámara (el del teléfono) salían enormes y cortados en el borde.
+	if (_name.begins_with("foto_") or _take.has("letreros_cerca")) and f == -2:
+		# En las capturas, los letreros pegados a la cámara (el del teléfono) salían enormes y cortados en el borde (y
+		# en la banda del tráiler, el de la estación quedaba debajo del texto del montaje).
 		var cam := get_viewport().get_camera_3d()
 		var near := float(_take.get("letreros_cerca", 2.5))
 		for label in _site.find_children("*", "Label3D", true, false):

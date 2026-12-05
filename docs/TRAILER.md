@@ -32,7 +32,7 @@ HUD) y con menos neblina. Los tiempos de abajo, desde la calle, corren unos 2 s 
 | 0:32–0:36 | `banda` | juego | El primer día en la finca: las manos trabajan la bandeja en la banda (chispas, el sonido de la estación), con el HUD de la finca | Trabaje la banda con sus manos | Work the line by hand |
 | 0:36–0:39 | `lineas` | juego | La vista de arriba del juego: las ocho líneas llenas, cada una con su color y su número pintado en el piso | Crezca hasta ocho líneas | Grow to eight processing lines |
 | 0:39–0:42 | `exportadora` | juego | Caminando por la exportadora llena: estanterías con cajas de cada color, contenedores, el montacargas | Exporte a Japón, España y EE. UU. | Export to Japan, Spain and the US |
-| 0:42–0:45 | `muelle` | cine | El muelle con la grúa, los barcos y las jaulas de salmón en el fiordo | Muelle propio, flota y jaulas de salmón | Your own dock, fleet and salmon pens |
+| 0:42–0:45 | `muelle` | cine | El muelle desde arriba: los barcos, el carguero y las jaulas de salmón en el fiordo | Muelle propio, flota y jaulas de salmón | Your own dock, fleet and salmon pens |
 | 0:45–0:47 | `aurora` | cine | La noche polar: la aurora en cortinas sobre los cerros con nieve | Bajo la aurora boreal | Under the northern lights |
 | 0:47–0:52 | tarjeta final | | El logo sobre la aurora desenfocada | Próximamente en Steam · Agréguelo a su lista de deseados | Coming soon to Steam · Wishlist it now |
 
@@ -46,10 +46,16 @@ HUD) y con menos neblina. Los tiempos de abajo, desde la calle, corren unos 2 s 
 - **Ritmo**: tomas de 2,6 a 4,6 segundos, unidas con fundidos cortos (0,4 s). El "antes y después" del local usa el
   mismo movimiento de cámara en las dos tomas para que se note el cambio.
 - **Interfaz**: la del juego, sin nada de las herramientas: los avisos de la mañana (el día, la bienvenida a la finca,
-  "Prueba rápida") se limpian antes de grabar, la ayuda de teclas va recogida (día 12) y no hay contadores de prueba.
-  En el tráiler en inglés, la interfaz va en inglés.
-- Los letreros del mundo (la pizarra de precios, las fachadas, "La exportadora") quedan en español en los dos
-  tráileres: son parte del lugar (D-210).
+  "Prueba rápida") se limpian antes de grabar, la ayuda de teclas va oculta (ni siquiera la línea "F1: ver los
+  controles"; Fase 23) y no hay contadores de prueba. En el tráiler en inglés, la interfaz va en inglés.
+- Los letreros de la calle (la pizarra de precios, las fachadas) quedan en español en los dos tráileres: son parte
+  del lugar (D-210). Los de la planta de Noruega el juego los traduce ("La exportadora" / "The export company"):
+  salen solo en las tomas de juego, que se graban en cada idioma; las de cine no los muestran (Fase 23: el muelle
+  terminaba en el letrero "La flota y la acuicultura", en español también en el tráiler en inglés).
+- **Fase 23** (la versión candidata): todas las tomas se volvieron a grabar con el texto final (en inglés, "The
+  plant"), y algunas se ajustaron: el muelle va más alto, sobre los barcos; la aurora empieza mirando un poco más
+  arriba; en la banda no salen los letreros de la estación (quedaban debajo del texto del montaje) y en la
+  pescadería tampoco el del teléfono. Lo revisado está en `docs/beta/medidas/fase23/material_tienda.md`.
 
 ## Cómo grabar las tomas
 
