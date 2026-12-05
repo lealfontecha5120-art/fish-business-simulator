@@ -21,6 +21,12 @@ var enabled := DisplayServer.get_name() != "headless" and not OS.has_environment
 var _hidden: Array[Label3D] = []
 
 
+func _ready() -> void:
+	# Los menús pausan el juego: este nodo sigue trabajando para esconder los letreros detrás de ellos (jurado de
+	# accesibilidad de la Fase 21, ronda 2: con el juego en pausa no se escondían).
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
 func _process(_delta: float) -> void:
 	if not enabled:
 		return
@@ -75,7 +81,8 @@ func _hide_behind_menus() -> void:
 ## el que importa más (los globos de los clientes, después lo escrito de cerca, después las indicaciones) y, entre
 ## iguales, el más cercano, se ve entero; el que queda debajo de otro, debajo del aviso de arriba o cortado por el borde
 ## de la pantalla se atenúa (FADED) hasta que quede espacio.
-const FADED := 0.8
+## Casi escondido: atenuado a medias todavía cruzaba el texto que gana (ronda 2, B1).
+const FADED := 0.92
 ## Lo que dice un cliente (su pedido, su oferta) gana; después lo escrito de cerca (el pedido en la tabla, la pizarra);
 ## al final los nombres de los objetos ("Caneca de basura") y las indicaciones.
 static func rank(label: Label3D) -> int:
@@ -132,7 +139,9 @@ func _declutter(cam: Camera3D) -> void:
 static func screen_rect(label: Label3D, cam: Camera3D, focal: float, depth: float) -> Rect2:
 	var font := label.font if label.font else ThemeDB.fallback_font
 	var wrap := label.width if label.autowrap_mode != TextServer.AUTOWRAP_OFF else -1.0
-	var text_size := font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_CENTER, wrap, label.font_size)
+	# El texto que se ve (traducido), no la clave: "TRASH_NAME" mide la mitad que "Caneca de basura" (ronda 2, B2).
+	var shown := label.atr(label.text) if label.auto_translate_mode != Node.AUTO_TRANSLATE_MODE_DISABLED else label.text
+	var text_size := font.get_multiline_string_size(shown, HORIZONTAL_ALIGNMENT_CENTER, wrap, label.font_size)
 	var world := text_size * label.pixel_size * label.global_basis.get_scale().x
 	var center := cam.unproject_position(label.global_position)
 	var half := world * focal / depth * 0.5

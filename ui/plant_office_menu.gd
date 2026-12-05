@@ -320,7 +320,8 @@ func _button(text: String, affordable: bool, enabled: bool, cost := 0.0) -> Butt
 	var b := make_small_button("")
 	b.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	b.custom_minimum_size.x = 280
-	b.text = ("✓ " + text) if enabled and affordable and cost > 0.0 else text
+	# Sin "✓" delante (jurado de accesibilidad, Fase 21: parecía "ya comprado"); si no alcanza, lo dice abajo.
+	b.text = text
 	b.disabled = not enabled or not affordable
 	if enabled and not affordable and cost > 0.0:
 		b.text = tr("BOARD_MISSING") % [text, GameState.format_money(cost - GameState.money)]

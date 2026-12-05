@@ -1262,9 +1262,9 @@ SUMMARY_PLANT_SLOW_COLD,   Lo que más la frenó: el cuarto frío lleno (mejore 
 SUMMARY_PLANT_NO_SLOW,   Ninguna estación la frenó,   No station slowed it down
 SUMMARY_PLANT_TRIPS,Viajes del camión: %d,Truck trips: %d
 SUMMARY_PLANT_REMITTANCE,Remesa de las pescaderías: %s,Money sent by your fish shops: %s
-SUMMARY_PLANT_WAGES,Sueldos de los operarios: %s,Worker wages: %s
-SUMMARY_PLANT_HIRING,Contratar operarios: %s,Hiring workers: %s
-SUMMARY_PLANT_INVESTED,Mejoras y puertas (inversión): %s,Upgrades and doors (investment): %s
+SUMMARY_PLANT_WAGES,Sueldos de los operarios: −%s,Worker wages: −%s
+SUMMARY_PLANT_HIRING,Contratar operarios: −%s,Hiring workers: −%s
+SUMMARY_PLANT_INVESTED,Mejoras y puertas (inversión): −%s,Upgrades and doors (investment): −%s
 SUMMARY_PLANT_TOMORROW,"Mañana: la finca, como siempre.","Tomorrow: the farm, as usual."
 SUMMARY_FINCA_OFFER,La finca en Noruega: %s. Ahí empieza su empresa de pescado.,The farm in Norway: %s. Your fish company starts there.
 SUMMARY_FINCA_SEE,Ver la finca,See the farm
