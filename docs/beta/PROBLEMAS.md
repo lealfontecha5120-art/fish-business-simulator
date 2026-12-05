@@ -112,6 +112,7 @@ Quién lo vio: **P** = perfiles (jugadores sintéticos), **V** = revisión visua
 | P-76 | 3 | 1×3 | El deslizador de "Duración de los avisos" casi no se ve (el riel vacío tiene 1,03 a 1 de contraste con el panel) y "100 %" a la izquierda puede leerse como el máximo. | Opciones, Accesibilidad (jurado de la Fase 18, AC 10) | Riel con contraste en todos los deslizadores; "×1,0" a "×2,0" | 21 | Abierto |
 | P-77 | 1 | 1×1 | El aviso de poca plata va en blanco en medio de "Planear mañana", sin ícono ni color, y se pierde. | Resumen de la noche (jurado de la Fase 18, AC 12) | Color de aviso, como los otros avisos | 21 | Abierto |
 | P-78 | 2 | 1×2 | El resumen no dice cuando la reputación bajó por una inspección reprobada o una mala reseña de la influenciadora (solo culpa a los clientes cansados, los precios, el pescado dañado o los domicilios). | `reputation_reason()` (jurado de la Fase 18, ronda 2, EC N8) | Contar la inspección y la reseña como causas | 22 | Abierto |
+| P-79 | 4 | 2×2 | **La espiral de la poca plata**: después de comprar el local, la novata simulada gastó en muebles y quedó con $0 a $90; sin plata compra poco pescado, atiende poco y gana menos (reputación de 4,8 a 1,4, 37 atascos). El préstamo de rescate solo llega si no queda ningún pescado. | `docs/beta/perfiles/fase19/novata_acto1_d340.md` (regresión de D-340) | Que el rescate mire si alcanza para un día de pescado; que la tienda de muebles avise si deja menos de eso; que el robot guarde una reserva para el pescado | 22 | Abierto |
 
 ## Por fase
 
@@ -121,7 +122,7 @@ Quién lo vio: **P** = perfiles (jugadores sintéticos), **V** = revisión visua
 | 19 | 3 (sensación) y 4 (ritmo y economía) | P-01, P-02, P-12, P-13, P-14, P-29, P-64, P-65 |
 | 20 | 5 (tienda), la demo y el tráiler | P-03, P-15, P-16, P-17, P-18, P-19, P-30, P-31, P-48, P-51 |
 | 21 | 6 (audio) y 7 (interfaz, mando y Deck) | P-04, P-73, P-20, P-21, P-22, P-32, P-33, P-34, P-40 a P-44, P-76, P-50, P-52 a P-56, P-74, P-67, P-68, P-77 |
-| 22 | 8 (paso al segundo acto), 9 (variedad) y 10 (idiomas y accesibilidad) | P-06, P-23 a P-27, P-35, P-36, P-45, P-46, P-75, P-57 a P-63, P-69 a P-71, P-78 |
+| 22 | 8 (paso al segundo acto), 9 (variedad) y 10 (idiomas y accesibilidad) | P-06, P-23 a P-27, P-35, P-36, P-45, P-46, P-75, P-57 a P-63, P-69 a P-71, P-78, P-79 |
 | 23 | Candidata a lanzamiento | P-47, P-66, P-72 |
 
 ## Lo que todavía no se midió (lo miden sus fases)
