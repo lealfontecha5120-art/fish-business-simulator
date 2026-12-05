@@ -10,13 +10,18 @@ cuadro sin saltos aunque el computador sea lento, y el montaje se arma solo con 
 
 ## Guion
 
+Ronda 1 del jurado (Fase 20): el tráiler abre jugando (las manos en la tabla desde el primer cuadro, después el
+regateo); la toma de la calle desde lejos va tercera y dura 2 s, porque en Steam el tráiler arranca sin sonido y se
+juzga en los primeros segundos. Las tomas de la finca se graban con la planta produciendo (cajas y plata del día en el
+HUD) y con menos neblina. Los tiempos de abajo, desde la calle, corren unos 2 s antes (el total queda en unos 50 s).
+
 "Juego" = jugando, con la interfaz (se graba en cada idioma); "cine" = cámara de cine, sin interfaz (una sola vez).
 
 | Tiempo | Toma | Clase | Imagen | Texto (ES) | Texto (EN) |
 |---|---|---|---|---|---|
-| 0:00–0:04 | `barrio` | cine | La cámara baja sobre el barrio La Esperanza: la carretilla con su sombrilla, el vendedor y la fila; suben las ventas ("+$12.40") | Bucaramanga, Colombia → Empiece con una carretilla | Bucaramanga, Colombia → Start with a fish cart |
-| 0:04–0:08 | `tabla` | juego | Por los ojos del vendedor: las manos escaman, evisceran y filetean (escamador, cuchillo), las escamas saltan; el aviso "Mantenga clic: Filetear" y el HUD | Escame y corte cada pedido | Scale and cut every order |
-| 0:08–0:13 | `venta` | juego | Detrás de la carretilla: la clienta regatea ("¿Me lo deja en…?"), se le da la ñapa, paga; el "+$" sobre ella, "Venta: +$" y la plata del HUD que sube; otra venta | Venda, regatee… o dé la ñapa | Sell, haggle… or throw in a ñapa |
+| 0:00–0:04 | `tabla` | juego | Por los ojos del vendedor: las manos escaman, evisceran y filetean (escamador, cuchillo), las escamas saltan; el aviso "Mantenga clic: Filetear" y el HUD | Escame y corte cada pedido | Scale and cut every order |
+| 0:04–0:08 | `venta` | juego | Detrás de la carretilla: la clienta regatea ("¿Me lo deja en…?"), se le da la ñapa, paga; el "+$" sobre ella, "Venta: +$" y la plata del HUD que sube; otra venta | Venda, regatee… o dé la ñapa | Sell, haggle… or throw in a ñapa |
+| 0:08–0:10 | `barrio` | cine | La cámara baja sobre el barrio La Esperanza: la carretilla con su sombrilla, el vendedor y la fila (el final de la toma, 2 s) | Su carretilla en Bucaramanga, Colombia | Your cart in Bucaramanga, Colombia |
 | 0:13–0:16 | `plaza` | cine | La plaza de mercado llena, por el pasillo | Gane fama en la plaza de mercado | Make a name at the market hall |
 | 0:16–0:18 | `renovacion` | cine | El local abandonado: basura, paredes sucias, baldosas rotas | Arregle un local abandonado | Fix up an abandoned shop |
 | 0:18–0:21 | `reformado` | cine | El mismo local con el mismo movimiento de cámara, arreglado y abierto | …y ábralo como pescadería | …and open your own fish shop |
