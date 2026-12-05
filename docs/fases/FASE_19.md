@@ -239,10 +239,25 @@ novata en los dos actos y el jugador de simuladores 60 días en el primero). Sus
 después de D-340" cuando termine.
 
 ### Regresión después de D-340
-Corre (lanzada al cerrar la fase).
+Tres robots (simulados) con el código de D-340: la novata en los dos actos y el jugador de simuladores 60 días en el
+primero. Registros: `docs/beta/perfiles/fase19/*_d340.md`. Ningún error ni aviso del motor en ninguno.
+
+| Corrida | Lo nuevo | Tramos de más de 30 min (suman) | El más largo | Comparado con la tercera vuelta |
+|---|---|---|---|---|
+| Novata, primer acto (120 días) | 45 novedades; plaza el día 14, local el 56 y renovado el 58 | 10 (1.119 min; sin el último, 9 y 664) | 455 min (al final) | Plaza 12 días antes, el local por primera vez; hasta la hora 10:30 los tramos son de 21 a 113 min. Peor al final (abajo) |
+| Novata, segundo acto (90 días en la finca) | 84 novedades; flota el día 103, exportadora el 116, rutas los días 116, 119 y 126 | 8 antes del final (406 min) | 116 min (de las jaulas a la exportadora) | El final llega el día 126 (antes, el 136) y a las 13:08 h (antes, 15:02); el tramo más largo baja de 133 a 116 min; 0 atascos |
+| Simuladores, primer acto (60 días) | 90 novedades; plaza el día 3, local el 10, pescadería el 16, casa el 30 | — | — | Sin cambios de fondo; 5 atascos con 2 o 3 en la fila (atendiendo) |
+
+**Lo que quedó peor**: la novata compró el local el día 56 (con D-340 juntó los $300 por fin) y luego gastó lo que tenía
+en muebles, guardando solo la reserva del robot (unos $80). Desde el día 61 su plata quedó entre $0 y $90, se quedó varios
+días sin pescado para vender, la reputación bajó de 4,8 a 1,4 y tuvo 37 atascos (antes, 13). La causa tiene dos partes:
+una regla del robot (gasta en muebles sin mirar cuánto le queda para comprar pescado) y una espiral del juego (con poca
+plata se compra poco pescado, se atiende a pocos y se gana menos; el préstamo de rescate solo llega si no queda ningún
+pescado y la plata no alcanza ni para el más barato). No se revierte D-340, porque lo que cambió (local por primera
+vez, plaza 12 días antes, segundo acto más corto) es lo que se buscaba; la espiral queda anotada como **P-79** para la
+Fase 22 (paso al segundo acto y economía de quien juega despacio), con el arreglo del robot.
 
 ## Pendiente
-- Anotar la regresión de D-340 (arriba) cuando termine. Si algo quedó peor que la tercera vuelta, se revierte la parte
-  que lo causó (`git revert`) y se anota.
+- P-79: la espiral de la poca plata después de comprar muebles (Fase 22).
 - Para otras fases: "Ritmo tranquilo" y la prueba con personas (Fase 22); el robot del segundo acto que ahorre para la
   ruta siguiente como el simulador (regresión de la Fase 23).
