@@ -26,6 +26,17 @@ func _ready() -> void:
 	_grid.add_theme_constant_override("h_separation", 24)
 	_grid.add_theme_constant_override("v_separation", 6)
 	column.add_child(_grid)
+	# Fase 22 (P-69): las teclas fijas del modo construir, a la vista (antes no salían en ninguna parte).
+	var build_keys := Label.new()
+	build_keys.name = "BuildKeys"
+	build_keys.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
+	build_keys.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	build_keys.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
+	build_keys.custom_minimum_size.x = 820
+	column.add_child(build_keys)
+	visibility_changed.connect(func() -> void:
+		if visible:
+			build_keys.text = build_keys_text())
 	_message = Label.new()
 	_message.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 	_message.modulate = UIStyle.COLOR_HIGHLIGHT
@@ -50,6 +61,16 @@ func _ready() -> void:
 			_message.text = tr("CONTROLS_HELP")
 			refresh()
 			_focus_first_change.call_deferred())
+
+
+## "Modo construir (teclas fijas): Rotar mueble: R · Vender mueble: X / Supr · …".
+static func build_keys_text() -> String:
+	var parts: PackedStringArray = []
+	for action in Settings.BUILD_FIXED_ACTIONS:
+		var keys := Settings.get_bindings_text(action)
+		if keys != "":
+			parts.append("%s: %s" % [TranslationServer.translate("ACTION_" + action.to_upper()), keys])
+	return TranslationServer.translate("CONTROLS_BUILD_FIXED") % " · ".join(parts)
 
 
 func _focus_first_change() -> void:

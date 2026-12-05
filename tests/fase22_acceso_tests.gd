@@ -26,6 +26,7 @@ func _run() -> void:
 	_test_build_fit_label()
 	_test_words_glossary()
 	_test_minigame_assist()
+	_test_controls_help()
 
 
 ## P-60: la primera vez que se va a jugar, el juego ofrece los subtítulos (B o Esc es "No"); la respuesta queda en
@@ -311,3 +312,11 @@ func _test_minigame_assist() -> void:
 	Settings.set_value("minigame_assist", old)
 	game.queue_free()
 	o.free()
+
+
+## P-69: Controles dice que el mando se cambia en Steam y muestra las teclas fijas del modo construir.
+func _test_controls_help() -> void:
+	print("-- Fase 22: Controles explica el mando y el modo construir")
+	check(tr("CONTROLS_HELP").contains("Steam"), "dice que los botones del mando se cambian en Steam")
+	var text := ControlsPanel.build_keys_text()
+	check(text.contains(tr("ACTION_BUILD_ROTATE")) and text.contains("R"), "muestra las teclas fijas del modo construir (%s)" % text.left(80))

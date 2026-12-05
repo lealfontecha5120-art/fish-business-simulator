@@ -821,7 +821,8 @@ FMT_PERCENT_SIGNED,%+d %%,%+d%%
 OPT_HOLD_TO_WORK,"Mantener pulsado para trabajar (si lo apaga, basta un toque)",Hold to work (turn off to use a single press)
 OPT_CONTROLS,Cambiar teclas,Key bindings
 CONTROLS_TITLE,Cambiar teclas,Key bindings
-CONTROLS_HELP,"Pulse ""Cambiar"" y luego la tecla o el botón del ratón nuevo. El mando no cambia.","Press ""Change"", then the new key or mouse button. Controller buttons can't be remapped."
+CONTROLS_HELP,"Pulse ""Cambiar"" y luego la tecla o el botón del ratón nuevo. Los botones del mando se cambian en Steam (configuración del mando).","Press ""Change"", then the new key or mouse button. To remap controller buttons, use Steam's controller settings."
+CONTROLS_BUILD_FIXED,Modo construir (teclas fijas): %s,Build mode (fixed keys): %s
 CONTROLS_CHANGE,Cambiar,Change
 CONTROLS_RESET,Teclas de fábrica,Restore defaults
 CONTROLS_RESET_DONE,Se volvió a las teclas de fábrica,Defaults restored
