@@ -34,6 +34,7 @@ func _run() -> void:
 	_test_plant_summary_top()
 	_test_ending_stats()
 	_test_cold_clothes()
+	_test_declutter_rules()
 
 
 ## P-32: cada pieza tiene su ganancia para sonar a −20 LUFS (la medición está en tools/audio/medir_audio.py).
@@ -402,3 +403,25 @@ func _test_cold_clothes() -> void:
 	NpcVisuals.Look.winterize(tourist)
 	check(ok_colombia and tourist.long_sleeves and tourist.lower != "shorts" and not tourist.extras.has("sunglasses"),
 		"un turista abrigado: manga larga, pantalón y sin gafas de sol")
+
+
+## Jurado de la Fase 21 (A1, J1): los textos del mundo no se encima: gana lo que dice el cliente, después lo escrito
+## de cerca; los nombres de los objetos y las indicaciones se atenúan si tapan otro texto.
+func _test_declutter_rules() -> void:
+	print("-- Fase 21: los textos del mundo no se encima")
+	var a := Rect2(0, 0, 200, 40)
+	check(WorldText.overlaps(a, Rect2(100, 10, 200, 40)), "dos textos que se cruzan por la mitad se encima")
+	check(not WorldText.overlaps(a, Rect2(190, 0, 200, 40)), "si apenas se tocan, no")
+	var customer := Customer.new()
+	var bubble := Label3D.new()
+	customer.add_child(bubble)
+	ArtText.apply(bubble, ArtText.Size.BUBBLE)
+	var near := Label3D.new()
+	ArtText.apply(near, ArtText.Size.NEAR)
+	var thing := Label3D.new()
+	ArtText.apply(thing, ArtText.Size.BUBBLE)
+	check(WorldText.rank(bubble) < WorldText.rank(near) and WorldText.rank(near) < WorldText.rank(thing),
+		"gana el globo del cliente, después lo escrito de cerca y al final el nombre de un objeto")
+	customer.free()
+	near.free()
+	thing.free()

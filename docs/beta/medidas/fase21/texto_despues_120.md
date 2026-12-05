@@ -6,7 +6,7 @@
 | Tamaño | Alto (px) | Texto | Vista |
 |---|---|---|---|
 | near | 8.7 ⚠ | PRECIOS POR KILO / Mojarra roja  $5,00/k | clientes |
-| bubble | 9.0 | Cachama · en filete | clientes |
+| bubble | 7.8 ⚠ | Cachama · en filete | clientes |
 | sign | 21.8 | PELUQUERÍA | clientes |
 | hint | 12.1 | Yuli Estilos | clientes |
 
@@ -27,8 +27,8 @@
 | Pedido: Mojarra roja · limpio / Escamar  | near | 5.7 | 8.9 ⚠ |
 | PRECIOS POR KILO / Mojarra roja  $5,00/k | near | 5.2 | 10.8 |
 | TRASH_NAME | bubble | 5.4 | 10.8 |
-| Mojarra roja · limpio / Vecina habitual | bubble | 6.6 | 10.8 |
-| Bocachico · en postas | bubble | 6.6 | 10.8 |
+| Mojarra roja · limpio / Vecina habitual | bubble | 6.6 | 9.8 |
+| Bocachico · en postas | bubble | 6.6 | 10.7 |
 | Cachama · en filete | bubble | 7.0 | 10.8 |
 | PELUQUERÍA | sign | 7.3 | 27.1 |
 | Yuli Estilos | hint | 7.3 | 15.0 |
@@ -41,8 +41,8 @@
 | PRECIOS POR KILO / Mojarra roja  $5,00/k | near | 5.9 | 8.7 ⚠ |
 | TRASH_NAME | bubble | 2.3 | 19.8 |
 | Mojarra roja · limpio / Vecina habitual | bubble | 5.5 | 10.8 |
-| Bocachico · en postas | bubble | 6.7 | 10.6 |
-| Cachama · en filete | bubble | 8.0 | 9.0 |
+| Bocachico · en postas | bubble | 6.7 | 9.3 |
+| Cachama · en filete | bubble | 8.0 | 7.8 ⚠ |
 | PELUQUERÍA | sign | 7.6 | 21.8 |
 | Yuli Estilos | hint | 7.5 | 12.1 |
 

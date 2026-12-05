@@ -1092,7 +1092,9 @@ func _input(event: InputEvent) -> void:
 		set_using_pad(true)
 	elif event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.5:
 		set_using_pad(true)
-	elif (event is InputEventKey or event is InputEventMouseButton) and event.is_pressed():
+	elif (event is InputEventKey or (event is InputEventMouseButton and not on_steam_deck)) and event.is_pressed():
+		# En la Steam Deck, un toque en la pantalla o un clic del panel táctil llegan como clic de ratón: solo una tecla
+		# cambia las ayudas a teclado (jurado de accesibilidad de la Fase 21, A10).
 		set_using_pad(false)
 	elif event is InputEventMouseMotion and (event as InputEventMouseMotion).screen_relative.length() > MOUSE_SWITCH_PIXELS \
 			and not on_steam_deck:

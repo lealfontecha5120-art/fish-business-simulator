@@ -234,6 +234,8 @@ func _load_dir(path: String) -> Array:
 # --- Partida y días -----------------------------------------------------
 
 func new_game() -> void:
+	# Fase 21 (jurado A13): los avisos de otra partida no se releen en esta.
+	recent_notices.clear()
 	money = balance.starting_money
 	day = 1
 	reputation = balance.starting_reputation

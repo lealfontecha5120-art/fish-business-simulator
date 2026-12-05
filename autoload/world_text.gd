@@ -37,6 +37,8 @@ func _process(_delta: float) -> void:
 		if label == null or not label.is_visible_in_tree():
 			continue
 		label.pixel_size = float(label.get_meta(META_BASE)) * grow(label, to_cam, focal, ui)
+	if _hidden.is_empty():
+		_declutter(cam)
 
 
 ## Cuánto se agranda un texto: lo que le falte para MIN_PX × ui (al menos ui), con su tope.
@@ -54,7 +56,9 @@ static func grow(label: Label3D, to_cam: Transform3D, focal: float, ui: float) -
 func _hide_behind_menus() -> void:
 	var site := get_tree().get_first_node_in_group(&"day_site") as DaySite
 	var menu_open := site != null and site.is_any_menu_open()
-	if menu_open and _hidden.is_empty():
+	# Con el menú abierto se revisa cada medio segundo: los letreros que aparecen después (las líneas de la finca, un
+	# cliente nuevo) también se esconden (jurado de accesibilidad de la Fase 21, A11).
+	if menu_open and (_hidden.is_empty() or Engine.get_process_frames() % 30 == 0):
 		for node in site.find_children("*", "Label3D", true, false):
 			var label := node as Label3D
 			if label.transparency < 1.0:
@@ -65,3 +69,77 @@ func _hide_behind_menus() -> void:
 			if is_instance_valid(label):
 				label.transparency = 0.0
 		_hidden.clear()
+
+
+## Fase 21, segunda vuelta (jurado: A1, A4, A7; J1, J2; P-41, P-74): los textos del mundo no se encima. Cada cuadro,
+## el que importa más (los globos de los clientes, después lo escrito de cerca, después las indicaciones) y, entre
+## iguales, el más cercano, se ve entero; el que queda debajo de otro, debajo del aviso de arriba o cortado por el borde
+## de la pantalla se atenúa (FADED) hasta que quede espacio.
+const FADED := 0.8
+## Lo que dice un cliente (su pedido, su oferta) gana; después lo escrito de cerca (el pedido en la tabla, la pizarra);
+## al final los nombres de los objetos ("Caneca de basura") y las indicaciones.
+static func rank(label: Label3D) -> int:
+	var node: Node = label.get_parent()
+	for i in 3:
+		if node == null:
+			break
+		if node is Customer:
+			return 0
+		node = node.get_parent()
+	return 1 if str(label.get_meta(ArtText.META_SIZE)) == "near" else 2
+var _faded: Array[Label3D] = []
+
+
+func _declutter(cam: Camera3D) -> void:
+	var view := get_viewport().get_visible_rect()
+	var focal := view.size.y / (2.0 * tan(deg_to_rad(cam.fov) * 0.5))
+	var to_cam := cam.global_transform.affine_inverse()
+	var taken: Array[Rect2] = []
+	var site := get_tree().get_first_node_in_group(&"day_site")
+	var hud: Node = site.get("hud") if site else null
+	if hud and hud.get("_toast_card") and (hud._toast_card as Control).is_visible_in_tree():
+		taken.append((hud._toast_card as Control).get_global_rect())
+	var items: Array = []
+	for node in get_tree().get_nodes_in_group(GROUP):
+		var label := node as Label3D
+		if label == null or not label.is_visible_in_tree() or label.text.strip_edges() == "":
+			continue
+		var depth := -(to_cam * label.global_position).z
+		if depth < 0.1:
+			continue
+		var r := screen_rect(label, cam, focal, depth)
+		items.append([rank(label), depth, label, r])
+	items.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	var faded: Array[Label3D] = []
+	for item in items:
+		var r: Rect2 = item[3]
+		var label: Label3D = item[2]
+		if not view.encloses(r) or taken.any(func(o: Rect2) -> bool: return overlaps(o, r)):
+			faded.append(label)
+			label.transparency = FADED
+		else:
+			taken.append(r)
+			if label.transparency > 0.0 and label.transparency < 1.0:
+				label.transparency = 0.0
+	for label in _faded:
+		if is_instance_valid(label) and not faded.has(label) and label.transparency < 1.0:
+			label.transparency = 0.0
+	_faded = faded
+
+
+## El rectángulo que ocupa un texto en la pantalla (en las coordenadas de la interfaz).
+## Se mide con la letra (la caja de Godot de un texto que mira a la cámara es un cubo más grande que el texto).
+static func screen_rect(label: Label3D, cam: Camera3D, focal: float, depth: float) -> Rect2:
+	var font := label.font if label.font else ThemeDB.fallback_font
+	var wrap := label.width if label.autowrap_mode != TextServer.AUTOWRAP_OFF else -1.0
+	var text_size := font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_CENTER, wrap, label.font_size)
+	var world := text_size * label.pixel_size * label.global_basis.get_scale().x
+	var center := cam.unproject_position(label.global_position)
+	var half := world * focal / depth * 0.5
+	return Rect2(center - half, half * 2.0)
+
+
+## Se encima si se cruzan en más de una quinta parte del más chico.
+static func overlaps(a: Rect2, b: Rect2) -> bool:
+	var i := a.intersection(b)
+	return i.get_area() > 0.2 * minf(a.get_area(), b.get_area())

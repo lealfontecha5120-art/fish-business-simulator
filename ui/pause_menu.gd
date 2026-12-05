@@ -59,6 +59,7 @@ func _ready() -> void:
 		var b := Button.new()
 		b.text = pair[0]
 		b.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
+		b.custom_minimum_size = Vector2(170, 48)
 		b.pressed.connect(_tool_action.bind(str(pair[1])))
 		tools.add_child(b)
 	column.add_child(tools)

@@ -87,6 +87,10 @@ func _ready() -> void:
 			var kind := str(label.get_meta(ArtText.META_SIZE))
 			var text := label.text.replace("\n", " / ").substr(0, 40)
 			_lines.append("| %s | %s | %.1f | %.1f%s |" % [text, kind, dist, px, " ⚠" if px < MIN_PX - 0.05 else ""])
+			if OS.has_environment("medir_rects"):
+				var focal_l := size.y / (2.0 * tan(deg_to_rad(cam.fov) * 0.5))
+				var depth := -(cam.global_transform.affine_inverse() * label.global_position).z
+				print("RECT %s | %s | t=%.2f | %s | inGroup=%s" % [view[0], text, label.transparency, WorldText.screen_rect(label, cam, focal_l, depth), label.is_in_group(WorldText.GROUP)])
 			if not worst.has(kind) or px < float(worst[kind][0]) - 0.0001:
 				worst[kind] = [px, text, view[0]]
 	_lines.insert(3, "")
