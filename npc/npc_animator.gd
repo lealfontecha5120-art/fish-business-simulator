@@ -97,11 +97,11 @@ var _blink_time := -1.0
 var _blink_shown := 0.0
 ## true si este cuadro la persona está a menos de BLINK_DISTANCE de la cámara.
 var _face_near := false
-## Fase 27 (jurado, ronda 1): de lejos la cara es chica y el gesto se perdía. Desde FACE_BOOST_FROM metros la
-## expresión se exagera un poco, hasta FACE_BOOST más a FACE_BOOST_TO metros (las formas aguantan pesos de más).
-const FACE_BOOST := 1.35
-const FACE_BOOST_FROM := 3.0
-const FACE_BOOST_TO := 7.0
+## Fase 27 (jurado, rondas 1 y 2): de lejos la cara es chica y el gesto se perdía. Desde FACE_BOOST_FROM metros la
+## expresión se exagera, hasta FACE_BOOST veces a FACE_BOOST_TO metros (las formas aguantan pesos de más).
+const FACE_BOOST := 1.6
+const FACE_BOOST_FROM := 2.5
+const FACE_BOOST_TO := 6.0
 var _face_boost := 1.0
 
 ## Dónde quedan las manos en la pose de reposo (en el espacio del modelo, como en NpcVisuals).
@@ -318,11 +318,17 @@ func _mood_pose(walking: bool) -> void:
 				elif _mood == &"grumble" and _mood_time < 2.2:
 					_plus("Head", Vector3(-0.1, sin(_mood_time * 10.0) * 0.25, 0))
 			if _mood == &"happy":
-				_plus("Head", Vector3(0.08, 0, 0))
-				if not walking and _mood_time >= 2.0:
-					# Quieta y contenta (Fase 27): la cabeza ladeada que se mece y un pequeño rebote.
-					_plus("Head", Vector3(0, 0, 0.14 * sin(_time * 1.6)))
-					_plus("Chest", Vector3(0.04 + 0.03 * absf(sin(_time * 3.2)), 0, 0))
+				if walking or _mood_time < 2.0:
+					_plus("Head", Vector3(0.08, 0, 0))
+				else:
+					# Quieta y contenta (Fase 27): la cabeza ladeada que se mece, un pequeño rebote y los brazos sueltos
+					# que se balancean.
+					var sway := sin(_time * 3.2)
+					_plus("Head", Vector3(0.02, 0, 0.16 * sin(_time * 1.6)))
+					_plus("Chest", Vector3(0.03 + 0.03 * absf(sway), 0, 0.04 * sway))
+					if not _hand_busy(false) and _free_hand_for_wave() == "L":
+						_put("ArmL", Vector3(0.12 * sway, 0, -0.2))
+						_put("ForearmL", Vector3(0.35, 0, 0))
 		&"angry":
 			# Se va brava: un manotazo al aire con la mano derecha y niega con la cabeza (se ve
 			# también de espaldas).
@@ -333,11 +339,14 @@ func _mood_pose(walking: bool) -> void:
 			if _mood_time < 1.8:
 				_plus("Head", Vector3(-0.1, sin(_mood_time * 12.0) * 0.3, 0))
 			elif not walking:
-				# Quieta y brava (Fase 27): las manos en la cintura, los codos afuera.
-				_put("ArmL", Vector3(-0.15, 0, -0.62))
-				_put("ArmR", Vector3(-0.15, 0, 0.62))
-				_put("ForearmL", Vector3(0.35, 0, 1.45))
-				_put("ForearmR", Vector3(0.35, 0, -1.45))
+				# Quieta y brava (Fase 27): las manos libres en la cintura, los codos afuera (la mano que lleva algo, no:
+				# la carpeta de la organizadora se metía en la vecina).
+				if not _hand_busy(false):
+					_put("ArmL", Vector3(-0.15, 0, -0.62))
+					_put("ForearmL", Vector3(0.35, 0, 1.45))
+				if not _hand_busy(true):
+					_put("ArmR", Vector3(-0.15, 0, 0.62))
+					_put("ForearmR", Vector3(0.35, 0, -1.45))
 			_plus("Chest", Vector3(-0.06, 0, 0))
 		&"work_knife":
 			# Ayudante cortando en la tabla con su cuchillo: la mano derecha sube y baja.
@@ -374,10 +383,17 @@ func _mood_pose(walking: bool) -> void:
 			_plus("Head", Vector3(-0.3, 0, 0))
 		&"sad":
 			# Pasa de largo decepcionada (no había lo que buscaba): cabeza gacha y hombros caídos.
-			_plus("Head", Vector3(-0.15, 0, 0))
-			_plus("Chest", Vector3(-0.1, 0, 0))
-			_plus("ArmL", Vector3(0.06, 0, 0.03))
-			_plus("ArmR", Vector3(0.06, 0, -0.03))
+			# Quieta, las manos juntas por delante (si están libres).
+			_plus("Head", Vector3(-0.08, 0, 0))
+			_plus("Chest", Vector3(-0.17, 0, 0))
+			if not walking and not _hand_busy(false) and not _hand_busy(true):
+				_put("ArmL", Vector3(0.3, 0, 0.06))
+				_put("ArmR", Vector3(0.3, 0, -0.06))
+				_put("ForearmL", Vector3(0.75, -0.65, 0))
+				_put("ForearmR", Vector3(0.75, 0.65, 0))
+			else:
+				_plus("ArmL", Vector3(0.06, 0, 0.03))
+				_plus("ArmR", Vector3(0.06, 0, -0.03))
 		&"run":
 			# Ladrón huyendo: inclinado hacia adelante.
 			_plus("Chest", Vector3(-0.25, 0, 0))

@@ -68,9 +68,9 @@ func _portraits() -> void:
 	studio.add_child(floor_mi)
 	var cam := Camera3D.new()
 	studio.add_child(cam)
-	cam.position = Vector3(0, 1.5, 2.25)
-	cam.look_at(Vector3(0, 1.46, 0))
-	cam.fov = 37
+	cam.position = Vector3(0, 1.5, 2.45)
+	cam.look_at(Vector3(0, 1.45, 0))
+	cam.fov = 40
 	cam.current = true
 	for m in MOODS:
 		# Las mismas cinco personas, armadas de nuevo para cada expresión (así no les queda en la mano lo de la

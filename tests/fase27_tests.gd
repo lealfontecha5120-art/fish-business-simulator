@@ -150,7 +150,7 @@ func _test_moods_have_expressions() -> void:
 	check(impatient[1] > 0.4 and impatient[6] > 0.9, "impaciente: el ceño, una ceja arriba, la boca torcida y la mirada a un lado")
 	check(sad[4] > 0.9, "triste: cejas arriba por dentro y la boca hacia abajo")
 	check(calm[0] > 0.1 and calm[1] == 0.0 and calm[4] == 0.0, "tranquila: una sonrisa leve")
-	check(NpcAnimator.face_boost(2.0) == 1.0 and NpcAnimator.face_boost(5.0) > 1.1 and NpcAnimator.face_boost(30.0) <= 1.4,
+	check(NpcAnimator.face_boost(2.0) == 1.0 and NpcAnimator.face_boost(5.0) > 1.1 and NpcAnimator.face_boost(30.0) <= 1.6,
 		"de lejos el gesto se exagera un poco (a 2 m no; a 5 m, %.2f)" % NpcAnimator.face_boost(5.0))
 	var talking: Array[float] = []
 	for t in [0.0, 0.05, 0.1, 0.15, 0.2]:
