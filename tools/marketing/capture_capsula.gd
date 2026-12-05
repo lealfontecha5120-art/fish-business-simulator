@@ -21,7 +21,8 @@ const SETTLE := 150
 ## Ventas que suben un poco antes de la foto: (cuadros antes de la foto, dónde (-1: sobre la carretilla; un número:
 ## sobre ese cliente de la fila; un punto: ahí), dinero, altura). Más bajas que en el juego para que entren en el
 ## encuadre.
-const POPUPS := [[4, Vector3(1.75, 0.0, 6.25), 12.40, 1.82], [2, -1, 8.75, 1.5], [3, 2, 21.30, 1.95]]
+## (Sin la de $21,30 sobre la fila: en la cápsula principal quedaba a medias detrás del logo, jurado de la Fase 20.)
+const POPUPS := [[4, Vector3(1.75, 0.0, 6.25), 12.40, 1.82], [2, -1, 8.75, 1.5]]
 
 var _shot := {}
 var _file := ""
@@ -106,6 +107,11 @@ func _process(_delta: float) -> void:
 				if popup:
 					popup.font_size = roundi(popup.font_size * 1.5)
 					popup.outline_size = roundi(popup.outline_size * 1.5)
+		# El vendedor atiende al primero de la fila (de frente a la cámara parecía posar).
+		if _count == SETTLE - 6 and not _queue.is_empty() and is_instance_valid(_queue[0]):
+			var player: Node3D = _site.get("player")
+			var to: Vector3 = _queue[0].global_position - player.global_position
+			player.rotation = Vector3(0, atan2(-to.x, -to.z), 0)
 	if _count == SETTLE + 1:
 		get_viewport().get_texture().get_image().save_png(_file)
 		print("Cápsula: ", _file)
