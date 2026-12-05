@@ -9,6 +9,9 @@ var _grid: GridContainer
 var _help: Label
 var _price_labels := {}
 var _margin_labels := {}
+## Fase 22 (P-27): cada precio dice con palabras si es justo, algo caro o muy caro (antes solo con el color: con la
+## opción para daltonismo, el amarillo y el naranja casi no se distinguían).
+var _verdict_labels := {}
 
 
 func _init() -> void:
@@ -21,8 +24,11 @@ func _build(column: VBoxContainer) -> void:
 	_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_help.modulate = UIStyle.COLOR_HIGHLIGHT
 	column.add_child(_help)
+	var levels := UIStyle.make_title("PRICES_LEVELS", UIStyle.SIZE_DETAIL)
+	levels.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(levels)
 	_grid = GridContainer.new()
-	_grid.columns = 7
+	_grid.columns = 8
 	_grid.add_theme_constant_override("h_separation", 18)
 	_grid.add_theme_constant_override("v_separation", 8)
 	column.add_child(_grid)
@@ -41,15 +47,16 @@ func refresh() -> void:
 		child.queue_free()
 	_price_labels.clear()
 	_margin_labels.clear()
-	for header in ["WHOLESALE_SPECIES", "PRICES_COST", "PRICES_REFERENCE", "", "PRICES_YOURS", "", "PRICES_MARGIN"]:
+	_verdict_labels.clear()
+	for header in ["WHOLESALE_SPECIES", "PRICES_COST", "PRICES_REFERENCE", "", "PRICES_YOURS", "", "PRICES_VERDICT", "PRICES_MARGIN"]:
 		var h := make_label(header)
 		h.modulate = UIStyle.COLOR_HIGHLIGHT
 		_grid.add_child(h)
 	_first_focus = null
 	for s in GameState.get_zone_species():
-		_grid.add_child(make_label(s.name_key, 170))
-		_grid.add_child(make_label("%s/kg" % GameState.format_money(GameState.get_wholesale_price(s.id)), 130, false))
-		_grid.add_child(make_label("%s/kg" % GameState.format_money(GameState.get_reference_price(s.id)), 130, false))
+		_grid.add_child(make_label(s.name_key, 160))
+		_grid.add_child(make_label("%s/kg" % GameState.format_money(GameState.get_wholesale_price(s.id)), 120, false))
+		_grid.add_child(make_label("%s/kg" % GameState.format_money(GameState.get_reference_price(s.id)), 120, false))
 		var minus := make_small_button("−")
 		minus.custom_minimum_size.x = 56
 		minus.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
@@ -64,7 +71,10 @@ func refresh() -> void:
 		plus.auto_translate_mode = AUTO_TRANSLATE_MODE_DISABLED
 		plus.pressed.connect(_change.bind(s.id, STEP))
 		_grid.add_child(plus)
-		var margin := make_label("", 150, false)
+		var verdict := make_label("", 120)
+		_grid.add_child(verdict)
+		_verdict_labels[s.id] = verdict
+		var margin := make_label("", 130, false)
 		_grid.add_child(margin)
 		_margin_labels[s.id] = margin
 		if _first_focus == null:
@@ -85,12 +95,18 @@ func _update_row(species_id: String) -> void:
 	price_label.text = GameState.format_money(price)
 	# Verde: precio justo. Amarillo: algo caro. Rojo: muchos clientes no lo pagarán (con colores para
 	# daltonismo, azul y naranja en vez de verde y rojo).
-	if price <= reference:
-		price_label.modulate = UIStyle.good(Color(0.6, 1.0, 0.6))
-	elif price <= reference * 1.15:
-		price_label.modulate = Color(1.0, 0.9, 0.5)
-	else:
-		price_label.modulate = UIStyle.bad(Color(1.0, 0.5, 0.45))
+	var level := price_level(price, reference)
+	price_label.modulate = [UIStyle.good(Color(0.6, 1.0, 0.6)), Color(1.0, 0.9, 0.5), UIStyle.bad(Color(1.0, 0.5, 0.45))][level]
+	var verdict: Label = _verdict_labels[species_id]
+	verdict.text = ["PRICE_LEVEL_FAIR", "PRICE_LEVEL_BIT_HIGH", "PRICE_LEVEL_TOO_HIGH"][level]
+	verdict.modulate = price_label.modulate
 	var margin_label: Label = _margin_labels[species_id]
 	margin_label.text = "%s/kg" % GameState.format_money(price - cost)
 	margin_label.modulate = UIStyle.good(Color(0.6, 1.0, 0.6)) if price > cost else UIStyle.bad(Color(1.0, 0.5, 0.45))
+
+
+## 0: justo (hasta el precio de la zona), 1: algo caro (hasta un 15 % más), 2: muy caro.
+static func price_level(price: float, reference: float) -> int:
+	if price <= reference:
+		return 0
+	return 1 if price <= reference * 1.15 else 2

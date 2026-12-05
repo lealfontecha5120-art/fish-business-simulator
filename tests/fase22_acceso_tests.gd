@@ -18,6 +18,7 @@ func _run() -> void:
 	print("== Pruebas de la Fase 22 (accesibilidad) ==")
 	await _test_subtitles_offered()
 	await _test_subtitles_say_what()
+	await _test_price_words()
 
 
 ## P-60: la primera vez que se va a jugar, el juego ofrece los subtítulos (B o Esc es "No"); la respuesta queda en
@@ -126,4 +127,49 @@ func _test_subtitles_say_what() -> void:
 	Settings.set_value("subtitle_size", old_size)
 	Settings.set_value("subtitles", old_subs)
 	hud.queue_free()
+	await get_tree().process_frame
+
+
+## P-27: la pizarra dice con palabras si cada precio es justo, algo caro (hasta un 15 % más) o muy caro, y cabe en
+## la Steam Deck con el texto al 120 % en los dos idiomas.
+func _test_price_words() -> void:
+	print("-- Fase 22: la pizarra dice el precio con palabras")
+	check(PriceMenu.price_level(10.0, 10.0) == 0 and PriceMenu.price_level(11.5, 10.0) == 1 and PriceMenu.price_level(11.6, 10.0) == 2,
+		"justo hasta el precio de la zona, algo caro hasta un 15 % más, muy caro después")
+	GameState.new_game()
+	var menu := PriceMenu.new()
+	add_child(menu)
+	menu.open()
+	await get_tree().process_frame
+	var species: FishSpecies = GameState.get_zone_species()[0]
+	var reference := GameState.get_reference_price(species.id)
+	var words: Array[String] = []
+	for factor in [1.0, 1.1, 2.0]:
+		GameState.set_sell_price(species.id, reference * factor)
+		menu._update_row(species.id)
+		words.append((menu._verdict_labels[species.id] as Label).text)
+	check(words == ["PRICE_LEVEL_FAIR", "PRICE_LEVEL_BIT_HIGH", "PRICE_LEVEL_TOO_HIGH"], "cada fila dice su palabra (%s)" % [words])
+	GameState.set_sell_price(species.id, reference)
+	var root := get_tree().root
+	var old_size := root.size
+	var old_scale := root.content_scale_factor
+	root.size = Vector2i(1280, 800)
+	var cut: Array[String] = []
+	for lang in ["es", "en"]:
+		Settings.set_value("language", lang)
+		root.content_scale_factor = 1.2
+		menu.refresh()
+		for i in 3:
+			await get_tree().process_frame
+		var visible := root.get_visible_rect().grow(1.0)
+		for c in menu.find_children("*", "Control", true, false):
+			var ctrl := c as Control
+			if ctrl.is_visible_in_tree() and (ctrl is Label or ctrl is Button) and not visible.encloses(ctrl.get_global_rect()):
+				cut.append("%s %s" % [lang, tr((ctrl as Label).text) if ctrl is Label else ctrl.name])
+	Settings.set_value("language", "es")
+	root.size = old_size
+	root.content_scale_factor = old_scale
+	check(cut.is_empty(), "la pizarra con la columna nueva cabe en la Steam Deck en español e inglés %s" % [cut.slice(0, 6)])
+	menu.close()
+	menu.queue_free()
 	await get_tree().process_frame

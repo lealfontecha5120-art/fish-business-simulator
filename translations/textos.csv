@@ -190,6 +190,11 @@ PRICES_REFERENCE,Precio del barrio,Neighborhood price
 PRICES_YOURS,Su precio,Your price
 PRICES_MARGIN,Ganancia,Profit
 PRICES_BOARD_TITLE,PRECIOS POR KILO,PRICES PER KILO
+PRICES_LEVELS,"Justo: hasta el precio del barrio. Algo caro: hasta un 15 % más. Muy caro: más que eso, y muchos clientes no lo pagan.","Fair: up to the neighborhood price. A bit pricey: up to 15% more. Too pricey: more than that, and many customers won't pay it."
+PRICES_VERDICT,Para el cliente,For customers
+PRICE_LEVEL_FAIR,Justo,Fair
+PRICE_LEVEL_BIT_HIGH,Algo caro,A bit pricey
+PRICE_LEVEL_TOO_HIGH,Muy caro,Too pricey
 SUMMARY_TITLE,Fin del día %d (%s) · %s,End of day %d (%s) · %s
 SUMMARY_SALES,Ventas: %s,Sales: %s
 SUMMARY_TIPS,Propinas: %s,Tips: %s
