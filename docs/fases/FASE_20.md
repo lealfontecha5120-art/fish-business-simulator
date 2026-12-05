@@ -104,5 +104,35 @@ permitida); las fechas salen de una búsqueda en la web que cita esa página y d
 - **La Prueba de rendimiento en la demo (P-51)**: no recorre la finca.
 - Pruebas: batería nueva `fase20` (1.598 OK, 0 fallos, con las de base).
 
+### Paso 2: el arte del segundo acto (P-03, D-342)
+Lo hizo un agente en la rama `fase-20-arte`, unida a `fase-20` después de revisar sus capturas. Todo hecho en código
+(sin descargas): montañas con crestas y nieve, la aurora en dos o tres cortinas que se mueven (más lento con "menos
+movimiento"), la exportadora llena (estanterías, contenedores, oficina de vidrio, montacargas, lámparas, gente y un
+letrero grande), el muelle con tablas, bitas, defensas, redes y una grúa de verdad, barcos con casco y cabina, el barco
+de carga con puente y contenedores, y cada línea con su color y su número pintado en el piso (se lee desde arriba).
+
+| Vista (`medir_finca`, 1280×720) | Llamadas de dibujo antes | Después |
+|---|---|---|
+| Galpón | 236 | 238 |
+| Nave | 169 | 173 |
+| Planta | 388 | 385 |
+| Complejo | 251 | 250 |
+| Patio | 389 | 388 |
+| Del patio al galpón | 403 | 404 |
+| Desde afuera | 391 | 390 |
+| Muelle | 84 | 84 |
+| Exportadora | 83 | 97 |
+| Desde arriba | 359 | 358 |
+
+Todas las pruebas, con el arte unido: 4.076 OK, 0 fallos.
+
+### Paso 7 (primera parte): el paquete de Steam
+- `tools/medir_mi_pc.bat` (P-31): un doble clic abre el juego con la Prueba de rendimiento, el juego se cierra solo al
+  terminar (`--salir-al-terminar`, probado en el servidor: guarda el informe y sale con código 0) y el resultado queda en
+  `resultado_rendimiento.txt`, al lado. El `.bat` no se pudo probar en Windows.
+- `marketing/paquete_steam/`: la guía paso a paso, SteamPipe (`subir_a_steam.bat` con SteamCMD de Valve; D-343: sin
+  GodotSteam, los logros de Steam quedan en un anexo opcional), las respuestas del Next Fest y los borradores (anuncio,
+  10 publicaciones, correos a creadores en español e inglés).
+
 ## Pendiente
 - Todo (la fase recién empieza).
