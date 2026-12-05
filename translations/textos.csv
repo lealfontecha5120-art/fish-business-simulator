@@ -1123,6 +1123,9 @@ DEMO_END_WISHLIST,"¿Le gustó? Agregue Fish Business Simulator a su lista de de
 DEMO_END_STORE,Agregar a la lista de deseados,Wishlist on Steam
 DEMO_END_BACK,Volver al menú principal,Back to main menu
 DEMO_END_SAVE_FAILED,No se pudo guardar el último día (¿disco lleno o archivo bloqueado?). En el juego completo la partida sigue desde la última vez que se guardó.,The last day could not be saved (disk full or file locked?). In the full game your save continues from the last time it was saved.
+PAUSE_PHOTO,Modo foto,Photo mode
+PAUSE_BUG_REPORT,Guardar un reporte,Save a report
+PAUSE_FPS,Ver los FPS,Show FPS
 MENU_MODERATOR,Modo moderador,Moderator mode
 MOD_TITLE,Modo moderador,Moderator mode
 MOD_INTRO,"Para recorrer el juego: dinero infinito, cualquier día y lugar, y todo abierto. Nada se guarda (sus partidas quedan intactas) y no cuenta para los logros.","To explore the game: infinite money, any day and place, and everything open. Nothing is saved (your games stay untouched) and nothing counts for achievements."

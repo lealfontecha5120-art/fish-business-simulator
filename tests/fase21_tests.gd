@@ -26,6 +26,7 @@ func _run() -> void:
 	await _test_options_layers()
 	_test_chosen_not_focus()
 	_test_money_in_property_cards()
+	await _test_pause_tools()
 
 
 ## P-32: cada pieza tiene su ganancia para sonar a −20 LUFS (la medición está en tools/audio/medir_audio.py).
@@ -249,3 +250,20 @@ func _test_money_in_property_cards() -> void:
 	check(menu._body.text.contains(tr("LOCAL_YOUR_MONEY") % GameState.format_money(123.0)), "el letrero dice cuánta plata hay")
 	menu.queue_free()
 	GameState.money = money
+
+
+## P-67: el modo foto, el reporte y los FPS tienen botón en la pausa (se usan con el mando).
+func _test_pause_tools() -> void:
+	print("-- Fase 21: modo foto, reporte y FPS desde la pausa")
+	var pause: CanvasLayer = load("res://ui/pause_menu.tscn").instantiate()
+	add_child(pause)
+	await get_tree().process_frame
+	var row := pause.find_child("ToolsRow", true, false)
+	check(row != null and row.get_child_count() == 3, "la pausa tiene la fila de modo foto, reporte y FPS")
+	var fps_was: bool = Settings.get_value("show_fps")
+	pause._tool_action("toggle_fps")
+	await get_tree().process_frame
+	check(not pause.visible, "al tocar uno, la pausa se cierra")
+	Settings.set_value("show_fps", fps_was)
+	get_tree().paused = false
+	pause.queue_free()

@@ -49,6 +49,19 @@ func _ready() -> void:
 		moderator_button.name = "ModeratorButton"
 		moderator_button.pressed.connect(_open_moderator)
 		column.add_child(moderator_button)
+	# Fase 21 (P-67): el modo foto, el reporte de errores y los FPS también con el mando o el ratón (antes solo con
+	# F10, F8 y F3). Una fila de botones chicos, para que la pausa siga cabiendo en 1280×800 con el texto al 120 %.
+	var tools := HBoxContainer.new()
+	tools.name = "ToolsRow"
+	tools.alignment = BoxContainer.ALIGNMENT_CENTER
+	tools.add_theme_constant_override("separation", 10)
+	for pair in [["PAUSE_PHOTO", "photo_mode"], ["PAUSE_BUG_REPORT", "bug_report"], ["PAUSE_FPS", "toggle_fps"]]:
+		var b := Button.new()
+		b.text = pair[0]
+		b.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
+		b.pressed.connect(_tool_action.bind(str(pair[1])))
+		tools.add_child(b)
+	column.add_child(tools)
 	var main_menu_button := UIStyle.make_button("MENU_MAIN_MENU_LOSE_DAY")
 	main_menu_button.custom_minimum_size.x = 520
 	main_menu_button.pressed.connect(_go_to_main_menu)
@@ -122,6 +135,15 @@ func open() -> void:
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	UIStyle.focus_later(_resume_button)
+
+
+## Cierra la pausa y hace lo mismo que la tecla (el HUD y el registro de la sesión lo escuchan).
+func _tool_action(action: String) -> void:
+	resume()
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	Input.parse_input_event(event)
 
 
 func resume() -> void:
