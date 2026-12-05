@@ -24,6 +24,7 @@ func _run() -> void:
 	_test_recent_notices()
 	_test_contrast()
 	await _test_options_layers()
+	_test_chosen_not_focus()
 
 
 ## P-32: cada pieza tiene su ganancia para sonar a −20 LUFS (la medición está en tools/audio/medir_audio.py).
@@ -221,3 +222,15 @@ func _test_options_layers() -> void:
 	check(not menu._panel.visible, "lo mismo con Teclas")
 	menu._controls.visible = false
 	menu.queue_free()
+
+
+## P-42: lo elegido en el resumen no lleva el borde dorado del foco.
+func _test_chosen_not_focus() -> void:
+	print("-- Fase 21: lo elegido no se confunde con el foco")
+	var b := Button.new()
+	DaySummary._mark_chosen(b)
+	var box := b.get_theme_stylebox("disabled") as StyleBoxFlat
+	check(box.border_color != UIStyle.COLOR_HIGHLIGHT and box.border_width_top == 0 and box.border_width_bottom > 0,
+		"lo elegido lleva una raya clara abajo, no el borde dorado del foco")
+	check(UIStyle.contrast(UIStyle.COLOR_TEXT, box.bg_color) >= 4.5, "y su texto se lee (%.1f a 1)" % UIStyle.contrast(UIStyle.COLOR_TEXT, box.bg_color))
+	b.free()

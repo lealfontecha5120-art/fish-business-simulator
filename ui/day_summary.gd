@@ -782,12 +782,13 @@ func _choice_button(choice: String, key: String) -> Button:
 
 
 ## El botón de lo elegido no se aprieta, pero no debe verse apagado (G6: era gris sobre gris, contraste de 4,1
-## a 1): letra clara y borde dorado, como lo que está seleccionado en el resto de los menús.
+## a 1): letra clara sobre el turquesa oscuro, con una raya clara abajo. Fase 21 (P-42): sin el borde dorado, que es
+## el del foco: con el mando no se sabía si el borde marcaba lo elegido o dónde estaba el foco.
 static func _mark_chosen(button: Button) -> void:
 	var box := StyleBoxFlat.new()
 	box.bg_color = UIStyle.COLOR_ACCENT_DARK
-	box.border_color = UIStyle.COLOR_HIGHLIGHT
-	box.set_border_width_all(3)
+	box.border_color = UIStyle.COLOR_TEXT
+	box.border_width_bottom = 4
 	box.set_corner_radius_all(8)
 	box.set_content_margin_all(8)
 	button.add_theme_stylebox_override("disabled", box)
