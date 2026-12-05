@@ -180,6 +180,12 @@ func _make_ghost() -> void:
 const FIT_LABEL_HEIGHT := 2.3
 
 
+## Fase 22 (P-79): el mueble que espera la segunda pulsada para comprarse aunque deje poca plata, y hasta cuándo.
+const LOW_MONEY_CONFIRM_MSEC := 6000
+var _low_money_confirm := ""
+var _low_money_until := 0
+
+
 ## Ubica la vista previa ajustada a la rejilla y revisa si cabe.
 func set_ghost_center(world_xz: Vector2) -> void:
 	if selected == null:
@@ -239,6 +245,16 @@ func place() -> bool:
 		_save()
 		Audio.play("place", -4.0)
 		return true
+	# Fase 22 (P-79): si la compra deja menos de lo de un día de pescado, se pide colocar otra vez para confirmar
+	# (antes solo se avisaba después de comprar, y la novata simulada amoblaba hasta quedar sin plata para pescado).
+	var need := GameState.fish_day_reserve()
+	var left := GameState.money - selected.price
+	if left >= 0.0 and left < need and not (_low_money_confirm == selected.id and Time.get_ticks_msec() < _low_money_until):
+		_low_money_confirm = selected.id
+		_low_money_until = Time.get_ticks_msec() + LOW_MONEY_CONFIRM_MSEC
+		_say(tr("BUILD_LOW_FISH_CONFIRM") % [GameState.format_money(left), GameState.format_money(need)])
+		return false
+	_low_money_confirm = ""
 	if not GameState.spend(selected.price, "furniture"):
 		_say(tr("NOT_ENOUGH_MONEY"))
 		return false

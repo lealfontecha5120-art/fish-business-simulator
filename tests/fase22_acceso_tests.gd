@@ -31,6 +31,7 @@ func _run() -> void:
 	await _test_gold_mark()
 	await _test_finca_card()
 	_test_rep_reasons()
+	await _test_low_money_confirm()
 
 
 ## P-60: la primera vez que se va a jugar, el juego ofrece los subtítulos (B o Esc es "No"); la respuesta queda en
@@ -407,3 +408,43 @@ func _test_rep_reasons() -> void:
 	check(DaySummary.reputation_reason(s) == tr("SUMMARY_REP_WHY_REVIEW"), "la mala reseña de la influenciadora se nombra como la causa")
 	s = {"reputation_start": 4.0, "reputation": 3.0, "lost": 10, "inspection_rep": -b.rep_inspection_fail}
 	check(DaySummary.reputation_reason(s).begins_with(tr("SUMMARY_REP_WHY_LOST").left(20)), "si lo que más bajó fueron los clientes cansados, se dice eso")
+
+
+## P-79: en el modo construir, un mueble que deja menos de lo de un día de pescado pide colocar otra vez.
+func _test_low_money_confirm() -> void:
+	print("-- Fase 22: el modo construir cuida la plata del pescado")
+	GameState.new_game()
+	var p := GameState.get_property("local_esperanza")
+	p["owned"] = true
+	p["completed"] = true
+	GameState.activity = "local_esperanza"
+	GameState.activity_mode = "renovate"
+	var site: Node = load(GameState.get_location_scene_path()).instantiate()
+	site.set("change_scene_on_zone_change", false)
+	site.set("autosave", false)
+	add_child(site)
+	for i in 3:
+		await get_tree().process_frame
+	var build: BuildMode = site.build_mode
+	var fridge := GameState.get_furniture("fridge")
+	GameState.money = fridge.price + GameState.fish_day_reserve() * 0.5
+	build.enter()
+	build.select_item(fridge)
+	build.set_ghost_center(Vector2(4.0, -2.0))
+	var expected_left := GameState.format_money(GameState.money - fridge.price)
+	var first := build.place()
+	var money_after_first := GameState.money
+	var first_message := build.message
+	var second := build.place()
+	check(not first and is_equal_approx(money_after_first, fridge.price + GameState.fish_day_reserve() * 0.5) and first_message.contains(expected_left),
+		"la primera vez avisa cuánto quedaría y no compra (%s)" % first_message)
+	check(second and GameState.money < fridge.price, "colocando otra vez, se compra igual")
+	GameState.money = 5000.0
+	build.select_item(fridge)
+	build.set_ghost_center(Vector2(4.0, 0.5))
+	check(build.place(), "con plata de sobra, se compra a la primera")
+	build.cancel()
+	get_tree().paused = false
+	site.queue_free()
+	await get_tree().process_frame
+	GameState.new_game()

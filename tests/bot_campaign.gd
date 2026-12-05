@@ -653,7 +653,8 @@ func _furnish(local_id: String, items: Array) -> void:
 		if placed.any(func(e: Dictionary) -> bool: return e.get("id") == item.id):
 			continue
 		var f := GameState.get_furniture(item.id)
-		if f and GameState.money - f.price >= _reserve() and GameState.spend(f.price, "furniture"):
+		# Fase 22 (P-79): como una persona que lee el aviso del modo construir, guarda al menos lo de un día de pescado.
+		if f and GameState.money - f.price >= maxf(_reserve(), GameState.fish_day_reserve()) and GameState.spend(f.price, "furniture"):
 			placed.append(item.duplicate())
 			if not _seen.has("mueble " + f.id):
 				_seen["mueble " + f.id] = true

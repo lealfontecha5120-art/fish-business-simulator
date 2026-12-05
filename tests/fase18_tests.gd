@@ -153,10 +153,21 @@ func _test_rescue_loan() -> void:
 	GameState.new_game()
 	GameState.zone_id = "barrio"
 	GameState.money = 0.0
-	GameState.cart_state["fish"] = [{"species": "mojarra", "weight": 0.5, "freshness": 95.0, "steps": []}]
-	check(GameState.sellable_fish_count() == 1, "un pescado fresco se puede vender")
+	# Fase 22 (P-79, D-391): con tres pescados para vender no hace falta; con uno solo y sin plata, sí.
+	var three := []
+	for i in 3:
+		three.append({"species": "mojarra", "weight": 0.5, "freshness": 95.0, "steps": []})
+	GameState.cart_state["fish"] = three
+	check(GameState.sellable_fish_count() == 3, "tres pescados frescos se pueden vender")
 	GameState.advance_day("barrio")
-	check(is_equal_approx(GameState.money, 0.0), "con pescado para vender no hace falta el préstamo")
+	check(is_equal_approx(GameState.money, 0.0), "con pescado para vender (tres) no hace falta el préstamo")
+	GameState.day_running = false
+	GameState.new_game()
+	GameState.zone_id = "barrio"
+	GameState.money = 0.0
+	GameState.cart_state["fish"] = [{"species": "mojarra", "weight": 0.5, "freshness": 95.0, "steps": []}]
+	GameState.advance_day("barrio")
+	check(GameState.money > 0.0 and GameState.loan_debt > 0.0, "con un solo pescado y sin plata, el vecino presta (Fase 22)")
 	# En la pescadería cuentan las neveras y vitrinas, y los gastos de mañana son los servicios y los sueldos.
 	GameState.new_game()
 	var shop := GameState.get_local("local_esperanza")

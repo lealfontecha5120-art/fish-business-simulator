@@ -1081,6 +1081,7 @@ STAFF_COURIER_IDLE,Domiciliario: esperando pedidos,Delivery rider: waiting for o
 STAFF_COURIER_WAITING,Domiciliario: pedidos por preparar (%d),Delivery rider: orders to prepare (%d)
 STAFF_COURIER_AWAY,Domiciliario: entregando (vuelve en %d min),Delivery rider: out delivering (back in %d min)
 BUILD_LOW_FISH_MONEY,Ojo: le quedan %s y su pedido de pescado de siempre cuesta unos %s (puede deshacer la compra).,Careful: you have %s left and your usual fish order costs about %s (you can undo the purchase).
+BUILD_LOW_FISH_CONFIRM,Le quedarían %s y el pescado de un día cuesta unos %s. Coloque otra vez para comprarlo igual.,"You'd have %s left, and a day's fish costs about %s. Place it again to buy it anyway."
 BUILD_HELP_KEYS,Teclado sin ratón: coma y punto: mueble · Re Pág/Av Pág: categoría · Enter: colocar (o levantar el mueble del centro) · Retroceso: cancelar · R: rotar · X: vender · Z: deshacer · WASD: mover cámara · Q/E: girar · {build_mode}: salir,Keyboard without mouse: comma and period: item · PgUp/PgDn: category · Enter: place (or pick up the item in the center) · Backspace: cancel · R: rotate · X: sell · Z: undo · WASD: move camera · Q/E: turn · {build_mode}: exit
 ACTION_BUILD_PLACE,Colocar mueble sin ratón (modo construir),Place item without mouse (build mode)
 ACTION_BUILD_CANCEL,Cancelar sin ratón (modo construir),Cancel without mouse (build mode)

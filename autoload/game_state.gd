@@ -559,13 +559,15 @@ func _check_rescue_loan() -> void:
 	if is_plant() or activity_mode in ["home", "renovate"]:
 		# En la finca nunca se queda atascado: la banda se trabaja a mano y el pescado llega sin pagarlo antes.
 		return
-	if sellable_fish_count() > 0:
+	# Fase 22 (P-79): también con poco pescado (menos de tres) si la plata no alcanza para tres de los más baratos
+	# (antes solo sin ningún pescado: con dos pescados y $5 se seguía hundiendo).
+	if sellable_fish_count() >= 3:
 		return
 	# Lo que cuesta abrir mañana sin contar los sueldos (el permiso de la zona o los servicios de la pescadería): el
 	# préstamo lo cubre, para que los $20 queden para el pescado (revisión del jurado: en Noruega el permiso es de $20 y
 	# se comía el préstamo entero).
 	var base_costs := get_local(activity).utilities_per_day if activity_mode == "shop" and get_local(activity) else get_zone().daily_cost
-	if money < cheapest_fish_cost() + base_costs:
+	if money < cheapest_fish_cost() * (1.0 if sellable_fish_count() == 0 else 3.0) + base_costs:
 		var amount := balance.rescue_loan + base_costs
 		lend_from_neighbor(amount)
 		_loan_for_fish = true
@@ -590,6 +592,12 @@ func _repay_neighbor(profit: float) -> void:
 	loan_debt = maxf(snappedf(loan_debt - repay, 0.01), 0.0)
 	stats["loan_repaid"] = float(stats.get("loan_repaid", 0.0)) + repay
 	money_changed.emit(money)
+
+
+## Fase 22 (P-79): la plata de un día de pescado: el último pedido al mayorista o, como mínimo, tres pescados de los
+## más baratos.
+func fish_day_reserve() -> float:
+	return maxf(last_order_cost(not is_shop_open()), cheapest_fish_cost() * 3.0)
 
 
 ## Lo que cuesta el pescado más barato del mayorista (el más pesado, con el precio del día más alto).
