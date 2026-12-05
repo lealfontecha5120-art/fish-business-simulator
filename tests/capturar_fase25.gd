@@ -47,6 +47,38 @@ func _ready() -> void:
 	_look(player, Vector3(0, 0.2, 2.6), 0.0, -10.0)
 	await _frames(20)
 	_save("2_fila_de_espaldas")
+	# 3. La pausa con "Cerrar el día ahora".
+	var pause: Node = site.get_node_or_null("PauseMenu")
+	if pause:
+		pause.call("open")
+		await _frames(15)
+		_save("3_pausa_cerrar_dia")
+		pause.call("resume")
+	site.queue_free()
+	await _frames(5)
+	# 4. La finca: mirando la estación que no da abasto (el aviso de la interfaz lo dice).
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.enter_plant_directly()
+	var plant_site: PlantSite = load(GameState.PLANT_SCENE).instantiate()
+	plant_site.change_scene_on_zone_change = false
+	plant_site.autosave = false
+	add_child(plant_site)
+	await _frames(30)
+	var p := GameState.plant
+	for st: Plant.Station in p.lines[0].stations:
+		if not st.machine:
+			st.operator = true
+	var slow := p.slow_station(0)
+	var view: PlantLineView = plant_site.line_views[0]
+	if slow >= 0:
+		var target: Node3D = view.stations[slow]
+		var pl := plant_site.player
+		pl.global_position = target.global_position + target.global_transform.basis.z * 1.6
+		pl.look_at(Vector3(target.global_position.x, pl.global_position.y, target.global_position.z), Vector3.UP)
+		pl.head.rotation = Vector3(deg_to_rad(-25.0), 0, 0)
+	await _frames(30)
+	_save("4_finca_no_da_abasto")
 	get_tree().quit()
 
 

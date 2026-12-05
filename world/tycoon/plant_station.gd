@@ -46,7 +46,8 @@ func get_interaction_text() -> String:
 	var percent := int(st.progress * 100.0)
 	# Fase 25 (aspecto 7b): el estado del letrero 3D también aquí, en la interfaz (el letrero se tapa o se ve chico).
 	var shown := station_name()
-	var slow := p.slow_station(line) == index
+	# Solo si de verdad se le acumula el trabajo: esperando una bandeja no "deja de dar abasto" (captura de la Fase 25).
+	var slow := p.slow_station(line) == index and (st.busy() or not st.queue.is_empty())
 	if slow:
 		shown += " · " + tr("SIGN_SLOW")
 	if machine:

@@ -85,18 +85,27 @@ func _test_station_prompt_says_slow() -> void:
 			st.operator = true
 	var slow := p.slow_station(0)
 	var found := false
+	var idle_clean := true
 	var others_clean := true
 	for node in site.find_children("*", "PlantStation", true, false):
 		var station := node as PlantStation
 		if station.line != 0:
 			continue
 		var text := station.get_interaction_text()
-		if station.index == slow:
+		var st: Plant.Station = p.lines[0].stations[station.index]
+		if station.index == slow and (st.busy() or not st.queue.is_empty()):
 			found = text.contains(tr("SIGN_SLOW"))
+		elif station.index == slow:
+			# Sin trabajo encima (esperando una bandeja): no lo dice. Con una bandeja esperando, sí.
+			idle_clean = not text.contains(tr("SIGN_SLOW"))
+			st.queue.append(p.lines[0].stations[0].queue[0] if not p.lines[0].stations[0].queue.is_empty() else {})
+			found = station.get_interaction_text().contains(tr("SIGN_SLOW"))
+			st.queue.pop_back()
 		elif text.contains(tr("SIGN_SLOW")):
 			others_clean = false
 	check(slow >= 0 and found, "al mirar la estación que no da abasto, el aviso de la interfaz lo dice")
 	check(others_clean, "las demás estaciones no lo dicen")
+	check(idle_clean, "esperando una bandeja, no dice que no da abasto")
 	site.queue_free()
 	await get_tree().process_frame
 
