@@ -450,6 +450,7 @@ RENO_PAINT_SAME,Esta pared ya es %s. {offer_extra} o {right_click_lc}: elegir ot
 RENO_PHOTO_BEFORE,Antes,Before
 RENO_PHOTO_AFTER,Después,After
 RENO_SELL,Vender por %s,Sell for %s
+RENO_SELL_CONFIRM,"¿Seguro? Pulse otra vez para vender por %s","Sure? Press again to sell for %s"
 RENO_SOLD,¡Vendido por %s!,Sold for %s!
 RENO_TASK_TRASH,Recoger la basura,Pick up the trash
 RENO_TASK_DIRT,Limpiar las manchas,Clean the stains
@@ -643,7 +644,7 @@ ZONE_GIRON_DESC,"Calles coloniales y turistas, sobre todo el fin de semana. Les 
 ZONE_FLORIDA,Floridablanca (sector comercial),Floridablanca (shopping district)
 ZONE_FLORIDA_DESC,"Mucha gente con buen poder de compra: pagan más, pero son exigentes.","Lots of people with money to spend: they pay more, but they are demanding."
 ZONE_NORWAY,Noruega: puerto de Bergvik,"Bergvik Harbor, Norway"
-ZONE_NORWAY_DESC,"Fin del juego: salmón, bacalao y caballa. Hace frío (el pescado dura más) y todo es más caro.","Endgame: salmon, cod and mackerel. It is cold (fish lasts longer) and everything costs more."
+ZONE_NORWAY_DESC,"El último lugar del primer acto: salmón, bacalao y caballa. Hace frío (el pescado dura más) y todo es más caro.","The last stop of act one: salmon, cod and mackerel. It is cold (fish lasts longer) and everything costs more."
 FISH_SALMON,Salmón,Salmon
 FISH_COD,Bacalao,Cod
 FISH_MACKEREL,Caballa,Mackerel
