@@ -85,6 +85,12 @@ const TAKES := {
 	"foto_pescaderia": {"seconds": 1.0, "kind": "ojos", "place": "local_plaza", "warmup": 150,
 		"from": Vector3(-3.3, 1.7, 2.7), "look_from": Vector3(1.2, 0.9, -1.8), "to": Vector3(-3.3, 1.7, 2.7),
 		"look_to": Vector3(1.2, 0.9, -1.8)},
+	# El segundo acto con la planta produciendo, a la altura de los ojos, y la noche polar con la aurora.
+	"foto_planta": {"seconds": 1.0, "kind": "ojos", "place": "finca", "sin_avisos": true, "from": Vector3(-35.5, 2.3, 2.8),
+		"look_from": Vector3(-27.0, 0.6, -5.5), "to": Vector3(-35.5, 2.3, 2.8), "look_to": Vector3(-27.0, 0.6, -5.5)},
+	"foto_aurora": {"seconds": 1.0, "kind": "ojos", "place": "finca_noche", "sin_avisos": true,
+		"from": Vector3(-6.5, 7.2, -47.0), "look_from": Vector3(-20.0, 10.0, -82.0), "to": Vector3(-6.5, 7.2, -47.0),
+		"look_to": Vector3(-20.0, 10.0, -82.0)},
 	"foto_reformado": {"seconds": 1.0, "kind": "ojos", "warmup": 300, "place": "local_esperanza_abierto", "from": Vector3(-3.7, 1.75, -2.8),
 		"look_from": Vector3(1.2, 0.7, 1.8), "to": Vector3(-3.7, 1.75, -2.8), "look_to": Vector3(1.2, 0.7, 1.8)},
 }
@@ -121,6 +127,8 @@ var _photo_percent := -1
 var _photo_file := ""
 var _origin := Vector3.ZERO
 var _queue: Array[Customer] = []
+## true cuando el lugar ya está armado y la cámara elegida (mientras se arma, _process no mueve nada).
+var _ready_done := false
 
 
 func _ready() -> void:
@@ -188,6 +196,7 @@ func _ready() -> void:
 			build.message = ""
 			_camera = null
 	_place_camera(0.0)
+	_ready_done = true
 
 
 ## Arma un lugar como en una partida: el estado del juego, la escena y la gente. Lo usan también las cápsulas
@@ -207,6 +216,15 @@ func setup_place(place: String) -> void:
 	# La carretilla del principio en el barrio y el puesto en la plaza (en las otras zonas, el triciclo).
 	# Un día cualquiera de la segunda semana (el primer día el HUD lleva la ayuda de teclas completa).
 	GameState.day = 12
+	# Con ánimo y días que cambian de un lugar a otro (el jurado veía "Ánimo 40 %" y el mismo día en todas).
+	GameState.mood = 82.0
+	match place:
+		"plaza", "feria":
+			GameState.day = 19
+			GameState.mood = 88.0
+		"local_esperanza", "local_esperanza_abierto", "local_esperanza_vacio", "local_plaza":
+			GameState.day = 26
+			GameState.mood = 76.0
 	match place:
 		"barrio":
 			# El principio: la carretilla y las herramientas viejas (la tabla tarda lo que dura la toma).
@@ -342,6 +360,9 @@ func _finca(full: bool, polar := false) -> void:
 		p.manager = true
 		p.brand_level = 3
 		GameState.money = 184250.0
+		# La temporada del cangrejo real (de día; la noche polar va aparte).
+		GameState.day = 89 if polar else 46
+		p.season = GameState.plant_season_effects(GameState.day)
 	else:
 		GameState.enter_plant_directly()
 		p = GameState.plant
@@ -354,9 +375,19 @@ func _finca(full: bool, polar := false) -> void:
 	for i in 10:
 		await get_tree().process_frame
 	if polar:
-		GameState.day = 89
-		p.season = GameState.plant_season_effects(89)
 		site._apply_season_look()
+	elif full:
+		# Menos neblina (desde lejos la finca se veía blanca y lavada).
+		var env_node := get_tree().get_first_node_in_group("world_environment") as WorldEnvironment
+		if env_node and env_node.environment:
+			env_node.environment = env_node.environment.duplicate()
+			env_node.environment.fog_density *= 0.3
+	if full:
+		# La planta produciendo: unos minutos de trabajo antes de grabar, con cajas vendidas y la plata del día en el HUD
+		# (el jurado veía "Cajas hoy: 0 · $0.00").
+		for i in 2400:
+			p.tick(0.25)
+		GameState.time_minutes = 11.0 * 60 + 20.0
 
 
 func _hide_interface() -> void:
@@ -366,7 +397,7 @@ func _hide_interface() -> void:
 
 
 func _process(_delta: float) -> void:
-	if _site == null or _take.is_empty():
+	if _site == null or _take.is_empty() or not _ready_done:
 		return
 	var kind := str(_take.kind)
 	if kind == "cine":
@@ -393,6 +424,15 @@ func _process(_delta: float) -> void:
 			hud.clear_toasts()
 	if f == -8:
 		ScreenFade.fade_in(0.01)
+	if f >= -8:
+		# Sin la ayuda de teclas ("F1: ver los controles"); el aviso de la misión, solo donde dice lo que se ve hacer.
+		var hud2: Variant = _site.get("hud")
+		if hud2 and hud2.has_method("hide_key_help"):
+			if f == -8:
+				hud2.hide_key_help()
+			var card: Variant = hud2.get("_objective_card")
+			if card is Control and not (_name in ["tabla", "venta", "banda"]):
+				(card as Control).visible = false
 	var total := int((float(_take.seconds) + 1.0) * FPS)
 	_place_camera(clampf(float(f) / float(total), 0.0, 1.0))
 	_events(f)
