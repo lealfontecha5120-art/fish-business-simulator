@@ -10,10 +10,20 @@ Lo que **no** se promete, porque no se puede mostrar o no se midió: horas exact
 cerca", "clientes con personalidad", "viva su vida", "modo foto" y los FPS de la Steam Deck (los da la Prueba de
 rendimiento cuando el dueño la corra en una).
 
-**Las animaciones** (GIF de `marketing/paquete_steam/gifs/`, Fase 20): en el texto de "Acerca de este juego" van
-como `[img]{STEAM_APP_IMAGE}/extras/<archivo>[/img]`. Ese es el texto que Steam escribe solo al subir la imagen con el
-botón del editor; si al copiar el bloque Steam no las muestra, súbalas con ese botón y deje cada una en el lugar
-marcado.
+**Las características, contra las imágenes** (Fase 23, la nota M1 del reseñador de la Fase 20): cada punto de la
+lista se ve en una captura, un GIF o el tráiler (`docs/beta/medidas/fase23/material_tienda.md` dice dónde), salvo
+los que son datos de la página (los logros, las partidas, el mando y la accesibilidad, que Steam también muestra en
+su columna). Lo que el juego tiene pero ninguna imagen muestra (Girón y Floridablanca, la lluvia, el inspector, los
+pedidos, la subasta, el laboratorio, el final) va junto en un solo punto, "Y más por descubrir", para que no se lea
+como una lista de promesas. La casa y el libro de cuentas salieron de la lista por lo mismo. El inglés usa "the
+plant" para la planta de Noruega, como el juego (`docs/GLOSARIO_INGLES.md`).
+
+**Las animaciones** (GIF de `marketing/paquete_steam/gifs/`, uno por idioma desde la Fase 23): en el texto de "Acerca
+de este juego" van como `[img]{STEAM_APP_IMAGE}/extras/<archivo>[/img]`. Ese es el texto que Steam escribe solo al
+subir la imagen con el botón del editor; si al copiar el bloque Steam no las muestra, súbalas con ese botón y deje
+cada una en el lugar marcado. El bloque en español usa los de `gifs/es/` (`tabla_es.gif`, `regateo_es.gif`...), con la
+interfaz en español, y el inglés los de `gifs/en/` (`tabla_en.gif`...). Llevan el idioma en el nombre porque Steam
+guarda todas las imágenes de la descripción en la misma carpeta: con el mismo nombre, el segundo pisaría al primero.
 
 ## Datos básicos
 
@@ -56,15 +66,15 @@ Español:
 ```
 [h2]De la carretilla al imperio del pescado[/h2]
 Todo empieza con una carretilla, un cuchillo viejo y unos pocos dólares en el barrio La Esperanza, en Bucaramanga. Compre pescado al mayorista, póngale precio, escame, eviscere y corte en postas o filetes, y atienda a vecinas, restauranteros, turistas, chefs y señoras que vienen por el pescado del sancocho. Cuide el hielo, porque con el calor el pescado se daña.
-[img]{STEAM_APP_IMAGE}/extras/tabla.gif[/img]
+[img]{STEAM_APP_IMAGE}/extras/tabla_es.gif[/img]
 
 [b]Regatee como en la plaza.[/b] Algunos clientes piden rebaja: acepte, mantenga el precio o deles la ñapa, unos limones de regalo.
-[img]{STEAM_APP_IMAGE}/extras/regateo.gif[/img]
+[img]{STEAM_APP_IMAGE}/extras/regateo_es.gif[/img]
 
 [b]Gane fama y crezca.[/b] Misiones con premio le dicen qué sigue: mejores cuchillos y escamadores, un triciclo, un puesto en la plaza de mercado y la fama para vender en Girón, Floridablanca y el puerto de Noruega.
 
 [b]Arregle y construya.[/b] Compre un local abandonado y déjelo como nuevo: recoja la basura, limpie, cambie baldosas, arregle tuberías y pinte. Luego amóblelo con neveras, vitrinas y mesas en el modo construir (con deshacer) y abra su propia pescadería. Después, una segunda en la plaza.
-[img]{STEAM_APP_IMAGE}/extras/antes_despues.gif[/img]
+[img]{STEAM_APP_IMAGE}/extras/antes_despues_es.gif[/img]
 
 [b]Dirija su negocio.[/b] Contrate un ayudante de mostrador, un domiciliario para los pedidos por teléfono y un aseador, porque el inspector sanitario puede llegar cualquier día. Atienda pedidos de restaurantes, matrimonios e influenciadoras.
 
@@ -72,22 +82,22 @@ Todo empieza con una carretilla, un cuchillo viejo y unos pocos dólares en el b
 
 [h2]Después, un acto entero en Noruega[/h2]
 Cuando su pescadería ya marcha sola, compre una planta vieja a orillas de un fiordo y empiece de nuevo como industrial: trabaje la banda con sus propias manos, contrate operarios y pase de una línea de enlatado a ocho líneas de procesamiento, de la caballa en lata al cangrejo real. Crezca por etapas hasta tener muelle propio, una flota, jaulas de salmón y una exportadora con rutas a Japón, España y Estados Unidos. Cuando llegue a la cima, venda la empresa a sus socios y vuelva a empezar con una ventaja que se queda.
-[img]{STEAM_APP_IMAGE}/extras/planta.gif[/img]
-[img]{STEAM_APP_IMAGE}/extras/flota.gif[/img]
+[img]{STEAM_APP_IMAGE}/extras/planta_es.gif[/img]
+[img]{STEAM_APP_IMAGE}/extras/flota_es.gif[/img]
 
 [h2]Características[/h2]
 [list]
-[*]Un simulador de pescadería en primera y tercera persona: de la carretilla en la calle a su propio negocio.
-[*]El pescado se prepara paso a paso: escamar, eviscerar, cortar en postas o filetes y empacar.
-[*]Diez tipos de cliente con su manera de comprar, regateo y la ñapa colombiana.
-[*]Misiones con premio y 26 logros.
-[*]Arreglo de locales: limpiar, reparar y pintar.
-[*]Modo construir con rejilla, rotar, mover y deshacer, para la pescadería y la casa.
-[*]Cinco zonas: el barrio, la plaza de mercado, Girón, Floridablanca y un puerto de Noruega.
-[*]Empleados, domicilios, pedidos de restaurantes, matrimonios e inspecciones sanitarias.
-[*]Clima, días de la semana, la quincena, noticias del mercado y fiestas que cambian el juego.
-[*]Un segundo acto de gestión en Noruega: ocho líneas con su máquina, operarios, jefe de planta, la subasta, pedidos, laboratorio, flota, jaulas de salmón, exportación y un final, con juego libre después.
-[*]Libro de cuentas con gráfica, tres partidas y guardado automático cada noche.
+[*]Un simulador de pescadería en primera y tercera persona: de la carretilla en la calle a su propia pescadería.
+[*]El pescado se prepara a mano, paso a paso: escamar, eviscerar y cortar cada pedido.
+[*]Clientes de muchos tipos (vecinas, chefs, turistas...), el regateo y la ñapa colombiana.
+[*]Misiones con premio que le dicen qué sigue, y 26 logros.
+[*]Un local abandonado para arreglar y abrir como pescadería.
+[*]Modo construir con rejilla, girar y deshacer, para amoblar la pescadería.
+[*]Empleados: un ayudante de mostrador, un aseador y un domiciliario.
+[*]De la calle del barrio a la plaza de mercado, con temporadas y fiestas como la Feria de Bucaramanga.
+[*]Un segundo acto en Noruega: trabaje la banda con sus manos, crezca hasta ocho líneas de procesamiento con operarios y tenga muelle propio, flota, jaulas de salmón y una exportadora.
+[*]Y más por descubrir: Girón y Floridablanca, días de lluvia, el inspector sanitario, pedidos de restaurantes y matrimonios y, en Noruega, la subasta de pescado, el laboratorio y un final, con juego libre después.
+[*]Tres partidas y guardado automático cada noche.
 [*]Se juega completo con mando.
 [*]Accesibilidad: tamaño del texto, colores para daltonismo, menos movimiento y destellos, subtítulos de los sonidos importantes, cambiar teclas, sensibilidad de la cámara y trabajar con un clic.
 [/list]
@@ -99,15 +109,15 @@ English:
 ```
 [h2]From Street Cart to Seafood Empire[/h2]
 It all starts with a cart, an old knife and a few dollars in the La Esperanza neighborhood of Bucaramanga, Colombia. Buy fish from the wholesaler, set your prices, scale, gut and cut steaks or fillets, and serve neighbors, restaurant owners, tourists, chefs and locals who need fish for their sancocho, Colombia's beloved stew. Keep your ice topped up, because fish spoils in the heat.
-[img]{STEAM_APP_IMAGE}/extras/tabla.gif[/img]
+[img]{STEAM_APP_IMAGE}/extras/tabla_en.gif[/img]
 
 [b]Haggle like a local.[/b] Some customers ask for a discount: accept, hold your price or throw in a [i]ñapa[/i], a little something extra, like a few free limes.
-[img]{STEAM_APP_IMAGE}/extras/regateo.gif[/img]
+[img]{STEAM_APP_IMAGE}/extras/regateo_en.gif[/img]
 
 [b]Make a name for yourself.[/b] Missions with rewards tell you what's next: better knives and scalers, a tricycle, a stall at the market hall, and the reputation to sell in Girón, Floridablanca and a Norwegian harbor.
 
 [b]Fix up and build.[/b] Buy an abandoned shop and make it shine: pick up the trash, clean, replace tiles, fix the pipes and paint. Then furnish it with fridges, display cases and tables in build mode (with undo) and open your own fish shop. Later, a second one at the market hall.
-[img]{STEAM_APP_IMAGE}/extras/antes_despues.gif[/img]
+[img]{STEAM_APP_IMAGE}/extras/antes_despues_en.gif[/img]
 
 [b]Run your business.[/b] Hire a counter assistant, a delivery rider for phone orders and a cleaner, because the health inspector can show up any day. Take on orders from restaurants, weddings and food influencers.
 
@@ -115,22 +125,22 @@ It all starts with a cart, an old knife and a few dollars in the La Esperanza ne
 
 [h2]Then, a Whole New Act in Norway[/h2]
 Once your fish shop runs itself, buy an old fish plant on a fjord and start fresh as an industrialist: work the conveyor belt by hand, hire workers, and grow from one canning line to eight processing lines, from canned mackerel to king crab. Expand into a dockside plant, your own fishing fleet and salmon pens, and ship exports to Japan, Spain and the United States. When you reach the top, sell the company to your partners and start over with a permanent bonus.
-[img]{STEAM_APP_IMAGE}/extras/planta.gif[/img]
-[img]{STEAM_APP_IMAGE}/extras/flota.gif[/img]
+[img]{STEAM_APP_IMAGE}/extras/planta_en.gif[/img]
+[img]{STEAM_APP_IMAGE}/extras/flota_en.gif[/img]
 
 [h2]Features[/h2]
 [list]
-[*]A first- and third-person fish shop simulator, from a street cart to your own business.
-[*]Step-by-step fish preparation: scale, gut, cut steaks or fillets, and pack.
-[*]Ten kinds of customers, each with their own way of shopping, plus haggling and the Colombian ñapa.
-[*]Missions with rewards and 26 achievements.
-[*]Shop renovation: clean, repair and paint.
-[*]Grid-based build mode with rotate, move and undo, for your fish shop and your home.
-[*]Five areas: the neighborhood, the market hall, Girón, Floridablanca and a Norwegian harbor.
-[*]Staff, home deliveries, restaurant orders, weddings and health inspections.
-[*]Weather, days of the week, payday, market news and festivals that change how each day plays.
-[*]A second management act in Norway: eight processing lines with their machines, workers, a plant manager, the fish auction, orders, a lab, a fleet, salmon pens, exports and an ending, with free play afterwards.
-[*]A ledger with charts, three save slots and nightly autosave.
+[*]A first- and third-person fish shop simulator, from a street cart to your own fish shop.
+[*]Prepare every order by hand, step by step: scale, gut and cut.
+[*]All kinds of customers (neighborhood regulars, chefs, tourists…), haggling and the Colombian ñapa.
+[*]Missions with rewards that tell you what's next, and 26 achievements.
+[*]An abandoned shop to fix up and open as your own fish shop.
+[*]Grid-based build mode with rotate and undo, to furnish your fish shop.
+[*]Staff: a counter assistant, a cleaner and a delivery rider.
+[*]From the neighborhood streets to the market hall, with seasons and festivals like the Bucaramanga Fair.
+[*]A second act in Norway: work the conveyor belt by hand, grow to eight processing lines with workers, and run your own dock, fleet, salmon pens and export company.
+[*]And more to discover: Girón and Floridablanca, rainy days, the health inspector, restaurant and wedding orders, and in Norway the fish auction, a lab and an ending, with free play afterwards.
+[*]Three save slots and nightly autosave.
 [*]Full controller support.
 [*]Accessibility: text size, colorblind-friendly colors, reduced motion and flashes, captions for important sounds, key remapping, camera sensitivity and a one-click mode instead of holding the button.
 [/list]
