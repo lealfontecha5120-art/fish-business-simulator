@@ -55,8 +55,12 @@ const TAKES := {
 		"look_to": Vector3(-2.4, 0.9, -0.8), "fotos": [50]},
 	"feria": {"seconds": 4.0, "kind": "cine", "place": "feria", "from": Vector3(-5.5, 1.8, 1.5),
 		"look_from": Vector3(0, 2.8, 8), "to": Vector3(-3.0, 1.6, 2.0), "look_to": Vector3(1, 2.6, 8)},
-	"noruega": {"seconds": 3.5, "kind": "cine", "place": "noruega", "from": Vector3(8.0, 3.0, 0.0),
-		"look_from": Vector3(0, 2.0, 10), "to": Vector3(4.5, 2.4, 1.0), "look_to": Vector3(-1, 2.0, 10)},
+	# "Después, cruce el océano": la llegada a la finca desde el aire, bajando hacia la planta con el fiordo, el
+	# carguero y las montañas detrás (Fase 28, P-83: antes era el puerto de Noruega del primer acto, con la pizarra de
+	# precios en español también en el tráiler en inglés). Los letreros de las naves van en el idioma de la interfaz, así
+	# que esta toma de cine se graba en los dos idiomas (tools/marketing/grabar_trailer.sh).
+	"noruega": {"seconds": 3.5, "kind": "cine", "place": "finca", "from": Vector3(42.0, 21.0, 31.0),
+		"look_from": Vector3(-10.0, 1.0, -30.0), "to": Vector3(29.0, 10.0, 17.0), "look_to": Vector3(-15.0, 3.0, -39.0)},
 	# El primer día en la finca: la banda trabajada a mano (las manos con el escamador, las chispas, la bandeja).
 	# Sin los letreros de la estación ("Recepción y pesaje", "Sin operario"): quedaban debajo del texto del montaje.
 	"banda": {"seconds": 4.8, "kind": "ojos", "place": "finca_inicio", "rel": "station", "letreros_cerca": 3.5,
