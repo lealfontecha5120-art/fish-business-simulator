@@ -1215,7 +1215,7 @@ PLANT_PROMPT_WORK,{hold}: %s (%d%%),{hold}: %s (%d%%)
 PLANT_PROMPT_WAITING,%s: esperando una bandeja,%s: waiting for a tray
 PLANT_PROMPT_BLOCKED,%s: esperando lugar más adelante,%s: waiting for room further on
 PLANT_PROMPT_OPERATOR,%s: trabaja un operario (%d%%) · {hold}: ayudar,%s: a worker is on it (%d%%) · {hold}: help
-PLANT_PROMPT_MACHINE,{interact} con la aguja en verde: %s (+10 %%) · %d%%,{interact} with the needle in the green: %s (+10%%) · %d%%
+PLANT_PROMPT_MACHINE,{interact} con la aguja en verde: %s (la caja vale +10 %%) · %d%%,{interact} with the needle in the green: %s (box worth +10%%) · %d%%
 PLANT_PROMPT_MACHINE_IDLE,"%s: trabaja sola, esperando una bandeja","%s: works on its own, waiting for a tray"
 PLANT_PROMPT_BOARD,{interact}: tablero de la línea (operarios y mejoras),{interact}: line board (workers and upgrades)
 PLANT_PROMPT_OFFICE,{interact}: oficina (la empresa y sus pescaderías),{interact}: office (the company and your fish shops)
