@@ -63,6 +63,8 @@ SHOTS = [
     ("muelle", 2.8, 0.6, [("Muelle propio, flota y jaulas de salmón", "Your own dock, fleet and salmon pens")]),
     ("aurora", 2.6, 0.6, [("Bajo la aurora boreal", "Under the northern lights")]),
 ]
+# Dónde va el texto si arriba a la izquierda tapa la interfaz (en el modo construir, su panel de ayuda va arriba).
+TEXT_POS = {"construir": ("40", "h*0.40")}
 END_TEXT = {
     "es": ("Próximamente en Steam", "Agréguelo a su lista de deseados"),
     "en": ("Coming soon to Steam", "Wishlist it now"),
@@ -150,8 +152,9 @@ def main():
             part = seconds / max(len(shot_texts), 1)
             for j, (es, en) in enumerate(shot_texts):
                 start = starts[i] + j * part
+                x, y = TEXT_POS.get(name, ("70", "64"))
                 texts.append(text_filter(tmp, f"t{i:02d}_{j}", es if lang == "es" else en,
-                                         start + 0.3, start + part - 0.05))
+                                         start + 0.3, start + part - 0.05, x=x, y=y))
         chain.append(f"{last}{','.join(texts)}[v]")
         silent = os.path.join(tmp, "video.mp4")
         run(["ffmpeg", "-y"] + inputs + ["-filter_complex", ";".join(chain), "-map", "[v]",
