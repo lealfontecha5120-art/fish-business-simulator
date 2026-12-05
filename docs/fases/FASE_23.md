@@ -46,4 +46,24 @@
 
 ## Mediciones (todas simuladas)
 
-(Se llenan en el Paso 3.)
+### Regresión (Paso 3)
+- **Todas las pruebas** en una carpeta limpia (`fase-23`, después del Paso 1): **4.424 OK, 0 fallos** (incluye las 21
+  partidas guardadas de las Fases 10 a 16, que cargan con su día y su plata: `tests/fase17_tests.gd`).
+- **Llamadas de dibujo** (meta: todas bajo 450), ventana de 1280×720, calidad Media:
+
+| Vista | Llamadas | | Vista (la finca llena, 8 líneas y 32 operarios) | Llamadas |
+|---|---|---|---|---|
+| Barrio, lleno (30 personas) | 251 | | Galpón | 242 |
+| Plaza de mercado, llena | 263 | | Nave | 172 |
+| Girón, lleno | 237 | | Planta | 387 |
+| Floridablanca, llena | 229 | | Complejo | 250 |
+| Noruega (primer acto), llena | 214 | | Patio | 389 |
+| | | | Del patio al galpón | **405** (la más alta) |
+| | | | Desde afuera | 391 |
+| | | | Muelle | 84 |
+| | | | Exportadora | 97 |
+| | | | Vista desde arriba | 359 |
+
+  (`tests/benchmark.tscn -- <zona> 30 medio llena` y `tests/medir_finca.tscn`; en la Fase 22, la más alta era 406.
+  La pescadería por dentro no tiene escena en `benchmark`; desde la Fase 18 no se le agregó nada que se dibuje aparte:
+  la marca dorada de las vitrinas, D-388, es un valor del material.)
