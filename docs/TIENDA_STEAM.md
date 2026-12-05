@@ -42,7 +42,7 @@ Venda pescado con una carretilla en Bucaramanga: escame y corte cada pedido, reg
 
 English (255 characters):
 ```
-Sell fish from a street cart in Bucaramanga, Colombia: scale and cut every order, haggle, throw in a ñapa (a little extra) and fix up your own fish shop. Then cross the ocean and turn an old fish plant in Norway into the country's biggest seafood company.
+Sell fish from a street cart in Bucaramanga, Colombia: scale and cut every order, haggle, throw in a ñapa (a little something extra) and fix up your own fish shop. Then cross the ocean and turn an old fish plant in Norway into the country's biggest seafood company.
 ```
 
 ## Acerca de este juego
@@ -90,7 +90,7 @@ English:
 [h2]From Street Cart to Seafood Empire[/h2]
 It all starts with a cart, an old knife and a few dollars in the La Esperanza neighborhood of Bucaramanga, Colombia. Buy fish from the wholesaler, set your prices, scale, gut and cut steaks or fillets, and serve neighbors, restaurant owners, tourists, chefs and locals who need fish for their sancocho, Colombia's beloved stew. Keep your ice topped up, because fish spoils in the heat.
 
-[b]Haggle like a local.[/b] Some customers ask for a discount: accept, hold your price or throw in a [i]ñapa[/i], a little extra, like a few free limes.
+[b]Haggle like a local.[/b] Some customers ask for a discount: accept, hold your price or throw in a [i]ñapa[/i], a little something extra, like a few free limes.
 
 [b]Make a name for yourself.[/b] Missions with rewards tell you what's next: better knives and scalers, a tricycle, a stall at the market hall, and the reputation to sell in Girón, Floridablanca and a Norwegian harbor.
 
