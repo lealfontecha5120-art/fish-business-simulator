@@ -12,7 +12,7 @@ Hi [name],
 
 I watched your video on [game or video] and enjoyed [something specific], so I wanted to reach out.
 
-I'm making Fish Business Simulator, a fish shop sim: you start with a street cart in Bucaramanga, Colombia, scale and cut every order on your board, haggle with customers (and throw in a ñapa, a little something extra), fix up an abandoned shop and open your own fish shop. Then the game takes a turn and moves to Norway, where you build the country's biggest seafood company.
+I'm making Fish Business Simulator, a fish shop sim: you start with a street cart in Bucaramanga, Colombia, scale and cut every order on your cutting board, haggle with customers (and throw in a ñapa, a little something extra), fix up an abandoned shop and open your own fish shop. Then the game takes a turn and moves to Norway, where you build the country's biggest seafood company.
 
 - Steam page: [link]
 - Free demo (the first 7 days, about 75 minutes): [link]

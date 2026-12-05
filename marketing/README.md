@@ -1,28 +1,46 @@
-# Material para la tienda de Steam (borradores)
+# Material para la tienda de Steam
 
-Rehecho al cerrar la Fase 12 con los gráficos nuevos (después del bloque de gráficos G0 a G9): las capturas se tomaron de nuevo (la carretilla con su tabla de precios, la plaza, Girón, Noruega y la Feria), con cinco cuadros de las tomas del tráiler (la tabla, la fila desde detrás de la carretilla, el local abandonado, el mismo local arreglado y la pescadería con clientes); las cápsulas salen de las capturas, y los íconos de los 16 logros llevan de fondo un recorte de una captura, teñido con el color del logro, con su dibujo encima. Se genera con:
-- `tools/marketing/capture_marketing.tscn -- marketing/capturas` (y `-- marketing/capturas temporadas` para la Feria, y `-- marketing/capturas finca` para el segundo acto: la planta, el muelle y la noche polar): capturas sin interfaz;
-- `tools/marketing/render_logo.tscn -- marketing/steam/logo.png 3`: el logo del juego (`ui/game_logo.gd`) en PNG;
-- `python3 tools/marketing/capsulas.py`: las cápsulas con ese logo sobre las capturas;
-- `python3 tools/marketing/iconos_logros.py`: los íconos de los logros (con las capturas ya tomadas: les sirven de fondo);
-- `tools/marketing/grabar_trailer.sh`: las tomas del tráiler con el Movie Maker de Godot y el borrador montado en español y en inglés (guion en `docs/TRAILER.md`; queda en `builds/trailer/`, que no se sube a git).
+Rehecho en la Fase 20 (P-17 y P-18). Lo que se sube a Steam está en **`paquete_steam/`** (empiece por
+`paquete_steam/LEEME.md` y `paquete_steam/GUIA_PASO_A_PASO.md`); esta carpeta guarda además las fuentes de las cápsulas
+(`steam/`), las capturas sin interfaz de las fases anteriores (`capturas/`, que sirven de fondo a los íconos de los
+logros) y los íconos de los logros (`logros/`). Todo sale del juego con estas herramientas:
 
-Son **borradores**: sirven para la página "Próximamente". Para el lanzamiento conviene un diseño hecho a mano o por un diseñador.
+| Qué | Cómo se rehace | Queda en |
+|---|---|---|
+| El tráiler (unos 50 s, español e inglés), con la mitad de las tomas jugando (manos, HUD, ventas, modo construir, la banda de la finca) y el segundo acto | `tools/marketing/grabar_trailer.sh` (guion en `docs/TRAILER.md`; unas 2 horas en un servidor sin tarjeta de video) | `paquete_steam/trailer/` (y las tomas en `builds/trailer/`, que no se sube) |
+| Los 10 clips para redes, horizontales y verticales | `tools/marketing/clips_redes.sh` (con las tomas del tráiler ya grabadas) | `paquete_steam/borradores/clips/` |
+| Las 10 capturas con la interfaz, en español y en inglés | `tools/marketing/capturas_tienda.sh` | `paquete_steam/capturas/es/`, `capturas/en/` |
+| Las escenas de las cápsulas (la carretilla llena de pescado con la fila y la plata; la finca en la noche polar; la calle a lo ancho) | `godot --path . --resolution 2560x1440 res://tools/marketing/capture_capsula.tscn -- calle <archivo.png>` (y `finca`; `heroe` a `3840x1240`), guardadas como JPG de calidad 95 | `steam/escenas/calle.jpg`, `finca.jpg`, `heroe.jpg` |
+| El logo en PNG transparente, en tres formas: `menu` (la del menú), `ancho` (una línea, sin el cuadro azul del ícono) y `alto` (tres pisos) | `godot --path . res://tools/marketing/render_logo.tscn -- <archivo.png> 4 ancho` (o `alto`) | `steam/logo_ancho.png`, `steam/logo_alto.png` |
+| Las cápsulas y las imágenes de la página y del anuncio | `python3 tools/marketing/capsulas.py` (con las escenas y los logos de arriba) | `paquete_steam/imagenes/` |
+| Los íconos de los 26 logros | `python3 tools/marketing/iconos_logros.py` | `logros/` |
+| El kit de prensa | A mano: `paquete_steam/kit_prensa/index.html` (una página sin nada de afuera, enlaza a las imágenes, capturas y tráiler del paquete) | `paquete_steam/kit_prensa/` |
+
+## Las imágenes de `paquete_steam/imagenes/`
+
+Compuestas a propósito (no son una captura con el logo pegado encima): la calle de Bucaramanga con la carretilla en
+primer plano llena de pescado sobre hielo, el vendedor, la fila y la plata que sube, y en un panel cortado en
+diagonal la finca de Noruega en la noche polar (la aurora, el muelle, la flota y las jaulas): los dos actos en una
+imagen. El logo va en la franja de arriba de la calle, sobre un degradado azul noche, sin el cuadro azul del ícono (se
+veía de juego de celular) y con el nombre grande: se lee con la cápsula a un tercio de su tamaño.
 
 | Archivo | Uso en Steam | Tamaño |
 |---|---|---|
-| `steam/cabecera_920x430.png` | Cápsula de encabezado (header) | 920×430 |
-| `steam/pequena_462x174.png` | Cápsula pequeña | 462×174 |
-| `steam/principal_1232x706.png` | Cápsula principal | 1232×706 |
-| `steam/vertical_748x896.png` | Cápsula vertical | 748×896 |
-| `steam/biblioteca_600x900.png` | Cápsula de la biblioteca | 600×900 |
-| `steam/biblioteca_fondo_3840x1240.png` | Fondo de la biblioteca (sin texto) | 3840×1240 |
-| `steam/biblioteca_logo_1280x720.png` | Logo de la biblioteca (fondo transparente) | 1280×720 |
-| `capturas/*.png` | Capturas del juego sin interfaz, incluida la calle en la Feria (`steam_feria.png`; se rehace con `-- <carpeta> temporadas`), y cinco cuadros del tráiler: `steam_tabla.png`, `steam_clientes.png`, `steam_renovacion.png`, `steam_reformado.png` y `steam_pescaderia.png` (se copian de `builds/trailer/cuadros/` después de `grabar_trailer.sh`: `tabla_100`, `clientes_50`, `renovacion_0`, `reformado_0` y `pescaderia_100`) | 1920×1080 |
-| `logros/*.png` | Íconos de los 26 logros: a color (desbloqueado) y `_bloqueado` en gris. Se rehacen con `python3 tools/marketing/iconos_logros.py` | 256×256 |
+| `cabecera_920x430.png` | Cápsula de cabecera (y cabecera de la biblioteca) | 920×430 |
+| `pequena_462x174.png` | Cápsula pequeña | 462×174 |
+| `principal_1232x706.png` | Cápsula principal | 1232×706 |
+| `vertical_748x896.png` | Cápsula vertical | 748×896 |
+| `fondo_pagina_1438x810.png` | Fondo de la página (opcional) | 1438×810 |
+| `biblioteca_600x900.png` | Cápsula de la biblioteca | 600×900 |
+| `biblioteca_fondo_3840x1240.png` | Héroe de la biblioteca (sin texto) | 3840×1240 |
+| `biblioteca_logo_1280x720.png` | Logo de la biblioteca (fondo transparente) | 1280×720 |
+| `icono_comunidad_184x184.jpg` | Ícono de la comunidad | 184×184 |
+| `anuncio_portada_800x450.png` | Portada del anuncio (evento) | 800×450 |
+| `anuncio_cabecera_1920x622.png` | Cabecera del anuncio (evento) | 1920×622 |
 
-- **Confirmen los tamaños en Steamworks** al subirlas: Steam los cambia a veces.
+- **Confirmen los tamaños en Steamworks** al subirlas: Steam los cambia a veces. Si cambió alguno, se ajusta en
+  `tools/marketing/capsulas.py` y se vuelve a correr.
 - Para nuevas capturas dentro del juego: **F10** oculta la interfaz y **F12** guarda la imagen.
-- Fuentes del logo y de las cápsulas: **Baloo 2** y **Nunito** (licencia SIL Open Font License 1.1, uso comercial permitido; ver `docs/CREDITOS.md`).
-- El fondo de la biblioteca está agrandado desde 1920×1080. Para la versión final, conviene una captura a mayor resolución o una ilustración.
-- La carpeta tiene un archivo `.gdignore`: Godot no la importa y no entra en el `.exe` exportado (son unos 11 MB).
+- Fuentes del logo, del tráiler y de las cápsulas: **Baloo 2** y **Nunito** (licencia SIL Open Font License 1.1, uso
+  comercial permitido; ver `docs/CREDITOS.md`).
+- La carpeta tiene un archivo `.gdignore`: Godot no la importa y no entra en el `.exe` exportado.

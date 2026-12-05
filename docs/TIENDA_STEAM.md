@@ -40,9 +40,9 @@ Español (234 caracteres):
 Venda pescado con una carretilla en Bucaramanga: escame y corte cada pedido, regatee, dé la ñapa y arregle su propia pescadería. Después, cruce el océano y convierta una planta vieja de Noruega en la mayor empresa de pescado del país.
 ```
 
-English (238 characters):
+English (255 characters):
 ```
-Sell fish from a street cart in Bucaramanga, Colombia: scale and cut every order, haggle, throw in a ñapa and fix up your own fish shop. Then cross the ocean and turn an old fish plant in Norway into the country's biggest seafood company.
+Sell fish from a street cart in Bucaramanga, Colombia: scale and cut every order, haggle, throw in a ñapa (a little extra) and fix up your own fish shop. Then cross the ocean and turn an old fish plant in Norway into the country's biggest seafood company.
 ```
 
 ## Acerca de este juego
@@ -82,7 +82,7 @@ Cuando su pescadería ya marcha sola, compre una planta vieja a orillas de un fi
 [*]Accesibilidad: tamaño del texto, colores para daltonismo, menos movimiento y destellos, subtítulos de los sonidos importantes, cambiar teclas, sensibilidad de la cámara y trabajar con un clic.
 [/list]
 
-[i]Los precios del juego van en dólares en todos los idiomas, también en Colombia.[/i]
+[i]Los precios del juego se muestran en dólares estadounidenses en todos los idiomas.[/i]
 ```
 
 English:
@@ -90,7 +90,7 @@ English:
 [h2]From Street Cart to Seafood Empire[/h2]
 It all starts with a cart, an old knife and a few dollars in the La Esperanza neighborhood of Bucaramanga, Colombia. Buy fish from the wholesaler, set your prices, scale, gut and cut steaks or fillets, and serve neighbors, restaurant owners, tourists, chefs and locals who need fish for their sancocho, Colombia's beloved stew. Keep your ice topped up, because fish spoils in the heat.
 
-[b]Haggle like a local.[/b] Some customers ask for a discount: accept, hold your price or throw in a [i]ñapa[/i], a little extra like a few free limes.
+[b]Haggle like a local.[/b] Some customers ask for a discount: accept, hold your price or throw in a [i]ñapa[/i], a little extra, like a few free limes.
 
 [b]Make a name for yourself.[/b] Missions with rewards tell you what's next: better knives and scalers, a tricycle, a stall at the market hall, and the reputation to sell in Girón, Floridablanca and a Norwegian harbor.
 
@@ -100,34 +100,35 @@ It all starts with a cart, an old knife and a few dollars in the La Esperanza ne
 
 [b]Every day is different.[/b] Quiet Mondays and packed Fridays, sun and rain, wholesaler news, payday, Holy Week and the Bucaramanga Fair: each one changes who shows up and what they want.
 
-[h2]Then, a whole new act in Norway[/h2]
-Once your fish shop runs itself, buy an old fish plant on a fjord and start over as an industrialist: work the conveyor belt by hand, hire workers, and grow from one canning line to eight processing lines, from canned mackerel to king crab. Expand into a dockside plant, your own fishing fleet and salmon pens, and ship exports to Japan, Spain and the United States. When you reach the top, sell to your partners and start over with a permanent bonus.
+[h2]Then, a Whole New Act in Norway[/h2]
+Once your fish shop runs itself, buy an old fish plant on a fjord and start fresh as an industrialist: work the conveyor belt by hand, hire workers, and grow from one canning line to eight processing lines, from canned mackerel to king crab. Expand into a dockside plant, your own fishing fleet and salmon pens, and ship exports to Japan, Spain and the United States. When you reach the top, sell the company to your partners and start over with a permanent bonus.
 
 [h2]Features[/h2]
 [list]
-[*]A first- and third-person fish shop simulator, from street cart to business owner.
+[*]A first- and third-person fish shop simulator, from a street cart to your own business.
 [*]Step-by-step fish preparation: scale, gut, cut steaks or fillets, and pack.
-[*]Ten kinds of customers who each shop their own way, haggling and the Colombian ñapa.
+[*]Ten kinds of customers, each with their own way of shopping, plus haggling and the Colombian ñapa.
 [*]Missions with rewards and 26 achievements.
 [*]Shop renovation: clean, repair and paint.
 [*]Grid-based build mode with rotate, move and undo, for your fish shop and your home.
 [*]Five areas: the neighborhood, the market hall, Girón, Floridablanca and a Norwegian harbor.
-[*]Staff you can direct, home deliveries, restaurant orders, weddings and health inspections.
-[*]Weather, weekdays, payday, market news and festivals that change the game.
+[*]Staff, home deliveries, restaurant orders, weddings and health inspections.
+[*]Weather, days of the week, payday, market news and festivals that change how each day plays.
 [*]A second management act in Norway: eight processing lines with their machines, workers, a plant manager, the fish auction, orders, a lab, a fleet, salmon pens, exports and an ending, with free play afterwards.
-[*]A ledger with charts, three save slots and autosave every night.
+[*]A ledger with charts, three save slots and nightly autosave.
 [*]Full controller support.
-[*]Accessibility: text size, colorblind-friendly colors, reduced motion and flashes, captions for important sounds, key remapping, camera sensitivity and one-click work.
+[*]Accessibility: text size, colorblind-friendly colors, reduced motion and flashes, captions for important sounds, key remapping, camera sensitivity and a one-click mode instead of holding the button.
 [/list]
 
-[i]In-game prices are in US dollars in every language, including in Colombia.[/i]
+[i]In-game prices are shown in US dollars in every language.[/i]
 ```
 
 ## Requisitos del sistema
 
 Salen de las metas de rendimiento del juego (Fase 12, bloque de gráficos): el mínimo es el PC con el que el juego
-debe ir a 60 FPS en calidad Media a 1080p. En el servidor de trabajo no hay tarjeta de video: el dueño los confirma
-con `tools/medir_mi_pc.bat` (opcional, la tarea 6 de su lista). En Steamworks, cada fila va en su campo; lo de
+debe ir a 60 FPS en calidad Media a 1080p. En el servidor de trabajo no hay tarjeta de video, así que **no se
+midieron**: la página los llama "estimados" y no promete FPS ni nombra gráficos integrados (jurado de la Fase 20,
+ronda 1). El dueño puede confirmarlos con `tools/medir_mi_pc.bat` (opcional, la tarea 6 de su lista). En Steamworks, cada fila va en su campo; lo de
 "Notas adicionales" va en el campo de ese nombre.
 
 | Campo | Mínimo | Recomendado |
@@ -138,7 +139,7 @@ con `tools/medir_mi_pc.bat` (opcional, la tarea 6 de su lista). En Steamworks, c
 | Gráficos | NVIDIA GTX 1050 / AMD R9 270X | NVIDIA GTX 1060 / AMD RX 580 |
 | DirectX / API | Vulkan, DirectX 12 u OpenGL 3.3 | Vulkan o DirectX 12 |
 | Almacenamiento | 300 MB disponibles | 300 MB disponibles |
-| Notas adicionales | Calidad Media a 1080p y 60 FPS. Con gráficos integrados (Intel UHD 620 o Radeon Vega 8), calidad Baja a 720p. | Calidad Alta a 1080p. |
+| Notas adicionales | Requisitos estimados: calidad Media a 1080p. Con gráficos integrados, calidad Baja a 720p. | Requisitos estimados: calidad Alta a 1080p. |
 
 | Field | Minimum | Recommended |
 |---|---|---|
@@ -148,7 +149,7 @@ con `tools/medir_mi_pc.bat` (opcional, la tarea 6 de su lista). En Steamworks, c
 | Graphics | NVIDIA GTX 1050 / AMD R9 270X | NVIDIA GTX 1060 / AMD RX 580 |
 | DirectX / API | Vulkan, DirectX 12 or OpenGL 3.3 | Vulkan or DirectX 12 |
 | Storage | 300 MB available space | 300 MB available space |
-| Additional Notes | Medium quality at 1080p, 60 FPS. With integrated graphics (Intel UHD 620 or Radeon Vega 8), Low quality at 720p. | High quality at 1080p. |
+| Additional Notes | Estimated requirements: Medium quality at 1080p. With integrated graphics, Low quality at 720p. | Estimated requirements: High quality at 1080p. |
 
 ## Texto de la demo (P-30)
 
@@ -157,12 +158,12 @@ robots más rápidos llegan cerca del día 10, así que el texto no la promete.
 
 Español:
 ```
-Juegue los primeros 7 días en el barrio La Esperanza: compre al mayorista, prepare cada pedido, regatee con sus clientes y cumpla sus primeras misiones. Al final verá todo lo que trae el juego completo, y su partida de la demo sigue en el juego completo.
+Juegue los primeros 7 días en el barrio La Esperanza: compre al mayorista, prepare cada pedido, regatee con sus clientes y cumpla sus primeras misiones. Al final verá todo lo que trae el juego completo, y su partida de la demo sigue en el juego completo en la misma computadora.
 ```
 
 English:
 ```
-Play your first 7 days in the La Esperanza neighborhood: buy from the wholesaler, prepare every order, haggle with customers and complete your first missions. At the end you'll see everything the full game has to offer, and your demo save carries over to the full game.
+Play your first 7 days in the La Esperanza neighborhood: buy from the wholesaler, prepare every order, haggle with customers and complete your first missions. At the end, you'll get a look at everything in the full game, and your demo progress carries over to it on the same PC.
 ```
 
 ## Capturas, tráiler e imágenes
