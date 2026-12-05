@@ -27,6 +27,7 @@ func _run() -> void:
 	_test_chosen_not_focus()
 	_test_money_in_property_cards()
 	await _test_pause_tools()
+	await _test_labels_hide_behind_menus()
 
 
 ## P-32: cada pieza tiene su ganancia para sonar a −20 LUFS (la medición está en tools/audio/medir_audio.py).
@@ -267,3 +268,26 @@ func _test_pause_tools() -> void:
 	Settings.set_value("show_fps", fps_was)
 	get_tree().paused = false
 	pause.queue_free()
+
+
+## P-52: con un menú abierto, los letreros del mundo no se ven detrás (se esconden con su transparencia).
+func _test_labels_hide_behind_menus() -> void:
+	print("-- Fase 21: los letreros se esconden detrás de los menús")
+	GameState.new_game()
+	GameState.zone_id = "barrio"
+	var site: WorkSite = load(GameState.get_zone("barrio").scene_path).instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	await get_tree().process_frame
+	var labels := site.find_children("*", "Label3D", true, false)
+	site.open_menu("tools")
+	WorldText._hide_behind_menus()
+	check(not labels.is_empty() and labels.all(func(l: Label3D) -> bool: return l.transparency >= 1.0),
+		"con la ferretería abierta, los %d letreros del mundo quedan transparentes" % labels.size())
+	site.menus["tools"].close()
+	WorldText._hide_behind_menus()
+	check(labels.all(func(l: Label3D) -> bool: return not is_instance_valid(l) or l.transparency < 1.0), "al cerrarla, vuelven")
+	site.queue_free()
+	await get_tree().process_frame
+	GameState.new_game()

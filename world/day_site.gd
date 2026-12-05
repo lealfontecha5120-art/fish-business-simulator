@@ -19,6 +19,7 @@ var _objective_timer := 0.0
 
 
 func _ready() -> void:
+	add_to_group(&"day_site")
 	add_to_group("menu_host")
 	# Letreros, indicaciones y globos con los tamaños de texto 3D (docs/ESTILO.md 4.3).
 	ArtText.apply_tree(self)
