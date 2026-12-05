@@ -17,6 +17,7 @@ func _run() -> void:
 	_test_cheapest_furniture()
 	_test_small_goals()
 	_test_plant_small_goals()
+	_test_late_small_goals()
 	await _test_checklist_says_cheapest()
 
 
@@ -114,3 +115,49 @@ func _test_plant_small_goals() -> void:
 			gaps_ok = false
 	check(ok, "las nueve misiones de cajas nuevas existen en el segundo acto, con premio y texto")
 	check(gaps_ok, "desde 11.500 cajas, ninguna meta de cajas queda a más de 11.000 cajas de la anterior: %s" % [targets])
+
+
+## D-431: once metas chicas del final del primer acto (días 42 a 82 de la novata) y cinco de cajas en el segundo, donde
+## la ronda 2 dejó tramos de más de 30 minutos. Las del primer acto van después de la finca en la lista: se cumplen
+## solas, pero nunca tapan en el HUD la misión que lleva al segundo acto.
+func _test_late_small_goals() -> void:
+	print("-- Fase 24: las metas chicas del final de cada acto (D-431)")
+	var finca: GoalData = null
+	for m in GameState.missions:
+		if m.act == 1 and m.kind == GoalData.Kind.ACT:
+			finca = m
+	var act1 := {"fish_1000": 1000.0, "kg_800": 800.0, "fish_1250": 1250.0, "served_1000": 1000.0, "kg_1100": 1100.0,
+		"fish_1600": 1600.0, "fish_2200": 2200.0, "served_1750": 1750.0, "kg_2000": 2000.0, "fish_2800": 2800.0,
+		"served_2000": 2000.0}
+	var found := 0
+	var ok := finca != null
+	for m in GameState.missions:
+		if act1.has(m.id):
+			found += 1
+			ok = ok and m.act == 1 and m.kind == GoalData.Kind.STAT and is_equal_approx(m.target, act1[m.id]) \
+				and m.reward > 0.0 and m.order > finca.order and tr(m.title_key) != m.title_key \
+				and tr(m.description_key) != m.description_key
+	check(ok and found == act1.size(), "las %d metas nuevas del primer acto existen, con premio y textos, después de la finca (%d)"
+		% [act1.size(), found])
+	var boxes: Array[float] = []
+	for m in GameState.missions:
+		if m.act == 2 and m.stat == "boxes_sold":
+			boxes.append(m.target)
+	var ok2 := true
+	for n: float in [7800.0, 12500.0, 15500.0, 17500.0, 61000.0]:
+		ok2 = ok2 and boxes.has(n)
+	check(ok2, "las cinco metas de cajas nuevas existen en el segundo acto")
+	# Con todo lo demás cumplido y 2.800 pescados vendidos, la que se ve sigue siendo la finca, y la de 2.800 se paga.
+	GameState.game_active = false
+	GameState.new_game()
+	for m in GameState.missions:
+		if m.act == 1 and m.order < finca.order:
+			GameState.missions_done.append(m.id)
+	GameState.lifetime["fish_sold"] = 2800
+	var before := GameState.money
+	GameState.check_goals()
+	check(GameState.missions_done.has("fish_2800") and GameState.money > before, "al vender 2.800 pescados se cumple y paga")
+	check(GameState.next_mission() != null and GameState.next_mission().id == finca.id,
+		"la misión que se ve es la de la finca, no una meta chica")
+	GameState.game_active = false
+	GameState.new_game()
