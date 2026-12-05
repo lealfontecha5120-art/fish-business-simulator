@@ -5,7 +5,7 @@ Generado por `tools/plant_report.tscn` con el modelo de verdad (`systems/plant.g
 compra la mejora del freno de ahora, el valor de la caja o la puerta de la línea 2. Sin premios de misión (los
 del juego adelantan un poco todo). No editar a mano: se vuelve a generar después de cada cambio de balance.
 
-Números de hoy: finca $2000.00; caballa $6.00 por caja, arenque $12.00; puerta de la línea 2 $2400.00; operario $30.00 (×1.5 cada uno);
+Números de hoy: finca $2.000; caballa $6,00 por caja, arenque $12,00; puerta de la línea 2 $2.400; operario $30,00 (×1.5 cada uno);
 mejoras desde 2, 3 y 4 cajas (×1.45, ×1.9 y ×1.60 por nivel); el día dura 600 s.
 
 ## Metas (docs/fases/FASE_13.md, 3.9)
@@ -19,29 +19,29 @@ mejoras desde 2, 3 y 4 cajas (×1.45, ×1.9 y ×1.60 por nivel); el día dura 60
 
 | Llegada | Jugador | Primera caja | Primera venta | Compras en 60 min | Mayor rato sin comprar | Línea 2 | Mejora más cara antes de la línea 2 |
 |---|---|---|---|---|---|---|---|
-| Con pocos ahorros ($150.00) | Rápido | 30 s | 33 s | 79 | 6.1 min | 33 min (día 4) | 41 cajas |
-| Con pocos ahorros ($150.00) | Normal | 34 s | 37 s | 75 | 6.3 min | 33 min (día 4) | 41 cajas |
-| Con pocos ahorros ($150.00) | Lento | 42 s | 45 s | 72 | 6.2 min | 35 min (día 4) | 41 cajas |
-| Típica ($450.00) | Rápido | 10 s | 13 s | 79 | 6.3 min | 28 min (día 3) | 41 cajas |
-| Típica ($450.00) | Normal | 14 s | 17 s | 79 | 6.3 min | 29 min (día 3) | 41 cajas |
-| Típica ($450.00) | Lento | 28 s | 31 s | 77 | 6.8 min | 30 min (día 4) | 41 cajas |
-| Con muchos ahorros ($1100.00) | Rápido | 13 s | 16 s | 73 | 5.9 min | 25 min (día 3) | 41 cajas |
-| Con muchos ahorros ($1100.00) | Normal | 14 s | 17 s | 73 | 5.5 min | 25 min (día 3) | 41 cajas |
-| Con muchos ahorros ($1100.00) | Lento | 42 s | 45 s | 78 | 6.2 min | 23 min (día 3) | 35 cajas |
+| Con pocos ahorros ($150,00) | Rápido | 30 s | 33 s | 79 | 6.1 min | 33 min (día 4) | 41 cajas |
+| Con pocos ahorros ($150,00) | Normal | 34 s | 37 s | 75 | 6.3 min | 33 min (día 4) | 41 cajas |
+| Con pocos ahorros ($150,00) | Lento | 42 s | 45 s | 72 | 6.2 min | 35 min (día 4) | 41 cajas |
+| Típica ($450,00) | Rápido | 10 s | 13 s | 79 | 6.3 min | 28 min (día 3) | 41 cajas |
+| Típica ($450,00) | Normal | 14 s | 17 s | 79 | 6.3 min | 29 min (día 3) | 41 cajas |
+| Típica ($450,00) | Lento | 28 s | 31 s | 77 | 6.8 min | 30 min (día 4) | 41 cajas |
+| Con muchos ahorros ($1.100) | Rápido | 13 s | 16 s | 73 | 5.9 min | 25 min (día 3) | 41 cajas |
+| Con muchos ahorros ($1.100) | Normal | 14 s | 17 s | 73 | 5.5 min | 25 min (día 3) | 41 cajas |
+| Con muchos ahorros ($1.100) | Lento | 42 s | 45 s | 78 | 6.2 min | 23 min (día 3) | 35 cajas |
 
 ## Ganancia de la planta por día (jugador normal: lo que pagaron los camiones menos los sueldos)
 
 | Llegada | Día 1 | Día 2 | Día 3 | Día 4 | Día 5 | Día 6 |
 |---|---|---|---|---|---|---|
-| Con pocos ahorros | $712.05 (48 cajas) | $2519.10 (120 cajas) | $3501.90 (138 cajas) | $5013.60 (178 cajas) | $8692.35 (247 cajas) | $10610.70 (279 cajas) |
-| Típica | $1280.70 (69 cajas) | $3173.70 (137 cajas) | $3663.45 (139 cajas) | $6485.85 (217 cajas) | $8891.25 (251 cajas) | $10880.55 (280 cajas) |
-| Con muchos ahorros | $1507.80 (69 cajas) | $3417.60 (140 cajas) | $4282.05 (160 cajas) | $8170.80 (238 cajas) | $10380.45 (276 cajas) | $11713.20 (284 cajas) |
+| Con pocos ahorros | $712,05 (48 cajas) | $2.519 (120 cajas) | $3.502 (138 cajas) | $5.014 (178 cajas) | $8.692 (247 cajas) | $10.611 (279 cajas) |
+| Típica | $1.281 (69 cajas) | $3.174 (137 cajas) | $3.663 (139 cajas) | $6.486 (217 cajas) | $8.891 (251 cajas) | $10.881 (280 cajas) |
+| Con muchos ahorros | $1.508 (69 cajas) | $3.418 (140 cajas) | $4.282 (160 cajas) | $8.171 (238 cajas) | $10.380 (276 cajas) | $11.713 (284 cajas) |
 
-## Las etapas (Fase 14): partidas de 80 días en la finca
+## Las etapas (Fase 14): partidas de 90 días en la finca
 
-Etapas: la nave $20000.00, la planta con muelle $120000.00 y el complejo $600000.00. Surtidor $3000.00, jefe de planta $60000.00, marca desde $5000.00,
-laboratorio desde $50000.00. Puertas desde la línea 3: la primera línea de cada etapa 800 cajas de su línea y la segunda 1500
-(bacalao $19200.00, trucha $72000.00, salmón $76800.00, fletán $288000.00, gamba $307200.00 y cangrejo $1152000.00).
+Etapas: la nave $20.000, la planta con muelle $120.000 y el complejo $600.000. Surtidor $3.000, jefe de planta $60.000, marca desde $5.000,
+laboratorio desde $50.000. Puertas desde la línea 3: la primera línea de cada etapa 800 cajas de su línea y la segunda 1500
+(bacalao $19.200, trucha $72.000, salmón $76.800, fletán $288.000, gamba $307.200 y cangrejo $1.152.000).
 
 Metas (D-284): la nave hacia los días 10 a 14 de la finca, la planta con muelle hacia los 25 a 32, el complejo
 hacia los 45 a 52 y la línea 8 hacia los 55 a 60 (unas 10 horas de segundo acto, como el primero); ninguna espera
@@ -51,15 +51,15 @@ que le falta: siempre hay una mejora para comprar.
 
 | Llegada | Jugador | L2 | Nave | L3 | L4 | Planta | L5 | L6 | Complejo | L7 | L8 | Surtidor | Jefe | Mejor día | Pedidos | Mayor espera |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Con pocos ahorros | Rápido | 4 | 11 | 13 | 21 | 29 | 30 | 39 | 48 | 49 | 55 | 22 | 48 | $8840911.76 | 51 | 1.8 días |
-| Con pocos ahorros | Normal | 4 | 12 | 13 | 21 | 29 | 30 | 39 | 48 | 49 | 55 | 22 | 48 | $8916982.96 | 51 | 1.7 días |
-| Con pocos ahorros | Lento | 4 | 12 | 13 | 21 | 29 | 31 | 40 | 48 | 49 | 55 | 31 | 49 | $8671804.29 | 51 | 1.8 días |
-| Típica | Rápido | 3 | 11 | 12 | 21 | 29 | 30 | 39 | 48 | 49 | 55 | 14 | 48 | $8948431.52 | 51 | 1.8 días |
-| Típica | Normal | 3 | 11 | 12 | 21 | 28 | 29 | 38 | 47 | 49 | 54 | 13 | 48 | $9180018.36 | 52 | 1.8 días |
-| Típica | Lento | 4 | 11 | 12 | 21 | 29 | 30 | 39 | 48 | 49 | 55 | 14 | 48 | $8764717.09 | 51 | 1.8 días |
-| Con muchos ahorros | Rápido | 3 | 11 | 12 | 20 | 28 | 29 | 38 | 47 | 48 | 54 | 30 | 47 | $9013937.11 | 52 | 1.8 días |
-| Con muchos ahorros | Normal | 3 | 11 | 12 | 20 | 29 | 30 | 39 | 47 | 48 | 54 | 21 | 48 | $8786212.47 | 51 | 1.8 días |
-| Con muchos ahorros | Lento | 3 | 11 | 12 | 21 | 29 | 30 | 39 | 48 | 48 | 54 | 30 | 48 | $8768925.63 | 51 | 1.8 días |
+| Con pocos ahorros | Rápido | 4 | 11 | 13 | 21 | 29 | 30 | 39 | 48 | 49 | 55 | 22 | 48 | $11.764.542 | 61 | 1.7 días |
+| Con pocos ahorros | Normal | 4 | 12 | 13 | 21 | 29 | 31 | 39 | 48 | 49 | 55 | 14 | 49 | $11.554.073 | 61 | 1.8 días |
+| Con pocos ahorros | Lento | 4 | 12 | 13 | 22 | 29 | 30 | 39 | 48 | 50 | 55 | 14 | 49 | $11.329.220 | 61 | 1.7 días |
+| Típica | Rápido | 3 | 11 | 12 | 21 | 29 | 30 | 39 | 48 | 49 | 55 | 14 | 48 | $12.065.025 | 61 | 1.7 días |
+| Típica | Normal | 3 | 11 | 12 | 21 | 29 | 30 | 39 | 47 | 48 | 54 | 21 | 47 | $11.964.150 | 61 | 1.7 días |
+| Típica | Lento | 4 | 11 | 12 | 21 | 29 | 30 | 39 | 48 | 49 | 55 | 30 | 48 | $11.699.294 | 61 | 1.7 días |
+| Con muchos ahorros | Rápido | 3 | 11 | 12 | 20 | 28 | 30 | 38 | 47 | 48 | 54 | 30 | 48 | $12.032.571 | 62 | 1.7 días |
+| Con muchos ahorros | Normal | 3 | 11 | 12 | 20 | 28 | 29 | 38 | 47 | 48 | 54 | 30 | 47 | $11.852.420 | 62 | 1.7 días |
+| Con muchos ahorros | Lento | 3 | 11 | 12 | 21 | 29 | 30 | 39 | 48 | 49 | 54 | 30 | 48 | $12.582.204 | 61 | 1.7 días |
 
 (El día de la finca en que pasó; "—" si no llegó.)
 
@@ -67,14 +67,14 @@ que le falta: siempre hay una mejora para comprar.
 
 | Llegada | Día 10 | Día 20 | Día 30 | Día 40 | Día 50 | Día 60 | Día 70 | Día 80 |
 |---|---|---|---|---|---|---|---|---|
-| Con pocos ahorros | $13536.60 | $40885.41 | $105711.89 | $400878.14 | $1494964.98 | $4008146.98 | $6186041.38 | $8431552.99 |
-| Típica | $13792.80 | $40976.91 | $158184.43 | $426684.23 | $1578272.09 | $4102928.47 | $6351190.15 | $8594590.10 |
-| Con muchos ahorros | $13785.60 | $41420.96 | $111668.93 | $425603.73 | $1556596.27 | $3906787.40 | $6225257.06 | $8469628.34 |
+| Con pocos ahorros | $13.693 | $40.108 | $88.208 | $375.608 | $1.335.772 | $4.109.510 | $7.766.666 | $9.609.948 |
+| Típica | $13.682 | $40.112 | $118.607 | $413.174 | $1.562.785 | $4.180.037 | $7.955.435 | $9.514.117 |
+| Con muchos ahorros | $13.783 | $43.146 | $144.347 | $416.338 | $1.611.462 | $4.153.928 | $8.190.146 | $9.676.888 |
 
 ## La mayor empresa de Noruega (Fase 15)
 
-La flota y la acuicultura $4000000.00, la exportadora $9000000.00; el final, con la exportadora, un día de $7500000.00 de ganancia. Socios =
-raíz de (ganancia total ÷ $63000.00), +2 % cada uno al precio de cada caja. Llegada típica y jugador normal (que para
+La flota y la acuicultura $2.500.000, la exportadora $5.000.000; el final, con la exportadora, un día de $4.000.000 de ganancia. Socios =
+raíz de (ganancia total ÷ $63.000), +2 % cada uno al precio de cada caja. Llegada típica y jugador normal (que para
 la flota y la exportadora ahorra: solo compras chicas mientras junta).
 
 Metas (D-297): la flota hacia el día 60, la exportadora hacia el 70 y el final hacia el 75 a 80; unos 10 socios al
@@ -85,7 +85,7 @@ regalo de la primera venta: la segunda partida suma lo que ganó la primera hast
 
 | Partida | Socios al empezar | L8 | Complejo | Flota | Exportadora | Final | Socios al llegar al complejo | Mejor día |
 |---|---|---|---|---|---|---|---|---|
-| Primera | 0 | 54 | 47 | 56 | 63 | 74 | 10 | $11341621.82 |
-| Segunda (vendió en el complejo) | 12 | 44 | 39 | 46 | 51 | 59 | 14 | $16279399.20 |
-| Segunda (vendió al final) | 46 | 28 | 25 | 30 | 33 | 38 | 46 | $27731315.65 |
+| Primera | 0 | 54 | 47 | 55 | 58 | 61 | 10 | $12.273.415 |
+| Segunda (vendió en el complejo) | 12 | 44 | 39 | 45 | 48 | 50 | 14 | $16.347.022 |
+| Segunda (vendió al final) | 29 | 34 | 30 | 35 | 37 | 39 | 29 | $22.074.049 |
 
