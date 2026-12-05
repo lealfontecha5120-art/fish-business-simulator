@@ -54,3 +54,16 @@
   (antes salía solo si el jugador parecía perdido; la máquina ya tenía su borde y la estación nada). Se quita al
   llegar. En los demás lugares la flecha espera como siempre. Prueba en `fase25`.
 
+### Paso 5: el jurado (simulado)
+**Ronda 1** (`docs/beta/jurado/fase25/accesibilidad_ronda1.md`): 3,5 / 5; a la meta, "todavía no, pero cerca": el pedido
+y la oferta se leen en los dos idiomas aunque el jugador esté de espaldas, pero la captura de la finca no mostraba "No
+da abasto" (A1), el renglón del regateo confundía quién regateaba y por cuál pescado (A2), "(su precio, …)" se leía como
+el precio de ella (A3), "Cerrar el día ahora" no pedía confirmación (A4) y faltaban capturas (A5). Arreglos:
+- A2 y A3: quien regatea va aparte, en dorado, con el pescado: "Regateando: Regateador, por el Bocachico. Ofrece $7,60;
+  usted pide $9,50".
+- A4: "Cerrar el día ahora" pide una segunda pulsada ("¿Seguro? Pulse otra vez: el día termina ya"), como el modo
+  construir con la plata del pescado (D-391).
+- A1 y A5: capturas nuevas: la estación con trabajo acumulado ("Can't keep up"), la flecha sobre la estación antes de la
+  primera caja, la fila en la pescadería, pedidos de dos pescados y la página de Accesibilidad con la opción.
+- Bajos: la tarjeta más ancha (430) para que los pedidos no se partan; "Show customer orders on screen".
+

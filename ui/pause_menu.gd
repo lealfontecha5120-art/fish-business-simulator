@@ -69,7 +69,12 @@ func _ready() -> void:
 	end_day_button = UIStyle.make_button("MENU_END_DAY_NOW")
 	end_day_button.name = "EndDayNow"
 	end_day_button.custom_minimum_size.x = 520
+	# Jurado de la Fase 25 (A4): pide una segunda pulsada (no se deshace y está junto a "Menú principal").
 	end_day_button.pressed.connect(func() -> void:
+		if end_day_button.text != "MENU_END_DAY_CONFIRM":
+			end_day_button.text = "MENU_END_DAY_CONFIRM"
+			return
+		end_day_button.text = "MENU_END_DAY_NOW"
 		resume()
 		GameState.close_day_now())
 	column.add_child(end_day_button)
@@ -143,6 +148,7 @@ func open() -> void:
 	# Cerrar el día solo tiene sentido con el día andando (no en el resumen ni en el menú).
 	if end_day_button:
 		end_day_button.visible = GameState.day_running
+		end_day_button.text = "MENU_END_DAY_NOW"
 	visible = true
 	_root.visible = true
 	UIStyle.appear(_root)

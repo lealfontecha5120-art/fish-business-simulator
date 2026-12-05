@@ -53,8 +53,8 @@ func _test_queue_card() -> void:
 	add_child(fish)
 	first.start_haggle(fish, 10.0, 8.0, 0.0)
 	text = hud.call("queue_text")
-	check(text.contains(tr("HUD_QUEUE_HAGGLE") % [first.get_type_name(), GameState.format_money(8.0), GameState.format_money(10.0)]),
-		"quien regatea sale con su oferta y el precio de la pizarra")
+	check(text.contains(tr("HUD_QUEUE_HAGGLE") % [first.get_type_name(), tr(fish.species.name_key), GameState.format_money(8.0),
+		GameState.format_money(10.0)]), "quien regatea sale con el pescado, su oferta y lo que usted pide")
 	hud.call("_update_status")
 	check(hud.get("_queue_card").visible, "la tarjeta se ve")
 	var before: bool = Settings.get_value("queue_card")
@@ -138,6 +138,8 @@ func _test_close_day_now() -> void:
 	pause.call("open")
 	var button: Button = pause.get("end_day_button")
 	check(button.visible, "con el día andando, la pausa ofrece cerrar el día")
+	button.pressed.emit()
+	check(GameState.day_running and button.text == "MENU_END_DAY_CONFIRM", "la primera pulsada pide confirmar (no cierra el día)")
 	button.pressed.emit()
 	for i in 3:
 		await get_tree().process_frame

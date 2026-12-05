@@ -62,8 +62,9 @@ var _cart_card: PanelContainer
 var _queue_card: PanelContainer
 var _queue_label: Label
 var _queue_title: Label
+var _queue_haggle: Label
 const QUEUE_ROWS := 3
-const QUEUE_WIDTH := 380.0
+const QUEUE_WIDTH := 430.0
 ## Avance de la guía del primer día ("Primer día · paso 2 de 5"), dentro de la tarjeta del objetivo.
 var _tutorial: Label
 ## Desde el día 2 la ayuda de teclas empieza recogida en una línea ("F1: ver los controles").
@@ -327,6 +328,11 @@ func _ready() -> void:
 	_queue_card.add_child(queue_box)
 	_queue_title = _make_label(queue_box, "HUD_QUEUE_TITLE", UIStyle.SIZE_DETAIL)
 	_queue_title.modulate = UIStyle.COLOR_HIGHLIGHT
+	_queue_haggle = _make_label(queue_box, "", UIStyle.SIZE_DETAIL)
+	_queue_haggle.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_queue_haggle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_queue_haggle.custom_minimum_size.x = QUEUE_WIDTH
+	_queue_haggle.modulate = UIStyle.COLOR_HIGHLIGHT
 	_queue_label = _make_label(queue_box, "", UIStyle.SIZE_DETAIL)
 	_queue_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_queue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -828,7 +834,15 @@ func _update_status() -> void:
 		_cart_icon.kind = HudIcon.Kind.FISH
 	_cart_card.visible = _cart_label.text != ""
 	var queue := queue_text()
-	_queue_label.text = queue.substr(queue.find("\n") + 1) if queue != "" else ""
+	var rows := queue.split("\n").slice(1) if queue != "" else PackedStringArray()
+	var haggle: PackedStringArray = []
+	var rest: PackedStringArray = []
+	for row in rows:
+		(haggle if row.begins_with(_haggle_prefix()) else rest).append(row)
+	_queue_haggle.text = "\n".join(haggle)
+	_queue_haggle.visible = not haggle.is_empty()
+	_queue_label.text = "\n".join(rest)
+	_queue_label.visible = not rest.is_empty()
 	_queue_card.visible = queue != ""
 	_ice_label.visible = _ice_label.text != ""
 	_ice_icon.visible = _ice_label.visible
@@ -877,7 +891,9 @@ func queue_text() -> String:
 	var lines: PackedStringArray = []
 	for c: Customer in spawner.customers:
 		if is_instance_valid(c) and c.state == Customer.State.HAGGLING:
-			lines.append(tr("HUD_QUEUE_HAGGLE") % [c.get_type_name(), GameState.format_money(c.haggle_offer),
+			var fish_name := tr(c.pending_fish.species.name_key) if c.pending_fish and is_instance_valid(c.pending_fish) \
+				else c.get_order_text()
+			lines.append(tr("HUD_QUEUE_HAGGLE") % [c.get_type_name(), fish_name, GameState.format_money(c.haggle_offer),
 				GameState.format_money(c.haggle_full)])
 	var waiting: Array[Customer] = []
 	for c: Customer in spawner.queue:
@@ -890,6 +906,11 @@ func queue_text() -> String:
 	if lines.is_empty():
 		return ""
 	return tr("HUD_QUEUE_TITLE") + "\n" + "\n".join(lines)
+
+
+## El comienzo del renglón de quien regatea (va aparte, en dorado, encima de la lista).
+func _haggle_prefix() -> String:
+	return tr("HUD_QUEUE_HAGGLE").get_slice("%s", 0)
 
 
 func _place_cards() -> void:

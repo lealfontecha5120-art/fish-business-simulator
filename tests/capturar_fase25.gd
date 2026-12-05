@@ -33,10 +33,10 @@ func _ready() -> void:
 	for i in 5:
 		var c := site.spawner.spawn_passerby(true, ["habitual", "regateador", "sancocho", "habitual", "turista"][i])
 		c.position = Vector3(2.4 + i * 1.2, site.spawner.walk_y, site.spawner.sidewalk_z)
-		site.spawner.add_to_queue(c, FishOrder.new(species[i], preps[i]))
+		site.spawner.add_to_queue(c, FishOrder.new(species[i], preps[i]), 2 if i % 2 == 1 else 1)
 	await _frames(60)
-	var first: Customer = site.spawner.queue[0]
-	var fish := FishItem.create(GameState.get_species("mojarra"), 1.0, 100.0)
+	var first: Customer = site.spawner.queue[1]
+	var fish := FishItem.create(GameState.get_species("bocachico"), 1.0, 100.0)
 	site.add_child(fish)
 	first.start_haggle(fish, 9.5, 7.6, 0.0)
 	_look(player, Vector3(0, 0.2, 2.6), 180.0, -20.0)
@@ -56,6 +56,31 @@ func _ready() -> void:
 		pause.call("resume")
 	site.queue_free()
 	await _frames(5)
+	# 3b. La pescadería abierta, con clientes en la fila: la tarjeta también sale ahí.
+	GameState.game_active = false
+	GameState.new_game()
+	var prop := GameState.get_property("local_esperanza")
+	prop["owned"] = true
+	prop["completed"] = true
+	prop["furniture"] = Moderator.SHOP_FURNITURE.duplicate(true)
+	GameState.activity = "local_esperanza"
+	GameState.activity_mode = "shop"
+	GameState.reputation = 4.5
+	var shop: Node = load(GameState.get_location_scene_path()).instantiate()
+	shop.set("change_scene_on_zone_change", false)
+	shop.set("autosave", false)
+	add_child(shop)
+	await _frames(40)
+	var spawner := shop.get("shop") as CustomerSpawner
+	if spawner:
+		spawner.auto_spawn = false
+		for i in 3:
+			var sc := spawner.spawn_passerby(true, ["habitual", "chef", "sancocho"][i])
+			spawner.add_to_queue(sc, FishOrder.new(["mojarra", "bocachico", "cachama"][i], FishOrder.Prep.FILLET), 1 + i % 2)
+		await _frames(60)
+		_save("3b_pescaderia_fila")
+	shop.queue_free()
+	await _frames(5)
 	# 4. La finca: mirando la estación que no da abasto (el aviso de la interfaz lo dice).
 	GameState.game_active = false
 	GameState.new_game()
@@ -66,19 +91,32 @@ func _ready() -> void:
 	add_child(plant_site)
 	await _frames(30)
 	var p := GameState.plant
+	var pl := plant_site.player
+	var view: PlantLineView = plant_site.line_views[0]
+	# 4a. Antes de la primera caja, lejos: la flecha dorada sobre la estación que hay que trabajar.
+	var target := plant_site.get_objective_target()
+	if target:
+		pl.global_position = target.global_position + Vector3(6.0, 0.0, 4.0)
+		pl.look_at(Vector3(target.global_position.x, pl.global_position.y, target.global_position.z), Vector3.UP)
+		pl.head.rotation = Vector3(deg_to_rad(-12.0), 0, 0)
+	plant_site._on_objective_tick()
+	await _frames(30)
+	_save("4_finca_flecha_primera_caja")
+	# 4b. Con operarios y trabajo acumulado en la estación que marca el paso: el aviso dice "No da abasto".
 	for st: Plant.Station in p.lines[0].stations:
 		if not st.machine:
 			st.operator = true
 	var slow := p.slow_station(0)
-	var view: PlantLineView = plant_site.line_views[0]
 	if slow >= 0:
-		var target: Node3D = view.stations[slow]
-		var pl := plant_site.player
-		pl.global_position = target.global_position + target.global_transform.basis.z * 1.6
-		pl.look_at(Vector3(target.global_position.x, pl.global_position.y, target.global_position.z), Vector3.UP)
+		var tray: Dictionary = p.lines[0].stations[0].queue[0].duplicate(true) if not p.lines[0].stations[0].queue.is_empty() else {}
+		for k in 3:
+			p.lines[0].stations[slow].queue.append(tray.duplicate(true))
+		var station: Node3D = view.stations[slow]
+		pl.global_position = station.global_position + station.global_transform.basis.z * 1.6
+		pl.look_at(Vector3(station.global_position.x, pl.global_position.y, station.global_position.z), Vector3.UP)
 		pl.head.rotation = Vector3(deg_to_rad(-25.0), 0, 0)
 	await _frames(30)
-	_save("4_finca_no_da_abasto")
+	_save("5_finca_no_da_abasto")
 	get_tree().quit()
 
 
