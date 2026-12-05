@@ -47,6 +47,34 @@
   `docs/IDEAS_DESPUES.md`.
 - Pruebas: batería nueva `fase23`.
 
+### Paso 2: el material de la tienda con el texto final
+Lo hizo un agente aparte en la rama `fase-23-tienda` (unida a esta); el informe completo, con cada imagen revisada, está en
+`docs/beta/medidas/fase23/material_tienda.md`.
+- **Se volvió a sacar todo** con las herramientas de siempre: las 10 capturas en español y en inglés, el tráiler en los
+  dos idiomas (ahora de 49 s), los 10 clips para redes y los 5 GIF de la página, **ahora uno por idioma**
+  (`gifs/es/*_es.gif` y `gifs/en/*_en.gif`: Steam guarda todas las imágenes de la descripción en la misma carpeta y con
+  el mismo nombre una pisaría a la otra). En inglés la finca dice "The plant" en todas las tomas; ninguna muestra la
+  ayuda de F1 ni el botón del moderador.
+- **Arreglos en las herramientas de captura** (no en el juego): la ayuda de F1 que volvía después de la primera venta,
+  letreros cortados o montados unos sobre otros (la planta, el local, la plaza, el muelle del tráiler), el ánimo al
+  40 % en el HUD del local, el panel vacío del modo construir y un pedido de matrimonio que tapaba la captura de la venta.
+- **Las características de la página** quedaron solo con lo que muestran las imágenes; lo demás (Girón, la lluvia, el
+  inspector, la subasta, el laboratorio, el final) va junto en "Y más por descubrir". Igual en el kit de prensa.
+- Lo que queda es del juego y es bajo (va a la Fase 27): el renglón vacío del panel de abajo del modo construir, la mira
+  en medio de la vista desde arriba y el letrero de un cliente que tapa un poco el del puesto en la captura 05.
+- Pruebas: `fase20` 1.671 OK y `fase23` 1.684 OK, 0 fallos, después de unir la rama.
+
+### Paso 4: las exportaciones
+- **D-415**: los zip entran al repositorio con la segunda candidata (Fase 28), no ahora: las Fases 24 a 27 cambian el
+  código y quedarían viejos. La exportación de esta candidata sí se probó: en la Fase 26, `tools/exportar/prueba_humo.sh`
+  exporta el juego y la demo, los abre, juega un día entero, guarda y vuelve a abrir la partida, también con la
+  configuración de la Steam Deck. El `.exe` de Windows no se pudo abrir aquí (Wine se cae al arrancar en esta máquina);
+  eso queda para la prueba en un computador de verdad (`docs/TAREAS_DEL_DUENO.md`).
+
+### Paso 5: notas de la versión y paquete de Steam
+- `docs/NOTAS_VERSION.md` (español e inglés, en "usted"), la guía paso a paso, las fechas del Next Fest verificadas
+  (D-402) y `docs/TAREAS_DEL_DUENO.md` al día.
+
 ## Mediciones (todas simuladas)
 
 ### Regresión (Paso 3)
@@ -85,3 +113,6 @@
 
   Sin errores del motor en ninguno. La primera venta, en los seis antes de 5 minutos; los atascos, los mismos de la
   Fase 18 o menos, y por las mismas causas del robot.
+- **Los dos actos con un perfil**: los miden las corridas de la Fase 24 (la novata y el jugador de simuladores, los
+  dos actos enteros) con este mismo código del juego; lo único que cambia allí es el robot (D-414). Los números están en
+  `docs/fases/FASE_24.md`.
