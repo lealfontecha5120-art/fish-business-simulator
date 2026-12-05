@@ -9,8 +9,9 @@ extends RefCounted
 ## Los números de cada perfil:
 ## - segundos_pescado: lo que tarda en mover y preparar cada pescado (el robot de balance usa 4).
 ## - lectura: cuánto se demora leyendo avisos, guías y menús (1 = lo normal; 0 = no lee nada).
-## - error_corte / error_precio: la parte de los cortes que hace mal (bota ese pescado y saca otro) y de los precios
-##   que pone mal cada mañana (muy caros o muy baratos).
+## - error_corte / error_precio: la parte de los pescados en los que se equivoca (desde la Fase 24, D-414: pierde el
+##   tiempo de rehacerlo; antes botaba el pescado, cosa que en el juego no pasa) y de los precios que pone mal cada
+##   mañana (muy caros o muy baratos).
 ## - deja_ir: la parte de los clientes a los que no atiende (se cansan y se van).
 ## - reserva: la plata que guarda antes de comprar una mejora (x la del robot normal; 0 = compra apenas puede).
 ## - mando: todo con el mando (los menús se recorren con eventos del mando; ver docs/fases/FASE_17.md).
