@@ -1,37 +1,37 @@
-# Estado del modo autónomo (Fases 17 a 23)
+# Estado del modo autónomo (Fases 17 a 28)
 
 > Este archivo dice dónde va el trabajo. Se actualiza al cerrar cada paso y antes de que se acabe una sesión. La
 > próxima sesión lo lee en la rama `fase-N` con el N más alto y sigue exactamente desde "Siguiente paso".
 
 ## Dónde va
 - El dueño pidió seguir con las Fases 24 a 28 (`docs/PROMPT_FASES_24_A_28.md`). Varias ramas a la vez (D-400, D-410);
-  la más alta es `fase-26`. **Las Fases 17 a 22 están cerradas.**
-- **Fase 23** (`fase-23`): todo hecho menos unir `fase-23-tienda` (un agente vuelve a grabar capturas, tráiler, clips y
-  GIF por idioma; informe en `docs/beta/medidas/fase23/material_tienda.md`), los zip con
-  `tools/exportar/empaquetar.sh` (D-344), el jurado final (jugador nuevo y reseñador) y cerrar.
-- **Fase 24** (`fase-24`, sin commits propios todavía): el ritmo. Mide la novata en el primer acto entero en
-  `f24/antes/` de la carpeta temporal (`bot_campaign.tscn -- 120 0 7 <informe> 4 seguir perfil=novata registro=<md>`,
-  unas 5 h). En la Fase 19 (D-340) la novata compraba el local el día 56 y no abría la pescadería (se quedaba sin
-  plata); la Fase 22 agregó el préstamo con poco pescado (D-391). Según lo que muestre, arreglar los tramos largos.
-- **Fase 25** (`fase-25`): pasos 1 a 4 hechos (la tarjeta "Fila de clientes", el aviso de la estación, "Cerrar el día
-  ahora", la flecha hasta la primera caja). Falta el jurado de accesibilidad (ronda 1 en curso:
-  `docs/beta/jurado/fase25/accesibilidad_ronda1.md`) y cerrar.
-- **Fase 26** (`fase-26`): cerrada en su documento (paquete de la prueba con personas, el día entero con el juego
-  exportado y como en la Deck; Wine se cae en esta máquina).
-- **Fase 27** (arte: caras más expresivas y el fondo de Girón) y **Fase 28** (segunda candidata): sin empezar.
+  la más alta es `fase-27`. **Las Fases 17 a 23, 25 y 26 están cerradas** (la 23 con su jurado final: el reseñador
+  pasa a "Recomendado").
+- **Fase 24** (`fase-24`): el ritmo. Hechos D-414 (el error de corte del robot cuesta tiempo, no el pescado), D-416
+  (la lista para abrir la pescadería dice desde cuánto se consigue cada cosa; el robot amuebla con lo más barato) y
+  D-417 (vender un local pide una segunda pulsada). Mediciones en la carpeta temporal: `f24/novata2/` (la novata,
+  primer acto, código 576cdb7, antes de D-416) y `f24/runs/` (el jugador de simuladores en los dos actos y la novata en
+  el segundo, también con 576cdb7). En la novata, los tramos de más de 30 minutos están entre los días 19 y 39 (ahorrar
+  para el local y para los muebles); D-416 ataca el segundo. Falta: metas chicas para los días 19 a 25 y lo que salga
+  antes de Noruega y de la exportadora; volver a medir con el código nuevo; `docs/balance/` al día; cerrar.
+- **Fase 27** (`fase-27`, sale de `fase-26`): un agente hace las caras con gesto y el fondo de Girón (decisiones
+  D-420 a D-429, problemas desde P-85); el material de la tienda NO se rehace ahí, sino una sola vez al final (P-83).
+- **Fase 28** (segunda candidata): sin empezar. Unir 23 a 27; rehacer el material de la tienda (P-83); los zip
+  (D-415); la lista final del dueño con la prueba con personas obligatoria antes del 10 de mayo de 2027.
 - **Ojo**: otra sesión de Claude puede subir a estas ramas. Antes de subir, siempre `git fetch` y, si la rama remota
   avanzó, `git merge origin/fase-N` (nunca `push --force`).
 
 ## Hecho
-- Fases 16 a 22: ver sus `docs/fases/FASE_N.md`. Fases 23 a 26: "Lo hecho" en sus documentos.
+- Fases 16 a 23, 25 y 26: ver sus `docs/fases/FASE_N.md`. Fase 24: "Lo hecho" en su documento.
 
 ## Falta
-1. Fase 23: unir `fase-23-tienda`, los zip, el jurado final y cerrar; traer la 23 a la 24, 25 y 26.
-2. Fase 24: el ritmo (ver arriba). Fase 25: el jurado y cerrar. Fase 27: el arte. Fase 28: la segunda candidata y
-   `docs/TAREAS_DEL_DUENO.md` con la prueba con personas obligatoria (sección 9 del encargo nuevo).
+1. Fase 24: metas chicas, medir otra vez (novata y simuladores, los dos actos), cerrar.
+2. Fase 27: revisar lo que entregue el agente, unirla.
+3. Fase 28: todo (ver arriba).
 
 ## Siguiente paso
-- Esperar al agente de la tienda, al jurado de la Fase 25 y a la novata; mientras, preparar la Fase 27.
+- Cuando termine la novata (`f24/novata2/progreso.txt` dice "terminan"), ver los tramos antes de Noruega, poner las
+  metas chicas en `fase-24` y lanzar otra vez la novata y el jugador de simuladores con el código nuevo.
 
 ## Cómo se corre todo (para la próxima sesión)
 - Pruebas: `godot --headless --path . --import` (después de clases o textos nuevos) y
