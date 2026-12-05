@@ -27,6 +27,7 @@ func _run() -> void:
 	_test_words_glossary()
 	_test_minigame_assist()
 	_test_controls_help()
+	await _test_slow_clock()
 
 
 ## P-60: la primera vez que se va a jugar, el juego ofrece los subtítulos (B o Esc es "No"); la respuesta queda en
@@ -320,3 +321,38 @@ func _test_controls_help() -> void:
 	check(tr("CONTROLS_HELP").contains("Steam"), "dice que los botones del mando se cambian en Steam")
 	var text := ControlsPanel.build_keys_text()
 	check(text.contains(tr("ACTION_BUILD_ROTATE")) and text.contains("R"), "muestra las teclas fijas del modo construir (%s)" % text.left(80))
+
+
+## P-70: la estación que no da abasto muestra el letrero y el reloj (la señal que no depende del color), con y sin
+## colores para daltonismo; la que no tiene operario, su letrero gris sin reloj.
+func _test_slow_clock() -> void:
+	print("-- Fase 22: el reloj de \"No da abasto\"")
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.enter_plant_directly()
+	var site: PlantSite = load(GameState.PLANT_SCENE).instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	for i in 3:
+		await get_tree().process_frame
+	var p := GameState.plant
+	var view: PlantLineView = site.line_views[0]
+	view._update_signs()
+	var unstaffed := p.unstaffed_station(0)
+	check(unstaffed >= 0 and view.station_status[unstaffed].text == tr("SIGN_NO_OPERATOR") and not view.station_icons[unstaffed].visible,
+		"sin operario: su letrero, sin reloj")
+	for st: Plant.Station in p.lines[0].stations:
+		if not st.machine:
+			st.operator = true
+	var slow := p.slow_station(0)
+	var old_cb: bool = Settings.get_value("colorblind")
+	for cb: bool in [false, true]:
+		Settings.set_value("colorblind", cb)
+		view._update_signs()
+		check(slow >= 0 and view.station_status[slow].text == tr("SIGN_SLOW") and view.station_icons[slow].visible,
+			"%s, la estación que no da abasto tiene su letrero y el reloj" % ("con daltonismo" if cb else "sin la opción"))
+	Settings.set_value("colorblind", old_cb)
+	site.queue_free()
+	await get_tree().process_frame
+	GameState.new_game()
