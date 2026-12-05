@@ -6,7 +6,14 @@
 
 ## Resumen para el dueño
 
-**Estado: en curso.**
+**Estado: cerrada.** La meta se cumple en lo que se puede probar aquí:
+- **La prueba con personas está lista para usted**: preparar toma 10 minutos (`docs/beta/personas/LEEME.md`), hay una
+  hoja de una página por jugador y una herramienta que resume solos los registros de las sesiones (sin internet).
+- **El juego exportado juega un día entero, guarda y abre la partida**, también con la configuración de la Steam Deck
+  (1280×800, nivel Steam Deck, texto al 120 %). Esto se revisa en cada prueba de humo.
+- **No se pudo probar el `.exe` en Windows**: aquí no hay Windows, y Wine (el programa que corre programas de Windows
+  en Linux) se instaló pero se cae al arrancar en esta máquina, antes de abrir cualquier programa. Lo prueba su doble
+  clic en `tools/medir_mi_pc.bat` (abre el juego y mide) y la prueba con personas.
 
 **Qué tiene que hacer usted ahora**: nada (la prueba con personas es la tarea 2 de `docs/TAREAS_DEL_DUENO.md`).
 
@@ -40,4 +47,10 @@
 - Lo que esto **no** prueba: el `.exe` de Windows en Windows (aquí corre el paquete con el Godot de Linux) ni una Deck
   de verdad (el control del panel táctil, el sonido, el calor). Eso queda para el dueño (`tools/medir_mi_pc.bat` y la
   prueba con personas).
+
+### Paso 3: el `.exe` de Windows con Wine
+- Se instaló Wine 9.0 (`apt-get install wine64`) y se exportó el `.exe` de verdad (`--export-release "Windows"`, 116 MB).
+  Wine se cae al arrancar en este contenedor con "free(): invalid pointer", también con `wineboot --init` (sin el
+  juego): es la máquina, no el juego. **No se pudo probar el `.exe` en Windows.** Queda para el dueño: el doble clic en
+  `tools/medir_mi_pc.bat` abre el juego exportado y corre la Prueba de rendimiento.
 
