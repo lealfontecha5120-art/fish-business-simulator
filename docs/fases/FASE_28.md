@@ -1,0 +1,40 @@
+# Fase 28: la segunda candidata
+
+> Última fase de `docs/PROMPT_FASES_24_A_28.md`. Rama `fase-28`, que sale de `fase-27` y une las Fases 23 (cerrada con
+> su jurado), 24 (el ritmo) y 27 (caras y Girón); las 25 y 26 ya venían en la 27. Las reglas de siempre: pruebas en
+> verde con pruebas nuevas para lo nuevo, todas las vistas bajo 450 llamadas de dibujo, las partidas de las Fases 10 a
+> 27 cargan, textos en español e inglés, solo licencias CC0, CC-BY u OFL, contenido congelado. Todo lo que se mide con
+> "jugadores" o "jurado" es **simulado** (robots y agentes que no hicieron el trabajo).
+
+## Resumen para el dueño
+
+**Estado: en curso.**
+
+## Pasos
+
+| Paso | Qué | Cómo se sabe que está hecho |
+|---|---|---|
+| 0 | Rama, uniones (23, 24 y 27) y plan | Este documento; la batería completa sobre la unión |
+| 1 | **Partidas de las Fases 17 a 27**: un robot juega 8 días del primer acto y 4 de la finca con el código de cada fase, y se guardan en `tests/datos/partidas_faseN/`; la prueba de carga pasa de "10 a 16" a "10 a 27" | `tests/fase28_tests.gd` |
+| 2 | **Regresión completa**: todas las pruebas, las llamadas de dibujo de todas las vistas, los seis perfiles en los dos actos | Los números en "Mediciones" |
+| 3 | **El material de la tienda una sola vez con el código final** (P-83: la toma "Then cross the ocean", las capturas 04, 05 y 07, menos carretilla, las caras y Girón) | `docs/beta/medidas/fase28/material_tienda.md`; rama `fase-28-tienda` unida |
+| 4 | **Notas de la versión** y el número de archivo 1.0.0.3 | `docs/NOTAS_VERSION.md`, `export_presets.cfg` |
+| 5 | **Exportaciones y zip** del juego y la demo en el repositorio (D-415), con su prueba de humo | `marketing/paquete_steam/builds/` |
+| 6 | **El paquete de Steam al día** y **la lista final del dueño** (6 tareas, menos de 3 horas sin la prueba con personas, que es obligatoria antes del 10 de mayo de 2027) | `docs/TAREAS_DEL_DUENO.md` |
+
+## Lo hecho
+
+### Paso 0
+- `fase-28` sale de `fase-27` (f6b6c20) y une `fase-23` (5dcce60: el cierre con el jurado; conflicto en
+  `PROBLEMAS.md`, se quedan todas las filas) y `fase-24` (conflictos en `DECISIONES.md` y `tests/test_runner.gd`: las
+  dos listas juntas).
+- La batería completa sobre la unión: **4.607 OK y 1 fallo**: una prueba de la Fase 13 pedía que la finca fuera la
+  última misión del primer acto, y D-431 pone metas chicas después (a propósito, para que nunca la tapen). La prueba
+  ahora pide lo que importa: la finca es la última que guía y después solo hay metas chicas de contar.
+
+### Paso 4
+- Las notas de la versión dicen lo nuevo para el jugador (se les nota en la cara, Girón, la tarjeta de la fila, cerrar
+  el día a mitad) y, para el equipo, qué cambió en las Fases 24 a 28. La versión sigue siendo 1.0.0; el archivo de
+  Windows pasa a 1.0.0.3 (D-432).
+
+## Mediciones (simuladas)
