@@ -1,52 +1,89 @@
 extends Node
-## Herramienta (Fase 12, Paso 10): las tomas del tráiler, grabadas con el modo Movie Maker de Godot
-## (--write-movie). Cada toma arma un lugar del juego como en una partida (clientes, empleados, pescado en la
-## tabla), sin interfaz ni globos de texto, y mueve una cámara de cine de un punto a otro con un arranque y
-## una frenada suaves. El guion y el montaje están en docs/TRAILER.md; tools/marketing/grabar_trailer.sh
-## graba todas las tomas y arma el borrador del tráiler.
-## Los primeros WARMUP_FRAMES cuadros son para que el lugar se arme (la gente llega, la tabla empieza): el
-## montaje los corta.
+## Herramienta (Fase 12, rehecha en la Fase 20, P-17): las tomas del tráiler, grabadas con el modo Movie Maker de Godot
+## (--write-movie). Cada toma arma un lugar del juego como en una partida (clientes, empleados, pescado en la tabla,
+## la finca con sus ocho líneas) y es de una de estas clases:
+## - "cine": una cámara de cine va de un punto a otro con arranque y frenada suaves, sin interfaz ni globos;
+## - "ojos": jugando de verdad, por los ojos del jugador y con el HUD: las manos trabajan (escamar, la banda de la
+##   finca), se vende y la plata sube en el HUD, se camina por la pescadería o la exportadora;
+## - "arriba": la vista desde arriba de la finca (la del juego, con el HUD), acercándose despacio;
+## - "construir": el modo construir con su interfaz, poniendo muebles.
+## El guion y el montaje están en docs/TRAILER.md; tools/marketing/grabar_trailer.sh graba todas las tomas (las de
+## interfaz, en español y en inglés) y arma el tráiler. El idioma de la interfaz sale de captura_idioma=es|en.
+## Los primeros cuadros de cada toma (WARMUP_FRAMES) son para que el lugar se arme (la gente llega, se limpian los
+## avisos de la mañana): el montaje los corta.
 ## Uso (necesita pantalla o Xvfb):
 ##   godot --path . --write-movie <archivo>.avi --fixed-fps 30 --resolution 1920x1080 \
-##       res://tools/marketing/trailer_tomas.tscn -- <toma>
-## Con "-- <toma> cuadros <carpeta>" guarda además tres cuadros en PNG (principio, mitad y final del movimiento),
-## iguales a los del video: sirven para revisar el encuadre sin grabar (sin --write-movie) y, a 1920×1080, como
-## capturas para la tienda.
+##       res://tools/marketing/trailer_tomas.tscn -- <toma> [cuadros <carpeta>] [foto <0-100> <archivo.png>]
+## Con "cuadros <carpeta>" guarda además cuadros en PNG (principio, mitad y final del movimiento y los de "fotos" de la
+## toma), iguales a los del video: sirven de capturas para la tienda. Con "foto <porcentaje> <archivo>" guarda solo ese
+## cuadro y termina ahí (sin --write-movie: para las capturas y para revisar un encuadre rápido).
 
 const WARMUP_FRAMES := 60
 const FPS := 30
 
-## Las tomas, en el orden del tráiler. Cámara: desde `from` mirando a `look_from`, hasta `to` mirando a
-## `look_to`, en `seconds` segundos (más uno de margen para los fundidos del montaje).
+## Las tomas, en el orden del tráiler. Cámara (o los ojos del jugador): desde `from` mirando a `look_from`, hasta `to`
+## mirando a `look_to`, en `seconds` segundos (más uno de margen para los fundidos del montaje y los clips). Con
+## "rel": las posiciones van relativas a la tabla ("board") o a la primera estación de la línea 1 ("station").
+## "fotos": porcentajes del movimiento que se guardan como capturas con "cuadros".
 const TAKES := {
-	"barrio": {"seconds": 5.0, "from": Vector3(6.5, 5.5, -3.0), "look_from": Vector3(0, 1.2, 6.5),
-		"to": Vector3(3.4, 2.2, 1.2), "look_to": Vector3(-0.2, 1.1, 5.4)},
-	"mayorista": {"seconds": 3.0, "from": Vector3(-6.5, 1.7, 2.2), "look_from": Vector3(-12, 1.2, -1.6),
-		"to": Vector3(-8.8, 1.6, 1.4), "look_to": Vector3(-12.5, 1.2, -1.6)},
-	"tabla": {"seconds": 5.0, "from": Vector3(-0.05, 1.45, 4.55), "look_from": Vector3(-0.42, 1.0, 5.0),
-		"to": Vector3(-0.75, 1.42, 4.55), "look_to": Vector3(-0.42, 1.0, 5.02)},
-	# Desde detrás de la carretilla, como el vendedor: las caras de la fila y el dinero que sube.
-	"clientes": {"seconds": 4.0, "from": Vector3(2.2, 1.55, 3.6), "look_from": Vector3(0.2, 1.3, 6.4),
-		"to": Vector3(1.0, 1.5, 3.7), "look_to": Vector3(-0.6, 1.3, 6.4)},
+	"barrio": {"seconds": 5.0, "kind": "cine", "place": "barrio", "from": Vector3(6.5, 5.5, -3.0),
+		"look_from": Vector3(0, 1.2, 6.5), "to": Vector3(3.4, 2.2, 1.2), "look_to": Vector3(-0.2, 1.1, 5.4)},
+	# Las manos en la tabla, por los ojos del vendedor: escamar, eviscerar y cortar, con las escamas que saltan.
+	"tabla": {"seconds": 6.0, "kind": "ojos", "place": "barrio", "rel": "board",
+		"from": Vector3(0.3, 1.5, -0.95), "look_from": Vector3(0.0, 0.05, 0.05),
+		"to": Vector3(-0.1, 1.45, -0.75), "look_to": Vector3(0.0, 0.0, 0.0), "fotos": [40]},
+	# Detrás de la carretilla: el regateo con su aviso, la ñapa y dos ventas con la plata que sube en el HUD.
+	"venta": {"seconds": 6.0, "kind": "ojos", "place": "barrio", "warmup": 150,
+		"from": Vector3(-0.3, 1.78, 3.3), "look_from": Vector3(1.5, 1.55, 6.6),
+		"to": Vector3(0.1, 1.78, 3.35), "look_to": Vector3(0.9, 1.55, 6.6), "fotos": [40]},
 	# Por el pasillo de la plaza, bajo el cielo (más arriba la cámara cruzaba los techos de los puestos).
-	"plaza": {"seconds": 4.0, "from": Vector3(10.0, 3.6, 1.2), "look_from": Vector3(2.0, 1.4, 7.0),
-		"to": Vector3(4.5, 3.0, 1.0), "look_to": Vector3(-0.5, 1.2, 6.5)},
+	"plaza": {"seconds": 4.5, "kind": "cine", "place": "plaza", "from": Vector3(10.0, 3.6, 1.2),
+		"look_from": Vector3(2.0, 1.4, 7.0), "to": Vector3(4.5, 3.0, 1.0), "look_to": Vector3(-0.5, 1.2, 6.5)},
 	# El local antes y después, con el mismo movimiento; por encima de las cabezas de los clientes.
-	"renovacion": {"seconds": 4.0, "from": Vector3(2.4, 2.45, 2.7), "look_from": Vector3(-1.2, 0.6, -2.0),
-		"to": Vector3(-1.8, 2.4, 2.7), "look_to": Vector3(1.2, 0.6, -2.0)},
-	"reformado": {"seconds": 4.0, "from": Vector3(2.4, 2.45, 2.7), "look_from": Vector3(-1.2, 0.6, -2.0),
-		"to": Vector3(-1.8, 2.4, 2.7), "look_to": Vector3(1.2, 0.6, -2.0)},
-	# Desde la esquina de la derecha, lejos de la puerta (por ahí entran los clientes).
-	"pescaderia": {"seconds": 5.0, "from": Vector3(3.3, 2.3, 2.3), "look_from": Vector3(-1.6, 0.9, -1.4),
-		"to": Vector3(2.5, 2.2, 2.5), "look_to": Vector3(-2.6, 0.9, -0.6)},
-	"giron": {"seconds": 2.5, "from": Vector3(7.5, 2.2, 1.0), "look_from": Vector3(0, 2.5, 10),
-		"to": Vector3(5.5, 2.0, 1.8), "look_to": Vector3(-1, 2.4, 10)},
-	"floridablanca": {"seconds": 2.5, "from": Vector3(7.5, 2.2, 1.0), "look_from": Vector3(0, 2.5, 10),
-		"to": Vector3(5.5, 2.0, 1.8), "look_to": Vector3(-1, 2.4, 10)},
-	"noruega": {"seconds": 3.0, "from": Vector3(8.0, 3.0, 0.0), "look_from": Vector3(0, 2.0, 10),
-		"to": Vector3(4.5, 2.4, 1.0), "look_to": Vector3(-1, 2.0, 10)},
-	"feria": {"seconds": 3.0, "from": Vector3(-5.5, 1.8, 1.5), "look_from": Vector3(0, 2.8, 8),
-		"to": Vector3(-3.0, 1.6, 2.0), "look_to": Vector3(1, 2.6, 8)},
+	"renovacion": {"seconds": 4.0, "kind": "cine", "place": "local_esperanza", "from": Vector3(2.4, 2.45, 2.7),
+		"look_from": Vector3(-1.2, 0.6, -2.0), "to": Vector3(-1.8, 2.4, 2.7), "look_to": Vector3(1.2, 0.6, -2.0)},
+	"reformado": {"seconds": 4.0, "kind": "cine", "place": "local_esperanza_abierto", "from": Vector3(2.4, 2.45, 2.7),
+		"look_from": Vector3(-1.2, 0.6, -2.0), "to": Vector3(-1.8, 2.4, 2.7), "look_to": Vector3(1.2, 0.6, -2.0)},
+	# El modo construir con su interfaz: tres muebles puestos uno tras otro, la cámara girando despacio.
+	"construir": {"seconds": 6.0, "kind": "construir", "place": "local_esperanza_vacio", "fotos": [80]},
+	# Por los ojos del dueño en la pescadería de la plaza: el ayudante, el aseador, los clientes y el HUD.
+	"pescaderia": {"seconds": 5.0, "kind": "ojos", "place": "local_plaza", "from": Vector3(3.6, 1.65, 2.9),
+		"look_from": Vector3(-1.4, 0.9, -1.6), "to": Vector3(2.6, 1.65, 3.1), "look_to": Vector3(-2.4, 0.9, -0.8),
+		"fotos": [50]},
+	"feria": {"seconds": 4.0, "kind": "cine", "place": "feria", "from": Vector3(-5.5, 1.8, 1.5),
+		"look_from": Vector3(0, 2.8, 8), "to": Vector3(-3.0, 1.6, 2.0), "look_to": Vector3(1, 2.6, 8)},
+	"noruega": {"seconds": 3.5, "kind": "cine", "place": "noruega", "from": Vector3(8.0, 3.0, 0.0),
+		"look_from": Vector3(0, 2.0, 10), "to": Vector3(4.5, 2.4, 1.0), "look_to": Vector3(-1, 2.0, 10)},
+	# El primer día en la finca: la banda trabajada a mano (las manos con el escamador, las chispas, la bandeja).
+	"banda": {"seconds": 5.5, "kind": "ojos", "place": "finca_inicio", "rel": "station",
+		"from": Vector3(-1.5, 1.9, 1.5), "look_from": Vector3(0.0, 0.95, 0.0),
+		"to": Vector3(-0.9, 1.85, 1.35), "look_to": Vector3(0.0, 0.9, 0.0), "fotos": [50]},
+	# Las ocho líneas desde arriba, cada una con su color, la cámara bajando despacio.
+	"lineas": {"sin_avisos": true, "seconds": 5.0, "kind": "arriba", "place": "finca", "from": Vector3(-14.0, 54.0, 14.0),
+		"look_from": Vector3(-14.0, 0.0, -14.0), "to": Vector3(-14.0, 44.0, 9.0), "look_to": Vector3(-14.0, 0.0, -14.5),
+		"fotos": [60]},
+	# Caminando por la exportadora llena, con el HUD.
+	"exportadora": {"sin_avisos": true, "seconds": 4.5, "kind": "ojos", "place": "finca", "from": Vector3(26.0, 1.7, -19.0),
+		"look_from": Vector3(23.0, 1.0, -36.0), "to": Vector3(27.5, 1.7, -24.5), "look_to": Vector3(31.0, 1.0, -36.0),
+		"fotos": [60]},
+	"muelle": {"seconds": 4.5, "kind": "cine", "place": "finca", "from": Vector3(-3.0, 4.6, -40.5),
+		"look_from": Vector3(-26.0, 0.0, -66.0), "to": Vector3(-9.0, 3.4, -44.0), "look_to": Vector3(-25.0, 0.2, -67.0),
+		"fotos": [50]},
+	"aurora": {"seconds": 4.0, "kind": "cine", "place": "finca_noche", "from": Vector3(-6.0, 7.4, -44.5),
+		"look_from": Vector3(-27.0, 9.0, -80.0), "to": Vector3(-9.0, 6.8, -47.0), "look_to": Vector3(-25.0, 11.0, -80.0)},
+	# Para las capturas de la tienda (no van en el tráiler): lugares de la calle con el HUD, quietos.
+	"foto_feria": {"seconds": 1.0, "kind": "ojos", "place": "feria", "warmup": 120, "third": true,
+		"from": Vector3(-3.3, 1.6, 2.6), "look_from": Vector3(0.6, 1.9, 8.0), "to": Vector3(-3.3, 1.6, 2.6),
+		"look_to": Vector3(0.6, 1.9, 8.0)},
+	"foto_plaza": {"seconds": 1.0, "kind": "ojos", "place": "plaza", "warmup": 120, "third": true,
+		"from": Vector3(4.2, 1.8, 1.4), "look_from": Vector3(0.0, 1.2, 6.0), "to": Vector3(4.2, 1.8, 1.4),
+		"look_to": Vector3(0.0, 1.2, 6.0)},
+	"foto_renovacion": {"seconds": 1.0, "kind": "ojos", "place": "local_esperanza", "from": Vector3(-3.7, 1.75, -2.8),
+		"look_from": Vector3(1.2, 0.7, 1.8), "to": Vector3(-3.7, 1.75, -2.8), "look_to": Vector3(1.2, 0.7, 1.8)},
+	"foto_muelle": {"seconds": 1.0, "kind": "ojos", "place": "finca", "sin_avisos": true, "from": Vector3(-4.5, 3.4, -42.5),
+		"look_from": Vector3(-24.0, 0.6, -66.0), "to": Vector3(-4.5, 3.4, -42.5), "look_to": Vector3(-24.0, 0.6, -66.0)},
+	"foto_reformado": {"seconds": 1.0, "kind": "ojos", "warmup": 240, "place": "local_esperanza_abierto", "from": Vector3(-3.7, 1.75, -2.8),
+		"look_from": Vector3(1.2, 0.7, 1.8), "to": Vector3(-3.7, 1.75, -2.8), "look_to": Vector3(1.2, 0.7, 1.8)},
 }
 
 const SHOP_FURNITURE := [{"id": "fridge", "x": 4.0, "z": -2.0, "rot": 0}, {"id": "display_small", "x": 2.0, "z": -0.5, "rot": 0},
@@ -54,23 +91,39 @@ const SHOP_FURNITURE := [{"id": "fridge", "x": 4.0, "z": -2.0, "rot": 0}, {"id":
 const PLAZA_FURNITURE := [{"id": "fridge", "x": 3.0, "z": -2.0, "rot": 0}, {"id": "display_small", "x": 1.0, "z": -0.5, "rot": 0},
 	{"id": "steel_table", "x": -1.0, "z": -2.0, "rot": 0}, {"id": "register", "x": -2.5, "z": 1.0, "rot": 0},
 	{"id": "sink", "x": -3.0, "z": -2.0, "rot": 0}]
+## El modo construir: (cuadro en que se elige, cuadro en que se pone, mueble, desde, hasta, giro).
+const BUILD_STEPS := [
+	[0, 40, "display_large", Vector2(3.5, 2.5), Vector2(0.0, -0.5), 0],
+	[55, 95, "fridge", Vector2(1.0, 2.0), Vector2(4.0, -2.0), 0],
+	[110, 150, "steel_table", Vector2(0.5, 2.5), Vector2(1.5, -3.0), 0],
+	[160, 195, "plant", Vector2(1.5, 2.5), Vector2(4.25, 3.25), 0],
+]
 
 ## Dónde se para el vendedor (z): pegado a la carretilla, del lado de la calle.
 const VENDOR_Z := 4.0
+## Altura de los ojos sobre los pies del jugador.
+const EYE := 1.6
 
-## Ventas de la toma de los clientes: cuadro (después del arranque) → dinero.
-const SALES := {25: 12.40, 70: 8.75, 110: 21.30}
+## Ventas en las tomas de cine de la calle: cuadro (después del arranque) → dinero (el "+$" sube sobre la carretilla).
+const CINE_SALES := {25: 12.40, 70: 8.75, 110: 21.30}
 
 var _take := {}
 var _name := ""
 var _site: Node
 var _camera: Camera3D
 var _frame := 0
+var _warmup := WARMUP_FRAMES
 var _preview_dir := ""
+var _photo_percent := -1
+var _photo_file := ""
+var _origin := Vector3.ZERO
+var _queue: Array[Customer] = []
 
 
 func _ready() -> void:
-	Settings.use_tool_defaults()  # español, interfaz al 100 %, sin tocar los archivos del jugador
+	# Sigue andando con el juego en pausa (el modo construir pausa el árbol).
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	Settings.use_tool_defaults()  # español (o captura_idioma), interfaz al 100 %, sin tocar los archivos del jugador
 	Settings.set_value("quality", Settings.Quality.ULTRA)
 	var args := OS.get_cmdline_user_args()
 	_name = args[0] if args.size() > 0 else "barrio"
@@ -78,9 +131,58 @@ func _ready() -> void:
 		push_error("Toma desconocida: %s (hay: %s)" % [_name, ", ".join(TAKES.keys())])
 		get_tree().quit(1)
 		return
-	if args.size() > 2 and args[1] == "cuadros":
-		_preview_dir = args[2]
+	var i := 1
+	while i < args.size():
+		if args[i] == "cuadros" and i + 1 < args.size():
+			_preview_dir = args[i + 1]
+			i += 2
+		elif args[i] == "foto" and i + 2 < args.size():
+			_photo_percent = int(args[i + 1])
+			_photo_file = args[i + 2]
+			i += 3
+		else:
+			i += 1
 	_take = TAKES[_name]
+	_warmup = int(_take.get("warmup", WARMUP_FRAMES))
+	await setup_place(str(_take.place))
+	match str(_take.get("rel", "")):
+		"board":
+			_origin = (_site.get("board") as Node3D).global_position
+		"station":
+			_origin = ((_site as PlantSite).line_views[0].stations[0] as Node3D).global_position
+	if _name == "venta":
+		# La pizarra de precios queda justo delante de los ojos del vendedor y tapaba la fila.
+		(_site.get("cart") as Node).get_node("PriceBoard").visible = false
+	match str(_take.kind):
+		"cine":
+			_hide_interface()
+			_camera = Camera3D.new()
+			_camera.fov = 55.0
+			_site.add_child(_camera)
+			_camera.make_current()
+		"ojos":
+			var player: Player = _site.get("player")
+			player.set_third_person(bool(_take.get("third", false)))
+			player.use_own_camera()
+			if bool(_take.get("third", false)):
+				# En tercera persona la cámara queda lejos del jugador: las indicaciones de lo que tiene cerca ("E:
+				# herramientas") salían enormes delante de la cámara.
+				for label in _site.find_children("Hint", "Label3D", true, false):
+					(label as Label3D).visible = false
+		"arriba":
+			(_site as PlantSite).toggle_top_view()
+			_camera = (_site as PlantSite).top_camera
+		"construir":
+			var build: BuildMode = _site.get("build_mode")
+			build.enter()
+			build.message = ""
+			_camera = null
+	_place_camera(0.0)
+
+
+## Arma un lugar como en una partida: el estado del juego, la escena y la gente. Lo usan también las cápsulas
+## (tools/marketing/capture_capsula.gd).
+func setup_place(place: String) -> void:
 	GameState.game_active = false
 	GameState.new_game()
 	for step in GameState.tutorial:
@@ -92,41 +194,42 @@ func _ready() -> void:
 	GameState.reputation = 4.8
 	for c in ToolData.Category.values():
 		GameState.tool_levels[c] = 2
-	# La carretilla del principio en las tomas del barrio y el puesto en la plaza (en las otras zonas, el triciclo).
-	match _name:
-		"barrio", "mayorista", "tabla", "clientes":
-			GameState.tool_levels[ToolData.Category.VEHICLE] = 1
+	# La carretilla del principio en el barrio y el puesto en la plaza (en las otras zonas, el triciclo).
+	# Un día cualquiera de la segunda semana (el primer día el HUD lleva la ayuda de teclas completa).
+	GameState.day = 12
+	match place:
+		"barrio":
+			# El principio: la carretilla y las herramientas viejas (la tabla tarda lo que dura la toma).
+			for c in ToolData.Category.values():
+				GameState.tool_levels[c] = 1
+			GameState.money = 184.5
 		"plaza":
 			GameState.tool_levels[ToolData.Category.VEHICLE] = 3
-	match _name:
-		"barrio", "tabla", "clientes":
-			await _street("barrio")
-			if _name == "clientes":
-				# La pizarra de precios queda justo delante de esta cámara y tapaba las caras de la fila.
-				(_site.get("cart") as Node).get_node("PriceBoard").visible = false
-		"mayorista":
-			await _street("barrio", "", 2)
+	match place:
+		"barrio":
+			await _street("barrio", "", 5, 8)
 		"plaza":
 			await _street("plaza", "", 5, 16)
 		"giron", "floridablanca", "noruega":
-			await _street(_name, "", 3, 10)
+			await _street(place, "", 3, 10)
 		"feria":
 			await _street("barrio", "feria_bucaramanga", 4, 12)
-		"renovacion":
+		"local_esperanza":
 			await _local("local_esperanza", false)
-		"reformado":
+		"local_esperanza_abierto":
 			await _local("local_esperanza", true)
-		"pescaderia":
+		"local_esperanza_vacio":
+			await _local("local_esperanza", true, false)
+		"local_plaza":
 			await _local("local_plaza", true)
-	_camera = Camera3D.new()
-	_camera.fov = 55.0
-	_site.add_child(_camera)
-	_camera.make_current()
-	_place_camera(0.0)
+		"finca_inicio":
+			await _finca(false)
+		"finca", "finca_noche":
+			await _finca(true, place == "finca_noche")
 
 
-## Un lugar de la calle: la carretilla con pescado y hielo, el vendedor detrás, clientes en la fila y gente
-## que pasa. En la toma de la tabla, el pescado se prepara mientras se graba.
+## Un lugar de la calle: la carretilla con pescado y hielo, el vendedor detrás, clientes en la fila (uno que regatea
+## adelante) y gente que pasa.
 func _street(zone: String, season_id := "", customers := 4, walkers := 8) -> void:
 	GameState.zone_id = zone
 	GameState.unlocked_zones = ["barrio", "plaza", zone] as Array[String]
@@ -145,13 +248,16 @@ func _street(zone: String, season_id := "", customers := 4, walkers := 8) -> voi
 		for i in 3:
 			site.cart.buy_fish(s)
 	site.cart.buy_ice()
-	var types := ["habitual", "turista", "restaurantero", "exigente", "habitual"]
+	site.cart.buy_lemons()
+	var types := ["regateador", "habitual", "turista", "restaurantero", "exigente", "habitual"]
 	var species := GameState.get_zone_species()
+	_queue.clear()
 	for i in customers:
 		var c := site.spawner.spawn_passerby(true, types[i % types.size()])
 		c.position = Vector3(i * 1.5, site.spawner.walk_y, site.spawner.sidewalk_z)
-		site.spawner.add_to_queue(c, FishOrder.new(species[i % species.size()].id, (i % 3 + 1) as FishOrder.Prep))
+		site.spawner.add_to_queue(c, FishOrder.new(species[i % species.size()].id, ((i + 2) % 3 + 1) as FishOrder.Prep))
 		c.max_price_per_kg = 100.0
+		_queue.append(c)
 	for i in walkers:
 		var w := site.spawner.spawn_passerby(false, "")
 		w.position.x = randf_range(-25.0, 25.0)
@@ -162,14 +268,12 @@ func _street(zone: String, season_id := "", customers := 4, walkers := 8) -> voi
 	site.player.global_position = Vector3(site.board.global_position.x, site.player_spawn.y, VENDOR_Z)
 	site.player.rotation = Vector3(0, deg_to_rad(site.player_spawn_yaw_degrees), 0)
 	site.player.set_third_person(true)
-	# Sin el contorno de lo que mira el jugador (sale solo mientras puede usarlo).
-	site.player.input_enabled = false
-	_hide_interface()
 
 
-## Un local: sin arreglar (basura, baldosas rotas, paredes sucias) o arreglado y abierto como pescadería,
-## con el ayudante, el aseador y el domiciliario y clientes adentro.
-func _local(id: String, open_shop: bool) -> void:
+## Un local: sin arreglar (basura, baldosas rotas, paredes sucias) o arreglado y abierto como pescadería, con el
+## ayudante, el aseador y el domiciliario y clientes adentro. `furnished` = false: arreglado pero sin muebles (para el
+## modo construir).
+func _local(id: String, open_shop: bool, furnished := true) -> void:
 	var p := GameState.get_property(id)
 	p["owned"] = true
 	p["completed"] = open_shop
@@ -177,12 +281,14 @@ func _local(id: String, open_shop: bool) -> void:
 		var first := GameState.get_property("local_esperanza")
 		first["owned"] = true
 		first["completed"] = true
-	if open_shop:
+	GameState.money = 3480.0
+	if open_shop and furnished:
 		p["furniture"] = (PLAZA_FURNITURE if id == "local_plaza" else SHOP_FURNITURE).duplicate(true)
 		for e in ["aseador", "ayudante", "repartidor"]:
 			GameState.hire_employee(e)
 		GameState.advance_day(GameState.SHOP_CHOICE_PREFIX + id)
-	else:
+		GameState.weather = GameState.Weather.SUNNY
+	elif not open_shop:
 		GameState.activity = id
 		GameState.activity_mode = "renovate"
 	var site: Node = load(GameState.get_local(id).scene_path).instantiate()
@@ -203,60 +309,213 @@ func _local(id: String, open_shop: bool) -> void:
 					o.work(0.5)
 			elif o.has_method("finish"):
 				o.finish()
+	if open_shop and furnished:
 		for s in GameState.get_zone_species():
 			for i in 2:
 				site.shop_stock.buy_fish(s)
 		site.shop.auto_spawn = false
 		for i in 3:
 			site.shop.spawn_passerby(true, ["habitual", "turista", "restaurantero"][i])
-	# El jugador, fuera de la imagen.
+	# El jugador, fuera de la imagen (en las tomas por sus ojos, la cámara lo pone en su sitio).
 	var player: Node3D = site.get("player")
 	if player:
 		player.global_position = Vector3(0, 0.15, 3.4)
-	_hide_interface()
+
+
+## La finca de Noruega: el primer día (la línea 1 sola, para trabajarla a mano) o llena (las cuatro etapas y las ocho
+## líneas con operarios, la flota, las jaulas y la exportadora). `polar`: la noche polar con la aurora.
+func _finca(full: bool, polar := false) -> void:
+	var p: Plant
+	if full:
+		PerformanceTest.prepare_full_finca()
+		p = GameState.plant
+		p.manager = true
+		p.brand_level = 3
+		GameState.money = 184250.0
+	else:
+		GameState.enter_plant_directly()
+		p = GameState.plant
+		GameState.money = 1850.0
+	var site: PlantSite = load(GameState.PLANT_SCENE).instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = false
+	add_child(site)
+	_site = site
+	for i in 10:
+		await get_tree().process_frame
+	if polar:
+		GameState.day = 89
+		p.season = GameState.plant_season_effects(89)
+		site._apply_season_look()
 
 
 func _hide_interface() -> void:
 	var hud: CanvasLayer = _site.get("hud")
 	if hud:
 		hud.visible = false
-	ScreenFade.fade_in(0.01)
 
 
 func _process(_delta: float) -> void:
-	if _camera == null:
+	if _site == null or _take.is_empty():
 		return
-	# Sin globos de texto (las ventas "+$" sí se ven) y sin la interfaz.
-	for node in get_tree().get_nodes_in_group(NpcVisuals.BUBBLE_GROUP):
-		if not node is MoneyPopup:
-			(node as Node3D).visible = false
+	var kind := str(_take.kind)
+	if kind == "cine":
+		# Sin globos de texto (las ventas "+$" sí se ven) y sin la interfaz.
+		for node in get_tree().get_nodes_in_group(NpcVisuals.BUBBLE_GROUP):
+			if not node is MoneyPopup:
+				(node as Node3D).visible = false
 	_frame += 1
-	var t := float(_frame - WARMUP_FRAMES) / (float(_take.seconds + 1.0) * FPS)
-	_place_camera(clampf(t, 0.0, 1.0))
-	if _name == "tabla" and _frame > WARMUP_FRAMES / 2:
-		# Escamar, eviscerar y cortar; sin empacar (en la bolsa el pescado casi no se ve).
-		var board: CuttingBoard = _site.get("board")
-		if board.fish and board.get_current_step() != FishOrder.Step.PACK:
-			board.work(1.0 / FPS)
-	# Ventas en la toma de los clientes: el dinero sube sobre la carretilla.
-	if _name == "clientes" and SALES.has(_frame - WARMUP_FRAMES):
-		MoneyPopup.spawn(_site, Vector3(randf_range(-0.6, 0.4), 1.55, 5.6), "+" + GameState.format_money(SALES[_frame - WARMUP_FRAMES]))
-	var total := int((_take.seconds + 1.0) * FPS)
+	var f := _frame - _warmup
+	if f == -8 or (f > -8 and bool(_take.get("sin_avisos", false))):
+		# Los avisos de la mañana (el día, la bienvenida a la finca, cómo salir de la vista de arriba) no van en las
+		# tomas: el juego los muestra al empezar.
+		var hud: Variant = _site.get("hud")
+		if hud and hud.has_method("clear_toasts"):
+			hud.clear_toasts()
+	if f == -8:
+		ScreenFade.fade_in(0.01)
+	var total := int((float(_take.seconds) + 1.0) * FPS)
+	_place_camera(clampf(float(f) / float(total), 0.0, 1.0))
+	_events(f)
+	var percents: Array = [0, 50, 100] + Array(_take.get("fotos", []))
 	if _preview_dir != "":
 		# El cuadro que se ve ahora es el que se dibujó en el cuadro anterior.
-		for percent in [0, 50, 100]:
-			if _frame - 1 == WARMUP_FRAMES + total * percent / 100:
+		for percent: int in percents:
+			if _frame - 1 == _warmup + total * percent / 100:
 				get_viewport().get_texture().get_image().save_png(_preview_dir.path_join("%s_%d.png" % [_name, percent]))
-	if _frame >= WARMUP_FRAMES + total + 1:
+	if _photo_percent >= 0 and _frame - 1 == _warmup + total * _photo_percent / 100:
+		get_viewport().get_texture().get_image().save_png(_photo_file)
+		print("Foto: ", _photo_file)
+		get_tree().quit()
+		return
+	if _frame >= _warmup + total + 1:
 		if _preview_dir != "":
 			print("Cuadros: ", _name)
 		get_tree().quit()
 
 
-## La cámara en el punto `t` (0 a 1) del movimiento, con arranque y frenada suaves.
+## Lo que pasa en cada toma mientras se graba (f: cuadros desde el fin del arranque; negativo durante el arranque).
+func _events(f: int) -> void:
+	match _name:
+		"barrio":
+			if CINE_SALES.has(f):
+				MoneyPopup.spawn(_site, Vector3(randf_range(-0.6, 0.4), 1.55, 5.6), "+" + GameState.format_money(CINE_SALES[f]))
+		"tabla":
+			# Trabajar con un clic (la opción de accesibilidad): el mismo camino que mantener el clic, con las manos,
+			# la herramienta, los sonidos y las escamas. Sin empacar (en la bolsa el pescado casi no se ve).
+			var board: CuttingBoard = _site.get("board")
+			var player: Player = _site.get("player")
+			if f >= 0 and board.fish and board.get_current_step() != FishOrder.Step.PACK:
+				player.interactor.auto_work_target = board
+			elif board.fish and board.get_current_step() == FishOrder.Step.PACK:
+				# Listo: el pescado sale de la tabla y entra el siguiente de la carretilla (la toma no se queda quieta).
+				player.interactor.auto_work_target = null
+				var ready := board.fish
+				board.secondary_interact(player)
+				player.interactor.drop()
+				ready.queue_free()
+				var next := _fish_for(_site as WorkSite, null)
+				if next:
+					player.interactor.grab(next)
+					player.interactor.give_to(board)
+		"venta":
+			_sale_events(f)
+		"construir":
+			_build_events(f)
+		"banda":
+			# Las manos trabajan la recepción de la línea 1; las estaciones de más adelante avanzan solas (como si las
+			# trabajara otro), para que la bandeja nunca se quede esperando lugar.
+			var view: PlantLineView = (_site as PlantSite).line_views[0]
+			var player: Player = _site.get("player")
+			var station: PlantStation = view.stations[0]
+			# Y llega pescado a la recepción sin pausa (las manos van más rápido que el camión de pesca).
+			if GameState.plant.lines[0].stations[0].queue.size() < 2:
+				GameState.plant.lines[0].stations[0].queue.append(GameState.plant._new_tray())
+			for si in range(1, view.stations.size()):
+				if view.stations[si].needs_work():
+					GameState.plant.work(0, si, 3.0 / FPS)
+			if f >= -15 and station.needs_work():
+				player.interactor.auto_work_target = station
+
+
+## La toma de la venta: el primero de la fila regatea (sale su globo y el aviso con las teclas), se le da la ñapa y
+## paga; después, una venta directa. La plata sube sobre el cliente y en el HUD.
+func _sale_events(f: int) -> void:
+	var site := _site as WorkSite
+	if _queue.size() < 2:
+		return
+	var first: Customer = _queue[0]
+	var second: Customer = _queue[1]
+	if f == 10:
+		site.spawner.serve(first, _fish_for(site, first))
+	elif f == 75:
+		site.spawner.resolve_haggle_with_napa(first)
+	elif f == 140:
+		site.spawner.serve(second, _fish_for(site, second))
+
+
+func _fish_for(site: WorkSite, c: Customer) -> FishItem:
+	var any: FishItem = null
+	for fish: FishItem in site.cart.get_fish():
+		if fish.get_parent() == site.board:
+			continue
+		if c and c.order and fish.species.id == c.order.species_id:
+			return fish
+		if any == null:
+			any = fish
+	return any
+
+
+## El modo construir: elegir un mueble, llevarlo a su sitio por la rejilla y ponerlo (con su sonido y la plata que
+## baja en la interfaz).
+func _build_events(f: int) -> void:
+	var build: BuildMode = _site.get("build_mode")
+	if build == null or not build.active:
+		return
+	for step: Array in BUILD_STEPS:
+		var pick: int = step[0]
+		var put: int = step[1]
+		if f == pick:
+			build.select_item(GameState.get_furniture(str(step[2])))
+			build.ghost_rotation = int(step[5])
+		if f >= pick and f < put and build.selected:
+			var t := smoothstep(0.0, 1.0, float(f - pick) / float(put - pick - 8))
+			build.set_ghost_center((step[3] as Vector2).lerp(step[4], minf(t, 1.0)))
+		if f == put:
+			build.set_ghost_center(step[4])
+			build.place()
+			build.cancel()
+	build.message = ""
+
+
+## La cámara (o los ojos del jugador) en el punto `t` (0 a 1) del movimiento, con arranque y frenada suaves.
 func _place_camera(t: float) -> void:
 	var e := smoothstep(0.0, 1.0, t)
-	var pos: Vector3 = (_take.from as Vector3).lerp(_take.to, e)
-	var look: Vector3 = (_take.look_from as Vector3).lerp(_take.look_to, e)
-	_camera.global_position = pos
-	_camera.look_at(look, Vector3.UP)
+	match str(_take.kind):
+		"construir":
+			var build: BuildMode = _site.get("build_mode")
+			build.cam_yaw = lerpf(-28.0, 12.0, e)
+			build.cam_pitch = -56.0
+			build.cam_distance = lerpf(10.5, 9.2, e)
+			build._update_camera()
+			return
+	var pos: Vector3 = _origin + (_take.from as Vector3).lerp(_take.to, e)
+	var look: Vector3 = _origin + (_take.look_from as Vector3).lerp(_take.look_to, e)
+	match str(_take.kind):
+		"cine":
+			_camera.global_position = pos
+			_camera.look_at(look, Vector3.UP)
+		"arriba":
+			_camera.global_position = pos
+			_camera.look_at(look, Vector3.FORWARD)
+		"ojos":
+			var player: Player = _site.get("player")
+			player.velocity = Vector3.ZERO
+			var dir := (look - pos).normalized()
+			if bool(_take.get("third", false)):
+				# En tercera persona la cámara va detrás: `from` es donde está el jugador.
+				player.global_position = Vector3(pos.x, pos.y - EYE, pos.z)
+			else:
+				player.global_position = pos - Vector3(0, EYE, 0)
+			player.rotation = Vector3(0, atan2(-dir.x, -dir.z), 0)
+			player.head.rotation = Vector3(asin(clampf(dir.y, -1.0, 1.0)), 0, 0)

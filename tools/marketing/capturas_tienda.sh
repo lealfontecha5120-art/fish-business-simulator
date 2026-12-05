@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Las 10 capturas de la tienda (P-18), con la interfaz del juego, en español y en inglés, en el orden del reseñador
+# (docs/beta/jurado/resenador_steam.md, adaptado): marketing/paquete_steam/capturas/<idioma>/NN_nombre.png. Cada una
+# es un cuadro de una toma de tools/marketing/trailer_tomas.gd ("foto <porcentaje> <archivo>"), a 1920×1080; el idioma
+# de la interfaz sale de captura_idioma. Si un PNG pasa de 2,5 MB se guarda como JPG de alta calidad (Steam acepta los
+# dos). Uso: tools/marketing/capturas_tienda.sh [es|en ...]   (sin idiomas: los dos)
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+LANGS=("$@")
+[ ${#LANGS[@]} -eq 0 ] && LANGS=(es en)
+SHOTS=(
+  "01_fila_y_venta venta 40"
+  "02_feria foto_feria 0"
+  "03_local_antes foto_renovacion 0"
+  "04_local_despues foto_reformado 0"
+  "05_ocho_lineas lineas 60"
+  "06_pescaderia pescaderia 50"
+  "07_modo_construir construir 80"
+  "08_plaza foto_plaza 0"
+  "09_tabla tabla 40"
+  "10_muelle_flota foto_muelle 0"
+)
+RUN=(godot)
+if [ -z "${DISPLAY:-}" ] && command -v xvfb-run >/dev/null; then
+  RUN=(xvfb-run -a -s "-screen 0 1920x1080x24" godot)
+fi
+for lang in "${LANGS[@]}"; do
+  DEST=marketing/paquete_steam/capturas/$lang
+  mkdir -p "$DEST"
+  for shot in "${SHOTS[@]}"; do
+    read -r name take pct <<< "$shot"
+    data=$(mktemp -d)
+    echo "Captura: $lang/$name"
+    XDG_DATA_HOME="$data" captura_idioma="$lang" "${RUN[@]}" --path . --resolution 1920x1080 \
+      res://tools/marketing/trailer_tomas.tscn -- "$take" foto "$pct" "$PWD/$DEST/$name.png" > "$data/log.txt" 2>&1 \
+      || { cat "$data/log.txt"; exit 1; }
+    rm -rf "${data:?}"
+    rm -f "$DEST/$name.jpg"
+    if [ "$(stat -c %s "$DEST/$name.png")" -gt 2500000 ]; then
+      python3 -c "from PIL import Image; Image.open('$DEST/$name.png').convert('RGB').save('$DEST/$name.jpg', quality=93, subsampling=0, optimize=True)"
+      rm "$DEST/$name.png"
+    fi
+  done
+done
