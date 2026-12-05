@@ -295,10 +295,20 @@ func _build_belt() -> void:
 			for z in [BELT_DEPTH * 0.45, -BELT_DEPTH * 0.45]:
 				mb.add_box(Vector3(0.06, BELT_TOP - 0.1, 0.06), Vector3(x, (BELT_TOP - 0.1) * 0.5, z), _dark)
 			x += 1.6
-	# Marcas en el piso delante de cada estación de trabajo (dónde pararse).
+	# Fase 20 (P-03, D-342): cada línea con su color, para distinguirlas desde arriba (antes, ocho franjas iguales): el
+	# piso de la línea teñido con un borde de su color, faldones de su color bajo la banda y el número de la línea pintado
+	# en el piso, grande, del lado del jugador. Todo va en la misma malla de la banda (sin llamadas de dibujo nuevas).
+	var accent := line_accent(line)
+	mb.add_flat_rect(Vector3(center - 0.55, LANE_Y, 0.02), Vector2(length + 1.7, 3.1), accent.lerp(LANE_FLOOR, 0.6))
+	for z in [-1.53, 1.57]:
+		mb.add_flat_rect(Vector3(center - 0.55, LANE_Y + 0.006, z), Vector2(length + 1.7, 0.2), accent)
+	for side in [-1.0, 1.0]:
+		mb.add_box(Vector3(length - 0.3, 0.3, 0.03), Vector3(center, KIT_LIFT - 0.22, side * (BELT_DEPTH * 0.5 + 0.02)), accent)
+	_floor_number(mb, line + 1, Vector3(BELT_X0 + 1.0, LANE_Y + 0.006, 3.05), accent)
+	# Marcas en el piso delante de cada estación de trabajo (dónde pararse), encima del piso de la línea.
 	for si in data.station_count():
 		if si != data.machine_station:
-			mb.add_flat_rect(Vector3(STATION_X[si], 0.012, 1.0), Vector2(0.9, 0.5), Palette.color("dorado_moneda"))
+			mb.add_flat_rect(Vector3(STATION_X[si], LANE_Y + 0.012, 1.0), Vector2(0.9, 0.5), Palette.color("dorado_moneda"))
 	mb.commit_to(self, "Belt")
 	var body := StaticBody3D.new()
 	body.name = "BeltBody"
@@ -311,6 +321,43 @@ func _build_belt() -> void:
 	shape.position = Vector3(center, BELT_TOP * 0.5, 0)
 	body.add_child(shape)
 	add_child(body)
+
+
+## Fase 20 (D-342): el color de cada línea (en el piso, los faldones de la banda, el número y el tablero) y el de las
+## etiquetas de sus cajas en la exportadora. Ocho colores de la paleta que se distinguen entre sí.
+const LINE_ACCENTS: Array[String] = ["turquesa", "naranja_pez", "verde_bien", "lila", "coral", "azul_cielo", "azul_anil", "verde_limon"]
+## El piso de las naves (asfalto aclarado) con el que se mezcla el color de la línea, y la altura del piso de la línea
+## (sobre el piso de la nave, que llega a 2 cm).
+const LANE_FLOOR := Color(0.47, 0.49, 0.52)
+const LANE_Y := 0.026
+
+
+static func line_accent(li: int) -> Color:
+	return Palette.color(LINE_ACCENTS[posmod(li, LINE_ACCENTS.size())])
+
+
+## El número de la línea pintado en el piso (siete segmentos, 2,2 m de alto, con el arriba hacia -z como lo ve el
+## jugador al empezar y la vista desde arriba) sobre un recuadro del color de la línea.
+static func _floor_number(mb: MeshBuilder, number: int, at: Vector3, accent: Color) -> void:
+	var w := 1.1
+	var h := 2.2
+	var t := 0.26
+	mb.add_flat_rect(at, Vector2(w + 0.7, h + 0.7), accent)
+	var ink := Palette.color("azul_noche") if accent.get_luminance() > 0.35 else Palette.color("blanco_hueso")
+	# Segmentos: a arriba, b arriba a la derecha, c abajo a la derecha, d abajo, e abajo a la izquierda, f arriba a la
+	# izquierda, g el del medio ("arriba" es -z).
+	var seg := {"a": [Vector3(0, 0, -h * 0.5 + t * 0.5), Vector2(w, t)], "b": [Vector3(w * 0.5 - t * 0.5, 0, -h * 0.25), Vector2(t, h * 0.5)],
+		"c": [Vector3(w * 0.5 - t * 0.5, 0, h * 0.25), Vector2(t, h * 0.5)], "d": [Vector3(0, 0, h * 0.5 - t * 0.5), Vector2(w, t)],
+		"e": [Vector3(-w * 0.5 + t * 0.5, 0, h * 0.25), Vector2(t, h * 0.5)], "f": [Vector3(-w * 0.5 + t * 0.5, 0, -h * 0.25), Vector2(t, h * 0.5)],
+		"g": [Vector3.ZERO, Vector2(w, t)]}
+	var digits := ["abcdef", "bc", "abged", "abgcd", "fgbc", "afgcd", "afgedc", "abc", "abcdefg", "abcdfg"]
+	var on: String = digits[clampi(number, 0, 9)]
+	for k in on.length():
+		var part: Array = seg[on[k]]
+		var pos: Vector3 = part[0]
+		if number == 1:
+			pos.x = 0.0
+		mb.add_flat_rect(at + pos + Vector3(0, 0.006, 0), part[1], ink)
 
 
 func _build_stations() -> void:
@@ -587,7 +634,8 @@ func _build_board() -> void:
 	add_child(board)
 	var mb := MeshBuilder.new()
 	mb.add_box(Vector3(1.3, 1.0, 0.06), Vector3(0, 1.45, 0), Palette.color("azul_panel"))
-	mb.add_box(Vector3(1.38, 0.06, 0.08), Vector3(0, 1.98, 0), Palette.color("dorado_moneda"))
+	# Fase 20: el borde de arriba del tablero, del color de la línea.
+	mb.add_box(Vector3(1.38, 0.1, 0.08), Vector3(0, 1.98, 0), line_accent(line))
 	for x in [-0.55, 0.55]:
 		mb.add_box(Vector3(0.06, 1.0, 0.06), Vector3(x, 0.5, 0), _dark)
 	mb.commit_to(board, "Model")
