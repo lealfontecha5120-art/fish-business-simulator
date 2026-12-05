@@ -20,7 +20,10 @@
 Permiso de la plaza el **día 9** (antes 36), local el 25, pescadería abierta el **39** (antes nunca, en la Fase 19),
 casa el 55. Los tramos de más de 30 minutos sin algo nuevo: **73 min** (días 19 a 25, ahorrando para el local),
 **50, 44 y 36 min** (días 27 a 39, ahorrando para los muebles), **46 min** (días 55 a 59), **51 y 41 min** (días 61 a
-69). Hacia arriba de la plaza la plata se queda entre $50 y $200 mientras amuebla. De ahí salen D-416 y D-418.
+69), y **96 min** (días 81 a 90, después del puerto de Bergvik, esperando la última misión: 2.100 clientes). Termina
+las misiones del primer acto el día 90 a las **17:07** horas de juego con $1.894 (la finca cuesta $2.000: la compraría
+el día 91). Mientras amuebla, la plata se queda entre $50 y $200. Registro:
+`docs/beta/perfiles/fase24/novata_acto1_ronda1.md`. De ahí salen D-416 y D-418.
 
 ### Antes: la novata en el primer acto (detenida en el día 50)
 `docs/beta/perfiles/fase24/novata_acto1_antes_hasta_dia50.md` (la candidata de la Fase 23). Primera mejora el día 23 y
