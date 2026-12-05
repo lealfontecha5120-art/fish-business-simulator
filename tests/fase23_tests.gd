@@ -80,7 +80,8 @@ func _test_captures_without_moderator() -> void:
 
 
 ## Sección 10 del encargo: la lista del dueño cabe en una página, tiene solo las seis tareas permitidas, en orden, con
-## su tiempo (menos de 3 horas sin la prueba opcional) y enlaces a guías que existen.
+## su tiempo (menos de 3 horas sin la prueba con personas) y enlaces a guías que existen. Desde la Fase 28 (sección 9 de
+## docs/PROMPT_FASES_24_A_28.md) la prueba con personas es la tarea 2 y es obligatoria antes de enviar la demo.
 func _test_owner_list() -> void:
 	print("-- Fase 23: la lista del dueño")
 	var text := FileAccess.get_file_as_string("res://docs/TAREAS_DEL_DUENO.md")
@@ -96,10 +97,12 @@ func _test_owner_list() -> void:
 		check(rows[i].begins_with("| %d |" % (i + 1)), "la tarea %d va en su orden" % (i + 1))
 		var m := regex.search(rows[i])
 		check(m != null, "la tarea %d dice su tiempo" % (i + 1))
-		if m and i < 5:
+		if m and i != 1:
 			minutes += int(m.get_string(1)) * 60 + int(m.get_string(2))
-	check(minutes > 0 and minutes < 180, "las cinco tareas obligatorias suman menos de 3 horas (%d min)" % minutes)
-	var keywords := ["Steamworks", "guía", "SteamPipe", "Next Fest", "borradores", "PRUEBAS_JUGADORES"]
+	check(minutes > 0 and minutes < 180, "las cinco tareas sin la prueba con personas suman menos de 3 horas (%d min)" % minutes)
+	check(rows.size() > 1 and rows[1].contains("Obligatoria") and rows[1].contains("10 de mayo de 2027"),
+		"la prueba con personas es obligatoria antes de enviar la demo (10 de mayo de 2027)")
+	var keywords := ["Steamworks", "PRUEBAS_JUGADORES", "guía", "SteamPipe", "Next Fest", "borradores"]
 	for i in mini(rows.size(), keywords.size()):
 		check(rows[i].contains(keywords[i]), "la tarea %d es la que pide el encargo (%s)" % [i + 1, keywords[i]])
 	var links := RegEx.create_from_string("\\]\\(([^)#]+)")

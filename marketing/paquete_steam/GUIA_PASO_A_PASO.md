@@ -19,9 +19,9 @@ esta carpeta (`marketing/paquete_steam/`) o en `docs/TIENDA_STEAM.md`.
 | 4 | La página de la tienda: imágenes y tráiler | 20 min |
 | 5 | Clasificación por edad | 10 min |
 | 6 | Precio | 5 min |
-| 7 | Instalación, nube y subir el juego (tarea 3) | 25 min |
+| 7 | Instalación, nube y subir el juego (tarea 4) | 25 min |
 | 8 | La demo | 15 min |
-| 9 | Enviar a revisión y el Next Fest (tarea 4) | 10 min |
+| 9 | Enviar a revisión y el Next Fest (tareas 3 y 5) | 10 min |
 | 10 | El día del lanzamiento | 10 min |
 
 ## Paso 0: confirmar las fechas
@@ -116,7 +116,7 @@ Steamworks → su aplicación → **Precios** (Pricing) → "Proponer precio".
 - Acepte los precios recomendados de Steam para las demás monedas.
 - Descuento de lanzamiento (opcional, se pide aparte en "Descuentos"): 10 % la primera semana.
 
-## Paso 7: instalación, nube y subir el juego (tarea 3)
+## Paso 7: instalación, nube y subir el juego (tarea 4)
 1. **Instalación → General** → "Agregar nueva opción de inicio":
    - Ejecutable: `FishBusinessSimulator.exe` · Sistema operativo: **Windows** · Arquitectura: **64 bits** ·
      Tipo: "Iniciar (predeterminado)".
@@ -147,11 +147,12 @@ Steamworks → su aplicación → **Precios** (Pricing) → "Proponer precio".
 4. Vuelva a correr `steampipe/subir_a_steam.bat`, esta vez con el App ID de la demo, y marque su compilación en
    "default".
 
-## Paso 9: enviar a revisión y el Next Fest (tarea 4)
+## Paso 9: enviar a revisión y el Next Fest (tareas 3 y 5)
 1. **Página "Próximamente"**: Steamworks → su aplicación → "Lista de tareas de la página de la tienda" (Store Page
    checklist) → cuando todo esté en verde → **Enviar a revisión**. Valve tarda de 3 a 5 días hábiles. Con la página
    aprobada, publíquela: "Publicar página como Próximamente". **Las listas de deseados empiezan a sumar ese día.**
-2. **La demo**: lo mismo desde la aplicación de la demo (su página y su compilación). Antes del **10 de mayo de 2027**.
+2. **La demo**: lo mismo desde la aplicación de la demo (su página y su compilación). Antes del **10 de mayo de 2027**
+   y **después de la prueba con personas** (tarea 2 de su lista: es obligatoria antes de este envío).
 3. **Next Fest**: Steamworks → "Eventos de Steam" → **Steam Next Fest: June 2027** → "Register" antes del **25 de abril**.
    Las respuestas están en `next_fest/RESPUESTAS.md`.
 

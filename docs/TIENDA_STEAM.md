@@ -153,7 +153,7 @@ Once your fish shop runs itself, buy an old fish plant on a fjord and start fres
 Salen de las metas de rendimiento del juego (Fase 12, bloque de gráficos): el mínimo es el PC con el que el juego
 debe ir a 60 FPS en calidad Media a 1080p. En el servidor de trabajo no hay tarjeta de video, así que **no se
 midieron**: la página los llama "estimados" y no promete FPS ni nombra gráficos integrados (jurado de la Fase 20,
-ronda 1). El dueño puede confirmarlos con `tools/medir_mi_pc.bat` (opcional, la tarea 6 de su lista). En Steamworks, cada fila va en su campo; lo de
+ronda 1). El dueño puede confirmarlos con `tools/medir_mi_pc.bat` (con la prueba con personas, la tarea 2 de su lista). En Steamworks, cada fila va en su campo; lo de
 "Notas adicionales" va en el campo de ese nombre.
 
 | Campo | Mínimo | Recomendado |
