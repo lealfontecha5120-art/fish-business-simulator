@@ -94,7 +94,22 @@ Qué queda y por qué:
 - **La oferta del regateo** mide de 6 a 7 px de lejos. El arreglo de fondo (una fila de pedidos y la oferta en el HUD)
   es una función nueva: va a `docs/IDEAS_DESPUES.md` (contenido congelado).
 - **La finca vista de lejos o desde arriba**: los estados de las máquinas no se leen; las líneas son ocho.
-- **El perfil Solo mando** juega los dos actos (resultado abajo, en "Solo mando").
+- **El perfil Solo mando**: termina los dos actos (abajo).
+
+### Solo mando (simulado: `docs/beta/perfiles/fase21/mando/`)
+
+El robot con el perfil "mando" (8 s por pescado, 5 % de errores, sin teclado ni ratón) jugó los dos actos enteros en
+las escenas de verdad:
+
+| Acto | Resultado | Primera venta | Atascos de más de 2 min | Errores del motor | Tramos de más de 20 min sin algo nuevo |
+|---|---|---|---|---|---|
+| Primero (`bot_campaign`, "seguir") | **Termina**: todas las misiones del primer acto el día 66 (11:41 h de juego), Noruega el día 58 | 0,6 min | 0 | 0 | 9 |
+| Segundo (`bot_tycoon`, desde la finca) | **Termina**: el final el día 129, ocho líneas | 0,9 min | 0 | 0 | 16 (el ritmo es el aspecto 4, Fase 19; los tres últimos, después del final) |
+
+**Esa parte de la meta del aspecto 7 se cumple.** Las dos corridas encontraron además lo que la primera hora no
+mostraba: con las herramientas rápidas del final del primer acto, cada toma de escamar sonaba 9 veces por minuto, y en
+el segundo acto, con ocho líneas, cada toma del "listo" 12. Se arregló con D-360 (abajo, en el sonido) y se midió otra
+vez con las dos corridas.
 
 ## Lo hecho
 
