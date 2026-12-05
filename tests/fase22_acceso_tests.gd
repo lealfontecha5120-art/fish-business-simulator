@@ -17,6 +17,7 @@ func run() -> void:
 func _run() -> void:
 	print("== Pruebas de la Fase 22 (accesibilidad) ==")
 	await _test_subtitles_offered()
+	_test_subtitles_offer_on_load()
 	await _test_subtitles_say_what()
 	await _test_price_words()
 	_test_keyboard_look_and_sprint()
@@ -30,6 +31,7 @@ func _run() -> void:
 	await _test_slow_clock()
 	await _test_gold_mark()
 	await _test_finca_card()
+	await _test_finca_summary_fits()
 	_test_rep_reasons()
 	await _test_low_money_confirm()
 	_test_crowd_of_the_day()
@@ -358,6 +360,13 @@ func _test_slow_clock() -> void:
 		check(slow >= 0 and view.station_status[slow].text == tr("SIGN_SLOW") and view.station_icons[slow].visible,
 			"%s, la estación que no da abasto tiene su letrero y el reloj" % ("con daltonismo" if cb else "sin la opción"))
 	Settings.set_value("colorblind", old_cb)
+	# El tablero de la línea también lo dice, en texto de menú (jurado de accesibilidad, ronda 1).
+	site.open_board(0)
+	await get_tree().process_frame
+	var board_texts := (site.menus["board"] as Node).find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	check(board_texts.any(func(s: String) -> bool: return s.contains(tr("SIGN_SLOW"))), "el tablero de la línea dice qué estación no da abasto")
+	site.menus["board"].close()
+	get_tree().paused = false
 	site.queue_free()
 	await get_tree().process_frame
 	GameState.new_game()
@@ -394,7 +403,7 @@ func _test_finca_card() -> void:
 	add_child(s)
 	await get_tree().process_frame
 	check(s.finca_card != null and s.finca_card.find_child("SeeFinca", true, false) != null and not s._zones_box.is_ancestor_of(s.finca_card)
-		and s.finca_card.get_index() < s._tomorrow.get_index(), "la tarjeta de la finca está fuera de la lista de lugares y arriba del plan")
+		and s.finca_card.get_parent() == s._body_scroll.get_parent(), "la tarjeta de la finca está fuera de la lista de lugares, debajo de los resultados")
 	s.queue_free()
 	await get_tree().process_frame
 
@@ -479,3 +488,68 @@ func _test_crowd_of_the_day() -> void:
 	check((data.get("market_news", []) as Array).any(func(n: Dictionary) -> bool: return n.get("type", "") == "crowd"),
 		"se guarda con las noticias")
 	GameState.new_game()
+
+
+## Jurado de accesibilidad (ronda 1, M1): al cargar las opciones, a un jugador nuevo (sin responder la pregunta del
+## registro) se le siguen ofreciendo los subtítulos; a quien ya jugaba con una versión anterior, no.
+func _test_subtitles_offer_on_load() -> void:
+	print("-- Fase 22: los subtítulos se ofrecen aunque ya haya opciones guardadas")
+	var path := "user://prueba_opciones_subtitulos.cfg"
+	var old_path: String = Settings.save_path
+	var old_values: Dictionary = Settings.values.duplicate()
+	for case: Array in [[-1, false], [0, true]]:
+		var cfg := ConfigFile.new()
+		cfg.set_value(Settings.SECTION, "session_log", case[0])
+		cfg.save(path)
+		Settings.save_path = path
+		Settings.load_settings()
+		check(bool(Settings.get_value("subtitles_asked")) == case[1],
+			"con el registro %s, los subtítulos %s" % ["sin responder" if case[0] < 0 else "respondido", "ya se ofrecieron" if case[1] else "se ofrecen al ir a jugar"])
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	Settings.save_path = old_path
+	Settings.values = old_values
+
+
+## Jurado de accesibilidad (ronda 1, M3): el resumen de la noche con la oferta de la finca cabe en la Steam Deck con el
+## texto al 120 %, en los dos idiomas (antes el título se salía por arriba).
+func _test_finca_summary_fits() -> void:
+	print("-- Fase 22: el resumen con la tarjeta de la finca cabe en la Steam Deck")
+	var root := get_tree().root
+	var old_size := root.size
+	var old_scale := root.content_scale_factor
+	root.size = Vector2i(1280, 800)
+	var over: Array[String] = []
+	for lang in ["es", "en"]:
+		Settings.set_value("language", lang)
+		root.content_scale_factor = 1.2
+		GameState.game_active = false
+		GameState.new_game()
+		var p := GameState.get_property("local_esperanza")
+		p["owned"] = true
+		p["completed"] = true
+		p["furniture"] = Moderator.SHOP_FURNITURE.duplicate(true)
+		GameState.unlocked_zones.assign(["barrio", "plaza", "noruega"])
+		GameState.money = 3200.0
+		var site: Node = load(GameState.get_zone("barrio").scene_path).instantiate()
+		site.set("change_scene_on_zone_change", false)
+		site.set("autosave", false)
+		add_child(site)
+		for i in 3:
+			await get_tree().process_frame
+		GameState.end_day()
+		for i in 12:
+			await get_tree().process_frame
+		var summary: DaySummary = site.menus["summary"]
+		var title_rect := summary._title.get_global_rect()
+		var next_rect := summary._next_button.get_global_rect()
+		var screen := root.get_visible_rect().grow(1.0)
+		if not (summary.finca_card.visible and screen.encloses(title_rect) and screen.encloses(next_rect)):
+			over.append("%s (tarjeta %s, título %s, botón %s)" % [lang, summary.finca_card.visible, title_rect, next_rect])
+		get_tree().paused = false
+		site.queue_free()
+		await get_tree().process_frame
+	Settings.set_value("language", "es")
+	root.size = old_size
+	root.content_scale_factor = old_scale
+	GameState.new_game()
+	check(over.is_empty(), "con la tarjeta de la finca, el título y \"Siguiente día\" se ven enteros %s" % [over])

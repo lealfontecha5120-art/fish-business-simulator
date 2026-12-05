@@ -11,7 +11,8 @@ extends CanvasLayer
 
 const FPS_REFRESH_SECONDS := 0.25
 ## Fondo de las tarjetas: azul noche de la paleta, un poco transparente.
-const CARD_COLOR := Color(0.071, 0.129, 0.184, 0.8)
+## Fase 22 (jurado de accesibilidad, ronda 1): casi opaca (antes 0,8): los letreros 3D se veían a través de los avisos.
+const CARD_COLOR := Color(0.071, 0.129, 0.184, 0.95)
 const KEY_COLOR := Color(0.9569, 0.9373, 0.902)
 
 var _crosshair: Crosshair

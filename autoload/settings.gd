@@ -407,7 +407,10 @@ func load_settings() -> void:
 	# Quien ya jugaba eligió su calidad: la calidad automática es solo para la primera vez.
 	if not cfg.has_section_key(SECTION, "auto_quality_done"):
 		values["auto_quality_done"] = true
-	values["subtitles_asked"] = true
+	# Fase 22 (P-60): a quien ya jugaba (ya respondió la pregunta del registro) no se le ofrecen los subtítulos; a un
+	# jugador nuevo, sí, aunque sus opciones se hayan guardado antes de ir a jugar (jurado de accesibilidad, ronda 1).
+	if not cfg.has_section_key(SECTION, "subtitles_asked"):
+		values["subtitles_asked"] = int(values["session_log"]) >= 0
 	# Se guarda sin la tecla descartada: el aviso sale una sola vez.
 	if not dropped_keys.is_empty():
 		save_now()
@@ -478,6 +481,7 @@ func use_tool_defaults() -> void:
 	save_path = "user://herramientas_opciones.cfg"
 	values = DEFAULTS.duplicate()
 	values["auto_quality_done"] = true
+	values["subtitles_asked"] = true
 	values["language"] = "es"
 	# Para revisar otras pantallas: captura_interfaz=1.2 (texto al 120 %) y captura_idioma=en (en minúsculas: en mayúsculas parecerían claves de traducción).
 	if OS.has_environment("captura_interfaz"):

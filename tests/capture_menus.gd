@@ -11,6 +11,8 @@ func _ready() -> void:
 	_out = args[0] if args.size() > 0 else OS.get_user_data_dir()
 	# Tamaño de la interfaz (por ejemplo 1.4), sin cambiar las opciones guardadas.
 	if args.size() > 1:
+		# Como opción (Fase 22): cambiar otra opción vuelve a poner el tamaño del texto guardado.
+		Settings.set_value("ui_scale", float(args[1]))
 		get_tree().root.content_scale_factor = float(args[1])
 	# Partidas de ejemplo en archivos aparte (no toca las del jugador)
 	var real_base := SaveGame.base

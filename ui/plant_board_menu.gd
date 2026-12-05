@@ -180,6 +180,10 @@ func _operator_row(si: int) -> Button:
 	var data: LineData = p.lines[line].data
 	var st: Plant.Station = p.lines[line].stations[si]
 	var station_name := tr(data.station_keys[si])
+	# Fase 22 (jurado de accesibilidad, ronda 1): la que no da abasto también se dice aquí, en texto de menú (el letrero
+	# 3D de la estación se ve chico desde lejos).
+	if p.slow_station(line) == si:
+		station_name += " · " + tr("SIGN_SLOW")
 	if st.machine:
 		_row(station_name, tr("BOARD_MACHINE_ALONE"))
 		return null

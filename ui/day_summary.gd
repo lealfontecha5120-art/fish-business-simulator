@@ -72,7 +72,13 @@ func _build(column: VBoxContainer) -> void:
 	_body_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_body_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_body_scroll.add_child(_body)
-	columns.add_child(_body_scroll)
+	# Fase 22 (jurado de accesibilidad, ronda 1): la tarjeta de la finca va debajo de los resultados, en la columna de
+	# la izquierda (que tiene espacio); en la derecha, con el texto al 120 %, el resumen no cabía en la Steam Deck.
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 12)
+	left.add_child(_body_scroll)
+	columns.add_child(left)
+	_build_finca_card(left)
 
 	var right := VBoxContainer.new()
 	_right = right
@@ -91,7 +97,6 @@ func _build(column: VBoxContainer) -> void:
 	warning.modulate = UIStyle.COLOR_HIGHLIGHT
 	warning.visible = false
 	right.add_child(warning)
-	_build_finca_card(right)
 	_tomorrow = make_label("", 0, false)
 	_tomorrow.add_theme_font_size_override("font_size", UIStyle.SIZE_TEXT)
 	_tomorrow.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
