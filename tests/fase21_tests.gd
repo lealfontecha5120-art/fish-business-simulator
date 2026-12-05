@@ -18,6 +18,7 @@ func run() -> void:
 	_test_sound_variety()
 	_test_world_text_minimum()
 	_test_recent_notices()
+	_test_contrast()
 
 
 ## P-32: cada pieza tiene su ganancia para sonar a −20 LUFS (la medición está en tools/audio/medir_audio.py).
@@ -181,3 +182,16 @@ func _test_recent_notices() -> void:
 		"la página de misiones y logros los muestra arriba")
 	page.queue_free()
 	GameState.recent_notices = before
+
+
+## P-43 y P-76: el texto de un botón apagado se lee (4,5 a 1) y el riel de los deslizadores se ve (3 a 1).
+func _test_contrast() -> void:
+	print("-- Fase 21: contraste de botones apagados y deslizadores")
+	var theme := UIStyle.get_theme()
+	var bg := (theme.get_stylebox("disabled", "Button") as StyleBoxFlat).bg_color
+	var fg := theme.get_color("font_disabled_color", "Button")
+	check(UIStyle.contrast(fg, bg) >= 4.5, "texto de un botón apagado: %.1f a 1" % UIStyle.contrast(fg, bg))
+	check(UIStyle.contrast(fg, UIStyle.COLOR_TEXT) > 1.5, "y se distingue de uno encendido")
+	var rail := (theme.get_stylebox("slider", "HSlider") as StyleBoxFlat).bg_color
+	var panel := UIStyle.COLOR_PANEL
+	check(UIStyle.contrast(rail, panel) >= 3.0, "riel del deslizador contra el panel: %.1f a 1" % UIStyle.contrast(rail, panel))

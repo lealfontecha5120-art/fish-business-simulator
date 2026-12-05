@@ -10,6 +10,12 @@ const COLOR_ACCENT := Color(0.12, 0.62, 0.72)
 const COLOR_ACCENT_DARK := Color(0.08, 0.45, 0.53)
 const COLOR_TEXT := Color(0.96, 0.97, 0.98)
 const COLOR_HIGHLIGHT := Color(0.95, 0.69, 0.2)
+## Fase 21 (P-43): botón apagado, más oscuro que uno normal, con su texto gris claro (más de 4,5 a 1 de contraste;
+## antes quedaba el gris a media transparencia del tema de Godot, 4,1 a 1).
+const COLOR_BUTTON_DISABLED := Color(0.09, 0.16, 0.22)
+const COLOR_TEXT_DISABLED := Color(0.68, 0.71, 0.74)
+## Fase 21 (P-76): el riel de los deslizadores (más de 3 a 1 contra el panel; antes 1,03 a 1).
+const COLOR_SLIDER_RAIL := Color(0.36, 0.46, 0.56)
 ## Colores de estado con "Colores para daltonismo" (Opciones, Fase 12 Paso 8): azul en vez de verde
 ## (bien) y naranja en vez de rojo (mal), de la paleta de Okabe e Ito, que se distinguen con cualquier
 ## tipo de daltonismo. Los estados además llevan ícono, número o texto.
@@ -78,6 +84,8 @@ static func _build_theme() -> Theme:
 		t.set_color("font_hover_color", type, COLOR_TEXT)
 		t.set_color("font_pressed_color", type, COLOR_TEXT)
 		t.set_color("font_focus_color", type, COLOR_TEXT)
+		t.set_stylebox("disabled", type, _box(COLOR_BUTTON_DISABLED))
+		t.set_color("font_disabled_color", type, COLOR_TEXT_DISABLED)
 		# Botones de los menús en Nunito gruesa (Baloo 2 a 22 se veía más pequeña que el texto
 		# mínimo); los botones grandes (make_button) van en Baloo 2 a tamaño de sección.
 		t.set_font("font", type, font_text(800))
@@ -87,7 +95,27 @@ static func _build_theme() -> Theme:
 	panel.set_corner_radius_all(16)
 	t.set_stylebox("panel", "PanelContainer", panel)
 	t.set_color("font_color", "Label", COLOR_TEXT)
+	var rail := StyleBoxFlat.new()
+	rail.bg_color = COLOR_SLIDER_RAIL
+	rail.set_corner_radius_all(4)
+	rail.content_margin_top = 4
+	rail.content_margin_bottom = 4
+	var filled := rail.duplicate() as StyleBoxFlat
+	filled.bg_color = COLOR_ACCENT
+	t.set_stylebox("slider", "HSlider", rail)
+	t.set_stylebox("grabber_area", "HSlider", filled)
+	t.set_stylebox("grabber_area_highlight", "HSlider", filled)
 	return t
+
+
+## Contraste WCAG entre dos colores (1 a 21).
+static func contrast(a: Color, b: Color) -> float:
+	var lum := func(c: Color) -> float:
+		var ch := func(v: float) -> float: return v / 12.92 if v <= 0.03928 else pow((v + 0.055) / 1.055, 2.4)
+		return 0.2126 * ch.call(c.r) + 0.7152 * ch.call(c.g) + 0.0722 * ch.call(c.b)
+	var la: float = lum.call(a)
+	var lb: float = lum.call(b)
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
 
 
 static func _box(c: Color) -> StyleBoxFlat:
