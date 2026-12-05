@@ -14,6 +14,7 @@ func run() -> void:
 	_test_demo_end_text()
 	_test_benchmark_in_demo()
 	_test_measure_my_pc()
+	_test_store_media()
 
 
 ## P-15: el fin de la demo nombra todos los logros (no 16 de 26), el segundo acto y al "counter assistant" en inglés.
@@ -56,3 +57,50 @@ func _test_measure_my_pc() -> void:
 	check(bat.contains("app_userdata\\%s\\rendimiento" % app_name) and PerformanceTest.REPORT_DIR == "user://rendimiento",
 		"el .bat copia el informe de la carpeta donde el juego lo guarda")
 	check(not PerformanceTest.quit_when_done(), "sin la opción, la prueba no cierra el juego")
+
+
+## P-17 y P-18: el tráiler tiene la mitad de las tomas jugando y el segundo acto; el paquete trae las imágenes con los
+## nombres de la guía de Steamworks, las 10 capturas por idioma, los dos tráileres (menos de 30 MB) y los 10 clips con
+## su versión vertical (3 MB o menos).
+func _test_store_media() -> void:
+	print("-- Fase 20: el tráiler, las capturas y las cápsulas")
+	var takes: Dictionary = load("res://tools/marketing/trailer_tomas.gd").TAKES
+	var montage := FileAccess.get_file_as_string("res://tools/marketing/montar_trailer.py")
+	var shots: Array[String] = []
+	for line in montage.split("\n"):
+		var m := RegEx.create_from_string("^\\s+\\(\"(\\w+)\", [0-9.]+, [0-9.]+, \\[").search(line)
+		if m:
+			shots.append(m.get_string(1))
+	var playing := shots.filter(func(t: String) -> bool: return takes.has(t) and str(takes[t].kind) != "cine")
+	check(shots.size() >= 12 and playing.size() * 2 >= shots.size() - 1,
+		"el tráiler tiene %d tomas y %d son jugando, con la interfaz" % [shots.size(), playing.size()])
+	var finca := shots.filter(func(t: String) -> bool: return takes.has(t) and str(takes[t].place).begins_with("finca"))
+	check(finca.size() >= 4, "el segundo acto tiene %d tomas (la banda, las líneas, la exportadora, el muelle...)" % finca.size())
+	check(montage.contains("Próximamente en Steam") and montage.contains("Coming soon to Steam") and not montage.contains("Early Access"),
+		"la tarjeta final dice \"Próximamente en Steam\" (1.0, D-341)")
+	var guide := FileAccess.get_file_as_string("res://marketing/paquete_steam/GUIA_PASO_A_PASO.md")
+	var images := RegEx.create_from_string("`imagenes/([a-z_0-9]+\\.(?:png|jpg))`").search_all(guide).map(
+		func(m: RegExMatch) -> String: return m.get_string(1))
+	var missing := images.filter(func(f: String) -> bool: return not FileAccess.file_exists("res://marketing/paquete_steam/imagenes/" + f))
+	check(images.size() >= 9 and missing.is_empty(), "las %d imágenes de la guía están en el paquete (faltan: %s)" % [images.size(), missing])
+	for f in ["anuncio_portada_800x450.png", "anuncio_cabecera_1920x622.png"]:
+		check(FileAccess.file_exists("res://marketing/paquete_steam/imagenes/" + f), "está la imagen del anuncio " + f)
+	for lang in ["es", "en"]:
+		var dir: String = "res://marketing/paquete_steam/capturas/" + lang
+		var files := Array(DirAccess.get_files_at(dir)).filter(func(f: String) -> bool: return f.ends_with(".png") or f.ends_with(".jpg"))
+		check(files.size() == 10, "hay 10 capturas en %s (%d)" % [lang, files.size()])
+		var trailer: String = "res://marketing/paquete_steam/trailer/trailer_%s.mp4" % lang
+		var size := FileAccess.open(trailer, FileAccess.READ).get_length() if FileAccess.file_exists(trailer) else 0
+		check(size > 1000000 and size <= 30 * 1000 * 1000, "el tráiler en %s pesa menos de 30 MB (%.1f MB)" % [lang, size / 1.0e6])
+	var redes := FileAccess.get_file_as_string("res://marketing/paquete_steam/borradores/redes.md")
+	var clips := RegEx.create_from_string("`(\\d\\d_[a-z_]+)`").search_all(redes).map(func(m: RegExMatch) -> String: return m.get_string(1))
+	var bad: Array[String] = []
+	for c: String in clips:
+		for suffix in [".mp4", "_vertical.mp4"]:
+			var path: String = "res://marketing/paquete_steam/borradores/clips/" + c + suffix
+			if not FileAccess.file_exists(path) or FileAccess.open(path, FileAccess.READ).get_length() > 3 * 1000 * 1000:
+				bad.append(c + suffix)
+	check(clips.size() == 10 and bad.is_empty(), "los 10 clips de redes.md están, con su vertical, de 3 MB o menos (mal: %s)" % [bad])
+	var kit := FileAccess.get_file_as_string("res://marketing/paquete_steam/kit_prensa/index.html")
+	check(kit.contains("[Developer name]") and kit.contains("[email]") and not kit.contains("http://") and not kit.contains("<script"),
+		"el kit de prensa no tiene nombres ni correos reales ni nada de afuera")

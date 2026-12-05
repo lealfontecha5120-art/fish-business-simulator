@@ -12,3 +12,6 @@ Thumbs.db
 
 # Python
 __pycache__/
+
+# Lo pone tools/marketing/grabar_trailer.sh mientras graba (el tamaño del Movie Maker)
+/override.cfg
