@@ -290,11 +290,13 @@ func _pick_variant(sound: String) -> String:
 	return path
 
 
-## El escalón de tono de esta vez (-1, 0 o 1), turnado como las tomas: los tres antes de repetir uno.
+## El escalón de tono de esta vez (de -1 a 1 en cinco pasos), turnado como las tomas: todos antes de repetir uno.
+## Fase 21 (D-361): cinco y no tres: con 6 s por pescado y las mejores herramientas, escamar todavía repetía cada
+## sonido 8 veces por minuto.
 func _pick_step(sound: String) -> float:
 	var bag: Array = _step_bags.get(sound, [])
 	if bag.is_empty():
-		bag = [-1.0, 0.0, 1.0]
+		bag = [-1.0, -0.5, 0.0, 0.5, 1.0]
 		bag.shuffle()
 	var step: float = bag.pop_front()
 	_step_bags[sound] = bag
