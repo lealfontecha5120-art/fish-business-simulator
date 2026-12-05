@@ -370,14 +370,18 @@ func _show_plant_summary(s: Dictionary) -> void:
 		lines.append(tr("SUMMARY_PLANT_HIRING") % _money(s["plant_hiring"]))
 	if s.get("plant_upgrades", 0.0) > 0.0:
 		lines.append(tr("SUMMARY_PLANT_INVESTED") % _money(s["plant_upgrades"]))
+	# Fase 21 (P-21): la ganancia del día, la plata y el récord van arriba (antes quedaban al final de la lista, debajo
+	# de cada línea, los grados, el pedido...). Después, el detalle.
 	var profit_line := tr("SUMMARY_PROFIT") % _money(s["profit"])
 	if s.has("profit_yesterday"):
 		profit_line += "   " + tr("SUMMARY_YESTERDAY") % _money(float(s["profit_yesterday"]))
-	lines.append(profit_line)
+	var top: PackedStringArray = [profit_line]
 	if s.get("record", false):
-		lines.append(tr("SUMMARY_RECORD"))
+		top.append(tr("SUMMARY_RECORD"))
+	top.append(tr("SUMMARY_MONEY") % _money(s["money"]))
+	top.append("")
+	lines = top + lines
 	lines.append_array(loan_lines(s))
-	lines.append(tr("SUMMARY_MONEY") % _money(s["money"]))
 	_body.text = "\n".join(lines)
 	_refresh_plan()
 	open()

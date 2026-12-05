@@ -69,6 +69,15 @@ func refresh() -> void:
 	for child in _body.get_children():
 		_body.remove_child(child)
 		child.queue_free()
+	# Fase 21 (P-21): arriba, lo próximo (la misión que sigue); antes quedaba debajo de las ocho líneas.
+	var mission := GameState.next_mission()
+	if mission:
+		var m := make_label(tr("OFFICE_NEXT") % DaySummary.mission_line(mission), 0, false)
+		m.name = "Next"
+		m.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		m.add_theme_font_size_override("font_size", UIStyle.SIZE_TEXT)
+		m.modulate = UIStyle.COLOR_HIGHLIGHT
+		_body.add_child(m)
 	_section("OFFICE_LINES")
 	for li in p.lines.size():
 		var data: LineData = p.lines[li].data
@@ -90,13 +99,6 @@ func refresh() -> void:
 		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		info.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
 		_body.add_child(info)
-	var mission := GameState.next_mission()
-	if mission:
-		var m := make_label(DaySummary.mission_line(mission), 0, false)
-		m.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		m.add_theme_font_size_override("font_size", UIStyle.SIZE_DETAIL)
-		m.modulate = UIStyle.COLOR_HIGHLIGHT
-		_body.add_child(m)
 	if p.stage >= 2:
 		_company_section(p)
 	if p.stage >= 5 or p.partners > 0:

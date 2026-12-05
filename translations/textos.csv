@@ -1244,6 +1244,7 @@ DOOR_TITLE,Abrir la línea %d: %s,Open line %d: %s
 DOOR_TEXT,"Su máquina: %s. Cada caja deja %s, el doble que la línea anterior. Llega con su banda y sus cinco estaciones; los operarios se contratan aparte.","Its machine: %s. Each box makes %s, twice the previous line. It comes with its belt and its five stations; workers are hired separately."
 DOOR_OPEN,Abrir · %s,Open · %s
 OFFICE_TITLE,La empresa,The company
+OFFICE_NEXT,Lo próximo: %s,Next up: %s
 OFFICE_LINES,Líneas,Lines
 OFFICE_LINE_ROW,%s · cajas hoy: %d · %s por caja · operarios: %d,%s · boxes today: %d · %s per box · workers: %d
 OFFICE_LINE_CLOSED,%s: cerrada (puerta: %s),%s: closed (door: %s)

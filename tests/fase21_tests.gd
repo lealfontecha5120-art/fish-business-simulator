@@ -31,6 +31,7 @@ func _run() -> void:
 	_test_deck_touchpad()
 	_test_howto_section()
 	_test_help_collapses()
+	_test_plant_summary_top()
 
 
 ## P-32: cada pieza tiene su ganancia para sonar a −20 LUFS (la medición está en tools/audio/medir_audio.py).
@@ -359,3 +360,13 @@ func _test_help_collapses() -> void:
 	GameState.stats["fish_sold"] = sold
 	hud.help_mode = mode
 	hud.queue_free()
+
+
+## P-21: en el resumen de la noche de la finca, la ganancia y la plata van arriba; en la oficina, lo próximo.
+func _test_plant_summary_top() -> void:
+	print("-- Fase 21: la ganancia de la finca arriba")
+	var src := FileAccess.get_file_as_string("res://ui/day_summary.gd")
+	check(src.contains("lines = top + lines"), "el resumen de la finca pone la ganancia, el récord y la plata antes del detalle")
+	var office := FileAccess.get_file_as_string("res://ui/plant_office_menu.gd")
+	check(office.find("OFFICE_NEXT") < office.find("_section(\"OFFICE_LINES\")"), "la oficina dice lo próximo antes de las líneas")
+	check(tr("OFFICE_NEXT") != "OFFICE_NEXT", "el texto de lo próximo está traducido")
