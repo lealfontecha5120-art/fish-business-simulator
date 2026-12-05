@@ -649,6 +649,13 @@ func _process(delta: float) -> void:
 		advance_minutes(delta * time_speed * 60.0 / balance.real_seconds_per_game_hour)
 
 
+## Fase 25 (P-50): cierra el día ya, como si hubieran dado las 14:00 (o la hora de cierre): sale el resumen y la
+## partida se guarda con el día terminado. Así se puede salir a mitad del día sin perder lo hecho.
+func close_day_now() -> void:
+	if day_running:
+		advance_minutes(maxf(balance.day_end_hour * 60.0 - time_minutes, 0.0) + 1.0)
+
+
 func advance_minutes(minutes: float) -> void:
 	var before := int(time_minutes)
 	time_minutes += minutes

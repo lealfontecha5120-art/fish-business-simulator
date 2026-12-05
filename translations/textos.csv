@@ -1654,3 +1654,4 @@ HUD_QUEUE_ROW,%d. %s: %s,%d. %s: %s
 HUD_QUEUE_HAGGLE,"%s regatea: ofrece %s (su precio, %s)","%s is haggling: offers %s (your price: %s)"
 HUD_QUEUE_MORE,Más en la fila: %d,More in line: %d
 OPT_QUEUE_CARD,Pedidos de la fila en pantalla,Line orders on screen
+MENU_END_DAY_NOW,"Cerrar el día ahora (se guarda lo de hoy)","End the day now (today is saved)"

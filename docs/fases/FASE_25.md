@@ -42,3 +42,10 @@
   y cuánto lleva; ahora también dice **"No da abasto"** si es la que frena la línea (antes solo lo decía el letrero 3D
   y el tablero). Prueba en `fase25`.
 
+### Paso 3: salir a mitad del día sin perder lo hecho (P-50, D-412)
+- En la pausa, **"Cerrar el día ahora (se guarda lo de hoy)"**: el día termina ahí mismo, como al llegar la hora de
+  cierre; sale el resumen y la partida queda guardada con el día terminado (lo de la Fase 12, Paso 7). Después se
+  puede salir sin perder nada; al volver se sigue con el día siguiente. Solo se ofrece con el día andando.
+- El formato de la partida no cambia (no hace falta migrar). Prueba en `fase25`; la pausa sigue cabiendo a 1280×800
+  con el texto al 120 % (`fase12` y `fase21`).
+

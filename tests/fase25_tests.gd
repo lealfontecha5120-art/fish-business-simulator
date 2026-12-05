@@ -16,6 +16,7 @@ func _run() -> void:
 	print("== Pruebas de la Fase 25 ==")
 	await _test_queue_card()
 	await _test_station_prompt_says_slow()
+	await _test_close_day_now()
 
 
 ## P-41: la tarjeta "Fila" dice el pedido de los primeros de la fila y la oferta de quien regatea, aunque los globos 3D
@@ -95,5 +96,51 @@ func _test_station_prompt_says_slow() -> void:
 			others_clean = false
 	check(slow >= 0 and found, "al mirar la estación que no da abasto, el aviso de la interfaz lo dice")
 	check(others_clean, "las demás estaciones no lo dicen")
+	site.queue_free()
+	await get_tree().process_frame
+
+
+## P-50: "Cerrar el día ahora" en la pausa cierra el día (sale el resumen y la partida queda guardada con el día
+## terminado); solo se ofrece con el día andando.
+func _test_close_day_now() -> void:
+	print("-- Fase 25: cerrar el día ahora desde la pausa")
+	GameState.game_active = false
+	GameState.new_game()
+	GameState.zone_id = "barrio"
+	var site: WorkSite = load("res://world/zones/barrio.tscn").instantiate()
+	site.change_scene_on_zone_change = false
+	site.autosave = true
+	add_child(site)
+	for i in 3:
+		await get_tree().process_frame
+	site.spawner.auto_spawn = false
+	var pause: Node = null
+	for n in site.find_children("*", "CanvasLayer", true, false):
+		if n.has_method("resume") and n.get("end_day_button") != null:
+			pause = n
+	check(pause != null, "la pausa tiene el botón de cerrar el día")
+	if pause == null:
+		site.queue_free()
+		return
+	GameState.money = 77.0
+	GameState.advance_minutes(120.0)
+	check(GameState.day_running, "el día va andando")
+	pause.call("open")
+	var button: Button = pause.get("end_day_button")
+	check(button.visible, "con el día andando, la pausa ofrece cerrar el día")
+	button.pressed.emit()
+	for i in 3:
+		await get_tree().process_frame
+	check(not GameState.day_running and not pause.get("visible") and site.menus["summary"].visible,
+		"al cerrarlo, la pausa se va y sale el resumen del día (day_running %s, pausa %s, resumen %s)"
+			% [GameState.day_running, pause.get("visible"), site.menus["summary"].visible])
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SaveGame.path)) if FileAccess.file_exists(SaveGame.path) else null
+	var saved: Dictionary = parsed if parsed is Dictionary else {}
+	check(FileAccess.file_exists(SaveGame.path) and bool(saved.get("day_finished", false)),
+		"la partida queda guardada con el día terminado: salir ahora no pierde nada")
+	pause.call("open")
+	check(not (pause.get("end_day_button") as Button).visible, "en el resumen ya no se ofrece")
+	pause.call("resume")
+	get_tree().paused = false
 	site.queue_free()
 	await get_tree().process_frame

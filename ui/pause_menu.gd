@@ -3,6 +3,8 @@ extends CanvasLayer
 
 const MAIN_MENU_SCENE := "res://ui/main_menu.tscn"
 
+## Fase 25 (P-50): "Cerrar el día ahora".
+var end_day_button: Button
 var _root: Control
 var _resume_button: Button
 var _options: OptionsMenu
@@ -63,6 +65,14 @@ func _ready() -> void:
 		b.pressed.connect(_tool_action.bind(str(pair[1])))
 		tools.add_child(b)
 	column.add_child(tools)
+	# Fase 25 (P-50): cerrar el día ahora (sale el resumen y se guarda) para salir sin perder lo hecho hoy.
+	end_day_button = UIStyle.make_button("MENU_END_DAY_NOW")
+	end_day_button.name = "EndDayNow"
+	end_day_button.custom_minimum_size.x = 520
+	end_day_button.pressed.connect(func() -> void:
+		resume()
+		GameState.close_day_now())
+	column.add_child(end_day_button)
 	var main_menu_button := UIStyle.make_button("MENU_MAIN_MENU_LOSE_DAY")
 	main_menu_button.custom_minimum_size.x = 520
 	main_menu_button.pressed.connect(_go_to_main_menu)
@@ -130,6 +140,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func open() -> void:
+	# Cerrar el día solo tiene sentido con el día andando (no en el resumen ni en el menú).
+	if end_day_button:
+		end_day_button.visible = GameState.day_running
 	visible = true
 	_root.visible = true
 	UIStyle.appear(_root)
