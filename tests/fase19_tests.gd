@@ -248,8 +248,9 @@ func _test_pacing_prices() -> void:
 			home_mission = m
 	check(home_mission != null and is_equal_approx(home_mission.reward, 100.0), "el premio de la casa propia es $100 (antes $120)")
 	var prices := GameState.plant_balance.stage_prices
-	check(is_equal_approx(prices[4], 4000000.0) and is_equal_approx(prices[5], 9000000.0),
-		"la flota cuesta $4 M y la exportadora $9 M (antes $6 M y $15 M)")
+	# Fase 24 (D-430): la flota $2,5 M y la exportadora $5 M (en la Fase 19, $4 M y $9 M; antes, $6 M y $15 M).
+	check(is_equal_approx(prices[4], 2500000.0) and is_equal_approx(prices[5], 5000000.0),
+		"la flota cuesta $2,5 M y la exportadora $5 M (D-430; en la Fase 19, $4 M y $9 M)")
 	var growing := true
 	for i in range(1, prices.size()):
 		growing = growing and prices[i] > prices[i - 1]
