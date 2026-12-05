@@ -199,6 +199,11 @@ func _ready() -> void:
 		_access.visible = false
 		UIStyle.focus_later(_access_button))
 	add_child(_access)
+	# Fase 21 (P-54): con una ventana encima (teclas, gráficos, accesibilidad), la de Opciones se esconde: antes se
+	# veían las dos capas de texto, una sobre otra.
+	for sub: Control in [_controls, _graphics, _access]:
+		sub.visibility_changed.connect(func() -> void:
+			_panel.visible = not (_controls.visible or _graphics.visible or _access.visible))
 
 
 func _build_access_page(grid: GridContainer, column: VBoxContainer) -> void:

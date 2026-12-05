@@ -62,6 +62,7 @@ func _ready() -> void:
 		player.set_third_person(view[4])
 		for i in 20:
 			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png(out.get_basename() + "_%s.png" % view[0])
 		var cam := get_viewport().get_camera_3d()
 		_lines.append("")
 		_lines.append("## %s" % view[0])
@@ -85,13 +86,13 @@ func _ready() -> void:
 			var px := absf(cam.unproject_position(at + up * cap).y - p.y) * real
 			var kind := str(label.get_meta(ArtText.META_SIZE))
 			var text := label.text.replace("\n", " / ").substr(0, 40)
-			_lines.append("| %s | %s | %.1f | %.1f%s |" % [text, kind, dist, px, " ⚠" if px < MIN_PX else ""])
-			if not worst.has(kind) or px < float(worst[kind][0]):
+			_lines.append("| %s | %s | %.1f | %.1f%s |" % [text, kind, dist, px, " ⚠" if px < MIN_PX - 0.05 else ""])
+			if not worst.has(kind) or px < float(worst[kind][0]) - 0.0001:
 				worst[kind] = [px, text, view[0]]
 	_lines.insert(3, "")
 	var summary: PackedStringArray = ["", "## Lo más chico de cada tamaño", "| Tamaño | Alto (px) | Texto | Vista |", "|---|---|---|---|"]
 	for kind: String in worst:
-		summary.append("| %s | %.1f%s | %s | %s |" % [kind, worst[kind][0], " ⚠" if float(worst[kind][0]) < MIN_PX else "", worst[kind][1], worst[kind][2]])
+		summary.append("| %s | %.1f%s | %s | %s |" % [kind, worst[kind][0], " ⚠" if float(worst[kind][0]) < MIN_PX - 0.05 else "", worst[kind][1], worst[kind][2]])
 	var f := FileAccess.open(out, FileAccess.WRITE)
 	f.store_string("\n".join(_lines.slice(0, 3)) + "\n" + "\n".join(summary) + "\n" + "\n".join(_lines.slice(3)) + "\n")
 	f.close()

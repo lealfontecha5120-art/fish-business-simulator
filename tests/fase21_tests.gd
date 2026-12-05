@@ -9,6 +9,10 @@ func check(condition: bool, description: String) -> void:
 
 
 func run() -> void:
+	await _run()
+
+
+func _run() -> void:
 	print("== Pruebas de la Fase 21 ==")
 	_test_music_levels()
 	_test_season_music()
@@ -19,6 +23,7 @@ func run() -> void:
 	_test_world_text_minimum()
 	_test_recent_notices()
 	_test_contrast()
+	await _test_options_layers()
 
 
 ## P-32: cada pieza tiene su ganancia para sonar a −20 LUFS (la medición está en tools/audio/medir_audio.py).
@@ -195,3 +200,19 @@ func _test_contrast() -> void:
 	var rail := (theme.get_stylebox("slider", "HSlider") as StyleBoxFlat).bg_color
 	var panel := UIStyle.COLOR_PANEL
 	check(UIStyle.contrast(rail, panel) >= 3.0, "riel del deslizador contra el panel: %.1f a 1" % UIStyle.contrast(rail, panel))
+
+
+## P-54: con Accesibilidad (o Teclas, o Gráficos) abierta, la ventana de Opciones de atrás no se ve.
+func _test_options_layers() -> void:
+	print("-- Fase 21: una ventana encima de Opciones")
+	var menu := OptionsMenu.new()
+	add_child(menu)
+	await get_tree().process_frame
+	menu._access.visible = true
+	check(not menu._panel.visible, "con Accesibilidad abierta, Opciones se esconde")
+	menu._access.visible = false
+	check(menu._panel.visible, "al cerrarla, vuelve")
+	menu._controls.visible = true
+	check(not menu._panel.visible, "lo mismo con Teclas")
+	menu._controls.visible = false
+	menu.queue_free()
