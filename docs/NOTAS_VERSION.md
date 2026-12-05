@@ -13,9 +13,9 @@ puede agregar "y guardado en la nube de Steam" / "and Steam Cloud saves" despué
 >
 > **Primer acto: Bucaramanga.**
 > - Escame, corte y empaque cada pescado con sus manos, póngale precio en la pizarra y atienda la fila: hay quien
->   regatea, quien pide la ñapa y quien se va si espera mucho.
-> - Compre en el mayorista cada mañana, aprenda qué se vende en cada barrio y en cada temporada (Semana Santa, la Feria
->   de Bucaramanga) y mejore sus herramientas.
+>   regatea, quien pide la ñapa y quien se va si espera mucho (se les nota en la cara).
+> - Compre en el mayorista cada mañana, aprenda qué se vende en cada barrio (del barrio La Esperanza al centro histórico
+>   de Girón) y en cada temporada (Semana Santa, la Feria de Bucaramanga) y mejore sus herramientas.
 > - Pase de la carretilla a la plaza de mercado y a su propio local: arréglelo, amóblelo en el modo construir, abra la
 >   pescadería con empleados, domicilios, pedidos de restaurantes y la visita del inspector.
 >
@@ -28,8 +28,9 @@ puede agregar "y guardado en la nube de Steam" / "and Steam Cloud saves" despué
 >   empezar, más rápido.
 >
 > **Para jugar como usted quiera**: en español o en inglés; con teclado y ratón o solo con el mando; en la Steam Deck;
-> subtítulos para lo que solo se oye, modo para daltonismo, tamaño del texto, menos movimiento, brillo, ayuda en las
-> reparaciones y teclas que se cambian. 26 logros.
+> subtítulos para lo que solo se oye, modo para daltonismo, tamaño del texto, una tarjeta con lo que pide la fila,
+> menos movimiento, brillo, ayuda en las reparaciones y teclas que se cambian; y cierre el día a mitad cuando tenga que
+> irse. 26 logros.
 >
 > Pago único: sin microtransacciones. Las partidas de la demo siguen en el juego completo.
 
@@ -40,9 +41,10 @@ puede agregar "y guardado en la nube de Steam" / "and Steam Cloud saves" despué
 >
 > **Act one: Bucaramanga.**
 > - Scale, cut and pack every fish by hand, set your prices on the board and serve the line: some customers haggle,
->   some ask for a ñapa (a little something extra) and some leave if they wait too long.
-> - Buy from the wholesaler every morning, learn what sells in each neighborhood and each season (Holy Week, the
->   Bucaramanga Fair) and upgrade your tools.
+>   some ask for a ñapa (a little something extra) and some leave if they wait too long (you can see it on their
+>   faces).
+> - Buy from the wholesaler every morning, learn what sells in each neighborhood (from La Esperanza to the old town of
+>   Girón) and each season (Holy Week, the Bucaramanga Fair) and upgrade your tools.
 > - Move from the cart to the market hall and your own shop: fix it up, furnish it in build mode and open your fish
 >   shop with staff, deliveries, restaurant orders and a visit from the health inspector.
 >
@@ -55,10 +57,27 @@ puede agregar "y guardado en la nube de Steam" / "and Steam Cloud saves" despué
 >   company to your partners and start over, faster.
 >
 > **Play your way**: in English or Spanish; with keyboard and mouse or a controller only; on Steam Deck; captions for
-> sounds, a colorblind mode, text size, reduced motion, brightness, repair assist and rebindable keys. 26
-> achievements.
+> sounds, a colorblind mode, text size, a card showing what the line wants, reduced motion, brightness, repair assist
+> and rebindable keys; and end the day early when you need to go. 26 achievements.
 >
 > One-time purchase: no microtransactions. Your demo saves carry over to the full game.
+
+### Para el equipo: qué cambió desde la primera candidata (Fases 24 a 28)
+
+No se publica tal cual. La versión sigue siendo 1.0.0 (el número de archivo de Windows pasa a 1.0.0.3). Todo lo medido
+es simulado; los detalles están en `docs/fases/FASE_24.md` a `FASE_28.md`.
+
+- **Ritmo** (Fase 24): la lista para abrir la pescadería dice desde cuánto se consigue cada cosa; 14 metas chicas más en
+  el primer acto (de 200 kilos a 2.800 pescados) y 14 de cajas en el segundo; el final del segundo acto más cerca (la
+  flota $2,5 M, la exportadora $5 M, las rutas desde $1,5 M, el día final de $4 M). El jugador de simuladores termina
+  los dos actos en menos de 19 horas.
+- **Vender un local pide una segunda pulsada** y la zona de Noruega ya no dice "Fin del juego" (Fase 24).
+- **El texto en la Steam Deck** (Fase 25): la tarjeta "Fila de clientes", el aviso de la estación de la finca que no da
+  abasto, "Cerrar el día ahora" en la pausa y la flecha hasta la primera caja.
+- **Personas y hardware** (Fase 26): el paquete de la prueba con personas y la prueba de humo con la configuración de
+  la Deck.
+- **Caras y Girón** (Fase 27): siete gestos con ojos y párpados; Girón con fondo de pueblo colonial.
+- **Formato de las partidas**: no cambió; las partidas de las Fases 10 a 27 cargan (prueba en `tests/fase28_tests.gd`).
 
 ### Para el equipo: qué cambió desde la beta (1.0.0-beta.1, Fase 17)
 

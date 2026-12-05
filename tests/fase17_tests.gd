@@ -132,14 +132,15 @@ func _test_wiggle() -> void:
 
 ## Paso 2: la versión, en el juego (el menú y el registro de la sesión, que también va en el informe de errores de F8)
 ## y en las dos exportaciones de Windows. Era la beta (1.0.0-beta.1, archivo 1.0.0.1); desde la Fase 23 (D-400) es la
-## candidata a lanzamiento, que se llama ya 1.0.0 (archivo 1.0.0.2: el cuarto número cuenta las compilaciones).
+## candidata a lanzamiento, que se llama ya 1.0.0 (archivo 1.0.0.2: el cuarto número cuenta las compilaciones; la
+## segunda candidata, Fase 28, es 1.0.0.3).
 func _test_beta_version() -> void:
 	print("-- Fase 17: la versión (la candidata a lanzamiento desde la Fase 23)")
 	var v := str(ProjectSettings.get_setting("application/config/version", ""))
 	check(v == "1.0.0", "la versión es la 1.0.0 (%s)" % v)
 	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
-	check(presets.count('application/file_version="1.0.0.2"') == 2 and presets.count('application/product_version="1.0.0.2"') == 2,
-		"las dos exportaciones de Windows llevan el número de la candidata (1.0.0.2)")
+	check(presets.count('application/file_version="1.0.0.3"') == 2 and presets.count('application/product_version="1.0.0.3"') == 2,
+		"las dos exportaciones de Windows llevan el número de la segunda candidata (1.0.0.3)")
 	check(SessionLog.version_line().contains(v), "el registro de la sesión (y el informe de errores) dicen la versión")
 
 
