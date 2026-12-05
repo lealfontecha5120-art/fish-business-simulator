@@ -10,9 +10,15 @@
 
 ## Resumen para el dueño
 
-**Estado: en curso.**
+**Estado: cerrada.** La versión 1.0.0 está lista como primera candidata: los créditos, los documentos y el material
+de la tienda (capturas, tráiler, clips y GIF, ahora uno por idioma) al día; todas las pruebas en verde; el juego y la demo
+se exportan y juegan un día entero (Fase 26). El jurado simulado: **el reseñador de Steam pasa a "Recomendado"**
+(en la Fase 17 era "No recomendado"): listo para la tienda 4/5 y el arte 3/5 (los personajes "maniquíes", que arregla la
+Fase 27). **El jugador nuevo**: entiende la primera hora 4/5, la llegada a la finca 4/5 y ganas de seguir 3/5 (el
+jugador lento avanza despacio: lo mide y arregla la Fase 24). Lo único grave que encontraron, vender el local de un
+clic, ya pide una segunda pulsada (Fase 24, D-417).
 
-**Qué tiene que hacer usted ahora**: nada.
+**Qué tiene que hacer usted ahora**: nada; la lista final llega con la Fase 28 (`docs/TAREAS_DEL_DUENO.md`).
 
 ## Pasos
 
@@ -116,3 +122,17 @@ Lo hizo un agente aparte en la rama `fase-23-tienda` (unida a esta); el informe 
 - **Los dos actos con un perfil**: los miden las corridas de la Fase 24 (la novata y el jugador de simuladores, los
   dos actos enteros) con este mismo código del juego; lo único que cambia allí es el robot (D-414). Los números están en
   `docs/fases/FASE_24.md`.
+
+## El jurado final (Paso 6, simulado)
+Dos agentes que no hicieron el trabajo, con las capturas, el tráiler, los GIF, la página, los registros de los robots y
+los textos (`docs/beta/jurado/fase23/`). Nadie jugó.
+
+| Papel | Notas | Lo más grave | Qué se hizo |
+|---|---|---|---|
+| Reseñador exigente de Steam | **Recomendado** (antes: No recomendado). Listo para la tienda **4/5**; arte **3/5**; US$14,99 justo con descuento de lanzamiento | Nadie había medido que un jugador lento termine el primer acto con esta versión; la toma "Then cross the ocean" del tráiler en inglés; "PESCADERÍ / A" partido en la captura 05; la planta por dentro plana en la 04 | La medición es la Fase 24; el material va a P-83 (se rehace una vez con las caras nuevas, Fase 27); "market hall" en las notas (P-84) |
+| Jugador nuevo | Primera hora **4/5**; ganas de seguir **3/5**; la llegada a la finca **4/5** | El jugador lento no gana plata; vender la pescadería de un clic; "Fin del juego" en la zona de Noruega | Fase 24 (ritmo y D-416); D-417 (P-82) |
+
+## Cierre
+- Pasos 1, 2, 3, 5 y 6 hechos; el 4 (los zip) va a la Fase 28 (D-415) y el 7 (la lista final del dueño) también, con
+  la segunda candidata.
+- Problemas nuevos: P-82 (arreglado en la Fase 24), P-83 (Fase 27), P-84.
