@@ -10,17 +10,27 @@
 
 ## Resumen para el dueño
 
-**Estado: en curso.** Hasta ahora:
+**Estado: cerrada.** El aspecto 6 (sonido y música) **cumple su meta**; el aspecto 7 (interfaz, mando y Steam Deck)
+**la cumple en parte**: el robot que juega solo con el mando termina los dos actos, pero algunos textos que flotan en
+el mundo 3D todavía se tapan o se ven chicos de lejos a 1280×800 con el texto al 120 % (todo lo medido es simulado:
+robots y agentes que no hicieron el trabajo).
+
+Qué cambió para el jugador:
 - **La música suena pareja** (todas las piezas a −20 LUFS; antes había 5 LU de diferencia), ninguna pista hace un
   clic al dar la vuelta, y la Feria y Semana Santa tienen una segunda pieza (antes sonaba una sola todo el día).
-- **Ningún efecto suena igual más de 6 veces por minuto** en la primera hora (antes, hasta 8); en la finca se mide.
+- **Ningún efecto suena igual más de 6 veces por minuto**, ni en la primera hora ni con las herramientas rápidas ni
+  con ocho líneas en la finca (antes, hasta 12): cada efecto cambia de toma y de tono por turnos, y la máquina tiene
+  su propio sonido de interruptor.
 - **La plata se lee**: $29.993.180 en español y $29,993,180 en inglés (antes "$29993180.00").
 - **Las flechas, la ✓ y la ✗ se ven en cualquier computadora** (antes podían salir como cuadritos en Windows o en la
-  Steam Deck: las letras del juego no las traían).
-- **El texto que flota en el mundo** (globos de los clientes, pizarra, tabla) crece con "Tamaño del texto" y no baja
-  de 9 píxeles de alto en pantalla (antes medía de 4 a 8 a 1280×800).
+  Steam Deck).
+- **El texto que flota en el mundo** (globos de los clientes, pizarra, tabla) crece con "Tamaño del texto" y ya no se
+  encima: gana lo que dice el cliente.
 - **Los avisos se pueden releer**: los 10 últimos salen en la pausa, en "Misiones y logros".
-- Botones apagados y deslizadores con buen contraste.
+- Botones apagados y deslizadores con buen contraste; la pantalla del final con los números de toda la partida.
+
+Qué queda (anotado abajo y en `docs/beta/PROBLEMAS.md`): textos del mundo tapados por una pared o vistos de lado
+(P-41), el fondo de Girón (P-44) y guardar a mitad del día (P-50, ya avisa que se pierde el día).
 
 **Qué tiene que hacer usted ahora**: nada.
 
@@ -125,6 +135,9 @@ vez con las dos corridas.
   nuevas) y escamar y eviscerar 5.
 - El registro de los jugadores sintéticos cuenta lo más que suena el mismo archivo (con el mismo tono pedido) en un
   minuto de juego.
+- **D-360 y D-361**: el tono de cada efecto se turna en cinco escalones (de −6 % a +6 %), el acierto en la máquina
+  suena a interruptor (7 tomas de Kenney, CC0) y eviscerar a mano en la finca se turna con el cuchillo. Lo encontraron
+  las corridas largas de Solo mando (abajo).
 
 ### La interfaz (aspecto 7)
 - **P-20, D-353**: `format_money` con separador de miles según el idioma y sin centavos desde los mil.
@@ -137,6 +150,5 @@ vez con las dos corridas.
 - Pruebas: batería nueva `fase21`.
 
 ## Pendiente
-- Medir el texto del mundo después, las repeticiones en la finca, y el resto de los problemas de la fase (P-21, P-34,
-  P-40 a P-42, P-44, P-50, P-52 a P-56, P-67, P-68, P-74, P-77).
-- El perfil Solo mando en los dos actos; las capturas a 1280×800 al 120 % en los dos idiomas; el jurado.
+- Nada de esta fase. Lo que no se cumplió del aspecto 7 está explicado arriba ("La meta del aspecto 7 no se cumple en
+  tres vueltas") y queda en `docs/beta/PROBLEMAS.md` (P-41, P-44, P-50) y en `docs/IDEAS_DESPUES.md`.
