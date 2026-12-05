@@ -16,6 +16,12 @@
 
 ## Mediciones (simuladas)
 
+### Ronda 1: la novata en el primer acto con D-414 (código 576cdb7)
+Permiso de la plaza el **día 9** (antes 36), local el 25, pescadería abierta el **39** (antes nunca, en la Fase 19),
+casa el 55. Los tramos de más de 30 minutos sin algo nuevo: **73 min** (días 19 a 25, ahorrando para el local),
+**50, 44 y 36 min** (días 27 a 39, ahorrando para los muebles), **46 min** (días 55 a 59), **51 y 41 min** (días 61 a
+69). Hacia arriba de la plaza la plata se queda entre $50 y $200 mientras amuebla. De ahí salen D-416 y D-418.
+
 ### Antes: la novata en el primer acto (detenida en el día 50)
 `docs/beta/perfiles/fase24/novata_acto1_antes_hasta_dia50.md` (la candidata de la Fase 23). Primera mejora el día 23 y
 permiso de la plaza el día 36 (en la Fase 19, D-340: días 12 y 14); 8 tramos de más de 20 minutos en 9,5 horas, el más
@@ -27,3 +33,15 @@ corregido.
 ## Lo hecho
 - **D-414**: el error de corte de los jugadores sintéticos cuesta el tiempo de rehacerlo, no el pescado
   (`tests/bot_day.gd`, `tests/perfiles.gd`).
+- **D-416**: la lista "Para abrir la pescadería" del modo construir dice, para cada cosa que falta, desde cuánto se
+  consigue ("✗ Exhibición (vitrina) · desde $80,00") y el total ("Faltan cosas (✗): desde $480,00 en total"). El
+  tramo más largo de la novata (días 27 a 39) era ahorrar para la vitrina y la mesa de acero ($290) cuando la mesa con
+  hielo y la tabla de corte cumplen lo mismo por $140. Los jugadores sintéticos amueblan con lo que dice la lista.
+- **D-417** (por el jurado de la Fase 23): vender un local pide una segunda pulsada; la zona de Noruega del primer acto
+  ya no dice "Fin del juego".
+- **D-418**: tres metas chicas para los días en que se ahorra para el local: 200 kilos, 250 clientes y 300 pescados.
+- El registro de los jugadores sintéticos anota cada 10 minutos los pescados, kilos y clientes acumulados (para poner
+  las metas donde falten).
+- Pruebas: batería nueva `fase24` (el mueble más barato, lo que falta para abrir, la lista del modo construir, las
+  metas nuevas); `fase5` prueba la segunda pulsada de "Vender"; `graficos` comprueba que la lista más larga sigue
+  cabiendo a 1280×800 y 1920×1080 con el texto al 100, 120 y 140 %.
