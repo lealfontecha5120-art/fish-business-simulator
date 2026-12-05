@@ -16,6 +16,7 @@ func _run() -> void:
 	print("== Pruebas de la Fase 23 ==")
 	await _test_credits_license_folded()
 	await _test_captures_without_moderator()
+	_test_owner_list()
 
 
 ## P-66: en Créditos, el aviso de copyright de cada una de las tres fuentes a la vista y el texto de la licencia OFL
@@ -76,3 +77,32 @@ func _test_captures_without_moderator() -> void:
 		menu.queue_free()
 		await get_tree().process_frame
 	Settings.tool_mode = before
+
+
+## Sección 10 del encargo: la lista del dueño cabe en una página, tiene solo las seis tareas permitidas, en orden, con
+## su tiempo (menos de 3 horas sin la prueba opcional) y enlaces a guías que existen.
+func _test_owner_list() -> void:
+	print("-- Fase 23: la lista del dueño")
+	var text := FileAccess.get_file_as_string("res://docs/TAREAS_DEL_DUENO.md")
+	check(not text.is_empty() and text.split("\n").size() <= 40, "docs/TAREAS_DEL_DUENO.md existe y cabe en una página")
+	var rows: Array[String] = []
+	for line in text.split("\n"):
+		if line.begins_with("| ") and line.substr(2, 1).is_valid_int():
+			rows.append(line)
+	check(rows.size() == 6, "tiene exactamente seis tareas (%d)" % rows.size())
+	var minutes := 0
+	var regex := RegEx.create_from_string("\\| (?:(\\d+) h ?)?(\\d+) min \\|")
+	for i in rows.size():
+		check(rows[i].begins_with("| %d |" % (i + 1)), "la tarea %d va en su orden" % (i + 1))
+		var m := regex.search(rows[i])
+		check(m != null, "la tarea %d dice su tiempo" % (i + 1))
+		if m and i < 5:
+			minutes += int(m.get_string(1)) * 60 + int(m.get_string(2))
+	check(minutes > 0 and minutes < 180, "las cinco tareas obligatorias suman menos de 3 horas (%d min)" % minutes)
+	var keywords := ["Steamworks", "guía", "SteamPipe", "Next Fest", "borradores", "PRUEBAS_JUGADORES"]
+	for i in mini(rows.size(), keywords.size()):
+		check(rows[i].contains(keywords[i]), "la tarea %d es la que pide el encargo (%s)" % [i + 1, keywords[i]])
+	var links := RegEx.create_from_string("\\]\\(([^)#]+)")
+	for m in links.search_all(text):
+		var target := "res://docs/" + m.get_string(1)
+		check(FileAccess.file_exists(target) or DirAccess.dir_exists_absolute(target), "el enlace %s lleva a algo que existe" % m.get_string(1))
