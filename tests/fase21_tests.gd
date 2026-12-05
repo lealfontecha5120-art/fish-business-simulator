@@ -149,6 +149,20 @@ func _test_sound_variety() -> void:
 			repeated = repeated or p == last
 			last = p
 		check(heard.size() == n and not repeated, "%s: en cada vuelta suenan sus %d tomas y nunca la misma dos veces seguidas" % [sound, n])
+	# El tono se turna en tres escalones (abajo, igual, arriba): en cada vuelta de tres suenan los tres.
+	var pitches := {}
+	var on_sound := func(_path: String, pitch: float) -> void: pitches[roundi(pitch * 100.0)] = int(pitches.get(roundi(pitch * 100.0), 0)) + 1
+	Audio.sound_played.connect(on_sound)
+	var was_silent := Audio.silent
+	Audio.silent = true
+	Audio._step_bags.erase("scale")
+	for i in 9:
+		Audio._last_time.erase("scale")
+		Audio.play("scale", -6.0)
+	Audio.sound_played.disconnect(on_sound)
+	Audio.silent = was_silent
+	check(pitches.size() == 3 and pitches.values().all(func(n: int) -> bool: return n == 3) and pitches.has(94) and pitches.has(106),
+		"un efecto con su variación de tono suena en tres escalones, cada uno 3 de 9 veces (%s)" % str(pitches))
 	check(Audio.variants_of("machine").size() == 7, "el acierto en la máquina de la finca tiene su sonido, con 7 tomas (%d)" % Audio.variants_of("machine").size())
 	check(PlantSite.STATION_FEEL["ST_GUTTING"].size() == 3, "eviscerar a mano en la finca se turna con otro sonido")
 	check(Audio.variants_of("step").size() == 3 and Audio.TUNED.has("step"),

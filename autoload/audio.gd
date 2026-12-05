@@ -84,6 +84,8 @@ var raining := false
 var _variants := {}
 var _last_variant := {}
 var _bags := {}
+## Fase 21: los escalones de tono que faltan por sonar en esta vuelta, por efecto.
+var _step_bags := {}
 ## Última ruta que sonó (para las pruebas).
 var last_path := ""
 ## Efecto del bus de música que la baja en los momentos importantes.
@@ -226,6 +228,12 @@ func play(sound: String, volume_db := 0.0, pitch_jitter := 0.06, min_interval :=
 	var stream := _load(path)
 	if stream == null:
 		return
+	# Fase 21 (aspecto 6): el tono no varía al azar sino en tres escalones (abajo, igual, arriba, del tamaño de
+	# `pitch_jitter`) que se turnan como las tomas, más un poquito al azar: con herramientas rápidas, escamar sonaba
+	# 45 veces por minuto y cada una de sus 5 tomas, igual, 9 veces. Los que piden su tono no cambian.
+	if pitch_jitter >= 0.03 and is_equal_approx(pitch, 1.0) and not TUNED.has(sound):
+		pitch *= 1.0 + _pick_step(sound) * pitch_jitter
+		pitch_jitter = 0.01
 	last_path = path
 	sound_played.emit(path, pitch)
 	played.append(sound)
@@ -280,6 +288,17 @@ func _pick_variant(sound: String) -> String:
 	_bags[sound] = bag
 	_last_variant[sound] = path
 	return path
+
+
+## El escalón de tono de esta vez (-1, 0 o 1), turnado como las tomas: los tres antes de repetir uno.
+func _pick_step(sound: String) -> float:
+	var bag: Array = _step_bags.get(sound, [])
+	if bag.is_empty():
+		bag = [-1.0, 0.0, 1.0]
+		bag.shuffle()
+	var step: float = bag.pop_front()
+	_step_bags[sound] = bag
+	return step
 
 
 ## Cambia la música (con un fundido corto). "" la apaga.
