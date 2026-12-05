@@ -144,9 +144,9 @@ func _test_late_small_goals() -> void:
 		if m.act == 2 and m.stat == "boxes_sold":
 			boxes.append(m.target)
 	var ok2 := true
-	for n: float in [7800.0, 12500.0, 15500.0, 17500.0, 61000.0]:
+	for n: float in [6000.0, 7800.0, 12500.0, 15500.0, 17500.0, 27500.0, 61000.0]:
 		ok2 = ok2 and boxes.has(n)
-	check(ok2, "las cinco metas de cajas nuevas existen en el segundo acto")
+	check(ok2, "las siete metas de cajas nuevas existen en el segundo acto")
 	# Con todo lo demás cumplido y 2.800 pescados vendidos, la que se ve sigue siendo la finca, y la de 2.800 se paga.
 	GameState.game_active = false
 	GameState.new_game()
