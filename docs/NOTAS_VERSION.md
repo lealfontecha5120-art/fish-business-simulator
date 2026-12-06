@@ -67,10 +67,11 @@ puede agregar "y guardado en la nube de Steam" / "and Steam Cloud saves" despué
 No se publica tal cual. La versión sigue siendo 1.0.0 (el número de archivo de Windows pasa a 1.0.0.3). Todo lo medido
 es simulado; los detalles están en `docs/fases/FASE_24.md` a `FASE_28.md`.
 
-- **Ritmo** (Fase 24): la lista para abrir la pescadería dice desde cuánto se consigue cada cosa; 14 metas chicas más en
-  el primer acto (de 200 kilos a 2.800 pescados) y 14 de cajas en el segundo; el final del segundo acto más cerca (la
+- **Ritmo** (Fase 24): la lista para abrir la pescadería dice desde cuánto se consigue cada cosa; 20 metas chicas más en
+  el primer acto (de 200 kilos a 2.800 pescados) y 17 de cajas en el segundo; el final del segundo acto más cerca (la
   flota $2,5 M, la exportadora $5 M, las rutas desde $1,5 M, el día final de $4 M). El jugador de simuladores termina
-  los dos actos en menos de 19 horas.
+  los dos actos en 18 horas sin ningún tramo de más de 30 minutos sin algo nuevo; a la novata le quedan cuatro en el
+  primer acto, mientras ahorra (P-89).
 - **Vender un local pide una segunda pulsada** y la zona de Noruega ya no dice "Fin del juego" (Fase 24).
 - **El texto en la Steam Deck** (Fase 25): la tarjeta "Fila de clientes", el aviso de la estación de la finca que no da
   abasto, "Cerrar el día ahora" en la pausa y la flecha hasta la primera caja.
