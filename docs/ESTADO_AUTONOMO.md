@@ -1,29 +1,30 @@
-# Estado del modo autónomo (Fases 17 a 28)
+# Estado del modo autónomo (Fases 17 a 29)
 
 > Este archivo dice dónde va el trabajo. Se actualiza al cerrar cada paso y antes de que se acabe una sesión. La
 > próxima sesión lo lee en la rama `fase-N` con el N más alto y sigue exactamente desde "Siguiente paso".
 
 ## Dónde va
-- **Las Fases 17 a 28 están cerradas** (`docs/PROMPT_FASES_24_A_28.md` terminado). La rama más alta es **`fase-28`**:
-  une `fase-23`, `fase-24`, `fase-27` (que trae la 25 y la 26) y `fase-28-tienda`. Nada se unió a `main` (eso lo
+- **Las Fases 17 a 29 están cerradas.** La rama más alta es **`fase-29`** (sale de `fase-28`): lo que quedó abierto
+  después de la segunda candidata (P-85 a P-89, P-81, P-83 y P-88; D-439 a D-443). Nada se unió a `main` (eso lo
   decide el dueño).
-- La segunda candidata: versión 1.0.0 (archivo 1.0.0.3), el juego y la demo exportados y comprimidos en
-  `marketing/paquete_steam/builds/` (del código de `7f0c268`, con su prueba de humo), el material de la tienda con el
-  código final y `docs/TAREAS_DEL_DUENO.md` reescrita (6 tareas, 2 h 50 min sin la prueba con personas).
+- El juego y la demo, exportados otra vez con el código de la Fase 29 y su prueba de humo, en
+  `marketing/paquete_steam/builds/`; las 20 capturas de la tienda, otra vez. `docs/TAREAS_DEL_DUENO.md` no cambió
+  (6 tareas, 2 h 50 min sin la prueba con personas).
 - **Ojo**: otra sesión de Claude puede subir a estas ramas. Antes de subir, siempre `git fetch` y, si la rama remota
   avanzó, `git merge origin/fase-N` (nunca `push --force`).
 
 ## Hecho
-- Fases 16 a 28: ver sus `docs/fases/FASE_N.md`.
+- Fases 16 a 29: ver sus `docs/fases/FASE_N.md`.
 
 ## Falta (de Claude)
-- Nada del plan. Quedan abiertos, para después del lanzamiento: P-89 (los tramos largos de la novata en el primer
-  acto), P-85 a P-88 (caras y Girón) y dos detalles de P-83 (material de la tienda), en `docs/beta/PROBLEMAS.md`.
+- Nada del plan. Abiertos, para mirar con la prueba con personas: P-89 (mejorado: a la novata le quedan tramos de 31
+  a 45 minutos en el primer acto, que cambian de lugar en cada partida) y P-85 (mejorado; no se volvió a pasar por el
+  jurado). En `docs/beta/PROBLEMAS.md`.
 
 ## Siguiente paso
 - **Esperar al dueño.** Su lista es `docs/TAREAS_DEL_DUENO.md`. Cuando deje los resultados de la prueba con personas
   en `docs/beta/personas/` (tarea 2, obligatoria antes del 10 de mayo de 2027) o los pase a Claude: leerlos con
-  `docs/PRUEBAS_JUGADORES.md`, abrir una rama `fase-29` desde `fase-28`, arreglar lo que salga (de lo más grave a lo
+  `docs/PRUEBAS_JUGADORES.md`, abrir una rama `fase-30` desde `fase-29`, arreglar lo que salga (de lo más grave a lo
   menos), volver a correr todas las pruebas y `tools/exportar/empaquetar.sh`, y subir los zip nuevos.
 - Si el dueño no pide nada, no hay nada más que hacer: el contenido está congelado.
 

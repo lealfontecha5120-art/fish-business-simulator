@@ -62,10 +62,10 @@ puede agregar "y guardado en la nube de Steam" / "and Steam Cloud saves" despué
 >
 > One-time purchase: no microtransactions. Your demo saves carry over to the full game.
 
-### Para el equipo: qué cambió desde la primera candidata (Fases 24 a 28)
+### Para el equipo: qué cambió desde la primera candidata (Fases 24 a 29)
 
 No se publica tal cual. La versión sigue siendo 1.0.0 (el número de archivo de Windows pasa a 1.0.0.3). Todo lo medido
-es simulado; los detalles están en `docs/fases/FASE_24.md` a `FASE_28.md`.
+es simulado; los detalles están en `docs/fases/FASE_24.md` a `FASE_29.md`.
 
 - **Ritmo** (Fase 24): la lista para abrir la pescadería dice desde cuánto se consigue cada cosa; 20 metas chicas más en
   el primer acto (de 200 kilos a 2.800 pescados) y 17 de cajas en el segundo; el final del segundo acto más cerca (la
@@ -78,6 +78,9 @@ es simulado; los detalles están en `docs/fases/FASE_24.md` a `FASE_28.md`.
 - **Personas y hardware** (Fase 26): el paquete de la prueba con personas y la prueba de humo con la configuración de
   la Deck.
 - **Caras y Girón** (Fase 27): siete gestos con ojos y párpados; Girón con fondo de pueblo colonial.
+- **Lo que quedó abierto** (Fase 29): las caras se leen de lejos (cejas y boca más gruesas a 2–5 m), regatear tiene
+  su cara ("¿cuánto?"), el fondo de Girón con ventanas y balcones que se ven, seis metas chicas más en el primer acto
+  (26 en total desde la Fase 24, y 17 de cajas), la pausa más oscura y el pedido de la tarjeta de la fila en un renglón.
 - **Formato de las partidas**: no cambió; las partidas de las Fases 10 a 27 cargan (prueba en `tests/fase28_tests.gd`).
 
 ### Para el equipo: qué cambió desde la beta (1.0.0-beta.1, Fase 17)
