@@ -62,3 +62,27 @@ y 32 operarios (`tests/medir_finca.tscn`). El límite es 450 y **todas quedan po
 | Finca: galpón / nave / planta | 246 / 172 / 388 | 977 / 899 / 1.024 |
 | Finca: complejo / patio / patio al galpón | 252 / 389 / 405 | 892 / 1.041 / 975 |
 | Finca: desde afuera / muelle / exportadora / desde arriba | 391 / 84 / 97 / 359 | 961 / 657 / 675 / 1.038 |
+
+### Los seis perfiles en los dos actos (Paso 2)
+
+Los cuatro perfiles que no mide la Fase 24 jugaron con el código de `3ce2815` (ya con las metas chicas de D-431; sin
+las de D-434 a D-437, que solo agregan metas de contar). La novata y el jugador de simuladores son las partidas de
+comprobación de la Fase 24 (el mismo juego, con todas las metas). Registros en `docs/beta/perfiles/fase28/` y
+`docs/beta/perfiles/fase24/`. **Cero errores del motor y cero avisos en las doce partidas**; los seis llegan al final
+del segundo acto.
+
+| Perfil | Primer acto: termina | Tramos de más de 30 min (primer acto) | Segundo acto: el final | Tramos de más de 30 min antes del final |
+|---|---|---|---|---|
+| Novata casual | 15:51 horas, día 84 | 57, 38, 58 y 31 (ahorrando; P-89) | 9:23 | ninguno |
+| Jugador de simuladores | 9:33 horas, día 57 | ninguno | 8:29 | ninguno |
+| Completista | 10:16 horas, día 59 | 32 y 33 | 8:57 | 37 (hasta la temporada del cangrejo real) |
+| Solo mando | 10:48 horas, día 62 | 54 (hasta el puerto de Bergvik) | 8:57 | 35 y 34 |
+| Steam Deck | 11:12 horas, día 63 | 34 y 37 | 9:15 | 30 y 35 |
+| Impaciente | 16:25 horas, día 98 | 30, 78, 43, 80, 56 y 31 | 8:29 | 34 y 32 |
+
+- El impaciente deja ir uno de cada cuatro clientes a propósito: es el más lento del primer acto y tiene 44 atascos de
+  más de 2 minutos (en la Fase 17 eran 85 y no terminaba el acto en 20 horas). La meta de ritmo de la Fase 24 era
+  solo para la novata y el jugador de simuladores; los tramos de los otros cuatro quedan anotados, no se arreglan
+  (contenido congelado; D-438).
+- En el segundo acto el robot de la finca juega casi igual con cualquier perfil (las mismas decisiones de compra), por
+  eso el completista y el solo mando llegan al final a la misma hora.
