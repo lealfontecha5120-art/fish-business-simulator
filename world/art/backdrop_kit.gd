@@ -56,6 +56,8 @@ func build(site: Node3D, zone: String) -> void:
 			# que la calle).
 			mat.set_shader_parameter("haze_max", 0.5)
 			mat.set_shader_parameter("base_haze", 0.05)
+			# Fase 29 (P-87): y más cálida (crema): la azulada llevaba la teja al malva y las ventanas al gris lila.
+			mat.set_shader_parameter("haze_tint", Color(1.07, 0.98, 0.88))
 		if zone == "noruega":
 			_far_water(site, holder)
 		# El color de la bruma lo pone el ciclo del día (hora y clima de hoy).
@@ -242,16 +244,21 @@ func _colonial_house(mb: MeshBuilder, at: Vector3, size: Vector3, side: float, g
 			var wz := at.z - size.z * 0.5 + 1.6 + k * 3.2
 			if f == 0 and absf(wz - door_z) < 1.4:
 				continue
-			mb.add_box(Vector3(0.1, 1.3, 0.95), Vector3(x, y, wz), Color(wood.r, wood.g, wood.b, 0.5))
+			# Fase 29 (P-87): de lejos (unos 100 m, 8 px por metro) la ventana es más grande y más oscura, y el marco y
+			# el balcón más gruesos: antes medían 1 o 2 px y la ventana salía como una mancha gris lila.
+			var pane := wood.darkened(0.45)
+			mb.add_box(Vector3(0.1, 1.6, 1.15), Vector3(x, y, wz), Color(pane.r, pane.g, pane.b, 0.5))
 			# Marco de madera que sale de la pared (la reja volada de las ventanas de Girón), con su tejadito.
-			mb.add_box(Vector3(0.35, 1.5, 0.12), Vector3(x - side * 0.17, y, wz - 0.55), Palette.color("madera_clara"))
-			mb.add_box(Vector3(0.35, 1.5, 0.12), Vector3(x - side * 0.17, y, wz + 0.55), Palette.color("madera_clara"))
-			mb.add_box(Vector3(0.45, 0.12, 1.3), Vector3(x - side * 0.2, y - 0.75, wz), Palette.color("madera_clara"))
+			var frame_wood := Palette.color("madera_clara").darkened(0.2)
+			mb.add_box(Vector3(0.35, 1.8, 0.26), Vector3(x - side * 0.17, y, wz - 0.7), frame_wood)
+			mb.add_box(Vector3(0.35, 1.8, 0.26), Vector3(x - side * 0.17, y, wz + 0.7), frame_wood)
+			mb.add_box(Vector3(0.45, 0.26, 1.66), Vector3(x - side * 0.2, y - 0.9, wz), frame_wood)
+			mb.add_box(Vector3(0.5, 0.22, 1.8), Vector3(x - side * 0.22, y + 0.95, wz), teja.darkened(0.1))
 			# En el segundo piso, balcón de madera con baranda (como los de la calle).
 			if f == 1 and k % 2 == 0:
-				mb.add_box(Vector3(0.9, 0.15, 1.7), Vector3(x - side * 0.45, y - 0.75, wz), wood)
-				mb.add_box(Vector3(0.1, 0.8, 1.7), Vector3(x - side * 0.88, y - 0.3, wz), wood.lightened(0.1))
-				mb.add_box(Vector3(0.9, 0.12, 1.9), Vector3(x - side * 0.45, y + 0.95, wz), teja.darkened(0.1))
+				mb.add_box(Vector3(1.1, 0.3, 2.0), Vector3(x - side * 0.55, y - 0.9, wz), wood)
+				mb.add_box(Vector3(0.2, 1.0, 2.0), Vector3(x - side * 1.05, y - 0.3, wz), wood.lightened(0.1))
+				mb.add_box(Vector3(1.1, 0.2, 2.2), Vector3(x - side * 0.55, y + 1.15, wz), teja.darkened(0.1))
 
 
 ## Torre de iglesia de Girón: torre blanca con cornisas, el campanario con sus arcos oscuros, un techo de teja en

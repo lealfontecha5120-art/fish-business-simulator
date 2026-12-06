@@ -11,6 +11,7 @@ func check(condition: bool, description: String) -> void:
 func run() -> void:
 	print("== Pruebas de la Fase 29 ==")
 	_test_far_face()
+	_test_giron_haze()
 
 
 func _person_mesh(style: String) -> ArrayMesh:
@@ -80,3 +81,20 @@ func _test_far_face() -> void:
 		"de cerca (hasta 2 m) la cara es la de siempre")
 	check(NpcAnimator.far_weight(3.5) > 0.4 and NpcAnimator.far_weight(3.5) < 0.6 and NpcAnimator.far_weight(8.0) == 1.0,
 		"a la distancia de la fila (3,5 m) va a la mitad, y de 5 m en adelante, entera")
+
+
+## P-87: en Girón la bruma del fondo es más cálida (la azulada llevaba la teja al malva); las otras zonas, igual.
+func _test_giron_haze() -> void:
+	print("-- Fase 29: la bruma de Girón (P-87)")
+	for zone in ["giron", "barrio"]:
+		var site := Node3D.new()
+		BackdropKit.new().build(site, zone)
+		var far := site.get_node_or_null("Backdrop/Far") as GeometryInstance3D
+		var tint: Variant = null
+		if far and far.material_override is ShaderMaterial:
+			tint = (far.material_override as ShaderMaterial).get_shader_parameter("haze_tint")
+		if zone == "giron":
+			check(tint is Color and (tint as Color).r > (tint as Color).b, "en Girón la bruma del fondo va hacia el crema (%s)" % str(tint))
+		else:
+			check(tint == null or tint == Color(1, 1, 1, 1), "en el barrio la bruma no cambia (%s)" % str(tint))
+		site.free()
