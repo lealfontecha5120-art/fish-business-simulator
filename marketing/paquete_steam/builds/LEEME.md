@@ -1,12 +1,15 @@
 # El juego y la demo, exportados para Windows
 
-Aquí van `FishBusinessSimulator.zip` y `FishBusinessSimulatorDemo.zip`, que sube `../steampipe/subir_a_steam.bat`.
+Aquí están `FishBusinessSimulator.zip` (el juego, versión 1.0.0, archivo 1.0.0.3) y `FishBusinessSimulatorDemo.zip`
+(la demo de 7 días del primer acto), que sube `../steampipe/subir_a_steam.bat`. Se exportaron con el código final de
+la segunda candidata (Fase 28, D-415) y pasaron la prueba de humo: el menú, los 10 lugares y la finca abren sin errores,
+y un día entero se juega, se guarda y se vuelve a abrir (también con la configuración de la Steam Deck). Pesan unos
+42 MB cada uno comprimidos. El commit exacto con que se hicieron está en `docs/fases/FASE_28.md` (Paso 5).
 
-Se exportaron y pasaron la prueba de humo en la Fase 20 (43,5 MB cada uno comprimido; el menú y los 10 lugares abren sin
-errores), pero **se guardan en el repositorio una sola vez, con la candidata a lanzamiento (Fase 23)** (D-344): el
-código todavía cambia en las Fases 21 y 22, y cada copia vieja quedaría para siempre en la historia de git.
+No hay que hacer nada con ellos: la guía (Paso 7) dice cuándo hacer doble clic en `subir_a_steam.bat`.
 
-Para hacerlos de nuevo (desde la carpeta del proyecto, con Godot 4.7.2 y sus plantillas de exportación):
+Si algún día el código cambia (un parche), se rehacen así (desde la carpeta del proyecto, con Godot 4.7.2 y sus
+plantillas de exportación):
 
 ```bash
 tools/exportar/empaquetar.sh
