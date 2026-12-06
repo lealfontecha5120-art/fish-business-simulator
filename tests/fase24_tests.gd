@@ -128,7 +128,8 @@ func _test_late_small_goals() -> void:
 			finca = m
 	var act1 := {"fish_1000": 1000.0, "kg_800": 800.0, "fish_1250": 1250.0, "served_1000": 1000.0, "kg_1100": 1100.0,
 		"fish_1600": 1600.0, "fish_2200": 2200.0, "served_1750": 1750.0, "kg_2000": 2000.0, "fish_2800": 2800.0,
-		"served_2000": 2000.0}
+		"served_2000": 2000.0, "served_900": 900.0, "fish_1800": 1800.0,
+		"fish_1400": 1400.0, "served_1400": 1400.0, "kg_1850": 1850.0, "served_1850": 1850.0}
 	var found := 0
 	var ok := finca != null
 	for m in GameState.missions:
@@ -144,9 +145,9 @@ func _test_late_small_goals() -> void:
 		if m.act == 2 and m.stat == "boxes_sold":
 			boxes.append(m.target)
 	var ok2 := true
-	for n: float in [7800.0, 12500.0, 15500.0, 17500.0, 61000.0]:
+	for n: float in [6000.0, 7800.0, 12500.0, 15500.0, 17500.0, 22000.0, 27500.0, 61000.0]:
 		ok2 = ok2 and boxes.has(n)
-	check(ok2, "las cinco metas de cajas nuevas existen en el segundo acto")
+	check(ok2, "las ocho metas de cajas nuevas existen en el segundo acto")
 	# Con todo lo demás cumplido y 2.800 pescados vendidos, la que se ve sigue siendo la finca, y la de 2.800 se paga.
 	GameState.game_active = false
 	GameState.new_game()

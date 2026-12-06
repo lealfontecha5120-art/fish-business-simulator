@@ -5,7 +5,16 @@
 
 ## Resumen para el dueño
 
-**Estado: en curso.**
+**Estado: cerrada** (tres rondas de medir, arreglar y volver a medir, como pide el plan). Todo medido con robots:
+**simulado**.
+
+- **El jugador de simuladores** cumple todo: el primer acto en 9:33 horas sin ningún tramo de más de 30 minutos (el
+  más largo, 28), el segundo acto hasta el final en 8:29, también sin tramos de más de 30. **Los dos actos en 18:02
+  horas**: la meta de menos de 20 se cumple con margen.
+- **La novata casual** cumple el segundo acto (el final a las 9:23 horas, sin tramos de más de 30 minutos antes de él).
+  En el primer acto le quedan **cuatro tramos de 31 a 58 minutos**, todos mientras ahorra (los muebles de la pescadería, el paso a
+  Floridablanca, el pasaje a Noruega); en la ronda anterior eran otros cuatro, en otros días: la suerte de cada partida
+  los mueve. Queda anotado como P-89, para medirlo con personas (tarea 2 de su lista).
 
 **Qué tiene que hacer usted ahora**: nada.
 
@@ -15,6 +24,32 @@
 | 4b | Ritmo de los finales | La Novata casual y el Jugador de simuladores, en los dos actos completos: ningún tramo de más de 30 minutos sin algo nuevo, tampoco antes del permiso de Noruega ni antes de la exportadora; el final del segundo acto en menos de 20 horas de juego para el Jugador de simuladores |
 
 ## Mediciones (simuladas)
+
+### Comprobación: los dos perfiles con todas las metas (códigos e64d364, 54eb7a5 y 369b297)
+| Perfil y acto | Termina | Tramos de más de 30 minutos antes del final | Registro |
+|---|---|---|---|
+| Simuladores, primer acto (D-435) | **9:33** horas, día 57 | **ninguno** (el más largo, 28: hasta el puerto de Bergvik) | `simuladores_acto1_comprobacion.md` |
+| Simuladores, segundo acto (D-437) | el final a las **8:29** | **ninguno** | `simuladores_acto2_final.md` |
+| Novata, segundo acto (D-437) | el final a las **9:23** | **ninguno** (los de después del final no cuentan) | `novata_acto2_final.md` |
+| Novata, primer acto (D-435 y D-436) | **15:51** horas, día 84 | **57** (días 28 a 33, amueblando la pescadería), **38** (48 a 51, hasta Floridablanca), **58** (63 a 68, ahorrando el pasaje a Noruega) y **31** (79 a 82) | `novata_acto1_comprobacion.md` |
+
+- El jugador de simuladores juega los dos actos en **18:02 horas** (con la medida del robot, que cuenta 45 segundos de
+  menús por día, 18:34): por debajo de 20.
+- La novata del primer acto tardó más que en la ronda 3 (15:51 contra 14:31): esta vez abrió la pescadería el día 32
+  (antes el 27) y pasó cuatro días en Noruega antes de volver a la plaza. Los cuatro tramos de la ronda 3 (51, 31, 36 y
+  31) se partieron con D-436, pero salieron otros en días distintos. Con la tercera ronda hecha, se cierra aquí (D-438)
+  y queda P-89.
+
+### Ronda 3: los dos perfiles con D-431 (código 581d2e3)
+- **Simuladores, primer acto** (`simuladores_acto1_ronda3.md`): 9:21 horas (día 56); tramos de **42** (de 4:51 a
+  5:33) y **40** minutos (de 6:19 a 6:58). De ahí **D-435**: 900 clientes y 1.800 pescados.
+- **Simuladores, segundo acto** (`simuladores_acto2_ronda3.md`): el final a las **8:39**, sin tramos de más de 30
+  minutos antes. Con el primer acto, 18:00 horas.
+- **Novata, primer acto** (`novata_acto1_ronda3.md`): 14:37 horas (día 77); tramos de **51**, **31**, **36** y **31**
+  minutos entre los días 48 y 74. De ahí **D-436**: 1.400 pescados, 1.400 clientes, 1.850 kilos y 1.850 clientes.
+- **Novata, segundo acto** (`novata_acto2_ronda3.md`): el final a las **9:34**; tramos de **34** y **44** minutos. De
+  ahí **D-434**: 6.000 y 27.500 cajas. Su comprobación (`novata_acto2_comprobacion.md`, 9:46) dejó uno de 32 minutos:
+  **D-437**, 22.000 cajas.
 
 ### Ronda 2: los dos perfiles con D-416, D-418, D-419 y D-430 (códigos bc07b58 y 6d09574)
 - **La novata, primer acto** (`novata_acto1_ronda2.md`): pescadería abierta el **día 29** (antes 39), casa el 45;
@@ -69,3 +104,9 @@ corregido.
 - Pruebas: batería nueva `fase24` (el mueble más barato, lo que falta para abrir, la lista del modo construir, las
   metas nuevas); `fase5` prueba la segunda pulsada de "Vender"; `graficos` comprueba que la lista más larga sigue
   cabiendo a 1280×800 y 1920×1080 con el texto al 100, 120 y 140 %.
+- **D-434**: dos metas de cajas más (6.000 y 27.500). **D-435**: 900 clientes y 1.800 pescados en el primer acto.
+  **D-436**: 1.400 pescados, 1.400 clientes, 1.850 kilos y 1.850 clientes. **D-437**: 22.000 cajas. Todas son metas
+  de contar, después de la finca en la lista (no tapan la misión que guía).
+- **D-438**: la fase se cierra después de tres rondas; lo que le queda a la novata en el primer acto es **P-89**.
+- Pruebas: la batería `fase24` revisa las 17 metas chicas nuevas del primer acto y las 8 de cajas del segundo (que
+  existan, en qué acto, de qué se cuentan y que vengan después de la finca).
