@@ -50,7 +50,8 @@ const TAKES := {
 	"construir": {"seconds": 4.5, "kind": "construir", "place": "local_esperanza_vacio", "fotos": [70]},
 	# Por los ojos del dueño en la pescadería de la plaza: el ayudante, el aseador, los clientes y el HUD.
 	# Sin el letrero del teléfono, que la pared cortaba ("fono") arriba a la izquierda, junto al texto del montaje.
-	"pescaderia": {"seconds": 3.6, "kind": "ojos", "place": "local_plaza", "letreros_cerca": 2.5,
+	# Sin avisos (Fase 28): el de la inspección aprobada y el del logro "¡Abierto!" salían arriba, donde va el texto.
+	"pescaderia": {"sin_avisos": true, "seconds": 3.6, "kind": "ojos", "place": "local_plaza", "letreros_cerca": 2.5,
 		"from": Vector3(3.6, 1.65, 2.9), "look_from": Vector3(-1.4, 0.9, -1.6), "to": Vector3(2.6, 1.65, 3.1),
 		"look_to": Vector3(-2.4, 0.9, -0.8), "fotos": [50]},
 	"feria": {"seconds": 4.0, "kind": "cine", "place": "feria", "from": Vector3(-5.5, 1.8, 1.5),
@@ -314,6 +315,10 @@ func _street(zone: String, season_id := "", customers := 4, walkers := 8) -> voi
 	_site = site
 	await get_tree().process_frame
 	site.spawner.auto_spawn = false
+	# Sin los eventos de la calle del día (Fase 28: en la venta en inglés llegó el ladrón y su aviso "Someone
+	# suspicious is near the cart…" salía arriba a la izquierda, donde va el texto del montaje).
+	for ev: Dictionary in GameState.street_events:
+		ev["fired"] = true
 	GameState.time_minutes = 8.0 * 60
 	for s in GameState.get_zone_species():
 		for i in 3:
