@@ -12,8 +12,7 @@
 `marketing/paquete_steam/builds/`, el material de la tienda hecho otra vez con el código final y la lista de lo que le
 queda a usted en `docs/TAREAS_DEL_DUENO.md` (6 tareas, 2 horas y 50 minutos sin contar la prueba con personas).
 
-- **Todas las pruebas en verde** (4.632 OK y 0 fallos antes de unir el material de la tienda; la batería de la tienda
-  con su prueba nueva, 1.760 OK), **las 43 partidas de las Fases 10 a 27 cargan**, todas las vistas bajo 450 llamadas
+- **Todas las pruebas en verde**: **4.634 OK y 0 fallos** con el código final (`05a8dce`), **las 43 partidas de las Fases 10 a 27 cargan**, todas las vistas bajo 450 llamadas
   de dibujo (la más alta, 405) y los seis perfiles (simulados) terminan los dos actos sin errores del motor.
 - **Lo que queda abierto** es de después del lanzamiento: los tramos largos de la novata mientras ahorra (P-89), las
   caras a la distancia de juego y el fondo de Girón (P-85 a P-88) y dos detalles del material de la tienda (P-83).
