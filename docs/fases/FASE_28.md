@@ -32,6 +32,14 @@
   última misión del primer acto, y D-431 pone metas chicas después (a propósito, para que nunca la tapen). La prueba
   ahora pide lo que importa: la finca es la última que guía y después solo hay metas chicas de contar.
 
+### Paso 1
+- Con el código de la cabeza de cada rama, de la `fase-17` a la `fase-27`, un robot jugó 8 días del primer acto (guarda
+  cada noche en modo `estres`; queda en la plaza, día 8) y otro, 4 días de la finca (día 60, en Noruega). Las 22
+  partidas están en `tests/datos/partidas_fase17/` a `partidas_fase27/` (32 KB por fase).
+- `tests/fase28_tests.gd`: **las 43 partidas de las Fases 10 a 27 (18 fases) cargan** con su día y su plata, tienen su
+  lugar, se vuelven a guardar en la versión 4 y vuelven a cargar iguales; las dos de la Fase 27 abren su escena (la
+  plaza y la finca). La prueba de la Fase 17 (10 a 16) sigue igual.
+
 ### Paso 4
 - Las notas de la versión dicen lo nuevo para el jugador (se les nota en la cara, Girón, la tarjeta de la fila, cerrar
   el día a mitad) y, para el equipo, qué cambió en las Fases 24 a 28. La versión sigue siendo 1.0.0; el archivo de

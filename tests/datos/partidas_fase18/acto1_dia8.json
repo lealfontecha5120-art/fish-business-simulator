@@ -1,0 +1,301 @@
+{
+	"act": 1,
+	"activity": "local_esperanza",
+	"activity_mode": "renovate",
+	"assistant_order": "line_deliveries",
+	"cart_state": {
+		"fish": [
+			{
+				"freshness": 49.3707880506659,
+				"species": "bagre",
+				"steps": [
+					0.0
+				],
+				"weight": 1.23
+			},
+			{
+				"freshness": 31.6319179758144,
+				"species": "mojarra",
+				"steps": [],
+				"weight": 0.6
+			}
+		],
+		"ice": 0.0,
+		"lemons": 2
+	},
+	"company": {},
+	"day": 8,
+	"day_finished": false,
+	"employees": [],
+	"energy": 75.0,
+	"forecast": 0,
+	"hints": [
+		"nothing",
+		"too_expensive",
+		"stats"
+	],
+	"history": [
+		{
+			"day": 1.0,
+			"expenses": 60.73,
+			"income": 141.2,
+			"mode": "",
+			"place": "barrio",
+			"profit": 80.47,
+			"reputation": 3.13,
+			"served": 26.0,
+			"weekday": 0.0
+		},
+		{
+			"day": 2.0,
+			"expenses": 58.58,
+			"income": 74.88,
+			"mode": "",
+			"place": "barrio",
+			"profit": 16.3,
+			"reputation": 3.65,
+			"served": 21.0,
+			"weekday": 1.0
+		},
+		{
+			"day": 3.0,
+			"expenses": 83.48,
+			"income": 164.48,
+			"mode": "",
+			"place": "barrio",
+			"profit": 81.0,
+			"reputation": 4.78,
+			"served": 36.0,
+			"weekday": 2.0
+		},
+		{
+			"day": 4.0,
+			"expenses": 207.16,
+			"income": 365.91,
+			"mode": "",
+			"place": "plaza",
+			"profit": 158.75,
+			"reputation": 5.0,
+			"served": 50.0,
+			"weekday": 3.0
+		},
+		{
+			"day": 5.0,
+			"expenses": 171.56,
+			"income": 294.52,
+			"mode": "",
+			"place": "plaza",
+			"profit": 122.96,
+			"reputation": 5.0,
+			"served": 37.0,
+			"weekday": 4.0
+		},
+		{
+			"day": 6.0,
+			"expenses": 215.15,
+			"income": 399.11,
+			"mode": "",
+			"place": "plaza",
+			"profit": 183.96,
+			"reputation": 5.0,
+			"served": 58.0,
+			"weekday": 5.0
+		},
+		{
+			"day": 7,
+			"expenses": 120.0,
+			"income": 50.0,
+			"mode": "renovate",
+			"place": "local_esperanza",
+			"profit": -70.0,
+			"reputation": 5.0,
+			"served": 0,
+			"weekday": 6
+		}
+	],
+	"last_order": {},
+	"lifetime": {
+		"assistant_served": 0.0,
+		"best_day_profit": 183.96,
+		"boxes_sold": 0.0,
+		"days": 7,
+		"deliveries": 0.0,
+		"fish_sold": 270.0,
+		"haggles": 0.0,
+		"inspections_passed": 0.0,
+		"kg_sold": 203.69,
+		"messes_cleaned": 0.0,
+		"napas": 28.0,
+		"profit_streak": 0,
+		"profit_streak_best": 6,
+		"served": 228.0,
+		"tools_count": 2.0
+	},
+	"loan_debt": 0.0,
+	"market_news": [],
+	"missions_done": [
+		"first_sales",
+		"reputation_3",
+		"first_tool",
+		"plaza",
+		"napas",
+		"regulars",
+		"first_local"
+	],
+	"money": 178.446,
+	"mood": 40.0,
+	"next_market_news": [],
+	"next_place": {},
+	"prices_reviewed": false,
+	"properties": {
+		"casa_esperanza": {
+			"completed": false,
+			"done": {},
+			"floor": "",
+			"furniture": [],
+			"owned": false,
+			"paint": {},
+			"rewarded": [],
+			"sold": false
+		},
+		"local_esperanza": {
+			"completed": false,
+			"done": {
+				"crack": [
+					"Crack0",
+					"Crack1",
+					"Crack2",
+					"Crack3",
+					"Crack4",
+					"Crack5",
+					"Crack6",
+					"Crack7"
+				],
+				"dirt": [
+					"WallStain0",
+					"WallStain1",
+					"WallStain2",
+					"WallStain3",
+					"WallStain4",
+					"WallStain5",
+					"WallStain6",
+					"WallStain7",
+					"FloorStain0",
+					"FloorStain1",
+					"FloorStain2",
+					"FloorStain3",
+					"FloorStain4",
+					"FloorStain5",
+					"FloorStain6",
+					"FloorStain7",
+					"FloorStain8",
+					"FloorStain9",
+					"FloorStain10",
+					"FloorStain11",
+					"FloorStain12",
+					"FloorStain13",
+					"FloorStain14"
+				],
+				"paint": [
+					"N3",
+					"E1",
+					"W2",
+					"N2",
+					"E2",
+					"W1",
+					"S1",
+					"S2",
+					"N1"
+				],
+				"tile": [
+					"Tile0",
+					"Tile1",
+					"Tile2",
+					"Tile3",
+					"Tile4",
+					"Tile5",
+					"Tile6",
+					"Tile7",
+					"Tile8",
+					"Tile9",
+					"Tile10",
+					"Tile11"
+				],
+				"window": [
+					"Window0",
+					"Window1",
+					"Window2",
+					"Window3"
+				]
+			},
+			"floor": "",
+			"furniture": [],
+			"owned": true,
+			"paint": {
+				"E1": 0,
+				"E2": 0,
+				"N1": 0,
+				"N2": 0,
+				"N3": 0,
+				"S1": 0,
+				"S2": 0,
+				"W1": 0,
+				"W2": 0
+			},
+			"rewarded": [
+				"window",
+				"crack",
+				"paint",
+				"tile"
+			],
+			"sold": false
+		},
+		"local_plaza": {
+			"completed": false,
+			"done": {},
+			"floor": "",
+			"furniture": [],
+			"owned": false,
+			"paint": {},
+			"rewarded": [],
+			"sold": false
+		}
+	},
+	"reputation": 5.0,
+	"saved_at": 1796510904.53015,
+	"sell_prices": {
+		"bacalao": 10.0,
+		"bagre": 8.0,
+		"bocachico": 4.4,
+		"caballa": 6.0,
+		"cachama": 4.6,
+		"corvina": 9.5,
+		"mojarra": 5.0,
+		"pargo": 13.0,
+		"salmon": 14.0
+	},
+	"tool_levels": {
+		"0": 2,
+		"1": 1,
+		"2": 1,
+		"3": 1,
+		"4": 2,
+		"5": 1,
+		"6": 1,
+		"7": 1
+	},
+	"tutorial": {
+		"bought": true,
+		"day_done": true,
+		"prepared": true,
+		"prices": false,
+		"sold": true
+	},
+	"unlocked_zones": [
+		"barrio",
+		"plaza"
+	],
+	"version": 4,
+	"weather": 0,
+	"zone_id": "plaza"
+}
