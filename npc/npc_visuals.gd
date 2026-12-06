@@ -55,6 +55,15 @@ const TEETH := Color(0.97, 0.95, 0.9)
 ## muy abiertos y "de lado" (una ceja arriba, la boca torcida y la mirada a un lado: la impaciencia). Las cuatro
 ## últimas, de la Fase 27.
 const EXPRESSIONS: Array[StringName] = [&"smile", &"frown", &"open", &"blink", &"sad", &"wide", &"side"]
+## Forma "de lejos" (Fase 29, P-85): a la distancia de juego la cara mide unos 30 px y las cejas y la boca eran
+## rayas de un píxel. Esta forma engruesa las cejas, la boca, el labio y las pestañas y agranda el iris; el animador la
+## sube con la distancia (NpcAnimator.far_weight), así de cerca la cara no cambia. No es una expresión: se suma a
+## cualquiera.
+const FAR_SHAPE := &"far"
+## Cuánto crecen de grueso (alto) las cejas y la boca, de ancho la boca, y el iris, con la forma "de lejos" al 100 %.
+const FAR_THICK := 1.9
+const FAR_WIDE := 1.15
+const FAR_IRIS := 1.25
 ## Ojos (Fase 27): centro (x a cada lado y altura), radios del blanco del ojo (ancho, alto y cuánto sale de la
 ## cara), color del iris, y los párpados. El párpado de arriba tapa en reposo LID_REST del alto del ojo y el de
 ## abajo, LOWLID_REST; cada expresión los lleva a otra parte (EYE_LIDS). Van 2,2 mm por delante del ojo y la
@@ -341,6 +350,7 @@ static func build_person(parent: Node3D, look: Look, turn_with_movement := true)
 	var shapes := {}
 	for shape in EXPRESSIONS:
 		shapes[shape] = _face_shape.bind(shape)
+	shapes[FAR_SHAPE] = _far_shape
 	mi.mesh = mb.commit_with_shapes(shapes)
 	skel.add_child(mi)
 	mi.skeleton = NodePath("..")
@@ -956,6 +966,33 @@ static func _face_shape(p: Vector3, part: String, shape: StringName) -> Vector3:
 			return _move_cheek(p, shape)
 		"pupils":
 			return _move_pupil(p, shape)
+	return p
+
+
+## Forma "de lejos" (P-85): cejas y boca más gruesas, boca más ancha, pestañas más gruesas e iris más grande.
+static func _far_shape(p: Vector3, part: String) -> Vector3:
+	match part:
+		"brows":
+			var cx := 0.044 * signf(p.x)
+			var x := cx + (p.x - cx) * FAR_WIDE
+			var y := BROW_Y + (p.y - BROW_Y) * FAR_THICK
+			return Vector3(x, y, p.z + _face_z(x, y) - _face_z(p.x, p.y))
+		"mouth", "lip", "teeth":
+			var x := p.x * FAR_WIDE
+			var y := MOUTH_Y + (p.y - MOUTH_Y) * FAR_THICK
+			return Vector3(x, y, p.z + _face_z(x, y) - _face_z(p.x, p.y))
+		"pupils":
+			var frame := eye_frame(signf(p.x))
+			var q := frame.affine_inverse() * p
+			return frame * Vector3(q.x * FAR_IRIS, q.y * FAR_IRIS, q.z)
+		"lash":
+			# La fila de abajo de la raya baja otro tanto (la raya queda el doble de gruesa).
+			var frame := eye_frame(signf(p.x))
+			var q := frame.affine_inverse() * p
+			var top := _eye_arc(q.x) * (1.0 - 2.0 * LID_REST)
+			var s := clampf((top - q.y) / LASH, 0.0, 1.0)
+			var y := q.y - s * LASH
+			return frame * Vector3(q.x, y, -(_lid_depth(q.x, y) + 0.0006))
 	return p
 
 

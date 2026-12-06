@@ -103,6 +103,11 @@ const FACE_BOOST := 1.6
 const FACE_BOOST_FROM := 2.5
 const FACE_BOOST_TO := 6.0
 var _face_boost := 1.0
+## Forma "de lejos" (Fase 29, P-85): de FAR_FACE_FROM a FAR_FACE_TO metros de la cámara pasa de 0 a 1.
+const FAR_FACE_FROM := 2.0
+const FAR_FACE_TO := 5.0
+var _far_index := -1
+var _far_shown := 0.0
 
 ## Dónde quedan las manos en la pose de reposo (en el espacio del modelo, como en NpcVisuals).
 const HAND_R := Vector3(0.26, 0.8, -0.02)
@@ -133,6 +138,7 @@ func _ready() -> void:
 	if _face and _face.mesh and _face.mesh.get_blend_shape_count() > 0:
 		for i in NpcVisuals.EXPRESSIONS.size():
 			_face_index[i] = _face.find_blend_shape_by_name(NpcVisuals.EXPRESSIONS[i])
+		_far_index = _face.find_blend_shape_by_name(NpcVisuals.FAR_SHAPE)
 	else:
 		_face = null
 
@@ -149,6 +155,7 @@ func _process(delta: float) -> void:
 		var dist2 := cam.global_position.distance_squared_to(_body.global_position)
 		_face_near = dist2 < BLINK_DISTANCE * BLINK_DISTANCE
 		_face_boost = face_boost(sqrt(dist2))
+		_set_far(far_weight(sqrt(dist2)))
 		var still := _body.global_position.distance_squared_to(_last) < 0.000001 and _mood == &""
 		if dist2 > FAR_DISTANCE * FAR_DISTANCE or (still and dist2 > STILL_NEAR * STILL_NEAR) \
 				or not in_view(cam, _body.global_position + Vector3(0, 0.9, 0), VIEW_RADIUS):
@@ -653,7 +660,8 @@ func get_angle(part: String) -> float:
 ## Expresión que corresponde a cada ánimo (G4, Fase 27): pesos de [sonrisa, enojo, boca abierta, parpadeo,
 ## tristeza, ojos muy abiertos, de lado]. Tranquila, una sonrisa leve; contenta al pagar, sonrisa entera con los ojos
 ## en media luna, los cachetes y los dientes; brava, el ceño en V y los ojos muy abiertos; impaciente, una ceja arriba,
-## la boca torcida y la mirada a un lado; regateando, habla (la boca se abre y se cierra) con las cejas arriba; triste
+## la boca torcida y la mirada a un lado; regateando ("¿cuánto?"), una ceja arriba, la boca ladeada con media
+## sonrisa, y habla (la boca se abre y se cierra); triste
 ## (no había lo que buscaba), las cejas suben por dentro y la boca cae.
 static func face_targets(mood: StringName, time: float) -> Array[float]:
 	match mood:
@@ -668,7 +676,8 @@ static func face_targets(mood: StringName, time: float) -> Array[float]:
 		&"impatient":
 			return [0.0, 0.45, 0.0, 0.1, 0.0, 0.0, 1.0]
 		&"haggle":
-			return [0.3, 0.0, 0.5 + 0.5 * sin(time * 14.0), 0.0, 0.0, 0.45, 0.0]
+			# "¿Cuánto?" (Fase 29, P-86): una ceja arriba, la boca ladeada con media sonrisa, y habla.
+			return [0.3, 0.0, 0.35 + 0.35 * sin(time * 14.0), 0.0, 0.0, 0.35, 0.75]
 		&"inspect":
 			return [0.0, 0.3, 0.0, 0.3, 0.0, 0.0, 0.0]
 		&"run":
@@ -678,6 +687,18 @@ static func face_targets(mood: StringName, time: float) -> Array[float]:
 		&"work_knife", &"work_mop":
 			return [0.1, 0.0, 0.0, 0.2, 0.0, 0.0, 0.0]
 	return [0.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+
+## Peso de la forma "de lejos" a `distance` metros de la cámara (0 cerca, 1 lejos).
+static func far_weight(distance: float) -> float:
+	return clampf(inverse_lerp(FAR_FACE_FROM, FAR_FACE_TO, distance), 0.0, 1.0)
+
+
+func _set_far(w: float) -> void:
+	if _face == null or _far_index < 0 or absf(w - _far_shown) < 0.02 and not (w == 0.0 and _far_shown != 0.0):
+		return
+	_far_shown = w
+	_face.set_blend_shape_value(_far_index, w)
 
 
 ## Cuánto se exagera la expresión a `distance` metros de la cámara (1 cerca; FACE_BOOST lejos).

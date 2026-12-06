@@ -51,8 +51,8 @@ func _test_face_shapes() -> void:
 	var mesh := _person_mesh("habitual")
 	for i in mesh.get_blend_shape_count():
 		names.append(mesh.get_blend_shape_name(i))
-	check(names == [&"smile", &"frown", &"open", &"blink", &"sad", &"wide", &"side"],
-		"la cara tiene sonrisa, enojo, boca abierta, parpadeo, tristeza, ojos muy abiertos y de lado (%s)" % str(names))
+	check(names == [&"smile", &"frown", &"open", &"blink", &"sad", &"wide", &"side", &"far"],
+		"la cara tiene sonrisa, enojo, boca abierta, parpadeo, tristeza, ojos muy abiertos, de lado y \"de lejos\" (Fase 29) (%s)" % str(names))
 	check(mesh.get_surface_count() == 1, "sigue siendo una sola malla con un material")
 	var base: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	var shapes := mesh.surface_get_blend_shape_arrays(0)
@@ -157,6 +157,8 @@ func _test_moods_have_expressions() -> void:
 		talking.append(NpcAnimator.face_targets(&"haggle", t)[2])
 	check(talking.max() - talking.min() > 0.3 and NpcAnimator.face_targets(&"haggle", 0.0)[5] > 0.3,
 		"regateando: habla (la boca se abre y se cierra) con las cejas arriba")
+	check(NpcAnimator.face_targets(&"haggle", 0.0)[6] > 0.5,
+		"regateando (Fase 29, P-86): una ceja arriba y la boca ladeada (\"¿cuánto?\"), distinta de la neutra")
 	var moods: Array[StringName] = [&"", &"happy", &"angry", &"impatient", &"haggle", &"sad"]
 	var all_apart := true
 	for a in moods.size():
