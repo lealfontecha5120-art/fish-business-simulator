@@ -523,7 +523,8 @@ static func _add_face(mb: MeshBuilder, l: Look) -> void:
 	mb.mark_begin("cheeks")
 	for side: float in [-1.0, 1.0]:
 		var c := Vector3(CHEEK.x * side, CHEEK.y, _face_z(CHEEK.x * side, CHEEK.y) + CHEEK_IN)
-		mb.add_sphere(1.0, c, l.skin.lerp(Palette.color("coral"), 0.08), CHEEK_R * CHEEK_REST, 8, 4)
+		# Fase 29 (P-86): un poco más oscuras que la piel (más claras, al sonreír se veían como dos discos).
+		mb.add_sphere(1.0, c, l.skin.darkened(0.04).lerp(Palette.color("coral"), 0.12), CHEEK_R * CHEEK_REST, 8, 4)
 	mb.mark_end("cheeks")
 	var lid := l.skin.darkened(0.05)
 	mb.mark_begin("lids")
@@ -679,7 +680,8 @@ static func _add_hair(mb: MeshBuilder, l: Look) -> void:
 			for c: Vector3 in curls:
 				mb.add_sphere(0.045, c, l.hair, Vector3.ONE, 8, 4)
 			return
-	mb.add_sphere(1.0, Vector3(0, 1.658, 0.012), l.hair, cap, 12, 6)
+	# Fase 29 (P-86): 6 mm más arriba (en la frente el borde bajaba a 1,623 m y tapaba las cejas, que están a 1,631).
+	mb.add_sphere(1.0, Vector3(0, 1.664, 0.012), l.hair, cap, 12, 6)
 	match l.hairstyle:
 		"long":
 			mb.add_box(Vector3(0.23, 0.3, 0.07), Vector3(0, 1.48, 0.085), l.hair)

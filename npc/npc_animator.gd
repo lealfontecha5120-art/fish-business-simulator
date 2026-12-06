@@ -281,8 +281,10 @@ func _mood_pose(walking: bool) -> void:
 				# con la cabeza cada tanto.
 				_put("ArmL", Vector3(0.35, 0, 0.12))
 				_put("ArmR", Vector3(0.28, 0, -0.12))
-				_put("ForearmL", Vector3(1.5, -0.9, 0))
-				_put("ForearmR", Vector3(1.3, 0.85, 0))
+				# Fase 29 (P-86): los antebrazos más cruzados, así cada mano llega al codo contrario (antes flotaban
+				# delante del pecho como paletas).
+				_put("ForearmL", Vector3(1.5, -1.2, 0))
+				_put("ForearmR", Vector3(1.3, 1.15, 0))
 				var shake := sin(_time * 9.0) * 0.18 if fmod(_time, 4.0) < 1.0 else 0.0
 				_plus("Head", Vector3(0, shake, 0))
 			else:
