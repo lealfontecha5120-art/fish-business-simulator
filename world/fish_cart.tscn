@@ -234,7 +234,7 @@ outline_size = 12
 modulate = Color(1, 0.9, 0.45, 1)
 text = "STALL_SIGN"
 metadata/art_text = "sign"
-metadata/art_text_width = 2.8
+metadata/art_text_width = 3.0
 
 
 [node name="StatusLabel" type="Label3D" parent="."]

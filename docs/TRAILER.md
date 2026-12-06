@@ -15,7 +15,8 @@ regateo); la toma de la calle desde lejos va tercera y dura 2 s, porque en Steam
 juzga en los primeros segundos. Las tomas de la finca se graban con la planta produciendo (cajas y plata del día en el
 HUD) y con menos neblina. Los tiempos de abajo, desde la calle, corren unos 2 s antes (el total queda en unos 50 s).
 
-"Juego" = jugando, con la interfaz (se graba en cada idioma); "cine" = cámara de cine, sin interfaz (una sola vez).
+"Juego" = jugando, con la interfaz (se graba en cada idioma); "cine" = cámara de cine, sin interfaz (una sola vez,
+salvo la llegada a la finca, que lleva letreros traducidos).
 
 | Tiempo | Toma | Clase | Imagen | Texto (ES) | Texto (EN) |
 |---|---|---|---|---|---|
@@ -28,7 +29,7 @@ HUD) y con menos neblina. Los tiempos de abajo, desde la calle, corren unos 2 s 
 | 0:21–0:24 | `construir` | juego | El modo construir desde arriba, con su interfaz: una vitrina, una nevera y una mesa se ponen una tras otra (la plata baja, la lista "Para abrir la pescadería" se llena) | Amóblelo a su gusto | Furnish it your way |
 | 0:24–0:27 | `pescaderia` | juego | Por los ojos del dueño en la pescadería de la plaza: el ayudante, el aseador, clientes y el HUD | Contrate empleados y crezca | Hire staff and grow |
 | 0:27–0:30 | `feria` | cine | La calle en la Feria de Bucaramanga, con banderines | Temporadas y fiestas | Seasons and festivals |
-| 0:30–0:32 | `noruega` | cine | El puerto de Noruega con las casas de colores | Después, cruce el océano | Then cross the ocean |
+| 0:30–0:32 | `noruega` | cine (en cada idioma) | La llegada a la finca desde el aire: la cámara baja hacia la planta, con la exportadora, el fiordo, el carguero y las montañas detrás | Después, cruce el océano | Then cross the ocean |
 | 0:32–0:36 | `banda` | juego | El primer día en la finca: las manos trabajan la bandeja en la banda (chispas, el sonido de la estación), con el HUD de la finca | Trabaje la banda con sus manos | Work the line by hand |
 | 0:36–0:39 | `lineas` | juego | La vista de arriba del juego: las ocho líneas llenas, cada una con su color y su número pintado en el piso | Crezca hasta ocho líneas | Grow to eight processing lines |
 | 0:39–0:42 | `exportadora` | juego | Caminando por la exportadora llena: estanterías con cajas de cada color, contenedores, el montacargas | Exporte a Japón, España y EE. UU. | Export to Japan, Spain and the US |
@@ -50,12 +51,20 @@ HUD) y con menos neblina. Los tiempos de abajo, desde la calle, corren unos 2 s 
   controles"; Fase 23) y no hay contadores de prueba. En el tráiler en inglés, la interfaz va en inglés.
 - Los letreros de la calle (la pizarra de precios, las fachadas) quedan en español en los dos tráileres: son parte
   del lugar (D-210). Los de la planta de Noruega el juego los traduce ("La exportadora" / "The export company"):
-  salen solo en las tomas de juego, que se graban en cada idioma; las de cine no los muestran (Fase 23: el muelle
-  terminaba en el letrero "La flota y la acuicultura", en español también en el tráiler en inglés).
+  salen en las tomas de juego y en la llegada a la finca, que se graban en cada idioma; las demás de cine no los
+  muestran (Fase 23: el muelle terminaba en el letrero "La flota y la acuicultura", en español también en el tráiler
+  en inglés).
 - **Fase 23** (la versión candidata): todas las tomas se volvieron a grabar con el texto final (en inglés, "The
   plant"), y algunas se ajustaron: el muelle va más alto, sobre los barcos; la aurora empieza mirando un poco más
   arriba; en la banda no salen los letreros de la estación (quedaban debajo del texto del montaje) y en la
   pescadería tampoco el del teléfono. Lo revisado está en `docs/beta/medidas/fase23/material_tienda.md`.
+- **Fase 28** (P-83, con las caras de la Fase 27 y el letrero del puesto en una línea): la toma de "Después, cruce el
+  océano" ya no es el puerto de Noruega del primer acto (salía con la pizarra de precios en español también en el
+  tráiler en inglés) sino la llegada a la finca desde el aire. Como los letreros de las naves ("La planta", "La
+  exportadora") cambian con el idioma, esa toma de cine se graba en los dos idiomas (`CINE_IDIOMAS` en
+  `grabar_trailer.sh`). Se volvieron a grabar todas las tomas con gente o con interfaz; la del local abandonado, el
+  muelle y la aurora (cine, sin gente cerca ni interfaz) son las de la Fase 23. Lo revisado está en
+  `docs/beta/medidas/fase28/material_tienda.md`.
 
 ## Cómo grabar las tomas
 

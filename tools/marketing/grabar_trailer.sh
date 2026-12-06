@@ -4,7 +4,8 @@
 # cine, una vez. Todo queda en builds/trailer/ (no se sube; otra carpeta con TRAILER_OUT=<carpeta>): las tomas (.avi y
 # su registro), cuadros de cada una a 1920×1080 (cuadros/) y los dos tráileres con su tira de cuadros. Al final copia
 # los tráileres a marketing/paquete_steam/trailer/.
-# Uso: tools/marketing/grabar_trailer.sh [toma ...]   (sin tomas: graba todas; después siempre monta)
+# Uso: tools/marketing/grabar_trailer.sh [toma ...]   (sin tomas: graba todas; después siempre monta; con
+# TOMAS_IDIOMAS=es|en, las tomas con interfaz solo en ese idioma)
 # Sin pantalla (un servidor) usa xvfb-run si está instalado.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -15,7 +16,12 @@ OUT=$(cd "$OUT" && pwd)
 mkdir -p builds && touch builds/.gdignore
 CINE=(barrio plaza renovacion reformado feria noruega muelle aurora)
 JUEGO=(tabla venta construir pescaderia banda lineas exportadora)
+# Las de cine con letreros que cambian con el idioma (la llegada a la finca: "La planta", "La exportadora"; Fase 28,
+# P-83) también se graban en los dos idiomas.
+CINE_IDIOMAS=(noruega)
 TAKES=("$@")
+# Con TOMAS_IDIOMAS=en (o es) las tomas con interfaz se graban solo en ese idioma (para repetir una).
+IDIOMAS=${TOMAS_IDIOMAS:-es en}
 if [ ${#TAKES[@]} -eq 0 ]; then
   TAKES=("${CINE[@]}" "${JUEGO[@]}")
 fi
@@ -50,10 +56,12 @@ record() {  # record <toma> <idioma> <archivo.avi>
   rm -rf "${data:?}"
 }
 for t in "${TAKES[@]}"; do
-  if [[ " ${JUEGO[*]} " == *" $t "* ]]; then
-    record "$t" es "$OUT/tomas/es/$t.avi"
-    mv -f "$OUT/cuadros/${t}_"*.png "$OUT/tomas/es/" 2>/dev/null || true
-    record "$t" en "$OUT/tomas/en/$t.avi"
+  if [[ " ${JUEGO[*]} ${CINE_IDIOMAS[*]} " == *" $t "* ]]; then
+    if [[ " $IDIOMAS " == *" es "* ]]; then
+      record "$t" es "$OUT/tomas/es/$t.avi"
+      mv -f "$OUT/cuadros/${t}_"*.png "$OUT/tomas/es/" 2>/dev/null || true
+    fi
+    [[ " $IDIOMAS " == *" en "* ]] && record "$t" en "$OUT/tomas/en/$t.avi"
   else
     record "$t" es "$OUT/tomas/$t.avi"
   fi

@@ -94,7 +94,7 @@ Steamworks → su aplicación → **Editar página de la tienda → Recursos gr�
 
 **Capturas** (misma pestaña, "Capturas de pantalla"): suba las de `capturas/es/` con el idioma **español** y las de
 `capturas/en/` con el idioma **inglés**, en el orden de su número (`01_…`, `02_…`). Las cuatro primeras son las que
-Steam muestra al pasar el ratón sobre la cápsula: la venta, la tabla, la planta de Noruega y el modo construir.
+Steam muestra al pasar el ratón sobre la cápsula: la venta, la tabla, la aurora con la flota y la planta de Noruega.
 
 **Tráiler** (pestaña "Tráileres" o "Videos"): suba `trailer/trailer_en.mp4` (en "Idioma", inglés) y
 `trailer/trailer_es.mp4` (español). Nombre: `Tráiler de anuncio` / `Announcement Trailer`. Márquelo para que salga

@@ -15,6 +15,7 @@ func run() -> void:
 	_test_benchmark_in_demo()
 	_test_measure_my_pc()
 	_test_store_media()
+	_test_stall_sign_one_line()
 
 
 ## P-15: el fin de la demo nombra todos los logros (no 16 de 26), el segundo acto y al "counter assistant" en inglés.
@@ -132,3 +133,18 @@ func _test_store_media() -> void:
 		"el kit de prensa no da las fechas del Next Fest como hechas ni enlaza una carpeta")
 	check(kit.contains("[Developer name]") and kit.contains("[email]") and not kit.contains("http://") and not kit.contains("<script"),
 		"el kit de prensa no tiene nombres ni correos reales ni nada de afuera")
+
+
+## Fase 28 (P-83): el letrero del puesto de la plaza cabe en una línea en los dos idiomas. Con 2,8 m de ancho,
+## "PESCADERÍA" se partía en "PESCADERÍ" y "A" (se veía en la captura 05 y en la toma de la plaza del tráiler).
+func _test_stall_sign_one_line() -> void:
+	print("-- Fase 28: el letrero del puesto de la plaza en una sola línea")
+	var cart := (load("res://world/fish_cart.tscn") as PackedScene).instantiate()
+	ArtText.apply_tree(cart)
+	var sign := cart.get_node("VehicleStall/StallSign") as Label3D
+	for locale in ["es", "en"]:
+		var text := TranslationServer.get_translation_object(locale).get_message("STALL_SIGN")
+		var width := sign.font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, sign.font_size).x
+		check(text != "" and width <= sign.width, "\"%s\" (%s) cabe en el letrero del puesto: %d de %d px" % [text, locale, width, sign.width])
+	check(sign.width * sign.pixel_size <= 3.05, "el letrero del puesto no pasa de 3 m de ancho (%.2f m)" % (sign.width * sign.pixel_size))
+	cart.free()

@@ -50,13 +50,18 @@ const TAKES := {
 	"construir": {"seconds": 4.5, "kind": "construir", "place": "local_esperanza_vacio", "fotos": [70]},
 	# Por los ojos del dueño en la pescadería de la plaza: el ayudante, el aseador, los clientes y el HUD.
 	# Sin el letrero del teléfono, que la pared cortaba ("fono") arriba a la izquierda, junto al texto del montaje.
-	"pescaderia": {"seconds": 3.6, "kind": "ojos", "place": "local_plaza", "letreros_cerca": 2.5,
+	# Sin avisos (Fase 28): el de la inspección aprobada y el del logro "¡Abierto!" salían arriba, donde va el texto.
+	"pescaderia": {"sin_avisos": true, "seconds": 3.6, "kind": "ojos", "place": "local_plaza", "letreros_cerca": 2.5,
 		"from": Vector3(3.6, 1.65, 2.9), "look_from": Vector3(-1.4, 0.9, -1.6), "to": Vector3(2.6, 1.65, 3.1),
 		"look_to": Vector3(-2.4, 0.9, -0.8), "fotos": [50]},
 	"feria": {"seconds": 4.0, "kind": "cine", "place": "feria", "from": Vector3(-5.5, 1.8, 1.5),
 		"look_from": Vector3(0, 2.8, 8), "to": Vector3(-3.0, 1.6, 2.0), "look_to": Vector3(1, 2.6, 8)},
-	"noruega": {"seconds": 3.5, "kind": "cine", "place": "noruega", "from": Vector3(8.0, 3.0, 0.0),
-		"look_from": Vector3(0, 2.0, 10), "to": Vector3(4.5, 2.4, 1.0), "look_to": Vector3(-1, 2.0, 10)},
+	# "Después, cruce el océano": la llegada a la finca desde el aire, bajando hacia la planta con el fiordo, el
+	# carguero y las montañas detrás (Fase 28, P-83: antes era el puerto de Noruega del primer acto, con la pizarra de
+	# precios en español también en el tráiler en inglés). Los letreros de las naves van en el idioma de la interfaz, así
+	# que esta toma de cine se graba en los dos idiomas (tools/marketing/grabar_trailer.sh).
+	"noruega": {"seconds": 3.5, "kind": "cine", "place": "finca", "from": Vector3(42.0, 21.0, 31.0),
+		"look_from": Vector3(-10.0, 1.0, -30.0), "to": Vector3(29.0, 10.0, 17.0), "look_to": Vector3(-15.0, 3.0, -39.0)},
 	# El primer día en la finca: la banda trabajada a mano (las manos con el escamador, las chispas, la bandeja).
 	# Sin los letreros de la estación ("Recepción y pesaje", "Sin operario"): quedaban debajo del texto del montaje.
 	"banda": {"seconds": 4.8, "kind": "ojos", "place": "finca_inicio", "rel": "station", "letreros_cerca": 3.5,
@@ -82,11 +87,18 @@ const TAKES := {
 	"foto_feria": {"seconds": 1.0, "kind": "ojos", "place": "feria", "warmup": 120, "third": true,
 		"from": Vector3(-3.3, 1.6, 2.6), "look_from": Vector3(0.6, 1.9, 8.0), "to": Vector3(-3.3, 1.6, 2.6),
 		"look_to": Vector3(0.6, 1.9, 8.0)},
-	# Mirando hacia los puestos (Fase 23): el letrero de la plaza entero y el puesto del jugador a su derecha (antes el
-	# jugador quedaba justo delante del letrero de su puesto).
+	# Por el pasillo de la plaza, a lo largo de los puestos, con el vendedor en tercera persona y la fila a la izquierda
+	# (Fase 28, P-83: mirando hacia el puesto del jugador, su letrero "PESCADERÍA" salía partido en dos y cortado por
+	# la viga del toldo; desde aquí el puesto queda detrás de la cámara).
 	"foto_plaza": {"seconds": 1.0, "kind": "ojos", "place": "plaza", "warmup": 120, "third": true,
-		"from": Vector3(4.2, 1.8, 1.4), "look_from": Vector3(3.0, 1.2, 5.6), "to": Vector3(4.2, 1.8, 1.4),
-		"look_to": Vector3(3.0, 1.2, 5.6)},
+		"from": Vector3(6.0, 1.8, 3.2), "look_from": Vector3(-20.0, 1.2, 3.2), "to": Vector3(6.0, 1.8, 3.2),
+		"look_to": Vector3(-20.0, 1.2, 3.2)},
+	# El regateo en Girón (Fase 28, P-83): por los ojos del vendedor, el cliente que regatea de cerca (la cara con su
+	# gesto y el globo "¿Me lo deja en…?") y la fila, con la calle colonial y el pueblo del fondo. Reemplaza al regateo
+	# en la carretilla del barrio (tres de las diez capturas eran la carretilla).
+	"foto_giron": {"seconds": 1.0, "kind": "ojos", "place": "giron", "warmup": 120,
+		"from": Vector3(-0.8, 1.55, 4.0), "look_from": Vector3(2.6, 1.5, 7.1), "to": Vector3(-0.8, 1.55, 4.0),
+		"look_to": Vector3(2.6, 1.5, 7.1)},
 	# Un poco girada a la derecha (Fase 23: el letrero "LISTA DE TAREAS" quedaba cortado en el borde); el después
 	# (foto_reformado) va con la misma cámara.
 	"foto_renovacion": {"seconds": 1.0, "kind": "ojos", "place": "local_esperanza", "from": Vector3(-3.7, 1.75, -2.8),
@@ -98,8 +110,11 @@ const TAKES := {
 		"look_to": Vector3(1.2, 0.9, -1.8)},
 	# El segundo acto con la planta produciendo, a la altura de los ojos, y la noche polar con la aurora.
 	# Sin los letreros de las estaciones más cercanas (Fase 23: salían enormes y encima de los de la línea de atrás).
+	# Fase 28 (P-83, "se ve plana"): por el pasillo entre las dos líneas de la nave, a lo largo: las bandas, las
+	# máquinas y los operarios se alejan hacia el fondo, con la nieve por el lado abierto.
 	"foto_planta": {"seconds": 1.0, "kind": "ojos", "place": "finca", "sin_avisos": true, "letreros_cerca": 5.5,
-		"from": Vector3(-35.5, 2.3, 2.8), "look_from": Vector3(-27.0, 0.6, -5.5), "to": Vector3(-35.5, 2.3, 2.8), "look_to": Vector3(-27.0, 0.6, -5.5)},
+		"from": Vector3(-21.0, 2.7, -4.5), "look_from": Vector3(-40.0, -2.5, -2.0), "to": Vector3(-21.0, 2.7, -4.5),
+		"look_to": Vector3(-40.0, -2.5, -2.0)},
 	"foto_aurora": {"seconds": 1.0, "kind": "ojos", "place": "finca_noche", "sin_avisos": true,
 		"from": Vector3(-6.5, 7.2, -47.0), "look_from": Vector3(-20.0, 10.0, -82.0), "to": Vector3(-6.5, 7.2, -47.0),
 		"look_to": Vector3(-20.0, 10.0, -82.0)},
@@ -178,13 +193,17 @@ func _ready() -> void:
 			_origin = (_site.get("board") as Node3D).global_position
 		"station":
 			_origin = ((_site as PlantSite).line_views[0].stations[0] as Node3D).global_position
-	if _name == "venta":
+	if _name in ["venta", "foto_giron"]:
 		# La pizarra de precios queda justo delante de los ojos del vendedor y tapaba la fila.
 		(_site.get("cart") as Node).get_node("PriceBoard").visible = false
 		# Y el letrero de la carretilla (pescado, hielo y limones) quedaba cortado en el borde de arriba.
 		var status: Variant = (_site.get("cart") as Node).get("status_label")
 		if status is Label3D:
 			(status as Label3D).visible = false
+		if _name == "foto_giron":
+			# Y el avance de la tabla ("Pedido: … / Escamar 0 %"), que quedaba debajo de la tarjeta de la fila.
+			for label in (_site.get("board") as Node).find_children("*", "Label3D", true, false):
+				(label as Label3D).visible = false
 	match str(_take.kind):
 		"cine":
 			_hide_interface()
@@ -296,6 +315,10 @@ func _street(zone: String, season_id := "", customers := 4, walkers := 8) -> voi
 	_site = site
 	await get_tree().process_frame
 	site.spawner.auto_spawn = false
+	# Sin los eventos de la calle del día (Fase 28: en la venta en inglés llegó el ladrón y su aviso "Someone
+	# suspicious is near the cart…" salía arriba a la izquierda, donde va el texto del montaje).
+	for ev: Dictionary in GameState.street_events:
+		ev["fired"] = true
 	GameState.time_minutes = 8.0 * 60
 	for s in GameState.get_zone_species():
 		for i in 3:
@@ -446,6 +469,10 @@ func _process(_delta: float) -> void:
 		for label in _site.find_children("*", "Label3D", true, false):
 			if cam and (label as Label3D).global_position.distance_to(cam.global_position) < near:
 				(label as Label3D).visible = false
+			elif cam and (label as Label3D).billboard == BaseMaterial3D.BILLBOARD_DISABLED \
+					and (cam.global_position - (label as Label3D).global_position).dot((label as Label3D).global_basis.z) < 0.0:
+				# Los letreros vistos por detrás se leían al revés ("seniqse ed X soyaR" en la planta; Fase 28).
+				(label as Label3D).visible = false
 			elif label.get_parent() is ShopPhone:
 				# El del teléfono queda pegado a la pared y la pared lo cortaba ("Teléf").
 				(label as Label3D).visible = false
@@ -463,6 +490,11 @@ func _process(_delta: float) -> void:
 		if hud2 and hud2.has_method("hide_key_help"):
 			if f == -8:
 				hud2.hide_key_help()
+			# En las capturas, sin el punto de mira (Fase 28: el reseñador lo veía en el cielo de la 03 y en el centro de
+			# la 09). En el tráiler se deja: es lo que ve el jugador.
+			var crosshair: Variant = hud2.get("_crosshair")
+			if _photo_file != "" and crosshair is Control:
+				(crosshair as Control).visible = false
 			var card: Variant = hud2.get("_objective_card")
 			if card is Control and not (_name in ["tabla", "venta", "banda"]):
 				# Transparente (el HUD vuelve a prenderla cuando cambia el texto de la misión).
@@ -511,7 +543,7 @@ func _events(f: int) -> void:
 				if next:
 					player.interactor.grab(next)
 					player.interactor.give_to(board)
-		"venta":
+		"venta", "foto_giron":
 			_sale_events(f)
 		"construir":
 			_build_events(f)
