@@ -89,10 +89,11 @@ const TAKES := {
 		"look_to": Vector3(0.6, 1.9, 8.0)},
 	# Por el pasillo de la plaza, a lo largo de los puestos, con el vendedor en tercera persona y la fila a la izquierda
 	# (Fase 28, P-83: mirando hacia el puesto del jugador, su letrero "PESCADERÍA" salía partido en dos y cortado por
-	# la viga del toldo; desde aquí el puesto queda detrás de la cámara).
+	# la viga del toldo; desde aquí el puesto queda detrás de la cámara). Fase 29: la mirada un poco más arriba (el
+	# letrero "HARDWARE STORE" salía cortado por el borde de arriba).
 	"foto_plaza": {"seconds": 1.0, "kind": "ojos", "place": "plaza", "warmup": 120, "third": true,
-		"from": Vector3(6.0, 1.8, 3.2), "look_from": Vector3(-20.0, 1.2, 3.2), "to": Vector3(6.0, 1.8, 3.2),
-		"look_to": Vector3(-20.0, 1.2, 3.2)},
+		"from": Vector3(6.0, 1.8, 3.2), "look_from": Vector3(-20.0, 1.6, 3.2), "to": Vector3(6.0, 1.8, 3.2),
+		"look_to": Vector3(-20.0, 1.6, 3.2)},
 	# El regateo en Girón (Fase 28, P-83): por los ojos del vendedor, el cliente que regatea de cerca (la cara con su
 	# gesto y el globo "¿Me lo deja en…?") y la fila, con la calle colonial y el pueblo del fondo. Reemplaza al regateo
 	# en la carretilla del barrio (tres de las diez capturas eran la carretilla).
