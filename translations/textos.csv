@@ -1736,3 +1736,15 @@ MENU_END_DAY_CONFIRM,"¿Seguro? Pulse otra vez: el día termina ya","Sure? Press
 
 PLANT_PROMPT_SLOW_HINT,"No da abasto: contrate otro operario o mejore esta estación en el tablero","Can't keep up: hire another worker or upgrade this station at the task board"
 PLANT_PROMPT_SLOW_MACHINE_HINT,"No da abasto: mejore la máquina en el tablero o ayúdela con E","Can't keep up: upgrade the machine at the task board or help it with E"
+MISSION_SERVED_300,Trescientos clientes,Three hundred customers
+MISSION_SERVED_300_DESC,Atienda a 300 clientes en total.,Serve 300 customers in total.
+MISSION_FISH_350,Trescientos cincuenta pescados,Three hundred and fifty fish
+MISSION_FISH_350_DESC,Venda 350 pescados en total.,Sell 350 fish in total.
+MISSION_SERVED_800,Ochocientos clientes,Eight hundred customers
+MISSION_SERVED_800_DESC,Atienda a 800 clientes en total.,Serve 800 customers in total.
+MISSION_SERVED_1300,Mil trescientos clientes,Thirteen hundred customers
+MISSION_SERVED_1300_DESC,Atienda a 1300 clientes en total.,"Serve 1,300 customers in total."
+MISSION_FISH_2000,Dos mil pescados,Two thousand fish
+MISSION_FISH_2000_DESC,Venda 2000 pescados en total.,"Sell 2,000 fish in total."
+MISSION_KG_2250,Dos mil doscientos cincuenta kilos,Twenty-two hundred and fifty kilos
+MISSION_KG_2250_DESC,Venda 2250 kilos de pescado en total.,"Sell 2,250 kilos of fish in total."
