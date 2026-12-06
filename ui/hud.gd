@@ -60,6 +60,8 @@ var _cart_card: PanelContainer
 ## Fase 25 (P-41, aspecto 7b): la fila en la interfaz (los pedidos de los primeros y la oferta de quien regatea), para
 ## que se lean aunque un poste, el toldo o la cabeza del jugador tapen los globos 3D.
 var _queue_card: PanelContainer
+## Espacio que no se parte (el pedido de la tarjeta de la fila va en un solo renglón).
+const NBSP := "\u00a0"
 var _queue_label: Label
 var _queue_title: Label
 var _queue_haggle: Label
@@ -900,7 +902,9 @@ func queue_text() -> String:
 		if is_instance_valid(c) and c.is_waiting() and c.order != null:
 			waiting.append(c)
 	for i in mini(waiting.size(), QUEUE_ROWS):
-		lines.append(tr("HUD_QUEUE_ROW") % [i + 1, waiting[i].get_type_name(), waiting[i].get_order_text()])
+		# El pedido no se parte en dos renglones (en inglés quedaba "2 × Red snapper · / whole"; P-81): espacios duros.
+		lines.append(tr("HUD_QUEUE_ROW") % [i + 1, waiting[i].get_type_name(),
+			waiting[i].get_order_text().replace(" ", NBSP)])
 	if waiting.size() > QUEUE_ROWS:
 		lines.append(tr("HUD_QUEUE_MORE") % (waiting.size() - QUEUE_ROWS))
 	if lines.is_empty():

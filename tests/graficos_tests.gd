@@ -694,7 +694,7 @@ func _test_people_build() -> void:
 			var model := NpcVisuals.build_person(person, look, false)
 			var mi := model.get_node("Skeleton/BodyMesh") as MeshInstance3D
 			var mesh := mi.mesh as ArrayMesh
-			if mesh == null or mesh.get_surface_count() != 1 or mesh.get_blend_shape_count() != NpcVisuals.EXPRESSIONS.size() \
+			if mesh == null or mesh.get_surface_count() != 1 or mesh.get_blend_shape_count() != NpcVisuals.EXPRESSIONS.size() + 1 \
 					or mesh.surface_get_material(0) != ArtMaterials.vertex(ArtMaterials.Kind.MATTE):
 				ok_meshes = false
 				print("   mal armada: %s / %s" % [style, hair])

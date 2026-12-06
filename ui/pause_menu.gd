@@ -28,7 +28,8 @@ func _ready() -> void:
 	add_child(_root)
 
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.45)
+	# Fase 29 (P-81): 65 % (con 45 % el subtítulo y el objetivo de atrás se leían cortados por el borde del panel).
+	dim.color = Color(0, 0, 0, 0.65)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(dim)
 

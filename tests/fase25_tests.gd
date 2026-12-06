@@ -45,9 +45,9 @@ func _test_queue_card() -> void:
 		c.state = Customer.State.WAITING
 	var text: String = hud.call("queue_text")
 	var first := site.spawner.queue[0]
-	check(text.begins_with(tr("HUD_QUEUE_TITLE")) and text.contains(tr("HUD_QUEUE_ROW") % [1, first.get_type_name(), first.get_order_text()]),
+	check(text.begins_with(tr("HUD_QUEUE_TITLE")) and text.contains(tr("HUD_QUEUE_ROW") % [1, first.get_type_name(), first.get_order_text().replace(" ", "\u00a0")]),
 		"la tarjeta dice el pedido del primero de la fila")
-	check(text.contains(tr("HUD_QUEUE_ROW") % [3, site.spawner.queue[2].get_type_name(), site.spawner.queue[2].get_order_text()])
+	check(text.contains(tr("HUD_QUEUE_ROW") % [3, site.spawner.queue[2].get_type_name(), site.spawner.queue[2].get_order_text().replace(" ", "\u00a0")])
 		and not text.contains("4. ") and text.contains(tr("HUD_QUEUE_MORE") % 2), "muestra tres y cuenta los demás")
 	var fish := FishItem.create(GameState.get_species("mojarra"), 1.0, 100.0)
 	add_child(fish)
