@@ -4,36 +4,28 @@
 > próxima sesión lo lee en la rama `fase-N` con el N más alto y sigue exactamente desde "Siguiente paso".
 
 ## Dónde va
-- El dueño pidió seguir con las Fases 24 a 28 (`docs/PROMPT_FASES_24_A_28.md`). Varias ramas a la vez (D-400, D-410);
-  la más alta es **`fase-28`** (sale de `fase-27` y ya une `fase-23` y `fase-24`). **Las Fases 17 a 23 y 25 a 27 están
-  cerradas** (la 27 con 3,5/5 de 4: P-85 a P-88 abiertos).
-- **Fase 24** (`fase-24`): el ritmo. Hechos D-414, D-416 a D-419, D-430 (el final del segundo acto más cerca: el jugador
-  de simuladores termina los dos actos en 18:51 h) y D-431 (once metas chicas al final del primer acto y cinco de cajas).
-  Falta solo la **ronda final**: los dos perfiles en los dos actos con el código 581d2e3, corriendo en
-  `f24/ronda4/` de la carpeta temporal (`progreso.txt` dice "termina" de cada uno). Si quedan tramos de más de 30
-  minutos, anotarlos y cerrar (es la ronda 3 de 3).
-- **Fase 28** (`fase-28`): unidas 23, 24 y 27. Corriendo: la batería completa (`f28/todas1.log`), partidas guardadas con
-  el código de cada fase de la 17 a la 27 (`f28/partidas/`, para la prueba de carga) y un agente que rehace el material
-  de la tienda en la rama `fase-28-tienda` (P-83; informe en `docs/beta/medidas/fase28/material_tienda.md`).
+- **Las Fases 17 a 28 están cerradas** (`docs/PROMPT_FASES_24_A_28.md` terminado). La rama más alta es **`fase-28`**:
+  une `fase-23`, `fase-24`, `fase-27` (que trae la 25 y la 26) y `fase-28-tienda`. Nada se unió a `main` (eso lo
+  decide el dueño).
+- La segunda candidata: versión 1.0.0 (archivo 1.0.0.3), el juego y la demo exportados y comprimidos en
+  `marketing/paquete_steam/builds/` (del código de `7f0c268`, con su prueba de humo), el material de la tienda con el
+  código final y `docs/TAREAS_DEL_DUENO.md` reescrita (6 tareas, 2 h 50 min sin la prueba con personas).
 - **Ojo**: otra sesión de Claude puede subir a estas ramas. Antes de subir, siempre `git fetch` y, si la rama remota
   avanzó, `git merge origin/fase-N` (nunca `push --force`).
 
 ## Hecho
-- Fases 16 a 23 y 25 a 27: ver sus `docs/fases/FASE_N.md`. Fase 24: "Lo hecho" y las rondas en su documento.
+- Fases 16 a 28: ver sus `docs/fases/FASE_N.md`.
 
-## Falta
-1. Fase 24: la ronda final, su registro en `docs/beta/perfiles/fase24/`, `FASE_24.md` cerrada, ROADMAP 24 ✅; unir otra
-   vez `fase-24` a `fase-28`.
-2. Fase 28: copiar las partidas de las Fases 17 a 27 a `tests/datos/partidas_faseN/` y extender la prueba de carga
-   (`tests/fase17_tests.gd`, ahora 10 a 16) a una prueba de la Fase 28 de 10 a 27; llamadas de dibujo bajo 450; los seis
-   perfiles en los dos actos; unir `fase-28-tienda`; los zip (D-415, `tools/exportar/empaquetar.sh`); notas de la
-   versión (caras, Girón, confirmación de vender, precios nuevos del segundo acto, metas chicas); paquete de Steam; la
-   lista final del dueño (6 tareas, menos de 3 h, la prueba con 5 personas **obligatoria antes del 10 de mayo de 2027**);
-   `FASE_28.md`; ROADMAP 28 ✅.
+## Falta (de Claude)
+- Nada del plan. Quedan abiertos, para después del lanzamiento: P-89 (los tramos largos de la novata en el primer
+  acto), P-85 a P-88 (caras y Girón) y dos detalles de P-83 (material de la tienda), en `docs/beta/PROBLEMAS.md`.
 
 ## Siguiente paso
-- Esperar la batería completa de `fase-28` (arreglar lo que falle), las partidas de `f28/partidas/` y la ronda final
-  de la Fase 24; mientras, escribir la prueba de carga de 10 a 27 y `docs/fases/FASE_28.md`.
+- **Esperar al dueño.** Su lista es `docs/TAREAS_DEL_DUENO.md`. Cuando deje los resultados de la prueba con personas
+  en `docs/beta/personas/` (tarea 2, obligatoria antes del 10 de mayo de 2027) o los pase a Claude: leerlos con
+  `docs/PRUEBAS_JUGADORES.md`, abrir una rama `fase-29` desde `fase-28`, arreglar lo que salga (de lo más grave a lo
+  menos), volver a correr todas las pruebas y `tools/exportar/empaquetar.sh`, y subir los zip nuevos.
+- Si el dueño no pide nada, no hay nada más que hacer: el contenido está congelado.
 
 ## Cómo se corre todo (para la próxima sesión)
 - Pruebas: `godot --headless --path . --import` (después de clases o textos nuevos) y

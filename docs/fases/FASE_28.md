@@ -8,7 +8,19 @@
 
 ## Resumen para el dueño
 
-**Estado: en curso.**
+**Estado: cerrada.** La segunda candidata está lista: el juego y la demo exportados y comprimidos en
+`marketing/paquete_steam/builds/`, el material de la tienda hecho otra vez con el código final y la lista de lo que le
+queda a usted en `docs/TAREAS_DEL_DUENO.md` (6 tareas, 2 horas y 50 minutos sin contar la prueba con personas).
+
+- **Todas las pruebas en verde** (4.632 OK y 0 fallos antes de unir el material de la tienda; la batería de la tienda
+  con su prueba nueva, 1.760 OK), **las 43 partidas de las Fases 10 a 27 cargan**, todas las vistas bajo 450 llamadas
+  de dibujo (la más alta, 405) y los seis perfiles (simulados) terminan los dos actos sin errores del motor.
+- **Lo que queda abierto** es de después del lanzamiento: los tramos largos de la novata mientras ahorra (P-89), las
+  caras a la distancia de juego y el fondo de Girón (P-85 a P-88) y dos detalles del material de la tienda (P-83).
+- **La prueba con 5 personas (tarea 2) es obligatoria antes de enviar la demo a revisión (10 de mayo de 2027)**: todo
+  lo de este proyecto lo midieron robots y agentes.
+
+**Qué tiene que hacer usted ahora**: seguir `docs/TAREAS_DEL_DUENO.md`, en orden.
 
 ## Pasos
 
@@ -40,10 +52,39 @@
   lugar, se vuelven a guardar en la versión 4 y vuelven a cargar iguales; las dos de la Fase 27 abren su escena (la
   plaza y la finca). La prueba de la Fase 17 (10 a 16) sigue igual.
 
+### Paso 2
+- La batería completa: **4.632 OK, 0 fallos** (código de `92ddef1`, con la Fase 24 unida). Las llamadas de dibujo y los
+  seis perfiles, en "Mediciones".
+
+### Paso 3
+- Un agente rehizo el material de la tienda en `fase-28-tienda` (informe: `docs/beta/medidas/fase28/material_tienda.md`,
+  hojas de contacto al lado): las 20 capturas, los dos tráileres (49,1 s), los 10 GIF y los 20 clips. La toma "Then
+  cross the ocean" es la llegada a la finca desde el aire, en los dos idiomas; la 04 mira a lo largo del pasillo entre
+  dos líneas; la 07 en inglés tiene clientes; la carretilla sale en dos capturas, no en tres; la 10 es el regateo en
+  Girón, con las caras. Tres tomas de cine sin gente (el local abandonado, el muelle y la aurora) son las de la Fase 23.
+- El único cambio del juego: el letrero del puesto de la plaza mide 3,0 m (antes 2,8), porque "PESCADERÍA" se partía
+  en dos renglones; `tests/fase20_tests.gd` lo mide en los dos idiomas. P-83 queda arreglado, con dos detalles anotados.
+
 ### Paso 4
 - Las notas de la versión dicen lo nuevo para el jugador (se les nota en la cara, Girón, la tarjeta de la fila, cerrar
   el día a mitad) y, para el equipo, qué cambió en las Fases 24 a 28. La versión sigue siendo 1.0.0; el archivo de
   Windows pasa a 1.0.0.3 (D-432).
+
+### Paso 5
+- `tools/exportar/empaquetar.sh` con el código final (`7f0c268`, ya con el letrero nuevo): `FishBusinessSimulator.zip`
+  y `FishBusinessSimulatorDemo.zip`, **44,0 MB cada uno** (un solo `.exe` de 116 MB con todo adentro). La prueba de
+  humo pasa con los dos: el menú, los 10 lugares y la finca abren sin errores, y un día entero se juega, se guarda y se
+  vuelve a abrir, también con la configuración de la Steam Deck. Entran al repositorio (D-415): `.gitignore` ya no los
+  ignora y `builds/LEEME.md` lo explica.
+
+### Paso 6
+- El paquete de Steam, revisado buscando textos viejos (fases, versiones, candidatas): solo `builds/LEEME.md` estaba
+  viejo y se reescribió. La guía nombra bien las capturas nuevas y el kit de prensa tiene el texto de las capturas
+  04, 05 y 10 (los dos, del agente de la tienda).
+- `docs/TAREAS_DEL_DUENO.md` reescrita (D-433): una página, 6 tareas en orden, con el tiempo y el enlace a su guía de
+  cada una, 2 horas y 50 minutos sin la prueba con personas; la prueba con 5 personas y `tools/medir_mi_pc.bat` son la
+  tarea 2, obligatoria antes del 10 de mayo de 2027; la inscripción al Next Fest, antes del 25 de abril de 2027.
+  `tests/fase23_tests.gd` revisa la lista.
 
 ## Mediciones (simuladas)
 
